@@ -1,0 +1,345 @@
+---
+title: "Frigate API: Recordings"
+sidebarTitle: "Recordings"
+description: "Frigate API reference for Recordings: 8 `frigate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Frigate API reference](/plugins/frigate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`recordings.delete`
+
+Deletes the recordings of cameras between two times. Pieces that reach into that time go whole. Exports, detections and snapshots stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.frigate.api.recordings.delete({
+	start_time: '2027-01-15T10:00:00Z',
+	end_time: '2027-01-15T10:02:00Z',
+	cameras: ['example_front_door'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | Start of the time, such as 2027-01-15T10:00:00Z |
+| `end_time` | `string` | Yes | End of the time |
+| `cameras` | `string[]` | Yes | The cameras to delete from |
+| `keep` | `(motion \| object \| audio)[]` | No | Keeps pieces with motion, with objects or with sound. Everything goes if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number \| string` | Yes | — |
+
+
+
+---
+
+## getClip
+
+`recordings.getClip`
+
+Gives the recording of a camera between two times as a video, up to 25 MB. That is some seconds to some minutes, depending on the camera.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.recordings.getClip({ camera: 'front_door', start_time: '2027-01-15T10:00:00Z', end_time: '2027-01-15T10:02:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+| `start_time` | `string` | Yes | Start of the time, such as 2027-01-15T10:00:00Z |
+| `end_time` | `string` | Yes | End of the time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getImage
+
+`recordings.getImage`
+
+Gives a picture from the recording of a camera at a given time.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.recordings.getImage({ camera: 'front_door', time: '2027-01-15T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+| `time` | `string` | Yes | Time of the picture |
+| `height` | `number` | No | Height in pixels. The width follows |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getStorage
+
+`recordings.getStorage`
+
+Reads how much disk space the recordings of each camera take.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.recordings.getStorage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cameras` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cameras full type">
+
+```text
+{
+  name?: string | number | null,
+  used_mb?: number | string | null,
+  mb_per_hour?: number | string | null,
+  percent_of_disk?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recordings.list`
+
+Lists the pieces of a recording between two times, with how much moved in each.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.recordings.list({ camera: 'front_door', start_time: '2027-01-15T10:00:00Z', end_time: '2027-01-15T10:02:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+| `start_time` | `string` | Yes | Start of the time, such as 2027-01-15T10:00:00Z |
+| `end_time` | `string` | Yes | End of the time |
+| `limit` | `number` | No | Most pieces to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `recordings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recordings full type">
+
+```text
+{
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  size_mb?: number | string | null,
+  motion?: number | string | null,
+  objects?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDays
+
+`recordings.listDays`
+
+Lists the days that have recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.recordings.listDays({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cameras` | `string[]` | No | Only these cameras |
+| `time_zone` | `string` | No | Time zone that decides where a day begins, such as Europe/Berlin. UTC if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## listGaps
+
+`recordings.listGaps`
+
+Lists the times without any recording between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.recordings.listGaps({ start_time: '2027-01-15T10:00:00Z', end_time: '2027-01-16T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | Start of the time, such as 2027-01-15T10:00:00Z |
+| `end_time` | `string` | Yes | End of the time |
+| `cameras` | `string[]` | No | Only gaps of these cameras. With several, a time counts as recorded when one of them recorded |
+| `min_seconds` | `number` | No | Gaps shorter than that are left out, 30 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gaps` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="gaps full type">
+
+```text
+{
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  seconds?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHours
+
+`recordings.listHours`
+
+Lists the hours of each day that a camera has recordings of, with how much moved and was detected in each.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.recordings.listHours({ camera: 'front_door' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+| `time_zone` | `string` | No | Time zone that decides where a day begins, such as Europe/Berlin. UTC if left out |
+| `days` | `number` | No | How many of the newest days to give, 7 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  day?: string | number | null,
+  events?: number | string | null,
+  hours?: {
+    hour?: number | string | null,
+    events?: number | string | null,
+    motion?: number | string | null,
+    objects?: number | string | null,
+    recorded_seconds?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -53,6 +53,7 @@ export {
 	type HubConfigInput,
 	type HubConnectSessionInput,
 	type HubConnectSessionResult,
+	type HubConnectSessionSetup,
 	HubCredentialsMissingError,
 	type HubDeliveryRequest,
 	type HubDeliveryResult,
@@ -74,6 +75,8 @@ export {
 	listHubProjectConnections,
 	type ManagedAccessTokenResult,
 	type ManagedAuthContext,
+	type ManagedCharge,
+	type ManagedChargeListener,
 	type ManagedKeyBuilderContext,
 	ManagedOAuthDeliveryError,
 	type ManagedPricingApiKeyResult,
@@ -105,6 +108,7 @@ export {
 	resolveManagedPricingApiKey,
 	respondToHubDelivery,
 	respondToHubDeliveryFromRequest,
+	runCredentialCheck,
 	type ServerDeliveryAckBody,
 	SIGNED_TUNNEL_REPLAY_WINDOW_MS,
 	type SignedDeliveryHeaders,
@@ -124,6 +128,7 @@ export {
 	verifyDeliveryEnvelope,
 	verifyPermissionToken,
 	verifySignedTunnelDelivery,
+	withManagedChargeListener,
 } from './hub/index';
 export {
 	CORSAIR_TUNNEL_PATH,

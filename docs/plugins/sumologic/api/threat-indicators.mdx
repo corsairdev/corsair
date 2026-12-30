@@ -1,0 +1,238 @@
+---
+title: "Sumo Logic API: Threat Indicators"
+sidebarTitle: "Threat Indicators"
+description: "Sumo Logic API reference for Threat Indicators: 6 `sumologic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDeleteIndicators
+
+`threatIndicators.bulkDeleteIndicators`
+
+Deletes the indicators with the provided IDs, up to a limit of 100 per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.threatIndicators.bulkDeleteIndicators({
+	body: {
+		ids: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: Record<string, JsonValue>[] | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteIndicator
+
+`threatIndicators.deleteIndicator`
+
+Deletes the indicator with provided ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.threatIndicators.deleteIndicator({ id: '0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getIndicator
+
+`threatIndicators.getIndicator`
+
+Returns the threat indicator with the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.threatIndicators.getIndicator({ id: '0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `indicatorId` | `string \| number \| null` | No | — |
+| `tenantId` | `string \| number \| null` | No | — |
+| `indicatorValue` | `string \| null` | No | — |
+| `indicatorType` | `string \| null` | No | — |
+| `confidence` | `number \| string \| null` | No | — |
+| `threatType` | `string \| null` | No | — |
+| `actor` | `string \| null` | No | — |
+| `validFrom` | `string \| null` | No | — |
+| `validUntil` | `string \| null` | No | — |
+| `importedAt` | `string \| null` | No | — |
+| `threatSourceId` | `string \| number \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `fields` | `string \| null` | No | — |
+
+
+
+---
+
+## getIndicatorTypes
+
+`threatIndicators.getIndicatorTypes`
+
+Get the number of distinct indicator types and the distinct set of indicator types stored for the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.threatIndicators.getIndicatorTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `types` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listIndicators
+
+`threatIndicators.listIndicators`
+
+Paginated listing of threat indicators (IOCs) ingested from custom, tenant-configured sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.threatIndicators.listIndicators({
+	page: 1,
+	size: 1,
+	indicatorType: ['IP_ADDRESS', 'DOMAIN'],
+	source: ['one', 'two'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `indicatorType` | `string[]` | No | — |
+| `source` | `string[]` | No | — |
+| `beginConfidence` | `number` | No | — |
+| `endConfidence` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>[] \| null` | No | — |
+| `pagination` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateIndicator
+
+`threatIndicators.updateIndicator`
+
+Overrides the confidence and/or the expiration of the indicator with the provided id (Requires ManageThreatIntelDataStore otherwise 403).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.threatIndicators.updateIndicator({
+	id: '0000000000000001',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,476 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Walmart's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Walmart Marketplace
+domain: marketplace.walmart.com
+category: commerce
+description: "Manage US Walmart Marketplace listings, inventory, orders, pricing, fulfillment, shipping, advertising, payments and reporting."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: Client secret }
+    client_id: { required: true }
+    access_token: { optional: true }
+  check:
+    op: items.countByStatus
+overviewNote: |
+  The simulations group requires sandbox credentials. Program-specific calls require enrollment. Response types describe the documented fields. Walmart may send different JSON shapes, which pass through without coercion.
+  Set clientId and clientSecret to US Marketplace API credentials. Set sandbox to true for the Walmart sandbox. A short-lived Marketplace access token also works through accessToken. Correlation IDs are generated per call. For connected accounts store the client secret in api_key and the client ID in client_id. Store sandbox as true for sandbox credentials. Use self-hosted processWebhook with an HMAC subscription and the X-Corsair-Walmart-Signature header. Store the signing key in webhook_signature and the seller partner ID in webhook_partner_id. Subscribe to ORDER_UPDATES for new-order notifications. When its payload omits the partner ID, bind the callback to the intended Corsair tenant and use a signing key unique to that seller.
+examples:
+  read:
+    path: items.list
+    title: List seller catalog items
+    args: {"limit": "1"}
+  write:
+    path: orders.acknowledge
+    title: Acknowledge a released purchase order
+    args: {"purchaseOrderId": "2802123876439"}
+apiExamples:
+  feeds.downloadFitmentErrors:
+    args: {"feedId": "6da7357b1c3b4c1d9685ca2@931eb96b4", "feedType": "FITMENT_ACES"}
+  feeds.get:
+    args: {"feedId": "6da7357b1c3b4c1d9685ca2@931eb96b4"}
+  feeds.list:
+    args: {}
+  feeds.submit:
+    args: {"feedType": "MP_INVENTORY", "file": {"base64": "eyJpbnZlbnRvcnlIZWFkZXIiOiB7InZlcnNpb24iOiAiMS41In0sICJpbnZlbnRvcnkiOiBbeyJza3UiOiAiTVVHLUJMVUUiLCAic2hpcE5vZGVzIjogW3sic2hpcE5vZGUiOiAiVEVTVC1GQyIsICJxdWFudGl0eSI6IHsidW5pdCI6ICJFQUNIIiwgImFtb3VudCI6IDV9fV19XX0=", "filename": "inventory-feed.json", "contentType": "application/json"}}
+  inventory.get:
+    args: {"sku": "MUG-BLUE"}
+  inventory.getNodes:
+    args: {"sku": "MUG-BLUE"}
+  inventory.listNodes:
+    args: {}
+  inventory.listWfs:
+    args: {}
+  inventory.update:
+    args: {"sku": "MUG-BLUE", "quantity": {"amount": 1, "unit": "EACH"}}
+  inventory.updateNodes:
+    args: {"sku": "MUG-BLUE", "inventories": {"nodes": [{"inputQty": {"amount": 1, "unit": "EACH"}, "shipNode": "example"}]}}
+  items.countByStatus:
+    args: {}
+  items.get:
+    args: {"id": "MUG-BLUE", "productIdType": "SKU"}
+  items.getSpec:
+    args: {"feedType": "MP_WFS_ITEM", "version": "5.0.20250121-19_24_23-api", "productTypes": ["Shirt"]}
+  items.getTaxonomy:
+    args: {}
+  items.list:
+    args: {"limit": "1"}
+  items.retire:
+    args: {"sku": "MUG-BLUE"}
+  items.searchCatalog:
+    args: {"query": {"field": "sku", "value": "MUG-BLUE"}}
+  items.searchWalmart:
+    args: {"query": "blue mug"}
+  orders.acknowledge:
+    args: {"purchaseOrderId": "2802123876439"}
+  orders.cancelLines:
+    args: {"purchaseOrderId": "2802123876439", "orderCancellation": {"orderLines": {"orderLine": [{"lineNumber": "1", "orderLineStatuses": {"orderLineStatus": [{"status": "Cancelled", "cancellationReason": "SELLER_CANCEL_OUT_OF_STOCK", "statusQuantity": {"unitOfMeasurement": "EACH", "amount": "1"}}]}}]}}}
+  orders.get:
+    args: {"purchaseOrderId": "2802123876439"}
+  orders.list:
+    args: {"limit": "20"}
+  orders.listReleased:
+    args: {}
+  orders.refundLines:
+    args: {"purchaseOrderId": "2802123876439", "orderRefund": {"orderLines": {"orderLine": [{"lineNumber": "1", "refunds": {"refund": [{"refundCharges": {"refundCharge": [{"refundReason": "BillingError", "charge": {"chargeType": "PRODUCT", "chargeName": "ItemPrice", "chargeAmount": {"amount": 15.5, "currency": "USD"}}}]}}]}}]}}}
+  orders.shipLines:
+    args: {"purchaseOrderId": "2802123876439", "orderShipment": {"orderLines": {"orderLine": [{"lineNumber": "1", "sellerOrderId": "SELLER-ORDER-1", "orderLineStatuses": {"orderLineStatus": [{"status": "Shipped", "statusQuantity": {"unitOfMeasurement": "EACH", "amount": "1"}, "trackingInfo": {"shipDateTime": 1796947200000, "carrierName": {"carrier": "UPS"}, "methodCode": "Standard", "trackingNumber": "MOCK-TRACKING-123"}}]}}]}}}
+  prices.getInsights:
+    args: {"pageNumber": 1}
+  prices.update:
+    args: {"sku": "MUG-BLUE", "pricing": [{"currentPriceType": "BASE", "currentPrice": {"currency": "USD", "amount": 15.5}}]}
+  reports.download:
+    args: {"requestId": "2ae33c9d-fdf7-40e3-9123-9a73fec09adb"}
+  reports.get:
+    args: {"requestId": "2ae33c9d-fdf7-40e3-9123-9a73fec09adb"}
+  reports.list:
+    args: {"reportType": "ITEM"}
+  reports.request:
+    args: {"reportType": "ITEM", "reportVersion": "v1"}
+  returns.issueRefund:
+    args: {"returnOrderId": "10000123455", "customerOrderId": "example", "refundLines": [{"returnOrderLineNumber": 1}]}
+  returns.list:
+    args: {}
+  subscriptions.delete:
+    args: {"subscriptionId": "243ba4d0-b322-11ea-b385-0127e9b85538"}
+  subscriptions.list:
+    args: {}
+  subscriptions.listEventTypes:
+    args: {}
+  advertising.checkEligibility:
+    args: {"filters": [{"field": "sample", "values": ["sample"]}]}
+  advertising.createCampaign:
+    args: {"metadata": {"name": "sample", "startDate": "2026-12-01", "dailyBudget": 1}, "itemsOperations": [{"operationType": "ADD", "skus": ["sample"]}]}
+  advertising.deleteCampaign:
+    args: {"campaignId": "sample"}
+  advertising.getBillingHistory:
+    args: {"page": {"offset": 1, "limit": 1}}
+  advertising.getCampaign:
+    args: {"campaignId": "sample"}
+  advertising.getCampaignPerformance:
+    args: {"page": {"offset": 1, "limit": 1}, "sort": {"field": "sample", "order": "sample"}}
+  advertising.getItemPerformance:
+    args: {"campaignId": "sample", "page": {"offset": 1, "limit": 1}, "sort": {"field": "sample", "order": "sample"}}
+  advertising.listIssueTypes:
+    args: {}
+  advertising.listRecommendedItems:
+    args: {"limit": 1}
+  advertising.searchCampaignRecommendations:
+    args: {"page": {"offset": 0, "limit": 10}}
+  advertising.searchItemIssues:
+    args: {"page": {"offset": 0, "limit": 20}}
+  advertising.stopCampaign:
+    args: {"campaignId": "sample"}
+  advertising.updateCampaign:
+    args: {"campaignId": "sample", "metadata": {"name": "sample", "startDate": "2026-12-01"}, "itemsOperations": [{"operationType": "ADD", "skus": ["sample"]}]}
+  assortment.countByCategory:
+    args: {"idempotencyKey": "sample", "categorizationType": "BRAND", "meta": {"limit": 2}}
+  assortment.getTrends:
+    args: {"recommendationUniqueId": "sample"}
+  assortment.listRecommendations:
+    args: {"idempotencyKey": "sample", "recommendationType": "ITEM", "meta": {"limit": 2}}
+  assortment.listVariants:
+    args: {"primaryVariantItemId": "sample"}
+  assortment.rejectRecommendations:
+    args: {"idempotencyKey": "sample", "recommendationType": "ITEM", "filterCriteria": {"multiValueFilter": [{"parameter": "BRAND", "values": ["Disney"]}], "enumFilter": [{"parameter": "ITEM_AVAILABILITY_STATUS", "values": "EXISTING_IN_WALMART"}], "rangeFilter": [{"parameter": "PRICE", "to": "sample"}]}, "rejectionCodes": "ITEM_DISCONTINUED", "customRejectionMessage": "Removal of this item from other marketplace is in progress"}
+  auth.getTokenDetails:
+    args: {}
+  claims.addInformation:
+    args: {"claimNumber": "sample", "files": [{"base64": "dGVzdA==", "filename": "sample.pdf"}], "documentTypes": [{"fileName": "sample", "type": "PROOF_OF_DAMAGED_ITEM"}], "notes": "Here is the picture you requested."}
+  claims.downloadDocuments:
+    args: {"claimNumber": "sample", "documentIds": ["8963F684F4400000D47C1AE5"]}
+  claims.get:
+    args: {"claimNumber": "sample"}
+  claims.getHistory:
+    args: {"claimNumber": "sample"}
+  claims.list:
+    args: {"limit": 1, "offset": 1}
+  claims.submit:
+    args: {"files": [{"base64": "dGVzdA==", "filename": "sample.pdf"}], "documentTypes": [{"fileName": "sample", "type": "PROOF_OF_DAMAGED_ITEM"}], "payload": {"purchaseOrderNo": "RAPMOCK1729803026938", "purchaseOrderLineNo": "1", "salesOrderNo": "RAPMOCK1729803026883", "salesOrderLineNo": "1", "fulfillerLineId": "1", "quantity": 3, "returnOrderId": "136900073772361154", "claimType": "LIT", "notes": "Claim submission notes."}}
+  disputes.getStatus:
+    args: {"issues": [{"productId": "sample", "productIdType": "sample"}]}
+  disputes.submit:
+    args: {"issues": [{"productId": "sample", "productIdType": "sample"}]}
+  insights.countQualityIssues:
+    args: {"limit": 1, "offset": 1}
+  insights.countUnpublished:
+    args: {"fromDate": "2020-09-23"}
+  insights.downloadCancellationsReport:
+    args: {}
+  insights.downloadCarrierAccuracyReport:
+    args: {}
+  insights.downloadItemNotReceivedReport:
+    args: {}
+  insights.downloadLateShipmentReport:
+    args: {}
+  insights.downloadNegativeFeedbackReport:
+    args: {}
+  insights.downloadOnTimeDeliveryReport:
+    args: {}
+  insights.downloadOnTimeShipmentReport:
+    args: {}
+  insights.downloadRefundsReport:
+    args: {}
+  insights.downloadReturnsReport:
+    args: {}
+  insights.downloadSellerResponseReport:
+    args: {}
+  insights.downloadShipFromAccuracyReport:
+    args: {}
+  insights.downloadValidTrackingReport:
+    args: {}
+  insights.getCancellations:
+    args: {}
+  insights.getCarrierAccuracy:
+    args: {}
+  insights.getIncentives:
+    args: {}
+  insights.getItemNotReceived:
+    args: {}
+  insights.getLateShipment:
+    args: {}
+  insights.getListingQuality:
+    args: {}
+  insights.getNegativeFeedback:
+    args: {}
+  insights.getOnTimeDelivery:
+    args: {}
+  insights.getOnTimeShipment:
+    args: {}
+  insights.getRefunds:
+    args: {}
+  insights.getReturns:
+    args: {}
+  insights.getSellerResponse:
+    args: {}
+  insights.getShipFromAccuracy:
+    args: {}
+  insights.getValidTracking:
+    args: {}
+  insights.listQualityIssues:
+    args: {"limit": "10", "query": {"field": "title", "value": "WB 433KP412-12"}}
+  insights.listUnpublished:
+    args: {"fromDate": "2020-09-23", "limit": "10"}
+  inventory.listLegacyWfs:
+    args: {"limit": "10", "offset": "0"}
+  items.countByGroup:
+    args: {}
+  items.getAssociations:
+    args: {"items": [{"sku": "RG-IRAE-79VD"}]}
+  items.getGtinExemption:
+    args: {"limit": 1}
+  lagTime.get:
+    args: {"sku": "MUG-BLUE"}
+  lagTime.updateBulk:
+    args: {"lagTimeHeader": {"version": "sample", "feedDate": "2026-12-01"}, "lagTime": [{"sku": "30348_KFTest", "fulfillmentLagTime": 1}]}
+  multichannel.cancelOrder:
+    args: {"header": {"headerAttributes": {"martId": "202", "buId": "0"}}, "payload": {"customerOrderNo": "sellername001ABC123", "orderItems": [{"sellerLineId": "1232456", "qty": {"unitOfMeasure": "EACH", "measurementValue": 2}}]}}
+  multichannel.cancelReturn:
+    args: {"orderId": "sample"}
+  multichannel.createChannel:
+    args: {"payload": {"partnerId": "123456789", "mcsDetails": [{"returnAddress": {"firstName": "sample", "line1": "sample", "line2": "sample", "line3": "sample", "city": "sample", "state": "sample", "country": "sample", "zip": "10001", "addressType": "sample"}, "orderChannelName": "sample"}]}}
+  multichannel.createOrder:
+    args: {"header": {"headerAttributes": {"martId": "202", "buId": "0"}}, "payload": {"orderChannelId": "Enter the orderChannelId", "customerOrderNo": "A unique alphanumeric identifier for", "orderPlacedTime": "2026-12-01T00:00:00Z", "customer": {"contact": {"name": {"firstName": "sample", "lastName": "sample"}, "phone": "sample", "email": "sample"}}, "orderItems": [{"sellerLineId": "sample", "itemDetail": {"sku": "MUG-BLUE"}, "qty": {"unitOfMeasure": "EACH", "measurementValue": 2}, "shippingMethod": "EXPEDITED", "shippingTo": {"contact": {"name": {"firstName": "sample", "lastName": "sample"}, "phone": "sample", "email": "sample"}, "address": {"line1": "Enter delivery address line1", "line2": "Enter delivery address line2", "city": "Enter delivery city", "state": "En", "country": "USA", "zip": "10001", "addressType": "sample"}}}]}}
+  multichannel.createReturn:
+    args: {"header": {"headerAttributes": {"martId": "202", "buId": "0"}}, "payload": {"sellerReturnOrderId": "98966341-2944-49c5-bba3-ee167f667e04", "sellerOrderId": "Seller Order Id", "orderItems": [{"returnReason": "Reason for return", "itemDetail": {"sku": "sku of the Item"}, "qty": {"unitOfMeasure": "EA", "measurementValue": 1}}]}}
+  multichannel.getOrderStatus:
+    args: {"limit": "10", "offset": "0"}
+  multichannel.getPromiseOptions:
+    args: {"header": {"headerAttributes": {"martId": "202", "buId": "0"}}, "payload": {"destinations": [{"address": {"city": "Milpitas", "addressType": "sample", "zip": "10001", "state": "sample"}, "fulfillmentType": "DELIVERY"}], "offerSelections": [{"offers": [{"sku": "OMP-B01-L", "lineId": "249ac8e1-e6c2-4806-81a5-54215eb16b00", "salesUnit": "Each", "requestedQuantity": {"measurementValue": 1, "unitOfMeasure": "EA"}}]}]}}
+  multichannel.getReturnStatus:
+    args: {"limit": "10", "offset": "0"}
+  multichannel.listChannels:
+    args: {"partnerId": "123456789", "loggedInUser": "Test Seller"}
+  multichannel.updateChannel:
+    args: {"loggedInUser": "Test Seller", "payload": {"partnerId": "123456789", "mcsDetails": [{"orderChannelId": "sample", "returnAddress": {"firstName": "sample", "line1": "sample", "line2": "sample", "line3": "sample", "city": "sample", "state": "sample", "country": "sample", "zip": "10001", "addressType": "sample"}, "orderChannelName": "sample"}]}}
+  payments.downloadReconciliation:
+    args: {"reportDate": "20261201"}
+  payments.downloadReconciliationV1:
+    args: {"reportDate": "20261201"}
+  payments.downloadTaxForm:
+    args: {"partnerId": "123456789", "tenantId": "0", "payoutYear": "2025", "taxFormType": "sample", "formId": "sample"}
+  payments.getPerformance:
+    args: {}
+  payments.getReconciliation:
+    args: {"reportDate": "20261201", "offset": 1, "noOfRecords": 1}
+  payments.getStatement:
+    args: {}
+  payments.listReconciliationDates:
+    args: {}
+  payments.listReconciliationDatesV1:
+    args: {}
+  payments.listTaxForms:
+    args: {"partnerId": "123456789", "tenantId": "0"}
+  prices.assignStrategy:
+    args: {"ItemFeedHeader": {"processMode": "sample", "subset": "sample"}, "Item": [{"Strategy": {"sku": "MUG-BLUE", "repricerStrategy": "sample"}}]}
+  prices.createStrategy:
+    args: {"repricerStrategy": "sample", "enabled": true}
+  prices.deleteStrategy:
+    args: {"strategyCollectionId": "sample"}
+  prices.enrollIncentives:
+    args: {"ProgramActionFeedHeader": {"requestId": "sample", "requestBatchId": "sample"}, "ProgramAction": [{"ItemIdentifiers": {"sku": "MUG-BLUE"}, "Programs": {"WalmartFundedIncentivesEnrollment": {"walmartFundedIncentivesEnrollment": "Opt-in"}}}]}
+  prices.enrollReducedFees:
+    args: {"ProgramActionFeedHeader": {"requestId": "sample", "requestBatchId": "sample"}, "ProgramAction": [{"ItemIdentifiers": {"sku": "MUG-BLUE"}, "Programs": {"IncentivesEnrollment": {"referralFeeIncentiveEnrollment": "Y", "incentiveType": "sample"}}}]}
+  prices.listIncentives:
+    args: {"limit": 1, "offset": 1, "incentiveStatus": "ELIGIBLE"}
+  prices.listStrategies:
+    args: {}
+  prices.updateBulk:
+    args: {"MPItemFeedHeader": {"businessUnit": "sample", "version": "sample"}, "MPItem": [{"Promo&Discount": {"sku": "MUG-BLUE", "price": 1}}]}
+  prices.updateCapEnrollment:
+    args: {"subsidyEnrolled": true, "subsidyPreference": true}
+  prices.updateIncentives:
+    args: {"autoEnrollEnabled": true}
+  prices.updateStrategy:
+    args: {"strategyCollectionId": "sample", "repricerStrategy": "sample", "enabled": true}
+  promotions.get:
+    args: {"sku": "MUG-BLUE"}
+  promotions.update:
+    args: {"sku": "97964_KFTest", "pricing": [{"effectiveDate": "2019-11-03T09:49:57.943Z", "expirationDate": "2019-12-03T09:49:57.943Z", "processMode": "UPSERT", "currentPriceType": "BASE", "currentPrice": {"currency": "USD", "amount": 4}, "comparisonPriceType": "BASE", "comparisonPrice": {"currency": "USD", "amount": 4}, "priceDisplayCodes": "CART"}]}
+  recommendations.getFulfillWithWfs:
+    args: {"limit": 10, "offset": 1}
+  recommendations.getRestock:
+    args: {"limit": 10, "offset": 1}
+  recommendations.getShipmentQuantities:
+    args: {}
+  recommendations.getUnpublished:
+    args: {"limit": 10, "offset": 1}
+  reports.createSchedule:
+    args: {"idempotencyKey": "sample", "reportType": "ITEM", "frequency": "HOURLY", "repeatsEvery": 1, "scheduleStartDate": "2025-05-02"}
+  reports.deleteSchedule:
+    args: {"idempotencyKey": "sample", "scheduleId": "sample"}
+  reports.getSchedule:
+    args: {"scheduleId": "sample"}
+  reports.listSchedules:
+    args: {"reportType": "ITEM"}
+  reports.updateSchedule:
+    args: {"idempotencyKey": "sample", "scheduleId": "sample", "hour": 7}
+  reviews.listCategories:
+    args: {"itemStatus": "ENROLLED"}
+  reviews.listItems:
+    args: {"scrollId": "sample", "filter": {"itemStatus": "ELIGIBLE"}}
+  reviews.updateItems:
+    args: {"status": "ENROLL", "items": [{"itemId": "2719243"}]}
+  richMedia.listAssets:
+    args: {"page": 1, "limit": 25, "linkedGtins": ["00011111111111", "00022222222222"]}
+  richMedia.update:
+    args: {"SupplierItemFeedHeader": {"feedType": "OMNI_RICH_MEDIA", "locale": "en", "version": "2.0.20240524-16_47_14", "subCategory": "video", "subset": "EXTERNAL"}, "SupplierItem": [{"Orderable": {"productId": "06703211947310"}, "Visible": {"Video": {"richMediaVideoAssetUrl": "sample", "richMediaVideoTitle": "Test-Sample-Video", "richMediaVideoThumbnailUrl": "sample", "richMediaVideoCategory": "Product Overview", "richMediaClosedCaption": [{"richMediaClosedCaptioningUrl": "sample", "richMediaCaptionLanguage": "English"}]}}}]}
+  settings.associateFulfillmentCenter:
+    args: {"shipNodeHeader": {"version": "1.2"}, "shipNode": [{"shipNode": "99351656957153281", "status": "ACTIVE"}]}
+  settings.createAccount:
+    args: {"calendarDayOffOverrides": {"overrideDate": "2026-12-01", "actionType": "sample"}}
+  settings.createFulfillmentCenter:
+    args: {"shipNodeHeader": {"version": "1.2"}, "shipNode": [{"shipNodeName": "sample", "status": "ACTIVE", "timeZone": "PST", "distributorSupportedServices": ["TWO_DAY_DELIVERY"], "customNodeId": "92hb1234", "postalAddress": {"addressLine1": "sample", "city": "SC GABRIEL22", "state": "CA", "country": "USA", "postalCode": "90100"}, "shippingDetails": [{"twoDayShipping": [{"carrierMethodName": "sample", "carrierMethodType": "GROUND"}]}]}]}
+  settings.createShippingTemplate:
+    args: {"name": "sample", "type": "CUSTOM", "rateModelType": "PER_SHIPMENT_PRICING", "status": "ACTIVE", "shippingMethods": [{"shipMethod": "VALUE", "status": "ACTIVE", "configurations": [{"regions": [{"regionCode": "C", "regionName": "sample"}], "addressTypes": ["PO_BOX"], "transitTime": 6, "perShippingCharge": {"unitOfMeasure": "LB", "shippingAndHandling": {"amount": 1, "currency": "USD"}, "chargePerWeight": {"amount": 1, "currency": "USD"}}}]}]}
+  settings.deleteShippingTemplate:
+    args: {"templateId": "sample"}
+  settings.getAccount:
+    args: {}
+  settings.getActivationStatus:
+    args: {}
+  settings.getCoverage:
+    args: {}
+  settings.getPartnerConfigurations:
+    args: {}
+  settings.getShippingConfigurations:
+    args: {}
+  settings.getShippingTemplate:
+    args: {"templateId": "sample"}
+  settings.listCarrierMethods:
+    args: {}
+  settings.listFulfillmentCenters:
+    args: {}
+  settings.listProviders:
+    args: {}
+  settings.listShippingTemplates:
+    args: {}
+  settings.updateAccount:
+    args: {"calendarDayOffOverrides": {"overrideDate": "2026-12-01", "actionType": "sample"}}
+  settings.updateFulfillmentCenter:
+    args: {"shipNodeHeader": {"version": "1.2"}, "shipNode": {"shipNode": "84955660770217985", "shipNodeName": "sample", "status": "ACTIVE", "timeZone": "PST", "distributorSupportedServices": ["TWO_DAY_DELIVERY"], "customNodeId": "91ab1234", "postalAddress": {"addressLine1": "sample", "city": "SC GABRIEL", "state": "CA", "country": "USA", "postalCode": "90706"}, "shippingDetails": [{"twoDayShipping": [{"carrierMethodName": "sample", "carrierMethodType": "GROUND"}]}]}}
+  settings.updateShippingTemplate:
+    args: {"templateId": "sample", "name": "sample", "type": "DEFAULT", "rateModelType": "TIERED_PRICING", "status": "ACTIVE", "shippingMethods": [{"shipMethod": "VALUE", "status": "ACTIVE", "configurations": [{"regions": [{"regionCode": "C", "regionName": "sample"}], "addressTypes": ["PO_BOX"], "transitTime": 6, "perShippingCharge": {"unitOfMeasure": "LB", "shippingAndHandling": {"amount": 1, "currency": "USD"}, "chargePerWeight": {"amount": 1, "currency": "USD"}}}]}]}
+  shipping.createLabel:
+    args: {"packageType": "CUSTOM_PACKAGE", "boxDimensions": {"boxLength": 13, "boxWidth": 9, "boxHeight": 0, "boxWeight": 13, "boxDimensionUnit": "IN", "boxWeightUnit": "LB"}, "boxItems": [{"sku": "PRECISE3PGLASS9", "quantity": 1, "lineNumber": "1"}], "fromAddress": {"contactName": "sample", "companyName": "sample", "addressLine1": "sample", "addressLine2": "sample", "city": "Anchorage", "state": "AK", "postalCode": "99501", "country": "US", "phone": "sample", "email": "sample"}, "purchaseOrderId": "97108719025934786", "carrierName": "sample", "carrierServiceType": "FEDEX_2_DAY", "hazmat": true, "hazmatConsent": "FULLY_REGULATED"}
+  shipping.createScanForm:
+    args: {"scanFormId": "string", "carrierName": "sample", "shipOnDate": "2025-08-23", "fromAddress": {"contactName": "sample", "companyName": "sample", "addressLine1": "sample", "addressLine2": "sample", "city": "Sunnyvale", "state": "CA", "postalCode": "63116", "country": "US", "phone": "sample", "email": "sample"}, "trackingNumbers": ["100044481029"], "documentFormat": "PDF"}
+  shipping.discardLabel:
+    args: {"carrierShortName": "sample", "trackingNo": "sample"}
+  shipping.getEstimate:
+    args: {"boxDimensions": {"boxLength": 6, "boxWidth": 6, "boxHeight": 6, "boxWeight": 1, "boxDimensionUnit": "IN", "boxWeightUnit": "LB"}, "deliverByDate": "2023-06-07T23:00:00.611Z", "shipByDate": "2023-06-05T08:00:00.611Z", "fromAddress": {"postalCode": "91776", "countryCode": "US", "addressLines": ["sample"], "city": "SAN GABRIEL1as", "state": "CA"}, "toAddress": {"postalCode": "94085", "countryCode": "US", "addressLines": ["sample"], "city": "SUNNYVALE", "state": "CA"}, "carriers": ["FEDEX"], "packageType": "CUSTOM_PACKAGE", "includeServicesNotMeetingDeliveryPromise": true, "purchaseOrderId": "91088062299813853", "boxItems": [{"sku": "sku-1NMeZnK1B1MNJdXde5771022", "quantity": 1, "lineNumber": "1"}]}
+  shipping.getLabel:
+    args: {"purchaseOrderId": "sample"}
+  shipping.getLabelByTracking:
+    args: {"carrierShortName": "sample", "trackingNo": "sample"}
+  shipping.getScanForm:
+    args: {"manifestId": "sample"}
+  shipping.getShipOnDate:
+    args: {"shipNodeId": "NODE-001", "estimatedShipDate": "03/20/2026"}
+  shipping.listCarriers:
+    args: {}
+  shipping.listPackageTypes:
+    args: {"carrierShortName": "sample"}
+  simplifiedShipping.create:
+    args: {"simplifiedShippingSettings": {"accountConfigs": {"migrateEligibleOffers": false, "carrierConfigs": [{"shippingMethod": "VALUE", "configurations": [{"regions": [{"regionCode": "C", "regionName": "48 State"}], "addressTypes": ["PO_BOX"], "shippingCharge": [{"rateModelType": "PER_SHIPMENT_PRICING", "perShippingCharge": {"unitOfMeasure": "sample"}}]}], "carriers": [{"carrierName": "Fedex", "carrierService": "UPS_NEXTDAY_AIR"}]}]}}}
+  simplifiedShipping.get:
+    args: {}
+  simplifiedShipping.migrateOffers:
+    args: {"ProgramActionFeedHeader": {"version": "5.0.20241002-17_27_17-api", "locale": "en", "businessUnit": "WALMART_US"}, "ProgramAction": [{"Programs": {"ShippingConfiguration": {"itemShippingConfiguration": "Simplified Shipping Settings"}}, "ItemIdentifiers": {"sku": "8922gfgf"}}]}
+  simplifiedShipping.update:
+    args: {"simplifiedShippingSettings": {"accountConfigs": {"carrierConfigs": [{"shippingMethod": "VALUE", "configurations": [{"regions": [{"regionCode": "C", "regionName": "48 State"}], "addressTypes": ["PO_BOX"], "shippingCharge": [{"rateModelType": "PER_SHIPMENT_PRICING", "perShippingCharge": {"unitOfMeasure": "sample"}}]}], "carriers": [{"carrierName": "Fedex", "carrierService": "UPS_NEXTDAY_AIR"}]}]}}}
+  simplifiedShipping.updateCenter:
+    args: {"simplifiedShippingSettings": {"shipNodeConfigs": [{"shipNodes": ["851060316386779137"], "isOverridden": true, "customShippingRuleName": "sample", "carrierConfigs": [{"shippingMethod": "VALUE", "configurations": [{"regions": [{"regionCode": "C", "regionName": "48 State"}], "addressTypes": ["PO_BOX"], "shippingCharge": [{"rateModelType": "PER_SHIPMENT_PRICING", "perShippingCharge": {"unitOfMeasure": "sample"}}]}], "carriers": [{"carrierName": "Fedex", "carrierService": "UPS_NEXTDAY_AIR"}]}]}]}}
+  simulations.createItem:
+    args: {"items": [{"sku": "MUG-BLUE", "productName": "sample", "productType": "sample", "price": {"amount": 1, "currency": "sample"}}]}
+  simulations.createOrder:
+    args: {"customerEmailId": "sample", "shippingInfo": {"phone": "sample", "postalAddress": {"name": "sample", "address1": "sample"}}}
+  simulations.createReturn:
+    args: {"serviceVersion": "1.0", "purchaseOrderId": "sample", "lineNumber": 1, "qty": 1, "returnReason": "DEFECTIVE"}
+  simulations.deliverOrder:
+    args: {"purchaseOrderId": "12345678", "orderLines": {"orderLine": [{"lineNumber": "sample", "orderLineStatuses": {"orderLineStatus": [{"status": "sample"}]}}]}}
+  simulations.getItem:
+    args: {"sku": "SKU011"}
+  simulations.listItems:
+    args: {}
+  simulations.updateItem:
+    args: {"sku": "SKU01", "bodySku": "MUG-BLUE"}
+  simulations.updateReturn:
+    args: {"serviceVersion": "1.0", "returnOrderId": "sample", "lineNumber": 1, "qty": 1, "status": "sample", "eventTag": "sample"}
+  subscriptions.create:
+    args: {"events": [{"eventType": "OFFER_UNPUBLISHED", "eventVersion": "V1", "resourceName": "sample", "eventUrl": "https://example.com/notifications", "status": "ACTIVE"}]}
+  subscriptions.test:
+    args: {"eventType": "OFFER_UNPUBLISHED", "eventVersion": "V1", "resourceName": "sample", "eventUrl": "https://example.com/notifications", "headers": {}}
+  subscriptions.update:
+    args: {"subscriptionId": "sample", "eventUrl": "https://example.com/notifications", "status": "ACTIVE"}
+  utilities.getPlatformStatus:
+    args: {}
+  utilities.getTaxonomy:
+    args: {}
+  utilities.listCategories:
+    args: {"departmentId": "sample"}
+  utilities.listDepartments:
+    args: {}
+  walmartPlus.enroll:
+    args: {"fileName": {"base64": "dGVzdA==", "filename": "sample.pdf"}}
+  wfs.bookCarrier:
+    args: {"body": {"payload": {"shipmentId": "0721708GDM", "bookingDetails": {"termsAcceptedTime": "2024-03-08T16:08:46.314Z", "quoteType": "Parcel", "quoteId": "313dfsd", "unitDetails": [{"noOfSingleSkuBoxes": 1, "noOfMixedSkuBoxes": 1}]}}}}
+  wfs.cancelBooking:
+    args: {"shipmentId": "8715924GDM", "mode": "Parcel"}
+  wfs.cancelLegacyQuote:
+    args: {"shipmentId": "sample"}
+  wfs.cancelShipment:
+    args: {"inboundOrderId": "sample"}
+  wfs.confirmLegacyQuote:
+    args: {"shipmentId": "0089193GDM"}
+  wfs.createLegacyQuotes:
+    args: {"shipmentId": "0089193GDM", "originLocation": {"locationName": "sample", "address": {"addressLine1": "sample", "addressLine2": "sample", "city": "Sunnyvale", "stateCode": "CA", "countryCode": "US", "postalCode": "94086", "phone": "sample"}}, "shipmentPackages": [{"packageSequenceNumber": 1, "weight": 1, "weightUOM": "LB", "length": 1, "height": 1, "width": 1, "lengthUOM": "IN"}], "mode": "PARCEL"}
+  wfs.createQuote:
+    args: {"body": {"payload": {"shipmentId": "0606271GDM", "quoteType": "Parcel", "units": [{"destination": {"locationType": "DC", "addressLine1": "sample", "addressLine2": "sample", "city": "Chino", "stateOrProvince": "CA", "country": "US", "postalCode": "91708"}, "origin": {"addressLine1": "sample", "addressLine2": "sample", "city": "Sunnyvale", "country": "US", "postalCode": "95126", "stateOrProvince": "CA", "phone": "sample"}, "unitDetails": {"shipmentPackages": [{"packageSequenceNumber": 1, "weight": 1, "weightUOM": "lb", "length": 1, "height": 1, "width": 1, "lengthUOM": "IN", "packageType": "MIXED SKUS"}]}}]}}}
+  wfs.createShipment:
+    args: {"inboundOrderId": "8778881015027", "inboundServices": {"inventoryTransferService": "Y"}, "returnAddress": {"addressLine1": "sample", "addressLine2": "sample", "city": "Sunnyvale", "stateCode": "CA", "countryCode": "USA", "postalCode": "94086"}, "orderItems": [{"productId": "00894147009695", "productType": "GTIN", "sku": "WILL-SL969", "itemDesc": "Blue jeans", "itemQty": 10, "vendorPackQty": 10, "innerPackQty": 1, "expectedDeliveryDate": "2020-11-21T00:00:00.000Z", "addOnServices": [{"serviceType": "LABEL"}]}]}
+  wfs.createShipmentLabel:
+    args: {"shipmentId": "sample"}
+  wfs.downloadBillOfLading:
+    args: {"shipmentId": "0716575GDM", "mode": "LTL"}
+  wfs.downloadInventoryHealth:
+    args: {}
+  wfs.downloadLabel:
+    args: {"shipmentId": "0716575GDM", "labelType": "Carrier", "labelSize": "X4_6"}
+  wfs.downloadReconciliation:
+    args: {"monthYear": "01-2025"}
+  wfs.generateLabel:
+    args: {"payload": {"shipmentId": "sample", "labelType": "sample"}}
+  wfs.getBooking:
+    args: {"mode": "FTL", "shipmentId": "0803660GDM"}
+  wfs.getInventoryLog:
+    args: {"gtin": "sample", "offset": "0", "limit": "10"}
+  wfs.getLegacyLabel:
+    args: {"shipmentId": "sample"}
+  wfs.getLegacyQuote:
+    args: {"shipmentId": "sample", "mode": "sample"}
+  wfs.getPickupSchedule:
+    args: {"quoteType": "LTL", "shipmentId": "0716575GDM", "quoteId": "1385226257027837952"}
+  wfs.getQuotes:
+    args: {"quoteType": "Parcel", "shipmentId": "0569761GDM"}
+  wfs.getTracking:
+    args: {"shipmentId": "0569761GDM", "limit": 1, "offset": 1, "modeType": "Parcel"}
+  wfs.listShipmentErrors:
+    args: {"offset": "0", "limit": "10"}
+  wfs.listShipmentItems:
+    args: {"offset": "0", "limit": "10"}
+  wfs.listShipments:
+    args: {"offset": "0", "limit": "10"}
+  wfs.previewInbound:
+    args: {"header": {"headerAttributes": {"buId": "0", "martId": "0"}}, "payload": {"inboundOrderId": "WFS_P132398111-ITS1011", "returnAddress": {"addressLine1": "sample", "addressLine2": "sample", "city": "Sunnyvale", "stateCode": "CA", "countryCode": "US", "postalCode": "94086"}, "orderItems": [{"productId": "06484856148873", "productType": "GTIN", "sku": "SKU-06476211912694", "itemDesc": "tennis ball", "itemQty": 5, "vendorPackQty": 5, "innerPackQty": 1, "expectedDeliveryDate": "2023-05-25T15:33:33-07:00", "addOnServices": [{"serviceType": "LABEL"}]}]}}
+  wfs.printLegacyLabel:
+    args: {"shipmentId": "sample", "shipDate": "2026-12-01T00:00:00Z"}
+  wfs.searchHazmatItems:
+    args: {"query": {"field": "sku", "value": "06154035330299"}, "filters": [{"field": "status", "op": "equals", "values": ["PROHIBITED"]}], "sort": {"field": "createdAt", "order": "ASC"}}
+  wfs.updatePickup:
+    args: {"payload": {"shipmentId": "sample"}}
+  wfs.updateQuantity:
+    args: {"inboundOrderId": "123543", "shipmentId": "1234", "orderItems": [{"sku": "WILL-SL969", "updatedShipmentQty": 11}]}
+  wfs.updateTracking:
+    args: {"shipmentId": "12345", "carrierName": "sample", "trackingInfo": ["123"]}

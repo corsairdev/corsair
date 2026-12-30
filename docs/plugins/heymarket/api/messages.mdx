@@ -1,0 +1,514 @@
+---
+title: "Heymarket API: Messages"
+sidebarTitle: "Messages"
+description: "Heymarket API reference for Messages: 6 `heymarket.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heymarket API reference](/plugins/heymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`messages.count`
+
+Get the count of all messages for a team that would be returned with the query parameters provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.messages.count({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ascending?: boolean,
+  created_at?: string,
+  inbox_id?: number,
+  limit?: number,
+  order?: created_at | updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## getHistory
+
+`messages.getHistory`
+
+Get 50 recent messages from a conversation with a target phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.messages.getHistory({ phoneNumber: '14155551234', inboxID: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | — |
+| `inboxID` | `number` | Yes | — |
+| `timestamp` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  author?: string | null,
+  broadcast_id?: number | null,
+  conversation?: {
+    assigned?: number | null,
+    blocked?: boolean | null,
+    channel?: string | null,
+    created?: string | null,
+    creator?: number | null,
+    email_noti?: boolean | null,
+    id?: number | null,
+    inbox?: number | null,
+    last_inbound?: number | null,
+    local_id?: string | null,
+    members?: {
+      id?: any | null,
+      name?: any | null
+    }[] | null,
+    muted?: boolean | null,
+    name?: string | null,
+    noreply?: string | null,
+    op?: string | null,
+    read?: number | null,
+    replied?: boolean | null,
+    snooze_till?: string | null,
+    status?: string | null,
+    super?: number | null,
+    support?: boolean | null,
+    target?: string | null,
+    type?: string | null,
+    updated?: string | null
+  } | null,
+  custom?: {
+    data?: number[] | null,
+    type?: string | null
+  } | null,
+  date?: string | null,
+  flagged?: boolean | null,
+  hidden?: boolean | null,
+  id?: number | null,
+  length?: number | null,
+  link_url?: string | null,
+  local_id?: string | null,
+  media?: string | null,
+  phone?: string | null,
+  raw_error?: string | null,
+  status?: string | null,
+  super?: number | null,
+  support?: boolean | null,
+  target?: string | null,
+  target_errors?: Record<string, string> | null,
+  text?: string | null,
+  type?: string | null,
+  updated?: string | null,
+  user?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`messages.list`
+
+List team messages. An empty JSON body returns the most recent page. For a historical scan, set created_at to the start timestamp, order to created_at, and ascending to true. Keep that order and send the last message date as created_at on subsequent pages. The timestamp boundary is inclusive, so deduplicate by message ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.messages.list({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ascending?: boolean,
+  created_at?: string,
+  inbox_id?: number,
+  limit?: number,
+  order?: created_at | updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  author?: string | null,
+  broadcast_id?: number | null,
+  conversation?: {
+    assigned?: number | null,
+    blocked?: boolean | null,
+    channel?: string | null,
+    created?: string | null,
+    creator?: number | null,
+    email_noti?: boolean | null,
+    id?: number | null,
+    inbox?: number | null,
+    last_inbound?: number | null,
+    local_id?: string | null,
+    members?: {
+      id?: any | null,
+      name?: any | null
+    }[] | null,
+    muted?: boolean | null,
+    name?: string | null,
+    noreply?: string | null,
+    op?: string | null,
+    read?: number | null,
+    replied?: boolean | null,
+    snooze_till?: string | null,
+    status?: string | null,
+    super?: number | null,
+    support?: boolean | null,
+    target?: string | null,
+    type?: string | null,
+    updated?: string | null
+  } | null,
+  custom?: {
+    data?: number[] | null,
+    type?: string | null
+  } | null,
+  date?: string | null,
+  flagged?: boolean | null,
+  hidden?: boolean | null,
+  id?: number | null,
+  length?: number | null,
+  link_url?: string | null,
+  local_id?: string | null,
+  media?: string | null,
+  phone?: string | null,
+  raw_error?: string | null,
+  status?: string | null,
+  super?: number | null,
+  support?: boolean | null,
+  target?: string | null,
+  target_errors?: Record<string, string> | null,
+  text?: string | null,
+  type?: string | null,
+  updated?: string | null,
+  user?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`messages.send`
+
+Send an SMS or MMS to a contact, group, or list, or add a private comment. A bulk send can incur a message charge for each recipient.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.messages.send({
+	body: {
+		creator_id: 1,
+		inbox_id: 1,
+		phone_number: '16505551003',
+		text: 'My first api message',
+		local_id: '6d8d0429-3f15-4293-8d0b-38bf1dd5ca06',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  activity_id?: string,
+  ai_team_agent_id?: number,
+  author?: string,
+  chat_id?: number,
+  conv_name?: string,
+  creator_email?: string,
+  creator_id: number,
+  custom?: Record<string, JsonValue>,
+  gallery?: {
+    annotation_position?: string,
+    annotation_text?: string,
+    original_url?: string,
+    url?: string
+  }[],
+  inbox_id: number,
+  link_url?: string,
+  list_id?: number,
+  local_id?: string,
+  media_url?: string,
+  notify_all?: boolean,
+  opt_in?: boolean,
+  phone_number?: string,
+  prefer_contact_owner?: boolean,
+  private?: boolean,
+  signature_mode?: user | ai_agent,
+  survey_id?: number,
+  targets?: string[],
+  template_id?: number,
+  text?: string,
+  to?: string,
+  raw_text?: string,
+  user_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  gallery_url?: string | null,
+  id?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendEmail
+
+`messages.sendEmail`
+
+Send a 1:1 email message to an individual contact or existing conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.messages.sendEmail({
+	body: {
+		text: '<div>Hello from API</div>',
+		inbox: 123,
+		creator_id: 1234,
+		convo_id: 45362,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  creator_id: number,
+  inbox: number,
+  text: string,
+  raw_text?: string,
+  local_id?: string,
+  conv_title?: string,
+  targets?: string[],
+  convo_id?: number,
+  signature_mode?: user | ai_agent,
+  ai_team_agent_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  convo_id?: number | null,
+  queued?: boolean | null,
+  date?: string | null,
+  compliance_results?: {
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## toggleHidden
+
+`messages.toggleHidden`
+
+Hide or unhide a message. Each call flips the message's `hidden` flag: a
+visible message becomes hidden, and a hidden message becomes visible again.
+There are no separate hide and unhide routes, and the call is not idempotent.
+Read the message's current `hidden` value from `GET /v1/messages` or
+`POST /v1/messages/all` before you call it, then check `hidden` in the
+response to confirm the new state.
+
+**Risk:** `write`
+
+```ts
+await corsair.heymarket.api.messages.toggleHidden({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  author?: string | null,
+  broadcast_id?: number | null,
+  conversation?: {
+    assigned?: number | null,
+    blocked?: boolean | null,
+    channel?: string | null,
+    created?: string | null,
+    creator?: number | null,
+    email_noti?: boolean | null,
+    id?: number | null,
+    inbox?: number | null,
+    last_inbound?: number | null,
+    local_id?: string | null,
+    members?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    muted?: boolean | null,
+    name?: string | null,
+    noreply?: string | null,
+    op?: string | null,
+    read?: number | null,
+    replied?: boolean | null,
+    snooze_till?: string | null,
+    status?: string | null,
+    super?: number | null,
+    support?: boolean | null,
+    target?: string | null,
+    type?: string | null,
+    updated?: string | null
+  } | null,
+  custom?: {
+    data?: number[] | null,
+    type?: string | null
+  } | null,
+  date?: string | null,
+  flagged?: boolean | null,
+  hidden?: boolean | null,
+  id?: number | null,
+  length?: number | null,
+  link_url?: string | null,
+  local_id?: string | null,
+  media?: string | null,
+  phone?: string | null,
+  raw_error?: string | null,
+  status?: string | null,
+  super?: number | null,
+  support?: boolean | null,
+  target?: string | null,
+  target_errors?: Record<string, string> | null,
+  text?: string | null,
+  type?: string | null,
+  updated?: string | null,
+  user?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,975 @@
+{
+  "id": "timetastic",
+  "displayName": "Timetastic",
+  "description": "Check team availability, leave balances, holiday requests and webhook delivery history in Timetastic.",
+  "npmPackageName": "@corsair-dev/timetastic",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 16,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "users.list"
+    }
+  },
+  "api": [
+    {
+      "path": "timetastic.api.absences.list",
+      "shortPath": "absences.list",
+      "description": "Check daily absences over a range of up to 31 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "End",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "AbsenceQueryType",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ date: string, absences?: { absenceType?: string | null, start?: string | null, end?: string | null, detail?: string | null, entityId?: number | null, userId: number | null, userName?: string | null, startUtc?: string | null, endUtc?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "timetastic.api.allowances.list",
+      "shortPath": "allowances.list",
+      "description": "List current allowances by user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userId: number, userAllowances?: { year: number, allowance?: number | null, toils?: { total?: number | null, spent?: number | null, remaining?: number | null } | null, carryForward?: number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "timetastic.api.allowances.listByUser",
+      "shortPath": "allowances.listByUser",
+      "description": "List a user’s allowances.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ year: number, allowance?: number | null, toils?: { total?: number | null, spent?: number | null, remaining?: number | null } | null, carryForward?: number | null }[]"
+      }
+    },
+    {
+      "path": "timetastic.api.allowances.listByUserYear",
+      "shortPath": "allowances.listByUserYear",
+      "description": "List a user’s allowances for one year.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "year",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ year: number, allowance?: number | null, toils?: { total?: number | null, spent?: number | null, remaining?: number | null } | null, carryForward?: number | null }[]"
+      }
+    },
+    {
+      "path": "timetastic.api.allowances.listByYear",
+      "shortPath": "allowances.listByYear",
+      "description": "List allowances for the selected leave year.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "year",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userId: number, userAllowances?: { year: number, allowance?: number | null, toils?: { total?: number | null, spent?: number | null, remaining?: number | null } | null, carryForward?: number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "timetastic.api.departments.get",
+      "shortPath": "departments.get",
+      "description": "Get one department by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "organisationId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managerId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "bossId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "userCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "maxOff",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "timetastic.api.departments.list",
+      "shortPath": "departments.list",
+      "description": "List departments and staffing limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, organisationId?: number | null, name?: string | null, managerId?: number | null, bossId?: number | null, createdAt?: string | null, updatedAt?: string | null, archived?: boolean | null, userCount?: number | null, maxOff?: number | null }[]"
+      }
+    },
+    {
+      "path": "timetastic.api.events.list",
+      "shortPath": "events.list",
+      "description": "List webhook delivery states for the last 1 to 30 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "daysHistory",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, organisationId?: number | null, recordId?: number | null, userId?: number | null, retryCount?: number | null, eventType?: number | null, expiresAt?: string | null, timestamp?: string | null, isProcessed?: boolean | null, lastProcessedAt?: string | null, lastResponseCode?: number | null, nextAttempt?: string | null, type?: number | null }[]"
+      }
+    },
+    {
+      "path": "timetastic.api.holidays.get",
+      "shortPath": "holidays.get",
+      "description": "Get holiday request details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "dateRangeString",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startDateString",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endDateString",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "adjustedStartDateUtc",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "adjustedEndDateUtc",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requestedById",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "leaveTypeId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "deduction",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "actionerId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "declineReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "autoApproved",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "bookingUnit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "leaveType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "timetastic.api.holidays.list",
+      "shortPath": "holidays.list",
+      "description": "Filter holiday requests by user, date or status. Increment PageNumber from 1.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "DepartmentId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "LeaveTypeId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "DepartmentManagersOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "MyTeamOnly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "MyFavouritesOnly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "UserIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ExclusionUserIds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "NonArchivedUsersOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "Start",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "TransactionYear",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "End",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "PendingOrApproved | Pending | Approved | Cancelled | Declined | Any"
+          },
+          {
+            "key": "ApproverId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "holidays",
+            "optional": false,
+            "type": "{ id: number, dateRangeString?: string | null, startDateString?: string | null, endDateString?: string | null, startDate?: string | null, adjustedStartDateUtc?: string | null, startType?: string | null, endDate?: string | null, adjustedEndDateUtc?: string | null, endType?: string | null, userId?: number | null, userName?: string | null, requestedById?: number | null, leaveTypeId?: number | null, duration?: number | null, deduction?: number | null, actionerId?: number | null, createdAt?: string | null, updatedAt?: string | null, reason?: string | null, declineReason?: string | null, status?: string | null, autoApproved?: boolean | null, bookingUnit?: string | null, leaveType?: string | null }[] | null"
+          },
+          {
+            "key": "totalRecords",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pageNumber",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "nextPageLink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previousPageLink",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "timetastic.api.leaveTypes.get",
+      "shortPath": "leaveTypes.get",
+      "description": "Get a leave type and its approval rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organisationId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "deducted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "linkedToToil",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "requiresApproval",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "includeMaxOff",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPrivate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isInUse",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendarVisibility",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limitHours",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limitDays",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "timetastic.api.leaveTypes.list",
+      "shortPath": "leaveTypes.list",
+      "description": "List leave types with optional inactive entries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeInactive",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null, organisationId?: number | null, deducted?: boolean | null, linkedToToil?: boolean | null, requiresApproval?: boolean | null, includeMaxOff?: boolean | null, isPrivate?: boolean | null, active?: boolean | null, isInUse?: boolean | null, createdAt?: string | null, updatedAt?: string | null, color?: string | null, icon?: string | null, calendarVisibility?: number | null, limitHours?: number | null, limitDays?: number | null }[]"
+      }
+    },
+    {
+      "path": "timetastic.api.publicHolidays.get",
+      "shortPath": "publicHolidays.get",
+      "description": "Get one public holiday.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formattedDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bankHolidaySetId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "bankHolidaySetName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "timetastic.api.publicHolidays.list",
+      "shortPath": "publicHolidays.list",
+      "description": "List public holidays by year, country, user or calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "year",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "bankHolidaySetId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "useOrgLeaveYear",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string | null, date?: string | null, formattedDate?: string | null, createdAt?: string | null, updatedAt?: string | null, countryCode?: string | null, bankHolidaySetId?: number | null, bankHolidaySetName?: string | null }[]"
+      }
+    },
+    {
+      "path": "timetastic.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get one user and their leave settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "surname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "director",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "accountOwner",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "organisationId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "departmentId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "allowanceUnit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managerOfDepartments",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "bossOfDepartments",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "departmentName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "allowanceRemaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "hasLoggedOn",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isArchived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "approverId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "isApprover",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "deptManagerId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "deptBossId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hasPublicHolidays",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "userInitials",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currentYearAllowance",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "nextYearAllowance",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userLinkedWithGoogle",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "userManagedExternally",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "mfaEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "inviteSentTimeUtc",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inviteSentTimeHumanised",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "yearStart",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "accrualSystem",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isEmailConfirmed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "workingDays",
+            "optional": true,
+            "type": "{ dayOfWeek?: string | null, fromTimeAm?: number | null, toTimeAm?: number | null, fromTimePm?: number | null, toTimePm?: number | null, workingAm?: boolean | null, workingPm?: boolean | null }[] | null"
+          },
+          {
+            "key": "workSchedules",
+            "optional": true,
+            "type": "{ start?: string | null, repeat?: string | null, days?: { dayOfWeek?: string | null, fromTimeAm?: number | null, toTimeAm?: number | null, fromTimePm?: number | null, toTimePm?: number | null, workingAm?: boolean | null, workingPm?: boolean | null }[] | null }[] | null"
+          },
+          {
+            "key": "allowances",
+            "optional": true,
+            "type": "{ year: number, allowance?: number | null, remaining?: number | null, used?: number | null, toil?: { separated?: boolean | null, earned?: number | null, broughtForward?: number | null, spent?: number | null, remaining?: number | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "timetastic.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users by department and archival state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "departmentId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includeArchivedUsers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "onlyShowArchivedUsers",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, firstname?: string | null, surname?: string | null, admin?: boolean | null, director?: boolean | null, accountOwner?: boolean | null, organisationId?: number | null, departmentId?: number | null, allowanceUnit?: string | null, managerOfDepartments?: number[] | null, bossOfDepartments?: number[] | null, endDate?: string | null, departmentName?: string | null, allowanceRemaining?: number | null, hasLoggedOn?: boolean | null, isArchived?: boolean | null, approverId?: number | null, isApprover?: boolean | null, deptManagerId?: number | null, deptBossId?: number | null, startDate?: string | null, hasPublicHolidays?: boolean | null, userInitials?: string | null, countryCode?: string | null, currentYearAllowance?: number | null, nextYearAllowance?: number | null, userLinkedWithGoogle?: boolean | null, userManagedExternally?: boolean | null, mfaEnabled?: boolean | null, inviteSentTimeUtc?: string | null, inviteSentTimeHumanised?: string | null, yearStart?: number | null, accrualSystem?: boolean | null, isEmailConfirmed?: boolean | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

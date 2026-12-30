@@ -1,0 +1,1458 @@
+---
+title: "Mautic webhooks"
+sidebarTitle: "Webhooks"
+description: "Mautic incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Mautic plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/mautic/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `company`
+  - `deleted` (`company.deleted`)
+  - `markedForDeletion` (`company.markedForDeletion`)
+  - `saved` (`company.saved`)
+- `contact`
+  - `companyChanged` (`contact.companyChanged`)
+  - `deleted` (`contact.deleted`)
+  - `identified` (`contact.identified`)
+  - `pointsChanged` (`contact.pointsChanged`)
+  - `segmentChanged` (`contact.segmentChanged`)
+  - `subscriptionChanged` (`contact.subscriptionChanged`)
+  - `updated` (`contact.updated`)
+- `email`
+  - `opened` (`email.opened`)
+  - `sent` (`email.sent`)
+- `form`
+  - `submitted` (`form.submitted`)
+- `page`
+  - `visited` (`page.visited`)
+- `sms`
+  - `sent` (`sms.sent`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Company
+
+### Deleted
+
+`company.deleted`
+
+A company was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.company_post_delete` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.company_post_delete,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        company: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Marked For Deletion
+
+`company.markedForDeletion`
+
+A company was marked for deletion.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.company_soft_delete` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.company_soft_delete,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        company: {
+            markedForDeletion: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`company.saved`
+
+A company was created or changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.company_post_save` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.company_post_save,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        company: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact
+
+### Company Changed
+
+`contact.companyChanged`
+
+A contact joined or left a company.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.lead_company_change` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.lead_company_change,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        contact: {
+            companyChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`contact.deleted`
+
+A contact was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.lead_post_delete` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.lead_post_delete,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        contact: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Identified
+
+`contact.identified`
+
+A visitor became a known contact.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.lead_post_save_new` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.lead_post_save_new,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        contact: {
+            identified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Points Changed
+
+`contact.pointsChanged`
+
+A contact's points changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.lead_points_change` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.lead_points_change,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        contact: {
+            pointsChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Segment Changed
+
+`contact.segmentChanged`
+
+A contact joined or left a segment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.lead_list_change` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.lead_list_change,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        contact: {
+            segmentChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Subscription Changed
+
+`contact.subscriptionChanged`
+
+A contact opted in or out of a channel, such as email.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.lead_channel_subscription_changed` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.lead_channel_subscription_changed,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        contact: {
+            subscriptionChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`contact.updated`
+
+A contact changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.lead_post_save_update` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.lead_post_save_update,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        contact: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Email
+
+### Opened
+
+`email.opened`
+
+An email was opened. Mail programs can trigger this by themselves.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.email_on_open` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.email_on_open,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        email: {
+            opened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`email.sent`
+
+An email went out to a contact.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.email_on_send` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.email_on_send,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        email: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Form
+
+### Submitted
+
+`form.submitted`
+
+Someone submitted a form.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.form_on_submit` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.form_on_submit,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        form: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Page
+
+### Visited
+
+`page.visited`
+
+Someone viewed a page.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.page_on_hit` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.page_on_hit,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        page: {
+            visited: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sms
+
+### Sent
+
+`sms.sent`
+
+A text message went out to a contact.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `mautic.sms_on_send` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event: string,
+  contactId?: string | number | null,
+  companyId?: string | number | null,
+  segmentId?: string | number | null,
+  emailId?: string | number | null,
+  smsId?: string | number | null,
+  formId?: string | number | null,
+  submissionId?: string | number | null,
+  pageId?: string | number | null,
+  visitId?: string | number | null,
+  oldPoints?: number | string | null,
+  newPoints?: number | string | null,
+  channel?: string | null,
+  oldStatus?: string | null,
+  newStatus?: string | null,
+  change?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: mautic.sms_on_send,
+  items: {
+    event: string,
+    contactId?: string | number | null,
+    companyId?: string | number | null,
+    segmentId?: string | number | null,
+    emailId?: string | number | null,
+    smsId?: string | number | null,
+    formId?: string | number | null,
+    submissionId?: string | number | null,
+    pageId?: string | number | null,
+    visitId?: string | number | null,
+    oldPoints?: number | string | null,
+    newPoints?: number | string | null,
+    channel?: string | null,
+    oldStatus?: string | null,
+    newStatus?: string | null,
+    change?: string | null,
+    timestamp?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mautic({
+    webhookHooks: {
+        sms: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

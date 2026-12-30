@@ -1,0 +1,1745 @@
+{
+  "id": "lovable",
+  "displayName": "Lovable",
+  "description": "Manage Lovable projects and publishing, read workspace members, groups, and folders, review security scans, Security Center insights, and personal data findings, read site analytics, and receive signed project events and the before-message hook.",
+  "npmPackageName": "@corsair-dev/lovable",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 27,
+    "webhooks": 5,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "identity.get"
+    }
+  },
+  "api": [
+    {
+      "path": "lovable.api.analytics.getProject",
+      "shortPath": "analytics.getProject",
+      "description": "Read visitors, pageviews, pageviews per visit, session duration, and bounce rate for a published project as daily or hourly series.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string",
+            "description": "RFC 3339 timestamp, such as 2026-04-01T00:00:00Z."
+          },
+          {
+            "key": "ends_at",
+            "optional": false,
+            "type": "string",
+            "description": "RFC 3339 timestamp, such as 2026-04-01T00:00:00Z."
+          },
+          {
+            "key": "granularity",
+            "optional": true,
+            "type": "hourly | daily",
+            "description": "Bucket size. Lovable defaults to daily. hourly allows 31 days."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_series",
+            "optional": false,
+            "type": "{ visitors: { total: number, label: string, data: { timestamp: string, value: number }[] }, pageviews: { total: number, label: string, data: { timestamp: string, value: number }[] }, pageviews_per_visit: { total: number, label: string, data: { timestamp: string, value: number }[] }, session_duration: { total: number, label: string, data: { timestamp: string, value: number }[] }, bounce_rate: { total: number, label: string, data: { timestamp: string, value: number }[] } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.analytics.getProjectBreakdowns",
+      "shortPath": "analytics.getProjectBreakdowns",
+      "description": "Read the top 10 pages, referring domains, devices, and countries for a published project over whole UTC days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string",
+            "description": "RFC 3339 timestamp, such as 2026-04-01T00:00:00Z."
+          },
+          {
+            "key": "ends_at",
+            "optional": false,
+            "type": "string",
+            "description": "RFC 3339 timestamp, such as 2026-04-01T00:00:00Z."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "{ label: string, visitors: number }[]"
+          },
+          {
+            "key": "sources",
+            "optional": false,
+            "type": "{ label: string, visitors: number }[]"
+          },
+          {
+            "key": "devices",
+            "optional": false,
+            "type": "{ label: string, visitors: number }[]"
+          },
+          {
+            "key": "countries",
+            "optional": false,
+            "type": "{ label: string, visitors: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.analytics.getProjectRealtime",
+      "shortPath": "analytics.getProjectRealtime",
+      "description": "Read visitors per minute for the last 30 minutes and the number active in the last 5 minutes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": false,
+            "type": "{ timestamp: string, visitors: number }[]"
+          },
+          {
+            "key": "current_visitors",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.analytics.getWorkspace",
+      "shortPath": "analytics.getWorkspace",
+      "description": "Read traffic series for the whole workspace, including projects deleted since. Daily or hourly buckets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string",
+            "description": "RFC 3339 timestamp, such as 2026-04-01T00:00:00Z."
+          },
+          {
+            "key": "ends_at",
+            "optional": false,
+            "type": "string",
+            "description": "RFC 3339 timestamp, such as 2026-04-01T00:00:00Z."
+          },
+          {
+            "key": "granularity",
+            "optional": true,
+            "type": "hourly | daily",
+            "description": "Bucket size. Lovable defaults to daily. hourly allows 31 days."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_series",
+            "optional": false,
+            "type": "{ visitors: { total: number, label: string, data: { timestamp: string, value: number }[] }, pageviews: { total: number, label: string, data: { timestamp: string, value: number }[] }, pageviews_per_visit: { total: number, label: string, data: { timestamp: string, value: number }[] }, session_duration: { total: number, label: string, data: { timestamp: string, value: number }[] }, bounce_rate: { total: number, label: string, data: { timestamp: string, value: number }[] } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.deployments.get",
+      "shortPath": "deployments.get",
+      "description": "Read one publish started by deployments.publish. Poll no more than once every 2 seconds. status unknown means the result is not known yet.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deployment_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "error_class",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.deployments.publish",
+      "shortPath": "deployments.publish",
+      "description": "Build and deploy a project. Returns immediately with status running. Poll deployments.get until status is completed or error. Sending the same publish again can start another deployment.",
+      "riskLevel": "write",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "deployments.get",
+          "idArg": "deployment_id",
+          "statusPath": "status",
+          "done": ["completed"],
+          "failed": ["error"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "audience",
+            "optional": true,
+            "type": "public | workspace | custom",
+            "description": "Who can open the published app. Omit to keep the current audience."
+          },
+          {
+            "key": "audience_targets",
+            "optional": true,
+            "type": "{ type: group, id: string }[]"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "error_class",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.deployments.unpublish",
+      "shortPath": "deployments.unpublish",
+      "description": "Take a published app offline for every visitor. Publishing again brings the latest saved version back online, which may differ from the one that was live.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unpublished",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.deployments.update",
+      "shortPath": "deployments.update",
+      "description": "Change who can open the published app without rebuilding it. Where a workspace policy requires a publish to make an app public, this returns 409 and deployments.publish must be used instead.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "audience",
+            "optional": true,
+            "type": "public | workspace | custom"
+          },
+          {
+            "key": "audience_targets",
+            "optional": true,
+            "type": "{ type: group, id: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audience",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "audience_targets",
+            "optional": false,
+            "type": "{ type: group | user, id: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.identity.get",
+      "shortPath": "identity.get",
+      "description": "Read the API key that authenticated this call, its scopes, and the person it acts as. The secret is not returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scopes",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "owner",
+            "optional": false,
+            "type": "{ type: string, id: string, email: string | null, name: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.projects.createEmbedUrl",
+      "shortPath": "projects.createEmbedUrl",
+      "description": "Create a one-hour preview URL that loads in an iframe on one HTTPS origin. It does not grant editor or published-app access.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parent_origin",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "embed_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete a project. Where trash is available it can be restored in the editor. Otherwise the delete is permanent and custom domains disconnect immediately.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Read one project, including visibility, publish audience, preview URL, and latest commit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "owner_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "latest_screenshot_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "is_published",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "publish_audience",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "last_edited_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "latest_commit_sha",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "is_remix",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "preview_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "publish_audience_targets",
+            "optional": false,
+            "type": "{ type: group | user, id: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects in up to 10 workspaces, most recently edited first. The list can lag a recent create or delete.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 10 workspace ids. Repeat selects several workspaces."
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "(restricted | workspace_edit | workspace_view)[]"
+          },
+          {
+            "key": "is_published",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "publish_audience",
+            "optional": true,
+            "type": "(public | workspace | custom)[]"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "is_in_folder",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search text. Lovable ignores terms shorter than 3 characters."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size from 1 to 100. Lovable defaults to 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, workspace_id: string, owner_id: string | null, name: string | null, description: string | null, visibility: string | null, folder_id: string | null, latest_screenshot_url: string | null, is_published: boolean, publish_audience: string | null, created_at: string | null, last_edited_at: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ next_cursor: string | null, has_more: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.projects.listCollaborators",
+      "shortPath": "projects.listCollaborators",
+      "description": "List users with an explicit grant on this project and their access level. Group, folder, and workspace-role access is not included.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size from 1 to 100. Lovable defaults to 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id: string, name: string | null, email: string | null, access_level: owner | admin | write | read | none, is_workspace_member: boolean, is_internal: boolean, invited_at: string | null, accepted_at: string | null, invited_by_user_id: string | null, last_accessed_at: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ next_cursor: string | null, has_more: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.projects.listPiiLabels",
+      "shortPath": "projects.listPiiLabels",
+      "description": "List personal data findings in a project, newest first, including ignored and fixed ones. Each quote can contain the detected data unmasked. Enterprise plan with personal data detection on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size from 1 to 100. Lovable defaults to 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, source: string, quote: string | null, found_at: string, status: string }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ next_cursor: string | null, has_more: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Rename a project or change who can open it in the editor. Omitted fields stay as they are. This does not change who can open the published app.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Display name. Lovable also rejects links, domains, and characters outside its allowlist."
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "restricted | workspace_edit | workspace_view"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "owner_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "visibility",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "latest_screenshot_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "is_published",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "publish_audience",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "last_edited_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "latest_commit_sha",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "is_remix",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "preview_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "publish_audience_targets",
+            "optional": false,
+            "type": "{ type: group | user, id: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.security.getInsights",
+      "shortPath": "security.getInsights",
+      "description": "Read Security Center totals for a workspace and each finding type with its project count. Needs Security Center access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "review_priority",
+            "optional": true,
+            "type": "(needs_review | review_recommended | no_review_needed)[]",
+            "description": "Only finding types with these priorities. Summary counts stay workspace-wide."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "as_of",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "{ total_projects: { value: number, delta_30d: number, delta_window: string }, externally_published: { value: number, delta_30d: number, delta_window: string }, risk: { needs_review: number, review_recommended: number, no_review_needed: number }, workspace_members: { value: number, delta_30d: number, delta_window: string } }"
+          },
+          {
+            "key": "findings",
+            "optional": false,
+            "type": "{ id: string, review_priority: string, category: string, title: string, description: string, project_count: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.security.getScan",
+      "shortPath": "security.getScan",
+      "description": "Read one security scan. A completed scan can still have findings; read them with security.listScanFindings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scan_id",
+            "optional": false,
+            "type": "string",
+            "description": "Scan id from security.listScans."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requested_scanners",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "commit_sha",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "started_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "finished_at",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.security.listInsightProjects",
+      "shortPath": "security.listInsightProjects",
+      "description": "List workspace projects with review priority, finding counts, activity, connectors, and publish details. Enterprise plan. Filter by finding type, folder, audience, and more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size from 1 to 100. Lovable defaults to 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor from the previous page."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search project name and owner. A full project id matches that project."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "relevance | review_priority | name | publish_audience | last_edited_at | risk_factor_count | open_pii_finding_count | external_access_rank | edits_24h | edits_7d | edits_30d | visitors_24h | visitors_7d | visitors_30d | last_security_scan_at",
+            "description": "Sort field. relevance requires query."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Direction for sort_by. Lovable defaults to desc."
+          },
+          {
+            "key": "activity_group",
+            "optional": true,
+            "type": "(last_14_days | last_60_days | older)[]"
+          },
+          {
+            "key": "is_published",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "(restricted | workspace_edit | workspace_view)[]"
+          },
+          {
+            "key": "has_pii",
+            "optional": true,
+            "type": "boolean",
+            "description": "Answers 402 when personal data detection is not on the plan."
+          },
+          {
+            "key": "has_connectors",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "publish_audience",
+            "optional": true,
+            "type": "(public | workspace | custom)[]"
+          },
+          {
+            "key": "review_priority",
+            "optional": true,
+            "type": "(needs_review | review_recommended | no_review_needed | unscored)[]"
+          },
+          {
+            "key": "finding_type_id",
+            "optional": true,
+            "type": "string[]",
+            "description": "Finding type ids from security.getInsights."
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "is_in_folder",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string | null, description: string | null, url: string | null, owner: { display_name: string | null } | null, folder_id: string | null, visibility: string | null, is_published: boolean, publish_audience: string | null, last_edited_at: string | null, activity_group: string | null, edit_count: number, edits_24h: number, edits_7d: number, edits_30d: number, visitors_24h: number, visitors_7d: number, visitors_30d: number, message_count: number, review_priority: string | null, review_priority_explanation: { id: string, category: string, review_priority: string, label: string, detail: string, values: { error_count: number | null, warning_count: number | null, info_count: number | null, open_pii_finding_count: number | null, secret_count: number | null, connector_count: number | null, shared_user_count: number | null, edge_function_count: number | null } | null }[], connectors: string[], edge_functions: { name: string }[], last_security_scan_at: string | null, matched_reason: { id: string, category: string, review_priority: string, label: string, detail: string, values: { error_count: number | null, warning_count: number | null, info_count: number | null, open_pii_finding_count: number | null, secret_count: number | null, connector_count: number | null, shared_user_count: number | null, edge_function_count: number | null } | null } | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ next_cursor: string | null, has_more: boolean }"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "as_of",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "activity_as_of",
+            "optional": false,
+            "type": "{ edits_as_of: string | null, visitors_as_of: string | null } | null"
+          },
+          {
+            "key": "applied_finding",
+            "optional": false,
+            "type": "{ id: string, review_priority: string, category: string, title: string, description: string, project_count: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.security.listScanFindings",
+      "shortPath": "security.listScanFindings",
+      "description": "List the findings in one scan snapshot, including reused, fixed, ignored, and suppressed ones, ordered by scanner.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scan_id",
+            "optional": false,
+            "type": "string",
+            "description": "Scan id from security.listScans."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size from 1 to 100. Lovable defaults to 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, scanner_name: string, status: string, level: string, category: string | null, name: string, description: string | null, created_at: string, updated_at: string }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ next_cursor: string | null, has_more: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.security.listScans",
+      "shortPath": "security.listScans",
+      "description": "List security scans for a project, newest first, with status, commit, and requested checks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size from 1 to 100. Lovable defaults to 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, status: string, requested_scanners: string[], commit_sha: string | null, started_at: string, finished_at: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ next_cursor: string | null, has_more: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Read one workspace, including plan, project count, SSO, and publishing policy. Usage fields are null without permission to view usage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "image_url",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "plan",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "num_projects",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "default_project_visibility",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "publishing_policy",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enforce_sso",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_pii",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "num_seats",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "default_monthly_member_credit_limit",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "billing_period_starts_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "billing_period_ends_at",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.workspaces.getMember",
+      "shortPath": "workspaces.getMember",
+      "description": "Read one active workspace member by the user id from workspaces.listMembers. Unknown or inactive members answer 404.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "Public user UUID returned as user_id by workspaces.listMembers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "List workspaces this key can access, oldest membership first. A workspace-scoped key returns only its own workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size from 1 to 100. Lovable defaults to 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, description: string | null, image_url: string | null, plan: string, num_projects: number, created_at: string, updated_at: string }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ next_cursor: string | null, has_more: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.workspaces.listFolders",
+      "shortPath": "workspaces.listFolders",
+      "description": "List folders in a workspace, sorted by name. Match a folder id against the folder_id of projects. Restricted folders appear only to people who can see them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size from 1 to 100. Lovable defaults to 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, parent_id: string | null, created_at: string, updated_at: string }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ next_cursor: string | null, has_more: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.workspaces.listGroups",
+      "shortPath": "workspaces.listGroups",
+      "description": "List groups in a workspace with member counts. A group id is the target id for a custom publish audience.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size from 1 to 100. Lovable defaults to 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, workspace_id: string, name: string, description: string | null, scim_external_id: string | null, member_count: number, created_at: string, updated_at: string }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ next_cursor: string | null, has_more: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lovable.api.workspaces.listMembers",
+      "shortPath": "workspaces.listMembers",
+      "description": "List accepted workspace members with role, name, email, and join date. Filter by role, SCIM provisioning, or a name or email search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size from 1 to 100. Lovable defaults to 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "pagination.next_cursor from the previous page."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search by display name, username, or email. Terms shorter than 3 characters are ignored."
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "(workspace_owner | workspace_admin | workspace_editor | workspace_viewer | external_collaborator | owner | admin | editor | member | viewer | collaborator)[]",
+            "description": "Roles to match. The legacy names owner, admin, editor, member, viewer, and collaborator are aliases."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "name | display_name | joined_at | role | relevance",
+            "description": "Sort field. relevance requires query."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Direction for sort_by. Lovable defaults to desc."
+          },
+          {
+            "key": "scim_managed",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for members provisioned by the identity provider, false for the rest."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id: string, type: string, name: string | null, email: string | null, role: string, joined_at: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ next_cursor: string | null, has_more: boolean }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "lovable.webhooks.messages.beforeSubmit",
+      "shortPath": "messages.beforeSubmit",
+      "description": "Synchronous hook before a chat message reaches the agent. Answers allow or deny from decideMessage (allow when unset). The event carries ids and the decision, not the message text.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "message.before_submit.v1"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id: string, message_id: string, thread_id: string, attachment_count: number, decision: allow | deny }"
+          }
+        ]
+      },
+      "usageExample": "lovable({\n    webhookHooks: {\n        messages: {\n            beforeSubmit: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "lovable.webhooks.projects.created",
+      "shortPath": "projects.created",
+      "description": "A project was created in the workspace.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "project.created.v1"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ created_at: string }"
+          }
+        ]
+      },
+      "usageExample": "lovable({\n    webhookHooks: {\n        projects: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "lovable.webhooks.projects.deleted",
+      "shortPath": "projects.deleted",
+      "description": "A project was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "project.deleted.v1"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ deleted_at: string }"
+          }
+        ]
+      },
+      "usageExample": "lovable({\n    webhookHooks: {\n        projects: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "lovable.webhooks.projects.published",
+      "shortPath": "projects.published",
+      "description": "A project deployment finished and the app is published.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "project.published.v1"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ published_at: string }"
+          }
+        ]
+      },
+      "usageExample": "lovable({\n    webhookHooks: {\n        projects: {\n            published: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "lovable.webhooks.projects.transferred",
+      "shortPath": "projects.transferred",
+      "description": "A project moved from one workspace to another.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "project.workspace_transferred.v1"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ transferred_at: string, source_workspace_id: string, destination_workspace_id: string }"
+          }
+        ]
+      },
+      "usageExample": "lovable({\n    webhookHooks: {\n        projects: {\n            transferred: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

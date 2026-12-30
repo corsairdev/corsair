@@ -1,0 +1,741 @@
+{
+  "id": "methodcrm",
+  "displayName": "Method CRM",
+  "description": "Read and change the records of a Method CRM account: customers, leads, contacts, estimates, invoices, activities, custom tables and files.",
+  "npmPackageName": "@corsair-dev/methodcrm",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 21,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developer.method.me",
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "methodcrm.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read which user and account this connection belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "methodcrm.api.activities.create",
+      "shortPath": "activities.create",
+      "description": "Log a call, note or to-do. Send both Contacts_RecordID and Entity_RecordID, or it does not show in the history of the company. The text goes in Comments and the time in DueDateStart. Copy ActivityType_RecordID from an activity of the same kind. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "methodcrm.api.activities.update",
+      "shortPath": "activities.update",
+      "description": "Change an activity. Only the fields you send change. A field the table does not have is refused before anything is sent. Routines that are set up in the account may react to it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number",
+            "description": "RecordId of the record"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "methodcrm.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Add another person to a customer, lead or vendor that is there already. Link them with Entity_RecordID. For a new lead use leads.create. The main contact of a customer may be sent to QuickBooks, and with QuickBooks Desktop a second one too. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "methodcrm.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Change a contact. Only the fields you send change. Consent, portal access and the company it belongs to are changed with records.update. The main contact of a customer may be sent to QuickBooks, and with QuickBooks Desktop a second one too. A field the table does not have is refused before anything is sent. Routines that are set up in the account may react to it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number",
+            "description": "RecordId of the record"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "methodcrm.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete a file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "methodcrm.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download a file. The link in the reply works for 20 minutes, for anyone who has it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of the file, from files.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "methodcrm.api.files.getUrl",
+      "shortPath": "files.getUrl",
+      "description": "Get a download link for a file. It works for 20 minutes, for anyone who has it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "methodcrm.api.files.list",
+      "shortPath": "files.list",
+      "description": "List the files attached to a record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Table name"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number",
+            "description": "RecordId of the record"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, filename?: string | null, fileExtension?: string | null, size?: number | string | null, createdBy?: string | null, modifiedBy?: string | null, createdDate?: string | null, lastModifiedDate?: string | null, tenantId?: number | string | null, links?: { tableName?: string | null, recordId?: number | string | null, attachToEmail?: boolean | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "methodcrm.api.files.setAttachToEmail",
+      "shortPath": "files.setAttachToEmail",
+      "description": "Say whether a file goes along when its record is emailed to someone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tableName: string, recordId: number, attachToEmail: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "methodcrm.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Attach a file of up to 50 MB to a record. It does not go along when the record is emailed, unless files.setAttachToEmail says so.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the table, from tables.list."
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number",
+            "description": "The RecordID of the record."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fileExtension",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "methodcrm.api.leads.create",
+      "shortPath": "leads.create",
+      "description": "Create a lead. Method makes its contact as well: find it with a filter on Entity_RecordID. Leads are not sent to QuickBooks or Xero. The account decides which fields are required. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "methodcrm.api.records.count",
+      "shortPath": "records.count",
+      "description": "Count the records in a table that match a filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Table name"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Such as FirstName eq 'Amy' and TotalBalance gt 100. There are eq, ne, gt, ge, lt, le, and, or, not, contains(Name,'RT'), startswith and endswith. Text and times go in single quotes. A time without an offset counts as UTC. For a dropdown, compare the field that ends in _RecordID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "methodcrm.api.records.create",
+      "shortPath": "records.create",
+      "description": "Create a record in any table, such as a customer, estimate, invoice or payment. Lines go along in a list named after their table with two underscores, such as __InvoiceLine, 50 at most. Records of QuickBooks and Xero tables are sent there by themselves. By its name, IsToBeEmailed puts an invoice or estimate in line to be emailed to the customer: set it only when the user asks for that. IsOptOutOfMarketing and IsOptOutOfBilling hold what a person agreed to: false means that they get those emails again. Tables of users, roles, permissions and API keys are refused. A field the table does not have is refused before anything is sent. The reply is the RecordID of the new one. Routines that are set up in the account may react to it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Table name"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "methodcrm.api.records.delete",
+      "shortPath": "records.delete",
+      "description": "Delete a record from a table. It cannot be brought back. For customers Method says: with QuickBooks Online a delete only makes the customer inactive and adds \"Deleted\" to the name, and with QuickBooks Desktop one with transactions cannot be deleted. Invoices of a deleted customer and activities of a deleted contact stay, without their link. An invoice is probably deleted in QuickBooks too. Tables of users, roles, permissions and API keys are refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Table name"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number",
+            "description": "RecordId of the record"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "methodcrm.api.records.get",
+      "shortPath": "records.get",
+      "description": "Read one record. expand adds the lines of a table that belongs to it, such as InvoiceLine for an invoice, 50 at most.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Table name"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number",
+            "description": "RecordId of the record"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields. Without it every field comes back, which can be hundreds."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string",
+            "description": "One table whose records point at this one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "methodcrm.api.records.query",
+      "shortPath": "records.query",
+      "description": "Find records in a table, or count and sum them. nextLink is null on the last page. Otherwise it holds the skip or skiptoken for the next one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Table name"
+          },
+          {
+            "key": "apply",
+            "optional": true,
+            "type": "string",
+            "description": "Counts and sums, such as aggregate(Amount with sum as Total) or groupby((Customer), aggregate($count as Invoices)). filter then works on the result."
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields. Without it every field comes back, which can be hundreds."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Such as FirstName eq 'Amy' and TotalBalance gt 100. There are eq, ne, gt, ge, lt, le, and, or, not, contains(Name,'RT'), startswith and endswith. Text and times go in single quotes. A time without an offset counts as UTC. For a dropdown, compare the field that ends in _RecordID."
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string",
+            "description": "Such as RecordID asc. Give one to keep the pages stable."
+          },
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Records to return, 100 at most. The default is 10."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Records to leave out first. Take it from nextLink."
+          },
+          {
+            "key": "skiptoken",
+            "optional": true,
+            "type": "string",
+            "description": "Where the next page starts. Take it from nextLink, unchanged, and keep the other fields as they were."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "methodcrm.api.records.sync",
+      "shortPath": "records.sync",
+      "description": "Send a record to QuickBooks or Xero now. For invoices and estimates it also works out the total. Records are sent by themselves, so this is only for when it cannot wait.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "TableName"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number",
+            "description": "RecordId of the record"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "methodcrm.api.records.update",
+      "shortPath": "records.update",
+      "description": "Change a record in any table. Only the fields you send change. Lines in a list such as __InvoiceLine are changed when they have a RecordID and added when they have none. Lines you leave out stay. Records of QuickBooks and Xero tables are sent there by themselves. By its name, IsToBeEmailed puts an invoice or estimate in line to be emailed to the customer: set it only when the user asks for that. IsOptOutOfMarketing and IsOptOutOfBilling hold what a person agreed to: false means that they get those emails again. Tables of users, roles, permissions and API keys are refused. A field the table does not have is refused before anything is sent. Routines that are set up in the account may react to it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Table name"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number",
+            "description": "RecordId of the record"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "methodcrm.api.tables.getFields",
+      "shortPath": "tables.getFields",
+      "description": "List the fields of a table: their type, if they are required, and if they can be set or changed. Look here before you write.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "table",
+            "optional": false,
+            "type": "string",
+            "description": "Table name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "canCreate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "canUpdate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "canDelete",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name?: string | null, type?: string | null, description?: string | null, required?: boolean | null, unique?: boolean | null, creatable?: boolean | null, mutable?: boolean | null, maxSize?: number | string | null, defaultValue?: string | null, references?: string | null, referencesField?: string | null, source?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "methodcrm.api.tables.list",
+      "shortPath": "tables.list",
+      "description": "List the tables of the account, with where they come from: QuickBooks, Xero, Method or Custom. Tables where canCreate, canUpdate and canDelete are false can only be read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ name?: string | null, source?: string | null, canCreate?: boolean | null, canUpdate?: boolean | null, canDelete?: boolean | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

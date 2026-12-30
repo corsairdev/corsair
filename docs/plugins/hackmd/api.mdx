@@ -1,0 +1,605 @@
+---
+title: "HackMD API reference"
+sidebarTitle: "API"
+description: "API reference for the HackMD plugin in Corsair: every `hackmd.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### me
+
+`account.me`
+
+Read account status
+
+**Risk:** `read`
+
+```ts
+await corsair.hackmd.api.account.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `upgraded` | `boolean` | Yes | — |
+
+
+
+---
+
+## Folders
+
+### create
+
+`folders.create`
+
+Create a personal folder
+
+**Risk:** `write`
+
+```ts
+await corsair.hackmd.api.folders.create({ name: 'Notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `parentFolderId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `parentFolderId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `number` | No | — |
+| `updatedAt` | `number` | No | — |
+| `isPinned` | `boolean` | No | — |
+
+
+
+---
+
+### get
+
+`folders.get`
+
+Get a folder
+
+**Risk:** `read`
+
+```ts
+await corsair.hackmd.api.folders.get({ folderId: 'f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `parentFolderId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `number` | No | — |
+| `updatedAt` | `number` | No | — |
+| `isPinned` | `boolean` | No | — |
+
+
+
+---
+
+### list
+
+`folders.list`
+
+List personal folders
+
+**Risk:** `read`
+
+```ts
+await corsair.hackmd.api.folders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  parentFolderId?: string | null,
+  description?: string | null,
+  createdAt?: number,
+  updatedAt?: number,
+  isPinned?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rename
+
+`folders.rename`
+
+Rename a folder
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackmd.api.folders.rename({ folderId: 'f1', name: 'Drafts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `202` | Yes | — |
+
+
+
+---
+
+## Notes
+
+### create
+
+`notes.create`
+
+Create a personal note
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackmd.api.notes.create({
+	title: 'Plan',
+	content: '# Plan',
+	writePermission: 'owner',
+	readPermission: 'owner',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `readPermission` | `owner \| signed_in \| guest` | Yes | — |
+| `writePermission` | `owner \| signed_in \| guest` | Yes | — |
+| `parentFolderId` | `string` | No | — |
+| `description` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title: string,
+  tags?: string[],
+  lastChangedAt?: number,
+  publishedAt?: number | null,
+  readPermission: owner | signed_in | guest,
+  writePermission: owner | signed_in | guest,
+  revision?: number | null
+} | {
+  note: {
+    id: string,
+    title: string,
+    tags?: string[],
+    lastChangedAt?: number,
+    publishedAt?: number | null,
+    readPermission: owner | signed_in | guest,
+    writePermission: owner | signed_in | guest,
+    revision?: number | null
+  },
+  error: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Trash a note
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackmd.api.notes.delete({ noteId: 'n1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`notes.get`
+
+Read note metadata and optional revision
+
+**Risk:** `read`
+
+```ts
+await corsair.hackmd.api.notes.get({ noteId: 'n1', includeRevision: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+| `includeRevision` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `tags` | `string[]` | No | — |
+| `lastChangedAt` | `number` | No | — |
+| `publishedAt` | `number \| null` | No | — |
+| `readPermission` | `owner \| signed_in \| guest` | Yes | — |
+| `writePermission` | `owner \| signed_in \| guest` | Yes | — |
+| `revision` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`notes.list`
+
+List personal note metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.hackmd.api.notes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title: string,
+  tags?: string[],
+  lastChangedAt?: number,
+  publishedAt?: number | null,
+  readPermission: owner | signed_in | guest,
+  writePermission: owner | signed_in | guest,
+  revision?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### restore
+
+`notes.restore`
+
+Restore a trashed note
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackmd.api.notes.restore({ noteId: 'n1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### update
+
+`notes.update`
+
+Replace note content
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackmd.api.notes.update({ noteId: 'n1', content: '# Revised' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `202` | Yes | — |
+
+
+
+---
+
+## Team Notes
+
+### create
+
+`teamNotes.create`
+
+Create a team note
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackmd.api.teamNotes.create({
+	teampath: 'docs',
+	title: 'Plan',
+	content: '# Plan',
+	writePermission: 'owner',
+	readPermission: 'owner',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teampath` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `readPermission` | `owner \| signed_in \| guest` | Yes | — |
+| `writePermission` | `owner \| signed_in \| guest` | Yes | — |
+| `parentFolderId` | `string` | No | — |
+| `description` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title: string,
+  tags?: string[],
+  lastChangedAt?: number,
+  publishedAt?: number | null,
+  readPermission: owner | signed_in | guest,
+  writePermission: owner | signed_in | guest,
+  revision?: number | null
+} | {
+  note: {
+    id: string,
+    title: string,
+    tags?: string[],
+    lastChangedAt?: number,
+    publishedAt?: number | null,
+    readPermission: owner | signed_in | guest,
+    writePermission: owner | signed_in | guest,
+    revision?: number | null
+  },
+  error: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`teamNotes.list`
+
+List team note metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.hackmd.api.teamNotes.list({ teampath: 'docs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teampath` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title: string,
+  tags?: string[],
+  lastChangedAt?: number,
+  publishedAt?: number | null,
+  readPermission: owner | signed_in | guest,
+  writePermission: owner | signed_in | guest,
+  revision?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Teams
+
+### list
+
+`teams.list`
+
+List teams
+
+**Risk:** `read`
+
+```ts
+await corsair.hackmd.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  path: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Versions
+
+### create
+
+`versions.create`
+
+Name a saved revision
+
+**Risk:** `write`
+
+```ts
+await corsair.hackmd.api.versions.create({ noteId: 'n1', name: 'Draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `base` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---

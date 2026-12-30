@@ -4,6 +4,8 @@ import {
 	listAccountSummaries,
 	upsertAccount,
 } from '../core/account-lookup';
+import { OAuthLoginChangedError } from '../core/auth/key-manager';
+import { rotationFingerprint } from '../core/auth/oauth-token-cache';
 import { getCallableProperty } from '../core/utils/callable';
 import {
 	getCorsairInternal,
@@ -210,27 +212,44 @@ export async function processManagedOAuthDelivery(
 	}
 
 	const extraAccountFields = plugin.authConfig?.[authType]?.account ?? [];
+	// Hub sends a sign-in again when it sees no reply. The same tokens get the same
+	// name, so a repeat that finds no link doesn't cancel the first one's.
+	const grant = { accessToken, refreshToken: refreshToken ?? null };
+	const login = rotationFingerprint(grant, grant);
 	const accountKm = createAccountKeyManager({
-		account: account ? { ref: account.id } : undefined,
+		account: account
+			? {
+					ref: account.id,
+					deliveryRowId: accountId,
+				}
+			: undefined,
 		authType,
 		integrationName: pluginId,
 		tenantId,
 		kek: internal.kek,
 		database: internal.database,
 		extraAccountFields,
+		login,
 	});
 
-	await accountKm.set_access_token(accessToken);
-	if (refreshToken) {
-		await accountKm.set_refresh_token(refreshToken);
-	}
-	if (expiresIn) {
-		await accountKm.set_expires_at(
-			String(Math.floor(Date.now() / 1000) + expiresIn),
+	const expiresAt = expiresIn
+		? String(Math.floor(Date.now() / 1000) + expiresIn)
+		: undefined;
+	if ('saveManagedTokens' in accountKm && accountKm.saveManagedTokens) {
+		// A refresh must see the complete old or new grant, even mid-delivery.
+		await accountKm.saveManagedTokens(
+			{
+				access_token: accessToken,
+				refresh_token: refreshToken,
+				scope,
+			},
+			expiresAt,
 		);
-	}
-	if (scope) {
-		await accountKm.set_scope(scope);
+	} else {
+		await accountKm.set_access_token(accessToken);
+		if (refreshToken) await accountKm.set_refresh_token(refreshToken);
+		if (expiresAt) await accountKm.set_expires_at(expiresAt);
+		if (scope) await accountKm.set_scope(scope);
 	}
 	if (userAccessToken && extraAccountFields.includes('user_token')) {
 		await getCallableProperty(accountKm, 'set_user_token')?.(userAccessToken);
@@ -264,12 +283,16 @@ export async function processManagedOAuthDelivery(
 					pluginId,
 					tenantId,
 					link: tenantLink,
+					expectedLogin: login,
 					authType,
 					extraAccountFields,
 					accountId,
 					accountRef: account?.id,
 				});
 			} catch (error) {
+				// The newer login reports its own link. Any other failure is only
+				// about our copy, and Hub can still route by its own.
+				if (error instanceof OAuthLoginChangedError) throw error;
 				console.warn(
 					`[corsair:managed-oauth] Failed to persist webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
 					error,
@@ -289,7 +312,7 @@ export async function processManagedOAuthDelivery(
 		}
 	} catch (error) {
 		console.warn(
-			`[corsair:managed-oauth] Failed to resolve webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
+			`[corsair:managed-oauth] Failed to resolve or store webhook tenant link for '${pluginId}' tenant '${tenantId}':`,
 			error,
 		);
 	}

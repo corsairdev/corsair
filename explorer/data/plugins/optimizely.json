@@ -1,0 +1,6565 @@
+{
+  "id": "optimizely",
+  "displayName": "Optimizely",
+  "description": "Manage Optimizely Web Experimentation projects, test variations, audiences, custom events and results with REST API v2.",
+  "npmPackageName": "@corsair-dev/optimizely",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 97,
+    "webhooks": 1,
+    "db": 0
+  },
+  "docsUrl": "https://docs.optimizely.com/web-experimentation/api/get-started",
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_secret"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Personal access token"
+      }
+    },
+    "check": {
+      "op": "projects.list",
+      "args": {
+        "page": 1,
+        "per_page": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "optimizely.api.attributes.archive",
+      "shortPath": "attributes.archive",
+      "description": "Archive Attribute by ID. Removes the resource from active use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribute_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.attributes.create",
+      "shortPath": "attributes.create",
+      "description": "Create an Attribue.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, key: string, name?: string, project_id: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "condition_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.attributes.get",
+      "shortPath": "attributes.get",
+      "description": "Get Attribute by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribute_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "condition_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.attributes.list",
+      "shortPath": "attributes.list",
+      "description": "List Attributes under a Project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ archived?: boolean | null, condition_type?: string | null, description?: string | null, id?: number | string | \"\" | null, key?: string | null, last_modified?: string | null, name?: string | null, project_id?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.attributes.update",
+      "shortPath": "attributes.update",
+      "description": "Update an Attribute by ID. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribute_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, key?: string, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "condition_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.attributes.updateDescription",
+      "shortPath": "attributes.updateDescription",
+      "description": "Edit only the description without changing delivery, visibility, permissions or traffic.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribute_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "condition_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.attribution.getVisitor",
+      "shortPath": "attribution.getVisitor",
+      "description": "Get a list of experiments within a project a visitor has been exposed to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "visitor_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "bucketing_history",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "visitor_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.audiences.create",
+      "shortPath": "audiences.create",
+      "description": "Create an Audience for a Project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, conditions?: string, description?: string, for_journey?: boolean, is_classic?: boolean, name?: string, project_id: number | string, segmentation?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "for_journey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "segmentation",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.audiences.get",
+      "shortPath": "audiences.get",
+      "description": "Get metadata for a single Audience.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audience_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "for_journey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "segmentation",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.audiences.list",
+      "shortPath": "audiences.list",
+      "description": "List Audiences for a Project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "for_journey",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ archived?: boolean | null, conditions?: string | null, created?: string | null, description?: string | null, experiment_count?: number | null, for_journey?: boolean | null, id?: number | string | null, is_classic?: boolean | null, last_modified?: string | null, name?: string | null, project_id?: number | string | null, segmentation?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.audiences.update",
+      "shortPath": "audiences.update",
+      "description": "Update an Audience for a Project. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audience_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, conditions?: string, description?: string, for_journey?: boolean, name?: string, segmentation?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "for_journey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "segmentation",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.audiences.updateDescription",
+      "shortPath": "audiences.updateDescription",
+      "description": "Edit only the description without changing delivery, visibility, permissions or traffic.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audience_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "for_journey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "segmentation",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.billing.plan",
+      "shortPath": "billing.plan",
+      "description": "Get Plan and Usage information for all products, only accessible for Administrators on the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "plan_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product_usages",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unit_of_measurement",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.billing.summary",
+      "shortPath": "billing.summary",
+      "description": "Get Impressions Usage Summary by account id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowance",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_update_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "usage_percentage",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.billing.usage",
+      "shortPath": "billing.usage",
+      "description": "Get Impressions Usage by account id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "usage_date_from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "usage_date_to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ experiment_id?: number | string | null, experiment_name?: string | null, experiment_status?: string | null, impression_count?: number | null, platform?: string | null, project_id?: number | string | null, project_name?: string | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.campaigns.archive",
+      "shortPath": "campaigns.archive",
+      "description": "Archive Campaign by ID. Removes the resource from active use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.campaigns.create",
+      "shortPath": "campaigns.create",
+      "description": "Create the campaign. The start and publish actions change the live website for targeted visitors. Pause stops delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": true,
+            "type": "publish | start | pause"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, changes?: JsonValue[], custom_field_values?: Record<string, JsonValue>, description?: string, experiment_priorities?: JsonValue[], for_journey?: boolean, holdback?: number, journey_id?: string, metrics?: JsonValue[], name?: string, page_ids?: JsonValue[], project_id: number | string, type?: string, url_targeting?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "concluded",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "concluded_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_conclusions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_results_outcome",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_field_values",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "earliest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_priorities",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "for_journey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "holdback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "journey_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url_targeting",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.campaigns.exportResults",
+      "shortPath": "campaigns.exportResults",
+      "description": "Get results for a Campaign as a CSV. A pending computation or no data returns null. Retry later.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "browser",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attribute_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "attribute_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "segment_conditions",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Get metadata for a single Campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "concluded",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "concluded_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_conclusions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_results_outcome",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_field_values",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "earliest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_priorities",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "for_journey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "holdback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "journey_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url_targeting",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "Get a list of all the Campaigns in a Project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "for_journey",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ archived?: boolean | null, changes?: JsonValue[] | null, concluded?: boolean | null, concluded_at?: string | null, concluded_by?: string | null, concluded_conclusions?: string | null, concluded_results_outcome?: string | null, created?: string | null, custom_field_values?: Record<string, JsonValue> | string | null, description?: string | null, earliest?: string | null, experiment_priorities?: JsonValue[] | null, for_journey?: boolean | null, holdback?: number | null, id?: number | string | null, journey_id?: string | null, last_modified?: string | null, latest?: string | null, metrics?: JsonValue[] | null, name?: string | null, page_ids?: JsonValue[] | null, project_id?: number | string | null, status?: string | null, type?: string | null, url_targeting?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.campaigns.results",
+      "shortPath": "campaigns.results",
+      "description": "Get results for a Campaign. A pending computation or no data returns null. Retry later.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "browser",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attribute_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "attribute_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "segment_conditions",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_stale",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.campaigns.shareResults",
+      "shortPath": "campaigns.shareResults",
+      "description": "This link allows read-only access for anyone to view the results, even if they don't have an Optimizely account. Because anyone can use the link, be careful where you share it. Anyone with this link can see the results. Keep it private.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.campaigns.update",
+      "shortPath": "campaigns.update",
+      "description": "Update the campaign. The start and publish actions change the live website for targeted visitors. Pause stops delivery. Resume restores delivery. Unarchive requires an empty body.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "publish | start | pause | resume | unarchive"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ changes?: JsonValue[], concluded?: boolean, concluded_conclusions?: string, concluded_results_outcome?: string, description?: string, experiment_priorities?: JsonValue[], for_journey?: boolean, holdback?: number, journey_id?: string, metrics?: JsonValue[], name?: string, page_ids?: JsonValue[], url_targeting?: Record<string, JsonValue> }",
+            "description": "Defaults to {}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "concluded",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "concluded_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_conclusions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_results_outcome",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_field_values",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "earliest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_priorities",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "for_journey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "holdback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "journey_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url_targeting",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.campaigns.updateDescription",
+      "shortPath": "campaigns.updateDescription",
+      "description": "Edit only the description without changing delivery, visibility, permissions or traffic.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "concluded",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "concluded_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_conclusions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concluded_results_outcome",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_field_values",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "earliest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_priorities",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "for_journey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "holdback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "journey_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url_targeting",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.changes.list",
+      "shortPath": "changes.list",
+      "description": "Get a list of changes for a given project using optional filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "entity_type",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "entity",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ change_type?: string | null, changes?: JsonValue[] | null, created?: string | null, entity?: Record<string, JsonValue> | null, id?: number | string | \"\" | null, project_id?: number | string | \"\" | null, revisions?: Record<string, JsonValue> | null, source?: string | null, summary?: string | null, user?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.customEvents.archive",
+      "shortPath": "customEvents.archive",
+      "description": "Archive a Custom Event. Removes the resource from active use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.customEvents.create",
+      "shortPath": "customEvents.create",
+      "description": "Create a Custom Event in a provided Project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, category?: string, description?: string, event_properties?: JsonValue[], event_type?: string, key: string, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_properties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_editable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.customEvents.update",
+      "shortPath": "customEvents.update",
+      "description": "Update a Custom Event. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, category?: string, description?: string, key?: string, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_properties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_editable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.environments.archive",
+      "shortPath": "environments.archive",
+      "description": "(BETA) Archive an Environment",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environment_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.environments.create",
+      "shortPath": "environments.create",
+      "description": "(BETA) Create an Environment in a provided Project",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, has_restricted_permissions?: boolean, key: string, name: string, priority?: number, project_id: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.environments.datafile",
+      "shortPath": "environments.datafile",
+      "description": "Get the datafile for an Environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environment_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "revision",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.environments.get",
+      "shortPath": "environments.get",
+      "description": "(BETA) Get all the properties of a single Environment",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environment_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.environments.list",
+      "shortPath": "environments.list",
+      "description": "(BETA) Get all of the Environments that have been created in a given Project",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, project_id?: number | string | null, name?: string | null, key?: string | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.environments.update",
+      "shortPath": "environments.update",
+      "description": "(BETA) Update an Environment by ID",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environment_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, has_restricted_permissions?: boolean, key?: string, name?: string, priority?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.environments.updateDescription",
+      "shortPath": "environments.updateDescription",
+      "description": "Edit only the description without changing delivery, visibility, permissions or traffic.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environment_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get Event by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "include_classic",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_properties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_editable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "variation_specific",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.events.list",
+      "shortPath": "events.list",
+      "description": "Get all Events for a Project. This endpoint lists all types of Events including Pageview Events which are stored as Pages. You can also get Goal objects from Optimizely Classic by setting the include_classic parameter to true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "include_classic",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "skip_views",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ archived?: boolean | null, category?: string | null, config?: Record<string, JsonValue> | null, created?: string | null, description?: string | null, event_properties?: JsonValue[] | null, event_type?: string | null, experiment_count?: number | null, id?: number | string | \"\" | null, is_classic?: boolean | null, is_editable?: boolean | null, key?: string | null, last_modified?: string | null, name?: string | null, page_id?: number | string | null, project_id?: number | string | null, variation_specific?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.experiments.archive",
+      "shortPath": "experiments.archive",
+      "description": "Archive Experiment by ID. Removes the resource from active use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.experiments.create",
+      "shortPath": "experiments.create",
+      "description": "Create the experiment. Publish stages changes. Visitors see published changes only while the experiment is running. Start makes the experiment live for targeted visitors. Pause stops delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": true,
+            "type": "publish | start | pause"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ audience_conditions?: string, campaign_id?: number | string, changes?: JsonValue[], custom_field_values?: Record<string, JsonValue>, description?: string, environments?: Record<string, JsonValue>, feature_id?: number | string, feature_key?: string, feature_name?: string, holdback?: number, key?: string, metrics?: JsonValue[], multivariate_traffic_policy?: string, name?: string, page_ids?: JsonValue[], project_id: number | string, results_token?: string, schedule?: Record<string, JsonValue>, traffic_allocation?: number, type?: string, url_targeting?: Record<string, JsonValue>, variations?: JsonValue[], whitelist?: JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allocation_policy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "audience_conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_field_values",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "earliest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "environments",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "feature_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "feature_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "feature_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "holdback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "multivariate_traffic_policy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traffic_allocation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url_targeting",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "variations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "whitelist",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.experiments.exportResults",
+      "shortPath": "experiments.exportResults",
+      "description": "Get results for a single Experiment as a CSV. A pending computation or no data returns null. Retry later.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "baseline_variation_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "browser",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attribute_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "attribute_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "segment_conditions",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.experiments.get",
+      "shortPath": "experiments.get",
+      "description": "Get metadata for a single Experiment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allocation_policy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "audience_conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_field_values",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "earliest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "environments",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "feature_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "feature_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "feature_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "holdback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "multivariate_traffic_policy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traffic_allocation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url_targeting",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "variations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "whitelist",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.experiments.list",
+      "shortPath": "experiments.list",
+      "description": "Get a list of all the Experiments by Project or Campaign. Either the project_id or campaign_id query parameter is required.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ allocation_policy?: string | null, audience_conditions?: string | null, campaign_id?: number | string | null, changes?: JsonValue[] | null, created?: string | null, custom_field_values?: Record<string, JsonValue> | string | null, description?: string | null, earliest?: string | null, environments?: Record<string, JsonValue> | string | null, feature_id?: number | string | null, feature_key?: string | null, feature_name?: string | null, holdback?: number | null, id?: number | string | null, is_classic?: boolean | null, key?: string | null, last_modified?: string | null, latest?: string | null, metrics?: JsonValue[] | null, multivariate_traffic_policy?: string | null, name?: string | null, page_ids?: JsonValue[] | null, project_id?: number | string | null, schedule?: Record<string, JsonValue> | null, status?: string | null, traffic_allocation?: number | null, type?: string | null, url_targeting?: Record<string, JsonValue> | null, variations?: JsonValue[] | null, whitelist?: JsonValue[] | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.experiments.results",
+      "shortPath": "experiments.results",
+      "description": "Get results for a single Experiment. A pending computation or no data returns null. Retry later.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "baseline_variation_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "browser",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attribute_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "attribute_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "segment_conditions",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "classicResultsUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_stale",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "reach",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stats_config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.experiments.shareResults",
+      "shortPath": "experiments.shareResults",
+      "description": "This link allows read-only access for anyone to view the results, even if they don't have an Optimizely account. Because anyone can use the link, be careful where you share it. Anyone with this link can see the results. Keep it private.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.experiments.timeSeries",
+      "shortPath": "experiments.timeSeries",
+      "description": "Get results time series for a single Experiment. A pending computation or no data returns null. Retry later.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "baseline_variation_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "browser",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attribute_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "attribute_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "segment_conditions",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_stale",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stats_config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.experiments.update",
+      "shortPath": "experiments.update",
+      "description": "Update the experiment. Publish stages changes. Visitors see published changes only while the experiment is running. Start makes the experiment live for targeted visitors. Pause stops delivery. Resume restores delivery. Unarchive requires an empty body.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "publish | start | pause | resume | unarchive"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ audience_conditions?: string, changes?: JsonValue[], custom_field_values?: Record<string, JsonValue>, description?: string, environments?: Record<string, JsonValue>, feature_id?: number | string, holdback?: number, key?: string, metrics?: JsonValue[], name?: string, page_ids?: JsonValue[], schedule?: Record<string, JsonValue>, traffic_allocation?: number, url_targeting?: Record<string, JsonValue>, variations?: JsonValue[], whitelist?: JsonValue[] }",
+            "description": "Defaults to {}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allocation_policy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "audience_conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_field_values",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "earliest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "environments",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "feature_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "feature_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "feature_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "holdback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "multivariate_traffic_policy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traffic_allocation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url_targeting",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "variations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "whitelist",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.experiments.updateDescription",
+      "shortPath": "experiments.updateDescription",
+      "description": "Edit only the description without changing delivery, visibility, permissions or traffic.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allocation_policy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "audience_conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_field_values",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "earliest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "environments",
+            "optional": true,
+            "type": "Record<string, JsonValue> | string | null"
+          },
+          {
+            "key": "feature_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "feature_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "feature_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "holdback",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "multivariate_traffic_policy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traffic_allocation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url_targeting",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "variations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "whitelist",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.extensions.archive",
+      "shortPath": "extensions.archive",
+      "description": "Archive an Extension by ID. Removes the resource from active use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "extension_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.extensions.create",
+      "shortPath": "extensions.create",
+      "description": "Create a new Extension in a provided project. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description?: string, edit_url: string, enabled?: boolean, fields?: JsonValue[], implementation: Record<string, JsonValue>, name: string, project_id: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "edit_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "implementation",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.extensions.get",
+      "shortPath": "extensions.get",
+      "description": "Get an Extension by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "extension_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "edit_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "implementation",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.extensions.list",
+      "shortPath": "extensions.list",
+      "description": "List Extensions under a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ archived?: boolean | null, created?: string | null, description?: string | null, edit_url?: string | null, enabled?: boolean | null, experiment_count?: number | null, fields?: JsonValue[] | null, id?: number | string | null, implementation?: Record<string, JsonValue> | null, last_modified?: string | null, name?: string | null, project_id?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.extensions.update",
+      "shortPath": "extensions.update",
+      "description": "Update an extension by ID. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "extension_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, edit_url?: string, enabled?: boolean, fields?: JsonValue[], implementation?: Record<string, JsonValue>, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "edit_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "implementation",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.extensions.updateDescription",
+      "shortPath": "extensions.updateDescription",
+      "description": "Edit only the description without changing delivery, visibility, permissions or traffic.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "extension_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "edit_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "implementation",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.features.archive",
+      "shortPath": "features.archive",
+      "description": "Archive a Feature Only legacy Full Stack projects are supported.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feature_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.features.create",
+      "shortPath": "features.create",
+      "description": "Create a Feature Only legacy Full Stack projects are supported.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, environments?: Record<string, JsonValue>, key: string, name?: string, project_id: number | string, variables?: JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.features.get",
+      "shortPath": "features.get",
+      "description": "Get metadata for a single Feature. Note this endpoint is incompatible with Full Stack Targeted Rollouts projects Only legacy Full Stack projects are supported.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feature_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.features.list",
+      "shortPath": "features.list",
+      "description": "Get all of the Features that have been created in a given Project. Note this endpoint is incompatible with Full Stack Targeted Rollouts projects Only legacy Full Stack projects are supported.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, project_id?: number | string | null, name?: string | null, key?: string | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.features.update",
+      "shortPath": "features.update",
+      "description": "Update a feature by ID. Only legacy Full Stack projects are supported.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feature_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, environments?: Record<string, JsonValue>, key?: string, name?: string, variables?: JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.features.updateDescription",
+      "shortPath": "features.updateDescription",
+      "description": "Edit only the description without changing delivery, visibility, permissions or traffic.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feature_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.groups.archive",
+      "shortPath": "groups.archive",
+      "description": "Archive an Exclusion Group by ID. Removes the resource from active use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create a new Exclusion Group in a provided project. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, entities?: JsonValue[], name: string, project_id: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entities",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get an Exclusion Group by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entities",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List Exclusion Groups under a Project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ archived?: boolean | null, created?: string | null, description?: string | null, entities?: JsonValue[] | null, id?: number | string | null, last_modified?: string | null, name?: string | null, project_id?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Update an exclusion group by ID. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, entities?: JsonValue[], name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entities",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.listAttributes.archive",
+      "shortPath": "listAttributes.archive",
+      "description": "Archive List Attribute by ID. Removes the resource from active use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_attribute_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.listAttributes.create",
+      "shortPath": "listAttributes.create",
+      "description": "Create a List Attribue with provided name, list_type and key_field. Fields description and list_content are optional.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, key_field: string, list_content?: string, list_type?: string, name: string, project_id: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "key_field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "s3_path",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.listAttributes.get",
+      "shortPath": "listAttributes.get",
+      "description": "Get metadata for a single List Attribute.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_attribute_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "key_field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "s3_path",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.listAttributes.list",
+      "shortPath": "listAttributes.list",
+      "description": "Get all of the List Attributes that have been created in a given project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: number | string | \"\" | null, archived?: boolean | null, created?: string | null, description?: string | null, id?: number | string | \"\" | null, key_field?: string | null, last_modified?: string | null, list_content?: string | null, list_type?: string | null, name?: string | null, project_id?: number | string | \"\" | null, s3_path?: string | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.listAttributes.update",
+      "shortPath": "listAttributes.update",
+      "description": "Overwrite the list attribute identified by list_attribute_id. Provide a nonempty body. Sending list_content replaces the previous list and may change live targeting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_attribute_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, key_field?: string, list_content?: string, list_type?: string, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "key_field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "list_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "s3_path",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.pageEvents.archive",
+      "shortPath": "pageEvents.archive",
+      "description": "Archive an In-Page Event. Removes the resource from active use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.pageEvents.create",
+      "shortPath": "pageEvents.create",
+      "description": "Create an Event that occurs in the context of a Page, such as measuring clicks. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, category?: string, config?: Record<string, JsonValue>, description?: string, event_type: string, key?: string, name: string, variation_specific?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_editable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "variation_specific",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.pageEvents.update",
+      "shortPath": "pageEvents.update",
+      "description": "Update an Event that occurs in the context of a Page, such as measuring clicks. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, category?: string, config?: Record<string, JsonValue>, description?: string, key?: string, name?: string, page_id?: number | string, variation_specific?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_editable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_id",
+            "optional": true,
+            "type": "number | string | \"\" | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "variation_specific",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.pages.archive",
+      "shortPath": "pages.archive",
+      "description": "Archive a Page within a Project by ID. Removes the resource from active use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.pages.create",
+      "shortPath": "pages.create",
+      "description": "Create a new Page in a provided Project. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ activation_code?: string, activation_type?: string, archived?: boolean, category?: string, conditions?: string, edit_url: string, key?: string, name: string, page_type?: string, project_id: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activation_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "activation_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "edit_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "single_use",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.pages.get",
+      "shortPath": "pages.get",
+      "description": "Get metadata for a single Page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activation_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "activation_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "edit_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "single_use",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.pages.list",
+      "shortPath": "pages.list",
+      "description": "List all Pages for a Project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "include_single_use",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ activation_code?: string | null, activation_type?: string | null, archived?: boolean | null, category?: string | null, conditions?: string | null, created?: string | null, edit_url?: string | null, experiment_count?: number | null, id?: number | string | null, key?: string | null, last_modified?: string | null, name?: string | null, page_type?: string | null, project_id?: number | string | null, single_use?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.pages.update",
+      "shortPath": "pages.update",
+      "description": "Update a Page in a provided Project. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ activation_code?: string, activation_type?: string, archived?: boolean, category?: string, conditions?: string, edit_url?: string, key?: string, name?: string, page_type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activation_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "activation_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "edit_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "single_use",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.privacy.create",
+      "shortPath": "privacy.create",
+      "description": "Create a Subject Access Request. Requires account privacy permissions. Do not expose subject data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data_type: string, identifier: string, identifier_type: string, request_type: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed_at_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expired_at_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "identifier_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "processing_started_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requested_at_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sla_deadline_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.privacy.get",
+      "shortPath": "privacy.get",
+      "description": "Get Subject Access Requests by request id. Requires account privacy permissions. Do not expose subject data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed_at_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expired_at_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "identifier_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "processing_started_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requested_at_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sla_deadline_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.privacy.list",
+      "shortPath": "privacy.list",
+      "description": "Fetch Subject Access Requests submitted from your account. Requires account privacy permissions. Do not expose subject data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: number | string | null, completed_at_time?: string | null, data_type?: string | null, expired_at_time?: string | null, id?: number | string | null, identifier?: string | null, identifier_type?: string | null, processing_started_time?: string | null, request_type?: string | null, requested_at_time?: string | null, sla_deadline_time?: string | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create an empty project in this account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ confidence_threshold?: number, dcp_service_id?: number | string, description?: string, is_flags_enabled?: boolean, name: string, platform?: string, sdks?: JsonValue[], status?: string, third_party_platform?: string, web_snippet?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dcp_service_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_flags_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sdks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "third_party_platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "web_snippet",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get all the properties of a single Project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dcp_service_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_flags_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sdks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "third_party_platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "web_snippet",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Get a list of all the Projects in your account, with associated metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: number | string | null, confidence_threshold?: number | null, created?: string | null, dcp_service_id?: number | string | null, description?: string | null, id?: number | string | null, is_classic?: boolean | null, is_flags_enabled?: boolean | null, last_modified?: string | null, name?: string | null, platform?: string | null, sdks?: JsonValue[] | null, status?: string | null, third_party_platform?: string | null, web_snippet?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Update a Project. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ confidence_threshold?: number, dcp_service_id?: number | string, description?: string, name?: string, status?: string, web_snippet?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dcp_service_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_flags_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sdks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "third_party_platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "web_snippet",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.projects.updateDescription",
+      "shortPath": "projects.updateDescription",
+      "description": "Edit only the description without changing delivery, visibility, permissions or traffic.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dcp_service_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_classic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_flags_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sdks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "third_party_platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "web_snippet",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.revisions.compare",
+      "shortPath": "revisions.compare",
+      "description": "Compare two revisions of the same entity. Returns the full revision records including snapshots for both the current and target revisions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.search.query",
+      "shortPath": "search.query",
+      "description": "Search for entities in your account by text string.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "type_expand",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "project_type",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullsearch",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "environment_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "audience_id",
+            "optional": true,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ archived?: boolean | string | null, audience_ids?: JsonValue[] | null, campaign_type?: string | null, created?: string | null, description?: string | null, enabled?: boolean | string | null, environment_key?: string | null, event_type?: string | null, experiment_count?: number | null, experiment_type?: string | null, feature_key?: string | null, feature_name?: string | null, flag_key?: string | null, group_id?: number | string | null, id?: number | string | null, key?: string | null, last_modified?: string | null, name?: string | null, page_id?: number | string | \"\" | null, project_id?: number | string | null, project_name?: string | null, rule_type?: string | null, ruleset_enabled?: boolean | string | null, status?: string | null, type?: string | null, updated_time?: string | null, variation_specific?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.sections.archive",
+      "shortPath": "sections.archive",
+      "description": "Archive a Section by ID within the specified Multivariate Test. Removes the resource from active use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "section_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.sections.create",
+      "shortPath": "sections.create",
+      "description": "Add a new Section to the Multivariate Test specified by experiment_id. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, experiment_id?: number | string, id?: number | string, name?: string, project_id?: number | string, variations: JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "variations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.sections.get",
+      "shortPath": "sections.get",
+      "description": "Get metadata for a single Multivariate Test Section.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "section_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "variations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.sections.list",
+      "shortPath": "sections.list",
+      "description": "Get a list of all Sections in a Multivariate Test.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ archived?: boolean | null, description?: string | null, experiment_id?: number | string | null, id?: number | string | null, name?: string | null, project_id?: number | string | null, variations?: JsonValue[] | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.sections.update",
+      "shortPath": "sections.update",
+      "description": "(Beta) Update a section by ID within the specified multivariate test. May change live targeting, tracking or delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "section_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, description?: string, name?: string, variations?: JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiment_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "variations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "(BETA) Create a Webhook in a provided Project Save the one-time signing secret if returned.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ active?: boolean, url: string, description?: string, events?: (project.datafile_updated | project.snippet_updated | project.attribute_created | project.attribute_updated | project.attribute_deleted | project.attribute_archived | project.audience_created | project.audience_updated | project.audience_archived | project.environment_created | project.environment_updated | project.environment_archived | project.event_created | project.event_updated | project.event_deleted | project.event_archived | project.flag_created | project.flag_updated | project.flag_deleted | project.flag_archived | project.project_setting_created | project.project_setting_updated | project.project_setting_deleted | project.ruleset_created | project.ruleset_updated | project.ruleset_deleted | project.rule_created | project.rule_updated | project.rule_deleted | project.variation_created | project.variation_updated | project.variation_deleted | project.variation_archived | project.variable_created | project.variable_updated | project.variable_deleted | project.group_created | project.group_updated | project.group_deleted | project.group_archived)[], name: string, project_id: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "(BETA) Get all the properties of a single Webhook",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "optimizely.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "(BETA) Get all of the Webhooks that have been created in a given Project",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, project_id?: number | string | null, name?: string | null, url?: string | null, active?: boolean | null, description?: string | null }[]"
+      }
+    },
+    {
+      "path": "optimizely.api.webhooks.remove",
+      "shortPath": "webhooks.remove",
+      "description": "(BETA) Delete an Webhook",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "optimizely.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "(BETA) Update a webhook by ID",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ active?: boolean, url?: string, description?: string, events?: (project.datafile_updated | project.snippet_updated | project.attribute_created | project.attribute_updated | project.attribute_deleted | project.attribute_archived | project.audience_created | project.audience_updated | project.audience_archived | project.environment_created | project.environment_updated | project.environment_archived | project.event_created | project.event_updated | project.event_deleted | project.event_archived | project.flag_created | project.flag_updated | project.flag_deleted | project.flag_archived | project.project_setting_created | project.project_setting_updated | project.project_setting_deleted | project.ruleset_created | project.ruleset_updated | project.ruleset_deleted | project.rule_created | project.rule_updated | project.rule_deleted | project.variation_created | project.variation_updated | project.variation_deleted | project.variation_archived | project.variable_created | project.variable_updated | project.variable_deleted | project.group_created | project.group_updated | project.group_deleted | project.group_archived)[], name?: string, project_id?: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "optimizely.webhooks.projects.changed",
+      "shortPath": "projects.changed",
+      "description": "Signed Default-format Feature Experimentation datafile updates and project change history. Includes the original event name.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ project_id: number | string, timestamp: number, event: project.datafile_updated, data: { revision: number | string, environment?: string } } | { project_id: number | string, timestamp: number, event: string, data: { change_type: string, id?: number | string }[] } | { project_id: number | string, timestamp: number, event: project.snippet_updated, data: { revision?: number | string } }"
+      },
+      "responseType": "{ project_id: number | string, timestamp: number, event: string, revision?: number | string, changeIds?: (number | string)[] }",
+      "usageExample": "optimizely({\n    webhookHooks: {\n        projects: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,173 @@
+---
+title: "Vanta API: Monitored Computers"
+sidebarTitle: "Monitored Computers"
+description: "Vanta API reference for Monitored Computers: 2 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`monitoredComputers.get`
+
+Returns a monitored computer by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.monitoredComputers.get({ computerId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computerId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `integrationId` | `string` | Yes | — |
+| `lastCheckDate` | `string \| null` | Yes | — |
+| `screenlock` | `object` | Yes | — |
+| `diskEncryption` | `object` | Yes | — |
+| `antivirusInstallation` | `object` | Yes | — |
+| `operatingSystem` | `object \| null` | Yes | — |
+| `owner` | `object \| null` | Yes | — |
+| `serialNumber` | `string \| null` | Yes | — |
+| `udid` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="screenlock full type">
+
+```text
+{
+  outcome: string
+}
+```
+</Accordion>
+
+<Accordion title="diskEncryption full type">
+
+```text
+{
+  outcome: string
+}
+```
+</Accordion>
+
+<Accordion title="antivirusInstallation full type">
+
+```text
+{
+  outcome: string
+}
+```
+</Accordion>
+
+<Accordion title="operatingSystem full type">
+
+```text
+{
+  type: string,
+  version: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id: string,
+  displayName: string,
+  emailAddress: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`monitoredComputers.list`
+
+Returns a list of computers monitored by an MDM (with an integration built by Vanta) or by Vanta Device Monitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.monitoredComputers.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `complianceStatusFilterMatchesAny` | `(PWM_NOT_INSTALLED \| HD_NOT_ENCRYPTED \| AV_NOT_INSTALLED \| SCREENLOCK_NOT_CONFIGURED \| LAST_CHECK_OVER_14_DAYS)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    integrationId: string,
+    lastCheckDate: string | null,
+    screenlock: {
+      outcome: string
+    },
+    diskEncryption: {
+      outcome: string
+    },
+    antivirusInstallation: {
+      outcome: string
+    },
+    operatingSystem: {
+      type: string,
+      version: string | null
+    } | null,
+    owner: {
+      id: string,
+      displayName: string,
+      emailAddress: string
+    } | null,
+    serialNumber: string | null,
+    udid: string | null
+  }[],
+  pageInfo: {
+    endCursor?: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

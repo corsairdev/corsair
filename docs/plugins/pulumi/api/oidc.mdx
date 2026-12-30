@@ -1,0 +1,280 @@
+---
+title: "Pulumi API: Oidc"
+sidebarTitle: "Oidc"
+description: "Pulumi API reference for Oidc: 6 `pulumi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteIssuer
+
+`oidc.deleteIssuer`
+
+Deletes an OIDC issuer registration from an organization, removing the trust relationship between the organization and the identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.oidc.deleteIssuer({ orgName: 'acme', issuerId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `issuerId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getIssuer
+
+`oidc.getIssuer`
+
+Returns the details of a specific OIDC issuer registration, including the issuer URL, audience restrictions, TLS thumbprints, and trust policy configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.oidc.getIssuer({ orgName: 'acme', issuerId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `issuerId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `issuer` | `string \| null` | No | — |
+| `jwks` | `Record<string, JsonValue> \| null` | No | — |
+| `lastUsed` | `string \| null` | No | — |
+| `maxExpiration` | `number \| string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `thumbprints` | `string[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## listOrgsOidcIssuers
+
+`oidc.listOrgsOidcIssuers`
+
+Returns all OIDC issuer registrations for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.oidc.listOrgsOidcIssuers({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oidcIssuers` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## regenerateThumbprints
+
+`oidc.regenerateThumbprints`
+
+Regenerates the TLS certificate thumbprints for an OIDC issuer by re-fetching the issuer's public keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.oidc.regenerateThumbprints({ orgName: 'acme', issuerId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `issuerId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  id?: string | number | null,
+  issuer?: string | null,
+  jwks?: Record<string, JsonValue> | null,
+  lastUsed?: string | null,
+  maxExpiration?: number | string | null,
+  modified?: string | null,
+  name?: string | null,
+  thumbprints?: string[] | null,
+  url?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## registerOidcIssuer
+
+`oidc.registerOidcIssuer`
+
+Registers a new OIDC issuer for an organization, establishing a trust relationship with an external identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.oidc.registerOidcIssuer({
+	orgName: 'acme',
+	body: { name: 'sample', url: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  jwks?: Record<string, JsonValue>,
+  maxExpiration?: number,
+  name: string,
+  thumbprints?: string[],
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  id?: string | number | null,
+  issuer?: string | null,
+  jwks?: Record<string, JsonValue> | null,
+  lastUsed?: string | null,
+  maxExpiration?: number | string | null,
+  modified?: string | null,
+  name?: string | null,
+  thumbprints?: string[] | null,
+  url?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateIssuer
+
+`oidc.updateIssuer`
+
+Updates an existing OIDC issuer registration for an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.oidc.updateIssuer({
+	orgName: 'acme',
+	issuerId: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `issuerId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  jwks?: Record<string, JsonValue>,
+  maxExpiration?: number,
+  name?: string,
+  thumbprints?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `issuer` | `string \| null` | No | — |
+| `jwks` | `Record<string, JsonValue> \| null` | No | — |
+| `lastUsed` | `string \| null` | No | — |
+| `maxExpiration` | `number \| string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `thumbprints` | `string[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+

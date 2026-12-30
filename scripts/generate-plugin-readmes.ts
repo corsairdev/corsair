@@ -28,6 +28,7 @@ import {
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parse as parseYaml } from 'yaml';
 import type { PluginDocsIntrospection } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
@@ -143,11 +144,42 @@ function authTypeHumanLabel(authType: string): string {
 	}
 }
 
-/** One honest sentence about how the plugin authenticates, from real metadata. */
+/** Optional per-plugin overrides for the docs generator (next to package.json). */
+const PLUGIN_DOCS_FILE = 'plugin-docs.yaml';
+
+/**
+ * Reads `readmeAuthLine` from `packages/<plugin>/plugin-docs.yaml`: an Auth
+ * sentence that replaces the generated one, for a plugin whose credential is
+ * optional or differs by operation. Missing file, invalid yaml or a blank
+ * value means no override.
+ */
+export function readReadmeAuthLineOverride(
+	packageDir: string,
+): string | undefined {
+	const p = join(packageDir, PLUGIN_DOCS_FILE);
+	if (!existsSync(p)) return undefined;
+	let doc: unknown;
+	try {
+		doc = parseYaml(readFileSync(p, 'utf8'));
+	} catch {
+		return undefined;
+	}
+	if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return undefined;
+	const value = (doc as { readmeAuthLine?: unknown }).readmeAuthLine;
+	if (typeof value !== 'string') return undefined;
+	return value.trim() || undefined;
+}
+
+/**
+ * One honest sentence about how the plugin authenticates, from real metadata,
+ * or the plugin's `readmeAuthLine` override when it sets one.
+ */
 function authLine(
 	authTypes: string[],
 	defaultAuthType: string | undefined,
+	override?: string,
 ): string {
+	if (override) return override;
 	if (authTypes.length === 0) {
 		return 'Authentication depends on how you configure the plugin factory. See the full reference for supported methods.';
 	}
@@ -186,9 +218,18 @@ export function renderPluginReadme(opts: {
 	data: PluginDocsIntrospection;
 	authTypes: string[];
 	defaultAuthType: string | undefined;
+	/** Replaces the generated Auth sentence (see `readReadmeAuthLineOverride`). */
+	readmeAuthLine?: string;
 }): string {
-	const { pluginId, npmName, description, data, authTypes, defaultAuthType } =
-		opts;
+	const {
+		pluginId,
+		npmName,
+		description,
+		data,
+		authTypes,
+		defaultAuthType,
+		readmeAuthLine,
+	} = opts;
 
 	const rows = data.api
 		.map(
@@ -227,7 +268,7 @@ ${table}
 
 ## Auth
 
-${authLine(authTypes, defaultAuthType)}
+${authLine(authTypes, defaultAuthType, readmeAuthLine)}
 
 ## Webhooks
 
@@ -502,6 +543,7 @@ async function processPlugin(
 		const source = readFileSync(entryPath, 'utf8');
 		const authTypes = inferAuthTypesFromPluginSource(source);
 		const defaultAuthType = inferDefaultAuthTypeFromSource(source);
+		const readmeAuthLine = readReadmeAuthLineOverride(packageDir);
 		writeFileSync(
 			readmePath,
 			renderPluginReadme({
@@ -511,6 +553,7 @@ async function processPlugin(
 				data,
 				authTypes,
 				defaultAuthType,
+				readmeAuthLine,
 			}),
 			'utf8',
 		);

@@ -126,6 +126,7 @@ describe('buildBlogPostJsonLd', () => {
 		publishedAt: '2026-09-07T16:39:00.000Z',
 		keywords: [],
 		faqs: [],
+		images: [],
 	};
 
 	it('builds a BlogPosting and breadcrumb with Corsair as publisher', () => {
@@ -146,12 +147,15 @@ describe('buildBlogPostJsonLd', () => {
 			...base,
 			author: 'Corsair Team',
 			updatedAt: '2026-10-01T00:00:00Z',
-			imageUrl: 'https://cdn.sanity.io/images/x.png',
+			images: ['/blog-images/share.png', '/blog-images/chart.png'],
 			keywords: ['gmail mcp', 'mcp server'],
 			faqs: [{ id: 'a', question: 'Is `send` gated?', answer: 'Yes.' }],
 		});
 		const [posting, , faq] = json['@graph'];
-		assert.equal(posting.image, 'https://cdn.sanity.io/images/x.png');
+		assert.deepEqual(posting.image, [
+			'https://corsair.dev/blog-images/share.png',
+			'https://corsair.dev/blog-images/chart.png',
+		]);
 		assert.equal(posting.keywords, 'gmail mcp, mcp server');
 		assert.equal(posting.dateModified, '2026-10-01T00:00:00Z');
 		assert.equal(

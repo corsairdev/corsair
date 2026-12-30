@@ -1,0 +1,588 @@
+---
+title: "Fourthwall API: Collections"
+sidebarTitle: "Collections"
+description: "Fourthwall API reference for Collections: 7 `fourthwall.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fourthwall API reference](/plugins/fourthwall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`collections.create`
+
+Create a collection, with products if you give their IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.fourthwall.api.collections.create({
+	body: {
+		name: 'My collection',
+		description: 'My collection description',
+		offerIds: ['8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description: string,
+  offerIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `shopId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `available` | `boolean \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `offerIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`collections.get`
+
+Read a collection by its ID or slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.collections.get({ collectionIdOrSlug: 'my-collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionIdOrSlug` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `shopId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `available` | `boolean \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `offerIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+List collections. The first page is 0. Raise page until it reaches totalPages.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.collections.list({ page: 0, size: 5, search: 'search_phrase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  shopId?: number | string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  available?: boolean | null,
+  state?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    available?: boolean | null
+  } | {
+    type?: string | null,
+    available?: boolean | null
+  } | {
+    type?: string | null,
+    available?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`collections.listProducts`
+
+List the products in a collection. The first page is 0. Raise page until it reaches totalPages.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.collections.listProducts({ collectionId: 'col_b1EVARkUTcCTSfspQaXr1Q', page: 0, size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number \| string` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `status` | `PUBLIC \| AVAILABLE \| SOLD_OUT \| HIDDEN \| ARCHIVED` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  type?: string | null,
+  state?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  access?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  thumbnailImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  }[] | null,
+  variants?: {
+    id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    unitPrice?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    compareAtPrice?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    unitCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    attributes?: {
+      description?: string | null,
+      color?: {
+        name?: string | null,
+        swatch?: string | null
+      } | null,
+      size?: {
+        name?: string | null
+      } | null
+    } | null,
+    creatorDeclaredCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    stock?: {
+      type?: string | null,
+      inStock?: number | string | null
+    } | {
+      type?: string | null
+    } | null,
+    weight?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    dimensions?: {
+      length?: number | string | null,
+      width?: number | string | null,
+      height?: number | string | null,
+      unit?: string | null
+    } | null,
+    images?: {
+      id?: number | string | null,
+      url?: string | null,
+      width?: number | string | null,
+      height?: number | string | null,
+      transformedUrl?: string | null
+    }[] | null,
+    thumbnailImage?: {
+      id?: number | string | null,
+      url?: string | null,
+      width?: number | string | null,
+      height?: number | string | null,
+      transformedUrl?: string | null
+    } | null
+  }[] | null,
+  additionalInformation?: {
+    sizeAndFit?: string | null,
+    guaranteeAndReturns?: string | null,
+    moreDetails?: string | null
+  } | null,
+  sizeGuide?: {
+    previewUrl?: string | null,
+    fileUrl?: string | null,
+    description?: string | null,
+    fitGuideDescription?: string | null,
+    fitGuideUrls?: string[] | null
+  } | null,
+  digitalFiles?: {
+    uri?: string | null,
+    name?: string | null,
+    fileSize?: string | null,
+    mediaType?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAvailability
+
+`collections.setAvailability`
+
+Show or hide a collection in the shop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.collections.setAvailability({
+	collectionId: 'col_b1EVARkUTcCTSfspQaXr1Q',
+	body: { available: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  available: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `shopId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `available` | `boolean \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `offerIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setProducts
+
+`collections.setProducts`
+
+Replace all the products in a collection. Products left out are removed from it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.collections.setProducts({
+	collectionId: 'col_b1EVARkUTcCTSfspQaXr1Q',
+	body: {
+		offerIds: ['8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  offerIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `shopId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `available` | `boolean \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `offerIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`collections.update`
+
+Edit the name or description of a collection. Use collections.setProducts for its products.
+
+**Risk:** `write`
+
+```ts
+await corsair.fourthwall.api.collections.update({
+	collectionId: 'col_b1EVARkUTcCTSfspQaXr1Q',
+	body: { name: 'Summer', description: 'Light things to wear' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `shopId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `available` | `boolean \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `offerIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | {
+  type?: string | null,
+  available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

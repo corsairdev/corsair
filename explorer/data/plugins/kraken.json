@@ -1,0 +1,5960 @@
+{
+  "id": "kraken",
+  "displayName": "Kraken",
+  "description": "Check Kraken exchange balances, analyze markets, place orders and manage funding on Spot and Futures.",
+  "npmPackageName": "@corsair-dev/kraken",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 149,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "private_key", "market"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "Public part of the Kraken key pair"
+      },
+      "private_key": {
+        "required": true,
+        "label": "Private key",
+        "placeholder": "Base64 secret from the same key pair"
+      },
+      "market": {
+        "label": "Market",
+        "placeholder": "spot (default) or futures",
+        "example": "spot"
+      }
+    },
+    "check": {
+      "op": "access.check",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "kraken.api.access.check",
+      "shortPath": "access.check",
+      "description": "Verify the configured Spot or Futures key and read permissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { api_key_name?: string | null, nonce?: string | null, nonce_window?: string | null, permissions?: string[] | null, iban?: string | null, valid_until?: string | null, query_from?: string | null, query_to?: string | null, created_time?: string | number | null, modified_time?: string | number | null, ip_allowlist?: string[] | null, last_used?: string | null, signing_alg?: string | null }, error?: string[] | null } | { accountUid: string | number, iiban?: string | null | null, createdAt?: string | null, permissions?: { general?: string | null, transfer?: string | null } | null, allowedCidrBlock?: string | null | null, allowedCidrBlocks?: string[] | null }"
+      }
+    },
+    {
+      "path": "kraken.api.access.checkFuturesKey",
+      "shortPath": "access.checkFuturesKey",
+      "description": "Verify API key access and return the authenticated key's details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountUid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "iiban",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "{ general?: string | null, transfer?: string | null } | null"
+          },
+          {
+            "key": "allowedCidrBlock",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "allowedCidrBlocks",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.access.checkSpotKey",
+      "shortPath": "access.checkSpotKey",
+      "description": "Retrieve information about the API key that is used to make the request, including its name, permissions, restrictions, and usage timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ api_key_name?: string | null, nonce?: string | null, nonce_window?: string | null, permissions?: string[] | null, iban?: string | null, valid_until?: string | null, query_from?: string | null, query_to?: string | null, created_time?: string | number | null, modified_time?: string | number | null, ip_allowlist?: string[] | null, last_used?: string | null, signing_alg?: string | null }"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.account.getAccountBalance",
+      "shortPath": "account.getAccountBalance",
+      "description": "Retrieve all cash balances, net of pending withdrawals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          },
+          {
+            "key": "assetVersion",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: Record<string, string>, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getClosedOrders",
+      "shortPath": "account.getClosedOrders",
+      "description": "Retrieve information about orders that have been closed (filled or cancelled).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "trades",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "userref",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cl_ord_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ofs",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "with_cursor",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "closetime",
+            "optional": true,
+            "type": "open | close | both"
+          },
+          {
+            "key": "consolidate_taker",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "without_count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { closed?: Record<string, JsonValue> | null, count?: string | number | null, cursor?: { next?: string | null } | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getCreditLines",
+      "shortPath": "account.getCreditLines",
+      "description": "Retrieve all credit line details for VIPs with this functionality.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { asset_details?: Record<string, { balance?: JsonValue | null, hold_trade?: JsonValue | null, credit?: JsonValue | null, credit_used?: JsonValue | null, collateral_value?: JsonValue | null, rollover_fees?: JsonValue | null, reserve_fees?: JsonValue | null }> | null, limits_monitor?: { total_credit_usd?: string | null, total_credit_used_usd?: string | null, total_collateral_value_usd?: string | null, equity_usd?: string | null, ongoing_balance?: string | null, debt_to_equity?: string | null } | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getExtendedBalance",
+      "shortPath": "account.getExtendedBalance",
+      "description": "Retrieve all extended account balances, including credits and held amounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: Record<string, { balance?: string | null, credit?: string | null, credit_used?: string | null, hold_trade?: string | null }>, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getLedgers",
+      "shortPath": "account.getLedgers",
+      "description": "Retrieve information about ledger entries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "asset",
+            "optional": true,
+            "type": "string | { asset: string, aclass: currency | forex | equity | equity_pair | nft | derivatives | tokenized_asset | futures_contract }[]"
+          },
+          {
+            "key": "aclass",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ofs",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "with_cursor",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "without_count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          },
+          {
+            "key": "refids",
+            "optional": true,
+            "type": "{ type: trade | flexline, id: string | number }[]"
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "{ asset: string, aclass: currency }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { ledger?: Record<string, JsonValue> | null, count?: string | number | null, cursor?: { next?: string | null } | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getLedgersInfo",
+      "shortPath": "account.getLedgersInfo",
+      "description": "Retrieve information about specific ledger entries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trades",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: Record<string, { amount_token?: string | number | null, refid?: string | number | null, time?: string | number | null, type?: string | null, subtype?: string | null, aclass?: string | null, asset?: string | null, amount?: string | number | null, fee?: string | null, balance?: string | null }>, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getOpenOrders",
+      "shortPath": "account.getOpenOrders",
+      "description": "Retrieve information about currently open orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "trades",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "userref",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cl_ord_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "aclass",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "consolidate_taker",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "with_cursor",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { open?: Record<string, JsonValue> | null, cursor?: { next?: string | null } | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getOpenPositions",
+      "shortPath": "account.getOpenPositions",
+      "description": "Get information about open margin positions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "txid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "docalcs",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "consolidation",
+            "optional": true,
+            "type": "market"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: Record<string, JsonValue> | JsonValue[], error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getOrderAmends",
+      "shortPath": "account.getOrderAmends",
+      "description": "Retrieves an audit trail of amend transactions on the specified order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { count?: string | number | null, amends?: JsonValue[] | null } } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getOrdersInfo",
+      "shortPath": "account.getOrdersInfo",
+      "description": "Retrieve information about specific orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "trades",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "userref",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "txid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "cl_ord_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "consolidate_taker",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: Record<string, JsonValue>, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getTradeBalance",
+      "shortPath": "account.getTradeBalance",
+      "description": "Retrieve a summary of collateral balances, margin position valuations, equity and margin level.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "asset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { eb?: string | null, tb?: string | null, m?: string | null, n?: string | null, c?: string | null, v?: string | null, e?: string | null, mf?: string | null, mfo?: string | null, ml?: string | null, uv?: string | null, cl?: string | null, upl?: string | null, lmr?: string | null, lml?: string | null, lmr_by_product?: { spot_margin?: string | null, credit_line?: string | null, flexline?: string | null, derivatives?: string | null } | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getTradeHistory",
+      "shortPath": "account.getTradeHistory",
+      "description": "Retrieve information about trades/fills.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "all | any position | closed position | closing position | no position"
+          },
+          {
+            "key": "trades",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ofs",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "without_count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "consolidate_taker",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "ledgers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          },
+          {
+            "key": "aclass",
+            "optional": true,
+            "type": "forex | equity_pair | futures_contract | synthetic_pair | external_pair"
+          },
+          {
+            "key": "pair",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "with_cursor",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { count?: string | number | null, trades?: Record<string, JsonValue> | null, cursor?: { next?: string | null } | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getTradesInfo",
+      "shortPath": "account.getTradesInfo",
+      "description": "Retrieve information about specific trades/fills.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "txid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trades",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "ledgers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: Record<string, { ordertxid?: string | number | null, postxid?: string | number | null, pair?: string | null, time?: string | number | null, type?: string | null, ordertype?: string | null, price?: string | number | null, cost?: string | null, fee?: string | null, vol?: string | null, margin?: string | null, leverage?: string | null, misc?: string | null, ledgers?: JsonValue[] | null, trade_id?: string | number | null, maker?: boolean | null, aclass?: string | null, ext_exec_id?: string | number | null, tradeordertype?: string | null, posstatus?: string | null, cprice?: string | number | null, ccost?: string | null, cfee?: string | null, cvol?: string | null, cmargin?: string | null, net?: string | null, trades?: JsonValue[] | null }>, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.getTradeVolume",
+      "shortPath": "account.getTradeVolume",
+      "description": "Returns 30 day USD trading volume and resulting fee schedule for any asset pair(s) provided.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pair",
+            "optional": true,
+            "type": "string | { asset: string, aclass: currency | forex | equity | equity_pair | nft | derivatives | tokenized_asset | futures_contract }[]"
+          },
+          {
+            "key": "fee-info",
+            "optional": true,
+            "type": "string | boolean | number"
+          },
+          {
+            "key": "fee_schedule",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { currency?: string | null, asset_class?: string | null, volume?: string | number | null, inputs?: { domain_spot_volume_30d?: string | number | null, domain_futures_volume_30d?: string | number | null, domain_assets_on_platform?: string | null } | null, fees?: Record<string, JsonValue> | null, fees_maker?: Record<string, JsonValue> | null, volume_subaccounts?: { iiban?: JsonValue | null, volume?: JsonValue | null }[] | null, schedules?: { pair?: JsonValue | null, class?: JsonValue | null, tiers?: JsonValue | null }[] | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.account.listWalletAccounts",
+      "shortPath": "account.listWalletAccounts",
+      "description": "Retrieve the wallet accounts associated with the authenticated user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { accounts?: { account_id?: JsonValue | null, flags?: JsonValue | null, status?: JsonValue | null, type?: JsonValue | null, name?: JsonValue | null }[] | null, cursor?: { next?: string | null } | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.analytics.liquidityPoolStats",
+      "shortPath": "analytics.liquidityPoolStats",
+      "description": "Get liquidity pool statistic including usd value.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "interval",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ timestamp?: (string | number)[] | null, more?: boolean | null, data?: JsonValue[] | { longCount?: JsonValue | null, shortCount?: JsonValue | null, longPercent?: JsonValue | null, shortPercent?: JsonValue | null, ratio?: JsonValue | null } | { bid?: JsonValue | null, ask?: JsonValue | null } | { buyVolume?: JsonValue | null, sellVolume?: JsonValue | null, cvd?: JsonValue | null } | { top20Percent?: JsonValue | null } | { usdValue?: JsonValue | null } | { basis?: JsonValue | null } | { rate?: JsonValue | null, relativeRate?: JsonValue | null } | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ severity?: string | null, error_class?: string | null, type?: string | null, msg?: string | null, value?: string | null, field?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.analytics.marketAnalytics",
+      "shortPath": "analytics.marketAnalytics",
+      "description": "Analytics data divided into time buckets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "analytics_type",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "since",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "interval",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ timestamp?: (string | number)[] | null, more?: boolean | null, data?: JsonValue[] | { longCount?: JsonValue | null, shortCount?: JsonValue | null, longPercent?: JsonValue | null, shortPercent?: JsonValue | null, ratio?: JsonValue | null } | { bid?: JsonValue | null, ask?: JsonValue | null } | { buyVolume?: JsonValue | null, sellVolume?: JsonValue | null, cvd?: JsonValue | null } | { top20Percent?: JsonValue | null } | { usdValue?: JsonValue | null } | { basis?: JsonValue | null } | { rate?: JsonValue | null, relativeRate?: JsonValue | null } | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ severity?: string | null, error_class?: string | null, type?: string | null, msg?: string | null, value?: string | null, field?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.assignments.addAssignmentProgram",
+      "shortPath": "assignments.addAssignmentProgram",
+      "description": "Enroll in the assignment program, which can create positions in your account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contractType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contract",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxPosition",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "acceptLong",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "acceptShort",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "timeFrame",
+            "optional": false,
+            "type": "WEEKDAYS | WEEKEND | ALL"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "baseCurrency",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "quoteCurrency",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cashAccountOpenPositionMaxNotional",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minimumProfitabilityPerAssignmentLongBps",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minimumProfitabilityPerAssignmentShortBps",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, id?: string | number | null, participant?: { contractType?: string | null, contract?: JsonValue | JsonValue | null, maxSize?: JsonValue | JsonValue | null, maxPosition?: JsonValue | JsonValue | null, acceptLong?: boolean | null, acceptShort?: boolean | null, timeFrame?: string | number | null, enabled?: boolean | null, cashAccountOpenPositionMaxNotional?: JsonValue | JsonValue | null, baseCurrency?: JsonValue | JsonValue | null, quoteCurrency?: JsonValue | JsonValue | null, minimumProfitabilityPerAssignmentLongBps?: JsonValue | JsonValue | null, minimumProfitabilityPerAssignmentShortBps?: JsonValue | JsonValue | null } | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.assignments.deleteAssignmentProgram",
+      "shortPath": "assignments.deleteAssignmentProgram",
+      "description": "This endpoint deletes an assignment program preference.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, id?: string | number | null, participant?: { contractType?: string | null, contract?: JsonValue | JsonValue | null, maxSize?: JsonValue | JsonValue | null, maxPosition?: JsonValue | JsonValue | null, acceptLong?: boolean | null, acceptShort?: boolean | null, timeFrame?: string | number | null, enabled?: boolean | null, cashAccountOpenPositionMaxNotional?: JsonValue | JsonValue | null, baseCurrency?: JsonValue | JsonValue | null, quoteCurrency?: JsonValue | JsonValue | null, minimumProfitabilityPerAssignmentLongBps?: JsonValue | JsonValue | null, minimumProfitabilityPerAssignmentShortBps?: JsonValue | JsonValue | null } | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.assignments.getAssignmentProgramCurrent",
+      "shortPath": "assignments.getAssignmentProgramCurrent",
+      "description": "This endpoint returns information on currently active assignment programs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ id?: JsonValue | null, participant?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.assignments.getAssignmentProgramHistory",
+      "shortPath": "assignments.getAssignmentProgramHistory",
+      "description": "List assignment preferences history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ deleted?: JsonValue | null, participant?: JsonValue | null, timestamp?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.charts.candles",
+      "shortPath": "charts.candles",
+      "description": "Candles for specified tick type, market, and resolution.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tick_type",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "resolution",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "candles",
+            "optional": true,
+            "type": "{ time?: string | number | null, high?: string | null, low?: string | null, open?: string | null, close?: string | null, volume?: string | number | null }[] | null"
+          },
+          {
+            "key": "more_candles",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.charts.resolutions",
+      "shortPath": "charts.resolutions",
+      "description": "Candle resolutions available for specified tick type and market.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tick_type",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "kraken.api.charts.symbols",
+      "shortPath": "charts.symbols",
+      "description": "Markets available for specified tick type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tick_type",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "kraken.api.charts.tickTypes",
+      "shortPath": "charts.tickTypes",
+      "description": "Tick Types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "kraken.api.earn.allocateStrategy",
+      "shortPath": "earn.allocateStrategy",
+      "description": "Allocate funds to the Strategy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "strategy_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ error?: string[] | null, result?: boolean | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.earn.deallocateStrategy",
+      "shortPath": "earn.deallocateStrategy",
+      "description": "Deallocate funds from a strategy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "strategy_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ error?: string[] | null, result?: boolean | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.earn.getAllocateStrategyStatus",
+      "shortPath": "earn.getAllocateStrategyStatus",
+      "description": "Get the status of the last allocation request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "strategy_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ error?: string[] | null, result: { pending?: boolean | null } } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.earn.getDeallocateStrategyStatus",
+      "shortPath": "earn.getDeallocateStrategyStatus",
+      "description": "Get the status of the last deallocation request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "strategy_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ error?: string[] | null, result: { pending?: boolean | null } } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.earn.listAllocations",
+      "shortPath": "earn.listAllocations",
+      "description": "List all allocations for the user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ascending",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "converted_asset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hide_zero_allocations",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ error?: string[] | null, result: { converted_asset?: string | null, items?: { amount_allocated?: JsonValue | null, native_asset?: JsonValue | null, payout?: JsonValue | null, strategy_id?: JsonValue | null, total_rewarded?: JsonValue | null }[] | null, total_allocated?: string | null, total_rewarded?: string | null } } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.earn.listStrategies",
+      "shortPath": "earn.listStrategies",
+      "description": "List earn strategies along with their parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ascending",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "asset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lock_type",
+            "optional": true,
+            "type": "(flex | bonded | timed | instant)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ error?: string[] | null, result: { items?: JsonValue[] | null, next_cursor?: string | null } } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.exports.addExport",
+      "shortPath": "exports.addExport",
+      "description": "Queue a trades or ledgers report. Poll exportStatus before downloading.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report",
+            "optional": false,
+            "type": "trades | ledgers"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "CSV | TSV"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "starttm",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "endtm",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { id?: string | number | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.exports.exportStatus",
+      "shortPath": "exports.exportStatus",
+      "description": "Get status of requested data exports.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report",
+            "optional": false,
+            "type": "trades | ledgers"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { id?: string | number | null, descr?: string | null, format?: string | null, report?: string | null, subtype?: string | null, status?: string | null, error?: string | null, flags?: string | null, fields?: string | null, createdtm?: string | null, expiretm?: string | null, starttm?: string | null, completedtm?: string | null, datastarttm?: string | null, dataendtm?: string | null, aclass?: string | null, asset?: string | null, asset_classes?: JsonValue[] | null, endtm?: string | null, delete?: boolean | null }[], error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.exports.removeExport",
+      "shortPath": "exports.removeExport",
+      "description": "Cancel a pending export or delete a completed report.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "cancel | delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { delete?: boolean | null, cancel?: boolean | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.exports.retrieveExport",
+      "shortPath": "exports.retrieveExport",
+      "description": "Download a completed account export as a ZIP, CSV, TSV or PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "packaging",
+            "optional": true,
+            "type": "zip | none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.funding.calculateFees",
+      "shortPath": "funding.calculateFees",
+      "description": "Calculate the fee for a funding method and amount.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "method_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fee_included",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "withdrawal_fee_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fee",
+            "optional": true,
+            "type": "{ asset?: { class?: string | null, name?: string | null } | null, amount?: string | number | null } | null"
+          },
+          {
+            "key": "gross_amount",
+            "optional": true,
+            "type": "{ asset?: { class?: string | null, name?: string | null } | null, amount?: string | number | null } | null"
+          },
+          {
+            "key": "net_amount",
+            "optional": true,
+            "type": "{ asset?: { class?: string | null, name?: string | null } | null, amount?: string | number | null } | null"
+          },
+          {
+            "key": "fee_details",
+            "optional": true,
+            "type": "{ base_fee?: { asset?: { class?: JsonValue | null, name?: JsonValue | null } | null, amount?: string | number | null } | null, fee_percentage?: string | null } | null"
+          },
+          {
+            "key": "withdrawal_fee_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.funding.claimDepositAddress",
+      "shortPath": "funding.claimDepositAddress",
+      "description": "Generate a deposit address for a funding method.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "method_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ address_details?: { crypto?: { address?: JsonValue | null, tag?: JsonValue | null, memo?: JsonValue | null } | null } | { fiat?: JsonValue | null } | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.funding.createAddress",
+      "shortPath": "funding.createAddress",
+      "description": "Save a withdrawal address to the account for a funding method, network, or network group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "{ method_id?: string | number } | { network_id?: string | number } | { network_group_id?: string | number }"
+          },
+          {
+            "key": "address_details",
+            "optional": false,
+            "type": "{ crypto?: { address?: string, tag?: string, memo?: string } }"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ address_id?: string | number | null, verified?: boolean | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.funding.createWithdrawal",
+      "shortPath": "funding.createWithdrawal",
+      "description": "Withdraw funds to a verified address. Check fees, amount and destination before sending.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "{ method_id?: string | number } | { network_id?: string | number }"
+          },
+          {
+            "key": "address_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "{ asset_amount: { asset: { class: currency | tokenized_asset, name: string }, amount: string }, rebase_multiplier?: rebased | base }"
+          },
+          {
+            "key": "fee",
+            "optional": true,
+            "type": "{ current_fee?: { max_fee?: { asset_amount: { asset: { class: currency | tokenized_asset, name: string }, amount: string }, rebase_multiplier?: rebased | base } }, fee_included?: boolean } | { quoted_fee?: { token: string, rebase_multiplier?: rebased | base }, fee_included?: boolean }"
+          },
+          {
+            "key": "expected_address",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ withdrawal_id?: string | number | null, net_amount?: { asset_amount?: { asset?: { class?: JsonValue | null, name?: JsonValue | null } | null, amount?: string | number | null } | null, rebase_multiplier?: string | null } | null, gross_amount?: { asset_amount?: { asset?: { class?: JsonValue | null, name?: JsonValue | null } | null, amount?: string | number | null } | null, rebase_multiplier?: string | null } | null, fee?: { asset_amount?: { asset?: { class?: JsonValue | null, name?: JsonValue | null } | null, amount?: string | number | null } | null, rebase_multiplier?: string | null } | null, approval_request_id?: string | number | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.funding.deleteAddress",
+      "shortPath": "funding.deleteAddress",
+      "description": "Delete a saved withdrawal address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: boolean | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.funding.listAddresses",
+      "shortPath": "funding.listAddresses",
+      "description": "Retrieve saved withdrawal addresses for your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "{ method_id?: string | number } | { network_id?: string | number } | { network_group_id?: string | number }"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "addresses",
+            "optional": true,
+            "type": "{ address_id?: string | number | null, scope?: JsonValue | null, address_details?: JsonValue | null, name?: string | null, description?: string | null, modifier?: string | null, verified?: boolean | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.funding.listAssets",
+      "shortPath": "funding.listAssets",
+      "description": "Retrieve assets available for the requested direction (deposit or withdraw).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "direction",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_class",
+            "optional": true,
+            "type": "currency | tokenized_asset"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          },
+          {
+            "key": "tokenized_asset",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.funding.listClaimedAddresses",
+      "shortPath": "funding.listClaimedAddresses",
+      "description": "List Funding Claimed Addresses (v2).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "{ method_id?: string | number } | { network_id?: string | number }"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "asset",
+            "optional": true,
+            "type": "{ class: currency | tokenized_asset, name?: string }"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "addresses",
+            "optional": true,
+            "type": "{ method_id?: string | number | null, id?: string | number | null, last_used?: string | null, expire_time?: string | number | null, address_details?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.funding.listDepositLimits",
+      "shortPath": "funding.listDepositLimits",
+      "description": "Retrieve deposit limits for an asset, including remaining and maximum amounts where applicable.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset_class",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "preferred_asset",
+            "optional": true,
+            "type": "{ class?: currency | tokenized_asset, name: string }"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deposit_limits",
+            "optional": true,
+            "type": "{ method_id?: string | number | null, maximum_amount?: { asset?: JsonValue | null, amount?: JsonValue | null } | null, limits?: JsonValue[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.funding.listDeposits",
+      "shortPath": "funding.listDeposits",
+      "description": "Retrieve information about deposits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset",
+            "optional": true,
+            "type": "{ class: currency | tokenized_asset, name?: string }"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "{ method_id?: string | number } | { network_id?: string | number } | { network_group_id?: string | number }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "{ list?: (initial | pending | settled | success | failure)[] } | { range?: { start?: initial | pending | settled | success | failure, end?: initial | pending | settled | success | failure } }"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deposits",
+            "optional": true,
+            "type": "{ deposit_id?: string | number | null, method_id?: string | number | null, network_id?: string | number | null, status?: string | null, amount?: { asset?: JsonValue | null, amount?: JsonValue | null } | null, fee?: { asset?: JsonValue | null, amount?: JsonValue | null } | null, create_time?: string | number | null, onchain_transaction?: string | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.funding.listMethods",
+      "shortPath": "funding.listMethods",
+      "description": "Retrieve funding methods for the requested direction (deposit or withdraw).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "direction",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset",
+            "optional": true,
+            "type": "{ class: currency | tokenized_asset, name?: string }"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "methods",
+            "optional": true,
+            "type": "{ deposit?: { shares_addresses_with_method_id?: JsonValue | null, address_setup_fee?: JsonValue | null, address_generation?: JsonValue | null, allow_credit_cards?: JsonValue | null, exempted_withdrawal_hold?: JsonValue | null } | null, withdrawal?: Record<string, JsonValue> | null, asset?: { class?: JsonValue | null, name?: JsonValue | null } | null, method_id?: string | number | null, method_name?: string | null, minimum_amount?: string | number | null, maximum_amount?: string | number | null, fees?: { base?: JsonValue | null, percentage?: JsonValue | null, included?: JsonValue | null, min?: JsonValue | null, max?: JsonValue | null } | null, network?: { network_id?: JsonValue | null, network_name?: JsonValue | null, contract_address?: JsonValue | null, on_chain_asset_symbol?: JsonValue | null } | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.funding.listNetworks",
+      "shortPath": "funding.listNetworks",
+      "description": "Retrieve networks and network groups available for funding, including which networks share an address format.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "network_groups",
+            "optional": true,
+            "type": "{ network_group_id?: string | number | null, name?: string | null, network_ids?: JsonValue[] | null }[] | null"
+          },
+          {
+            "key": "networks",
+            "optional": true,
+            "type": "{ network_id?: string | number | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.funding.listWithdrawalLimits",
+      "shortPath": "funding.listWithdrawalLimits",
+      "description": "Retrieve withdrawal limits for an asset, including remaining and maximum amounts where applicable.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset_class",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "preferred_asset",
+            "optional": true,
+            "type": "{ class?: currency | tokenized_asset, name: string }"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "available_balance",
+            "optional": true,
+            "type": "{ asset?: { class?: string | null, name?: string | null } | null, amount?: string | number | null } | null"
+          },
+          {
+            "key": "withdrawal_limits",
+            "optional": true,
+            "type": "{ method_id?: string | number | null, maximum_amount?: { asset?: JsonValue | null, amount?: JsonValue | null } | null, maximum_reason?: string | null, limits?: JsonValue[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.funding.listWithdrawals",
+      "shortPath": "funding.listWithdrawals",
+      "description": "Retrieve information about withdrawals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset",
+            "optional": true,
+            "type": "{ class: currency | tokenized_asset, name?: string }"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "{ method_id?: string | number } | { network_id?: string | number } | { network_group_id?: string | number }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | success | failed"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rebase_multiplier",
+            "optional": true,
+            "type": "rebased | base"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "withdrawals",
+            "optional": true,
+            "type": "{ withdrawal_id?: string | number | null, amount?: { asset?: JsonValue | null, amount?: JsonValue | null } | null, fee?: { asset?: JsonValue | null, amount?: JsonValue | null } | null, method_id?: string | number | null, status?: string | null, create_time?: string | number | null, address_id?: string | number | null, onchain_transaction?: string | null, utxo_vout?: string | null }[] | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.funding.updateAddress",
+      "shortPath": "funding.updateAddress",
+      "description": "Edit the saved name and description of a withdrawal address.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ verified?: boolean | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresAccount.getAccounts",
+      "shortPath": "futuresAccount.getAccounts",
+      "description": "This endpoint returns key information relating to all your accounts which may either be cash accounts or margin accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "{ cash?: { type?: JsonValue | null, balances?: JsonValue | null } | null, flex?: JsonValue | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresAccount.getNotifications",
+      "shortPath": "futuresAccount.getNotifications",
+      "description": "This endpoint provides the platform's notifications.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notifications",
+            "optional": true,
+            "type": "{ effectiveTime?: JsonValue | null, note?: JsonValue | null, priority?: JsonValue | null, type?: JsonValue | null, expectedDowntimeMinutes?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresAccount.getOpenPositions",
+      "shortPath": "futuresAccount.getOpenPositions",
+      "description": "This endpoint returns the size and average entry price of all open positions in Futures contracts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openPositions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresAccount.getPortfolioMarginingParameters",
+      "shortPath": "futuresAccount.getPortfolioMarginingParameters",
+      "description": "Retrieve current portfolio margin calculation parameters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "crossAssetNettingFactor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "extremePriceShockMultiplier",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "volShockMultiplicationFactor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "volShockExponentFactor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "optionExpiryTimeShockHours",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "optionsInitialMarginFactor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "totalOptionOrdersConsideredInInitialMarginCalc",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "priceShockLevels",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "optionsUserLimits",
+            "optional": true,
+            "type": "{ maxNetPositionDelta?: string | number | null, limitsPerBaseCurrency?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "byAsset",
+            "optional": true,
+            "type": "Record<string, { extremePriceShockMultiplier?: JsonValue | null, volShockMultiplicationFactor?: JsonValue | null, volShockExponentFactor?: JsonValue | null, optionExpiryTimeShockHours?: JsonValue | null, priceShockLevels?: JsonValue | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresAccount.getUnwindQueue",
+      "shortPath": "futuresAccount.getUnwindQueue",
+      "description": "Get position percentile of unwind queue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "queue",
+            "optional": true,
+            "type": "{ symbol?: JsonValue | null, percentile?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresAccount.simulateIv",
+      "shortPath": "futuresAccount.simulateIv",
+      "description": "Calculate the IV for options at a specific price.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "json",
+            "optional": false,
+            "type": "{ options: { instrument: string, price: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ instrument?: JsonValue | null, price?: JsonValue | null, iv?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresAccount.simulatePortfolio",
+      "shortPath": "futuresAccount.simulatePortfolio",
+      "description": "Calculate portfolio margin, pnl and greeks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "json",
+            "optional": false,
+            "type": "{ positions: { instrument: string, size: number, entryPrice: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maintenanceMargin",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "initialMargin",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pnl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "portfolioMarginBreakdown",
+            "optional": true,
+            "type": "{ totalCrossAssetNettedMarketRisk?: string | number | null, totalMarketRisk?: string | number | null, totalScenarioPnls?: JsonValue | null, totalAbsoluteOptionPositionDeltaNotional?: string | number | null, netPortfolioDelta?: string | number | null, totalPremium?: string | number | null, isBuyOnly?: boolean | null, futuresMaintenanceMargin?: string | number | null } | null"
+          },
+          {
+            "key": "greeks",
+            "optional": true,
+            "type": "Record<string, { iv?: JsonValue | null, delta?: JsonValue | null, gamma?: JsonValue | null, vega?: JsonValue | null, theta?: JsonValue | null, rho?: JsonValue | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresHistory.accountLog",
+      "shortPath": "futuresHistory.accountLog",
+      "description": "Lists account log entries, paged by timestamp or by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "(deposit | withdrawal | futures partial liquidation | futures assignment | futures assignor | futures assignee | futures liquidation | futures_unwind | settlement | futures trade | admin transfer | transfer | subaccount transfer | fee credit | legacy | transfers fee | referral | funding rate change | revenue share | cross-exchange transfer | cross-exchange transfer failed | spot trade | spot fee credit | margin trade | margin position settlement | conversion credit | loan transfer | conversion | interest payment | interest payment credit | futures unwind bankrupt | futures unwind counterparty | kfee applied | covered liquidation | position transfer | portfolio auctioning | external custody delegation | external custody undelegation | external custody unbind | futures tax withheld | futures tax refund | tax conversion | options trade | hedging trade | rfq | funding rate payment - cash dividend | funding rate payment - spin off | funding rate payment - rights distribution | funding rate payment - cashflow)[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "conversion_details",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountUid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logs",
+            "optional": true,
+            "type": "{ asset?: string | null, booking_uid?: string | number | null, collateral?: JsonValue | JsonValue | null, contract?: JsonValue | JsonValue | null, date?: string | null, execution?: JsonValue | JsonValue | null, fee?: JsonValue | JsonValue | null, funding_rate?: JsonValue | JsonValue | null, id?: string | number | null, info?: string | null, margin_account?: string | null, mark_price?: JsonValue | JsonValue | null, new_average_entry_price?: JsonValue | JsonValue | null, new_balance?: string | number | null, old_average_entry_price?: JsonValue | JsonValue | null, old_balance?: string | number | null, realized_funding?: JsonValue | JsonValue | null, realized_pnl?: JsonValue | JsonValue | null, trade_price?: JsonValue | JsonValue | null, conversion_spread_percentage?: JsonValue | JsonValue | null, liquidation_fee?: JsonValue | JsonValue | null, exchange_rate?: string | number | null, conversion_fee?: string | number | null, exchange_rate_from?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresHistory.accountLogCsv",
+      "shortPath": "futuresHistory.accountLogCsv",
+      "description": "Download the Futures account log in CSV format.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversion_details",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresHistory.getExecutionEvents",
+      "shortPath": "futuresHistory.getExecutionEvents",
+      "description": "Lists executions/trades for authenticated account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "continuation_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tradeable",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountUid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "len",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "{ uid?: string | number | null, timestamp?: string | number | null, event?: { execution?: JsonValue | null } | null }[] | null"
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresHistory.getFills",
+      "shortPath": "futuresHistory.getFills",
+      "description": "This endpoint returns information on your filled orders for all futures contracts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lastFillTime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fills",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresHistory.getOrderEvents",
+      "shortPath": "futuresHistory.getOrderEvents",
+      "description": "Lists order events for authenticated account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "continuation_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tradeable",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "opened",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "closed",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountUid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "len",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "{ uid?: string | number | null, timestamp?: string | number | null, event?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresHistory.getPositionEvents",
+      "shortPath": "futuresHistory.getPositionEvents",
+      "description": "Lists position events for authenticated account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "continuation_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "opened",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "closed",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "increased",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "decreased",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "reversed",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "no_change",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "trades",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "funding_realization",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "settlement",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tradeable",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountUid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "len",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "{ uid?: string | number | null, timestamp?: string | number | null, event?: { PositionUpdate?: JsonValue | null } | null }[] | null"
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresHistory.getRestTransactionEvents",
+      "shortPath": "futuresHistory.getRestTransactionEvents",
+      "description": "Lists REST request and response history for your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "continuation_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountUid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "len",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "{ uid?: string | number | null, timestamp?: string | number | null, event?: { RestTransaction?: JsonValue | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresHistory.getTriggerEvents",
+      "shortPath": "futuresHistory.getTriggerEvents",
+      "description": "Lists trigger events for authenticated account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "continuation_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tradeable",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "opened",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "closed",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountUid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "len",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "{ uid?: string | number | null, timestamp?: string | number | null, event?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresMargin.deletePnlCurrencyPreference",
+      "shortPath": "futuresMargin.deletePnlCurrencyPreference",
+      "description": "Removes a PNL currency preference, so what it covered falls back on the next rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresMargin.getLeverageSetting",
+      "shortPath": "futuresMargin.getLeverageSetting",
+      "description": "Returns list of configured leverage preferences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "leveragePreferences",
+            "optional": true,
+            "type": "{ symbol?: JsonValue | null, maxLeverage?: JsonValue | null, marginMode?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresMargin.getPnlCurrencyPreference",
+      "shortPath": "futuresMargin.getPnlCurrencyPreference",
+      "description": "The PNL currency preference is used to determine which currency to pay out when realizing PNL gains.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountWidePnlCurrency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preferences",
+            "optional": true,
+            "type": "{ symbol?: JsonValue | null, pnlCurrency?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresMargin.setLeverageSetting",
+      "shortPath": "futuresMargin.setLeverageSetting",
+      "description": "Change leverage and margin mode. Omitting maxLeverage can switch to cross margin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "maxLeverage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "marginMode",
+            "optional": true,
+            "type": "isolated | cross"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresMargin.setPnlCurrencyPreference",
+      "shortPath": "futuresMargin.setPnlCurrencyPreference",
+      "description": "The PNL currency preference is used to determine which currency to pay out when realizing PNL gains.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pnlPreference",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresMarkets.getHistory",
+      "shortPath": "futuresMarkets.getHistory",
+      "description": "This endpoint returns the most recent 100 trades prior to the specified `lastTime` value up to past 7 days or recent trading engine restart (whichever is sooner).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lastTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeMTFData",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresMarkets.getOrderbook",
+      "shortPath": "futuresMarkets.getOrderbook",
+      "description": "This endpoint returns the entire non-cumulative order book of currently listed Futures contracts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orderBook",
+            "optional": true,
+            "type": "{ asks?: JsonValue[] | null, bids?: JsonValue[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresMarkets.getTicker",
+      "shortPath": "futuresMarkets.getTicker",
+      "description": "Get market data for contract or index by symbol.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ticker",
+            "optional": true,
+            "type": "{ symbol?: string | null, last?: string | number | null, lastTime?: string | number | null, lastSize?: string | number | null, tag?: string | null, pair?: string | null, markPrice?: string | number | null, bid?: string | number | null, bidSize?: string | number | null, ask?: string | number | null, askSize?: string | number | null, vol24h?: string | number | null, volumeQuote?: string | number | null, openInterest?: string | number | null, open24h?: string | number | null, high24h?: string | number | null, low24h?: string | number | null, extrinsicValue?: string | number | null, fundingRate?: string | number | null, fundingRatePrediction?: string | number | null, relativeFundingRate?: string | number | null, relativeFundingRatePrediction?: string | number | null, suspended?: boolean | null, indexPrice?: string | number | null, postOnly?: boolean | null, change24h?: string | number | null, greeks?: { iv?: JsonValue | null, delta?: JsonValue | null, gamma?: JsonValue | null, vega?: JsonValue | null, theta?: JsonValue | null, rho?: JsonValue | null } | null, isUnderlyingMarketClosed?: boolean | null } | { symbol?: string | null, last?: string | number | null, lastTime?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresMarkets.getTickers",
+      "shortPath": "futuresMarkets.getTickers",
+      "description": "This endpoint returns current market data for all currently listed Futures contracts and indices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contractType",
+            "optional": true,
+            "type": "(futures_inverse | futures_vanilla | flexible_futures | options | all)[]"
+          },
+          {
+            "key": "symbol",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tickers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresMarkets.historicalFundingRates",
+      "shortPath": "futuresMarkets.historicalFundingRates",
+      "description": "Returns list of historical funding rates for given market.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rates",
+            "optional": true,
+            "type": "{ fundingRate?: string | number | null, relativeFundingRate?: string | number | null, timestamp?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresOrders.cancelAllOrders",
+      "shortPath": "futuresOrders.cancelAllOrders",
+      "description": "Cancel all open orders. On Futures you can restrict cancellation by symbol.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "algoId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "symbol",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, cancelStatus?: { cancelOnly?: string | null, cancelledOrders?: JsonValue[] | null, orderEvents?: JsonValue[] | null, receivedTime?: string | number | null, status?: string | null } | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresOrders.cancelAllOrdersAfter",
+      "shortPath": "futuresOrders.cancelAllOrdersAfter",
+      "description": "Schedule cancellation of all orders after the timeout in seconds. Zero disarms the timer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "algoId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, status?: { currentTime?: string | number | null, triggerTime?: string | number | null } | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresOrders.cancelOrder",
+      "shortPath": "futuresOrders.cancelOrder",
+      "description": "This endpoint allows cancelling an open order for a Futures contract.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "algoId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "processBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "cliOrdId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, cancelStatus?: { cliOrdId?: JsonValue | JsonValue | null, orderEvents?: JsonValue[] | null, order_id?: string | number | null, receivedTime?: string | number | null, status?: string | null } | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresOrders.editOrder",
+      "shortPath": "futuresOrders.editOrder",
+      "description": "This endpoint allows editing an existing order for a currently listed Futures contract.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "algoId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "processBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "cliOrdId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limitPrice",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stopPrice",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "trailingStopMaxDeviation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "trailingStopDeviationUnit",
+            "optional": true,
+            "type": "PERCENT | QUOTE_CURRENCY"
+          },
+          {
+            "key": "qtyMode",
+            "optional": true,
+            "type": "ABSOLUTE | RELATIVE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, editStatus?: { orderId?: JsonValue | JsonValue | null, cliOrdId?: JsonValue | JsonValue | null, orderEvents?: JsonValue[] | null, receivedTime?: JsonValue | JsonValue | null, status?: string | null } | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresOrders.getOpenOrders",
+      "shortPath": "futuresOrders.getOpenOrders",
+      "description": "This endpoint returns information on all open orders for all Futures contracts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openOrders",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresOrders.getOrderStatus",
+      "shortPath": "futuresOrders.getOrderStatus",
+      "description": "Returns information on specified orders which are open or were filled/cancelled in the last 5 seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "cliOrdIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orders",
+            "optional": true,
+            "type": "{ order?: JsonValue | null, status?: JsonValue | null, updateReason?: JsonValue | null, error?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresOrders.sendBatchOrder",
+      "shortPath": "futuresOrders.sendBatchOrder",
+      "description": "Place, edit or cancel Futures orders in one batch. Check every batchStatus entry.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "algoId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "processBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "json",
+            "optional": false,
+            "type": "{ batchOrder: ({ order: send, order_tag: string, orderType: lmt | post | ioc | mkt | stp | take_profit | trailing_stop | fok, symbol: string, side: buy | sell, size: number, limitPrice?: number, stopPrice?: number, cliOrdId?: string | number, triggerSignal?: mark | index | last, reduceOnly?: boolean, trailingStopMaxDeviation?: number, trailingStopDeviationUnit?: PERCENT | QUOTE_CURRENCY } | { order: edit, size?: number, limitPrice?: number, stopPrice?: number, trailingStopMaxDeviation?: number, trailingStopDeviationUnit?: PERCENT | QUOTE_CURRENCY, qtyMode?: ABSOLUTE | RELATIVE, cliOrdId?: string | number | null, order_id: string | number } | { order_id?: string | number, cliOrdId?: string | number, order: cancel })[] }"
+          },
+          {
+            "key": "broker",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, batchStatus?: { cliOrdId?: JsonValue | null, dateTimeReceived?: JsonValue | null, orderEvents?: JsonValue | null, order_id?: JsonValue | null, order_tag?: JsonValue | null, status?: JsonValue | null }[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresOrders.sendOrder",
+      "shortPath": "futuresOrders.sendOrder",
+      "description": "Submit a Futures order. Inspect sendStatus even when result is success.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "algoId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "processBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderType",
+            "optional": false,
+            "type": "lmt | post | ioc | mkt | stp | take_profit | trailing_stop | fok"
+          },
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "side",
+            "optional": false,
+            "type": "buy | sell"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limitPrice",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stopPrice",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cliOrdId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "triggerSignal",
+            "optional": true,
+            "type": "mark | index | last"
+          },
+          {
+            "key": "reduceOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "trailingStopMaxDeviation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "trailingStopDeviationUnit",
+            "optional": true,
+            "type": "PERCENT | QUOTE_CURRENCY"
+          },
+          {
+            "key": "limitPriceOffsetValue",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limitPriceOffsetUnit",
+            "optional": true,
+            "type": "QUOTE_CURRENCY | PERCENT"
+          },
+          {
+            "key": "broker",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, sendStatus?: { cliOrdId?: string | number | null, orderEvents?: JsonValue[] | null, order_id?: string | number | null, receivedTime?: string | number | null, status?: string | null } | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresSettings.deleteOptionsMmGreekLimits",
+      "shortPath": "futuresSettings.deleteOptionsMmGreekLimits",
+      "description": "Deletes options MM greek limits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, limits?: Record<string, { deltaLimit?: JsonValue | null, vegaLimit?: JsonValue | null }> | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresSettings.deleteRfqAssignmentMaxLeverage",
+      "shortPath": "futuresSettings.deleteRfqAssignmentMaxLeverage",
+      "description": "Clear the off-book max leverage cap.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, maxLeverage?: string | number | null | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresSettings.getOptionsMmGreekLimits",
+      "shortPath": "futuresSettings.getOptionsMmGreekLimits",
+      "description": "Returns the per-currency delta and vega limits configured for this options market maker account, keyed by base currency (e.g.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limits",
+            "optional": true,
+            "type": "Record<string, { deltaLimit?: JsonValue | null, vegaLimit?: JsonValue | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresSettings.getRfqAssignmentMaxLeverage",
+      "shortPath": "futuresSettings.getRfqAssignmentMaxLeverage",
+      "description": "Returns the account-level off-book maximum leverage cap, or `null` when no cap is configured.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maxLeverage",
+            "optional": true,
+            "type": "string | number | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresSettings.getSelfTradeStrategy",
+      "shortPath": "futuresSettings.getSelfTradeStrategy",
+      "description": "Returns account-wide self-trade matching strategy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "strategy",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresSettings.setOptionsMmGreekLimits",
+      "shortPath": "futuresSettings.setOptionsMmGreekLimits",
+      "description": "Update options MM greek limits for a currency.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deltaLimit",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "vegaLimit",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, limits?: Record<string, { deltaLimit?: JsonValue | null, vegaLimit?: JsonValue | null }> | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresSettings.setSelfTradeStrategy",
+      "shortPath": "futuresSettings.setSelfTradeStrategy",
+      "description": "Updates account-wide self-trade matching behavior to given strategy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "strategy",
+            "optional": false,
+            "type": "REJECT_TAKER | CANCEL_MAKER_SELF | CANCEL_MAKER_CHILD | CANCEL_MAKER_ANY"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, strategy?: string | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresSettings.updateRfqAssignmentMaxLeverage",
+      "shortPath": "futuresSettings.updateRfqAssignmentMaxLeverage",
+      "description": "Sets the account-level off-book maximum leverage cap for the authenticated master account and returns the stored value.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maxLeverage",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null, maxLeverage?: string | number | null | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresSubaccounts.getSubaccountTradingCapability",
+      "shortPath": "futuresSubaccounts.getSubaccountTradingCapability",
+      "description": "Returns trading capability info for given subaccount.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subaccountUid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tradingEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresSubaccounts.listSubaccounts",
+      "shortPath": "futuresSubaccounts.listSubaccounts",
+      "description": "Return information about subaccounts, including balances and UIDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "masterAccountUid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subaccounts",
+            "optional": true,
+            "type": "{ accountUid?: JsonValue | null, email?: JsonValue | null, fullName?: JsonValue | null, holdingAccounts?: JsonValue | null, futuresAccounts?: JsonValue | null, flexAccount?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresSubaccounts.updateSubaccountTradingCapability",
+      "shortPath": "futuresSubaccounts.updateSubaccountTradingCapability",
+      "description": "Updates trading capabilities for given subaccount.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subaccountUid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "tradingEnabled",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tradingEnabled?: boolean | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresTransfers.getTransferableAssets",
+      "shortPath": "futuresTransfers.getTransferableAssets",
+      "description": "Get transferable assets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "{ asset?: JsonValue | null, minSpotTransferAmount?: JsonValue | null, maxSpotTransferAmount?: JsonValue | null, allowMtfSpotTransfers?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.futuresTransfers.subAccountTransfer",
+      "shortPath": "futuresTransfers.subAccountTransfer",
+      "description": "Initiate sub account transfer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromUser",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toUser",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fromAccount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toAccount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.futuresTransfers.transfer",
+      "shortPath": "futuresTransfers.transfer",
+      "description": "Initiate wallet transfer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromAccount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toAccount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ serverTime?: string | number | null, result?: string | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.instruments.getInstruments",
+      "shortPath": "instruments.getInstruments",
+      "description": "Returns specifications for all currently listed markets and indices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contractType",
+            "optional": true,
+            "type": "(futures_inverse | futures_vanilla | flexible_futures | options | all)[]"
+          },
+          {
+            "key": "expired",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "instruments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.instruments.getTradingInstruments",
+      "shortPath": "instruments.getTradingInstruments",
+      "description": "Returns specifications for all currently accessible markets and indices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contractType",
+            "optional": true,
+            "type": "(futures_inverse | futures_vanilla | flexible_futures | options | all)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "instruments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.instruments.instrumentsStatus",
+      "shortPath": "instruments.instrumentsStatus",
+      "description": "Returns price dislocation and volatility details for all markets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contractType",
+            "optional": true,
+            "type": "(futures_inverse | futures_vanilla | flexible_futures | options | all)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "instrumentStatus",
+            "optional": true,
+            "type": "{ tradeable?: JsonValue | null, experiencingDislocation?: JsonValue | null, priceDislocationDirection?: JsonValue | null, experiencingExtremeVolatility?: JsonValue | null, extremeVolatilityInitialMarginMultiplier?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.instruments.instrumentStatus",
+      "shortPath": "instruments.instrumentStatus",
+      "description": "Returns price dislocation and volatility details for given market.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tradeable",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experiencingDislocation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "priceDislocationDirection",
+            "optional": true,
+            "type": "string | number | null | null"
+          },
+          {
+            "key": "experiencingExtremeVolatility",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "extremeVolatilityInitialMarginMultiplier",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.marketHistory.getPublicExecutionEvents",
+      "shortPath": "marketHistory.getPublicExecutionEvents",
+      "description": "Lists trades for a market.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "continuation_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tradeable",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "len",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "{ uid?: string | number | null, timestamp?: string | number | null, event?: { Execution?: JsonValue | null } | null }[] | null"
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.marketHistory.getPublicOrderEvents",
+      "shortPath": "marketHistory.getPublicOrderEvents",
+      "description": "Lists order events for a market.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "continuation_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tradeable",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "len",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "{ uid?: string | number | null, timestamp?: string | number | null, event?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.marketHistory.getPublicPriceEvents",
+      "shortPath": "marketHistory.getPublicPriceEvents",
+      "description": "Lists price events for a market.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "continuation_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tradeable",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "len",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "{ uid?: string | number | null, timestamp?: string | number | null, event?: { price?: JsonValue | null } | null }[] | null"
+          },
+          {
+            "key": "continuationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getAssetInfo",
+      "shortPath": "markets.getAssetInfo",
+      "description": "Get information about the assets that are available for deposit, withdrawal, trading and earn.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "aclass",
+            "optional": true,
+            "type": "currency | tokenized_asset"
+          },
+          {
+            "key": "assetVersion",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, { aclass?: string | null, altname?: string | null, decimals?: string | number | null, display_decimals?: string | number | null, collateral_value?: string | number | null, status?: string | null, margin_rate?: string | number | null }>"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getGroupedOrderBook",
+      "shortPath": "markets.getGroupedOrderBook",
+      "description": "The GroupedBook endpoint aggregates the volume in the order book over a specified tick range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pair",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "grouping",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ pair?: string | null, grouping?: string | number | null, bids?: { price?: JsonValue | null, qty?: JsonValue | null }[] | null, asks?: { price?: JsonValue | null, qty?: JsonValue | null }[] | null }"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getLevel3OrderBook",
+      "shortPath": "markets.getLevel3OrderBook",
+      "description": "Retrieve Level3 order book data, which provides individual order information at each price level.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pair",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { pair?: string | null, bids?: { price?: JsonValue | null, qty?: JsonValue | null, order_id?: JsonValue | null, timestamp?: JsonValue | null }[] | null, asks?: { price?: JsonValue | null, qty?: JsonValue | null, order_id?: JsonValue | null, timestamp?: JsonValue | null }[] | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.markets.getMaintenanceSchedule",
+      "shortPath": "markets.getMaintenanceSchedule",
+      "description": "Get all scheduled maintenance events in the next 7-day window, ordered by `expected_start_utc` ascending.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ events?: JsonValue[] | null }"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getOHLCData",
+      "shortPath": "markets.getOHLCData",
+      "description": "Get OHLC Data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pair",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetVersion",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "asset_class",
+            "optional": true,
+            "type": "tokenized_asset | synthetic_pair"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ last?: string | number | null }"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getOrderBook",
+      "shortPath": "markets.getOrderBook",
+      "description": "Returns level 2 (L2) order book, which describes the individual price levels in the book with aggregated order quantities at each level.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pair",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetVersion",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "asset_class",
+            "optional": true,
+            "type": "tokenized_asset"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, { asks?: JsonValue[] | null, bids?: JsonValue[] | null }>"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getRecentSpreads",
+      "shortPath": "markets.getRecentSpreads",
+      "description": "Returns the last ~200 top-of-book spreads for a given pair.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pair",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetVersion",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "asset_class",
+            "optional": true,
+            "type": "tokenized_asset"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ last?: string | number | null }"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getRecentTrades",
+      "shortPath": "markets.getRecentTrades",
+      "description": "Returns the last 1000 trades by default.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pair",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assetVersion",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "asset_class",
+            "optional": true,
+            "type": "tokenized_asset"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ last?: string | number | null }"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getServerTime",
+      "shortPath": "markets.getServerTime",
+      "description": "Get Server Time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ unixtime?: string | number | null, rfc1123?: string | null }"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getSystemStatus",
+      "shortPath": "markets.getSystemStatus",
+      "description": "Get the current system status or trading mode, along with any scheduled maintenance or ongoing emergency advisories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status?: string | null, timestamp?: string | number | null, upcoming_maintenance?: JsonValue[] | null, emergency?: JsonValue[] | null }"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getTickerInformation",
+      "shortPath": "markets.getTickerInformation",
+      "description": "Get ticker information for all or requested markets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pair",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assetVersion",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "asset_class",
+            "optional": true,
+            "type": "tokenized_asset | forex"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, { a?: JsonValue[] | null, b?: JsonValue[] | null, c?: JsonValue[] | null, v?: JsonValue[] | null, p?: JsonValue[] | null, t?: JsonValue[] | null, l?: JsonValue[] | null, h?: JsonValue[] | null, o?: string | null }>"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.markets.getTradableAssetPairs",
+      "shortPath": "markets.getTradableAssetPairs",
+      "description": "Get Tradable Asset Pairs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetVersion",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pair",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "aclass_base",
+            "optional": true,
+            "type": "currency | tokenized_asset"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "info | leverage | fees | margin"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "execution_venue",
+            "optional": true,
+            "type": "international | bitnomial_exchange"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, { altname?: string | null, wsname?: string | null, aclass_base?: string | null, base?: string | null, aclass_quote?: string | null, quote?: string | null, execution_venue?: string | null, lot?: string | null, pair_decimals?: string | number | null, cost_decimals?: string | number | null, lot_decimals?: string | number | null, lot_multiplier?: string | number | null, leverage_buy?: JsonValue[] | null, leverage_sell?: JsonValue[] | null, fees?: JsonValue[] | null, fees_maker?: JsonValue[] | null, fee_volume_currency?: string | number | null, margin_call?: string | number | null, margin_stop?: string | number | null, ordermin?: string | null, costmin?: string | null, tick_size?: string | number | null, status?: string | null, long_position_limit?: string | number | null, short_position_limit?: string | number | null }>"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.orders.addGroup",
+      "shortPath": "orders.addGroup",
+      "description": "Place a group of related orders in a single request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_type",
+            "optional": false,
+            "type": "oco | oto | bracket"
+          },
+          {
+            "key": "primary_order",
+            "optional": true,
+            "type": "{ ordertype: market | limit | iceberg | stop-loss | take-profit | stop-loss-limit | take-profit-limit | trailing-stop | trailing-stop-limit, type: buy | sell, volume: string, pair: string, asset_class?: tokenized_asset, price?: string, price2?: string, trigger?: last | index, displayvol?: string, cl_ord_id?: string | number, leverage?: string, reduce_only?: boolean, oflags?: string, timeinforce?: GTC | GTD | FOK, expiretm?: string }"
+          },
+          {
+            "key": "orders",
+            "optional": false,
+            "type": "{ ordertype: market | limit | iceberg | stop-loss | take-profit | stop-loss-limit | take-profit-limit | trailing-stop | trailing-stop-limit, type: buy | sell, volume: string, pair: string, asset_class?: tokenized_asset, price?: string, price2?: string, trigger?: last | index, displayvol?: string, cl_ord_id?: string | number, leverage?: string, reduce_only?: boolean, oflags?: string, timeinforce?: GTC | GTD | FOK, expiretm?: string }[]"
+          },
+          {
+            "key": "deadline",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { group_id?: string | number | null, order_ids?: string[] | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.orders.addOrder",
+      "shortPath": "orders.addOrder",
+      "description": "Place a spot or margin order. Set validate to true to check it without trading. Use orders.addGroup for attached exits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userref",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cl_ord_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "ordertype",
+            "optional": false,
+            "type": "market | limit | iceberg | stop-loss | take-profit | stop-loss-limit | take-profit-limit | trailing-stop | trailing-stop-limit | settle-position"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "buy | sell"
+          },
+          {
+            "key": "volume",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayvol",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pair",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "asset_class",
+            "optional": true,
+            "type": "tokenized_asset"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "price2",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "index | last"
+          },
+          {
+            "key": "leverage",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reduce_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "stptype",
+            "optional": true,
+            "type": "cancel-newest | cancel-oldest | cancel-both"
+          },
+          {
+            "key": "oflags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeinforce",
+            "optional": true,
+            "type": "GTC | IOC | GTD | FOK"
+          },
+          {
+            "key": "starttm",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expiretm",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deadline",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "validate",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "broker",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { descr?: { order?: string | null, close?: string | null } | null, txid?: (string | number)[] | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.orders.addOrderBatch",
+      "shortPath": "orders.addOrderBatch",
+      "description": "Place 2 to 15 orders. Inspect every result before retrying a partial batch. Use orders.addGroup for attached exits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orders",
+            "optional": false,
+            "type": "{ userref?: number, cl_ord_id?: string | number, ordertype: market | limit | iceberg | stop-loss | take-profit | stop-loss-limit | take-profit-limit | trailing-stop | trailing-stop-limit | settle-position, type: buy | sell, volume: string, displayvol?: string, price?: string, price2?: string, trigger?: index | last, leverage?: string, reduce_only?: boolean, stptype?: cancel-newest | cancel-oldest | cancel-both, oflags?: string, timeinforce?: GTC | IOC | GTD, starttm?: string, expiretm?: string }[]"
+          },
+          {
+            "key": "pair",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "asset_class",
+            "optional": true,
+            "type": "tokenized_asset"
+          },
+          {
+            "key": "deadline",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "validate",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "broker",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { orders?: { descr?: JsonValue | null, error?: JsonValue | null, txid?: JsonValue | null }[] | null } | null, error?: string[] | string[][] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.orders.amendOrder",
+      "shortPath": "orders.amendOrder",
+      "description": "The amend request enables clients to modify the order parameters in-place without the need to cancel the existing order and create a new one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "txid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "cl_ord_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "order_qty",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "display_qty",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit_price",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "trigger_price",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pair",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "post_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "deadline",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { amend_id?: string | number | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.orders.cancelAllOrders",
+      "shortPath": "orders.cancelAllOrders",
+      "description": "Cancel every open Spot order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { count?: string | number | null, pending?: boolean | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.orders.cancelAllOrdersAfter",
+      "shortPath": "orders.cancelAllOrdersAfter",
+      "description": "Schedule cancellation of all orders after the timeout in seconds. Zero disarms the timer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timeout",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { currentTime?: string | number | null, triggerTime?: string | number | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.orders.cancelGroup",
+      "shortPath": "orders.cancelGroup",
+      "description": "Cancel Group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { order_ids?: string[] | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.orders.cancelOrder",
+      "shortPath": "orders.cancelOrder",
+      "description": "Cancel an order by transaction ID, user reference or client order ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "txid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "cl_ord_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { count?: string | number | null, pending?: boolean | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.orders.cancelOrderBatch",
+      "shortPath": "orders.cancelOrderBatch",
+      "description": "Cancel up to 50 orders by ID or user reference.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orders",
+            "optional": true,
+            "type": "(string | number | { txid?: string | number })[]"
+          },
+          {
+            "key": "cl_ord_ids",
+            "optional": true,
+            "type": "(string | number | { cl_ord_id?: string | number })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { count?: string | number | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.quotes.acceptRfqOffer",
+      "shortPath": "quotes.acceptRfqOffer",
+      "description": "Accept an offer on a specific open RFQ created by the authenticated account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rfqUid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "bidAccepted",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "askAccepted",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ rfqUid?: string | number | null, result?: string | null, serverTime?: string | number | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.quotes.cancelRfqOffer",
+      "shortPath": "quotes.cancelRfqOffer",
+      "description": "Cancel the current open offer on the specified open RFQ.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rfqUid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "offerUid",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: string | null, serverTime?: string | number | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.quotes.cancelUserRfq",
+      "shortPath": "quotes.cancelUserRfq",
+      "description": "Cancel a specific open RFQ created by the authenticated account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rfqUid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ rfqUid?: string | number | null, result?: string | null, serverTime?: string | number | null, status?: string | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.quotes.createUserRfq",
+      "shortPath": "quotes.createUserRfq",
+      "description": "Create a new RFQ for the authenticated account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "json",
+            "optional": false,
+            "type": "{ legs: { tradeable: string, size: number }[], expiry?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ rfqUid?: string | number | null, result?: string | null, serverTime?: string | number | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.quotes.getClosedRfqOffers",
+      "shortPath": "quotes.getClosedRfqOffers",
+      "description": "List offers placed by the account on closed RFQs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offers",
+            "optional": true,
+            "type": "{ uid?: string | number | null, rfqUid?: string | number | null, placementDate?: string | null, lastUpdateDate?: string | null, bid?: string | number | null, ask?: string | null, bidSide?: JsonValue[] | null, askSide?: JsonValue[] | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.quotes.getOpenRfqOffers",
+      "shortPath": "quotes.getOpenRfqOffers",
+      "description": "Retrieve all open offers for the account on currently open RFQs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offers",
+            "optional": true,
+            "type": "{ uid?: string | number | null, rfqUid?: string | number | null, placementDate?: string | null, lastUpdateDate?: string | null, bid?: string | number | null, ask?: string | null, bidSide?: JsonValue[] | null, askSide?: JsonValue[] | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.quotes.getOpenRfqs",
+      "shortPath": "quotes.getOpenRfqs",
+      "description": "Retrieve all currently open RFQs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rfqs",
+            "optional": true,
+            "type": "{ uid?: string | number | null, expiry?: string | null, markPrice?: string | number | null, legs?: JsonValue[] | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.quotes.getOpenRfqsForAccount",
+      "shortPath": "quotes.getOpenRfqsForAccount",
+      "description": "Retrieve all currently open RFQs created by the authenticated account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rfqs",
+            "optional": true,
+            "type": "{ uid?: string | number | null, expiry?: string | null, markPrice?: string | number | null, legs?: JsonValue[] | null, bestBid?: string | number | null, bestAsk?: string | number | null, bidSide?: JsonValue[] | null, askSide?: JsonValue[] | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.quotes.getRfq",
+      "shortPath": "quotes.getRfq",
+      "description": "Retrieve a single RFQ (open or recently closed).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rfqUid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rfq",
+            "optional": true,
+            "type": "{ uid?: string | number | null, expiry?: string | null, markPrice?: string | number | null, legs?: { symbol?: JsonValue | null, size?: JsonValue | null, markPrice?: JsonValue | null }[] | null, status?: string | null } | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serverTime",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.quotes.placeRfqOffer",
+      "shortPath": "quotes.placeRfqOffer",
+      "description": "Place a new offer on the specified open RFQ.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rfqUid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "bid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ask",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bidSide",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "askSide",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ offerUId?: string | number | null, result?: string | null, serverTime?: string | number | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.strategies.addStrategy",
+      "shortPath": "strategies.addStrategy",
+      "description": "Create a new algorithmic strategy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "strategy_type",
+            "optional": false,
+            "type": "twap"
+          },
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "asset_class",
+            "optional": false,
+            "type": "forex"
+          },
+          {
+            "key": "validate",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "side",
+            "optional": false,
+            "type": "buy | sell"
+          },
+          {
+            "key": "volume",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ordertype",
+            "optional": false,
+            "type": "market | limit"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "starttm",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expiretm",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { strategy_id?: string | number | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.strategies.cancelStrategy",
+      "shortPath": "strategies.cancelStrategy",
+      "description": "Cancel a `pending` or `open` strategy by `strategy_id`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "strategy_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { strategy_id?: string | number | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.strategies.getClosedStrategies",
+      "shortPath": "strategies.getClosedStrategies",
+      "description": "Retrieve strategies in a terminal state (`closed`, `expired` or `cancelled`) as an ordered array in `result.closed`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset_class",
+            "optional": true,
+            "type": "forex | tokenized_asset | synthetic_pair"
+          },
+          {
+            "key": "strategy_type",
+            "optional": true,
+            "type": "twap"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "closed | expired | cancelled"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query_time_mode",
+            "optional": true,
+            "type": "open | close | both"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { closed?: { strategy_id?: JsonValue | null, status?: JsonValue | null, reason?: JsonValue | null, details?: JsonValue | null }[] | null, next_cursor?: string | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.strategies.getOpenStrategies",
+      "shortPath": "strategies.getOpenStrategies",
+      "description": "List active algorithmic strategies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "strategy_type",
+            "optional": true,
+            "type": "twap"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { open?: Record<string, { strategy_id?: JsonValue | null, status?: JsonValue | null, reason?: JsonValue | null, details?: JsonValue | null }> | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.strategies.queryStrategies",
+      "shortPath": "strategies.queryStrategies",
+      "description": "Retrieve specific strategies by `strategy_ids`, a comma delimited list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "strategy_ids",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result: { strategies?: Record<string, { strategy_id?: JsonValue | null, status?: JsonValue | null, reason?: JsonValue | null, details?: JsonValue | null }> | null }, error?: string[] | null } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.subaccounts.accountTransfer",
+      "shortPath": "subaccounts.accountTransfer",
+      "description": "Transfer funds between a main account and a subaccount.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asset",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "asset_class",
+            "optional": true,
+            "type": "currency | tokenized_asset"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: { transfer_id?: string | number | null, status?: string | null } | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.subaccounts.createSubaccount",
+      "shortPath": "subaccounts.createSubaccount",
+      "description": "Create a trading subaccount.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ result?: boolean | null, error?: string[] | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.subaccounts.listAccountTransfers",
+      "shortPath": "subaccounts.listAccountTransfers",
+      "description": "Master/subaccount transfer history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "xAccountId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ error?: string[] | null, result: { transfers?: { transfer_id?: JsonValue | null, from?: JsonValue | null, to?: JsonValue | null, amount?: JsonValue | null, initiated_at?: JsonValue | null }[] | null, next_cursor?: string | null } } | { error: [], result?: never }"
+      }
+    },
+    {
+      "path": "kraken.api.transfers.createAccountTransfer",
+      "shortPath": "transfers.createAccountTransfer",
+      "description": "Move funds between your Kraken accounts. Reuse idempotencyKey only for a retry of the same transfer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "{ account_id: string | number, wallet?: { type: default | derivatives_multi_collateral } | null }"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "{ account_id: string | number, wallet?: { type: default | derivatives_multi_collateral } | null }"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "{ asset_amount: { asset: { class?: string, name: string }, amount: string }, rebase_multiplier?: rebased | base_tokens }"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transfer_id?: string | number | null, approval_request_id?: string | number | null, status?: string | null } | Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kraken.api.transparency.getPostTrade",
+      "shortPath": "transparency.getPostTrade",
+      "description": "Returns a list of trades on the spot exchange.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_ts",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to_ts",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ last_ts?: string | null, count?: string | number | null, trades?: JsonValue[] | null }"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kraken.api.transparency.getPreTrade",
+      "shortPath": "transparency.getPreTrade",
+      "description": "Returns the price levels in the order book with aggregated order quantities at each price level.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "symbol",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ symbol?: string | null, description?: string | null, base_asset?: string | null, base_dti_code?: string | null, base_dti_short_name?: string | null, quote_dti_code?: string | null, quote_dti_short_name?: string | null, base_notation?: string | null, quote_asset?: string | null, quote_notation?: string | null, venue?: string | null, system?: string | null, bids?: { side?: JsonValue | null, price?: JsonValue | null, qty?: JsonValue | null, count?: JsonValue | null, submission_ts?: JsonValue | null, publication_ts?: JsonValue | null }[] | null, asks?: { side?: JsonValue | null, price?: JsonValue | null, qty?: JsonValue | null, count?: JsonValue | null, submission_ts?: JsonValue | null, publication_ts?: JsonValue | null }[] | null }"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

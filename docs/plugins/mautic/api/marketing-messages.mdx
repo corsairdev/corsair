@@ -1,0 +1,287 @@
+---
+title: "Mautic API: Marketing Messages"
+sidebarTitle: "Marketing Messages"
+description: "Mautic API reference for Marketing Messages: 5 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`marketingMessages.create`
+
+Create a marketing message, which reaches each contact in the channel they prefer. It starts unpublished. Publish it with the matching update.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.marketingMessages.create({ name: 'Welcome message' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `channels` | `Record<string, any>` | No | By channel name, such as &#123;"email":&#123;"channelId":7,"isEnabled":true&#125;&#125;. The email, text or notification to send on each channel. Channels you leave out are turned off |
+| `category` | `string \| number` | No | Category ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  isPublished?: boolean | number | string | null,
+  channels?: {
+    id?: string | number | null,
+    channel?: string | number | boolean | null,
+    channelId?: string | number | null,
+    isEnabled?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`marketingMessages.delete`
+
+Delete a marketing message for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.marketingMessages.delete({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  isPublished?: boolean | number | string | null,
+  channels?: {
+    id?: string | number | null,
+    channel?: string | number | boolean | null,
+    channelId?: string | number | null,
+    isEnabled?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`marketingMessages.get`
+
+Get one marketing message.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.marketingMessages.get({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  isPublished?: boolean | number | string | null,
+  channels?: {
+    id?: string | number | null,
+    channel?: string | number | boolean | null,
+    channelId?: string | number | null,
+    isEnabled?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`marketingMessages.list`
+
+List marketing messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.marketingMessages.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+| `published` | `boolean` | No | Only published items |
+| `minimal` | `boolean` | No | Leave out nested lists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `messages` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  isPublished?: boolean | number | string | null,
+  channels?: {
+    id?: string | number | null,
+    channel?: string | number | boolean | null,
+    channelId?: string | number | null,
+    isEnabled?: boolean | number | string | null
+  }[] | null
+}> | {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  isPublished?: boolean | number | string | null,
+  channels?: {
+    id?: string | number | null,
+    channel?: string | number | boolean | null,
+    channelId?: string | number | null,
+    isEnabled?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`marketingMessages.update`
+
+Change a marketing message. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.marketingMessages.update({ id: 4, name: 'Welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `channels` | `Record<string, any>` | No | By channel name, such as &#123;"email":&#123;"channelId":7,"isEnabled":true&#125;&#125;. The email, text or notification to send on each channel. Channels you leave out are turned off |
+| `category` | `string \| number` | No | Category ID |
+| `isPublished` | `boolean` | No | true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  isPublished?: boolean | number | string | null,
+  channels?: {
+    id?: string | number | null,
+    channel?: string | number | boolean | null,
+    channelId?: string | number | null,
+    isEnabled?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

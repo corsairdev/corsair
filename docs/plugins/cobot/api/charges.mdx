@@ -1,0 +1,130 @@
+---
+title: "Cobot API: Charges"
+sidebarTitle: "Charges"
+description: "Cobot API reference for Charges: 1 `cobot.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cobot API reference](/plugins/cobot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`charges.create`
+
+Charge a member or a team, such as for coffee. Cobot puts it on an invoice for them. The price is before tax, and a negative one is a credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.charges.create({
+	body: {
+		description: 'Coffee',
+		amount: { net: '10.5' },
+		quantity: '2.0',
+		membership_id: '89da3cb66b5e6b39007690854fd66da4',
+		space_id: '99da6cb66b5e6b39007690854fd66df9',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string,
+  amount: {
+    net: string
+  },
+  chargeAt?: string,
+  accountingCode?: string,
+  carryOver?: boolean,
+  costCenter?: {
+    name: string,
+    number: string
+  } | null,
+  revenueAccount?: {
+    name: string,
+    number: string
+  } | null,
+  quantity?: string,
+  membership_id?: string,
+  team_id?: string,
+  space_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    description?: string | null,
+    amount?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    chargeAt?: string | null,
+    accountingCode?: string | null,
+    carryOver?: boolean | null,
+    costCenter?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    revenueAccount?: {
+      name?: string | null,
+      number?: string | null
+    } | null,
+    quantity?: string | null
+  } | null,
+  relationships?: {
+    owner?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

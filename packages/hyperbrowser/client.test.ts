@@ -212,6 +212,35 @@ describe('redaction helpers', () => {
 		);
 	});
 
+	it.each([
+		[
+			String.raw`{\"authorization\":\"Bearer hunter2\"}`,
+			String.raw`{\"authorization\":\"Bearer [redacted]\"}`,
+		],
+		[
+			String.raw`{\"authorization\":\"hunter2\"}`,
+			String.raw`{\"authorization\":\"[redacted]\"}`,
+		],
+		[
+			String.raw`{\"authorization\":\"Bearer [redacted]\"}`,
+			String.raw`{\"authorization\":\"Bearer [redacted]\"}`,
+		],
+		['authorization: Bearer [redacted]', 'authorization: Bearer [redacted]'],
+		['authorization: [redacted]', 'authorization: [redacted]'],
+		['token=[redacted]', 'token=[redacted]'],
+	])('shows %s as %s', (message, shown) => {
+		expect(redactCredentials({ message })).toEqual({ message: shown });
+	});
+
+	it('redacts a known value whole, also when another one begins it', () => {
+		expect(
+			redactCredentials(String.raw`{\"password\":\"hunter2\"}`, 'hunter2'),
+		).toBe(String.raw`{\"password\":\"[redacted]\"}`);
+		expect(redactCredentials('not open sesame', ['open', 'open sesame'])).toBe(
+			'not [redacted]',
+		);
+	});
+
 	it('redacts in-place on ApiError without replacing the instance', () => {
 		const error = apiError(
 			401,
@@ -301,4 +330,100 @@ describe('real-transport rate-limiting with Retry-After', () => {
 			retryStrategy: 'exponential_backoff',
 		});
 	});
+});
+
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+const outside = (text: string, times: number): string =>
+	times ? outside(JSON.parse(`"${text}"`), times - 1) : text;
+const hide = (text: string, known: string[] = []) =>
+	String(redactCredentials(text, known));
+const PASSWORDS = [
+	'open sesame',
+	'prefix,SecretTail9',
+	'a"SECRETTAIL',
+	"a'SECRETTAIL",
+	'ends\\',
+	'',
+	'[redacted]',
+];
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	it.each(PASSWORDS)(
+		'hides all of the password %j and nothing else',
+		(password) => {
+			const record = { user: 'bob', password, id: 1 };
+			const shown = hide(inside(JSON.stringify(record), times));
+			expect(JSON.parse(outside(shown, times))).toEqual({
+				...record,
+				password: '[redacted]',
+			});
+			expect(hide(shown)).toBe(shown);
+		},
+	);
+
+	it.each(PASSWORDS)(
+		'hides the known password %j beside a known part of its name',
+		(password) => {
+			const text = inside(
+				JSON.stringify({ user: 'bob', password, id: 1 }),
+				times,
+			);
+			const shown = hide(text, ['word', password]);
+			expect(JSON.parse(outside(shown, times))).toEqual({
+				user: 'bob',
+				'pass[redacted]': '[redacted]',
+				id: 1,
+			});
+			expect(hide(shown, ['word', password])).toBe(shown);
+		},
+	);
+});
+
+describe.each([0, 1])(
+	'a known part of a name in JSON escaped %i times',
+	(times) => {
+		it.each(['word', 'password', 'Bear'])(
+			'leaves no other secret: %s',
+			(known) => {
+				const text = `{"log":"password=hunter2 authorization: Bearer hunter3", "token":"hunter4"}`;
+				const shown = hide(inside(text, times), [known]);
+				expect(shown).not.toContain('hunter');
+				expect(hide(shown, [known])).toBe(shown);
+			},
+		);
+	},
+);
+
+it.each([
+	['one, 12 times', Array<string>(12).fill('e')],
+	['one, 200 times', Array<string>(200).fill('e')],
+	['all its letters', [...'[redacted]']],
+])(
+	'keeps the marker whole when known secrets are in it: %s',
+	(_name, known) => {
+		const line = 'password=foo red token: foo ';
+		for (const text of ['password=foo', line, line.repeat(5000)]) {
+			const before = process.cpuUsage();
+			const shown = hide(text, known);
+			expect(process.cpuUsage(before).user).toBeLessThan(2_000_000);
+			expect(shown.length).toBeLessThanOrEqual(
+				text.length * '[redacted]'.length,
+			);
+			expect(shown.replaceAll('[redacted]', '')).not.toMatch(/foo|[[\]]/);
+			expect(hide(shown, known)).toBe(shown);
+		}
+	},
+);
+
+it('hides known secrets that overlap, and very long ones', () => {
+	expect(hide('no 12345678 here', ['123456', '345678'])).toBe(
+		'no [redacted] here',
+	);
+	const long = 'a "long" one\n'.repeat(5000);
+	expect(hide(`no ${long} here`, [long])).toBe('no [redacted] here');
+	expect(hide(JSON.stringify({ note: long }), [long])).toBe(
+		'{"note":"[redacted]"}',
+	);
 });

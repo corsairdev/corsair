@@ -1,0 +1,215 @@
+---
+title: "Sinch API: Verification"
+sidebarTitle: "Verification"
+description: "Sinch API reference for Verification: 5 `sinch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sinch API reference](/plugins/sinch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`verification.check`
+
+Check a recipient-supplied code or flash call number. Failed attempts count toward the limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.verification.check({
+	id: 'v1',
+	body: {
+		method: 'sms',
+		sms: { code: '123456' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  method: sms,
+  sms: {
+    code: string
+  }
+} | {
+  method: whatsapp,
+  whatsapp: {
+    code: string
+  }
+} | {
+  method: email,
+  email: {
+    code: string
+  }
+} | {
+  method: callout,
+  callout: {
+    code: string
+  }
+} | {
+  method: flashcall,
+  flashCall: {
+    cli: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## getStatusById
+
+`verification.getStatusById`
+
+Get verification by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.verification.getStatusById({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getStatusByIdentity
+
+`verification.getStatusByIdentity`
+
+Get verification by Identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.verification.getStatusByIdentity({ identityType: 'number', endpoint: 'sample', method: 'sms' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identityType` | `number \| email` | Yes | — |
+| `endpoint` | `string` | Yes | — |
+| `method` | `sms \| flashcall \| callout \| seamless \| whatsapp \| email` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getStatusByReference
+
+`verification.getStatusByReference`
+
+Get verification by Reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.verification.getStatusByReference({ reference: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## startVerification
+
+`verification.startVerification`
+
+Start a verification for a phone number or email address. Save the ID for verification.check.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.verification.startVerification({
+	body: {
+		identity: { type: 'number', endpoint: '+12025550100' },
+		method: 'sms',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  method: sms | callout | flashcall | seamless | whatsapp | email,
+  identity: {
+    type: number | email,
+    endpoint: string
+  },
+  reference?: string,
+  custom?: string,
+  sms?: {
+  },
+  flashCall?: {
+  },
+  whatsapp?: {
+  },
+  email?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

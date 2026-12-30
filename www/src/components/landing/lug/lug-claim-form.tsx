@@ -5,9 +5,9 @@ import type { FormEvent } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { track } from '@/lib/claim-analytics';
-import { CAMPAIGN_KEYS } from '@/lib/claim-campaign';
+import { campaignParams, currentCampaign } from '@/lib/claim-campaign';
 import { readLugHandleAnswer } from '@/lib/lug-handle';
-import { CLAIM_HREF, lugHandleProblem } from '@/lib/site-links';
+import { hubLugClaimUrl, lugHandleProblem } from '@/lib/site-links';
 import { cn } from '@/lib/utils';
 
 function problemText(handle: string): string | null {
@@ -30,18 +30,7 @@ type Check =
 
 const CHECK_DELAY_MS = 400;
 
-/** /start with the name, plus the utm_* tags this page was opened with, so the hand-off still carries them. */
-function startUrl(handle: string): string {
-	const params = new URLSearchParams({ handle });
-	const here = new URLSearchParams(window.location.search);
-	for (const key of CAMPAIGN_KEYS) {
-		const value = here.get(key);
-		if (value) params.set(key, value);
-	}
-	return `${CLAIM_HREF}?${params.toString()}`;
-}
-
-/** Claim yourname.lug.dev, then pick apps and agents on /start, which hands off to Hub's sign-in. */
+/** Claim yourname.lug.dev, then sign in on Hub, which sets up the rest. */
 export function LugClaimForm({
 	label = 'Claim your address',
 	className,
@@ -56,7 +45,7 @@ export function LugClaimForm({
 	const [check, setCheck] = useState<Check | null>(null);
 	// The name Claim was pressed for, while its check is still running.
 	const [pendingHandle, setPendingHandle] = useState<string | null>(null);
-	// Same funnel event lug.dev sent; /start sends lug_claim_submitted when it opens with a name.
+	// The event lug.dev sent.
 	const typed = useRef(false);
 	const handle = value.trim().toLowerCase();
 	const problem = problemText(handle);
@@ -115,7 +104,9 @@ export function LugClaimForm({
 		if (!current || current.state === 'checking') return;
 		setPendingHandle(null);
 		if (current.state === 'free' || current.state === 'error') {
-			window.location.assign(startUrl(pendingHandle));
+			window.location.assign(
+				hubLugClaimUrl(pendingHandle) + campaignParams(currentCampaign()),
+			);
 		}
 	}, [pendingHandle, handle, current]);
 
@@ -140,7 +131,7 @@ export function LugClaimForm({
 							? 'Checking…'
 							: current?.state === 'error'
 								? "Couldn't check right now. Corsair checks again before you sign in."
-								: 'Next, pick your apps and agents.';
+								: 'Next, sign in and connect your apps.';
 	const tone =
 		showProblem || unavailable
 			? 'bad'
@@ -158,21 +149,21 @@ export function LugClaimForm({
 		>
 			<label
 				htmlFor={inputId}
-				className="text-[13px] font-medium text-[#1c1c1c99]"
+				className="text-[13px] font-medium text-muted-foreground"
 			>
 				{label}
 			</label>
 			<div
 				className={cn(
-					'mt-2 flex min-w-0 items-center rounded-lg border bg-[#fafafa] font-[family-name:var(--landing-font-mono)] text-[15px] transition-colors focus-within:border-[#4a38f5]/60 focus-within:bg-white sm:text-[17px]',
+					'mt-2 flex min-w-0 items-center rounded-lg border bg-muted/50 font-[family-name:var(--font-code)] text-[15px] transition-colors focus-within:border-primary/60 focus-within:bg-card sm:text-[17px]',
 					tone === 'bad'
 						? 'border-red-300'
 						: tone === 'good'
 							? 'border-emerald-400'
-							: 'border-[#1c1c1c]/15',
+							: 'border-foreground/15',
 				)}
 			>
-				<span className="hidden shrink-0 pl-4 text-[#1c1c1c66] sm:inline">
+				<span className="hidden shrink-0 pl-4 text-foreground/40 sm:inline">
 					https://
 				</span>
 				<input
@@ -192,9 +183,9 @@ export function LugClaimForm({
 					maxLength={32}
 					aria-invalid={tone === 'bad'}
 					aria-describedby={hintId}
-					className="min-w-0 flex-1 bg-transparent py-3.5 pl-4 text-[#1c1c1c] outline-none placeholder:text-[#1c1c1c40] sm:pl-0"
+					className="min-w-0 flex-1 bg-transparent py-3.5 pl-4 text-foreground outline-none placeholder:text-foreground/25 sm:pl-0"
 				/>
-				<span className="shrink-0 pr-4 text-[#1c1c1c99]">.lug.dev</span>
+				<span className="shrink-0 pr-4 text-muted-foreground">.lug.dev</span>
 			</div>
 			<p
 				id={hintId}
@@ -205,7 +196,7 @@ export function LugClaimForm({
 						? 'text-red-700'
 						: tone === 'good'
 							? 'text-emerald-700'
-							: 'text-[#1c1c1c66]',
+							: 'text-foreground/40',
 				)}
 			>
 				{hint}
@@ -215,7 +206,7 @@ export function LugClaimForm({
 						<button
 							type="button"
 							onClick={() => setValue(suggestion)}
-							className="font-medium text-[#4a38f5] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]"
+							className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 						>
 							Use {suggestion}
 						</button>
@@ -225,14 +216,14 @@ export function LugClaimForm({
 			<div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
 				<button
 					type="submit"
-					className="inline-flex items-center gap-2 rounded-lg bg-[#4a38f5] px-5 py-3 text-[15px] font-medium text-white transition-colors hover:bg-[#3d2ee0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]"
+					className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 				>
 					{pendingHandle === handle ? 'Checking…' : 'Claim it'}
 					<ArrowRight size={16} weight="bold" aria-hidden />
 				</button>
 				<a
-					href="/mcp-gateway"
-					className="text-[14px] font-medium text-[#4a38f5] no-underline hover:underline"
+					href="/#how-it-works"
+					className="text-[14px] font-medium text-primary no-underline hover:underline"
 				>
 					How it works
 				</a>

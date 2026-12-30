@@ -1,0 +1,399 @@
+---
+title: "Paddle API: Discounts"
+sidebarTitle: "Discounts"
+description: "Paddle API reference for Discounts: 4 `paddle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paddle API reference](/plugins/paddle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discounts.create`
+
+Create a discount
+
+**Risk:** `write`
+
+```ts
+await corsair.paddle.api.discounts.create({
+	body: { description: 'sample', type: 'flat', amount: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string,
+  enabled_for_checkout?: boolean,
+  code?: string | null,
+  type: flat | flat_per_seat | percentage,
+  mode?: standard | custom,
+  amount: string,
+  currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR | null,
+  recur?: boolean,
+  maximum_recurring_intervals?: number | null,
+  usage_limit?: number | null,
+  restrict_to?: string[] | null,
+  expires_at?: string | null,
+  custom_data?: Record<string, JsonValue> | null,
+  discount_group_id?: string | null,
+  import_meta?: {
+    external_id?: string | null,
+    imported_from: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | archived,
+  description: string,
+  enabled_for_checkout: boolean,
+  code: string | null,
+  type: flat | flat_per_seat | percentage,
+  mode: standard | custom,
+  amount: string,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR | null,
+  recur: boolean,
+  maximum_recurring_intervals: number | null,
+  usage_limit: number | null,
+  restrict_to: string[] | null,
+  expires_at: string | null,
+  times_used: number,
+  discount_group_id: string | null,
+  created_at: string,
+  updated_at: string,
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`discounts.get`
+
+Get a discount
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.discounts.get({ discount_id: 'dsc_00000000000000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `discount_group[]` | No | — |
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | archived,
+  description: string,
+  enabled_for_checkout: boolean,
+  code: string | null,
+  type: flat | flat_per_seat | percentage,
+  mode: standard | custom,
+  amount: string,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR | null,
+  recur: boolean,
+  maximum_recurring_intervals: number | null,
+  usage_limit: number | null,
+  restrict_to: string[] | null,
+  expires_at: string | null,
+  times_used: number,
+  discount_group_id: string | null,
+  created_at: string,
+  updated_at: string,
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  discount_group?: {
+    id: string,
+    name: string,
+    status: active | archived,
+    created_at: string,
+    updated_at: string,
+    import_meta: {
+      external_id?: string | null,
+      imported_from: string
+    } | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discounts.list`
+
+List discounts
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.discounts.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+| `after` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `include` | `discount_group[]` | No | — |
+| `code` | `string[]` | No | — |
+| `order_by` | `string` | No | — |
+| `status` | `(active \| archived)[]` | No | — |
+| `mode` | `standard \| custom` | No | — |
+| `discount_group_id` | `string[]` | No | — |
+| `Skip-Count` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | archived,
+  description: string,
+  enabled_for_checkout: boolean,
+  code: string | null,
+  type: flat | flat_per_seat | percentage,
+  mode: standard | custom,
+  amount: string,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR | null,
+  recur: boolean,
+  maximum_recurring_intervals: number | null,
+  usage_limit: number | null,
+  restrict_to: string[] | null,
+  expires_at: string | null,
+  times_used: number,
+  discount_group_id: string | null,
+  created_at: string,
+  updated_at: string,
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  discount_group?: {
+    id: string,
+    name: string,
+    status: active | archived,
+    created_at: string,
+    updated_at: string,
+    import_meta: {
+      external_id?: string | null,
+      imported_from: string
+    } | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string,
+  pagination: {
+    per_page: number,
+    next: string,
+    has_more: boolean,
+    estimated_total?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discounts.update`
+
+Update a discount
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.discounts.update({
+	discount_id: 'dsc_00000000000000000000000000',
+	body: { status: 'active' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: active | archived,
+  description?: string,
+  enabled_for_checkout?: boolean,
+  code?: string | null,
+  type?: flat | flat_per_seat | percentage,
+  mode?: standard | custom,
+  amount?: string,
+  currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR | null,
+  recur?: boolean,
+  maximum_recurring_intervals?: number | null,
+  usage_limit?: number | null,
+  restrict_to?: string[] | null,
+  expires_at?: string | null,
+  custom_data?: Record<string, JsonValue> | null,
+  discount_group_id?: string | null,
+  import_meta?: {
+    external_id?: string | null,
+    imported_from: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | archived,
+  description: string,
+  enabled_for_checkout: boolean,
+  code: string | null,
+  type: flat | flat_per_seat | percentage,
+  mode: standard | custom,
+  amount: string,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR | null,
+  recur: boolean,
+  maximum_recurring_intervals: number | null,
+  usage_limit: number | null,
+  restrict_to: string[] | null,
+  expires_at: string | null,
+  times_used: number,
+  discount_group_id: string | null,
+  created_at: string,
+  updated_at: string,
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

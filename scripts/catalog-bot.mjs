@@ -191,6 +191,7 @@ function reuseIcon(cwd, ref, id, sources) {
 		`explorer/icons/${id}.png`,
 		`explorer/icons/${id}.dark.png`,
 		`explorer/icons/${id}.svg`,
+		`explorer/icons/${id}.dark.svg`,
 		curated,
 	].filter(onBranch);
 	git(cwd, ['checkout', ref, '--', ...paths]);
@@ -213,6 +214,7 @@ function removeIcon(cwd, id) {
 		`explorer/icons/${id}.png`,
 		`explorer/icons/${id}.dark.png`,
 		`explorer/icons/${id}.svg`,
+		`explorer/icons/${id}.dark.svg`,
 		`scripts/plugin-icon-sources/${id}.svg`,
 	]) {
 		rmSync(join(cwd, path), { force: true });

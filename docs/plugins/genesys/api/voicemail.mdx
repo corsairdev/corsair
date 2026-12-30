@@ -1,0 +1,1299 @@
+---
+title: "Genesys API: Voicemail"
+sidebarTitle: "Voicemail"
+description: "Genesys API reference for Voicemail: 27 `genesys.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMessage
+
+`voicemail.createMessage`
+
+Copy a voicemail message to a user or group. Scope: voicemail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.voicemail.createMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  voicemailMessageId: string,
+  userId?: string | null,
+  groupId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  conversation?: Record<string, JsonValue> | null,
+  read?: boolean | null,
+  audioRecordingDurationSeconds?: number | null,
+  audioRecordingSizeBytes?: number | null,
+  transcription?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  deletedDate?: string | null,
+  callerAddress?: string | null,
+  callerName?: string | null,
+  callerUser?: Record<string, JsonValue> | null,
+  deleted?: boolean | null,
+  note?: string | null,
+  user?: Record<string, JsonValue> | null,
+  group?: Record<string, JsonValue> | null,
+  queue?: Record<string, JsonValue> | null,
+  copiedFrom?: Record<string, JsonValue> | null,
+  copiedTo?: Record<string, JsonValue>[] | null,
+  deleteRetentionPolicy?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMessage
+
+`voicemail.deleteMessage`
+
+Delete a voicemail message. A user voicemail can only be deleted by its associated user. A group voicemail can only be deleted by a user that is a member of the group. A queue voicemail can only be deleted by a user with the acd voicemail delete permission. Scope: voicemail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.voicemail.deleteMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteMessages
+
+`voicemail.deleteMessages`
+
+Delete all voicemail messages. Scope: voicemail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.voicemail.deleteMessages({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null \| null`
+
+
+---
+
+## getGroupMailbox
+
+`voicemail.getGroupMailbox`
+
+Get the group's mailbox information. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.getGroupMailbox({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `ownerType` | `string \| null` | No | — |
+| `usageSizeBytes` | `number \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `unreadCount` | `number \| null` | No | — |
+| `deletedCount` | `number \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+| `newestUnreadDate` | `string \| null` | No | — |
+| `oldestUnreadDate` | `string \| null` | No | — |
+| `newestReadDate` | `string \| null` | No | — |
+| `oldestReadDate` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getGroupPolicy
+
+`voicemail.getGroupPolicy`
+
+Get a group's voicemail policy. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.getGroupPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `group` | `Record<string, JsonValue> \| null` | No | Group |
+| `enabled` | `boolean \| null` | No | — |
+| `sendEmailNotifications` | `boolean \| null` | No | — |
+| `disableEmailPii` | `boolean \| null` | No | — |
+| `includeEmailTranscriptions` | `boolean \| null` | No | — |
+| `languagePreference` | `string \| null` | No | — |
+| `emailPolicy` | `Record<string, JsonValue> \| null` | No | GroupEmailPolicy |
+| `rotateCallsSecs` | `number \| null` | No | — |
+| `stopRingingAfterRotations` | `number \| null` | No | — |
+| `overflowGroupId` | `string \| null` | No | — |
+| `groupAlertType` | `string \| null` | No | — |
+| `interactiveResponsePromptId` | `string \| null` | No | — |
+| `interactiveResponseRequired` | `boolean \| null` | No | — |
+| `includeGroupNumberInUserCallerIdLists` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getMailbox
+
+`voicemail.getMailbox`
+
+Get the current user's mailbox information. Applies to voicemail mailbox. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.getMailbox({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `ownerType` | `string \| null` | No | — |
+| `usageSizeBytes` | `number \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `unreadCount` | `number \| null` | No | — |
+| `deletedCount` | `number \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+| `newestUnreadDate` | `string \| null` | No | — |
+| `oldestUnreadDate` | `string \| null` | No | — |
+| `newestReadDate` | `string \| null` | No | — |
+| `oldestReadDate` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getMeMailbox
+
+`voicemail.getMeMailbox`
+
+Get the current user's mailbox information. Applies to voicemail me mailbox. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.getMeMailbox({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `ownerType` | `string \| null` | No | — |
+| `usageSizeBytes` | `number \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `unreadCount` | `number \| null` | No | — |
+| `deletedCount` | `number \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+| `newestUnreadDate` | `string \| null` | No | — |
+| `oldestUnreadDate` | `string \| null` | No | — |
+| `newestReadDate` | `string \| null` | No | — |
+| `oldestReadDate` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getMePolicy
+
+`voicemail.getMePolicy`
+
+Get the current user's voicemail policy. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.getMePolicy({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `alertTimeoutSeconds` | `number \| null` | No | — |
+| `pin` | `string \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+| `sendEmailNotifications` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getMessage
+
+`voicemail.getMessage`
+
+Get a voicemail message. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.getMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `expand` | `(callerUser.routingStatus \| callerUser.primaryPresence \| callerUser.conversationSummary \| callerUser.outOfOffice \| callerUser.geolocation \| conversations \| transcription)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `conversation` | `Record<string, JsonValue> \| null` | No | Conversation |
+| `read` | `boolean \| null` | No | — |
+| `audioRecordingDurationSeconds` | `number \| null` | No | — |
+| `audioRecordingSizeBytes` | `number \| null` | No | — |
+| `transcription` | `string \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+| `deletedDate` | `string \| null` | No | — |
+| `callerAddress` | `string \| null` | No | — |
+| `callerName` | `string \| null` | No | — |
+| `callerUser` | `Record<string, JsonValue> \| null` | No | User |
+| `deleted` | `boolean \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `user` | `Record<string, JsonValue> \| null` | No | User |
+| `group` | `Record<string, JsonValue> \| null` | No | Group |
+| `queue` | `Record<string, JsonValue> \| null` | No | Queue |
+| `copiedFrom` | `Record<string, JsonValue> \| null` | No | VoicemailCopyRecord |
+| `copiedTo` | `Record<string, JsonValue>[] \| null` | No | — |
+| `deleteRetentionPolicy` | `Record<string, JsonValue> \| null` | No | VoicemailRetentionPolicy |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getMessageMedia
+
+`voicemail.getMessageMedia`
+
+Get media playback URI for this voicemail message. API should migrate to use GET api/v2/voicemail/messages/ messageId /downloads. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.getMessageMedia({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `formatId` | `WAV \| WEBM \| WAV_ULAW \| OGG_VORBIS \| OGG_OPUS \| MP3 \| NONE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mediaFileUri` | `string \| null` | No | — |
+| `mediaImageUri` | `string \| null` | No | — |
+| `waveformData` | `number[] \| null` | No | — |
+
+
+
+---
+
+## getPolicy
+
+`voicemail.getPolicy`
+
+Get a policy. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.getPolicy({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `alertTimeoutSeconds` | `number \| null` | No | — |
+| `pinConfiguration` | `Record<string, JsonValue> \| null` | No | PINConfiguration |
+| `voicemailExtension` | `string \| null` | No | — |
+| `pinRequired` | `boolean \| null` | No | — |
+| `interactiveResponseRequired` | `boolean \| null` | No | — |
+| `sendEmailNotifications` | `boolean \| null` | No | — |
+| `includeEmailTranscriptions` | `boolean \| null` | No | — |
+| `disableEmailPii` | `boolean \| null` | No | — |
+| `maximumRecordingTimeSeconds` | `number \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+
+
+
+---
+
+## getUserMailbox
+
+`voicemail.getUserMailbox`
+
+Get a user's mailbox information. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.getUserMailbox({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `ownerType` | `string \| null` | No | — |
+| `usageSizeBytes` | `number \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `unreadCount` | `number \| null` | No | — |
+| `deletedCount` | `number \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+| `newestUnreadDate` | `string \| null` | No | — |
+| `oldestUnreadDate` | `string \| null` | No | — |
+| `newestReadDate` | `string \| null` | No | — |
+| `oldestReadDate` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getUserPolicy
+
+`voicemail.getUserPolicy`
+
+Get a user's voicemail policy. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.getUserPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `alertTimeoutSeconds` | `number \| null` | No | — |
+| `pin` | `string \| null` | No | — |
+| `modifiedDate` | `string \| null` | No | — |
+| `sendEmailNotifications` | `boolean \| null` | No | — |
+
+
+
+---
+
+## listGroupMessages
+
+`voicemail.listGroupMessages`
+
+List voicemail messages. Applies to voicemail group messages. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.listGroupMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listMeMessages
+
+`voicemail.listMeMessages`
+
+List voicemail messages. Applies to voicemail me messages. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.listMeMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listMessages
+
+`voicemail.listMessages`
+
+List voicemail messages. Applies to voicemail messages. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.listMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | — |
+| `expand` | `(callerUser.routingStatus \| callerUser.primaryPresence \| callerUser.conversationSummary \| callerUser.outOfOffice \| callerUser.geolocation \| conversations \| transcription)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listQueueMessages
+
+`voicemail.listQueueMessages`
+
+List voicemail messages. Applies to voicemail queue messages. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.listQueueMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listUserMessages
+
+`voicemail.listUserMessages`
+
+List voicemail messages. Applies to voicemail user messages. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.listUserMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## replaceMessage
+
+`voicemail.replaceMessage`
+
+Update a voicemail message. A user voicemail can only be modified by its associated user. A group voicemail can only be modified by a user that is a member of the group. A queue voicemail can only be modified by a participant of the conversation the voicemail is associated with. Omit restricted fields copiedTo, deleteRetentionPolicy, deleted, deletedDate. Operation voicemail.replaceMessage. Scope: voicemail.
+
+**Risk:** `write`
+
+```ts
+await corsair.genesys.api.voicemail.replaceMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  conversation?: Record<string, JsonValue> | null,
+  read?: boolean | null,
+  audioRecordingDurationSeconds?: number | null,
+  audioRecordingSizeBytes?: number | null,
+  transcription?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  deletedDate?: string | null,
+  callerAddress?: string | null,
+  callerName?: string | null,
+  callerUser?: Record<string, JsonValue> | null,
+  deleted?: boolean | null,
+  note?: string | null,
+  user?: Record<string, JsonValue> | null,
+  group?: Record<string, JsonValue> | null,
+  queue?: Record<string, JsonValue> | null,
+  copiedFrom?: Record<string, JsonValue> | null,
+  copiedTo?: Record<string, JsonValue>[] | null,
+  deleteRetentionPolicy?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  conversation?: Record<string, JsonValue> | null,
+  read?: boolean | null,
+  audioRecordingDurationSeconds?: number | null,
+  audioRecordingSizeBytes?: number | null,
+  transcription?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  deletedDate?: string | null,
+  callerAddress?: string | null,
+  callerName?: string | null,
+  callerUser?: Record<string, JsonValue> | null,
+  deleted?: boolean | null,
+  note?: string | null,
+  user?: Record<string, JsonValue> | null,
+  group?: Record<string, JsonValue> | null,
+  queue?: Record<string, JsonValue> | null,
+  copiedFrom?: Record<string, JsonValue> | null,
+  copiedTo?: Record<string, JsonValue>[] | null,
+  deleteRetentionPolicy?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replacePolicy
+
+`voicemail.replacePolicy`
+
+Update a policy. Scope: voicemail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.voicemail.replacePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean | null,
+  alertTimeoutSeconds?: number | null,
+  pinConfiguration?: Record<string, JsonValue> | null,
+  voicemailExtension?: string | null,
+  pinRequired?: boolean | null,
+  interactiveResponseRequired?: boolean | null,
+  sendEmailNotifications?: boolean | null,
+  includeEmailTranscriptions?: boolean | null,
+  disableEmailPii?: boolean | null,
+  maximumRecordingTimeSeconds?: number | null,
+  modifiedDate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enabled?: boolean | null,
+  alertTimeoutSeconds?: number | null,
+  pinConfiguration?: Record<string, JsonValue> | null,
+  voicemailExtension?: string | null,
+  pinRequired?: boolean | null,
+  interactiveResponseRequired?: boolean | null,
+  sendEmailNotifications?: boolean | null,
+  includeEmailTranscriptions?: boolean | null,
+  disableEmailPii?: boolean | null,
+  maximumRecordingTimeSeconds?: number | null,
+  modifiedDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceUserPolicy
+
+`voicemail.replaceUserPolicy`
+
+Update a user's voicemail policy. Operation voicemail.replaceUserPolicy. Scope: voicemail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.voicemail.replaceUserPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean | null,
+  alertTimeoutSeconds?: number | null,
+  pin?: string | null,
+  modifiedDate?: string | null,
+  sendEmailNotifications?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enabled?: boolean | null,
+  alertTimeoutSeconds?: number | null,
+  pin?: string | null,
+  modifiedDate?: string | null,
+  sendEmailNotifications?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`voicemail.search`
+
+Search voicemails. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sortOrder?: ASC | DESC | SCORE | null,
+  sortBy?: string | null,
+  pageSize?: number | null,
+  pageNumber?: number | null,
+  sort?: Record<string, JsonValue>[] | null,
+  expand?: string[] | null,
+  query?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: number | null,
+  pageCount?: number | null,
+  pageSize?: number | null,
+  pageNumber?: number | null,
+  previousPage?: string | null,
+  currentPage?: string | null,
+  nextPage?: string | null,
+  types?: string[] | null,
+  results?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchByQuery
+
+`voicemail.searchByQuery`
+
+Search voicemails using the q64 value returned from a previous search. Scope: voicemail.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.voicemail.searchByQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q64` | `string` | Yes | — |
+| `expand` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `previousPage` | `string \| null` | No | — |
+| `currentPage` | `string \| null` | No | — |
+| `nextPage` | `string \| null` | No | — |
+| `types` | `string[] \| null` | No | — |
+| `results` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## updateGroupPolicy
+
+`voicemail.updateGroupPolicy`
+
+Update a group's voicemail policy. Scope: voicemail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.voicemail.updateGroupPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  group?: Record<string, JsonValue> | null,
+  enabled?: boolean | null,
+  sendEmailNotifications?: boolean | null,
+  disableEmailPii?: boolean | null,
+  includeEmailTranscriptions?: boolean | null,
+  languagePreference?: string | null,
+  emailPolicy?: Record<string, JsonValue> | null,
+  rotateCallsSecs?: number | null,
+  stopRingingAfterRotations?: number | null,
+  overflowGroupId?: string | null,
+  groupAlertType?: RANDOM | ROUND_ROBIN | SEQUENTIAL | null,
+  interactiveResponsePromptId?: string | null,
+  interactiveResponseRequired?: boolean | null,
+  includeGroupNumberInUserCallerIdLists?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  group?: Record<string, JsonValue> | null,
+  enabled?: boolean | null,
+  sendEmailNotifications?: boolean | null,
+  disableEmailPii?: boolean | null,
+  includeEmailTranscriptions?: boolean | null,
+  languagePreference?: string | null,
+  emailPolicy?: Record<string, JsonValue> | null,
+  rotateCallsSecs?: number | null,
+  stopRingingAfterRotations?: number | null,
+  overflowGroupId?: string | null,
+  groupAlertType?: string | null,
+  interactiveResponsePromptId?: string | null,
+  interactiveResponseRequired?: boolean | null,
+  includeGroupNumberInUserCallerIdLists?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMePolicy
+
+`voicemail.updateMePolicy`
+
+Update the current user's voicemail policy. Scope: voicemail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.voicemail.updateMePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean | null,
+  alertTimeoutSeconds?: number | null,
+  pin?: string | null,
+  modifiedDate?: string | null,
+  sendEmailNotifications?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enabled?: boolean | null,
+  alertTimeoutSeconds?: number | null,
+  pin?: string | null,
+  modifiedDate?: string | null,
+  sendEmailNotifications?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMessage
+
+`voicemail.updateMessage`
+
+Update a voicemail message. A user voicemail can only be modified by its associated user. A group voicemail can only be modified by a user that is a member of the group. A queue voicemail can only be modified by a participant of the conversation the voicemail is associated with. Omit restricted fields copiedTo, deleteRetentionPolicy, deleted, deletedDate. Operation voicemail.updateMessage. Scope: voicemail.
+
+**Risk:** `write`
+
+```ts
+await corsair.genesys.api.voicemail.updateMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  conversation?: Record<string, JsonValue> | null,
+  read?: boolean | null,
+  audioRecordingDurationSeconds?: number | null,
+  audioRecordingSizeBytes?: number | null,
+  transcription?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  deletedDate?: string | null,
+  callerAddress?: string | null,
+  callerName?: string | null,
+  callerUser?: Record<string, JsonValue> | null,
+  deleted?: boolean | null,
+  note?: string | null,
+  user?: Record<string, JsonValue> | null,
+  group?: Record<string, JsonValue> | null,
+  queue?: Record<string, JsonValue> | null,
+  copiedFrom?: Record<string, JsonValue> | null,
+  copiedTo?: Record<string, JsonValue>[] | null,
+  deleteRetentionPolicy?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  conversation?: Record<string, JsonValue> | null,
+  read?: boolean | null,
+  audioRecordingDurationSeconds?: number | null,
+  audioRecordingSizeBytes?: number | null,
+  transcription?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  deletedDate?: string | null,
+  callerAddress?: string | null,
+  callerName?: string | null,
+  callerUser?: Record<string, JsonValue> | null,
+  deleted?: boolean | null,
+  note?: string | null,
+  user?: Record<string, JsonValue> | null,
+  group?: Record<string, JsonValue> | null,
+  queue?: Record<string, JsonValue> | null,
+  copiedFrom?: Record<string, JsonValue> | null,
+  copiedTo?: Record<string, JsonValue>[] | null,
+  deleteRetentionPolicy?: Record<string, JsonValue> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateUserPolicy
+
+`voicemail.updateUserPolicy`
+
+Update a user's voicemail policy. Operation voicemail.updateUserPolicy. Scope: voicemail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.voicemail.updateUserPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean | null,
+  alertTimeoutSeconds?: number | null,
+  pin?: string | null,
+  modifiedDate?: string | null,
+  sendEmailNotifications?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enabled?: boolean | null,
+  alertTimeoutSeconds?: number | null,
+  pin?: string | null,
+  modifiedDate?: string | null,
+  sendEmailNotifications?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

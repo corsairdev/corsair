@@ -1,0 +1,123 @@
+---
+title: "Neon API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Neon API reference for Api Keys: 3 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createApiKey
+
+`apiKeys.createApiKey`
+
+Create API key. Creates an API key. The `key_name` is a user-specified name for the key. Returns an `id` and `key`; the `key` is a randomly generated, 64-bit token required to access the Neon API. Store the key securely — it is only returned once. API keys can also be managed in the Neon Console. See [Manage API keys](https://neon.com/docs/manage/api-keys/).
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.apiKeys.createApiKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_name` | `string` | Yes | A user-specified API key name. This value is required when creating an API key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The API key's unique numeric ID. Distinct from the API key token (`key`). |
+| `key` | `string \| null` | No | The generated 64-bit token required to access the Neon API |
+| `name` | `string \| null` | No | The user-specified API key name |
+| `created_at` | `string \| null` | No | A timestamp indicating when the API key was created |
+| `created_by` | `string \| null` | No | ID of the user who created this API key |
+
+
+
+---
+
+## listApiKeys
+
+`apiKeys.listApiKeys`
+
+List API keys. Retrieves the API keys for your Neon account. The response does not include API key tokens. A token is only provided when creating an API key. API keys can also be managed in the Neon Console. For more information, see [Manage API keys](https://neon.com/docs/manage/api-keys/).
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.apiKeys.listApiKeys({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null,
+      image?: string | null
+    } | null,
+    last_used_at?: string | null | null,
+    last_used_from_addr?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revokeApiKey
+
+`apiKeys.revokeApiKey`
+
+Revoke API key. Revokes the specified API key. An API key that is no longer needed can be revoked. This action cannot be reversed. API keys can also be managed in the Neon Console. See [Manage API keys](https://neon.com/docs/manage/api-keys/).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neon.api.apiKeys.revokeApiKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `number \| string` | Yes | The API key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The API key's unique numeric ID. Distinct from the API key token (`key`). |
+| `name` | `string \| null` | No | The user-specified API key name |
+| `created_at` | `string \| null` | No | A timestamp indicating when the API key was created |
+| `created_by` | `string \| null` | No | ID of the user who created this API key |
+| `last_used_at` | `string \| null \| null` | No | A timestamp indicating when the API was last used |
+| `last_used_from_addr` | `string \| null` | No | The IP address from which the API key was last used |
+| `revoked` | `boolean \| null` | No | A `true` or `false` value indicating whether the API key is revoked |
+
+
+
+---
+

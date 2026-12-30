@@ -163,7 +163,10 @@ const dropboxEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Move a file to a new location',
 	},
-	'files.upload': { riskLevel: 'write', description: 'Upload a file' },
+	'files.upload': {
+		riskLevel: 'write',
+		description: 'Upload a file: any type in file, or text in content',
+	},
 	'folders.copy': {
 		riskLevel: 'write',
 		description: 'Copy a folder to a new location',

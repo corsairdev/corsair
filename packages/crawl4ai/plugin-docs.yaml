@@ -5,6 +5,11 @@ displayName: Crawl4AI
 domain: crawl4ai.com
 description: "Crawl4AI web crawling, both ways: a self-hosted Crawl4AI server (crawl to Markdown, HTML, screenshots and PDFs, JavaScript runs, crawl and LLM jobs, browser pool monitoring) and Crawl4AI Cloud (scrape, search, answer, Google SERP, extract, site scans and crawls, pricing pages, email verification, leads, page watches, 98 site tools, batch jobs, billing), plus job webhooks (66 operations)."
 recommendedAuth: api_key
+connect:
+  fields:
+    server_url: { needed_for: a server you run yourself }
+  check:
+    op: cloud.billing.balance
 overviewNote: |
   One key, two ways to run Crawl4AI:
 
@@ -21,6 +26,20 @@ overviewNote: |
   only listens on its own loopback. An account with a `server_url` holds the
   server's token, which never goes to the Cloud: use a second account for
   `cloud.*`.
+
+  With `authType: 'managed_pricing'`, `cloud.*` runs on Corsair's Crawl4AI
+  Cloud key and is billed in Corsair credits from the run's `usage.credits`.
+  Do not pass `key` or `serverUrl` with managed pricing. `server.*` needs
+  your own server, so it is refused under managed pricing before anything
+  is sent. Hub refuses the operations it does not price (billing, watches
+  and reports among them): run those with your own key.
+
+  With managed pricing and a database configured, Corsair tries to save each
+  successful call's arguments and result in `managed_result`. The arguments
+  can include page URLs, search queries, prompts and email addresses. If the
+  serialized result exceeds 256 KiB, the record keeps the arguments and sets
+  `truncated: true` in place of the result. If the write fails, Corsair logs a
+  warning and returns the call's result.
 
   - **Site tools.** `cloud.tools.list` (search with `q`, or `source` for one
   site) finds tested tools for 47 sites (Amazon, LinkedIn, YouTube, Google

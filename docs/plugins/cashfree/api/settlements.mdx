@@ -1,0 +1,168 @@
+---
+title: "Cashfree API: Settlements"
+sidebarTitle: "Settlements"
+description: "Cashfree API reference for Settlements: 2 `cashfree.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cashfree API reference](/plugins/cashfree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## markForSettlement
+
+`settlements.markForSettlement`
+
+Mark Order For Settlement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.settlements.markForSettlement({
+	'x-api-version': '2026-01-01',
+	body: {
+		order_id: 'sample',
+		meta_data: { cbriks_id: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id: string,
+  meta_data: {
+    cbriks_id?: string,
+    settlement_date?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| null` | No | — |
+| `meta_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+  cbriks_id?: string | null,
+  settlement_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgorderFetchSettlement
+
+`settlements.pgorderFetchSettlement`
+
+Get Settlements by Order ID
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.settlements.pgorderFetchSettlement({ 'x-api-version': '2026-01-01', order_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `order_id` | `string` | Yes | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_details` | `object \| null` | No | — |
+| `payment_details` | `object \| null` | No | — |
+| `settlement_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order_details full type">
+
+```text
+{
+  order_id?: string | null,
+  order_amount?: number | null,
+  order_currency?: string | null,
+  order_tags?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_details full type">
+
+```text
+{
+  cf_payment_id?: string | null,
+  payment_time?: string | null,
+  payment_currency?: string | null,
+  payment_amount?: number | null,
+  pg_service_charge?: number | null,
+  pg_service_tax?: number | null,
+  split_service_charge?: number | null,
+  split_service_tax?: number | null,
+  surcharge?: number | null,
+  tax_on_surcharge?: number | null,
+  charges_currency?: string | null,
+  forex_conversion_handling_charge?: number | null,
+  forex_conversion_handling_tax?: number | null,
+  forex_conversion_rate?: number | null,
+  vendor_commission?: number | null,
+  settlement_amount?: number | null,
+  charge_type?: PREPAID | POSTPAID | SURCHARGE | PREPAID_SURCHARGE | POSTPAID_SURCHARGE | null,
+  charged_to?: MERCHANT | CUSTOMER | MERCHANT_AND_CUSTOMER | VENDOR | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settlement_details full type">
+
+```text
+{
+  cf_settlement_id?: string | null,
+  status?: SUCCESS | PENDING | PENDING_WITH_CASHFREE | PENDING_WITH_BANK | FAILED | null,
+  status_description?: string | null,
+  settlement_utr?: string | null,
+  settlement_initiated_on?: string | null,
+  settlement_processed_on?: string | null,
+  settlement_currency?: string | null,
+  settlement_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

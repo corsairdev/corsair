@@ -1,0 +1,623 @@
+{
+  "id": "qwilr",
+  "displayName": "Qwilr",
+  "description": "Create and publish Qwilr proposals, update quotes and taxes, and manage page event subscriptions.",
+  "npmPackageName": "@corsair-dev/qwilr",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 14,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "pages.list"
+    }
+  },
+  "api": [
+    {
+      "path": "qwilr.api.blocks.list",
+      "shortPath": "blocks.list",
+      "description": "Find saved blocks for building a proposal.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name?: string, type?: string }[]"
+      }
+    },
+    {
+      "path": "qwilr.api.pages.create",
+      "shortPath": "pages.create",
+      "description": "Create a draft or live proposal from a template or saved blocks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ name?: string, tags?: string[], published?: boolean, substitutions?: Record<string, string | Record<string, string>[]>, metadata?: Record<string, string>, ownerId?: string, expiry?: { enabled: boolean, expireAfterDays?: number }, blocks: { id: string, foldable?: { enabled: boolean, isFolded?: boolean, label?: string }, splashSettings?: { imageUrl: string } | { videoUrl: string }, acceptSettings?: { postAcceptance?: { enabled?: boolean, url: string, continueLabel?: string } }, quoteSettings?: { selectionType?: single | multi | combined, selectionRequired?: boolean, currency?: USD | EUR | JPY | GBP | AUD | CHF | CAD | MXN | CNY | NZD | SEK | RUB | AFN | ALL | DZD | AOA | ANG | ARS | AMD | AZN | BHD | BDT | BSD | BYR | BZD | BOB | BAM | BWP | BRL | BND | BGN | BIF | KHR | CVE | XAF | CLP | COP | KMF | CRC | HRK | CZK | DJF | DOP | CDF | EGP | ERN | ETB | GEL | GHS | DKK | GTQ | GNF | HNL | HKD | HUF | ISK | INR | IDR | IRR | IQD | ILS | JMD | JOD | KZT | KES | KWD | LBP | LYD | MOP | MKD | MGA | MYR | MUR | MDL | MAD | MZN | MMK | NAD | NPR | NIO | XOF | NGN | NOK | OMR | PKR | PAB | PGK | PYG | PEN | PHP | PLN | QAR | RON | RWF | SAR | RSD | SGD | SOS | ZAR | KRW | LKR | SDG | SYP | TWD | TZS | THB | TOP | TTD | TND | TRY | UGX | UAH | AED | UYU | UZS | VEF | VND | XPF | YER, showTotalDiscount?: boolean, showTaxTotals?: boolean, showTotalExcludingTax?: boolean, quoteDiscount?: { type: fixed | percentage, amount: number } | { type: fixed | percentage, amount: number }[], taxIds?: string[] }, quoteSections?: { displayMode?: table | plans, itemSingleSelect?: boolean, itemSelectionRequired?: boolean, description?: string, lineItems?: ({ type: fixedCost, description: string, unitPrice?: number, unitLabel?: string, quantity?: number, quantityRange?: { min: number, max: number }, taxExempt?: boolean, optional?: boolean, selected?: boolean, lineItemDiscount?: { type: fixed | percentage, amount: number } | { type: fixed | percentage, amount: number }[], billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly, recommended?: boolean, featuresList?: string[], metadata?: Record<string, string> } | { type: text, description: string, metadata?: Record<string, string> })[], settings?: { showSubtotal?: boolean, showUnitPrice?: boolean, showQuantity?: boolean, showCost?: boolean, selected?: boolean, selectionRequired?: boolean, sectionDiscount?: { type: fixed | percentage, amount: number } | { type: fixed | percentage, amount: number }[], showFeatures?: boolean, groupItemsByBillingSchedule?: boolean }, metadata?: Record<string, string> }[], substitutions?: Record<string, string | Record<string, string>[]> }[] } | { name?: string, tags?: string[], published?: boolean, substitutions?: Record<string, string | Record<string, string>[]>, metadata?: Record<string, string>, ownerId?: string, expiry?: { enabled: boolean, expireAfterDays?: number }, templateId: string, acceptSettings?: { postAcceptance?: { enabled?: boolean, url: string, continueLabel?: string } } }"
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "draft | awaiting_approval | live | accepting | accepted | disabled | declined"
+          },
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "links",
+            "optional": false,
+            "type": "{ collaboratorUrl: string, editorUrl: string, publicUrl: string, pdfUrl: string, agreementPdfUrl?: string }"
+          },
+          {
+            "key": "acceptance",
+            "optional": true,
+            "type": "{ acceptersTotal: number, acceptersCount: number, accepters: { name: string, email: string, legalEntity: string, esigned: boolean, acceptedAt: string, customForm?: { field?: string, value?: string }[] | null, postAcceptance?: { url: string } | null }[], auditTrailPdf?: string, agreementAuditTrailPdf?: string, quote?: { amount: number, amountExcludingTax: number, quoteSections: { selected: boolean, metadata?: Record<string, JsonValue> | null, lineItems: ({ type: text, metadata?: Record<string, JsonValue> | null } | { type: fixedCost, unitPrice: number, quantity: number, billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly, selected: boolean, metadata?: Record<string, JsonValue> | null } | { type: variable })[] }[] } | null } | null"
+          },
+          {
+            "key": "previewAcceptance",
+            "optional": true,
+            "type": "{ acceptersTotal: number, acceptersCount: number, accepters: { name: string, email: string, legalEntity: string, esigned: boolean, acceptedAt: string, customForm?: { field?: string, value?: string }[] | null, postAcceptance?: { url: string } | null }[], auditTrailPdf?: string, agreementAuditTrailPdf?: string, quote?: { amount: number, amountExcludingTax: number, quoteSections: { selected: boolean, metadata?: Record<string, JsonValue> | null, lineItems: ({ type: text, metadata?: Record<string, JsonValue> | null } | { type: fixedCost, unitPrice: number, quantity: number, billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly, selected: boolean, metadata?: Record<string, JsonValue> | null } | { type: variable })[] }[] } | null } | null"
+          },
+          {
+            "key": "ownerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentSettings",
+            "optional": true,
+            "type": "{ enabled: boolean, gatewayId?: string | null, requireOnAccept?: boolean, discoverable?: boolean, customBusinessName?: string, extraInformation?: string, payLaterButtonText?: string, partialPaymentConfig?: { enabled: boolean, amount: number, kind: fixed | percentage }, recurringConfig?: { enabled: boolean, defaultSettings?: { anchorDate: { kind: anchor_preset, value: acceptance } | { kind: value, value: string }, startDate: { kind: start_preset, value: acceptance } | { kind: value, value: string }, endDate: { kind: cycles, value: number | null } | { kind: value, value: string }, freeTrialDays: number, prorateChanges: boolean }, invoiceConfig?: { enabled: boolean, daysUntilDue: number, paymentMethods: string[] }, settings?: Record<string, { anchorDate: { kind: anchor_preset, value: acceptance } | { kind: value, value: string }, startDate: { kind: start_preset, value: acceptance } | { kind: value, value: string }, endDate: { kind: cycles, value: number | null } | { kind: value, value: string }, freeTrialDays: number, prorateChanges: boolean }> } }"
+          },
+          {
+            "key": "expiry",
+            "optional": false,
+            "type": "{ enabled: boolean, expireAfterDays?: number, expiresOn?: string }"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qwilr.api.pages.get",
+      "shortPath": "pages.get",
+      "description": "Inspect page links, expiry and optional acceptance data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(metadata | acceptance | previewAcceptance)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "draft | awaiting_approval | live | accepting | accepted | disabled | declined"
+          },
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "links",
+            "optional": false,
+            "type": "{ collaboratorUrl: string, editorUrl: string, publicUrl: string, pdfUrl: string, agreementPdfUrl?: string }"
+          },
+          {
+            "key": "acceptance",
+            "optional": true,
+            "type": "{ acceptersTotal: number, acceptersCount: number, accepters: { name: string, email: string, legalEntity: string, esigned: boolean, acceptedAt: string, customForm?: { field?: string, value?: string }[] | null, postAcceptance?: { url: string } | null }[], auditTrailPdf?: string, agreementAuditTrailPdf?: string, quote?: { amount: number, amountExcludingTax: number, quoteSections: { selected: boolean, metadata?: Record<string, JsonValue> | null, lineItems: ({ type: text, metadata?: Record<string, JsonValue> | null } | { type: fixedCost, unitPrice: number, quantity: number, billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly, selected: boolean, metadata?: Record<string, JsonValue> | null } | { type: variable })[] }[] } | null } | null"
+          },
+          {
+            "key": "previewAcceptance",
+            "optional": true,
+            "type": "{ acceptersTotal: number, acceptersCount: number, accepters: { name: string, email: string, legalEntity: string, esigned: boolean, acceptedAt: string, customForm?: { field?: string, value?: string }[] | null, postAcceptance?: { url: string } | null }[], auditTrailPdf?: string, agreementAuditTrailPdf?: string, quote?: { amount: number, amountExcludingTax: number, quoteSections: { selected: boolean, metadata?: Record<string, JsonValue> | null, lineItems: ({ type: text, metadata?: Record<string, JsonValue> | null } | { type: fixedCost, unitPrice: number, quantity: number, billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly, selected: boolean, metadata?: Record<string, JsonValue> | null } | { type: variable })[] }[] } | null } | null"
+          },
+          {
+            "key": "ownerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentSettings",
+            "optional": true,
+            "type": "{ enabled: boolean, gatewayId?: string | null, requireOnAccept?: boolean, discoverable?: boolean, customBusinessName?: string, extraInformation?: string, payLaterButtonText?: string, partialPaymentConfig?: { enabled: boolean, amount: number, kind: fixed | percentage }, recurringConfig?: { enabled: boolean, defaultSettings?: { anchorDate: { kind: anchor_preset, value: acceptance } | { kind: value, value: string }, startDate: { kind: start_preset, value: acceptance } | { kind: value, value: string }, endDate: { kind: cycles, value: number | null } | { kind: value, value: string }, freeTrialDays: number, prorateChanges: boolean }, invoiceConfig?: { enabled: boolean, daysUntilDue: number, paymentMethods: string[] }, settings?: Record<string, { anchorDate: { kind: anchor_preset, value: acceptance } | { kind: value, value: string }, startDate: { kind: start_preset, value: acceptance } | { kind: value, value: string }, endDate: { kind: cycles, value: number | null } | { kind: value, value: string }, freeTrialDays: number, prorateChanges: boolean }> } }"
+          },
+          {
+            "key": "expiry",
+            "optional": false,
+            "type": "{ enabled: boolean, expireAfterDays?: number, expiresOn?: string }"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qwilr.api.pages.list",
+      "shortPath": "pages.list",
+      "description": "List pages by status, tags, owner and folder with cursor pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(draft | awaiting_approval | live | accepting | accepted | disabled | declined)[]"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ownerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortDirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "metadata[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, status: draft | awaiting_approval | live | accepting | accepted | disabled | declined, createdAt: string, folderId: string | null, ownerId?: string, metadata?: Record<string, JsonValue> | null, links: { publicUrl: string, editorUrl: string, collaboratorUrl: string | null, pdfUrl: string }, tags: string[] }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qwilr.api.pages.update",
+      "shortPath": "pages.update",
+      "description": "Publish or disable a page, edit payment settings or replace its contents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "expiry",
+            "optional": true,
+            "type": "{ enabled: boolean, expireAfterDays?: number }"
+          },
+          {
+            "key": "paymentSettings",
+            "optional": true,
+            "type": "{ enabled?: boolean, gatewayId?: string, requireOnAccept?: boolean, discoverable?: boolean, customBusinessName?: string, extraInformation?: string, payLaterButtonText?: string, partialPaymentConfig?: { enabled: boolean, amount: number, kind: fixed | percentage }, recurringConfig?: { enabled: boolean, defaultSettings?: { anchorDate: { kind: anchor_preset, value: acceptance } | { kind: value, value: string }, startDate: { kind: start_preset, value: acceptance } | { kind: value, value: string }, endDate: { kind: cycles, value: number | null } | { kind: value, value: string }, freeTrialDays: number, prorateChanges: boolean }, invoiceConfig?: { enabled: boolean, daysUntilDue: number, paymentMethods: string[] }, settings?: Record<string, { anchorDate: { kind: anchor_preset, value: acceptance } | { kind: value, value: string }, startDate: { kind: start_preset, value: acceptance } | { kind: value, value: string }, endDate: { kind: cycles, value: number | null } | { kind: value, value: string }, freeTrialDays: number, prorateChanges: boolean }> } }"
+          },
+          {
+            "key": "substitutions",
+            "optional": true,
+            "type": "Record<string, string | Record<string, string>[]>"
+          },
+          {
+            "key": "blocks",
+            "optional": true,
+            "type": "{ id: string, foldable?: { enabled: boolean, isFolded?: boolean, label?: string }, splashSettings?: { imageUrl: string } | { videoUrl: string }, acceptSettings?: { postAcceptance?: { enabled?: boolean, url: string, continueLabel?: string } }, quoteSettings?: { selectionType?: single | multi | combined, selectionRequired?: boolean, currency?: USD | EUR | JPY | GBP | AUD | CHF | CAD | MXN | CNY | NZD | SEK | RUB | AFN | ALL | DZD | AOA | ANG | ARS | AMD | AZN | BHD | BDT | BSD | BYR | BZD | BOB | BAM | BWP | BRL | BND | BGN | BIF | KHR | CVE | XAF | CLP | COP | KMF | CRC | HRK | CZK | DJF | DOP | CDF | EGP | ERN | ETB | GEL | GHS | DKK | GTQ | GNF | HNL | HKD | HUF | ISK | INR | IDR | IRR | IQD | ILS | JMD | JOD | KZT | KES | KWD | LBP | LYD | MOP | MKD | MGA | MYR | MUR | MDL | MAD | MZN | MMK | NAD | NPR | NIO | XOF | NGN | NOK | OMR | PKR | PAB | PGK | PYG | PEN | PHP | PLN | QAR | RON | RWF | SAR | RSD | SGD | SOS | ZAR | KRW | LKR | SDG | SYP | TWD | TZS | THB | TOP | TTD | TND | TRY | UGX | UAH | AED | UYU | UZS | VEF | VND | XPF | YER, showTotalDiscount?: boolean, showTaxTotals?: boolean, showTotalExcludingTax?: boolean, quoteDiscount?: { type: fixed | percentage, amount: number } | { type: fixed | percentage, amount: number }[], taxIds?: string[] }, quoteSections?: { displayMode?: table | plans, itemSingleSelect?: boolean, itemSelectionRequired?: boolean, description?: string, lineItems?: ({ type: fixedCost, description: string, unitPrice?: number, unitLabel?: string, quantity?: number, quantityRange?: { min: number, max: number }, taxExempt?: boolean, optional?: boolean, selected?: boolean, lineItemDiscount?: { type: fixed | percentage, amount: number } | { type: fixed | percentage, amount: number }[], billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly, recommended?: boolean, featuresList?: string[], metadata?: Record<string, string> } | { type: text, description: string, metadata?: Record<string, string> })[], settings?: { showSubtotal?: boolean, showUnitPrice?: boolean, showQuantity?: boolean, showCost?: boolean, selected?: boolean, selectionRequired?: boolean, sectionDiscount?: { type: fixed | percentage, amount: number } | { type: fixed | percentage, amount: number }[], showFeatures?: boolean, groupItemsByBillingSchedule?: boolean }, metadata?: Record<string, string> }[], substitutions?: Record<string, string | Record<string, string>[]> }[]"
+          },
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "skipIfTemplateDefaultFolder",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "addTags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "draft | awaiting_approval | live | accepting | accepted | disabled | declined"
+          },
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "links",
+            "optional": false,
+            "type": "{ collaboratorUrl: string, editorUrl: string, publicUrl: string, pdfUrl: string, agreementPdfUrl?: string }"
+          },
+          {
+            "key": "acceptance",
+            "optional": true,
+            "type": "{ acceptersTotal: number, acceptersCount: number, accepters: { name: string, email: string, legalEntity: string, esigned: boolean, acceptedAt: string, customForm?: { field?: string, value?: string }[] | null, postAcceptance?: { url: string } | null }[], auditTrailPdf?: string, agreementAuditTrailPdf?: string, quote?: { amount: number, amountExcludingTax: number, quoteSections: { selected: boolean, metadata?: Record<string, JsonValue> | null, lineItems: ({ type: text, metadata?: Record<string, JsonValue> | null } | { type: fixedCost, unitPrice: number, quantity: number, billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly, selected: boolean, metadata?: Record<string, JsonValue> | null } | { type: variable })[] }[] } | null } | null"
+          },
+          {
+            "key": "previewAcceptance",
+            "optional": true,
+            "type": "{ acceptersTotal: number, acceptersCount: number, accepters: { name: string, email: string, legalEntity: string, esigned: boolean, acceptedAt: string, customForm?: { field?: string, value?: string }[] | null, postAcceptance?: { url: string } | null }[], auditTrailPdf?: string, agreementAuditTrailPdf?: string, quote?: { amount: number, amountExcludingTax: number, quoteSections: { selected: boolean, metadata?: Record<string, JsonValue> | null, lineItems: ({ type: text, metadata?: Record<string, JsonValue> | null } | { type: fixedCost, unitPrice: number, quantity: number, billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly, selected: boolean, metadata?: Record<string, JsonValue> | null } | { type: variable })[] }[] } | null } | null"
+          },
+          {
+            "key": "ownerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentSettings",
+            "optional": true,
+            "type": "{ enabled: boolean, gatewayId?: string | null, requireOnAccept?: boolean, discoverable?: boolean, customBusinessName?: string, extraInformation?: string, payLaterButtonText?: string, partialPaymentConfig?: { enabled: boolean, amount: number, kind: fixed | percentage }, recurringConfig?: { enabled: boolean, defaultSettings?: { anchorDate: { kind: anchor_preset, value: acceptance } | { kind: value, value: string }, startDate: { kind: start_preset, value: acceptance } | { kind: value, value: string }, endDate: { kind: cycles, value: number | null } | { kind: value, value: string }, freeTrialDays: number, prorateChanges: boolean }, invoiceConfig?: { enabled: boolean, daysUntilDue: number, paymentMethods: string[] }, settings?: Record<string, { anchorDate: { kind: anchor_preset, value: acceptance } | { kind: value, value: string }, startDate: { kind: start_preset, value: acceptance } | { kind: value, value: string }, endDate: { kind: cycles, value: number | null } | { kind: value, value: string }, freeTrialDays: number, prorateChanges: boolean }> } }"
+          },
+          {
+            "key": "expiry",
+            "optional": false,
+            "type": "{ enabled: boolean, expireAfterDays?: number, expiresOn?: string }"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qwilr.api.paymentGateways.list",
+      "shortPath": "paymentGateways.list",
+      "description": "Find gateways available for payments on acceptance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string }[]"
+      }
+    },
+    {
+      "path": "qwilr.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Forward one of seven page events to an HTTPS callback.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "pageAccepted | pagePartiallyAccepted | pagePreviewAccepted | pageViewed | pageFirstViewed | pageSetLive | pageRevivedLive"
+          },
+          {
+            "key": "targetUrl",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "pageAccepted | pagePartiallyAccepted | pagePreviewAccepted | pageViewed | pageFirstViewed | pageSetLive | pageRevivedLive"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qwilr.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Stop delivery for one webhook subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qwilr.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List registered webhook URLs and their page events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, event?: pageAccepted | pagePartiallyAccepted | pagePreviewAccepted | pageViewed | pageFirstViewed | pageSetLive | pageRevivedLive, url?: string }[]"
+      }
+    },
+    {
+      "path": "qwilr.api.taxes.create",
+      "shortPath": "taxes.create",
+      "description": "Create a named tax for quotes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rate",
+            "optional": false,
+            "type": "number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rate",
+            "optional": false,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qwilr.api.taxes.delete",
+      "shortPath": "taxes.delete",
+      "description": "Delete a tax by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taxId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qwilr.api.taxes.list",
+      "shortPath": "taxes.list",
+      "description": "List account taxes and their configured rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, rate: number | null }[]"
+      }
+    },
+    {
+      "path": "qwilr.api.taxes.update",
+      "shortPath": "taxes.update",
+      "description": "Change the name or rate of an existing tax.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taxId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rate",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qwilr.api.users.list",
+      "shortPath": "users.list",
+      "description": "Find account users, roles and teams for page ownership.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, email: string, createdAt: string, firstName?: string, lastName?: string, roles: { name?: string }[], teams: { name?: string }[] }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

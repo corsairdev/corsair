@@ -1,0 +1,369 @@
+{
+  "source": "https://piapi.ai/docs/unified-api-schema",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "GET",
+      "path": "/account/info",
+      "tag": "Other",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "account_name": {
+            "type": "string"
+          },
+          "account_id": {
+            "type": "string"
+          },
+          "remaining_credits": {
+            "type": "integer"
+          },
+          "equivalent_in_usd": {
+            "type": "number"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "tasks.create",
+      "method": "POST",
+      "path": "/api/v1/task",
+      "tag": "Other",
+      "summary": "",
+      "request": "json",
+      "response": "json",
+      "timeoutMs": 60000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "task_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "config": {
+            "type": "object",
+            "properties": {
+              "service_mode": {
+                "type": "string",
+                "enum": ["public", "private"],
+                "description": "Use the provider’s public or account-backed service mode for models that support it."
+              }
+            },
+            "required": []
+          },
+          "notify": {
+            "type": "boolean",
+            "description": "Send updates to the webhook configured on the connection."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["model", "task_type", "input"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "task_id": {
+                "type": "string"
+              },
+              "task_type": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "output": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "meta": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "detail": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "error": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": ["task_id", "status"]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "tasks.get",
+      "method": "GET",
+      "path": "/api/v1/task/{task_id}",
+      "tag": "Other",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["task_id"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "task_id": {
+                    "type": "string"
+                  },
+                  "task_type": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "output": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "meta": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "detail": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "error": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "required": ["task_id", "status"]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          {
+            "type": "object",
+            "properties": {
+              "task_id": {
+                "type": "string"
+              },
+              "task_type": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "output": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "meta": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "detail": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "error": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": ["task_id", "status"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tasks.listActive",
+      "method": "GET",
+      "path": "/account/active_tasks",
+      "tag": "Other",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "task_type": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "output": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "detail": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": ["task_id", "status"]
+                }
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "task_type": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "output": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "detail": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": ["task_id", "status"]
+                }
+              }
+            },
+            "required": []
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "task_id": {
+                  "type": "string"
+                },
+                "task_type": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "output": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "meta": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "detail": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "error": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "required": ["task_id", "status"]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": {}
+}

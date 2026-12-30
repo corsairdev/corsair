@@ -1,0 +1,1091 @@
+{
+  "id": "strapi",
+  "displayName": "Strapi",
+  "description": "Read, publish and update Strapi documents and manage files and folders in the Media Library.",
+  "npmPackageName": "@corsair-dev/strapi",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 23,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Content API token"
+      },
+      "base_url": {
+        "required": true,
+        "label": "Strapi site URL",
+        "placeholder": "https://cms.example.org/admin"
+      }
+    },
+    "check": {
+      "op": "media.list",
+      "args": {
+        "filters": {
+          "id": {
+            "$eq": 0
+          }
+        }
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "strapi.api.collections.create",
+      "shortPath": "collections.create",
+      "description": "Create a document. Publishes unless draft status is supported and requested. Replacing lists removes omitted entries.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | published"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "populate",
+            "optional": true,
+            "type": "string | string[] | Record<string, JsonValue>"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, documentId?: string | null, createdAt?: string | null, updatedAt?: string | null, publishedAt?: string | null, locale?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.collections.createDraft",
+      "shortPath": "collections.createDraft",
+      "description": "Save a draft after confirming Draft & Publish is enabled. Check publicationWarning if the setting changes during the write.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "populate",
+            "optional": true,
+            "type": "string | string[] | Record<string, JsonValue>"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, documentId?: string | null, createdAt?: string | null, updatedAt?: string | null, publishedAt?: string | null, locale?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "publicationWarning",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.collections.delete",
+      "shortPath": "collections.delete",
+      "description": "Delete the selected document. Setting locale to * deletes every translation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "strapi.api.collections.get",
+      "shortPath": "collections.get",
+      "description": "Fetch one document by API ID and document ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | published"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "populate",
+            "optional": true,
+            "type": "string | string[] | Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, documentId?: string | null, createdAt?: string | null, updatedAt?: string | null, publishedAt?: string | null, locale?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.collections.list",
+      "shortPath": "collections.list",
+      "description": "List documents with nested filters, sorting, fields and population.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | published"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "populate",
+            "optional": true,
+            "type": "string | string[] | Record<string, JsonValue>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number, pageSize?: number, withCount?: boolean } | { start?: number, limit?: number, withCount?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, documentId?: string | null, createdAt?: string | null, updatedAt?: string | null, publishedAt?: string | null, locale?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ pagination: { page?: number, pageSize?: number, total?: number, pageCount?: number, start?: number, limit?: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.collections.saveDraft",
+      "shortPath": "collections.saveDraft",
+      "description": "Save a draft after confirming Draft & Publish is enabled. Check publicationWarning if the setting changes during the write.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "populate",
+            "optional": true,
+            "type": "string | string[] | Record<string, JsonValue>"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, documentId?: string | null, createdAt?: string | null, updatedAt?: string | null, publishedAt?: string | null, locale?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "publicationWarning",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.collections.update",
+      "shortPath": "collections.update",
+      "description": "Update a document. Publishes unless draft status is supported and requested. Replacing lists removes omitted entries.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | published"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "populate",
+            "optional": true,
+            "type": "string | string[] | Record<string, JsonValue>"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, documentId?: string | null, createdAt?: string | null, updatedAt?: string | null, publishedAt?: string | null, locale?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.components.get",
+      "shortPath": "components.get",
+      "description": "Inspect fields and relations by UID from components.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ uid: string, schema: { displayName?: string, attributes: Record<string, { type: string }>, pluralName?: string, singularName?: string, draftAndPublish?: boolean } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.components.list",
+      "shortPath": "components.list",
+      "description": "List components and inspect their fields and UIDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ uid: string, schema: { displayName?: string, attributes: Record<string, { type: string }>, pluralName?: string, singularName?: string, draftAndPublish?: boolean } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.contentTypes.get",
+      "shortPath": "contentTypes.get",
+      "description": "Inspect fields and relations by UID from contentTypes.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ uid: string, schema: { displayName?: string, attributes: Record<string, { type: string }>, pluralName?: string, singularName?: string, draftAndPublish?: boolean } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.contentTypes.list",
+      "shortPath": "contentTypes.list",
+      "description": "List content types and inspect their fields and UIDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "collectionType | singleType"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ uid: string, schema: { displayName?: string, attributes: Record<string, { type: string }>, pluralName?: string, singularName?: string, draftAndPublish?: boolean } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.folders.get",
+      "shortPath": "folders.get",
+      "description": "Read folder details. Requires Strapi 5.63 or later.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, path?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.folders.listPage",
+      "shortPath": "folders.listPage",
+      "description": "List a page of folders. Requires Strapi 5.63 or later.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number, pageSize?: number, withCount?: boolean } | { start?: number, limit?: number, withCount?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, path?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ pagination: { page?: number, pageSize?: number, total?: number, pageCount?: number, start?: number, limit?: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.media.delete",
+      "shortPath": "media.delete",
+      "description": "Permanently delete the selected media file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "alternativeText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.media.get",
+      "shortPath": "media.get",
+      "description": "Read file details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "alternativeText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.media.list",
+      "shortPath": "media.list",
+      "description": "List all media files without pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "populate",
+            "optional": true,
+            "type": "string | string[] | Record<string, JsonValue>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, documentId?: string | null, name?: string | null, url?: string | null, mime?: string | null, size?: number | null, alternativeText?: string | null, caption?: string | null }[]"
+      }
+    },
+    {
+      "path": "strapi.api.media.listPage",
+      "shortPath": "media.listPage",
+      "description": "List a page of files on Strapi 5.49 or later. Use media.list on older sites.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ page?: number, pageSize?: number, withCount?: boolean } | { start?: number, limit?: number, withCount?: boolean }"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "populate",
+            "optional": true,
+            "type": "string | string[] | Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, documentId?: string | null, name?: string | null, url?: string | null, mime?: string | null, size?: number | null, alternativeText?: string | null, caption?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ pagination: { page?: number, pageSize?: number, total?: number, pageCount?: number, start?: number, limit?: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.media.replace",
+      "shortPath": "media.replace",
+      "description": "Replace the bytes of the selected file everywhere it is used.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, fileInfo?: { name?: string, alternativeText?: string | null, caption?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "alternativeText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.media.updateInfo",
+      "shortPath": "media.updateInfo",
+      "description": "Edit a file name, alternative text or caption. Send an empty string to clear a caption or alternative text.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fileInfo: { name?: string, alternativeText?: string, caption?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "alternativeText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "caption",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.media.upload",
+      "shortPath": "media.upload",
+      "description": "Upload a media file. Set folder to a folder ID or null for the library root. Omit it for API Uploads. Older versions may ignore folder. Use 5.68 or later for folder placement.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, folder?: number | null, fileInfo?: { name?: string, alternativeText?: string | null, caption?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, documentId?: string | null, name?: string | null, url?: string | null, mime?: string | null, size?: number | null, alternativeText?: string | null, caption?: string | null }[]"
+      }
+    },
+    {
+      "path": "strapi.api.singles.delete",
+      "shortPath": "singles.delete",
+      "description": "Delete the selected document. Setting locale to * deletes every translation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "strapi.api.singles.get",
+      "shortPath": "singles.get",
+      "description": "Fetch one document by API ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | published"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "populate",
+            "optional": true,
+            "type": "string | string[] | Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, documentId?: string | null, createdAt?: string | null, updatedAt?: string | null, publishedAt?: string | null, locale?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "strapi.api.singles.upsert",
+      "shortPath": "singles.upsert",
+      "description": "Upsert a document. Publishes unless draft status is supported and requested. Replacing lists removes omitted entries.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | published"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "populate",
+            "optional": true,
+            "type": "string | string[] | Record<string, JsonValue>"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, documentId?: string | null, createdAt?: string | null, updatedAt?: string | null, publishedAt?: string | null, locale?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

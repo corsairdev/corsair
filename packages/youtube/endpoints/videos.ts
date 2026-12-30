@@ -1,7 +1,10 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeYoutubeRequest } from '../client';
+import { makeYoutubeRequest, YoutubeAPIError } from '../client';
 import type { YoutubeEndpoints } from '../index';
+import { found } from './refusal';
 import type { YoutubeEndpointOutputs } from './types';
+import { videoChanges } from './video-status';
+import { linkOf, uploadVideo } from './video-upload';
 
 export const get: YoutubeEndpoints['videosGet'] = async (ctx, input) => {
 	const response = await makeYoutubeRequest<
@@ -85,41 +88,51 @@ export const getBatch: YoutubeEndpoints['videosGetBatch'] = async (
 
 export const list: YoutubeEndpoints['videosList'] = async (ctx, input) => {
 	const part = input.part ?? 'snippet';
-	let nextPageToken: string | undefined;
-	let prevPageToken: string | undefined;
-	let pageInfo: YoutubeEndpointOutputs['videosList']['pageInfo'] | undefined;
-	const searchResponse = await makeYoutubeRequest<{
-		items?: Array<{ id?: { videoId?: string } }>;
-		nextPageToken?: string;
-		prevPageToken?: string;
-		pageInfo?: YoutubeEndpointOutputs['videosList']['pageInfo'];
-	}>('/search', ctx.key, {
+	// Through the channel's uploads playlist: search.list has a limit of 100 calls
+	// a day for the whole Google project, and can miss videos.
+	const channels = await makeYoutubeRequest<
+		YoutubeEndpointOutputs['channelsGetStatistics']
+	>('/channels', ctx.key, {
 		method: 'GET',
 		query: {
-			type: 'video',
-			part: 'id',
-			...(input.mine && { forMine: true }),
-			...(input.channelId && { channelId: input.channelId }),
-			...(input.pageToken && { pageToken: input.pageToken }),
-			...(input.maxResults && { maxResults: input.maxResults }),
+			part: 'contentDetails',
+			...(input.channelId ? { id: input.channelId } : { mine: true }),
 		},
 	});
+	const uploads = found(
+		channels.items,
+		input.channelId ? `channel ${input.channelId}` : 'channel',
+	).contentDetails?.relatedPlaylists?.uploads;
 
-	const videoIds = (searchResponse.items ?? [])
-		.map((item) => item.id?.videoId)
+	let page: YoutubeEndpointOutputs['playlistItemsList'] = { items: [] };
+	if (uploads) {
+		try {
+			page = await makeYoutubeRequest<
+				YoutubeEndpointOutputs['playlistItemsList']
+			>('/playlistItems', ctx.key, {
+				method: 'GET',
+				query: {
+					part: 'contentDetails',
+					playlistId: uploads,
+					...(input.pageToken && { pageToken: input.pageToken }),
+					...(input.maxResults && { maxResults: input.maxResults }),
+				},
+			});
+		} catch (error) {
+			// A channel that never uploaded has no such playlist yet.
+			if (!(error instanceof YoutubeAPIError && error.status === 404)) {
+				throw error;
+			}
+		}
+	}
+
+	const videoIds = (page.items ?? [])
+		.map((item) => item.contentDetails?.videoId)
 		.filter((id): id is string => Boolean(id));
-	nextPageToken = searchResponse.nextPageToken;
-	prevPageToken = searchResponse.prevPageToken;
-	pageInfo = searchResponse.pageInfo;
 
-	const response =
+	const videosResponse =
 		videoIds.length === 0
-			? {
-					items: [],
-					nextPageToken,
-					prevPageToken,
-					pageInfo,
-				}
+			? { items: [] }
 			: await makeYoutubeRequest<YoutubeEndpointOutputs['videosList']>(
 					'/videos',
 					ctx.key,
@@ -131,6 +144,13 @@ export const list: YoutubeEndpoints['videosList'] = async (ctx, input) => {
 						},
 					},
 				);
+	// videos.list by id never pages, so the cursor has to come from the playlist.
+	const response = {
+		...videosResponse,
+		nextPageToken: page.nextPageToken,
+		prevPageToken: page.prevPageToken,
+		pageInfo: page.pageInfo,
+	};
 
 	if (response.items && ctx.db.videos) {
 		for (const item of response.items) {
@@ -198,30 +218,22 @@ export const listMostPopular: YoutubeEndpoints['videosListMostPopular'] =
 	};
 
 export const update: YoutubeEndpoints['videosUpdate'] = async (ctx, input) => {
-	const snippet = {
-		...(input.title !== undefined && { title: input.title }),
-		...(input.description !== undefined && { description: input.description }),
-		...(input.tags !== undefined && { tags: input.tags }),
-		...(input.categoryId !== undefined && { categoryId: input.categoryId }),
-	};
+	const { current, changes } = await videoChanges(ctx, input);
 
 	const response = await makeYoutubeRequest<
 		YoutubeEndpointOutputs['videosUpdate']
 	>('/videos', ctx.key, {
 		method: 'PUT',
-		query: { part: 'snippet,status' },
-		body: {
-			id: input.video_id,
-			...(Object.keys(snippet).length > 0 && { snippet }),
-			...(input.privacy_status !== undefined && {
-				status: { privacyStatus: input.privacy_status },
-			}),
-		},
+		query: { part: Object.keys(changes).join(',') },
+		body: { id: input.video_id, ...changes },
 	});
 
 	if (response.id && ctx.db.videos) {
 		try {
+			// YouTube answers with the parts that were sent, and this replaces the row.
 			await ctx.db.videos.upsertByEntityId(response.id, {
+				...current.snippet,
+				...current.status,
 				...response.snippet,
 				...response.status,
 				id: response.id,
@@ -240,25 +252,29 @@ export const update: YoutubeEndpoints['videosUpdate'] = async (ctx, input) => {
 	return response;
 };
 
+async function saveUploaded(
+	ctx: Parameters<YoutubeEndpoints['videosUpload']>[0],
+	video: YoutubeEndpointOutputs['videosUpload'],
+): Promise<void> {
+	if (!video.id || !ctx.db.videos) return;
+	try {
+		await ctx.db.videos.upsertByEntityId(video.id, {
+			...video.snippet,
+			...video.status,
+			id: video.id,
+		});
+	} catch (error) {
+		console.warn('[youtube] Failed to save uploaded video to database:', error);
+	}
+}
+
 export const upload: YoutubeEndpoints['videosUpload'] = async (ctx, input) => {
-	// YouTube resumable upload requires multipart/form-data with the actual video bytes.
-	// This endpoint passes the file reference to the API which handles the upload flow.
-	const response = await makeYoutubeRequest<
-		YoutubeEndpointOutputs['videosUpload']
-	>('/videos', ctx.key, {
-		method: 'POST',
-		query: { part: 'snippet,status', uploadType: 'resumable' },
-		upload: true,
-		body: {
-			snippet: {
-				title: input.title,
-				description: input.description,
-				...(input.tags && { tags: input.tags }),
-				...(input.categoryId && { categoryId: input.categoryId }),
-			},
-			status: { privacyStatus: input.privacyStatus },
-		},
-	});
+	const video = await uploadVideo(
+		ctx,
+		input,
+		input.file ?? linkOf(input.videoFilePath),
+	);
+	await saveUploaded(ctx, video);
 
 	await logEventFromContext(
 		ctx,
@@ -266,43 +282,17 @@ export const upload: YoutubeEndpoints['videosUpload'] = async (ctx, input) => {
 		{ title: input.title },
 		'completed',
 	);
-	return response;
+	return video;
 };
 
 export const uploadMultipart: YoutubeEndpoints['videosUploadMultipart'] =
 	async (ctx, input) => {
-		// YouTube multipart upload passes video metadata; the actual file upload is handled separately.
-		const response = await makeYoutubeRequest<
-			YoutubeEndpointOutputs['videosUploadMultipart']
-		>('/videos', ctx.key, {
-			method: 'POST',
-			query: { part: 'snippet,status', uploadType: 'multipart' },
-			upload: true,
-			body: {
-				snippet: {
-					title: input.title,
-					description: input.description,
-					...(input.tags && { tags: input.tags }),
-					...(input.categoryId && { categoryId: input.categoryId }),
-				},
-				status: { privacyStatus: input.privacyStatus },
-			},
-		});
-
-		if (response.video?.id && ctx.db.videos) {
-			try {
-				await ctx.db.videos.upsertByEntityId(response.video.id, {
-					...response.video.snippet,
-					...response.video.status,
-					id: response.video.id,
-				});
-			} catch (error) {
-				console.warn(
-					'[youtube] Failed to save uploaded video to database:',
-					error,
-				);
-			}
-		}
+		const video = await uploadVideo(
+			ctx,
+			input,
+			input.file ?? linkOf(input.videoFile),
+		);
+		await saveUploaded(ctx, video);
 
 		await logEventFromContext(
 			ctx,
@@ -310,7 +300,7 @@ export const uploadMultipart: YoutubeEndpoints['videosUploadMultipart'] =
 			{ title: input.title },
 			'completed',
 		);
-		return response;
+		return { video };
 	};
 
 export const del: YoutubeEndpoints['videosDelete'] = async (ctx, input) => {

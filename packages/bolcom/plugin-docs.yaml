@@ -1,0 +1,197 @@
+displayName: bol Retailer API
+domain: bol.com
+category: commerce
+description: "Manage bol offers, orders, shipments, returns and invoices. Follow asynchronous jobs and signed seller notifications."
+recommendedAuth: api_key
+readmeAuthLine: "Create dedicated client credentials in your bol seller account under API settings."
+connect:
+  fields:
+    client_id: {required: true, label: Client ID, placeholder: Copy the ID from your bol API settings, example: retailer-client}
+    api_key: {required: true, label: Client secret, placeholder: Copy the secret for the same client ID}
+  check: {op: offers.list, args: {pageSize: 1}}
+overviewNote: |
+  In your bol seller account, add a technical contact in API settings and create client credentials for this connection. Enter the client ID and its secret. Connect checks access by requesting one offer. Enable offer read access and the permissions for the resources you use. Approved intermediaries can use their own registered OAuth app with the exact HTTPS callback and the offline_access scope to renew access for all selected operations.
+
+  Start with orders.list, then use orders.get for the order item IDs. Request shippingLabels.getDeliveryOptions before buying a label. A processStatusId means bol accepted a job. Follow it with processes.get and check the resulting entityId before repeating a shipment, return, cancellation or label purchase. Use page for numbered lists. For offers, pass page.nextCursor back as cursor and keep the other filters unchanged.
+
+  For signed webhooks, allow retailer-info.read, subscriptions.read and subscriptions.manage. The receiver checks the raw body against bol's RSA public keys and the signed retailer ID. Refresh its configuration when bol rotates keys. For direct delivery, store a JSON string containing retailerId from retailers.get with retailerId set to current and signatureKeys from subscriptions.getKeys in webhook_signature. Deduplicate by retailerId, event.resource, event.resourceId, event.type and timestamp.
+
+  See the [Retailer API guide](https://api.bol.com/retailer/public/Retailer-API/index.html) and [event types](https://api.bol.com/retailer/public/Retailer-API/v11/functional/subscriptions-api/supported-event-types.html).
+examples:
+  read:
+    path: offers.list
+    title: List the first page of offers
+    args: {pageSize: 10}
+apiExamples:
+  commissions.getBulk:
+    args: {"body": {"commissionQueries": [{"ean": "0000007740404", "unitPrice": 59.0}]}}
+  commissions.get:
+    args: {"ean": "0000007740404", "condition": "NEW", "unitPrice": 59.0}
+  commissions.getRates:
+    args: {"body": {"products": [{"ean": "0000007740404"}]}}
+  insights.getOffer:
+    args: {"offerId": "13722de8-8182-4e7e-be7b-5428c4a6a599", "period": "DAY", "numberOfPeriods": 1, "name": "PRODUCT_VISITS"}
+  insights.getPerformance:
+    args: {"name": "CANCELLATIONS", "year": "2026", "week": "12"}
+  insights.getProductRanks:
+    args: {"ean": "0000007740404", "date": "2026-10-13", "type": "SEARCH", "page": 1, "language": "nl-NL"}
+  insights.getSalesForecast:
+    args: {"offerId": "13722de8-8182-4e7e-be7b-5428c4a6a599", "weeksAhead": 1}
+  insights.getSearchTerms:
+    args: {"searchTerm": "book", "period": "DAY", "numberOfPeriods": 1, "relatedSearchTerms": true}
+  inventory.list:
+    args: {"page": 1, "quantity": ["0-10", "20-30"], "stock": "SUFFICIENT", "state": "REGULAR", "query": "0000007740404"}
+  invoices.list:
+    args: {"periodStartDate": "2019-03-01", "periodEndDate": "2019-03-31"}
+  invoices.get:
+    args: {"invoiceId": "1234567"}
+  invoices.getPdf:
+    args: {"invoiceId": "1234567"}
+  invoices.getSpecification:
+    args: {"invoiceId": "1234567", "page": 1}
+  invoices.getSpreadsheet:
+    args: {"invoiceId": "1234567", "page": 1}
+  orders.list:
+    args: {"page": 1, "fulfilmentMethod":"FBR","status":"OPEN"}
+  orders.cancelItems:
+    args: {"body": {"orderItems": [{"orderItemId": "2012345678", "reasonCode": "BAD_CONDITION"}]}}
+  orders.get:
+    args: {"orderId": "A2K8290LP8"}
+  products.listCategories:
+    args: {"language": "nl"}
+  products.search:
+    args: {"language": "nl", "body": {"countryCode": "NL", "searchTerm": "book", "page": 1}}
+  products.listFilters:
+    args: {"countryCode": "NL", "searchTerm": "pen", "categoryId": 10505, "language": "nl"}
+  products.getAssets:
+    args: {"ean": "0000007740404", "usage": "ADDITIONAL"}
+  products.listOffers:
+    args: {"ean": "0000007740404", "page": 1, "countryCode": "NL", "bestOfferOnly": true, "condition": "NEW", "includeRefurbishedConditions": false}
+  products.getPlacement:
+    args: {"ean": "0000007740404", "countryCode": "NL", "language": "nl"}
+  products.getPriceBoundaries:
+    args: {"ean": "0000007740404"}
+  products.getIdentifiers:
+    args: {"ean": "0000007740404"}
+  products.getRatings:
+    args: {"ean": "0000007740404"}
+  replenishments.list:
+    args: {"reference": "REFERENCE1", "ean": "0000007740404", "startDate": "2021-01-01", "endDate": "2021-01-02", "state": ["ANNOUNCED"], "page": 1}
+  replenishments.create:
+    args: {"body": {"reference": "REFERENCE1", "labelingByBol": false, "numberOfLoadCarriers": 10, "lines": [{"ean": "0000007740404", "quantity": 1}]}}
+  replenishments.listDeliveryDates:
+    args: {}
+  replenishments.listPickupSlots:
+    args: {"body": {"address": {"streetName": "Dorpstraat", "houseNumber": "1", "zipCode": "1111ZZ", "city": "Utrecht", "countryCode": "NL"}, "numberOfLoadCarriers": 1}}
+  replenishments.requestDestinations:
+    args: {"body": {"eans": [{"ean": "0000007740404"}]}}
+  replenishments.getDestinations:
+    args: {"productDestinationsId": "9483fc7e-faf3-4814-864e-dee412044c27"}
+  replenishments.getProductLabels:
+    args: {"body": {"labelFormat": "AVERY_J8159", "products": [{"ean": "0000007740404", "quantity": 1}]}}
+  replenishments.get:
+    args: {"replenishmentId": 2312078154}
+  replenishments.update:
+    args: {"replenishmentId": 2312078154, "body": {"state": "CANCELLED"}}
+  replenishments.getCarrierLabels:
+    args: {"replenishmentId": 2312078154, "labelType": "WAREHOUSE"}
+  replenishments.getPickList:
+    args: {"replenishmentId": 2312078154}
+  returns.list:
+    args: {"page": 1, "handled": true, "fulfilmentMethod": "FBR"}
+  returns.create:
+    args: {"body": {"orderItemId": "2012345678", "quantityReturned": 1, "handlingResult": "RETURN_RECEIVED"}}
+  returns.get:
+    args: {"returnId": "1234567"}
+  returns.handle:
+    args: {"rmaId": 1, "body": {"handlingResult": "RETURN_RECEIVED", "quantityReturned": 1}}
+  shipments.list:
+    args: {"page": 1, "fulfilmentMethod": "FBR", "orderId": "A2K8290LP8"}
+  shipments.create:
+    args: {"body": {"orderItems": [{"orderItemId": "2012345678"}]}}
+  invoices.listRequests:
+    args: {"shipmentId": 541757635, "page": 1, "state": "OPEN"}
+  invoices.upload:
+    args: {"shipmentId": 541757635, "body": {"invoice": {"base64": "JVBERi0xLjQK", "filename": "invoice.pdf", "contentType": "application/pdf"}}}
+  shipments.get:
+    args: {"shipmentId": "1234567"}
+  shippingLabels.create:
+    args: {"body": {"orderItems": [{"orderItemId": "2012345678"}], "shippingLabelOfferId": "027b79fa-5743-40f0-94c7-0eac761af611"}}
+  shippingLabels.getDeliveryOptions:
+    args: {"body": {"orderItems": [{"orderItemId": "2012345678"}]}}
+  shippingLabels.get:
+    args: {"shippingLabelId": "6ff736b5-cdd0-4150-8c67-78269ee986f5"}
+  shipments.addTracking:
+    args: {"transportId": "1234567", "body": {"trackAndTrace": "3SBOL0987654321"}}
+  deliveryPromise.listProfiles:
+    args: {}
+  operators.create:
+    args: {"body": {"name": "John", "address": {"street": "Papendorpseweg", "houseNumber": "27-A", "postalCode": "3528 BJ", "city": "Utrecht", "country": "NL"}, "contactInformation": {"emailAddress": "mail@company.com", "phoneNumber": "+31623456787"}}}
+  operators.replace:
+    args: {"id": "0c6573a2-a80c-48b7-a03e-d5939f1173fa", "body": {"name": "John", "address": {"street": "Papendorpseweg", "houseNumber": "27-A", "postalCode": "3528 BJ", "city": "Utrecht", "country": "NL"}, "contactInformation": {"emailAddress": "mail@company.com", "phoneNumber": "+31623456787"}}}
+  operators.get:
+    args: {"id": "0c6573a2-a80c-48b7-a03e-d5939f1173fa"}
+  operators.delete:
+    args: {"id": "0c6573a2-a80c-48b7-a03e-d5939f1173fa"}
+  operators.list:
+    args: {"name": "John", "page": 1, "pageSize": 25}
+  offers.list:
+    args: {"pageSize": 10}
+  offers.create:
+    args: {"body": {"ean": "0000007740404", "condition": {"category": "SECONDHAND", "state": "AS_NEW", "comment": "Slightly used"}, "pricing": {"bundlePrices": [{"quantity": 1, "unitPrice": 9.99}]}, "fulfilment": {"method": "FBR"}}}
+  offers.get:
+    args: {"offerId": "13722de8-8182-4e7e-be7b-5428c4a6a599"}
+  offers.delete:
+    args: {"offerId": "13722de8-8182-4e7e-be7b-5428c4a6a599"}
+  offers.update:
+    args: {"offerId": "13722de8-8182-4e7e-be7b-5428c4a6a599", "body": {"stock": {"amount": 12, "managedByRetailer": true}}}
+  offers.editText:
+    args: {"offerId": "13722de8-8182-4e7e-be7b-5428c4a6a599", "body": {"unknownProductTitle": "unknown title", "reference": "AX1234"}}
+  offers.getSaleRestrictions:
+    args: {"offerId": "13722de8-8182-4e7e-be7b-5428c4a6a599"}
+  processes.list:
+    args: {"entityId": 987654321, "eventType": "CREATE_SHIPMENT", "page": 1}
+  processes.getBulk:
+    args: {"body": {"processStatusQueries": [{"processStatusId": "1234567"}]}}
+  processes.get:
+    args: {"processStatusId": "019bbcbc-1a21-77c9-9de6-0726d1379c91fff"}
+  content.getProduct:
+    args: {"ean": "0000007740404", "language": "nl"}
+  content.getRecommendations:
+    args: {"body": {"productContents": [{"attributes": [{"id": "Name", "values": [{"value": "Blue shirt"}]}]}]}}
+  content.submit:
+    args: {"body": {"language": "nl", "attributes": [{"id": "EAN", "values": [{"value": "0000007740404"}]}, {"id": "Width", "values": [{"value": "14.5"}]}]}}
+  content.getReport:
+    args: {"uploadId": "1234567"}
+  promotions.list:
+    args: {"promotionType": "AWARENESS", "page": 1}
+  promotions.get:
+    args: {"promotionId": "1234567"}
+  promotions.listProducts:
+    args: {"promotionId": "1234567", "page": 1}
+  retailers.get:
+    args: {"retailerId": "current"}
+  retailers.getRatings:
+    args: {"retailerId": "1"}
+  retailers.getPerformance:
+    args: {}
+  retailers.getScores:
+    args: {"kpi": "FULFILMENT", "week": "2025-01"}
+  subscriptions.list:
+    args: {}
+  subscriptions.create:
+    args: {"body": {"resources": ["ORDER"], "eventDestination": "https://www.bol.com/webhook", "subscriptionType": "WEBHOOK"}}
+  subscriptions.get:
+    args: {"subscriptionId": "1234"}
+  subscriptions.update:
+    args: {"subscriptionId": "1234", "body": {"enabled": false}}
+  subscriptions.delete:
+    args: {"subscriptionId": "1234"}
+  subscriptions.cleanup:
+    args: {"body": {"removalTokens": ["550e8400-e29b-41d4-a716-446655440000"]}}
+  subscriptions.getKeys:
+    args: {}
+  subscriptions.sendTest:
+    args: {"subscriptionId": "1234"}
+  products.exportWhiteSpots:
+    args: {}

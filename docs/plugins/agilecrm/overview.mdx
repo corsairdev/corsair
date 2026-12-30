@@ -1,0 +1,137 @@
+---
+title: "Agile CRM plugin"
+sidebarTitle: "Overview"
+description: "Search and manage Agile CRM contacts, companies, deals, tasks, events, notes, tracks, campaigns, documents and help desk tickets (70 operations)."
+---
+
+Use **Agile CRM** through Corsair: one client, typed API calls.
+
+Agile CRM authenticates with HTTP Basic: the email address of an Agile CRM user and that user's REST API key (**Admin Settings &gt; Developers & API &gt; API Key**, the first key, "REST API"). Each account has its own subdomain: for `https://acme.agilecrm.com`, the domain is `acme`. Store all three before the first call, for example `pnpm corsair setup --plugin=agilecrm --tenant=acme api_key=<key> email=<user email> domain=acme`, and the plugin reads them together. For a single account you can pass `key`, `email` and `domain` in the plugin options instead; the options apply to the default tenant only, and a stored domain that differs from the `domain` option is refused.
+
+Lists answer with a JSON array. To read the next page, pass the `cursor` field of the last item as `cursor`; the first item carries `count`. Several list and lookup routes answer with no body when nothing matches; the operation then returns `{ success: true }`.
+
+Some write routes take form fields whose values are JSON (tag lists, id lists, filter rules): pass them as arrays or objects and the plugin encodes them the way Agile CRM expects. The README documents no route to delete a document. Agile CRM webhooks are not wired in: Agile CRM does not sign its webhook deliveries.
+
+**What you get:**
+
+- 70 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/agilecrm better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/agilecrm better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/agilecrm better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/agilecrm better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { agilecrm } from '@corsair-dev/agilecrm';
+
+export const corsair = createCorsair({
+	plugins: [
+		agilecrm(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Agile CRM API key before the first call: `pnpm corsair setup --plugin=agilecrm --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+agilecrm()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'agilecrm',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List contacts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.agilecrm.api.contacts.list({ page_size: 25 });
+```
+
+
+**Add a note to contacts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.agilecrm.api.notes.create({
+	subject: 'Note subject',
+	description: 'Note description',
+	contact_ids: ['5688267051630592', '5721389839417344'],
+});
+```
+
+
+See the full list on the [API](/plugins/agilecrm/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/agilecrm/api">
+    Every `agilecrm.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

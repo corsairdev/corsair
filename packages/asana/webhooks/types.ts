@@ -133,9 +133,12 @@ export function createAsanaEventMatch(
 
 export function verifyAsanaWebhookSignature(
 	// any/unknown for payload and headers since they come from raw webhook request before parsing
-	request: { payload: unknown; headers: unknown },
+	request: { payload: unknown; headers: unknown; hubVerified?: boolean },
 	secret: string | undefined,
 ): { valid: boolean; error?: string } {
+	if (request.hubVerified === true) {
+		return { valid: true };
+	}
 	if (!secret?.trim()) {
 		return { valid: false, error: 'Missing webhook secret' };
 	}

@@ -43,6 +43,8 @@ export async function tryGetStoredKey(
 export type BoatCallContext = {
 	key: string;
 	options: { baseUrl?: string };
+	/** Set by the keyBuilder for OAuth and managed accounts: renews the token. */
+	_refreshAuth?: () => Promise<string>;
 };
 
 /**
@@ -166,8 +168,33 @@ function mediaTypeFor(options: BoatRequest): string | undefined {
 /**
  * Sends one Boat call through core's transport, which retries a 429 three
  * times (honouring Retry-After) and raises `ApiError` with the status.
+ *
+ * An OAuth or managed access token can be refused while it still looks fresh:
+ * Boat stops it as soon as another refresh replaces it. A 401 means Boat did
+ * not run the request, so this one request goes again, once, with a renewed
+ * token. Core renews and repeats whole endpoints only for reads; this covers
+ * writes too, without repeating any other request of the endpoint.
  */
 export async function makeBoatRequest(
+	ctx: BoatCallContext,
+	options: BoatRequest,
+): Promise<unknown> {
+	try {
+		return await sendBoatRequest(ctx, options);
+	} catch (error) {
+		if (
+			error instanceof ApiError &&
+			error.status === 401 &&
+			typeof ctx._refreshAuth === 'function'
+		) {
+			const key = await ctx._refreshAuth();
+			return await sendBoatRequest({ ...ctx, key }, options);
+		}
+		throw error;
+	}
+}
+
+async function sendBoatRequest(
 	ctx: BoatCallContext,
 	options: BoatRequest,
 ): Promise<unknown> {

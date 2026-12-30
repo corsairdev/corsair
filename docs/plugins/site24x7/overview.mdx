@@ -1,0 +1,148 @@
+---
+title: "Site24x7 plugin"
+sidebarTitle: "Overview"
+description: "Read monitoring status and counts, inspect Site24x7 inventory and manage monitor tags."
+---
+
+Use **Site24x7** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Configure an OAuth client in the Zoho API Console for your Site24x7 data center. Set the region on the plugin before connecting an account. Each plugin instance uses one data center. The default is the United States.
+
+For authenticated alerts, configure the vendor's Webhooks integration to POST JSON and add an `X-Site24x7-Webhook-Secret` request header. Store the header value as `webhook_secret` and a unique routing name as `webhook_name` on that Corsair account. Set the JSON template to `{"account":"your-routing-name","status":"$STATUS","monitor_name":"$MONITORNAME","monitor_type":"$MONITORTYPE","alert_time":"$ALERT_TIME"}`. Delivery works with a self-hosted processWebhook receiver. Hub delivery needs Hub support.
+
+**What you get:**
+
+- 25 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/site24x7 better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/site24x7 better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/site24x7 better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/site24x7 better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { site24x7 } from '@corsair-dev/site24x7';
+
+export const corsair = createCorsair({
+	plugins: [
+		site24x7(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Site24x7 OAuth app.
+
+Choose your Site24x7 data center before connecting accounts. The region sets both the Zoho authorization and token hosts and the Site24x7 API origin.
+
+```ts
+site24x7()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'site24x7',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List monitor types**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.site24x7.api.monitorTypes.list({});
+```
+
+
+**Create a database tag**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.site24x7.api.tags.create({
+	tag_name: 'Database',
+	tag_type: 1,
+	tag_value: 'MySQL',
+	tag_color: '#AAB3D4',
+});
+```
+
+
+See the full list on the [API](/plugins/site24x7/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/site24x7/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/site24x7/api">
+    Every `site24x7.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/site24x7/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

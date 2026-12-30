@@ -34,7 +34,7 @@ await corsair.box.api.files.copy({});
 <AccordionGroup>
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   id: string
 }
@@ -75,7 +75,7 @@ await corsair.box.api.files.copy({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -91,7 +91,7 @@ await corsair.box.api.files.copy({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -103,7 +103,7 @@ await corsair.box.api.files.copy({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -115,7 +115,7 @@ await corsair.box.api.files.copy({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -127,7 +127,7 @@ await corsair.box.api.files.copy({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -150,7 +150,7 @@ await corsair.box.api.files.copy({});
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -228,7 +228,9 @@ await corsair.box.api.files.download({});
 | `byteLength` | `number` | Yes | Size of the file in bytes. |
 | `filename` | `string` | No | The file name, when known. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file, in place of its content, when it was over the limit. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -286,7 +288,7 @@ await corsair.box.api.files.get({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -302,7 +304,7 @@ await corsair.box.api.files.get({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -314,7 +316,7 @@ await corsair.box.api.files.get({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -326,7 +328,7 @@ await corsair.box.api.files.get({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -338,7 +340,7 @@ await corsair.box.api.files.get({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -361,7 +363,7 @@ await corsair.box.api.files.get({});
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -419,7 +421,7 @@ await corsair.box.api.files.search({});
 <AccordionGroup>
 <Accordion title="entries full type">
 
-```ts
+```text
 {
   type?: string,
   id: string,
@@ -455,7 +457,7 @@ await corsair.box.api.files.share({});
 <AccordionGroup>
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   access?: open | company | collaborators,
   password?: string,
@@ -503,7 +505,7 @@ await corsair.box.api.files.share({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -519,7 +521,7 @@ await corsair.box.api.files.share({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -531,7 +533,7 @@ await corsair.box.api.files.share({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -543,7 +545,7 @@ await corsair.box.api.files.share({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -555,7 +557,7 @@ await corsair.box.api.files.share({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -578,7 +580,7 @@ await corsair.box.api.files.share({});
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -598,7 +600,7 @@ await corsair.box.api.files.share({});
 
 `files.upload`
 
-Upload a new file to Box
+Upload a new file: any type in file, or text in content
 
 **Risk:** `write`
 
@@ -610,12 +612,30 @@ await corsair.box.api.files.upload({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `parent_id` | `string` | Yes | — |
-| `content` | `string` | Yes | — |
+| `name` | `string` | Yes | The file name in Box, like q3.pdf. |
+| `parent_id` | `string` | Yes | The folder id; "0" is the top level. |
+| `file` | `string \| object` | No | The file: a public URL to it, &#123;url&#125;, or &#123;base64&#125; for a small one. Up to 25 MB. Give this or content. |
+| `content` | `string` | No | The content as text, for a text file. Give this or file. |
 | `content_created_at` | `string` | No | — |
 | `content_modified_at` | `string` | No | — |
 | `description` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -629,7 +649,7 @@ await corsair.box.api.files.upload({});
 <AccordionGroup>
 <Accordion title="entries full type">
 
-```ts
+```text
 {
   type?: file,
   id: string,
@@ -764,7 +784,7 @@ await corsair.box.api.folders.create({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -780,7 +800,7 @@ await corsair.box.api.folders.create({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -792,7 +812,7 @@ await corsair.box.api.folders.create({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -804,7 +824,7 @@ await corsair.box.api.folders.create({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -816,7 +836,7 @@ await corsair.box.api.folders.create({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -839,7 +859,7 @@ await corsair.box.api.folders.create({});
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -852,7 +872,7 @@ await corsair.box.api.folders.create({});
 
 <Accordion title="item_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: Record<string, any>[]
@@ -947,7 +967,7 @@ await corsair.box.api.folders.get({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -963,7 +983,7 @@ await corsair.box.api.folders.get({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -975,7 +995,7 @@ await corsair.box.api.folders.get({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -987,7 +1007,7 @@ await corsair.box.api.folders.get({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -999,7 +1019,7 @@ await corsair.box.api.folders.get({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -1022,7 +1042,7 @@ await corsair.box.api.folders.get({});
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1035,7 +1055,7 @@ await corsair.box.api.folders.get({});
 
 <Accordion title="item_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: Record<string, any>[]
@@ -1086,7 +1106,7 @@ await corsair.box.api.folders.search({});
 <AccordionGroup>
 <Accordion title="entries full type">
 
-```ts
+```text
 {
   type?: string,
   id: string,
@@ -1122,7 +1142,7 @@ await corsair.box.api.folders.share({});
 <AccordionGroup>
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   access?: open | company | collaborators,
   password?: string,
@@ -1168,7 +1188,7 @@ await corsair.box.api.folders.share({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -1184,7 +1204,7 @@ await corsair.box.api.folders.share({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1196,7 +1216,7 @@ await corsair.box.api.folders.share({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1208,7 +1228,7 @@ await corsair.box.api.folders.share({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1220,7 +1240,7 @@ await corsair.box.api.folders.share({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -1243,7 +1263,7 @@ await corsair.box.api.folders.share({});
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1256,7 +1276,7 @@ await corsair.box.api.folders.share({});
 
 <Accordion title="item_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: Record<string, any>[]
@@ -1327,7 +1347,7 @@ await corsair.box.api.folders.update({});
 <AccordionGroup>
 <Accordion title="path_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: {
@@ -1343,7 +1363,7 @@ await corsair.box.api.folders.update({});
 
 <Accordion title="created_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1355,7 +1375,7 @@ await corsair.box.api.folders.update({});
 
 <Accordion title="modified_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1367,7 +1387,7 @@ await corsair.box.api.folders.update({});
 
 <Accordion title="owned_by full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1379,7 +1399,7 @@ await corsair.box.api.folders.update({});
 
 <Accordion title="shared_link full type">
 
-```ts
+```text
 {
   url?: string,
   download_url?: string | null,
@@ -1402,7 +1422,7 @@ await corsair.box.api.folders.update({});
 
 <Accordion title="parent full type">
 
-```ts
+```text
 {
   type?: string,
   id?: string,
@@ -1415,7 +1435,7 @@ await corsair.box.api.folders.update({});
 
 <Accordion title="item_collection full type">
 
-```ts
+```text
 {
   total_count?: number,
   entries?: Record<string, any>[]

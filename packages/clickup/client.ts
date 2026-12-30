@@ -5,6 +5,10 @@ export class ClickupAPIError extends Error {
 	constructor(
 		message: string,
 		public readonly code?: string,
+		// HTTP status and Retry-After (ms) of a failed direct-fetch call, so core
+		// can refresh after a 401 and the 429 handler can wait as asked.
+		public readonly status?: number,
+		public readonly retryAfter?: number,
 	) {
 		super(message);
 		this.name = 'ClickupAPIError';
@@ -22,9 +26,32 @@ export type ClickupQueryValue =
 	| boolean
 	| ReadonlyArray<string | number>;
 
+export type ClickupAuthType = 'api_key' | 'oauth_2' | 'managed';
+
+/**
+ * The token alone (sent as a personal API token), or an endpoint context,
+ * which carries the token and the plugin's auth type.
+ */
+export type ClickupCredentials =
+	| string
+	| {
+			readonly key: string;
+			readonly options?: { readonly authType?: ClickupAuthType };
+	  };
+
+/**
+ * ClickUp takes a personal API token (`pk_…`) raw in `Authorization`, and an
+ * OAuth access token (oauth_2, or managed through Corsair) as a bearer token.
+ */
+export function clickupAuthorization(credentials: ClickupCredentials): string {
+	if (typeof credentials === 'string') return credentials;
+	const authType = credentials.options?.authType ?? 'api_key';
+	return authType === 'api_key' ? credentials.key : `Bearer ${credentials.key}`;
+}
+
 export async function makeClickupRequest<T>(
 	endpoint: string,
-	token: string,
+	credentials: ClickupCredentials,
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 		version?: ClickupApiVersion;
@@ -42,7 +69,7 @@ export async function makeClickupRequest<T>(
 		CREDENTIALS: 'omit',
 		HEADERS: {
 			'Content-Type': 'application/json',
-			Authorization: token,
+			Authorization: clickupAuthorization(credentials),
 		},
 	};
 

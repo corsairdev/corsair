@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes, scrypt } from 'crypto';
 import { promisify } from 'util';
+import { CorsairKekMissingError } from './errors/kek-missing';
 
 const scryptAsync = promisify(scrypt);
 
@@ -38,8 +39,11 @@ export function generateDEK(): string {
  * @param dek - The plaintext DEK to encrypt
  * @param kek - The Key Encryption Key (master key)
  * @returns The encrypted DEK string
+ * @throws CorsairKekMissingError without a KEK: scrypt takes an empty one, and
+ * the DEK it sealed would never open again once the real KEK is back
  */
 export async function encryptDEK(dek: string, kek: string): Promise<string> {
+	if (!kek) throw new CorsairKekMissingError();
 	const salt = randomBytes(SALT_LENGTH);
 	const derivedKey = (await scryptAsync(kek, salt, KEY_LENGTH)) as Buffer;
 

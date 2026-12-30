@@ -1,3 +1,5 @@
+import type { FileInput } from 'corsair/http';
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // Output schemas keep only ids as required and allow any extra field, so a
@@ -56,7 +58,7 @@ const BinaryControlFields = {
 		.boolean()
 		.optional()
 		.describe(
-			'false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context. Read the audio later with history.getAudio. Default true.',
+			'false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context; a host that keeps files is not offered it either. Read the audio later with history.getAudio. Default true.',
 		),
 	maxBytes: z
 		.number()
@@ -65,15 +67,21 @@ const BinaryControlFields = {
 		.max(50 * 1024 * 1024)
 		.optional()
 		.describe(
-			'Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB.',
+			'Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB.',
 		),
 };
 
 const FileFields = {
+	file: FileInputSchema.optional().describe(
+		'The file, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64.',
+	),
 	fileBase64: z
 		.string()
 		.min(1)
-		.describe('The file, base64-encoded (at most 100 MB once decoded).'),
+		.optional()
+		.describe(
+			'The file, base64-encoded (at most 100 MB once decoded), in place of file.',
+		),
 	fileName: z.string().min(1).optional(),
 	contentType: z
 		.string()
@@ -81,6 +89,13 @@ const FileFields = {
 		.optional()
 		.describe('Media type of the file, for example audio/mpeg.'),
 };
+
+const oneSource = (input: {
+	file?: FileInput;
+	fileBase64?: string;
+	sourceUrl?: string;
+}) =>
+	[input.file, input.fileBase64, input.sourceUrl].filter(Boolean).length === 1;
 
 const FileFormatSchema = z
 	.enum(['pcm_s16le_16', 'other'])
@@ -125,7 +140,19 @@ const BinaryOutputSchema = z
 			.string()
 			.optional()
 			.describe(
-				'The output, base64-encoded. Missing when contentOmitted is set.',
+				'The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId).',
+			),
+		fileId: z
+			.string()
+			.optional()
+			.describe(
+				'Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host.',
+			),
+		filename: z
+			.string()
+			.optional()
+			.describe(
+				'The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip.',
 			),
 		contentType: z
 			.string()
@@ -248,14 +275,12 @@ const TranscriptionFields = {
 
 const SpeechToTextConvertInputSchema = z
 	.object({
-		fileBase64: FileFields.fileBase64.optional(),
-		fileName: FileFields.fileName,
-		contentType: FileFields.contentType,
+		...FileFields,
 		sourceUrl: z
 			.url()
 			.optional()
 			.describe(
-				'URL of the audio or video to transcribe, instead of fileBase64: a hosted file or a page ElevenLabs can read, such as YouTube.',
+				'URL of the audio or video to transcribe, instead of a file: a hosted file or a page ElevenLabs can read, such as YouTube.',
 			),
 		modelId: z
 			.string()
@@ -288,8 +313,8 @@ const SpeechToTextConvertInputSchema = z
 		),
 		enableLogging: EnableLoggingSchema,
 	})
-	.refine((input) => Boolean(input.fileBase64) !== Boolean(input.sourceUrl), {
-		message: 'Pass exactly one of fileBase64 or sourceUrl.',
+	.refine(oneSource, {
+		message: 'Pass exactly one of file, fileBase64 or sourceUrl.',
 	});
 
 const SpeechToTextConvertResponseSchema = z
@@ -301,6 +326,7 @@ const SpeechToTextConvertResponseSchema = z
 			.describe('One transcript per channel, when useMultiChannel is on.'),
 		message: z.string().nullish().describe('Set in webhook mode.'),
 		request_id: z.string().nullish().describe('Set in webhook mode.'),
+		characterCost: ResponseMetadataFields.characterCost,
 	})
 	.loose();
 
@@ -337,6 +363,7 @@ const ForcedAlignmentCreateResponseSchema = z
 		characters: z.array(TimedTextSchema).nullish(),
 		words: z.array(TimedTextSchema).nullish(),
 		loss: z.number().nullish(),
+		characterCost: ResponseMetadataFields.characterCost,
 	})
 	.loose();
 
@@ -693,13 +720,11 @@ export const DUBBING_STATES = [
 
 const DubbingCreateInputSchema = z
 	.object({
-		fileBase64: FileFields.fileBase64.optional(),
-		fileName: FileFields.fileName,
-		contentType: FileFields.contentType,
+		...FileFields,
 		sourceUrl: z
 			.url()
 			.optional()
-			.describe('URL of the video or audio, instead of fileBase64.'),
+			.describe('URL of the video or audio, instead of a file.'),
 		targetLang: z
 			.string()
 			.min(2)
@@ -725,8 +750,8 @@ const DubbingCreateInputSchema = z
 				'true uses a similar voice from the library instead of cloning the speakers in the source.',
 			),
 	})
-	.refine((input) => Boolean(input.fileBase64) !== Boolean(input.sourceUrl), {
-		message: 'Pass exactly one of fileBase64 or sourceUrl.',
+	.refine(oneSource, {
+		message: 'Pass exactly one of file, fileBase64 or sourceUrl.',
 	});
 const DubbingCreateResponseSchema = z
 	.object({

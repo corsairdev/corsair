@@ -1,0 +1,675 @@
+---
+title: "Chatwoot API: Contacts"
+sidebarTitle: "Contacts"
+description: "Chatwoot API reference for Contacts: 14 `chatwoot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatwoot API reference](/plugins/chatwoot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addInbox
+
+`contacts.addInbox`
+
+Create contact inbox
+
+**Risk:** `write`
+
+```ts
+await corsair.chatwoot.api.contacts.addInbox({
+	account_id: 12,
+	id: 12,
+	body: { inbox_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  inbox_id: number | string,
+  source_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `number \| string \| null` | No | — |
+| `inbox` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inbox full type">
+
+```text
+{
+  id?: JsonValue | null,
+  avatar_url?: JsonValue | null,
+  channel_id?: JsonValue | null,
+  name?: JsonValue | null,
+  channel_type?: JsonValue | null,
+  provider?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create Contact
+
+**Risk:** `write`
+
+```ts
+await corsair.chatwoot.api.contacts.create({
+	account_id: 12,
+	body: { name: 'Sam', email: 'sam@example.org', inbox_id: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  inbox_id: number | string,
+  name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  avatar?: string | null,
+  avatar_url?: string | null,
+  identifier?: string | null,
+  additional_attributes?: Record<string, JsonValue> | null,
+  custom_attributes?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `payload` | `Record<string, JsonValue> \| Record<string, JsonValue>[] \| null` | No | — |
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createWithBlocking
+
+`contacts.createWithBlocking`
+
+Save a contact and change whether this person is blocked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.contacts.createWithBlocking({
+	account_id: 12,
+	body: { name: 'Sam', email: 'sam@example.org', inbox_id: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  inbox_id: number | string,
+  name?: string | null,
+  email?: string | null,
+  blocked?: boolean | null,
+  phone_number?: string | null,
+  avatar?: string | null,
+  avatar_url?: string | null,
+  identifier?: string | null,
+  additional_attributes?: Record<string, JsonValue> | null,
+  custom_attributes?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `payload` | `Record<string, JsonValue> \| Record<string, JsonValue>[] \| null` | No | — |
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## filter
+
+`contacts.filter`
+
+Contact Filter
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.contacts.filter({
+	page: 12,
+	account_id: 12,
+	body: {
+		payload: [{
+			attribute_key: 'name',
+			filter_operator: 'equal_to',
+			values: ['en'],
+			query_operator: 'AND',
+		}, {
+			attribute_key: 'country_code',
+			filter_operator: 'equal_to',
+			values: ['us'],
+			query_operator: null,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payload?: {
+    attribute_key?: string | null,
+    filter_operator?: string | null,
+    values?: string[] | null,
+    timezone?: string | null,
+    query_operator?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `payload` | `JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: JsonValue | null,
+  current_page?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Show Contact
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.contacts.get({ account_id: 12, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `payload` | `Record<string, JsonValue> \| Record<string, JsonValue>[] \| null` | No | — |
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List Contacts
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.contacts.list({ sort: 'name', page: 12, account_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `string` | No | — |
+| `page` | `number \| string` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `payload` | `JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: JsonValue | null,
+  current_page?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactableInboxes
+
+`contacts.listContactableInboxes`
+
+Get Contactable Inboxes
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.contacts.listContactableInboxes({ account_id: 12, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listConversations
+
+`contacts.listConversations`
+
+Contact Conversations
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.contacts.listConversations({ account_id: 12, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listLabels
+
+`contacts.listLabels`
+
+List Labels
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.contacts.listLabels({ account_id: 12, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## remove
+
+`contacts.remove`
+
+Delete Contact
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.contacts.remove({ account_id: 12, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## search
+
+`contacts.search`
+
+Search Contacts
+
+**Risk:** `read`
+
+```ts
+await corsair.chatwoot.api.contacts.search({
+	q: 'support',
+	sort: 'name',
+	page: 12,
+	account_id: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `payload` | `JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: JsonValue | null,
+  current_page?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setLabels
+
+`contacts.setLabels`
+
+Replace all labels. Existing labels omitted from the list are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.contacts.setLabels({
+	account_id: 12,
+	id: 12,
+	body: {
+		labels: ['support', 'billing'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  labels: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update Contact
+
+**Risk:** `write`
+
+```ts
+await corsair.chatwoot.api.contacts.update({
+	account_id: 12,
+	id: 12,
+	body: { name: 'Sam', email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  avatar?: string | null,
+  avatar_url?: string | null,
+  identifier?: string | null,
+  additional_attributes?: Record<string, JsonValue> | null,
+  custom_attributes?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `payload` | `Record<string, JsonValue> \| Record<string, JsonValue>[] \| null` | No | — |
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateWithBlocking
+
+`contacts.updateWithBlocking`
+
+Save a contact and change whether this person is blocked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatwoot.api.contacts.updateWithBlocking({
+	account_id: 12,
+	id: 12,
+	body: { name: 'Sam', email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  blocked?: boolean | null,
+  phone_number?: string | null,
+  avatar?: string | null,
+  avatar_url?: string | null,
+  identifier?: string | null,
+  additional_attributes?: Record<string, JsonValue> | null,
+  custom_attributes?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `payload` | `Record<string, JsonValue> \| Record<string, JsonValue>[] \| null` | No | — |
+| `custom_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

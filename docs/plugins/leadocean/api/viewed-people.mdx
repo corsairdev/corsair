@@ -1,0 +1,306 @@
+---
+title: "LeadOcean API: Viewed People"
+sidebarTitle: "Viewed People"
+description: "LeadOcean API reference for Viewed People: 3 `leadocean.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadOcean API reference](/plugins/leadocean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`viewedPeople.add`
+
+FREE (no records). Adds person_ids to a viewed list kept on the ACCOUNT (not the key), so a later people search, count or export with excludeViewed=true leaves them out. Idempotent. Up to 10,000 ids per call; a list per end client via `set` (default "default"). 409 viewed_limit past the account limit, which is set by plan: Free 10,000, Solo 100,000, Agency 1,000,000, Platform 50,000,000 people across all lists.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadocean.api.viewedPeople.add({
+	ids: ['018ee73b-b34c-7ae9-a3d1-d1a80634a9bd'],
+	set: 'revenue-ops',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | person_ids (each row’s person_id) |
+| `set` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  set?: string | null,
+  total?: number | null,
+  added?: number | null,
+  removed?: number | null,
+  sets?: number | null,
+  limit?: number | null,
+  top?: {
+    name?: string | null,
+    total?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  distinctCompanies?: number | null | null,
+  distinctCompaniesIsExact?: boolean | null,
+  facetCompanies?: boolean | null,
+  facetCompaniesWithheld?: string | null,
+  notice?: {
+    code?: string | null,
+    message?: string | null,
+    throttledTo?: string | null,
+    resetsAt?: string | null,
+    contact?: string | null
+  } | null,
+  source?: string | null,
+  schema?: string | null,
+  count?: number | null,
+  total?: number | null | null,
+  totalIsExact?: boolean | null,
+  totalCapped?: boolean | null,
+  facetsCachedAt?: string | null,
+  totalWithheld?: {
+    reason?: string | null,
+    filters?: string[] | null,
+    employerLimit?: number | null,
+    message?: string | null
+  } | null,
+  nextCursor?: string | null | null,
+  depthCapped?: boolean | null,
+  credits?: number | null,
+  unsupportedFilters?: string[] | null,
+  limit?: number | null,
+  records?: number | null,
+  facets?: {
+  } | null,
+  companyIds?: number[] | null,
+  key_hash?: string | null,
+  stability?: string | null,
+  countOnly?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCount
+
+`viewedPeople.getCount`
+
+FREE. Counts only, never the ids. With ?set=, that list’s total; without, the account total, the number of lists, the limit and the 100 largest lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.viewedPeople.getCount({ set: 'revenue-ops' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `set` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  set?: string | null,
+  total?: number | null,
+  added?: number | null,
+  removed?: number | null,
+  sets?: number | null,
+  limit?: number | null,
+  top?: {
+    name?: string | null,
+    total?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  distinctCompanies?: number | null | null,
+  distinctCompaniesIsExact?: boolean | null,
+  facetCompanies?: boolean | null,
+  facetCompaniesWithheld?: string | null,
+  notice?: {
+    code?: string | null,
+    message?: string | null,
+    throttledTo?: string | null,
+    resetsAt?: string | null,
+    contact?: string | null
+  } | null,
+  source?: string | null,
+  schema?: string | null,
+  count?: number | null,
+  total?: number | null | null,
+  totalIsExact?: boolean | null,
+  totalCapped?: boolean | null,
+  facetsCachedAt?: string | null,
+  totalWithheld?: {
+    reason?: string | null,
+    filters?: string[] | null,
+    employerLimit?: number | null,
+    message?: string | null
+  } | null,
+  nextCursor?: string | null | null,
+  depthCapped?: boolean | null,
+  credits?: number | null,
+  unsupportedFilters?: string[] | null,
+  limit?: number | null,
+  records?: number | null,
+  facets?: {
+  } | null,
+  companyIds?: number[] | null,
+  key_hash?: string | null,
+  stability?: string | null,
+  countOnly?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`viewedPeople.remove`
+
+FREE. With ids, forgets those; without ids, clears the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadocean.api.viewedPeople.remove({
+	ids: ['018ee73b-b34c-7ae9-a3d1-d1a80634a9bd'],
+	set: 'revenue-ops',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | — |
+| `set` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  set?: string | null,
+  total?: number | null,
+  added?: number | null,
+  removed?: number | null,
+  sets?: number | null,
+  limit?: number | null,
+  top?: {
+    name?: string | null,
+    total?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  distinctCompanies?: number | null | null,
+  distinctCompaniesIsExact?: boolean | null,
+  facetCompanies?: boolean | null,
+  facetCompaniesWithheld?: string | null,
+  notice?: {
+    code?: string | null,
+    message?: string | null,
+    throttledTo?: string | null,
+    resetsAt?: string | null,
+    contact?: string | null
+  } | null,
+  source?: string | null,
+  schema?: string | null,
+  count?: number | null,
+  total?: number | null | null,
+  totalIsExact?: boolean | null,
+  totalCapped?: boolean | null,
+  facetsCachedAt?: string | null,
+  totalWithheld?: {
+    reason?: string | null,
+    filters?: string[] | null,
+    employerLimit?: number | null,
+    message?: string | null
+  } | null,
+  nextCursor?: string | null | null,
+  depthCapped?: boolean | null,
+  credits?: number | null,
+  unsupportedFilters?: string[] | null,
+  limit?: number | null,
+  records?: number | null,
+  facets?: {
+  } | null,
+  companyIds?: number[] | null,
+  key_hash?: string | null,
+  stability?: string | null,
+  countOnly?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

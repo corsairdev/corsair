@@ -1,0 +1,291 @@
+{
+  "id": "hlrlookup",
+  "displayName": "HLR Lookup",
+  "description": "Read HLR Lookup credits and check number formatting, portability and live network status.",
+  "npmPackageName": "@corsair-dev/hlrlookup",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 7,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "api_secret"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_secret": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "account.balance"
+    }
+  },
+  "api": [
+    {
+      "path": "hlrlookup.api.account.balance",
+      "shortPath": "account.balance",
+      "description": "Check remaining credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "Credits",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hlrlookup.api.numbers.hlr",
+      "shortPath": "numbers.hlr",
+      "description": "Check live network status for one number. The account rate applies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "telephone_number",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input_format",
+            "optional": true,
+            "type": "\"\" | string"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "\"\" | E164 | PLUS_E164 | NATIONAL | string"
+          },
+          {
+            "key": "cache_days_global",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cache_days_private",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "save_to_cache",
+            "optional": true,
+            "type": "YES | NO | PRIVATE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "({ error: NONE, uuid: string, credits_spent: number, detected_telephone_number: string, formatted_telephone_number: string, telephone_number_type?: string | null, original_network: string, original_network_details?: { name?: string | null, mccmnc?: string | null, country_name?: string | null, country_iso3?: string | null, area?: string | null, country_prefix?: string | null } | null, timestamp: string, live_status: string, current_network: string, current_network_details?: { name?: string | null, mccmnc?: string | null, country_name?: string | null, country_iso3?: string | null, area?: string | null, country_prefix?: string | null } | null, is_ported: string, sms_email?: string | null, mms_email?: string | null, disposable_number?: string | null } | { error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hlrlookup.api.numbers.hlrBatch",
+      "shortPath": "numbers.hlrBatch",
+      "description": "Check live network status for up to 80 numbers. Charges apply per number and require approval in the default cautious mode.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ telephone_number: string, input_format?: \"\" | string, output_format?: \"\" | E164 | PLUS_E164 | NATIONAL | string, cache_days_global?: number, cache_days_private?: number, save_to_cache?: YES | NO | PRIVATE }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "({ error: NONE, uuid: string, credits_spent: number, detected_telephone_number: string, formatted_telephone_number: string, telephone_number_type?: string | null, original_network: string, original_network_details?: { name?: string | null, mccmnc?: string | null, country_name?: string | null, country_iso3?: string | null, area?: string | null, country_prefix?: string | null } | null, timestamp: string, live_status: string, current_network: string, current_network_details?: { name?: string | null, mccmnc?: string | null, country_name?: string | null, country_iso3?: string | null, area?: string | null, country_prefix?: string | null } | null, is_ported: string, sms_email?: string | null, mms_email?: string | null, disposable_number?: string | null } | { error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hlrlookup.api.numbers.mnp",
+      "shortPath": "numbers.mnp",
+      "description": "Check mobile number portability for one number. The account rate applies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "telephone_number",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input_format",
+            "optional": true,
+            "type": "\"\" | string"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "\"\" | E164 | PLUS_E164 | NATIONAL | string"
+          },
+          {
+            "key": "cache_days_global",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cache_days_private",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "save_to_cache",
+            "optional": true,
+            "type": "YES | NO | PRIVATE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "({ error: NONE, uuid: string, credits_spent: number, detected_telephone_number: string, formatted_telephone_number: string, telephone_number_type?: string | null, original_network: string, original_network_details?: { name?: string | null, mccmnc?: string | null, country_name?: string | null, country_iso3?: string | null, area?: string | null, country_prefix?: string | null } | null, timestamp: string, live_status: string, current_network: string, current_network_details?: { name?: string | null, mccmnc?: string | null, country_name?: string | null, country_iso3?: string | null, area?: string | null, country_prefix?: string | null } | null, is_ported: string, sms_email?: string | null, mms_email?: string | null, disposable_number?: string | null } | { error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hlrlookup.api.numbers.mnpBatch",
+      "shortPath": "numbers.mnpBatch",
+      "description": "Check mobile number portability for up to 80 numbers. Charges apply per number and require approval in the default cautious mode.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ telephone_number: string, input_format?: \"\" | string, output_format?: \"\" | E164 | PLUS_E164 | NATIONAL | string, cache_days_global?: number, cache_days_private?: number, save_to_cache?: YES | NO | PRIVATE }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "({ error: NONE, uuid: string, credits_spent: number, detected_telephone_number: string, formatted_telephone_number: string, telephone_number_type?: string | null, original_network: string, original_network_details?: { name?: string | null, mccmnc?: string | null, country_name?: string | null, country_iso3?: string | null, area?: string | null, country_prefix?: string | null } | null, timestamp: string, live_status: string, current_network: string, current_network_details?: { name?: string | null, mccmnc?: string | null, country_name?: string | null, country_iso3?: string | null, area?: string | null, country_prefix?: string | null } | null, is_ported: string, sms_email?: string | null, mms_email?: string | null, disposable_number?: string | null } | { error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hlrlookup.api.numbers.validate",
+      "shortPath": "numbers.validate",
+      "description": "Validate format and issuing network for one number. The account rate applies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "telephone_number",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input_format",
+            "optional": true,
+            "type": "\"\" | string"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "\"\" | E164 | PLUS_E164 | NATIONAL | string"
+          },
+          {
+            "key": "cache_days_global",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cache_days_private",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "save_to_cache",
+            "optional": true,
+            "type": "YES | NO | PRIVATE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "({ error: NONE, uuid: string, credits_spent: number, detected_telephone_number: string, formatted_telephone_number: string, telephone_number_type: string, original_network: string, original_network_details?: { name?: string | null, mccmnc?: string | null, country_name?: string | null, country_iso3?: string | null, area?: string | null, country_prefix?: string | null } | null, timestamp: string } | { error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hlrlookup.api.numbers.validateBatch",
+      "shortPath": "numbers.validateBatch",
+      "description": "Validate format and issuing network for up to 80 numbers. Charges apply per number and require approval in the default cautious mode.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ telephone_number: string, input_format?: \"\" | string, output_format?: \"\" | E164 | PLUS_E164 | NATIONAL | string, cache_days_global?: number, cache_days_private?: number, save_to_cache?: YES | NO | PRIVATE }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "({ error: NONE, uuid: string, credits_spent: number, detected_telephone_number: string, formatted_telephone_number: string, telephone_number_type: string, original_network: string, original_network_details?: { name?: string | null, mccmnc?: string | null, country_name?: string | null, country_iso3?: string | null, area?: string | null, country_prefix?: string | null } | null, timestamp: string } | { error: INSUFFICIENT_CREDIT | INTERNAL_ERROR | TOO_MANY_REQUESTS | NULL_RESULT })[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -19,14 +19,17 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 	options: {
 		// unknown: raw is the response body. The output schema validates
 		// whatever this returns.
-		shape?: (raw: unknown, parsed: z.output<Input>) => unknown;
+		shape?: (
+			raw: unknown,
+			parsed: z.output<Input>,
+		) => unknown | Promise<unknown>;
 		log?: (parsed: z.output<Input>, result: z.output<Output>) => LogFields;
 	} = {},
 ): Promise<z.output<Output>> {
 	const parsed = operation.input.parse(rawInput ?? {});
 	const raw = await makePexelsRequest(ctx.key, toRequest(parsed));
 	const result = operation.output.parse(
-		options.shape ? options.shape(raw, parsed) : raw,
+		options.shape ? await options.shape(raw, parsed) : raw,
 	);
 
 	await logEventFromContext(
@@ -36,6 +39,27 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 		'completed',
 	);
 	return result;
+}
+
+/**
+ * Every Pexels record calls its own id `id`, so a caller holding a search
+ * result passes that. It stands in for the named id here, and a number may
+ * come as text.
+ */
+export function withId<Name extends 'photoId' | 'videoId' | 'collectionId'>(
+	name: Name,
+	// unknown: raw caller input, validated afterwards by the input schema.
+	input: unknown,
+): unknown {
+	if (!input || typeof input !== 'object') return input;
+	const given: Record<string, unknown> = { ...input };
+	const id = given[name] ?? given.id;
+	const isNumber = name !== 'collectionId';
+	return {
+		...given,
+		[name]:
+			isNumber && typeof id === 'string' && /^\d+$/.test(id) ? Number(id) : id,
+	};
 }
 
 /**

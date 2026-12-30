@@ -1,0 +1,258 @@
+---
+title: "Workato API: Jobs"
+sidebarTitle: "Jobs"
+description: "Workato API reference for Jobs: 4 `workato.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workato API reference](/plugins/workato/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelJobs
+
+`jobs.cancelJobs`
+
+Cancel jobs
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workato.api.jobs.cancelJobs({
+	recipe_id: 'item',
+	body: {
+		job_ids: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  job_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  requested_job_id?: string | null,
+  status: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  total_succeeded?: number | null,
+  total_failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAJob
+
+`jobs.getAJob`
+
+Get a job
+
+**Risk:** `read`
+
+```ts
+await corsair.workato.api.jobs.getAJob({ recipe_id: 1, job_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | — |
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `handle` | `string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `recipe_id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## listJobsFromARecipe
+
+`jobs.listJobsFromARecipe`
+
+List jobs from a recipe
+
+**Risk:** `read`
+
+```ts
+await corsair.workato.api.jobs.listJobsFromARecipe({ recipe_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | — |
+| `offset_job_id` | `string` | No | — |
+| `prev` | `boolean` | No | — |
+| `status` | `string` | No | — |
+| `rerun_only` | `boolean` | No | — |
+| `offset_run_id` | `number` | No | — |
+| `failed` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_succeeded_count` | `number \| null` | No | — |
+| `job_failed_count` | `number \| null` | No | — |
+| `job_count` | `number \| null` | No | — |
+| `job_scope_count` | `number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  completed_at?: string | null,
+  started_at?: string | null,
+  title?: string | null,
+  is_poll_error?: boolean | null,
+  error?: JsonValue | null,
+  is_error?: boolean | null,
+  status?: string | null,
+  calling_recipe_id?: JsonValue | null,
+  calling_job_id?: JsonValue | null,
+  recipe_id?: number | null,
+  root_recipe_id?: JsonValue | null,
+  root_job_id?: JsonValue | null,
+  master_job_id?: string | null,
+  job_correlation_id?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## repeatJobs
+
+`jobs.repeatJobs`
+
+Repeat jobs
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workato.api.jobs.repeatJobs({
+	recipe_id: 'item',
+	body: {
+		job_ids: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  job_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  requested_job_id?: string | null,
+  status: string,
+  job?: {
+    id: string
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  total_enqueued?: number | null,
+  total_failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

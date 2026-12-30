@@ -100,8 +100,17 @@ pnpm add @corsair-dev/gumroad
 
 ## Auth
 
-Auth: API key (OAuth access token), sent as `Authorization: Bearer <token>`.
-Register an OAuth application at https://gumroad.com/settings/advanced#application-form, then on its page click "Generate access token".
+Use `managed` for one-click sign-in when enabled in Hub, `oauth_2` for your own app, or `api_key` (the default) for an existing token. Register `https://auth.corsair.dev/oauth/callback` for Hub sign-in with your own app.
+
+For `oauth_2`, register an application in Gumroad’s advanced settings. OAuth access tokens have no scheduled expiry. A 401 can trigger a refresh that replaces both tokens. Public page reads and license verification work without a token.
+
+Tax forms and annual earnings require `view_tax_data` and an enabled Tax Center. Media writes require `edit_profile`, and emails and workflows require `edit_emails`. The `edit_sales` permission includes refunds.
+
+Enable these scopes in your app.
+
+`view_profile edit_profile edit_products edit_emails view_sales mark_sales_as_shipped edit_sales view_payouts view_tax_data`
+
+For `api_key`, register an OAuth application at https://gumroad.com/settings/advanced#application-form, then on its page click "Generate access token".
 Corsair prompts your tenant for credentials on first use. An `account`-scope
 token covers most endpoints; media requires its specific scope, and sales,
 payouts and tax data require `view_sales`, `view_payouts` and `view_tax_data`
@@ -111,8 +120,8 @@ respectively.
 product page is served from the seller subdomain
 (`https://<seller>.gumroad.com/l/<permalink>.json`) and the profile from the
 apex host (`https://gumroad.com/<username>.json`; the subdomain form in
-Gumroad's docs 404s live). When a token is stored it is sent on both calls and
-ignored; `public.product`, `public.profile` and `licenses.verify` also work
+Gumroad's docs 404s live). Only API key mode forwards a stored token to these pages.
+`public.product`, `public.profile` and `licenses.verify` also work
 with no stored token.
 
 ### Scope exclusions

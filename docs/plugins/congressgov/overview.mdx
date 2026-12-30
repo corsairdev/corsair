@@ -1,0 +1,115 @@
+---
+title: "Congress.gov plugin"
+sidebarTitle: "Overview"
+description: "Track U.S. bills and resolutions, their sponsors, committee activity, amendments and published text on Congress.gov."
+---
+
+Use **Congress.gov** through Corsair: one client, typed API calls.
+
+Get a [Congress.gov API key](https://api.congress.gov/sign-up/). Start with bills.list, then pass congress, type as billType, and number as billNumber to bills.get or a related operation. Use limit and offset to page. Date filters apply to updates in UTC. CRS summaries may contain HTML. Treat them as untrusted text. Historical records can have limited metadata.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 13 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/congressgov better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/congressgov better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/congressgov better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/congressgov better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { congressgov } from '@corsair-dev/congressgov';
+
+export const corsair = createCorsair({
+	plugins: [
+		congressgov(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `congressgov({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'congressgov',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List bills and resolutions across Congresses**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.congressgov.api.bills.list({ limit: 5, offset: 0 });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/congressgov/api) reference._
+
+
+See the full list on the [API](/plugins/congressgov/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/congressgov/api">
+    Every `congressgov.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

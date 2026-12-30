@@ -1,0 +1,1897 @@
+---
+title: "WhatConverts API reference"
+sidebarTitle: "API"
+description: "API reference for the WhatConverts plugin in Corsair: every `whatconverts.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### create
+
+`accounts.create`
+
+Create a tracking account.
+
+**Risk:** `write`
+
+```ts
+await corsair.whatconverts.api.accounts.create({ account_name: 'Main website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_name` | `string` | Yes | — |
+| `create_profile` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `account_name` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `profiles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  profile_id: number | string,
+  profile_name?: string | null,
+  date_created?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`accounts.delete`
+
+Permanently delete the account and all of its tracking numbers, leads and settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.whatconverts.api.accounts.delete({ account_id: 5411295 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+---
+
+### get
+
+`accounts.get`
+
+Read details for one account by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.accounts.get({ account_id: 5411295 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  account_id: number | string,
+  account_name?: string | null,
+  date_created?: string | null,
+  profiles?: {
+    profile_id: number | string,
+    profile_name?: string | null,
+    date_created?: string | null
+  }[] | null
+} | {
+  page_number?: number | string | null,
+  total_pages?: number | string | null,
+  accounts_per_page?: number | string | null,
+  total_accounts?: number | string | null,
+  accounts: {
+    account_id: number | string,
+    account_name?: string | null,
+    date_created?: string | null,
+    profiles?: {
+      profile_id: number | string,
+      profile_name?: string | null,
+      date_created?: string | null
+    }[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`accounts.list`
+
+List accounts visible to this master account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.accounts.list({ page_number: 2, accounts_per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| string` | No | — |
+| `end_date` | `string \| string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `page_number` | `number` | No | — |
+| `accounts_per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_number` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `accounts_per_page` | `number \| string \| null` | No | — |
+| `total_accounts` | `number \| string \| null` | No | — |
+| `accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id: number | string,
+  account_name?: string | null,
+  date_created?: string | null,
+  profiles?: {
+    profile_id: number | string,
+    profile_name?: string | null,
+    date_created?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`accounts.update`
+
+Rename the selected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.whatconverts.api.accounts.update({ account_id: 5411295, account_name: 'Storefront' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `account_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `account_name` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `profiles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  profile_id: number | string,
+  profile_name?: string | null,
+  date_created?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Forms
+
+### delete
+
+`forms.delete`
+
+Stop tracking this web form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.whatconverts.api.forms.delete({ form_id: 2548713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+
+
+
+---
+
+### list
+
+`forms.list`
+
+List tracked web forms by account or profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.forms.list({ forms_per_page: 25, profile_id: 42167 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | No | — |
+| `profile_id` | `number \| string` | No | — |
+| `page_number` | `number` | No | — |
+| `forms_per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_number` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `forms_per_page` | `number \| string \| null` | No | — |
+| `total_forms` | `number \| string \| null` | No | — |
+| `forms` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```text
+{
+  account_id?: number | string | null,
+  profile_id?: number | string | null,
+  profile?: string | null,
+  form_id: number | string,
+  form_name?: string | null,
+  attribute_type?: string | null,
+  attribute_type_value?: string | null,
+  submit_attribute_type?: string | null,
+  submit_attribute_type_value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Leads
+
+### create
+
+`leads.create`
+
+Record an authorized lead. Select whether to send a notification and supply the profile ID for an agency key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.whatconverts.api.leads.create({
+	profile_id: 42167,
+	lead_type: 'web_form',
+	send_notification: false,
+	form_name: 'Contact',
+	custom_fields: { Interest: 'Services' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotable` | `yes \| no \| pending \| not_set` | No | — |
+| `quote_value` | `number` | No | — |
+| `sales_value` | `number` | No | — |
+| `lead_url` | `string` | No | — |
+| `additional_fields` | `Record<string, string \| number \| boolean>` | No | — |
+| `custom_fields` | `Record<string, string \| number \| boolean>` | No | — |
+| `lead_source` | `string` | No | — |
+| `lead_medium` | `string` | No | — |
+| `lead_campaign` | `string` | No | — |
+| `lead_content` | `string` | No | — |
+| `lead_keyword` | `string` | No | — |
+| `lead_type` | `appointment \| chat \| email \| event \| other \| phone_call \| text_message \| transaction \| web_form` | Yes | — |
+| `send_notification` | `boolean` | Yes | — |
+| `profile_id` | `number \| string` | No | — |
+| `date_created` | `string` | No | — |
+| `email_address` | `string` | No | — |
+| `phone_number` | `string` | No | — |
+| `user_id` | `string` | No | — |
+| `gclid` | `string` | No | — |
+| `msclkid` | `string` | No | — |
+| `fbclid` | `string` | No | — |
+| `fbpid` | `string` | No | — |
+| `landing_url` | `string` | No | — |
+| `operating_system` | `string` | No | — |
+| `browser` | `string` | No | — |
+| `device_type` | `string` | No | — |
+| `device_make` | `string` | No | — |
+| `form_name` | `string` | No | — |
+| `phone_name` | `string` | No | — |
+| `tracking_number` | `string` | No | — |
+| `destination_number` | `string` | No | — |
+| `caller_number` | `string` | No | — |
+| `caller_name` | `string` | No | — |
+| `call_duration_seconds` | `number` | No | — |
+| `city` | `string` | No | — |
+| `zip` | `string` | No | — |
+| `state` | `string` | No | — |
+| `country` | `string` | No | — |
+| `answer_status` | `Answered \| No Answer \| Busy` | No | — |
+| `line_type` | `string` | No | — |
+| `call_transcription` | `string` | No | — |
+| `voicemail_transcription` | `string` | No | — |
+| `message` | `string` | No | — |
+| `event_category` | `string` | No | — |
+| `event_action` | `string` | No | — |
+| `event_label` | `string` | No | — |
+| `transaction_id` | `string` | No | — |
+| `transaction_tax` | `number` | No | — |
+| `transaction_shipping` | `number` | No | — |
+| `sender_name` | `string` | No | — |
+| `email_subject` | `string` | No | — |
+| `email_message` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string \| null` | No | — |
+| `profile_id` | `number \| string \| null` | No | — |
+| `profile` | `string \| null` | No | — |
+| `lead_source` | `string \| null` | No | — |
+| `lead_medium` | `string \| null` | No | — |
+| `lead_campaign` | `string \| null` | No | — |
+| `lead_content` | `string \| null` | No | — |
+| `lead_keyword` | `string \| null` | No | — |
+| `gclid` | `string \| null` | No | — |
+| `msclkid` | `string \| null` | No | — |
+| `fbclid` | `string \| null` | No | — |
+| `lead_id` | `number \| string` | Yes | — |
+| `lead_type` | `string \| null` | No | — |
+| `lead_status` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `quotable` | `string \| null` | No | — |
+| `quote_value` | `number \| string \| null` | No | — |
+| `sales_value` | `number \| string \| null` | No | — |
+| `spotted_keywords` | `string \| null` | No | — |
+| `lead_score` | `number \| string \| null` | No | — |
+| `lead_state` | `string \| null` | No | — |
+| `spam` | `boolean \| 0 \| 1 \| 0 \| 1 \| null` | No | — |
+| `duplicate` | `boolean \| 0 \| 1 \| 0 \| 1 \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `contact_name` | `string \| null` | No | — |
+| `contact_company_name` | `string \| null` | No | — |
+| `contact_email_address` | `string \| null` | No | — |
+| `contact_phone_number` | `number \| string \| null` | No | — |
+| `email_address` | `string \| null` | No | — |
+| `phone_number` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `operating_system` | `string \| null` | No | — |
+| `browser` | `string \| null` | No | — |
+| `device_type` | `string \| null` | No | — |
+| `device_make` | `string \| null` | No | — |
+| `phone_name` | `string \| null` | No | — |
+| `tracking_number` | `number \| string \| null` | No | — |
+| `destination_number` | `number \| string \| null` | No | — |
+| `caller_number` | `number \| string \| null` | No | — |
+| `caller_name` | `string \| null` | No | — |
+| `call_duration` | `string \| null` | No | — |
+| `call_duration_seconds` | `number \| string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `number \| string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `answer_status` | `string \| null` | No | — |
+| `call_status` | `string \| null` | No | — |
+| `line_type` | `string \| null` | No | — |
+| `call_transcription` | `string \| null` | No | — |
+| `voicemail_transcription` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `chat_status` | `string \| null` | No | — |
+| `event_category` | `string \| null` | No | — |
+| `event_action` | `string \| null` | No | — |
+| `event_label` | `string \| null` | No | — |
+| `transaction_id` | `number \| string \| null` | No | — |
+| `transaction_tax` | `number \| string \| null` | No | — |
+| `transaction_shipping` | `number \| string \| null` | No | — |
+| `sender_name` | `string \| null` | No | — |
+| `email_subject` | `string \| null` | No | — |
+| `email_message` | `string \| null` | No | — |
+| `last_updated` | `string \| null` | No | — |
+| `lead_analysis` | `Record<string, any> \| any[] \| null` | No | — |
+| `additional_fields` | `Record<string, any> \| any[] \| null` | No | — |
+| `field_mappings` | `Record<string, any> \| any[] \| null` | No | — |
+| `custom_fields` | `Record<string, any> \| any[] \| null` | No | — |
+| `customer_journey` | `object[] \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer_journey full type">
+
+```text
+{
+  lead_source?: string | null,
+  lead_medium?: string | null,
+  lead_campaign?: string | null,
+  lead_content?: string | null,
+  lead_keyword?: string | null,
+  gclid?: string | null,
+  msclkid?: string | null,
+  fbclid?: string | null,
+  type?: string | null,
+  date_created?: string | null,
+  lead_id?: number | string | null,
+  lead_type?: string | null,
+  page_views?: {
+    order?: number | string | null
+  }[] | null
+}[] | Record<string, {
+  lead_source?: string | null,
+  lead_medium?: string | null,
+  lead_campaign?: string | null,
+  lead_content?: string | null,
+  lead_keyword?: string | null,
+  gclid?: string | null,
+  msclkid?: string | null,
+  fbclid?: string | null,
+  type?: string | null,
+  date_created?: string | null,
+  lead_id?: number | string | null,
+  lead_type?: string | null,
+  page_views?: {
+    order?: number | string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`leads.get`
+
+Read one lead and optionally include the customer journey on an Elite plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.leads.get({ lead_id: 148099, customer_journey: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `number \| string` | Yes | — |
+| `customer_journey` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  account_id?: number | string | null,
+  profile_id?: number | string | null,
+  profile?: string | null,
+  lead_source?: string | null,
+  lead_medium?: string | null,
+  lead_campaign?: string | null,
+  lead_content?: string | null,
+  lead_keyword?: string | null,
+  gclid?: string | null,
+  msclkid?: string | null,
+  fbclid?: string | null,
+  lead_id: number | string,
+  lead_type?: string | null,
+  lead_status?: string | null,
+  date_created?: string | null,
+  quotable?: string | null,
+  quote_value?: number | string | null,
+  sales_value?: number | string | null,
+  spotted_keywords?: string | null,
+  lead_score?: number | string | null,
+  lead_state?: string | null,
+  spam?: boolean | 0 | 1 | 0 | 1 | null,
+  duplicate?: boolean | 0 | 1 | 0 | 1 | null,
+  ip_address?: string | null,
+  notes?: string | null,
+  contact_name?: string | null,
+  contact_company_name?: string | null,
+  contact_email_address?: string | null,
+  contact_phone_number?: number | string | null,
+  email_address?: string | null,
+  phone_number?: number | string | null,
+  user_id?: number | string | null,
+  operating_system?: string | null,
+  browser?: string | null,
+  device_type?: string | null,
+  device_make?: string | null,
+  phone_name?: string | null,
+  tracking_number?: number | string | null,
+  destination_number?: number | string | null,
+  caller_number?: number | string | null,
+  caller_name?: string | null,
+  call_duration?: string | null,
+  call_duration_seconds?: number | string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: number | string | null,
+  country?: string | null,
+  answer_status?: string | null,
+  call_status?: string | null,
+  line_type?: string | null,
+  call_transcription?: string | null,
+  voicemail_transcription?: string | null,
+  message?: string | null,
+  chat_status?: string | null,
+  event_category?: string | null,
+  event_action?: string | null,
+  event_label?: string | null,
+  transaction_id?: number | string | null,
+  transaction_tax?: number | string | null,
+  transaction_shipping?: number | string | null,
+  sender_name?: string | null,
+  email_subject?: string | null,
+  email_message?: string | null,
+  last_updated?: string | null,
+  lead_analysis?: Record<string, any> | any[] | null,
+  additional_fields?: Record<string, any> | any[] | null,
+  field_mappings?: Record<string, any> | any[] | null,
+  custom_fields?: Record<string, any> | any[] | null,
+  customer_journey?: {
+    lead_source?: string | null,
+    lead_medium?: string | null,
+    lead_campaign?: string | null,
+    lead_content?: string | null,
+    lead_keyword?: string | null,
+    gclid?: string | null,
+    msclkid?: string | null,
+    fbclid?: string | null,
+    type?: string | null,
+    date_created?: string | null,
+    lead_id?: number | string | null,
+    lead_type?: string | null,
+    page_views?: {
+      order?: number | string | null
+    }[] | null
+  }[] | Record<string, {
+    lead_source?: string | null,
+    lead_medium?: string | null,
+    lead_campaign?: string | null,
+    lead_content?: string | null,
+    lead_keyword?: string | null,
+    gclid?: string | null,
+    msclkid?: string | null,
+    fbclid?: string | null,
+    type?: string | null,
+    date_created?: string | null,
+    lead_id?: number | string | null,
+    lead_type?: string | null,
+    page_views?: {
+      order?: number | string | null
+    }[] | null
+  }> | null
+} | {
+  page_number?: number | string | null,
+  total_pages?: number | string | null,
+  leads_per_page?: number | string | null,
+  total_leads?: number | string | null,
+  leads: {
+    account_id?: number | string | null,
+    profile_id?: number | string | null,
+    profile?: string | null,
+    lead_source?: string | null,
+    lead_medium?: string | null,
+    lead_campaign?: string | null,
+    lead_content?: string | null,
+    lead_keyword?: string | null,
+    gclid?: string | null,
+    msclkid?: string | null,
+    fbclid?: string | null,
+    lead_id: number | string,
+    lead_type?: string | null,
+    lead_status?: string | null,
+    date_created?: string | null,
+    quotable?: string | null,
+    quote_value?: number | string | null,
+    sales_value?: number | string | null,
+    spotted_keywords?: string | null,
+    lead_score?: number | string | null,
+    lead_state?: string | null,
+    spam?: boolean | 0 | 1 | 0 | 1 | null,
+    duplicate?: boolean | 0 | 1 | 0 | 1 | null,
+    ip_address?: string | null,
+    notes?: string | null,
+    contact_name?: string | null,
+    contact_company_name?: string | null,
+    contact_email_address?: string | null,
+    contact_phone_number?: number | string | null,
+    email_address?: string | null,
+    phone_number?: number | string | null,
+    user_id?: number | string | null,
+    operating_system?: string | null,
+    browser?: string | null,
+    device_type?: string | null,
+    device_make?: string | null,
+    phone_name?: string | null,
+    tracking_number?: number | string | null,
+    destination_number?: number | string | null,
+    caller_number?: number | string | null,
+    caller_name?: string | null,
+    call_duration?: string | null,
+    call_duration_seconds?: number | string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: number | string | null,
+    country?: string | null,
+    answer_status?: string | null,
+    call_status?: string | null,
+    line_type?: string | null,
+    call_transcription?: string | null,
+    voicemail_transcription?: string | null,
+    message?: string | null,
+    chat_status?: string | null,
+    event_category?: string | null,
+    event_action?: string | null,
+    event_label?: string | null,
+    transaction_id?: number | string | null,
+    transaction_tax?: number | string | null,
+    transaction_shipping?: number | string | null,
+    sender_name?: string | null,
+    email_subject?: string | null,
+    email_message?: string | null,
+    last_updated?: string | null,
+    lead_analysis?: Record<string, any> | any[] | null,
+    additional_fields?: Record<string, any> | any[] | null,
+    field_mappings?: Record<string, any> | any[] | null,
+    custom_fields?: Record<string, any> | any[] | null,
+    customer_journey?: {
+      lead_source?: string | null,
+      lead_medium?: string | null,
+      lead_campaign?: string | null,
+      lead_content?: string | null,
+      lead_keyword?: string | null,
+      gclid?: string | null,
+      msclkid?: string | null,
+      fbclid?: string | null,
+      type?: string | null,
+      date_created?: string | null,
+      lead_id?: number | string | null,
+      lead_type?: string | null,
+      page_views?: {
+        order?: number | string | null
+      }[] | null
+    }[] | Record<string, {
+      lead_source?: string | null,
+      lead_medium?: string | null,
+      lead_campaign?: string | null,
+      lead_content?: string | null,
+      lead_keyword?: string | null,
+      gclid?: string | null,
+      msclkid?: string | null,
+      fbclid?: string | null,
+      type?: string | null,
+      date_created?: string | null,
+      lead_id?: number | string | null,
+      lead_type?: string | null,
+      page_views?: {
+        order?: number | string | null
+      }[] | null
+    }> | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`leads.list`
+
+Search leads by creation date, contact, attribution, value, type or status. The default start date is today in UTC.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.leads.list({
+	page_number: 1,
+	leads_per_page: 25,
+	start_date: '2026-01-01',
+	end_date: '2026-01-31',
+	spam: false,
+	lead_type: 'web_form',
+	lead_source: 'organic',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| string` | No | — |
+| `end_date` | `string \| string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `page_number` | `number` | No | — |
+| `account_id` | `number \| string` | No | — |
+| `profile_id` | `number \| string` | No | — |
+| `lead_source` | `string` | No | — |
+| `lead_medium` | `string` | No | — |
+| `lead_campaign` | `string` | No | — |
+| `lead_content` | `string` | No | — |
+| `lead_keyword` | `string` | No | — |
+| `leads_per_page` | `number` | No | — |
+| `lead_type` | `appointment \| chat \| email \| event \| other \| phone_call \| text_message \| transaction \| web_form` | No | — |
+| `lead_status` | `repeat \| unique` | No | — |
+| `quotable` | `yes \| no \| pending \| not_set` | No | — |
+| `quote_value` | `has_value \| no_value` | No | — |
+| `sales_value` | `has_value \| no_value` | No | — |
+| `phone_number` | `string` | No | — |
+| `email_address` | `string` | No | — |
+| `user_id` | `string` | No | — |
+| `spam` | `boolean` | No | — |
+| `duplicate` | `boolean` | No | — |
+| `customer_journey` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_number` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `leads_per_page` | `number \| string \| null` | No | — |
+| `total_leads` | `number \| string \| null` | No | — |
+| `leads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  account_id?: number | string | null,
+  profile_id?: number | string | null,
+  profile?: string | null,
+  lead_source?: string | null,
+  lead_medium?: string | null,
+  lead_campaign?: string | null,
+  lead_content?: string | null,
+  lead_keyword?: string | null,
+  gclid?: string | null,
+  msclkid?: string | null,
+  fbclid?: string | null,
+  lead_id: number | string,
+  lead_type?: string | null,
+  lead_status?: string | null,
+  date_created?: string | null,
+  quotable?: string | null,
+  quote_value?: number | string | null,
+  sales_value?: number | string | null,
+  spotted_keywords?: string | null,
+  lead_score?: number | string | null,
+  lead_state?: string | null,
+  spam?: boolean | 0 | 1 | 0 | 1 | null,
+  duplicate?: boolean | 0 | 1 | 0 | 1 | null,
+  ip_address?: string | null,
+  notes?: string | null,
+  contact_name?: string | null,
+  contact_company_name?: string | null,
+  contact_email_address?: string | null,
+  contact_phone_number?: number | string | null,
+  email_address?: string | null,
+  phone_number?: number | string | null,
+  user_id?: number | string | null,
+  operating_system?: string | null,
+  browser?: string | null,
+  device_type?: string | null,
+  device_make?: string | null,
+  phone_name?: string | null,
+  tracking_number?: number | string | null,
+  destination_number?: number | string | null,
+  caller_number?: number | string | null,
+  caller_name?: string | null,
+  call_duration?: string | null,
+  call_duration_seconds?: number | string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: number | string | null,
+  country?: string | null,
+  answer_status?: string | null,
+  call_status?: string | null,
+  line_type?: string | null,
+  call_transcription?: string | null,
+  voicemail_transcription?: string | null,
+  message?: string | null,
+  chat_status?: string | null,
+  event_category?: string | null,
+  event_action?: string | null,
+  event_label?: string | null,
+  transaction_id?: number | string | null,
+  transaction_tax?: number | string | null,
+  transaction_shipping?: number | string | null,
+  sender_name?: string | null,
+  email_subject?: string | null,
+  email_message?: string | null,
+  last_updated?: string | null,
+  lead_analysis?: Record<string, any> | any[] | null,
+  additional_fields?: Record<string, any> | any[] | null,
+  field_mappings?: Record<string, any> | any[] | null,
+  custom_fields?: Record<string, any> | any[] | null,
+  customer_journey?: {
+    lead_source?: string | null,
+    lead_medium?: string | null,
+    lead_campaign?: string | null,
+    lead_content?: string | null,
+    lead_keyword?: string | null,
+    gclid?: string | null,
+    msclkid?: string | null,
+    fbclid?: string | null,
+    type?: string | null,
+    date_created?: string | null,
+    lead_id?: number | string | null,
+    lead_type?: string | null,
+    page_views?: {
+      order?: number | string | null
+    }[] | null
+  }[] | Record<string, {
+    lead_source?: string | null,
+    lead_medium?: string | null,
+    lead_campaign?: string | null,
+    lead_content?: string | null,
+    lead_keyword?: string | null,
+    gclid?: string | null,
+    msclkid?: string | null,
+    fbclid?: string | null,
+    type?: string | null,
+    date_created?: string | null,
+    lead_id?: number | string | null,
+    lead_type?: string | null,
+    page_views?: {
+      order?: number | string | null
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`leads.update`
+
+Update qualification, quote and sales values, page URL or custom fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.whatconverts.api.leads.update({ lead_id: 148099, quotable: 'yes', sales_value: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `number \| string` | Yes | — |
+| `quotable` | `yes \| no \| pending \| not_set` | No | — |
+| `quote_value` | `number` | No | — |
+| `sales_value` | `number` | No | — |
+| `lead_url` | `string` | No | — |
+| `additional_fields` | `Record<string, string \| number \| boolean>` | No | — |
+| `custom_fields` | `Record<string, string \| number \| boolean>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string \| null` | No | — |
+| `profile_id` | `number \| string \| null` | No | — |
+| `profile` | `string \| null` | No | — |
+| `lead_source` | `string \| null` | No | — |
+| `lead_medium` | `string \| null` | No | — |
+| `lead_campaign` | `string \| null` | No | — |
+| `lead_content` | `string \| null` | No | — |
+| `lead_keyword` | `string \| null` | No | — |
+| `gclid` | `string \| null` | No | — |
+| `msclkid` | `string \| null` | No | — |
+| `fbclid` | `string \| null` | No | — |
+| `lead_id` | `number \| string` | Yes | — |
+| `lead_type` | `string \| null` | No | — |
+| `lead_status` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `quotable` | `string \| null` | No | — |
+| `quote_value` | `number \| string \| null` | No | — |
+| `sales_value` | `number \| string \| null` | No | — |
+| `spotted_keywords` | `string \| null` | No | — |
+| `lead_score` | `number \| string \| null` | No | — |
+| `lead_state` | `string \| null` | No | — |
+| `spam` | `boolean \| 0 \| 1 \| 0 \| 1 \| null` | No | — |
+| `duplicate` | `boolean \| 0 \| 1 \| 0 \| 1 \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `contact_name` | `string \| null` | No | — |
+| `contact_company_name` | `string \| null` | No | — |
+| `contact_email_address` | `string \| null` | No | — |
+| `contact_phone_number` | `number \| string \| null` | No | — |
+| `email_address` | `string \| null` | No | — |
+| `phone_number` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `operating_system` | `string \| null` | No | — |
+| `browser` | `string \| null` | No | — |
+| `device_type` | `string \| null` | No | — |
+| `device_make` | `string \| null` | No | — |
+| `phone_name` | `string \| null` | No | — |
+| `tracking_number` | `number \| string \| null` | No | — |
+| `destination_number` | `number \| string \| null` | No | — |
+| `caller_number` | `number \| string \| null` | No | — |
+| `caller_name` | `string \| null` | No | — |
+| `call_duration` | `string \| null` | No | — |
+| `call_duration_seconds` | `number \| string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `number \| string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `answer_status` | `string \| null` | No | — |
+| `call_status` | `string \| null` | No | — |
+| `line_type` | `string \| null` | No | — |
+| `call_transcription` | `string \| null` | No | — |
+| `voicemail_transcription` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `chat_status` | `string \| null` | No | — |
+| `event_category` | `string \| null` | No | — |
+| `event_action` | `string \| null` | No | — |
+| `event_label` | `string \| null` | No | — |
+| `transaction_id` | `number \| string \| null` | No | — |
+| `transaction_tax` | `number \| string \| null` | No | — |
+| `transaction_shipping` | `number \| string \| null` | No | — |
+| `sender_name` | `string \| null` | No | — |
+| `email_subject` | `string \| null` | No | — |
+| `email_message` | `string \| null` | No | — |
+| `last_updated` | `string \| null` | No | — |
+| `lead_analysis` | `Record<string, any> \| any[] \| null` | No | — |
+| `additional_fields` | `Record<string, any> \| any[] \| null` | No | — |
+| `field_mappings` | `Record<string, any> \| any[] \| null` | No | — |
+| `custom_fields` | `Record<string, any> \| any[] \| null` | No | — |
+| `customer_journey` | `object[] \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer_journey full type">
+
+```text
+{
+  lead_source?: string | null,
+  lead_medium?: string | null,
+  lead_campaign?: string | null,
+  lead_content?: string | null,
+  lead_keyword?: string | null,
+  gclid?: string | null,
+  msclkid?: string | null,
+  fbclid?: string | null,
+  type?: string | null,
+  date_created?: string | null,
+  lead_id?: number | string | null,
+  lead_type?: string | null,
+  page_views?: {
+    order?: number | string | null
+  }[] | null
+}[] | Record<string, {
+  lead_source?: string | null,
+  lead_medium?: string | null,
+  lead_campaign?: string | null,
+  lead_content?: string | null,
+  lead_keyword?: string | null,
+  gclid?: string | null,
+  msclkid?: string | null,
+  fbclid?: string | null,
+  type?: string | null,
+  date_created?: string | null,
+  lead_id?: number | string | null,
+  lead_type?: string | null,
+  page_views?: {
+    order?: number | string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Numbers
+
+### delete
+
+`numbers.delete`
+
+Stop tracking this phone number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.whatconverts.api.numbers.delete({ phone_number_id: 2548713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `number \| string` | Yes | — |
+
+
+
+---
+
+### list
+
+`numbers.list`
+
+List tracked phone numbers by account or profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.numbers.list({ numbers_per_page: 25, profile_id: 42167 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | No | — |
+| `profile_id` | `number \| string` | No | — |
+| `page_number` | `number` | No | — |
+| `numbers_per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_number` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `numbers_per_page` | `number \| string \| null` | No | — |
+| `total_numbers` | `number \| string \| null` | No | — |
+| `numbers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="numbers full type">
+
+```text
+{
+  account_id?: number | string | null,
+  profile_id?: number | string | null,
+  profile?: string | null,
+  phone_number_id: number | string,
+  phone_name?: string | null,
+  tracking_number?: number | string | null,
+  tracking_number_iso_country?: string | null,
+  destination_number?: number | string | null,
+  destination_number_iso_country?: string | null,
+  swap_number?: number | string | null,
+  call_flow?: number | string | null,
+  trigger?: string | null,
+  source?: string | null,
+  medium?: string | null,
+  last_used?: string | null,
+  call_recording?: boolean | 0 | 1 | 0 | 1 | null,
+  voice?: boolean | 0 | 1 | 0 | 1 | null,
+  messaging?: boolean | 0 | 1 | 0 | 1 | null,
+  pending_activation?: boolean | 0 | 1 | 0 | 1 | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Profiles
+
+### create
+
+`profiles.create`
+
+Create a tracking profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.whatconverts.api.profiles.create({ account_id: 5411295, profile_name: 'Main website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `profile_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number \| string` | Yes | — |
+| `profile_name` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`profiles.delete`
+
+Permanently delete the profile and all of its tracking numbers, leads and settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.whatconverts.api.profiles.delete({ account_id: 5411295, profile_id: 2548713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `profile_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number \| string` | Yes | — |
+
+
+
+---
+
+### get
+
+`profiles.get`
+
+Read details for one profile by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.profiles.get({ account_id: 5411295, profile_id: 2548713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `profile_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  profile_id: number | string,
+  profile_name?: string | null,
+  date_created?: string | null
+} | {
+  page_number?: number | string | null,
+  total_pages?: number | string | null,
+  profiles_per_page?: number | string | null,
+  total_profiles?: number | string | null,
+  profiles: {
+    profile_id: number | string,
+    profile_name?: string | null,
+    date_created?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`profiles.list`
+
+List profiles within an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.profiles.list({ account_id: 5411295, page_number: 2, profiles_per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `start_date` | `string \| string` | No | — |
+| `end_date` | `string \| string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `page_number` | `number` | No | — |
+| `profiles_per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_number` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `profiles_per_page` | `number \| string \| null` | No | — |
+| `total_profiles` | `number \| string \| null` | No | — |
+| `profiles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  profile_id: number | string,
+  profile_name?: string | null,
+  date_created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`profiles.update`
+
+Rename the selected profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.whatconverts.api.profiles.update({ account_id: 5411295, profile_id: 2548713, profile_name: 'Storefront' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | — |
+| `profile_id` | `number \| string` | Yes | — |
+| `profile_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number \| string` | Yes | — |
+| `profile_name` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+
+
+
+---
+
+## Roles
+
+### get
+
+`roles.get`
+
+Read details for one role by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.roles.get({ role_id: 42390328 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  role_id: number | string,
+  role_name?: string | null,
+  role_type?: string | null,
+  lead_notifications?: boolean | 0 | 1 | 0 | 1 | null,
+  permissions?: Record<string, string | boolean> | null
+} | {
+  page_number?: number | string | null,
+  total_pages?: number | string | null,
+  roles_per_page?: number | string | null,
+  total_roles?: number | string | null,
+  roles: {
+    role_id: number | string,
+    role_name?: string | null,
+    role_type?: string | null,
+    lead_notifications?: boolean | 0 | 1 | 0 | 1 | null,
+    permissions?: Record<string, string | boolean> | null
+  }[]
+} | {
+  page_number?: number | string | null,
+  total_pages?: number | string | null,
+  roles_per_page?: number | string | null,
+  total_roles?: number | string | null,
+  users: {
+    role_id: number | string,
+    role_name?: string | null,
+    role_type?: string | null,
+    lead_notifications?: boolean | 0 | 1 | 0 | 1 | null,
+    permissions?: Record<string, string | boolean> | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`roles.list`
+
+List roles visible to this master account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.roles.list({ page_number: 2, roles_per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_type` | `master_account \| account \| master_account_role \| account_role` | No | — |
+| `page_number` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `roles_per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_number` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `roles_per_page` | `number \| string \| null` | No | — |
+| `total_roles` | `number \| string \| null` | No | — |
+| `roles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  role_id: number | string,
+  role_name?: string | null,
+  role_type?: string | null,
+  lead_notifications?: boolean | 0 | 1 | 0 | 1 | null,
+  permissions?: Record<string, string | boolean> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### create
+
+`users.create`
+
+Invite a user and configure account access and notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.whatconverts.api.users.create({ user_type: 'master_account_user', email: 'staff@example.com', role_id: 34125 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_type` | `master_account_user \| account_user` | Yes | — |
+| `email` | `string` | Yes | — |
+| `role_id` | `number` | No | — |
+| `new_account_notifications` | `object` | No | — |
+| `accounts` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_account_notifications full type">
+
+```text
+{
+  chats?: boolean,
+  emails?: boolean,
+  events?: boolean,
+  other?: boolean,
+  phone_calls?: boolean,
+  text_messages?: boolean,
+  transactions?: boolean,
+  web_forms?: boolean,
+  reports?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id: number,
+  chats?: boolean,
+  emails?: boolean,
+  events?: boolean,
+  other?: boolean,
+  phone_calls?: boolean,
+  text_messages?: boolean,
+  transactions?: boolean,
+  web_forms?: boolean,
+  reports?: boolean,
+  role_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `user_type` | `string \| null` | No | — |
+| `pending_activation` | `boolean \| 0 \| 1 \| 0 \| 1 \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `role_name` | `string \| null` | No | — |
+| `role_id` | `number \| string \| null` | No | — |
+| `new_account_notifications` | `Record<string, boolean \| 0 \| 1 \| 0 \| 1 \| null> \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id: number | string,
+  account_name?: string | null,
+  role_id?: number | string | null,
+  role_name?: string | null,
+  notifications?: {
+    chats?: boolean | 0 | 1 | 0 | 1 | null,
+    emails?: boolean | 0 | 1 | 0 | 1 | null,
+    events?: boolean | 0 | 1 | 0 | 1 | null,
+    other?: boolean | 0 | 1 | 0 | 1 | null,
+    phone_calls?: boolean | 0 | 1 | 0 | 1 | null,
+    text_messages?: boolean | 0 | 1 | 0 | 1 | null,
+    transactions?: boolean | 0 | 1 | 0 | 1 | null,
+    web_forms?: boolean | 0 | 1 | 0 | 1 | null,
+    reports?: boolean | 0 | 1 | 0 | 1 | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`users.get`
+
+Read details for one user by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.users.get({ user_id: 5411295 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user_id: number | string,
+  email?: string | null,
+  user_type?: string | null,
+  pending_activation?: boolean | 0 | 1 | 0 | 1 | null,
+  date_created?: string | null,
+  role_name?: string | null,
+  role_id?: number | string | null,
+  new_account_notifications?: Record<string, boolean | 0 | 1 | 0 | 1 | null> | null,
+  accounts?: {
+    account_id: number | string,
+    account_name?: string | null,
+    role_id?: number | string | null,
+    role_name?: string | null,
+    notifications?: {
+      chats?: boolean | 0 | 1 | 0 | 1 | null,
+      emails?: boolean | 0 | 1 | 0 | 1 | null,
+      events?: boolean | 0 | 1 | 0 | 1 | null,
+      other?: boolean | 0 | 1 | 0 | 1 | null,
+      phone_calls?: boolean | 0 | 1 | 0 | 1 | null,
+      text_messages?: boolean | 0 | 1 | 0 | 1 | null,
+      transactions?: boolean | 0 | 1 | 0 | 1 | null,
+      web_forms?: boolean | 0 | 1 | 0 | 1 | null,
+      reports?: boolean | 0 | 1 | 0 | 1 | null
+    } | null
+  }[] | null
+} | {
+  page_number?: number | string | null,
+  total_pages?: number | string | null,
+  users_per_page?: number | string | null,
+  total_users?: number | string | null,
+  users: {
+    user_id: number | string,
+    email?: string | null,
+    user_type?: string | null,
+    pending_activation?: boolean | 0 | 1 | 0 | 1 | null,
+    date_created?: string | null,
+    role_name?: string | null,
+    role_id?: number | string | null,
+    new_account_notifications?: Record<string, boolean | 0 | 1 | 0 | 1 | null> | null,
+    accounts?: {
+      account_id: number | string,
+      account_name?: string | null,
+      role_id?: number | string | null,
+      role_name?: string | null,
+      notifications?: {
+        chats?: boolean | 0 | 1 | 0 | 1 | null,
+        emails?: boolean | 0 | 1 | 0 | 1 | null,
+        events?: boolean | 0 | 1 | 0 | 1 | null,
+        other?: boolean | 0 | 1 | 0 | 1 | null,
+        phone_calls?: boolean | 0 | 1 | 0 | 1 | null,
+        text_messages?: boolean | 0 | 1 | 0 | 1 | null,
+        transactions?: boolean | 0 | 1 | 0 | 1 | null,
+        web_forms?: boolean | 0 | 1 | 0 | 1 | null,
+        reports?: boolean | 0 | 1 | 0 | 1 | null
+      } | null
+    }[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`users.list`
+
+List users visible to this master account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.whatconverts.api.users.list({ page_number: 2, users_per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_type` | `master_account \| account \| master_account_user \| account_user` | No | — |
+| `start_date` | `string \| string` | No | — |
+| `end_date` | `string \| string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `page_number` | `number` | No | — |
+| `users_per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_number` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `users_per_page` | `number \| string \| null` | No | — |
+| `total_users` | `number \| string \| null` | No | — |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id: number | string,
+  email?: string | null,
+  user_type?: string | null,
+  pending_activation?: boolean | 0 | 1 | 0 | 1 | null,
+  date_created?: string | null,
+  role_name?: string | null,
+  role_id?: number | string | null,
+  new_account_notifications?: Record<string, boolean | 0 | 1 | 0 | 1 | null> | null,
+  accounts?: {
+    account_id: number | string,
+    account_name?: string | null,
+    role_id?: number | string | null,
+    role_name?: string | null,
+    notifications?: {
+      chats?: boolean | 0 | 1 | 0 | 1 | null,
+      emails?: boolean | 0 | 1 | 0 | 1 | null,
+      events?: boolean | 0 | 1 | 0 | 1 | null,
+      other?: boolean | 0 | 1 | 0 | 1 | null,
+      phone_calls?: boolean | 0 | 1 | 0 | 1 | null,
+      text_messages?: boolean | 0 | 1 | 0 | 1 | null,
+      transactions?: boolean | 0 | 1 | 0 | 1 | null,
+      web_forms?: boolean | 0 | 1 | 0 | 1 | null,
+      reports?: boolean | 0 | 1 | 0 | 1 | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`users.update`
+
+Change roles, access or notification settings. A false account role removes access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.whatconverts.api.users.update({
+	user_id: 31425,
+	accounts: [{ account_id: 3865709, role_id: 271 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | — |
+| `role_id` | `number` | No | — |
+| `new_account_notifications` | `object` | No | — |
+| `accounts` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_account_notifications full type">
+
+```text
+{
+  chats?: boolean,
+  emails?: boolean,
+  events?: boolean,
+  other?: boolean,
+  phone_calls?: boolean,
+  text_messages?: boolean,
+  transactions?: boolean,
+  web_forms?: boolean,
+  reports?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id: number,
+  chats?: boolean,
+  emails?: boolean,
+  events?: boolean,
+  other?: boolean,
+  phone_calls?: boolean,
+  text_messages?: boolean,
+  transactions?: boolean,
+  web_forms?: boolean,
+  reports?: boolean,
+  role_id?: number | false
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `user_type` | `string \| null` | No | — |
+| `pending_activation` | `boolean \| 0 \| 1 \| 0 \| 1 \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `role_name` | `string \| null` | No | — |
+| `role_id` | `number \| string \| null` | No | — |
+| `new_account_notifications` | `Record<string, boolean \| 0 \| 1 \| 0 \| 1 \| null> \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id: number | string,
+  account_name?: string | null,
+  role_id?: number | string | null,
+  role_name?: string | null,
+  notifications?: {
+    chats?: boolean | 0 | 1 | 0 | 1 | null,
+    emails?: boolean | 0 | 1 | 0 | 1 | null,
+    events?: boolean | 0 | 1 | 0 | 1 | null,
+    other?: boolean | 0 | 1 | 0 | 1 | null,
+    phone_calls?: boolean | 0 | 1 | 0 | 1 | null,
+    text_messages?: boolean | 0 | 1 | 0 | 1 | null,
+    transactions?: boolean | 0 | 1 | 0 | 1 | null,
+    web_forms?: boolean | 0 | 1 | 0 | 1 | null,
+    reports?: boolean | 0 | 1 | 0 | 1 | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,3955 @@
+{
+  "source": "https://docs.olostep.com/llms.txt",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "answers.create",
+      "method": "POST",
+      "path": "/v1/answers",
+      "tag": "Other",
+      "summary": "Create Answer",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Controls how long this answer's stored files (its result file and the pages fetched to build it) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "default": "7d",
+                "description": "How long to keep the stored files. 7d is the default, never retains them indefinitely. Omitting expires_in inside storage also means 7d."
+              }
+            }
+          },
+          "task": {
+            "type": "string",
+            "description": "The task to be performed."
+          },
+          "json_format": {
+            "description": "The desired output JSON object with empty values as a schema, or simply describe the data you want as a string.",
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": ["task"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Retention applied to this answer's stored files.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "description": "The retention in effect. 7d when storage was omitted on create."
+              }
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "task": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "json_content": {
+                "type": "string"
+              },
+              "json_hosted_url": {
+                "type": "string"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "answers.get",
+      "method": "GET",
+      "path": "/v1/answers/{answer_id}",
+      "tag": "Other",
+      "summary": "Get Answer",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "answer_id": {
+            "type": "string",
+            "description": "Unique identifier for the answer to be retrieved.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["answer_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Retention applied to this answer's stored files.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "description": "The retention in effect. 7d when storage was omitted on create."
+              }
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "task": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "json_content": {
+                "type": "string"
+              },
+              "json_hosted_url": {
+                "type": "string"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "batches.cancel",
+      "method": "POST",
+      "path": "/v1/batches/{batch_id}/cancel",
+      "tag": "Other",
+      "summary": "Cancel a batch",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "description": "The ID of the batch to cancel.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["batch_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total_count": {
+            "type": "integer",
+            "description": "Total items in the batch."
+          },
+          "done_count": {
+            "type": "integer",
+            "description": "Items already finished or canceled before this call."
+          },
+          "in_flight_count": {
+            "type": "integer",
+            "description": "Items already running. They are not canceled."
+          },
+          "canceled_count": {
+            "type": "integer",
+            "description": "Queued items canceled by this call."
+          }
+        },
+        "required": [
+          "total_count",
+          "done_count",
+          "in_flight_count",
+          "canceled_count"
+        ]
+      }
+    },
+    {
+      "id": "batches.create",
+      "method": "POST",
+      "path": "/v1/batches",
+      "tag": "Other",
+      "summary": "Start a new batch",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "custom_id": {
+                  "type": "string",
+                  "description": "An internal unique identifier for the url."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "URL of the item."
+                },
+                "metadata": {
+                  "allOf": [
+                    {
+                      "$ref": "batches_MetadataRequest"
+                    }
+                  ],
+                  "description": "Item-level metadata. Attach key-value pairs to individual items for tracking, filtering, or correlation with your internal systems."
+                }
+              },
+              "required": ["custom_id", "url"]
+            },
+            "description": "Array of items to be processed in the batch."
+          },
+          "country": {
+            "type": "string",
+            "description": "Country for the batch execution. Provide in ISO 3166-1 alpha-2 codes like US(USA), IN(India), etc"
+          },
+          "parser": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Parser to be used for the batch."
+              }
+            },
+            "required": ["id"],
+            "description": "You can use this parameter to specify the parser to use. Parsers are useful to extract structured content from web pages. Olostep has a few parsers built in for most common web pages, and you can also create your own parsers."
+          },
+          "links_on_page": {
+            "type": "object",
+            "properties": {
+              "include_links": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Filter extracted links using glob patterns. Patterns match against the link's URL path. Note: a single `*` does not cross `/`, so \"/blog/*\" matches \"/blog/post-1\" but NOT the index \"/blog\" itself (or \"/blog?tag=x\", since query strings are not part of the path). To include the index too, use \"/blog*\" or \"{/blog,/blog/**}\"."
+              },
+              "exclude_links": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Filter extracted links using glob patterns. Patterns match against the link's URL path. Note: a single `*` does not cross `/`, so \"/blog/*\" matches \"/blog/post-1\" but NOT the index \"/blog\" itself."
+              }
+            },
+            "description": "Get all the links present on each page in the batch. Links are always returned as absolute URLs."
+          },
+          "metadata": {
+            "$ref": "batches_MetadataRequest"
+          },
+          "webhook": {
+            "type": "string",
+            "description": "HTTPS URL to receive a POST request when the batch completes. Must be a publicly accessible URL using `http://` or `https://` protocol. Cannot point to localhost or private IP addresses. See [Webhooks](https://docs.olostep.com/api-reference/common/webhooks) for payload format and retry behavior."
+          }
+        },
+        "required": ["items"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Batch ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"batch\" for this endpoint."
+          },
+          "status": {
+            "type": "string",
+            "description": "`in_progress` or `completed`"
+          },
+          "created": {
+            "type": "number",
+            "description": "Created epoch"
+          },
+          "total_urls": {
+            "type": "number",
+            "description": "Count of URLs in the batch"
+          },
+          "completed_urls": {
+            "type": "number",
+            "description": "Count of completed URLs"
+          },
+          "parser": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "batches_Metadata"
+          },
+          "webhook": {
+            "type": "string",
+            "description": "Webhook URL to receive completion notification"
+          },
+          "credits_consumed": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          "cost_usd": {
+            "type": "number",
+            "nullable": true,
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        }
+      }
+    },
+    {
+      "id": "batches.get",
+      "method": "GET",
+      "path": "/v1/batches/{batch_id}",
+      "tag": "Other",
+      "summary": "Retrieve batch information",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "description": "The ID of the batch to retrieve information for.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["batch_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Batch ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"batch\" for this endpoint."
+          },
+          "status": {
+            "type": "string",
+            "description": "`in_progress` or `completed`"
+          },
+          "created": {
+            "type": "number",
+            "description": "Created epoch"
+          },
+          "total_urls": {
+            "type": "number",
+            "description": "Count of URLs in the batch"
+          },
+          "completed_urls": {
+            "type": "number",
+            "description": "Count of completed URLs"
+          },
+          "parser": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "batches_Metadata"
+          },
+          "webhook": {
+            "type": "string",
+            "description": "Webhook URL to receive completion notification"
+          },
+          "credits_consumed": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          "cost_usd": {
+            "type": "number",
+            "nullable": true,
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        }
+      }
+    },
+    {
+      "id": "batches.items.list",
+      "method": "GET",
+      "path": "/v1/batches/{batch_id}/items",
+      "tag": "Other",
+      "summary": "Retrieve completed or failed items for a specific batch",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "description": "The ID of the batch to retrieve items for.",
+            "x-corsair-in": "path"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["completed", "failed"],
+            "description": "Status of the URLs to retrieve (completed or failed).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "integer",
+            "description": "Pagination cursor. Omit on the first request. When the previous response includes `cursor`, pass that value to fetch the next page. See [Paginate or Stream](https://docs.olostep.com/features/batches/example-paginate).",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 10000,
+            "description": "Maximum number of items to return. Defaults to 10000. Maximum is 10000. When more items remain, the response includes a `cursor`. Pass it on the next request.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["batch_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "custom_id": {
+                  "type": "string"
+                },
+                "retrieve_id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "metadata": {
+                  "allOf": [
+                    {
+                      "$ref": "batches_Metadata"
+                    }
+                  ],
+                  "description": "Item-level metadata if provided during batch creation."
+                },
+                "links_on_page": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "items_count": {
+            "type": "integer"
+          },
+          "cursor": {
+            "type": "integer",
+            "description": "Pagination cursor. Present when more items remain. Pass this value as the next request's `cursor`. Absent on the last page of a completed batch. See [Paginate or Stream](https://docs.olostep.com/features/batches/example-paginate)."
+          }
+        }
+      }
+    },
+    {
+      "id": "batches.list",
+      "method": "GET",
+      "path": "/v1/batches/recent",
+      "tag": "Other",
+      "summary": "List recent batches",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "maximum": 100,
+            "description": "Maximum number of batches to return (default 50, max 100).",
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "description": "Filter by source (optional).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": ["list"]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "object": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "number"
+                },
+                "total_urls": {
+                  "type": "number"
+                },
+                "completed_urls": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "batches.test",
+      "method": "POST",
+      "path": "/v1/test-batch",
+      "tag": "Other",
+      "summary": "Test batch",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "custom_id": {
+                  "type": "string",
+                  "description": "An internal unique identifier for the url."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "URL of the item."
+                }
+              },
+              "required": ["custom_id", "url"]
+            },
+            "description": "Array of items to be processed in the batch."
+          }
+        },
+        "required": ["items"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Batch ID"
+          }
+        }
+      }
+    },
+    {
+      "id": "batches.update",
+      "method": "PATCH",
+      "path": "/v1/batches/{batch_id}",
+      "tag": "Other",
+      "summary": "Update batch metadata",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "description": "The ID of the batch to update.",
+            "x-corsair-in": "path"
+          },
+          "metadata": {
+            "$ref": "batches_MetadataRequest"
+          }
+        },
+        "required": ["batch_id", "metadata"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Batch ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"batch\" for this endpoint."
+          },
+          "status": {
+            "type": "string",
+            "description": "`in_progress` or `completed`"
+          },
+          "created": {
+            "type": "number",
+            "description": "Created epoch"
+          },
+          "total_urls": {
+            "type": "number",
+            "description": "Count of URLs in the batch"
+          },
+          "completed_urls": {
+            "type": "number",
+            "description": "Count of completed URLs"
+          },
+          "metadata": {
+            "$ref": "batches_Metadata"
+          }
+        }
+      }
+    },
+    {
+      "id": "crawls.create",
+      "method": "POST",
+      "path": "/v1/crawls",
+      "tag": "Other",
+      "summary": "Start a new crawl",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Controls how long this crawl's stored files (its crawled pages) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "default": "7d",
+                "description": "How long to keep the stored files. 7d is the default, never retains them indefinitely. Omitting expires_in inside storage also means 7d."
+              }
+            }
+          },
+          "start_url": {
+            "type": "string",
+            "description": "The starting point of the crawl."
+          },
+          "include_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "URL path patterns to include in the crawl using glob syntax. Defaults to `/**` which includes all URLs. Use patterns like `/blog/**` to crawl specific sections (e.g., only blog pages), `/products/*.html` for product pages, or multiple patterns for different sections. Supports standard glob features like * (any characters) and ** (recursive matching)."
+          },
+          "exclude_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "URL path names in glob pattern to exclude. For example: `/careers/**`. Excluded URLs will supersede included URLs."
+          },
+          "max_pages": {
+            "type": "number",
+            "description": "Maximum number of pages to crawl. Recommended for most use cases like crawling an entire website."
+          },
+          "max_depth": {
+            "type": "number",
+            "description": "Maximum depth of the crawl. Useful to extract only up to n-degree of links."
+          },
+          "include_external": {
+            "type": "boolean",
+            "description": "Crawl first-degree external links."
+          },
+          "include_subdomain": {
+            "type": "boolean",
+            "description": "Include subdomains of the website. `false` by default."
+          },
+          "search_query": {
+            "type": "string",
+            "description": "An optional search query to find specific links and also sort the results by relevance."
+          },
+          "top_n": {
+            "type": "number",
+            "description": "An optional number to only crawl the top N most relevant links on every page as per search query."
+          },
+          "webhook": {
+            "type": "string",
+            "description": "HTTPS URL to receive a POST request when the crawl completes. Must be a publicly accessible URL using `http://` or `https://` protocol. Cannot point to localhost or private IP addresses. See [Webhooks](https://docs.olostep.com/api-reference/common/webhooks) for payload format and retry behavior."
+          },
+          "timeout": {
+            "type": "number",
+            "description": "End the crawl after n seconds with the pages completed until then. May take ~10s extra from provided timeout."
+          },
+          "follow_robots_txt": {
+            "type": "boolean",
+            "description": "Whether to respect robots.txt rules. If set to `false`, the crawler will scrape the website regardless of robots.txt disallow directives. `true` by default.",
+            "default": true
+          },
+          "scrape_options": {
+            "type": "object",
+            "description": "Controls what each individual page scrape requests from the Olostep API. All fields are optional.",
+            "properties": {
+              "formats": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["html", "markdown", "text", "json", "screenshot"]
+                },
+                "description": "Output formats to request for each scraped page. Defaults to `[\"html\", \"markdown\"]` when omitted. `html` is always included automatically. `json` is automatically added when a `parser` is provided. Note: `raw_pdf` is not supported — PDFs cannot be crawled."
+              },
+              "parser": {
+                "type": "string",
+                "description": "Parser name to run on each page and produce structured `json` output (e.g. `\"@olostep/extract-emails\"`). Automatically adds `json` to `formats` when set."
+              }
+            }
+          }
+        },
+        "required": ["start_url", "max_pages"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Retention applied to this crawl's stored files.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "description": "The retention in effect. 7d when storage was omitted on create."
+              }
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "Crawl ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"crawl\" for this endpoint."
+          },
+          "status": {
+            "type": "string",
+            "description": "`in_progress` or `completed`"
+          },
+          "created": {
+            "type": "number",
+            "description": "Created time in epoch"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Created time in date"
+          },
+          "start_url": {
+            "type": "string"
+          },
+          "max_pages": {
+            "type": "number"
+          },
+          "max_depth": {
+            "type": "number"
+          },
+          "exclude_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "include_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "include_external": {
+            "type": "boolean"
+          },
+          "search_query": {
+            "type": "string"
+          },
+          "top_n": {
+            "type": "number"
+          },
+          "current_depth": {
+            "type": "number",
+            "description": "The current depth of the crawl process."
+          },
+          "pages_count": {
+            "type": "number",
+            "description": "Count of pages crawled"
+          },
+          "webhook": {
+            "type": "string"
+          },
+          "follow_robots_txt": {
+            "type": "boolean"
+          },
+          "credits_consumed": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          "cost_usd": {
+            "type": "number",
+            "nullable": true,
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        }
+      }
+    },
+    {
+      "id": "crawls.get",
+      "method": "GET",
+      "path": "/v1/crawls/{crawl_id}",
+      "tag": "Other",
+      "summary": "Retrieve crawl information",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawl_id": {
+            "type": "string",
+            "description": "The ID of the crawl to retrieve information for.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["crawl_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Retention applied to this crawl's stored files.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "description": "The retention in effect. 7d when storage was omitted on create."
+              }
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "Crawl ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"crawl\" for this endpoint."
+          },
+          "status": {
+            "type": "string",
+            "description": "`in_progress` or `completed`"
+          },
+          "created": {
+            "type": "number",
+            "description": "Created time in epoch"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Created time in date"
+          },
+          "start_url": {
+            "type": "string"
+          },
+          "max_pages": {
+            "type": "number"
+          },
+          "max_depth": {
+            "type": "number"
+          },
+          "exclude_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "include_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "include_external": {
+            "type": "boolean"
+          },
+          "search_query": {
+            "type": "string"
+          },
+          "top_n": {
+            "type": "number"
+          },
+          "current_depth": {
+            "type": "number",
+            "description": "The current depth of the crawl process."
+          },
+          "pages_count": {
+            "type": "number",
+            "description": "Count of pages crawled"
+          },
+          "webhook": {
+            "type": "string"
+          },
+          "follow_robots_txt": {
+            "type": "boolean"
+          },
+          "credits_consumed": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          "cost_usd": {
+            "type": "number",
+            "nullable": true,
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        }
+      }
+    },
+    {
+      "id": "crawls.pages.list",
+      "method": "GET",
+      "path": "/v1/crawls/{crawl_id}/pages",
+      "tag": "Other",
+      "summary": "Retrieve list of crawled pages optionally with content",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawl_id": {
+            "type": "string",
+            "description": "The ID of the crawl to retrieve the list of URLs for.",
+            "x-corsair-in": "path"
+          },
+          "cursor": {
+            "type": "integer",
+            "description": "Optional integer representing the index to start fetching content from. Useful to paginate until all URLs are fetched. Start with 0, then provide `response['cursor']` value of the last request.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Optional integer to limit the number of results returned. Recommended 10-50 results at a time. Paginated using *cursor*. Maximum 10MB of content can be fetched in a single request.",
+            "x-corsair-in": "query"
+          },
+          "search_query": {
+            "type": "string",
+            "description": "An optional search query to sort the results by relevance. Uses the original search_query by default if provided.",
+            "x-corsair-in": "query"
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["html", "markdown"]
+            },
+            "description": "**Deprecated:** Use `/retrieve` endpoint with `retrieve_id`. Array of formats to fetch (e.g., [\"html\", \"markdown\"]).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["crawl_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "crawl_id": {
+            "type": "string",
+            "description": "Crawl ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"crawl\" for this endpoint."
+          },
+          "status": {
+            "type": "string",
+            "description": "`in_progress` or `completed`"
+          },
+          "search_query": {
+            "type": "string"
+          },
+          "pages_count": {
+            "type": "number"
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "retrieve_id": {
+                  "type": "string",
+                  "description": "To fetch content from the `/retrieve` endpoint"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "is_external": {
+                  "type": "boolean"
+                },
+                "html_content": {
+                  "type": "string",
+                  "description": "Deprecated: Use `/retrieve` endpoint with `retrieve_id`."
+                },
+                "markdown_content": {
+                  "type": "string",
+                  "description": "Deprecated: Use `/retrieve` endpoint with `retrieve_id`."
+                }
+              }
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "external_urls": {
+                "type": "array",
+                "description": "External URLs that were found during crawl",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "failed_urls": {
+                "type": "array",
+                "description": "URLs that were found but couldn't be scraped",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "cursor": {
+            "type": "integer",
+            "description": "To be passed in the query in next request to get the next items."
+          }
+        }
+      }
+    },
+    {
+      "id": "credits.get",
+      "method": "GET",
+      "path": "/user/credits/info",
+      "tag": "Balance & Billing",
+      "summary": "Get credit info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "billing_CreditsInfoResponse"
+      }
+    },
+    {
+      "id": "credits.purchase",
+      "method": "POST",
+      "path": "/user/purchase-topup",
+      "tag": "Balance & Billing",
+      "summary": "Purchase top-up",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "credits": {
+            "type": "integer",
+            "enum": [10000, 20000, 80000, 100000],
+            "description": "Number of credits to purchase. Allowed values: **10,000**, **20,000**, **80,000**, or **100,000**."
+          }
+        },
+        "required": ["credits"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "billing_PurchaseTopupSuccess"
+          },
+          {
+            "$ref": "billing_PurchaseTopupProcessing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feedback.submit",
+      "method": "POST",
+      "path": "/v1/feedbacks",
+      "tag": "Other",
+      "summary": "Submit feedback",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "output_quality",
+              "reliability",
+              "performance",
+              "documentation",
+              "api_usability",
+              "feature_gap",
+              "other"
+            ],
+            "description": "The broad reason for the feedback."
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "What went wrong and what you expected instead."
+          },
+          "issues": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9](?:[a-z0-9_]{0,78}[a-z0-9])?$"
+            },
+            "description": "Specific symptoms, as lowercase snake_case codes. Documented codes: missing_content, incorrect_content, incomplete_content, broken_formatting, irrelevant_results, duplicate_results, stale_content, request_failed, timeout, slow_response, inconsistent_result, docs_mismatch, broken_example, confusing_schema, confusing_error, unsupported_website, unsupported_format. Any other code of the same shape is accepted."
+          },
+          "affected_endpoint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The endpoint the feedback is about, as `METHOD /path` with the canonical plural path."
+          },
+          "related_object_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The id of the object the API returned that the feedback is about: a scrape_…, batch_… or similar resource id, or the id of the error object (error_…) when the call failed."
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "The page the feedback is about, such as the URL that was scraped."
+          }
+        },
+        "required": ["category", "note"]
+      },
+      "output": {
+        "$ref": "feedbacks_Feedback"
+      }
+    },
+    {
+      "id": "files.complete",
+      "method": "POST",
+      "path": "/v1/files/{file_id}/complete",
+      "tag": "Other",
+      "summary": "Complete File Upload",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "description": "Unique identifier for the file to complete.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "File ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"file\" for this endpoint."
+          },
+          "created": {
+            "type": "integer",
+            "description": "Created epoch timestamp"
+          },
+          "filename": {
+            "type": "string",
+            "description": "The filename of the uploaded file"
+          },
+          "bytes": {
+            "type": "integer",
+            "description": "File size in bytes"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "The purpose of the file"
+          },
+          "status": {
+            "type": "string",
+            "description": "File status. Will be 'completed' after successful completion."
+          }
+        }
+      }
+    },
+    {
+      "id": "files.create",
+      "method": "POST",
+      "path": "/v1/files",
+      "tag": "Other",
+      "summary": "Create File Upload",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "The filename for the file. Must end with .json extension.",
+            "pattern": "\\.json$"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "The purpose of the file. Supported values: 'context' or 'batch'. Defaults to 'context'.",
+            "enum": ["context", "batch"],
+            "default": "context"
+          }
+        },
+        "required": ["filename"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "File ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"file.upload\" for this endpoint."
+          },
+          "created": {
+            "type": "integer",
+            "description": "Created epoch timestamp"
+          },
+          "upload_url": {
+            "type": "string",
+            "description": "Pre-signed URL for uploading the file. Expires in 10 minutes."
+          },
+          "expires_in": {
+            "type": "integer",
+            "description": "Number of seconds until the upload URL expires (600 seconds = 10 minutes)"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.delete",
+      "method": "DELETE",
+      "path": "/v1/files/{file_id}",
+      "tag": "Other",
+      "summary": "Delete File",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "description": "Unique identifier for the file to delete.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "File ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"file\" for this endpoint."
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Indicates the file was successfully deleted"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.get",
+      "method": "GET",
+      "path": "/v1/files/{file_id}",
+      "tag": "Other",
+      "summary": "Get File Metadata by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "description": "Unique identifier for the file to retrieve.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "File ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"file\" for this endpoint."
+          },
+          "created": {
+            "type": "integer",
+            "description": "Created epoch timestamp"
+          },
+          "filename": {
+            "type": "string",
+            "description": "The filename of the uploaded file"
+          },
+          "bytes": {
+            "type": "integer",
+            "description": "File size in bytes"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "The purpose of the file"
+          },
+          "status": {
+            "type": "string",
+            "description": "File status (e.g., 'pending', 'completed')"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.getContent",
+      "method": "GET",
+      "path": "/v1/files/{file_id}/content",
+      "tag": "Other",
+      "summary": "Get File Object by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "description": "Unique identifier for the file to download.",
+            "x-corsair-in": "path"
+          },
+          "expires_in": {
+            "type": "integer",
+            "default": 600,
+            "description": "Number of seconds until the download URL expires. Defaults to 600 seconds (10 minutes).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["file_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "File ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"file\" for this endpoint."
+          },
+          "created": {
+            "type": "integer",
+            "description": "Created epoch timestamp"
+          },
+          "filename": {
+            "type": "string",
+            "description": "The filename of the uploaded file"
+          },
+          "bytes": {
+            "type": "integer",
+            "description": "File size in bytes"
+          },
+          "download_url": {
+            "type": "string",
+            "description": "Pre-signed URL for downloading the file. Expires after the specified expires_in time."
+          },
+          "expires_in": {
+            "type": "integer",
+            "description": "Number of seconds until the download URL expires"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.list",
+      "method": "GET",
+      "path": "/v1/files",
+      "tag": "Other",
+      "summary": "List Files",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": ["context", "batch"],
+            "description": "Filter files by purpose. Supported values: 'context' or 'batch'.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"list\" for this endpoint."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "File ID"
+                },
+                "object": {
+                  "type": "string",
+                  "description": "The kind of object. \"file\" for this endpoint."
+                },
+                "created": {
+                  "type": "integer",
+                  "description": "Created epoch timestamp"
+                },
+                "filename": {
+                  "type": "string",
+                  "description": "The filename of the uploaded file"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "description": "File size in bytes"
+                },
+                "purpose": {
+                  "type": "string",
+                  "description": "The purpose of the file"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "File status. Always 'completed' for listed files."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "maps.create",
+      "method": "POST",
+      "path": "/v1/maps",
+      "tag": "Other",
+      "summary": "Get all the urls on a certain website",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Controls how long this map's stored files (its result and the pages scraped during discovery) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "default": "7d",
+                "description": "How long to keep the stored files. 7d is the default, never retains them indefinitely. Omitting expires_in inside storage also means 7d."
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of the website for which you want the links"
+          },
+          "search_query": {
+            "type": "string",
+            "description": "An optional search query to sort the links by search relevance."
+          },
+          "top_n": {
+            "type": "number",
+            "description": "An optional number to limit to only top n links for a search query."
+          },
+          "include_subdomain": {
+            "type": "boolean",
+            "description": "Include subdomains of the given URL. `true` by default."
+          },
+          "include_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "URL path patterns to include using glob syntax. For example: `/blog/**` to only include blog URLs. Only URLs matching these patterns will be returned."
+          },
+          "exclude_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "URL path patterns to exclude using glob syntax. For example: `/careers/**`. Excluded URLs will supersede included URLs."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "OPTIONAL: Pagination cursor from a previous response. When provided, returns the next set of URLs from where the previous request left off due to response size limit."
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["urls_count", "urls"],
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Retention applied to this map's stored files.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "description": "The retention in effect. 7d when storage was omitted on create."
+              }
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this map"
+          },
+          "urls_count": {
+            "type": "integer",
+            "description": "Number of URLs in the current response"
+          },
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of URLs found on the page"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor to retrieve the next set of URLs limited due to 10MB size limit. If null or not present, all URLs have been retrieved."
+          },
+          "credits_consumed": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          "cost_usd": {
+            "type": "number",
+            "nullable": true,
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        }
+      }
+    },
+    {
+      "id": "maps.get",
+      "method": "GET",
+      "path": "/v1/maps/{map_id}",
+      "tag": "Other",
+      "summary": "Get Map",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "map_id": {
+            "type": "string",
+            "description": "Unique identifier for the map to be retrieved.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["map_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Retention applied to this map's stored files.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "description": "The retention in effect. 7d when storage was omitted on create."
+              }
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this map"
+          },
+          "urls_count": {
+            "type": "integer",
+            "description": "Number of URLs in the current response"
+          },
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of URLs found on the page"
+          },
+          "cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pagination cursor to retrieve the next set of URLs. If null, all URLs have been retrieved."
+          },
+          "credits_consumed": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          "cost_usd": {
+            "type": "number",
+            "nullable": true,
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        }
+      }
+    },
+    {
+      "id": "monitors.create",
+      "method": "POST",
+      "path": "/v1/monitors",
+      "tag": "Other",
+      "summary": "Create Monitor",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What to monitor, in natural language."
+          },
+          "source_policy": {
+            "$ref": "monitors_MonitorSourcePolicy"
+          },
+          "frequency": {
+            "type": "string",
+            "maxLength": 50,
+            "default": "every hour",
+            "description": "Natural-language schedule (for example `every day at 9am`). Minimum interval is every 10 minutes. Schedules use UTC."
+          },
+          "notification": {
+            "$ref": "monitors_MonitorNotification"
+          },
+          "webhook": {
+            "$ref": "monitors_MonitorWebhook"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "output_schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "JSON Schema for structured extraction output."
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "$ref": "monitors_Monitor"
+      }
+    },
+    {
+      "id": "monitors.delete",
+      "method": "DELETE",
+      "path": "/v1/monitors/{monitor_id}",
+      "tag": "Other",
+      "summary": "Delete Monitor",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "pattern": "^monitor_",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["monitor_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "monitor_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "monitors.events.list",
+      "method": "GET",
+      "path": "/v1/monitors/{monitor_id}/events",
+      "tag": "Other",
+      "summary": "List Monitor Events",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "pattern": "^monitor_",
+            "x-corsair-in": "path"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25,
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor from `next_cursor`.",
+            "x-corsair-in": "query"
+          },
+          "count_only": {
+            "type": "string",
+            "enum": ["true", "1"],
+            "description": "When true, returns only `{ \"total_count\": N }`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["monitor_id"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "monitors_MonitorEvent"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              },
+              "next_cursor": {
+                "type": "string",
+                "nullable": true
+              },
+              "total_count": {
+                "type": "integer"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "total_count": {
+                "type": "integer"
+              }
+            },
+            "required": ["total_count"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "monitors.get",
+      "method": "GET",
+      "path": "/v1/monitors/{monitor_id}",
+      "tag": "Other",
+      "summary": "Get Monitor",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "pattern": "^monitor_",
+            "x-corsair-in": "path"
+          },
+          "include_total_count": {
+            "type": "string",
+            "enum": ["true", "false", "0", "1"],
+            "description": "Set to `false` or `0` to omit `total_count`.",
+            "x-corsair-in": "query"
+          },
+          "include-diagram": {
+            "type": "string",
+            "enum": ["true", "1"],
+            "description": "When true, includes `mermaid_diagram` for the monitor DAG.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["monitor_id"]
+      },
+      "output": {
+        "$ref": "monitors_Monitor"
+      }
+    },
+    {
+      "id": "monitors.getPlanning",
+      "method": "GET",
+      "path": "/v1/monitors/{monitor_id}/planning",
+      "tag": "Other",
+      "summary": "Get Monitor Planning",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "pattern": "^monitor_",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["monitor_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "$ref": "monitors_MonitorPlanningSpec"
+          },
+          "dag": {
+            "$ref": "monitors_MonitorPlanningDag"
+          }
+        }
+      }
+    },
+    {
+      "id": "monitors.list",
+      "method": "GET",
+      "path": "/v1/monitors",
+      "tag": "Other",
+      "summary": "List Monitors",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "include_deleted": {
+            "type": "string",
+            "enum": ["true", "false"],
+            "default": "false",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "monitors": {
+            "type": "array",
+            "items": {
+              "$ref": "monitors_Monitor"
+            }
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "monitors.pause",
+      "method": "POST",
+      "path": "/v1/monitors/{monitor_id}/pause",
+      "tag": "Other",
+      "summary": "Pause Monitor",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "pattern": "^monitor_",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["monitor_id"]
+      },
+      "output": {
+        "$ref": "monitors_Monitor"
+      }
+    },
+    {
+      "id": "monitors.resume",
+      "method": "POST",
+      "path": "/v1/monitors/{monitor_id}/resume",
+      "tag": "Other",
+      "summary": "Resume Monitor",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "pattern": "^monitor_",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["monitor_id"]
+      },
+      "output": {
+        "$ref": "monitors_Monitor"
+      }
+    },
+    {
+      "id": "monitors.runs.get",
+      "method": "GET",
+      "path": "/v1/monitors/{monitor_id}/runs/{run_id}",
+      "tag": "Other",
+      "summary": "Get Monitor Run",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "pattern": "^monitor_",
+            "x-corsair-in": "path"
+          },
+          "run_id": {
+            "type": "string",
+            "pattern": "^run_",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["monitor_id", "run_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "log_group": {
+            "type": "string",
+            "nullable": true
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "monitors_AgentLogEvent"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "monitors.update",
+      "method": "POST",
+      "path": "/v1/monitors/{monitor_id}",
+      "tag": "Other",
+      "summary": "Update Monitor",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "pattern": "^monitor_",
+            "x-corsair-in": "path"
+          },
+          "frequency": {
+            "type": "string",
+            "description": "Natural-language schedule text. Recreates the internal schedule."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Merged with existing metadata; empty string values delete keys."
+          },
+          "notification": {
+            "$ref": "monitors_MonitorNotification"
+          },
+          "webhook": {
+            "allOf": [
+              {
+                "$ref": "monitors_MonitorWebhook"
+              }
+            ],
+            "nullable": true,
+            "description": "Pass `null` to remove the webhook."
+          }
+        },
+        "required": ["monitor_id"]
+      },
+      "output": {
+        "$ref": "monitors_Monitor"
+      }
+    },
+    {
+      "id": "pages.get",
+      "method": "GET",
+      "path": "/v1/retrieve",
+      "tag": "Other",
+      "summary": "Retrieve page content",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "retrieve_id": {
+            "type": "string",
+            "description": "The ID of the page content to retrieve. Available in the response of `/v1/crawls/{crawl_id}/pages`, `/v1/scrapes/{scrape_id}` or `/v1/batches/{batch_id}/items` endpoints",
+            "x-corsair-in": "query"
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["html", "markdown", "json"]
+            },
+            "description": "Optional array to retrieve only specific formats in production. If not provided, all formats will be returned.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["retrieve_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "html_content": {
+            "type": "string",
+            "description": "HTML content of the page, if requested and available."
+          },
+          "markdown_content": {
+            "type": "string",
+            "description": "Markdown content of the page, if requested and available."
+          },
+          "json_content": {
+            "type": "string",
+            "description": "JSON content of the page returned from parsers, if requested and available."
+          },
+          "html_hosted_url": {
+            "type": "string",
+            "description": "S3 bucket URL of html. Expires in 7 days."
+          },
+          "markdown_hosted_url": {
+            "type": "string",
+            "description": "S3 bucket URL of markdown. Expires in 7 days."
+          },
+          "json_hosted_url": {
+            "type": "string",
+            "description": "S3 bucket URL of json. Expires in 7 days."
+          },
+          "size_exceeded": {
+            "type": "boolean",
+            "description": "If size of content objects exceeds the 6MB limit. If true, use hosted S3 urls to get content."
+          }
+        }
+      }
+    },
+    {
+      "id": "schedules.create",
+      "method": "POST",
+      "path": "/v1/schedules",
+      "tag": "Other",
+      "summary": "Create Schedule",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": ["GET", "POST"],
+            "description": "HTTP method for the scheduled API call. Must be either GET or POST."
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "The endpoint URL to call when the schedule executes. For POST requests with Olostep endpoints, you can use short form (e.g., 'v1/scrapes', 'v1/batches', 'v1/crawls', 'v1/maps', 'v1/answers') which will be automatically prefixed with 'https://api.olostep.com/'. For other endpoints, provide the full URL."
+          },
+          "payload": {
+            "type": "object",
+            "description": "The payload to send with the API call. Can contain any JSON structure you need. For GET requests, this is typically empty. For POST requests, this should contain the data you want to send to the endpoint."
+          },
+          "cron_expression": {
+            "type": "string",
+            "description": "Cron expression in 6 fields format (minute hour day month day-of-week year) for recurring schedules. Required for recurring schedules. Mutually exclusive with execute_at and text."
+          },
+          "execute_at": {
+            "type": "string",
+            "description": "ISO 8601 datetime string for one-time schedule execution. Must be a valid future datetime. Required for one-time schedules. Mutually exclusive with cron_expression."
+          },
+          "expression_timezone": {
+            "type": "string",
+            "description": "IANA timezone identifier (e.g., 'UTC', 'America/New_York', 'Europe/London') for the schedule. Required for recurring schedules, optional for one-time schedules. When using natural language text, this defaults to 'UTC'."
+          },
+          "text": {
+            "type": "string",
+            "description": "Natural language text to automatically generate a cron expression. The system will convert your text into a valid cron expression. Examples: 'every 3 minutes', 'every day at 10am', 'every Monday at 9am'. Mutually exclusive with cron_expression and execute_at. When used, expression_timezone defaults to 'UTC'."
+          }
+        },
+        "required": ["method", "endpoint"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique schedule identifier"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["recurring", "onetime"],
+            "description": "Type of schedule: 'recurring' for cron-based schedules, 'onetime' for single execution schedules"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["GET", "POST"],
+            "description": "HTTP method for the scheduled call"
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "The endpoint URL that will be called"
+          },
+          "cron_expression": {
+            "type": "string",
+            "description": "Cron expression (only present for recurring schedules)"
+          },
+          "execute_at": {
+            "type": "string",
+            "description": "Execution datetime (only present for one-time schedules)"
+          },
+          "expression_timezone": {
+            "type": "string",
+            "description": "Timezone for the schedule"
+          },
+          "created": {
+            "type": "string",
+            "description": "ISO 8601 datetime when the schedule was created"
+          }
+        }
+      }
+    },
+    {
+      "id": "schedules.delete",
+      "method": "DELETE",
+      "path": "/v1/schedules/{schedule_id}",
+      "tag": "Other",
+      "summary": "Delete Schedule",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "schedule_id": {
+            "type": "string",
+            "pattern": "^schedule_",
+            "description": "Unique identifier for the schedule to be deleted. Must start with 'schedule_'.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["schedule_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Success message"
+          },
+          "schedule_id": {
+            "type": "string",
+            "description": "The ID of the deleted schedule"
+          }
+        }
+      }
+    },
+    {
+      "id": "schedules.get",
+      "method": "GET",
+      "path": "/v1/schedules/{schedule_id}",
+      "tag": "Other",
+      "summary": "Get Schedule",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "schedule_id": {
+            "type": "string",
+            "pattern": "^schedule_",
+            "description": "Unique identifier for the schedule. Must start with 'schedule_'.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["schedule_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "schedule": {
+            "type": "object",
+            "properties": {
+              "team_id": {
+                "type": "string",
+                "description": "Team identifier"
+              },
+              "schedule_id": {
+                "type": "string",
+                "description": "Unique schedule identifier"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["recurring", "onetime"],
+                "description": "Type of schedule"
+              },
+              "method": {
+                "type": "string",
+                "enum": ["GET", "POST"],
+                "description": "HTTP method for the scheduled call"
+              },
+              "endpoint": {
+                "type": "string",
+                "description": "The endpoint URL"
+              },
+              "payload": {
+                "type": "object",
+                "description": "The payload to send with the API call"
+              },
+              "cron_expression": {
+                "type": "string",
+                "description": "Cron expression (only present for recurring schedules)"
+              },
+              "execute_at": {
+                "type": "string",
+                "description": "Execution datetime (only present for one-time schedules)"
+              },
+              "expression_timezone": {
+                "type": "string",
+                "description": "Timezone for the schedule"
+              },
+              "text": {
+                "type": "string",
+                "description": "Natural language text used to generate cron expression"
+              },
+              "schedule_name": {
+                "type": "string",
+                "description": "Internal schedule name in EventBridge"
+              },
+              "schedule_group": {
+                "type": "string",
+                "description": "Schedule group name"
+              },
+              "created_at": {
+                "type": "string",
+                "description": "ISO 8601 datetime when the schedule was created"
+              },
+              "updated_at": {
+                "type": "string",
+                "description": "ISO 8601 datetime when the schedule was last updated"
+              },
+              "state": {
+                "type": "string",
+                "enum": ["ENABLED", "DELETED"],
+                "description": "Current state of the schedule"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "schedules.list",
+      "method": "GET",
+      "path": "/v1/schedules",
+      "tag": "Other",
+      "summary": "List Schedules",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "include_deleted": {
+            "type": "string",
+            "enum": ["true", "false"],
+            "default": "false",
+            "description": "Set to 'true' to include deleted schedules in the response. By default, deleted schedules are filtered out.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "schedules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "team_id": {
+                  "type": "string",
+                  "description": "Team identifier"
+                },
+                "schedule_id": {
+                  "type": "string",
+                  "description": "Unique schedule identifier"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["recurring", "onetime"],
+                  "description": "Type of schedule"
+                },
+                "endpoint": {
+                  "type": "string",
+                  "description": "The endpoint URL"
+                },
+                "payload": {
+                  "type": "object",
+                  "description": "The payload to send with the API call"
+                },
+                "cron_expression": {
+                  "type": "string",
+                  "description": "Cron expression (only present for recurring schedules)"
+                },
+                "execute_at": {
+                  "type": "string",
+                  "description": "Execution datetime (only present for one-time schedules)"
+                },
+                "expression_timezone": {
+                  "type": "string",
+                  "description": "Timezone for the schedule"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Natural language text used to generate cron expression"
+                },
+                "schedule_name": {
+                  "type": "string",
+                  "description": "Internal schedule name in EventBridge"
+                },
+                "schedule_group": {
+                  "type": "string",
+                  "description": "Schedule group name"
+                },
+                "created_at": {
+                  "type": "string",
+                  "description": "ISO 8601 datetime when the schedule was created"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "description": "ISO 8601 datetime when the schedule was last updated"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["ENABLED", "DELETED"],
+                  "description": "Current state of the schedule"
+                },
+                "method": {
+                  "type": "string",
+                  "enum": ["GET", "POST"],
+                  "description": "HTTP method for the scheduled call"
+                }
+              }
+            },
+            "description": "Array of schedule objects"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Total number of schedules"
+          }
+        }
+      }
+    },
+    {
+      "id": "scrapes.create",
+      "method": "POST",
+      "path": "/v1/scrapes",
+      "tag": "Other",
+      "summary": "Initiate a web page scrape",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url_to_scrape": {
+            "type": "string",
+            "description": "The URL to start scraping from."
+          },
+          "wait_before_scraping": {
+            "type": "integer",
+            "description": "Time to wait in milliseconds before starting the scraping."
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "html",
+                "markdown",
+                "text",
+                "json",
+                "raw_pdf",
+                "screenshot"
+              ]
+            },
+            "description": "Formats in which you want the content."
+          },
+          "remove_css_selectors": {
+            "type": "string",
+            "description": "Option to remove certain CSS selectors from the content. Optionally, you can also pass a JSON stringified array of specific selectors you want to remove. The CSS selectors removed when this option is set to default are ['nav','footer','script','style','noscript','svg',[role=alert],[role=banner],[role=dialog],[role=alertdialog],[role=region][aria-label*=skip i],[aria-modal=true]]"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["type", "milliseconds"],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["wait"],
+                      "description": "Wait for a specified amount of milliseconds"
+                    },
+                    "milliseconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Time to wait in milliseconds"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["type", "selector"],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["click"],
+                      "description": "Click on an element"
+                    },
+                    "selector": {
+                      "type": "string",
+                      "description": "CSS selector for the element to click"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["type", "selector", "value"],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["fill_input"],
+                      "description": "Fill an input element with a value"
+                    },
+                    "selector": {
+                      "type": "string",
+                      "description": "CSS selector for the input element"
+                    },
+                    "value": {
+                      "type": "string",
+                      "description": "Text to enter into the input"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["type", "direction", "amount"],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["scroll"],
+                      "description": "Scroll the page"
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": ["up", "down", "left", "right"],
+                      "description": "Direction to scroll"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "description": "Amount to scroll in pixels"
+                    }
+                  }
+                }
+              ]
+            },
+            "description": "Actions to perform on the page before getting the content."
+          },
+          "country": {
+            "type": "string",
+            "description": "Residential country to load the request from. Supported values are: - US (United States) - CA (Canada) - IT (Italy) - IN (India) - GB (England) - JP (Japan) - MX (Mexico) - AU (Australia) - ID (Indonesia) - UA (UAE) - RU (Russia) - RANDOM Some operations, like scraping Google Search and Google News, support all countries."
+          },
+          "transformer": {
+            "type": "string",
+            "enum": ["postlight", "none"],
+            "description": "Specify the HTML transformer to use, if any. Postlight's Mercury Parser library is used to remove ads and other unwanted content from the scraped content."
+          },
+          "remove_images": {
+            "type": "boolean",
+            "description": "Option to remove images from the scraped content. Defaults to false.",
+            "default": false
+          },
+          "remove_class_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of class names to remove from the content."
+          },
+          "parser": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "ID of the parser to use."
+              }
+            },
+            "required": ["id"],
+            "description": "When defining json as a format, you can use this parameter to specify the parser to use. Parsers are useful to extract structured content from web pages. Olostep has a few parsers built in for most common web pages, and you can also create your own parsers."
+          },
+          "llm_extract": {
+            "type": "object",
+            "properties": {
+              "schema": {
+                "type": "object",
+                "description": "JSON Schema for the extracted data. The top level must be an object schema, e.g. {\"type\": \"object\", \"properties\": {\"title\": {\"type\": \"string\"}}}."
+              }
+            }
+          },
+          "links_on_page": {
+            "type": "object",
+            "properties": {
+              "query_to_order_links_by": {
+                "type": "string",
+                "description": "Orders the returned links by their similarity to the provided query text, prioritizing the most relevant matches first"
+              },
+              "include_links": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Filter extracted links using glob patterns with `include_links`. Patterns match against the link's URL path. Use patterns like \"*.pdf\" to match file extensions, \"/blog/*\" for specific paths, or full URLs like \"https://example.com/*\". Supports wildcards (*), character classes ([a-z]), and alternation ({pattern1,pattern2}). Note: a single `*` does not cross `/`, so \"/blog/*\" matches \"/blog/post-1\" but NOT the index \"/blog\" itself (or \"/blog?tag=x\", since query strings are not part of the path). To include the index too, use \"/blog*\" or \"{/blog,/blog/**}\"."
+              },
+              "exclude_links": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Filter extracted links using glob patterns with `exclude_links`. Patterns match against the link's URL path. Use patterns like \"*.pdf\" to match file extensions, \"/blog/*\" for specific paths, or full URLs like \"https://example.com/*\". Supports wildcards (*), character classes ([a-z]), and alternation ({pattern1,pattern2}). Note: a single `*` does not cross `/`, so \"/blog/*\" matches \"/blog/post-1\" but NOT the index \"/blog\" itself (or \"/blog?tag=x\", since query strings are not part of the path)."
+              }
+            },
+            "description": "With this option, you can get all the links present on the page you scrape. Links are always returned as absolute URLs."
+          },
+          "screen_size": {
+            "type": "object",
+            "properties": {
+              "screen_type": {
+                "type": "string",
+                "enum": ["default", "mobile", "desktop"],
+                "description": "Type of screen. Desktop uses 1920x1080 pixels, mobile uses 414x896 pixels, and default uses 1024x768 pixels."
+              },
+              "screen_width": {
+                "type": "integer",
+                "description": "Width of the screen in pixels. Desktop: 1920px, mobile: 414px, default: 768px."
+              },
+              "screen_height": {
+                "type": "integer",
+                "description": "Height of the screen in pixels. Desktop: 1080px, mobile: 896px, default: 1024px."
+              }
+            },
+            "description": "Configuration for screen size. Preset dimensions are available through screen_type: desktop (1920x1080), mobile (414x896), or default (768x1024)."
+          },
+          "screenshot": {
+            "type": "object",
+            "properties": {
+              "full_page": {
+                "type": "boolean",
+                "description": "if passed true, the full page screenshot is taken after scrolling to the bottom of the site."
+              }
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "User-defined metadata. Not supported yet"
+          },
+          "storage": {
+            "type": "object",
+            "description": "Controls how long this scrape's result is retained. When omitted, results are kept for about 7 days. The result, hosted URLs, and GET /v1/scrapes/{scrape_id} stay available for the retention window. See the Storage section in the Scrapes feature docs for details.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": ["10d", "30d", "60d", "90d", "180d", "365d", "never"],
+                "description": "How long to keep the scrape result. never retains it indefinitely. Required when storage is sent. Omit storage entirely for the default of about 7 days."
+              }
+            },
+            "required": ["expires_in"]
+          }
+        },
+        "required": ["url_to_scrape"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Scrape ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"scrape\" for this endpoint."
+          },
+          "created": {
+            "type": "number",
+            "description": "Created epoch"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "User-defined metadata."
+          },
+          "url_to_scrape": {
+            "type": "string",
+            "description": "The URL that was scraped."
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "html_content": {
+                "type": "string"
+              },
+              "markdown_content": {
+                "type": "string"
+              },
+              "text_content": {
+                "type": "string"
+              },
+              "json_content": {
+                "type": "string",
+                "description": "Content from parser"
+              },
+              "screenshot_hosted_url": {
+                "type": "string"
+              },
+              "html_hosted_url": {
+                "type": "string"
+              },
+              "markdown_hosted_url": {
+                "type": "string"
+              },
+              "text_hosted_url": {
+                "type": "string"
+              },
+              "links_on_page": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "page_metadata": {
+                "type": "object",
+                "properties": {
+                  "status_code": {
+                    "type": "integer"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "credits_consumed": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          "cost_usd": {
+            "type": "number",
+            "nullable": true,
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        }
+      }
+    },
+    {
+      "id": "scrapes.get",
+      "method": "GET",
+      "path": "/v1/scrapes/{scrape_id}",
+      "tag": "Other",
+      "summary": "Retrieve scrape result",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "scrape_id": {
+            "type": "string",
+            "description": "Unique identifier for the scrape to be retrieved.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["scrape_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Scrape ID"
+          },
+          "object": {
+            "type": "string",
+            "description": "The kind of object. \"scrape\" for this endpoint."
+          },
+          "created": {
+            "type": "number",
+            "description": "Created epoch"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "User-defined metadata."
+          },
+          "url_to_scrape": {
+            "type": "string",
+            "description": "The URL that was scraped."
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "html_content": {
+                "type": "string"
+              },
+              "markdown_content": {
+                "type": "string"
+              },
+              "json_content": {
+                "type": "string",
+                "description": "Content from parser"
+              },
+              "screenshot_hosted_url": {
+                "type": "string"
+              },
+              "html_hosted_url": {
+                "type": "string"
+              },
+              "markdown_hosted_url": {
+                "type": "string"
+              },
+              "links_on_page": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "page_metadata": {
+                "type": "object",
+                "properties": {
+                  "status_code": {
+                    "type": "integer"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                }
+              },
+              "size_exceeded": {
+                "type": "boolean",
+                "description": "If size of content exceeds the limit. If yes, use hosted S3 urls to get content."
+              }
+            }
+          },
+          "credits_consumed": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing."
+          },
+          "cost_usd": {
+            "type": "number",
+            "nullable": true,
+            "description": "Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value."
+          }
+        }
+      }
+    },
+    {
+      "id": "searches.create",
+      "method": "POST",
+      "path": "/v1/searches",
+      "tag": "Other",
+      "summary": "Create Search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Controls how long this search's stored files (its file and any scraped link content) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "default": "7d",
+                "description": "How long to keep the stored files. 7d is the default, never retains them indefinitely. Omitting expires_in inside storage also means 7d."
+              }
+            }
+          },
+          "query": {
+            "type": "string",
+            "description": "The search query in natural language, in any language. Required unless `category.type` is `people` or `companies`, where `category.parameters` can be sent instead. With `people` or `companies` it is translated into `category.parameters`."
+          },
+          "category": {
+            "type": "object",
+            "description": "What to search. `any` (default) is the web search. `people` and `companies` search professional profiles and companies: send `query` in natural language, `parameters`, or both. `limit`, `include_domains`, `exclude_domains` and `scrape_options` are then ignored. A people or companies search costs 40 credits when it returns at least one result, and 0 otherwise.",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["any", "people", "companies"],
+                "default": "any"
+              },
+              "parameters": {
+                "type": "object",
+                "description": "Filters of a people or companies search. Required unless `query` is sent. When both are sent, the fields set here win over the ones read from `query`. Fields of the other type are ignored.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Person name (`people`) or company name (`companies`)."
+                  },
+                  "job_title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Job title. `people` only."
+                  },
+                  "location": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Location: city, region or country. For `companies`, the location of the company."
+                  },
+                  "years_of_experience": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Years of experience. `people` only."
+                  },
+                  "current_employer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Current employer. `people` only."
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Company headcount. `companies` only."
+                  },
+                  "revenue_usd": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Company revenue in USD. `companies` only."
+                  }
+                }
+              }
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of links to return after deduplication.",
+            "minimum": 1,
+            "maximum": 25,
+            "default": 12
+          },
+          "include_domains": {
+            "type": "array",
+            "description": "Restrict results to these domains. Bare hosts only — leading `http(s)://` and trailing slashes are stripped automatically.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exclude_domains": {
+            "type": "array",
+            "description": "Exclude results from these domains. Bare hosts only — leading `http(s)://` and trailing slashes are stripped automatically.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fast_mode": {
+            "type": "boolean",
+            "description": "Request a direct, low-latency search using your query verbatim. Default mode performs a broader search pass for wider result coverage.",
+            "default": false
+          },
+          "zero_data_retention": {
+            "type": "boolean",
+            "description": "When true, Olostep does not store the search result: it is returned inline in `result.json_content` and `result.json_hosted_url` is null. Olostep keeps only the search id and creation time, with the query stored as \"[redacted]\". Cannot be combined with `storage`, `scrape_options` or the `Idempotency-Key` header (400). See [Zero data retention](https://docs.olostep.com/features/search#zero-data-retention).",
+            "default": false
+          },
+          "scrape_options": {
+            "$ref": "search_ScrapeOptions"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Retention applied to this search's stored files.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "description": "The retention in effect. 7d when storage was omitted on create."
+              }
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "query": {
+            "type": "string"
+          },
+          "credits_consumed": {
+            "type": "integer",
+            "description": "Total credits consumed by this request: 15 base search credits + sum of per-page scrape credits when scrape_options was used."
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "json_content": {
+                "type": "string",
+                "nullable": true,
+                "description": "Stringified JSON of the full search result. Null when `json_hosted_url` is set. When `zero_data_retention` is true, the result is returned here and `json_hosted_url` is null."
+              },
+              "json_hosted_url": {
+                "type": "string",
+                "description": "URL of the stored JSON file. Null when `zero_data_retention` is true; the result is in `json_content` instead.",
+                "nullable": true
+              },
+              "links": {
+                "type": "array",
+                "description": "Deduplicated list of relevant links found across multiple searches. Each link may include `markdown_content` and/or `html_content` when scrape_options was provided.",
+                "items": {
+                  "$ref": "search_SearchLink"
+                }
+              },
+              "people": {
+                "type": "array",
+                "description": "Profiles found by a `people` search, each with its `linkedin_url`. Present instead of `links`.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "companies": {
+                "type": "array",
+                "description": "Companies found by a `companies` search, each with its `linkedin_url`. Present instead of `links`.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "parameters": {
+                "type": "object",
+                "description": "The filters a `people` or `companies` search ran with: those read from `query`, overridden by `category.parameters`. Numbers are returned as sent.",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "job_title": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "string"
+                  },
+                  "years_of_experience": {
+                    "type": "integer"
+                  },
+                  "current_employer": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "integer"
+                  },
+                  "revenue_usd": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "size_exceeded": {
+                "type": "boolean",
+                "description": "True when inline per-link content exceeded the 9MB safety cap. When true, content fields are nulled in the response — use json_hosted_url to fetch the full payload."
+              },
+              "credits_consumed": {
+                "type": "integer",
+                "description": "Same value as the top-level credits_consumed."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "searches.get",
+      "method": "GET",
+      "path": "/v1/searches/{search_id}",
+      "tag": "Other",
+      "summary": "Get Search",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "description": "Unique identifier for the search to be retrieved.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["search_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "storage": {
+            "type": "object",
+            "description": "Retention applied to this search's stored files.",
+            "properties": {
+              "expires_in": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "10d",
+                  "30d",
+                  "60d",
+                  "90d",
+                  "180d",
+                  "365d",
+                  "never"
+                ],
+                "description": "The retention in effect. 7d when storage was omitted on create."
+              }
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "query": {
+            "type": "string",
+            "description": "The query stored for this search. `\"[redacted]\"` when the search was created with `zero_data_retention`."
+          },
+          "credits_consumed": {
+            "type": "integer",
+            "description": "Total credits consumed by the original search request (15 base credits + sum of per-page scrape credits, if scrape_options was used)."
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "json_content": {
+                "type": "string",
+                "nullable": true,
+                "description": "Stringified JSON of the stored search result. Null when `json_hosted_url` is set. Also null for a search created with `zero_data_retention`, because the result was not stored."
+              },
+              "json_hosted_url": {
+                "type": "string",
+                "nullable": true,
+                "description": "URL of the stored JSON file. Null when the result was not stored, including a search created with `zero_data_retention`."
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "$ref": "search_SearchLink"
+                }
+              },
+              "people": {
+                "type": "array",
+                "description": "Profiles found by a `people` search, each with its `linkedin_url`. Present instead of `links`.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "companies": {
+                "type": "array",
+                "description": "Companies found by a `companies` search, each with its `linkedin_url`. Present instead of `links`.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "parameters": {
+                "type": "object",
+                "description": "The filters a `people` or `companies` search ran with: those read from `query`, overridden by `category.parameters`. Numbers are returned as sent.",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "job_title": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "string"
+                  },
+                  "years_of_experience": {
+                    "type": "integer"
+                  },
+                  "current_employer": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "integer"
+                  },
+                  "revenue_usd": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "size_exceeded": {
+                "type": "boolean",
+                "description": "True when the inline per-link markdown_content / html_content payload exceeded the 9MB safety cap. When true, those fields are nulled in the response — fetch json_hosted_url to download the full payload from S3."
+              },
+              "credits_consumed": {
+                "type": "integer",
+                "description": "Same value as the top-level credits_consumed, repeated inside result for symmetry with /v1/scrapes."
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "batches_Metadata": {
+      "type": "object",
+      "description": "Set of key-value pairs for storing additional information about an object. Follows Stripe's approach with validation rules: max 50 keys, key max 40 characters (no square brackets), value max 500 characters, all values stored as strings.",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "Metadata value (max 500 characters). Numbers and booleans are automatically converted to strings."
+      }
+    },
+    "batches_MetadataRequest": {
+      "type": "object",
+      "description": "Batch metadata. Olostep stores numbers and booleans as strings.",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean"],
+        "maxLength": 500
+      }
+    },
+    "billing_ActiveSubscription": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Subscription product id (for example `SUB_PRO`). Falls back to `SUB_BASE` when no active subscription exists."
+        },
+        "display_name": {
+          "type": "string",
+          "description": "Human-readable plan name."
+        },
+        "credits": {
+          "type": "integer",
+          "description": "Credits included in the active plan."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "Unix timestamp when the subscription was created."
+        }
+      }
+    },
+    "billing_CreditsBreakdownItem": {
+      "type": "object",
+      "properties": {
+        "purchase_kind": {
+          "type": "string",
+          "enum": ["Subscription", "Top-up", "Manual", "Setup", "Pending"],
+          "description": "How the credit lot was issued."
+        },
+        "allocated_units": {
+          "type": "integer",
+          "description": "Credits originally allocated to this lot."
+        },
+        "remaining_units": {
+          "type": "integer",
+          "description": "Credits still available in this lot."
+        },
+        "expiry_date": {
+          "type": "integer",
+          "description": "Unix timestamp when this lot expires."
+        }
+      }
+    },
+    "billing_CreditsInfoResponse": {
+      "type": "object",
+      "properties": {
+        "credits": {
+          "type": "integer",
+          "description": "Total remaining credits across all non-expired lots."
+        },
+        "breakdown": {
+          "type": "array",
+          "items": {
+            "$ref": "billing_CreditsBreakdownItem"
+          },
+          "description": "Per-lot credit detail."
+        },
+        "active_subscription": {
+          "$ref": "billing_ActiveSubscription"
+        },
+        "allow_usage": {
+          "type": "boolean",
+          "description": "Whether the team can still consume credits."
+        }
+      }
+    },
+    "billing_PurchaseTopupProcessing": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "enum": [true]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["processing"]
+        },
+        "payment_intent_id": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "description": "Human-readable note that credits will be added once payment is confirmed."
+        },
+        "credits": {
+          "type": "integer"
+        }
+      }
+    },
+    "billing_PurchaseTopupSuccess": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "enum": [true]
+        },
+        "payment_intent_id": {
+          "type": "string",
+          "description": "Stripe PaymentIntent id for the charge."
+        },
+        "credits": {
+          "type": "integer",
+          "description": "Credits purchased in this request."
+        }
+      }
+    },
+    "feedbacks_Feedback": {
+      "type": "object",
+      "required": ["object", "id", "category", "issues", "note", "created_at"],
+      "properties": {
+        "object": {
+          "type": "string",
+          "enum": ["feedback"]
+        },
+        "id": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        },
+        "affected_endpoint": {
+          "type": "string"
+        },
+        "related_object_id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        }
+      }
+    },
+    "monitors_AgentLogEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "ts": {
+          "type": "integer",
+          "description": "CloudWatch event timestamp (ms)."
+        },
+        "ingestion_ts": {
+          "type": "integer"
+        },
+        "stream": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "event": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Parsed log line (for example `work_received`, `node_start`, `run_complete`)."
+        }
+      }
+    },
+    "monitors_Monitor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique monitor identifier (`monitor_…`)."
+        },
+        "object": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string",
+          "description": "Monitoring intent in natural language."
+        },
+        "tracked": {
+          "$ref": "monitors_MonitorTracked"
+        },
+        "source_policy": {
+          "$ref": "monitors_MonitorSourcePolicy"
+        },
+        "schedule": {
+          "$ref": "monitors_MonitorSchedule"
+        },
+        "notification": {
+          "$ref": "monitors_MonitorNotification"
+        },
+        "webhook": {
+          "allOf": [
+            {
+              "$ref": "monitors_MonitorWebhook"
+            }
+          ],
+          "nullable": true
+        },
+        "output_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "nullable": true,
+          "description": "Optional JSON Schema for structured extraction output."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["provisioning", "active", "paused", "failed", "deleted"],
+          "description": "Monitor lifecycle status."
+        },
+        "error_message": {
+          "type": "string",
+          "nullable": true,
+          "description": "Present when `status` is `failed`."
+        },
+        "last_run": {
+          "allOf": [
+            {
+              "$ref": "monitors_MonitorLastRun"
+            }
+          ],
+          "nullable": true,
+          "description": "Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`."
+        },
+        "agent": {
+          "$ref": "monitors_MonitorAgent"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "created": {
+          "type": "integer",
+          "description": "Unix timestamp (seconds)."
+        },
+        "updated": {
+          "type": "integer",
+          "description": "Unix timestamp (seconds)."
+        },
+        "total_count": {
+          "type": "integer",
+          "description": "Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`."
+        },
+        "mermaid_diagram": {
+          "type": "string",
+          "description": "Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get."
+        }
+      }
+    },
+    "monitors_MonitorAgent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "nullable": true,
+          "description": "Internal shadow agent ID used to execute the monitor DAG."
+        }
+      }
+    },
+    "monitors_MonitorEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Event identifier (`run_id` or `created_at` fallback)."
+        },
+        "run_id": {
+          "type": "string",
+          "nullable": true
+        },
+        "created": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Unix timestamp (seconds)."
+        },
+        "changed": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "summary": {
+          "type": "string",
+          "nullable": true
+        },
+        "snapshot_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Short-lived pre-signed URL to retrieve snapshot JSON."
+        }
+      }
+    },
+    "monitors_MonitorLastRun": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "nullable": true,
+          "description": "Run ID of the latest snapshot (`run_…`)."
+        },
+        "status": {
+          "type": "string"
+        },
+        "change_detected": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "ran_at": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "monitors_MonitorNotification": {
+      "type": "object",
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["changed", "first_snapshot"]
+          },
+          "description": "When to notify. `changed` — deliver when a change is detected vs. the previous snapshot. `first_snapshot` — deliver when the first baseline snapshot is taken. Defaults to both when `channels` is non-empty and `events` is empty."
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "$ref": "monitors_NotificationChannel"
+          },
+          "description": "Email, Slack, or SMS delivery targets. Resolved at runtime by the monitor pipeline."
+        }
+      }
+    },
+    "monitors_MonitorPlanningDag": {
+      "type": "object",
+      "nullable": true,
+      "properties": {
+        "user_query": {
+          "type": "string",
+          "nullable": true
+        },
+        "query_intent_mode": {
+          "type": "string",
+          "nullable": true
+        },
+        "query_intent_stream_change_type": {
+          "type": "string",
+          "nullable": true
+        },
+        "scrape_strategy": {
+          "type": "string",
+          "nullable": true
+        },
+        "subtasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "graph": {
+          "type": "object",
+          "additionalProperties": true,
+          "nullable": true
+        },
+        "has_unresolved": {
+          "type": "boolean"
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "validation": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "is_valid": {
+              "type": "boolean"
+            },
+            "attempts": {
+              "type": "integer"
+            },
+            "history": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "monitors_MonitorPlanningSpec": {
+      "type": "object",
+      "nullable": true,
+      "properties": {
+        "saved_at": {
+          "type": "string",
+          "nullable": true
+        },
+        "status": {
+          "type": "string",
+          "nullable": true
+        },
+        "goal": {
+          "type": "string",
+          "nullable": true
+        },
+        "reasoning": {
+          "type": "string",
+          "nullable": true
+        },
+        "constraints": {
+          "type": "string",
+          "nullable": true
+        },
+        "assumptions": {
+          "type": "string",
+          "nullable": true
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": true,
+          "nullable": true
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": true,
+          "nullable": true
+        },
+        "chat_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "monitors_MonitorSchedule": {
+      "type": "object",
+      "properties": {
+        "frequency": {
+          "type": "string",
+          "nullable": true,
+          "description": "Natural-language schedule text (for example `every hour`)."
+        },
+        "cron": {
+          "type": "string",
+          "nullable": true,
+          "description": "Cron expression derived from `frequency`."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "Schedule timezone. Currently `UTC` for monitor schedules."
+        },
+        "next_run_at": {
+          "type": "string",
+          "nullable": true,
+          "description": "Next scheduled run (ISO 8601). `null` when the monitor is not `active`."
+        }
+      }
+    },
+    "monitors_MonitorSourcePolicy": {
+      "type": "object",
+      "description": "Optional URL/domain allow and deny lists applied during planning and execution.",
+      "properties": {
+        "include_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "include_domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude_domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "monitors_MonitorTracked": {
+      "type": "object",
+      "description": "Resolved targets the monitor tracks after planning completes.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "nullable": true,
+          "description": "Tracked surface type (for example `url` or `web_query`)."
+        },
+        "urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Concrete URLs being monitored."
+        },
+        "web_query": {
+          "type": "string",
+          "nullable": true,
+          "description": "Web search query used when the monitor tracks a dynamic result set."
+        }
+      }
+    },
+    "monitors_MonitorWebhook": {
+      "type": "object",
+      "required": ["url"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "HTTP/HTTPS URL that receives monitor payloads (separate from `notification.channels`)."
+        }
+      }
+    },
+    "monitors_NotificationChannel": {
+      "type": "object",
+      "required": ["type", "target"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["email", "slack", "sms"],
+          "description": "Delivery channel type."
+        },
+        "target": {
+          "type": "string",
+          "description": "Email address, Slack webhook URL, or E.164 phone number (for SMS)."
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["changed", "first_snapshot"]
+          },
+          "description": "Optional per-channel event filter. When omitted, channel delivery follows top-level `notification.events` (or defaults when channels are set)."
+        }
+      }
+    },
+    "search_ScrapeOptions": {
+      "type": "object",
+      "description": "Optional. When provided, each returned link is also scraped and its content embedded into the response. Per-page scrape credits are billed automatically by the underlying /v1/scrapes endpoint.",
+      "properties": {
+        "formats": {
+          "type": "array",
+          "description": "Output formats to request for each scraped page. Defaults to ['markdown'] when omitted. For now only 'html' and 'markdown' are supported on /v1/searches.",
+          "items": {
+            "type": "string",
+            "enum": ["html", "markdown"]
+          }
+        },
+        "remove_css_selectors": {
+          "type": "string",
+          "description": "Option to remove certain CSS selectors from the content. Forwarded to /v1/scrapes. Defaults to 'default' which strips ['nav','footer','script','style','noscript','svg',[role=alert],[role=banner],[role=dialog],[role=alertdialog],[role=region][aria-label*=skip i],[aria-modal=true]]. Pass 'none' to disable, or a JSON-stringified array of selectors to remove.",
+          "default": "default"
+        },
+        "timeout": {
+          "type": "integer",
+          "description": "Wallclock budget in seconds for the entire scrape phase. After this elapses, the search returns with whatever links are available — content fields will be null for any links that hadn't finished scraping.",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 25
+        }
+      }
+    },
+    "search_SearchLink": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The URL of the result."
+        },
+        "title": {
+          "type": "string",
+          "nullable": true,
+          "description": "The title of the result page."
+        },
+        "description": {
+          "type": "string",
+          "nullable": true,
+          "description": "A short snippet or description of the result."
+        },
+        "markdown_content": {
+          "type": "string",
+          "nullable": true,
+          "description": "Markdown content of the page. Only present when scrape_options.formats includes 'markdown'. Null if the scrape failed, was empty, or hit the global timeout. For Reddit comment URLs, this is generated from the @olostep/reddit-post parser's structured JSON for higher quality."
+        },
+        "html_content": {
+          "type": "string",
+          "nullable": true,
+          "description": "HTML content of the page. Only present when scrape_options.formats includes 'html'. Null if the scrape failed, was empty, or hit the global timeout."
+        }
+      }
+    }
+  }
+}

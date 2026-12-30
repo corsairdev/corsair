@@ -1,0 +1,325 @@
+---
+title: "Filtrat API: Group Watchers"
+sidebarTitle: "Group Watchers"
+description: "Filtrat API reference for Group Watchers: 8 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`groupWatchers.cancel`
+
+Stop a group watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.groupWatchers.cancel({ watcher_id: '2f156274-7943-503d-86af-1603a6958499' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Group watcher ID, from `GET /monitors/group-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`groupWatchers.create`
+
+Watches a LinkedIn group, free. `watch_type` `members` adds its new members to a lead list; `posts` keeps its new posts, read with `GET /monitors/group-watchers/{watcher_id}/posts` (no leads are added).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.groupWatchers.create({ group_url: 'https://www.linkedin.com/groups/1194456/', list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `group_url` | `string` | Yes | LinkedIn group URL (`linkedin.com/groups/<id>`). We ask to join the group if you aren't a member; a private group's watcher starts once you're approved. |
+| `watch_type` | `string` | No | `members` (add new members to the list, the default) or `posts` (collect new posts, read with `GET /monitors/group-watchers/{watcher_id}/posts`). |
+| `list_id` | `string` | Yes | Lead list to add members to. |
+| `label` | `string` | No | A name for the watcher. |
+| `find_emails` | `boolean` | No | Find work emails for the members added (20 credits per email found). |
+| `include_existing` | `boolean` | No | Also collect existing members (newest first) or the group's existing posts, not only new ones. Defaults to true. |
+| `interval_hours` | `number \| null` | No | Hours between automatic checks, 0.5 to 100. Null uses the default schedule: frequent checks in the first days, then daily. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Group watcher ID. |
+| `list_id` | `string \| null` | No | Lead list members are added to. |
+| `list_name` | `string \| null` | No | Name of the lead list. |
+| `capture_job_id` | `string \| null \| null` | No | Capture job collecting the existing members (`GET /capture-jobs/{job_id}`). Only in the create response, with `include_existing`. |
+| `group_url` | `string \| null` | No | The LinkedIn group being watched. |
+| `group_id` | `string \| null` | No | LinkedIn's ID for the group. |
+| `group_name` | `string \| null` | No | The group's name. |
+| `member_count` | `number \| null` | No | Members in the group. |
+| `group_type` | `string \| null` | No | `public` or `private`. |
+| `watch_type` | `string \| null` | No | `members` (adds members to the list) or `posts` (collects the group's posts). |
+| `label` | `string \| null` | No | Your name for this watcher. Empty when you didn't set one. |
+| `status` | `string \| null` | No | `pending_join` (waiting for your join request to be approved), `active`, `paused` or `cancelled`. |
+| `total_appended` | `number \| null` | No | Members this watcher has added to the list. |
+| `new_post_count` | `number \| null` | No | Posts found since they were last marked as seen in the app. `posts` watchers only. |
+| `total_post_count` | `number \| null` | No | Posts collected so far. `posts` watchers only. |
+| `find_emails` | `boolean \| null` | No | Whether work emails are found for the members added. |
+| `include_existing` | `boolean \| null` | No | Whether existing members (or posts) are collected, not only new ones. |
+| `fetch_complete` | `boolean \| null` | No | Whether all existing members (or posts) have been read. |
+| `membership_status` | `string \| null` | No | Your LinkedIn account's membership: `Joined`, `pending` or `unknown`. |
+| `interval_hours` | `number \| null \| null` | No | Hours between automatic checks. Null means the default schedule (frequent at first, then daily). |
+| `last_polled_at` | `string \| null \| null` | No | When the watcher last checked, ISO 8601 UTC. Null until the first check. |
+| `created_at` | `string \| null` | No | When the watcher was created, ISO 8601 UTC. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+
+
+---
+
+## delete
+
+`groupWatchers.delete`
+
+Delete a group watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.groupWatchers.delete({ watcher_id: '2f156274-7943-503d-86af-1603a6958499' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Group watcher ID, from `GET /monitors/group-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`groupWatchers.list`
+
+List group watchers in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.groupWatchers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchers` | `object[] \| null` | No | Your group watchers, newest first. |
+| `total` | `number \| null` | No | Number of watchers returned. |
+
+<AccordionGroup>
+<Accordion title="watchers full type">
+
+```text
+{
+  id?: string | null,
+  list_id?: string | null,
+  list_name?: string | null,
+  capture_job_id?: string | null | null,
+  group_url?: string | null,
+  group_id?: string | null,
+  group_name?: string | null,
+  member_count?: number | null,
+  group_type?: string | null,
+  watch_type?: string | null,
+  label?: string | null,
+  status?: string | null,
+  total_appended?: number | null,
+  new_post_count?: number | null,
+  total_post_count?: number | null,
+  find_emails?: boolean | null,
+  include_existing?: boolean | null,
+  fetch_complete?: boolean | null,
+  membership_status?: string | null,
+  interval_hours?: number | null | null,
+  last_polled_at?: string | null | null,
+  created_at?: string | null,
+  workspace_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPosts
+
+`groupWatchers.listPosts`
+
+Get a group watcher's posts in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.groupWatchers.listPosts({ watcher_id: '2f156274-7943-503d-86af-1603a6958499' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Group watcher ID, from `GET /monitors/group-watchers`. |
+| `offset` | `number` | No | How many posts to skip. |
+| `limit` | `number` | No | How many posts to return, 1 to 100. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | The group's posts, newest first. |
+| `total` | `number \| null` | No | Posts this watcher has collected, across all pages. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | null,
+  watcher_id?: string | null,
+  post_urn?: string | null,
+  text_preview?: string | null,
+  reaction_count?: number | null,
+  comment_count?: number | null,
+  post_url?: string | null,
+  author_name?: string | null,
+  author_headline?: string | null,
+  author_url?: string | null,
+  captured?: boolean | null,
+  posted_at?: string | null | null,
+  detected_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`groupWatchers.pause`
+
+Pause a group watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.groupWatchers.pause({ watcher_id: '2f156274-7943-503d-86af-1603a6958499' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Group watcher ID, from `GET /monitors/group-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## refresh
+
+`groupWatchers.refresh`
+
+Check a group watcher now in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.groupWatchers.refresh({ watcher_id: '2f156274-7943-503d-86af-1603a6958499' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Group watcher ID, from `GET /monitors/group-watchers`. For a `pending_join` watcher, checks whether your join request was approved. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## resume
+
+`groupWatchers.resume`
+
+Resume a group watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.groupWatchers.resume({ watcher_id: '2f156274-7943-503d-86af-1603a6958499' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Group watcher ID, from `GET /monitors/group-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---

@@ -1,0 +1,661 @@
+---
+title: "Filtrat API: Company Lists"
+sidebarTitle: "Company Lists"
+description: "Filtrat API reference for Company Lists: 13 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCompanies
+
+`companyLists.addCompanies`
+
+Adds companies by name, domain or LinkedIn URL. A company given by its LinkedIn page URL is saved as given (not looked up, free). Domains a search already found are charged at save (5 credits per company filled). Rate limit: 30 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.companyLists.addCompanies({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	companies: [{ company_id: '841018', name: 'Target accounts' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `companies` | `object[]` | Yes | The companies to add, 1 to 2,500. |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  company_id: string,
+  name: string,
+  profile_url?: string,
+  summary?: string,
+  industry?: string,
+  location?: string,
+  headcount?: string,
+  logo_url?: string,
+  domain?: string | null,
+  followers_count?: number | null,
+  website?: string,
+  founded?: string,
+  specialties?: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `saved` | `number \| null` | No | Companies added. |
+| `skipped_dupes` | `number \| null` | No | Companies skipped: already in the list, repeated in the request, or without `company_id`. |
+| `total_companies` | `number \| null` | No | Companies in the list now. |
+| `saved_item_ids` | `string[] \| null` | No | The new companies' ids in the list (`id` in `GET /company-lists/{list_id}/companies`). |
+| `saved_without_data` | `number \| null` | No | Companies saved without the domain their search found, because your balance didn't cover it (5 credits per company); enrich them later. |
+
+
+
+---
+
+## companyLookupEstimate
+
+`companyLists.companyLookupEstimate`
+
+Before `find-decision-makers`: how many of the list's companies would be looked up from their LinkedIn page URL (up to 20 credits each) and how many have no LinkedIn page yet. Free; nothing is looked up.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.companyLists.companyLookupEstimate({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `company_item_ids` | `string[] \| null` | No | Only these companies of the list. Default: every company not on an exclusion list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `number \| null` | No | Companies considered. |
+| `with_linkedin_id` | `number \| null` | No | Companies with their LinkedIn id: searched free, never looked up. |
+| `need_lookup` | `number \| null` | No | Companies given only by their LinkedIn page URL that you would be charged for if found. |
+| `free_lookups` | `number \| null` | No | Companies given by their page URL that are free: looked up for you within 30 days, or a page known not to exist. |
+| `lookup_credits_up_to` | `number \| null` | No | At most this many credits for the lookups (`need_lookup` × the price; pages not found are free). |
+| `price_per_lookup` | `number \| null` | No | Credits per company found (20). |
+| `no_linkedin` | `number \| null` | No | Companies with no LinkedIn page yet: not searched until they are matched. |
+| `no_linkedin_website` | `number \| null` | No | Of those, with a website or domain (matching: up to 50 credits each). |
+| `no_linkedin_name` | `number \| null` | No | Of those, with only a name (matching: up to 150 credits each). |
+| `message` | `string \| null \| null` | No | The no-LinkedIn-page note, in words (null when there are none). |
+
+
+
+---
+
+## create
+
+`companyLists.create`
+
+Create a company list in the selected Filtrat workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.companyLists.create({ name: 'Target accounts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string` | Yes | List name, 1 to 500 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Company list id. |
+| `name` | `string \| null` | No | List name. |
+| `total_companies` | `number \| null` | No | Companies in the list. |
+| `companies_with_domain` | `number \| null` | No | Companies with a website domain. |
+| `companies_without_domain` | `number \| null` | No | Companies without a website domain yet. |
+| `created_at` | `string \| null` | No | When the list was created (UTC). |
+| `updated_at` | `string \| null` | No | When the list last changed (UTC). |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+
+
+---
+
+## delete
+
+`companyLists.delete`
+
+Deletes the list and its companies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.companyLists.delete({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCompanies
+
+`companyLists.deleteCompanies`
+
+Remove companies in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.companyLists.deleteCompanies({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	item_ids: ['e6388e34-218b-5660-988d-c23ce5bfdd66'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `item_ids` | `string[]` | Yes | Companies to remove (`id` in `GET /company-lists/{list_id}/companies`), 1 to 500. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removed` | `number \| null` | No | Companies removed. |
+| `remaining` | `number \| null` | No | Companies left in the list. |
+
+
+
+---
+
+## enrich
+
+`companyLists.enrich`
+
+Fills missing domains, descriptions, industry and size for the list's companies (5 credits per company filled). Rate limit: 5 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.companyLists.enrich({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enriched` | `number \| null` | No | Companies filled in this run. |
+| `already_enriched` | `number \| null` | No | Companies skipped because they already have a domain and a description. |
+| `failed` | `number \| null` | No | Companies we couldn't fill, including any left out for lack of credits. |
+| `total` | `number \| null` | No | Companies in the list. |
+| `credits_used` | `number \| null` | No | Credits spent (5 per company filled). |
+| `not_enough_credits` | `number \| null` | No | Companies left out because your balance ran out. |
+
+
+
+---
+
+## findDecisionMakers
+
+`companyLists.findDecisionMakers`
+
+Searches Sales Navigator for people with the given titles, seniority or function at the list's companies, and returns them. Companies with their LinkedIn id are searched free; a company given only by its LinkedIn page URL is looked up first (20 credits per company found, free again for 30 days; see `company-lookup-estimate`); companies with only a website or a name aren't searched (match them in the app first). Pass `lead_list_id` to save them to a lead list, and `find_emails` to find their emails too. Rate limit: 5 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.companyLists.findDecisionMakers({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `title` | `string \| null` | No | Job titles, comma-separated, e.g. `CEO, Head of Sales`; prefix a title with `-` to exclude it. |
+| `seniority` | `string[] \| null` | No | Seniority levels: `owner`, `cxo`, `vp`, `director`, `manager`, `entry_level_manager`, `strategic`, `senior`, `entry`, `training`. Unknown values are ignored. |
+| `function` | `string[] \| null` | No | Job functions: ids (from `GET /linkedin/search/parameters`, `type` `DEPARTMENT`). |
+| `location` | `string[] \| null` | No | Where the people are based: location ids (from `GET /linkedin/search/parameters`, `type` `REGION`). |
+| `account_id` | `string \| null` | No | Connected LinkedIn account with Sales Navigator to search with (`GET /linkedin/accounts`). Default: the connected account with the most of today's allowance left. |
+| `company_item_ids` | `string[] \| null` | No | Only these companies of the list (`id` in `GET /company-lists/{list_id}/companies`). Default: every company with a LinkedIn id that isn't on an exclusion list. |
+| `lead_list_id` | `string \| null` | No | Lead list to save the people into. Default: a new list named `DM: <company list name>`. |
+| `find_emails` | `boolean` | No | Find each new person's work email as they are saved (20 credits per email found). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_list_id` | `string \| null` | No | The lead list the people were saved into. |
+| `lead_list_name` | `string \| null` | No | That lead list's name. |
+| `total_leads` | `number \| null` | No | Leads in that lead list now. |
+| `total_search_results` | `number \| null` | No | Total results LinkedIn reports for the search. |
+| `pages_fetched` | `number \| null` | No | Result pages (25 people each) read, at most 3. |
+| `skipped_unmatched_company` | `number \| null` | No | People found whose current company isn't in the list; not saved. |
+| `email_finding_queued` | `number \| null` | No | New leads queued for email finding (0 unless `find_emails` is set). |
+| `companies_searched` | `number \| null` | No | Companies searched, by their LinkedIn company id. |
+| `companies_looked_up` | `number \| null` | No | Companies given only by their LinkedIn page URL or vanity name, looked up to their LinkedIn id (their id and company data are saved on the row). |
+| `lookup_charged` | `number \| null` | No | Of those, companies charged (20 credits per company found). |
+| `lookup_free` | `number \| null` | No | Of those, companies found free (already looked up for you within 30 days). |
+| `lookup_credits` | `number \| null` | No | Credits charged for the lookups. |
+| `companies_unresolved` | `number \| null` | No | Companies not searched: no LinkedIn page yet, a page that doesn't exist, or not enough credits to look it up. |
+| `unresolved_companies` | `string[] \| null` | No | Names of those companies (up to 25). |
+| `companies_no_linkedin` | `number \| null` | No | Companies with no LinkedIn page yet (only a website or a name): not searched; match them first. |
+| `no_linkedin_website` | `number \| null` | No | Of those, companies with a website or domain (matching: up to 50 credits each). |
+| `no_linkedin_name` | `number \| null` | No | Of those, companies with only a name (matching: up to 150 credits each). |
+| `companies_not_found` | `number \| null` | No | Companies whose LinkedIn page doesn't exist (not charged). |
+| `message` | `string \| null \| null` | No | Why some companies weren't searched, in words (null when all were). |
+
+
+
+---
+
+## get
+
+`companyLists.get`
+
+Get a company list in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.companyLists.get({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Company list id. |
+| `name` | `string \| null` | No | List name. |
+| `total_companies` | `number \| null` | No | Companies in the list. |
+| `companies_with_domain` | `number \| null` | No | Companies with a website domain. |
+| `companies_without_domain` | `number \| null` | No | Companies without a website domain yet. |
+| `created_at` | `string \| null` | No | When the list was created (UTC). |
+| `updated_at` | `string \| null` | No | When the list last changed (UTC). |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+
+
+---
+
+## list
+
+`companyLists.list`
+
+List company lists in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.companyLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[] \| null` | No | Your company lists. |
+| `total` | `number \| null` | No | How many company lists you have. |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  total_companies?: number | null,
+  companies_with_domain?: number | null,
+  companies_without_domain?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanies
+
+`companyLists.listCompanies`
+
+The list's companies, paginated, with their details and ICP scores.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.companyLists.listCompanies({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `offset` | `number` | No | Companies to skip, for paging. Default 0. |
+| `limit` | `number` | No | Companies per page, 1 to 500. Default 100. |
+| `sort_by` | `string \| null` | No | Sort by `_company` (name), `domain`, `linkedin`, `industry`, `location`, `website`, `headcount`, `founded` or `followers`. Default: newest first. |
+| `sort_dir` | `string \| null` | No | `asc` or `desc` (default) for `sort_by`. |
+| `filters` | `string \| null` | No | JSON filter state (list_filters.CompanyFiltersIn) |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | This page of companies. |
+| `total` | `number \| null` | No | Companies in the list. |
+| `offset` | `number \| null` | No | Companies skipped before this page. |
+| `limit` | `number \| null` | No | Page size. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  company_id?: string | null | null,
+  name?: string | null,
+  domain?: string | null | null,
+  headcount?: string | null,
+  industry?: string | null,
+  location?: string | null,
+  summary?: string | null,
+  logo_url?: string | null,
+  linkedin_url?: string | null,
+  followers_count?: number | null | null,
+  website?: string | null,
+  founded?: string | null,
+  specialties?: string | null,
+  description?: string | null,
+  enriched?: boolean | null,
+  icp_scores?: {
+  } | null,
+  excluded_list_id?: string | null | null,
+  match_status?: string | null | null,
+  match_tier?: string | null | null,
+  match_reason?: string | null | null,
+  match_found_via?: string | null | null,
+  duplicate_of_name?: string | null | null,
+  duplicate_of_status?: string | null | null,
+  match_skip?: string | null | null,
+  website_warning?: string | null | null,
+  group_page?: boolean | null,
+  domain_check?: string | null | null,
+  original_domain?: string | null | null,
+  input_name?: string | null | null,
+  input_city?: string | null | null,
+  input_country?: string | null | null,
+  awaiting_credits?: boolean | null,
+  status?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveDmLeads
+
+`companyLists.saveDmLeads`
+
+Saves decision-makers you picked from `find-decision-makers` to a lead list, optionally finding their emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.companyLists.saveDmLeads({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	leads: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `leads` | `object[]` | Yes | The people to save. |
+| `lead_list_id` | `string \| null` | No | Lead list to save into. Default: a new list named `DM: <company list name>`. |
+| `find_emails` | `boolean` | No | Find each new person's work email as they are saved (20 credits per email found). |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  title?: string,
+  company?: string,
+  company_id?: string,
+  company_domain?: string,
+  location?: string,
+  profile_url?: string,
+  profile_picture_url?: string,
+  linkedin_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_list_id` | `string \| null` | No | The lead list the people were saved into. |
+| `lead_list_name` | `string \| null` | No | That lead list's name. |
+| `total_leads` | `number \| null` | No | Leads in that lead list now. |
+| `email_finding_queued` | `number \| null` | No | New leads queued for email finding (0 unless `find_emails` is set). |
+
+
+
+---
+
+## startEnrich
+
+`companyLists.startEnrich`
+
+Rate limit: 30 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.companyLists.startEnrich({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56', item_id: 'aa1a7871-96ed-5aef-9335-847c3c2c28dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `item_id` | `string` | Yes | The company's id in the list (`id` from `GET /company-lists/{list_id}/companies`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null,
+  company_id?: string | null | null,
+  name?: string | null,
+  domain?: string | null | null,
+  headcount?: string | null,
+  industry?: string | null,
+  location?: string | null,
+  summary?: string | null,
+  logo_url?: string | null,
+  linkedin_url?: string | null,
+  followers_count?: number | null | null,
+  website?: string | null,
+  founded?: string | null,
+  specialties?: string | null,
+  description?: string | null,
+  enriched?: boolean | null,
+  icp_scores?: {
+  } | null,
+  excluded_list_id?: string | null | null,
+  match_status?: string | null | null,
+  match_tier?: string | null | null,
+  match_reason?: string | null | null,
+  match_found_via?: string | null | null,
+  duplicate_of_name?: string | null | null,
+  duplicate_of_status?: string | null | null,
+  match_skip?: string | null | null,
+  website_warning?: string | null | null,
+  group_page?: boolean | null,
+  domain_check?: string | null | null,
+  original_domain?: string | null | null,
+  input_name?: string | null | null,
+  input_city?: string | null | null,
+  input_country?: string | null | null,
+  awaiting_credits?: boolean | null,
+  status?: string | null | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companyLists.update`
+
+Rename a company list in the selected Filtrat workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.companyLists.update({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56', name: 'Target accounts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Company list id (`id` from `GET /company-lists`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string` | Yes | New list name, 1 to 500 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Company list id. |
+| `name` | `string \| null` | No | List name. |
+| `total_companies` | `number \| null` | No | Companies in the list. |
+| `companies_with_domain` | `number \| null` | No | Companies with a website domain. |
+| `companies_without_domain` | `number \| null` | No | Companies without a website domain yet. |
+| `created_at` | `string \| null` | No | When the list was created (UTC). |
+| `updated_at` | `string \| null` | No | When the list last changed (UTC). |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+
+
+---

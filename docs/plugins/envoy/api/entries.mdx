@@ -1,0 +1,452 @@
+---
+title: "Envoy API: Entries"
+sidebarTitle: "Entries"
+description: "Envoy API reference for Entries: 4 `envoy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Envoy API reference](/plugins/envoy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`entries.create`
+
+Create an Entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.envoy.api.entries.create({
+	body: {
+		entry: { locationId: '23', flowId: '23', fullName: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entry: {
+    locationId: string,
+    flowId: string,
+    fullName: string,
+    email?: string,
+    signedInAt?: string,
+    photoBase64?: string,
+    printBadge?: boolean,
+    notifyHost?: boolean,
+    customFields?: {
+      field: string,
+      value: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: any | null,
+    fullName?: any | null,
+    email?: any | null,
+    isDelivery?: any | null,
+    agreementsStatus?: any | null,
+    nda?: any | null,
+    notes?: any | null,
+    signedOutAt?: any | null,
+    signedInAt?: any | null,
+    signedInVia?: any | null,
+    signedOutVia?: any | null,
+    signedInBy?: any | null,
+    signedOutBy?: any | null,
+    customFields?: any | null,
+    host?: {
+      name?: any | null,
+      email?: any | null
+    } | null,
+    invite?: {
+      id?: any | null,
+      createdAt?: any | null,
+      updatedAt?: any | null,
+      expectedArrivalAt?: any | null,
+      expectedDepartureAt?: any | null,
+      type?: any | null,
+      flowId?: any | null,
+      locationId?: any | null,
+      approvalStatus?: any | null,
+      notes?: any | null,
+      customFields?: any | null,
+      secretToken?: any | null,
+      sendEmailToInvitee?: any | null,
+      invitee?: any | null,
+      host?: any | null,
+      photoUrl?: any | null,
+      preregistrationLink?: any | null
+    } | null,
+    flowId?: any | null,
+    locationId?: any | null,
+    photo?: {
+      large?: string | null,
+      original?: string | null,
+      small?: string | null
+    } | null
+  } | null,
+  meta?: {
+    relationships?: string[] | null,
+    messages?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`entries.get`
+
+Get an Entry by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.envoy.api.entries.get({ id: '23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: any | null,
+  fullName?: any | null,
+  email?: any | null,
+  isDelivery?: any | null,
+  agreementsStatus?: any | null,
+  nda?: any | null,
+  notes?: any | null,
+  signedOutAt?: any | null,
+  signedInAt?: any | null,
+  signedInVia?: any | null,
+  signedOutVia?: any | null,
+  signedInBy?: any | null,
+  signedOutBy?: any | null,
+  customFields?: any | null,
+  host?: {
+    name?: any | null,
+    email?: any | null
+  } | null,
+  invite?: {
+    id?: any | null,
+    createdAt?: any | null,
+    updatedAt?: any | null,
+    expectedArrivalAt?: any | null,
+    expectedDepartureAt?: any | null,
+    type?: any | null,
+    flowId?: any | null,
+    locationId?: any | null,
+    approvalStatus?: any | null,
+    notes?: any | null,
+    customFields?: any | null,
+    secretToken?: any | null,
+    sendEmailToInvitee?: any | null,
+    invitee?: any | null,
+    host?: any | null,
+    photoUrl?: any | null,
+    preregistrationLink?: any | null
+  } | null,
+  flowId?: any | null,
+  locationId?: any | null,
+  photo?: {
+    large?: string | null,
+    original?: string | null,
+    small?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  relationships?: string[] | null,
+  messages?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`entries.list`
+
+Fetch a list of Entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.envoy.api.entries.list({
+	locationIds: ['23'],
+	signedInAtAfter: '2026-12-01T12:00:00Z',
+	signedInAtBefore: '2026-12-01T12:00:00Z',
+	email: 'person@example.com',
+	page: 1,
+	perPage: 1,
+	sort: 'CREATED_AT',
+	order: 'ASC',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationIds` | `string[]` | No | — |
+| `signedInAtAfter` | `string` | No | — |
+| `signedInAtBefore` | `string` | No | — |
+| `email` | `string` | No | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sort` | `CREATED_AT \| SIGNED_IN_AT` | No | — |
+| `order` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: any | null,
+  fullName?: any | null,
+  email?: any | null,
+  isDelivery?: any | null,
+  agreementsStatus?: any | null,
+  nda?: any | null,
+  notes?: any | null,
+  signedOutAt?: any | null,
+  signedInAt?: any | null,
+  signedInVia?: any | null,
+  signedOutVia?: any | null,
+  signedInBy?: any | null,
+  signedOutBy?: any | null,
+  customFields?: any | null,
+  host?: {
+    name?: any | null,
+    email?: any | null
+  } | null,
+  invite?: {
+    id?: any | null,
+    createdAt?: any | null,
+    updatedAt?: any | null,
+    expectedArrivalAt?: any | null,
+    expectedDepartureAt?: any | null,
+    type?: any | null,
+    flowId?: any | null,
+    locationId?: any | null,
+    approvalStatus?: any | null,
+    notes?: any | null,
+    customFields?: any | null,
+    secretToken?: any | null,
+    sendEmailToInvitee?: any | null,
+    invitee?: any | null,
+    host?: any | null,
+    photoUrl?: any | null,
+    preregistrationLink?: any | null
+  } | null,
+  flowId?: any | null,
+  locationId?: any | null,
+  photo?: {
+    large?: any | null,
+    original?: any | null,
+    small?: any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  relationships?: string[] | null,
+  messages?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`entries.update`
+
+Update an Entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.envoy.api.entries.update({
+	id: '23',
+	body: {
+		entry: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entry: {
+    fullName?: string,
+    email?: string,
+    signedOutAt?: string,
+    locationId?: string,
+    flowId?: string,
+    photoBase64?: string,
+    customFields?: {
+      field: string,
+      value: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: any | null,
+    fullName?: any | null,
+    email?: any | null,
+    isDelivery?: any | null,
+    agreementsStatus?: any | null,
+    nda?: any | null,
+    notes?: any | null,
+    signedOutAt?: any | null,
+    signedInAt?: any | null,
+    signedInVia?: any | null,
+    signedOutVia?: any | null,
+    signedInBy?: any | null,
+    signedOutBy?: any | null,
+    customFields?: any | null,
+    host?: {
+      name?: any | null,
+      email?: any | null
+    } | null,
+    invite?: {
+      id?: any | null,
+      createdAt?: any | null,
+      updatedAt?: any | null,
+      expectedArrivalAt?: any | null,
+      expectedDepartureAt?: any | null,
+      type?: any | null,
+      flowId?: any | null,
+      locationId?: any | null,
+      approvalStatus?: any | null,
+      notes?: any | null,
+      customFields?: any | null,
+      secretToken?: any | null,
+      sendEmailToInvitee?: any | null,
+      invitee?: any | null,
+      host?: any | null,
+      photoUrl?: any | null,
+      preregistrationLink?: any | null
+    } | null,
+    flowId?: any | null,
+    locationId?: any | null,
+    photo?: {
+      large?: string | null,
+      original?: string | null,
+      small?: string | null
+    } | null
+  } | null,
+  meta?: {
+    relationships?: string[] | null,
+    messages?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

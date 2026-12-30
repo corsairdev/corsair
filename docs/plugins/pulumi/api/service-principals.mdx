@@ -1,0 +1,154 @@
+---
+title: "Pulumi API: Service Principals"
+sidebarTitle: "Service Principals"
+description: "Pulumi API reference for Service Principals: 3 `pulumi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`servicePrincipals.create`
+
+Creates a user-defined service principal: a non-human member of the organization that automation authenticates as, with access tokens created by CreateServicePrincipalToken.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.servicePrincipals.create({
+	orgName: 'acme',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  roleIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  fgaRole?: Record<string, JsonValue> | null,
+  followsDefaultRole?: boolean | null,
+  knownToPulumi?: boolean | null,
+  links?: Record<string, JsonValue> | null,
+  role?: string | null,
+  suspended?: boolean | null,
+  teams?: string[] | null,
+  user?: Record<string, JsonValue> | null,
+  virtualAdmin?: boolean | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoles
+
+`servicePrincipals.listRoles`
+
+Lists the organization-wide roles of a user-defined service principal: the custom roles and built-in roles it holds.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.servicePrincipals.listRoles({ orgName: 'acme', userLogin: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `userLogin` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## updateRoles
+
+`servicePrincipals.updateRoles`
+
+Sets the organization-wide roles of a user-defined service principal, named by its login or ID, and returns them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.servicePrincipals.updateRoles({
+	orgName: 'acme',
+	userLogin: 'sample',
+	body: {
+		roleIds: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `userLogin` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roleIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+

@@ -7,6 +7,7 @@
  * `<id>.svg` + `<id>.png` on every run, without the network. Every other icon
  * is downloaded once as a PNG: a hand-picked URL, else the domain's favicon.
  * Marks drawn largely in black also get `<id>.dark.png` for dark surfaces.
+ * Monochrome SVGs with a root currentColor fill get `<id>.dark.svg` too.
  *
  * Run after adding plugins or when icons look stale:
  *   pnpm fetch:plugin-icons
@@ -36,6 +37,7 @@ import {
 import {
 	analyzeInk,
 	darkVariantPng,
+	darkVariantSvg,
 	detectTrace,
 	needsDarkVariant,
 	renderSvgToPng,
@@ -66,7 +68,7 @@ const CURATED_DIR = join(__dirname, 'plugin-icon-sources');
  * picker draws icons with no tile behind them). These are flattened onto a
  * white tile with some padding after fetching.
  */
-const PLUGIN_ICON_LIGHT_TILE = new Set(['attio']);
+const PLUGIN_ICON_LIGHT_TILE = new Set(['attio', 'optimoroute']);
 
 const LIGHT_TILE_SIZE = 256;
 const LIGHT_TILE_MARK = 200;
@@ -103,9 +105,16 @@ async function onLightTile(bytes: Buffer): Promise<Buffer> {
  * inside the mark stays.
  */
 const PLUGIN_ICON_CLEAR_EDGE_WHITE = new Set([
+	'ensembl',
+	'freshsales',
+	'glpi',
 	'griptape',
+	'openalex',
+	'paperlessngx',
+	'plunk',
 	'recallai',
 	'taggun',
+	'workfront',
 ]);
 
 /** A channel value at or above this counts as background white. */
@@ -146,6 +155,115 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// Small, missing or wrong from the logo service. These are the vendors' own, from their sites.
+	bandwidth:
+		'https://www.bandwidth.com/wp-content/uploads/2023/10/bandwidth-favicon.png',
+	impact: 'https://www.google.com/s2/favicons?domain=impact.com&sz=256',
+	bigmarker:
+		'https://d34b4nqkx8dihy.cloudfront.net/assets/touch/icon-144x144-4d9ac5b236a4e8cbec928f5de904b04e.png',
+	commas: 'https://commas.com/apple-touch-icon.png',
+	engagebay: 'https://www.google.com/s2/favicons?domain=engagebay.com&sz=256',
+	leadsquared:
+		'https://www.google.com/s2/favicons?domain=leadsquared.com&sz=256',
+	kvcore:
+		'https://boldtrail.com/wp-content/uploads/2024/06/boldtrail-website-icon-300x300.png',
+	qonto:
+		'https://qonto.com/blog/assets/apple-touch-icon-4d8a168a3ba8d53fa08beaf4d665da32d9a43f49b88fa9f08d3017e23663ef53.png',
+	// The logo service gave a picture with a white corner. This is the same picture without it.
+	fireflyiii:
+		'https://raw.githubusercontent.com/firefly-iii/firefly-iii/main/public/android-chrome-512x512.png',
+	// The logo service gave a house. This is the project's own picture on GitHub.
+	ensembl: 'https://avatars.githubusercontent.com/u/5832463?s=256&v=4',
+	// Mindee got a picture of a plug, the other two are 32 and 48 px.
+	mindee: 'https://avatars.githubusercontent.com/u/68231970?s=256&v=4',
+	karakeep: 'https://avatars.githubusercontent.com/u/202258986?s=256&v=4',
+	paperlessngx: 'https://avatars.githubusercontent.com/u/99562962?s=256&v=4',
+	// Their favicons are 32 px.
+	langflow: 'https://media.brand.dev/c204b826-e06d-44d2-ac77-278eee9c761e.png',
+	smallestai:
+		'https://media.brand.dev/ac05df47-aa8c-46ec-bcb1-3e1bd2324b7b.png',
+	// Use Buttondown’s larger mark and Quo’s current app icon.
+	buttondown: 'https://static-assets.buttondown.com/images/icons/icon@192.png',
+	quo: 'https://cdn.quo.com/favicon/android-chrome-512x512.png',
+	// The domain favicons are 16–32 px. Use the project and package icons instead.
+	cratesio:
+		'https://raw.githubusercontent.com/rust-lang/crates.io/e9a3258e42ac00366086fe02e40446e883caaeeb/svelte/src/lib/assets/cargo.png',
+	nagerdate: 'https://api.nuget.org/v3-flatcontainer/nager.date/2.15.0/icon',
+	openmeteo:
+		'https://raw.githubusercontent.com/open-meteo/open-meteo-website/7083b2000008b0c1130b7db0281297e3a5f48e7f/static/apple-touch-icon.png',
+	tuya: 'https://raw.githubusercontent.com/home-assistant/brands/master/core_integrations/tuya/icon.png',
+	optimoroute:
+		'https://optimoroute.com/wp-content/themes/optimoroute/apple-touch-icon-120x120.png',
+	anrok: 'https://www.google.com/s2/favicons?domain=anrok.com&sz=128',
+	climatiq:
+		'https://cdn.prod.website-files.com/6059f5c21023d67f1f75b7bc/6a0efa5026389c2f1d1a29fc_Climatiq_logo_RGB_2026_Main%20logo%20-%20Symbol.png',
+	formcrafts: 'https://formcrafts.com/apple-touch-icon.png',
+	goodbits:
+		'https://cdn.zapier.com/storage/developer/533795a24d3ee0c4f7a866ab8bd364a3.png',
+	openalex: 'https://github.com/ourresearch.png?size=256',
+	openexchangerates:
+		'https://openexchangerates.org/favicon-32x32.png?v=chalkberry',
+	orderdesk:
+		'https://www.orderdesk.com/wp-content/uploads/2022/04/One-Color-light-blue-Logomark-150x150-1.png',
+	recruitcrm: 'https://recruitcrm.io/apple-icon.png?ffd3eacc5a8f058a',
+	weatherapi: 'https://cdn.weatherapi.com/v4/images/weatherapi_logo.png',
+	// planyo.com serves only a 16px favicon; its 201x48 header logo has the
+	// calendar-grid mark on the left of the wordmark.
+	planyo: 'https://www.planyo.com/images/logo.png',
+	// Use the full site marks where small favicons blur or mask icons lose detail.
+	aiark: 'https://framerusercontent.com/images/dJI8UbuMnaAQmSRWnFGM7BW4x4.png',
+	fuseai: 'https://framerusercontent.com/images/EZBl8RXcBxRzXTJ1YEDht2nTM4.png',
+	jazzhr: 'https://www.jazzhr.com/icon.png',
+	jobdiva:
+		'https://4724569.fs1.hubspotusercontent-na1.net/hubfs/4724569/JobdivaRedesignImages/favicons/apple-touch-icon.png',
+	kittai: 'https://kittai-media.s3.amazonaws.com/navbar-logo.png',
+	metaview: 'https://www.metaview.ai/apple-touch-icon.png',
+	threecx: 'https://www.3cx.com/favicon/favicon-144x144.png',
+	// jobadder.com's own 512px logomark (the blue J); the brand lookup returned an
+	// unrelated sparkle.
+	jobadder:
+		'https://cdn.prod.website-files.com/6a4bb01d1bae4735ffd97962/6a8cf4d60c5e17f4e5de7152_Logomark.png',
+	// amazingmarvin.com refuses the fetchers (403), so both lookups failed; the
+	// GitHub org avatar is the same Marvin face as the web app's favicon.
+	amazingmarvin: 'https://github.com/amazingmarvin.png?size=200',
+	// drata.com refuses the fetchers (403) and the favicon is 48px; the GitHub org
+	// avatar is the same mark at 256px.
+	drata: 'https://github.com/drata.png?size=256',
+	// Mimecast's current green mark. The domain lookup returned the retired navy
+	// "m", and the site's SVG icon only wraps a raster.
+	mimecast: 'https://www.mimecast.com/apple-icon.png',
+	// Google's product icon for Keep; the keep.google.com lookup returned the
+	// generic Google G.
+	googlekeep:
+		'https://www.gstatic.com/images/branding/product/2x/keep_2020q4_96dp.png',
+	// merchants.google.com has no icon of its own; Google's own Merchant Center
+	// product mark (the 192px branding PNG).
+	googlemerchantcenter:
+		'https://www.gstatic.com/images/branding/product/2x/merchant_center_96dp.png',
+	// Google's own AdSense and Business Profile product marks (192px branding
+	// PNGs; Google's Business Profile help center uses the same mark). The
+	// domain lookup gave the generic Google G, and Google's Business Profile
+	// SVG wraps a raster shadow.
+	googleadsense:
+		'https://www.gstatic.com/images/branding/product/2x/adsense_96dp.png',
+	googlebusinessprofile:
+		'https://www.gstatic.com/images/branding/product/2x/google_my_business_96dp.png',
+	// freshworks.com serves no Freshsales mark of its own (the domain lookup gave
+	// the Freshworks logo); Freshsales' App Store icon is its own orange mark.
+	freshsales:
+		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c9/4e/d1/c94ed1f1-c2a2-a0ad-6635-3f25c13a12de/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.png',
+	// icloud.com only has a grey Apple logo, the same for both. These are Apple's
+	// own app icons (macOS 27, Wikimedia Commons, credited to Apple). The App Store
+	// artwork is a full square, which shows as a white box on dark surfaces.
+	icloudcalendar:
+		'https://upload.wikimedia.org/wikipedia/commons/8/8d/Calendar_Icon_%28macOS_27%29.png',
+	icloudcontacts:
+		'https://upload.wikimedia.org/wikipedia/commons/9/9c/Contacts_Icon_%28macOS_27%29.png',
+	// Commons has no current one of Mail. The App Store's, cut round ("ia") and not square ("bb").
+	icloudmail:
+		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6e/20/b2/6e20b217-8f80-9b20-136f-50ee09e2937c/mailCalistoga-0-0-1x_U007epad-0-1-0-85-220.png/256x256ia.png',
+	// OddsRelay's own file, used as supplied: they allow no recolouring or cropping.
+	oddsrelay: 'https://oddsrelay.io/brand/kit/mark-512.png',
 	// Google's own Contacts product mark (the 192px branding PNG).
 	googlecontacts:
 		'https://www.gstatic.com/images/branding/product/2x/contacts_2022_96dp.png',
@@ -185,10 +303,6 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	// passcreator.com only serves a 32 px favicon; its GitHub organisation
 	// logo is the same orange mark at a usable size.
 	passcreator: 'https://github.com/passcreator.png?size=256',
-	// plugin-docs.yaml names zoho.com, whose icon is the generic Zoho mark;
-	// App Store icon is Zoho Invoice's own.
-	zohoinvoice:
-		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6b/9d/8a/6b9d8a63-d208-8234-859f-1e4799464bd2/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/256x256bb.png',
 	googledocs:
 		'https://www.gstatic.com/images/branding/product/2x/docs_2020q4_96dp.png',
 	// slides.google.com's favicon is the generic Google G; Google's own Slides
@@ -222,6 +336,14 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 		'https://cdn.prod.website-files.com/65d658559223871198e78bca/6995e1929b75bc0cd4eecdfa_griptape%20favicon2.png',
 	postman:
 		'https://www.postman.com/_mk-www-next/icons/android-chrome-512x512.png',
+	// The same marks at full size; twenty-icons serves both at 16px.
+	bento: 'https://avatars.githubusercontent.com/u/60121866?s=256&v=4',
+	hyros: 'https://framerusercontent.com/images/DlxHK42ayCXARS1UirIvroYFDEg.png',
+	// The 2026 mark at full size; twenty-icons still serves the old one at 32px.
+	calltrackingmetrics:
+		'https://www.ctm.com/wp-content/uploads/2026/01/ctm-favicon-2026.png',
+	// The Brand API returned JobTread's AI badge; this is the company mark.
+	jobtread: 'https://www.jobtread.com/apple-touch-icon.png',
 	// The site's apple touch icon (black cubes on a white tile, same as its
 	// light-mode favicon); twenty-icons served the dark-mode one, white on
 	// transparent, which disappears on a light background.
@@ -263,10 +385,6 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	// is the current black knot on pink.
 	typesafe:
 		'https://framerusercontent.com/images/kcuF2BEp5XaVfkmFB634IPRKQH0.png',
-	// plugin-docs.yaml names zoho.com, whose icon is the generic 32px Zoho mark.
-	// Zoho Desk's own mark is its App Store icon (zoho.com/desk has no touch icon).
-	zohodesk:
-		'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a9/08/3e/a9083ec8-1697-2db1-92d4-d175d9121cac/AppIcon-0-0-1x_U007emarketing-0-0-0-8-0-0-85-220.png/180x180bb.png',
 	// dnsfilter.com only has a 32px favicon, so twenty-icons returns a blur.
 	// DNSFilter's App Store icon (Roaming Client) is the same mark at 180px.
 	dnsfilter:
@@ -340,12 +458,6 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	// pink brush mark from winstonai.com; Winston AI is gowinston.ai.
 	winstonai:
 		'https://gowinston.ai/wp-content/uploads/2023/01/cropped-favicon-2-192x192.png',
-	// 32px generic Zoho mark; App Store icon is Zoho Inventory's own.
-	zohoinventory:
-		'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/05/cd/1c/05cd1ccf-f203-a247-f0e3-d14e1b5af0d2/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/256x256bb.png',
-	// 32px generic Zoho mark; App Store icon is Zoho Mail's own.
-	zohomail:
-		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9b/d0/c4/9bd0c4c3-c05f-07d8-4944-5c1344808d78/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/256x256bb.png',
 	// twenty-icons only had a 16-64px favicon, or a 128px file upscaled from
 	// one, which shows as a blur. These are the brand's own larger marks: the
 	// App Store icon, the GitHub org avatar, or the site's touch icon.
@@ -377,9 +489,15 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	cosmic: 'https://github.com/cosmicjs.png?size=256',
 	docmosis:
 		'https://www.docmosis.com/wp-content/uploads/2021/07/favicon-2-300x300.png',
+	// fitbit.com now redirects to the Google Store (bag icon); the Fitbit app's App Store icon.
+	fitbit:
+		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f3/68/5f/f3685f27-c1e5-8c38-2ee4-18ca8761adb1/google_health_ios-0-0-1x_U007ephone-0-0-0-1-0-0-0-85-220.png/256x256bb.png',
 	heygen: 'https://github.com/HeyGen-Official.png?size=256',
 	jira: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/41/38/ef/4138ef7d-0ec9-9782-6029-04b69aa60f26/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.png',
 	kaggle: 'https://github.com/Kaggle.png?size=256',
+	// twenty-icons and Google have no icon for leadsforge.ai; 512px webclip from its site.
+	leadsforge:
+		'https://cdn.prod.website-files.com/6a97fda31ed92fcfcc0067a2/6a97fda31ed92fcfcc0069a2_lf-webclip.png',
 	leexi:
 		'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/db/74/d1/db74d11f-37da-68e4-5962-dca0a950dd68/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.png',
 	mailboxlayer: 'https://mailboxlayer.com/images/icons/mailboxlayer_icon.png',
@@ -397,6 +515,14 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	webscrapingai: 'https://github.com/webscraping-ai.png?size=256',
 	witai: 'https://github.com/wit-ai.png?size=256',
 	workday: 'https://github.com/Workday.png?size=256',
+	// hydradb.com's own touch icon (the orange mark on black); the domain lookup
+	// gave an unrelated black-and-white pixel ring.
+	hydradb:
+		'https://framerusercontent.com/images/OgsUEuFRkZSTBJlB7D7f76yV6Y.png',
+	// The global game's app icon. dfoneople.com only serves a 16px favicon, and
+	// dungeonfighteronline.com doesn't resolve.
+	dungeonfighteronline:
+		'https://media.brand.dev/aa5cdee5-8696-4eb9-b2a4-e37766391306.jpg',
 };
 
 type FetchResult =
@@ -478,13 +604,56 @@ async function fetchDirectIcon(url: string): Promise<FetchResult> {
 		if (raw.length === 0) {
 			return { ok: false, error: 'url-override returned empty body' };
 		}
-		const bytes = await normalizeOverrideToPng(raw);
+		let bytes = await normalizeOverrideToPng(raw);
 		if (!bytes) {
 			return {
 				ok: false,
 				error:
 					'url-override returned no raster image (an SVG goes through pnpm import:plugin-icon)',
 			};
+		}
+		// Goodbits' Zapier listing preserves the original 1650px mark.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.goodbits) {
+			bytes = await sharp(bytes)
+				.resize(256, 256, { fit: 'inside', withoutEnlargement: true })
+				.png()
+				.toBuffer();
+		}
+		// The WeatherAPI header logo has a standalone drop left of the wordmark.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.weatherapi) {
+			const image = sharp(bytes);
+			const { width, height } = await image.metadata();
+			if (width === 107 && height === 50) {
+				bytes = await image
+					.extract({ left: 0, top: 0, width: 35, height })
+					.resize(128, 128, { fit: 'contain', background: '#00000000' })
+					.png()
+					.toBuffer();
+			}
+		}
+		// Planyo's header logo has the calendar-grid mark on the left of the wordmark.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.planyo) {
+			const image = sharp(bytes);
+			const { width, height } = await image.metadata();
+			if (width === 201 && height === 48) {
+				bytes = await image
+					.extract({ left: 0, top: 0, width: 48, height })
+					.resize(128, 128, { fit: 'contain', background: '#00000000' })
+					.png()
+					.toBuffer();
+			}
+		}
+		// Kitt's header logo has the robot on the left and the wordmark on the right.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.kittai) {
+			const image = sharp(bytes);
+			const { width, height } = await image.metadata();
+			if (width === 437 && height === 158) {
+				bytes = await image
+					.extract({ left: 0, top: 0, width: 108, height })
+					.resize(128, 128, { fit: 'contain', background: '#00000000' })
+					.png()
+					.toBuffer();
+			}
 		}
 		return { ok: true, bytes, source: 'url-override' };
 	} catch (error) {
@@ -531,7 +700,20 @@ function curatedIds(): Set<string> {
 async function writeDarkVariant(iconsDir: string, pluginId: string) {
 	const png = readFileSync(join(iconsDir, `${pluginId}.png`));
 	const darkPath = join(iconsDir, `${pluginId}.dark.png`);
-	if (needsDarkVariant(await analyzeInk(png))) {
+	// These single-colour marks use a white silhouette on dark surfaces.
+	// Their saturated fills are intentionally excluded by the neutral ink test.
+	if (
+		pluginId === 'braintrust' ||
+		pluginId === 'speechmatics' ||
+		pluginId === 'debounce'
+	) {
+		const white = await sharp(png)
+			.ensureAlpha()
+			.linear([0, 0, 0, 1], [255, 255, 255, 0])
+			.png()
+			.toBuffer();
+		writeFileSync(darkPath, white);
+	} else if (needsDarkVariant(await analyzeInk(png))) {
 		writeFileSync(darkPath, await darkVariantPng(png));
 	} else {
 		rmSync(darkPath, { force: true });
@@ -676,12 +858,20 @@ async function main(): Promise<void> {
 		}
 		writeFileSync(join(iconsDir, `${pluginId}.svg`), icon.svg);
 		writeFileSync(join(iconsDir, `${pluginId}.png`), icon.png);
+		const darkSvg = darkVariantSvg(icon.svg);
+		const darkPath = join(iconsDir, `${pluginId}.dark.svg`);
+		if (darkSvg) {
+			writeFileSync(darkPath, darkSvg);
+		} else {
+			rmSync(darkPath, { force: true });
+		}
 		sources[pluginId] = 'curated';
 	}
 	// A vector file with no curated source behind it is left over: remove it.
 	for (const pluginId of allPluginIds) {
 		if (!curated.has(pluginId)) {
 			rmSync(join(iconsDir, `${pluginId}.svg`), { force: true });
+			rmSync(join(iconsDir, `${pluginId}.dark.svg`), { force: true });
 		}
 	}
 

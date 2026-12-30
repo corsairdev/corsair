@@ -94,6 +94,7 @@ export {
 	type BrowserDeliveryMode,
 	SIGNED_TUNNEL_REPLAY_WINDOW_MS,
 } from './contracts/tunnel';
+export { runCredentialCheck } from './credential-check';
 export {
 	type HubDeliveryRequest,
 	type HubDeliveryResult,
@@ -116,6 +117,11 @@ export {
 	type ManagedKeyBuilderContext,
 	resolveManagedAccessToken,
 } from './managed-auth';
+export {
+	type ManagedCharge,
+	type ManagedChargeListener,
+	withManagedChargeListener,
+} from './managed-charges';
 export {
 	ManagedOAuthDeliveryError,
 	type ProcessManagedOAuthDeliveryOptions,
@@ -213,6 +219,7 @@ export type {
 	HubConfigInput,
 	HubConnectSessionInput,
 	HubConnectSessionResult,
+	HubConnectSessionSetup,
 	HubEnvironmentSlug,
 	HubListProjectConnectionsInput,
 	HubOAuthMode,

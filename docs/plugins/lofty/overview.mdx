@@ -1,0 +1,173 @@
+---
+title: "Lofty plugin"
+sidebarTitle: "Overview"
+description: "Work leads, tasks, showings, transactions, messages and the agent website in Lofty, the real estate CRM once called Chime."
+---
+
+Use **Lofty** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Sign in to Lofty with your own developer application. Create it in the Lofty Developer Portal, add the redirect address, and choose the permissions it needs. New applications work for testing right away and need a review by Lofty before other people can use them. Lofty asks people not to share API keys, so this plugin has no API key option.
+
+Start with `users.current` to see who is signed in, then `leads.list`. Lead ids are long numbers, so keep them as text exactly as returned.
+
+Permissions are chosen on the application, not in the request. After you add one, sign in again, because a saved sign-in keeps the permissions it started with.
+
+Tasks and appointments share their ids. `calendar.create` returns an id such as `12345-task`, which the other `calendar` calls take as it is.
+
+Creating a lead sends no welcome email. Use `leads.createAndWelcome` for that. Most website changes go to a draft first, and `websiteDraft.publish` puts the whole draft live. Landing pages are different: creating, copying or deleting one, or changing its code, reaches the live website at once, and so do SEO settings and blog posts that are already live.
+
+Events arrive signed. With a sign-in, Corsair sets up all 13 event types and removes them when you disconnect. They cover every lead the signed-in person manages, assigned to them or not. Deleting one of these webhooks by hand stops its events.
+
+[API reference](https://developer.lofty.com/)
+
+**What you get:**
+
+- 186 typed API operations
+- 14 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/lofty better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/lofty better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/lofty better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/lofty better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { lofty } from '@corsair-dev/lofty';
+
+export const corsair = createCorsair({
+	plugins: [
+		lofty({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Lofty OAuth app.
+
+```ts
+lofty({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for lofty. Until both are enabled, use your own OAuth app.
+
+```ts
+lofty({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'lofty',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Returns the signed-in person and their team.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.lofty.api.users.current({});
+```
+
+
+**`agents.addTags`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.lofty.api.agents.addTags({
+	agentId: 100234,
+	body: {
+		tagNames: ['VIP', 'Premium'],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/lofty/api) page.
+
+## Webhooks
+
+This plugin registers **14** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/lofty/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/lofty/api">
+    Every `lofty.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/lofty/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

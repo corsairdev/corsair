@@ -1,0 +1,186 @@
+---
+title: "Lark API: Card Elements"
+sidebarTitle: "Card Elements"
+description: "Lark API reference for Card Elements: 5 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cardElements.create`
+
+Insert element. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.cardElements.create({
+	card_id: '7355439197428236291',
+	type: 'insert_before',
+	target_element_id: 'elem_63529372',
+	uuid: 'a0d69e20-1dd1-458b-k525-dfeca4015204',
+	sequence: 1,
+	elements: '[{"tag":"markdown","id":"md_1","content":"示例文本"}]',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | Card entity ID. Get it by Create Card Entity |
+| `type` | `insert_before \| insert_after \| append` | Yes | How to add components Values: `insert_before`: Insert in front of the target component; `insert_after`: Insert after target component; `append`: Add at the end of a card or container component |
+| `target_element_id` | `string` | No | The ID of the target component. When type is insert_before, insert_after, it is the target component used for positioning. When type is append, this field only supports container class components. It is the target component added at the end of the specified end. If it is not filled in, it is added at the end of the card body by default. |
+| `uuid` | `string` | No | Idempotent IDs, which can be passed a unique uuid to ensure that the same batch of operations is performed only once. |
+| `sequence` | `number` | Yes | The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card through the Card OpenAPI. Data validation rules: Positive integers within the int32 range (`1`~`2147483647`). |
+| `elements` | `string` | Yes | Component List |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`cardElements.delete`
+
+Delete element. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.cardElements.delete({
+	card_id: '7355439197428236291',
+	element_id: 'elem_63529372',
+	uuid: 'a0d69e20-1dd1-458b-k525-dfeca4015204',
+	sequence: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | Card entity ID. Get it by Create Card Entity |
+| `element_id` | `string` | Yes | Component ID |
+| `uuid` | `string` | No | Idempotent IDs, which can be passed a unique uuid to ensure that the same batch of operations is performed only once. |
+| `sequence` | `number` | Yes | The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card through the Card OpenAPI. Data validation rules: Positive integers within the int32 range (`1`~`2147483647`). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## replace
+
+`cardElements.replace`
+
+Update element. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.cardElements.replace({
+	card_id: '7355439197428236291',
+	element_id: 'elem_63529372',
+	uuid: 'a0d69e20-1dd1-458b-k525-dfeca4015204',
+	element: '{"tag":"markdown","id":"md_1","content":"普通文本"}',
+	sequence: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | Card entity ID. Get it by Create Card Entity |
+| `element_id` | `string` | Yes | Component ID |
+| `uuid` | `string` | No | Idempotent IDs, which can be passed a unique uuid to ensure that the same batch of operations is performed only once. |
+| `element` | `string` | Yes | new component |
+| `sequence` | `number` | Yes | The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card through the Card OpenAPI. Data validation rules: Positive integers within the int32 range (`1`~`2147483647`). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`cardElements.update`
+
+Patch Update Element. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.cardElements.update({
+	card_id: '7355439197428236291',
+	element_id: 'elem_63529372',
+	partial_element: '{"content":"Updated text"}',
+	uuid: 'a0d69e20-1dd1-458b-k525-dfeca4015204',
+	sequence: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | Card entity ID. Get it by Create Card Entity |
+| `element_id` | `string` | Yes | Component ID |
+| `partial_element` | `string` | Yes | The configuration content of the component part to be changed will be updated after passing the id parameter to the original component. Modifying the tag parameter is not supported. |
+| `uuid` | `string` | No | Idempotent IDs, which can be passed a unique uuid to ensure that the same batch of operations is performed only once. |
+| `sequence` | `number` | Yes | The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card through the Card OpenAPI. Data validation rules: Positive integers within the int32 range (`1`~`2147483647`). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateContent
+
+`cardElements.updateContent`
+
+Stream update text. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.cardElements.updateContent({
+	card_id: '7355439197428236291',
+	element_id: 'elem_63529372',
+	uuid: 'a0d69e20-1dd1-458b-k525-dfeca4015204',
+	content: 'updated text',
+	sequence: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | Card entity ID. Get it by Create Card Entity |
+| `element_id` | `string` | Yes | Component ID |
+| `uuid` | `string` | No | Idempotent IDs, which can be passed a unique uuid to ensure that the same batch of operations is performed only once. |
+| `content` | `string` | Yes | Updated text content. Note: If the content contains code blocks, you need to remove the spaces before and after the code blocks, as they may cause the code rendering to fail. |
+| `sequence` | `number` | Yes | The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card through the Card OpenAPI. Data validation rules: Positive integers within the int32 range (`1`~`2147483647`). |
+
+
+
+**Output:** _empty object_
+
+
+---
+

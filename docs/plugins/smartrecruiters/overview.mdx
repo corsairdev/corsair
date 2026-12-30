@@ -1,0 +1,172 @@
+---
+title: "SmartRecruiters plugin"
+sidebarTitle: "Overview"
+description: "Search and manage SmartRecruiters jobs, job ads, candidates, applications, interviews, offers, reviews, users and webhooks (268 operations)."
+---
+
+Use **SmartRecruiters** through Corsair: one client, typed API calls, and incoming webhooks.
+
+SmartRecruiters takes two kinds of credential, both made by an administrator in the **Credential Manager** (Settings &gt; Apps & Integrations &gt; Credential Manager):
+
+- an **API key**: store it as `api_key` (or pass `key`). It is sent in the `X-SmartToken` header and reaches every API the key's user can.
+- an **OAuth client credential** (client ID, client secret and the scopes chosen for it): store `client_id` and `client_secret` (or pass `clientId` and `clientSecret`). The plugin exchanges them at `https://api.smartrecruiters.com/identity/oauth/token` for an access token (valid about 30 minutes), keeps it per tenant and gets a new one before it expires. SmartRecruiters recommends client credentials for live integrations.
+
+The plugin options apply to the default tenant only; every other tenant uses its stored credential. Lists page with `limit` plus `pageId` (the `nextPageId` of the previous page) or `offset`, depending on the API. SmartRecruiters allows about 10 requests per second per credential (2 per second for publishing and offer documents) and 8 at a time (1 at a time for the candidate list), and answers 429 above that.
+
+Webhooks: create a subscription with `subscriptions.create`, then `subscriptions.activate`. SmartRecruiters POSTs an `X-Hook-Secret` header to the callback URL and expects it back in a 200 response header within 20 seconds; the `subscriptions.activation` webhook returns it in `responseHeaders`. It matches only on a route that names this plugin, since Asana uses the same header. Notifications carry the event in the `event-name` header and only resource ids in the body; SmartRecruiters counts one as delivered only on a 202 answered within 5 seconds. The handlers set `statusCode: 202`, but core's `processWebhook` returns only `{ success: true }` on success, so the route below answers 202 itself; Hub delivery needs Hub support. To check signatures, generate a key per subscription (`subscriptions.generateSecretKey`) and store the keys of all subscriptions as `webhook_signature` (or `webhookSecret`), separated by spaces, commas or new lines: a notification does not say which subscription sent it.
+
+Give SmartRecruiters its own callback route. It passes `{ plugin: 'smartrecruiters' }` to `processWebhook` (the activation request carries only `X-Hook-Secret`, which Asana sends too), forwards `responseHeaders`, and answers 202 to a notification (SmartRecruiters counts it as delivered only on a 202) and 200 to the activation:
+
+```ts app/api/webhooks/smartrecruiters/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, keep ?tenantId=… on the callback URL.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query, {
+        plugin: "smartrecruiters",
+    });
+    if (!result.plugin) return new Response(null, { status: 404 });
+    if (result.response?.success === false) {
+        return new Response(null, { status: result.response.statusCode ?? 400 });
+    }
+    const status = result.action === "subscriptions.activation" ? 200 : 202;
+    return new Response(null, { status, headers: result.responseHeaders });
+}
+```
+
+**What you get:**
+
+- 268 typed API operations
+- 55 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/smartrecruiters better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/smartrecruiters better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/smartrecruiters better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/smartrecruiters better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { smartrecruiters } from '@corsair-dev/smartrecruiters';
+
+export const corsair = createCorsair({
+	plugins: [
+		smartrecruiters(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the SmartRecruiters API key before the first call: `pnpm corsair setup --plugin=smartrecruiters --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+smartrecruiters()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'smartrecruiters',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List jobs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.smartrecruiters.api.jobs.list({ limit: 10 });
+```
+
+
+**Tag a candidate**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.smartrecruiters.api.candidates.addTags({
+	id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	tags: ['java', 'remote'],
+});
+```
+
+
+See the full list on the [API](/plugins/smartrecruiters/api) page.
+
+## Webhooks
+
+This plugin registers **55** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/smartrecruiters/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/smartrecruiters/api">
+    Every `smartrecruiters.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/smartrecruiters/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

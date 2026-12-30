@@ -1,0 +1,233 @@
+---
+title: "Clientify API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Clientify API reference for Webhooks: 6 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`webhooks.activate`
+
+Turn a webhook on again. It sends to its saved address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.webhooks.activate({ entity: 'contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `contacts \| companies \| deals \| tasks \| budgets \| products` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `events` | `string[]` | Yes | — |
+
+
+
+---
+
+## clear
+
+`webhooks.clear`
+
+Take the address out of a webhook. The tool behind it gets no more events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.webhooks.clear({ entity: 'contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `contacts \| companies \| deals \| tasks \| budgets \| products` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deactivate
+
+`webhooks.deactivate`
+
+Turn a webhook off. Its address stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.webhooks.deactivate({ entity: 'contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `contacts \| companies \| deals \| tasks \| budgets \| products` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `events` | `string[]` | Yes | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Read one webhook. Of its address only the host shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.webhooks.get({ entity: 'contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `contacts \| companies \| deals \| tasks \| budgets \| products` | Yes | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the six webhooks of the account, one for each kind of record. Of each address only the host shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entity?: string | null,
+  target?: string | null,
+  is_active?: boolean | null,
+  events?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## set
+
+`webhooks.set`
+
+Send every change of one kind of record to an address from now on, with the whole record. It works only while that webhook is empty: clear it first with webhooks.clear.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.webhooks.set({
+	entity: 'contacts',
+	body: {
+		target: 'https://hooks.example.org/clientify',
+		headers: { 'X-Clientify-Secret': 'a long random text' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `contacts \| companies \| deals \| tasks \| budgets \| products` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target: string,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `events` | `string[]` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,614 @@
+---
+title: "Cvent API: Speakers"
+sidebarTitle: "Speakers"
+description: "Cvent API reference for Speakers: 6 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`speakers.create`
+
+Add a speaker to an event, hidden from visitors. speakers.update shows them with visibility true.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.speakers.create({
+	event: { id: 'abc123' },
+	firstName: 'Barbra',
+	lastName: 'Smith',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | The event the speaker is linked to. |
+| `firstName` | `string` | Yes | The speaker's first name. |
+| `lastName` | `string` | Yes | The speaker's last name. |
+| `code` | `string` | No | The unique code associated with the speaker in an event |
+| `email` | `string` | No | The speaker's email address |
+| `prefix` | `string` | No | Used to denote what is traditionally a title of an individual. For example, Mr., Mrs., Dr., etc. |
+| `designation` | `string` | No | The speaker's Designation |
+| `company` | `string` | No | The company to which the speaker is associated |
+| `title` | `string` | No | The speaker's title |
+| `category` | `object` | No | A defined speaker category. |
+| `links` | `object` | No | Collection of social media links for the contact. |
+| `biography` | `string` | No | The speaker's biography |
+| `internalNote` | `string` | No | The Internal Note of the speaker |
+| `featured` | `boolean` | No | Indicates if a given speaker is a featured speaker. Left out, Cvent uses false. |
+| `relevance` | `number` | No | Returned when the match filter is applied. Indicates how relevant the match filter term is to the search result. Larger numbers represent higher relevance with respect to other search results in the request. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id: string | number,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  twitterUrl?: {
+    href: string
+  },
+  facebookUrl?: {
+    href: string
+  },
+  linkedInUrl?: {
+    href: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `designation` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `visibility` | `boolean \| number \| string \| null` | No | — |
+| `biography` | `string \| number \| null` | No | — |
+| `internalNote` | `string \| number \| null` | No | — |
+| `featured` | `boolean \| number \| string \| null` | No | — |
+| `relevance` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `order` | `number \| string \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  twitterUrl?: {
+    href?: string | number | null
+  } | null,
+  facebookUrl?: {
+    href?: string | number | null
+  } | null,
+  linkedInUrl?: {
+    href?: string | number | null
+  } | null,
+  profilePicture?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`speakers.delete`
+
+Delete a speaker for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cvent.api.speakers.delete({ speakerId: '6c2d0b71-4b1f-4b68-9e8b-2a1d3f0c8e22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speakerId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`speakers.list`
+
+List speakers. Filter by event.id, or by id for a single one.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.speakers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `sort` | `string` | No | Order of the results, such as lastName:DESC,company:ASC. |
+| `locale` | `string` | No | Language of the texts, such as en-US. |
+| `filter` | `string` | No | Filter, such as event.id eq '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3'. Fields: category.id, category.name, sw, code, company, contact.id, email, event.id, featured, firstName, id, lastModified, ne, lastName, title, visibility. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  code?: string | number | null,
+  email?: string | number | null,
+  prefix?: string | number | null,
+  designation?: string | number | null,
+  company?: string | number | null,
+  title?: string | number | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  links?: {
+    twitterUrl?: {
+      href?: string | number | null
+    } | null,
+    facebookUrl?: {
+      href?: string | number | null
+    } | null,
+    linkedInUrl?: {
+      href?: string | number | null
+    } | null,
+    profilePicture?: {
+      href?: string | number | null
+    } | null
+  } | null,
+  visibility?: boolean | number | string | null,
+  biography?: string | number | null,
+  internalNote?: string | number | null,
+  featured?: boolean | number | string | null,
+  relevance?: number | string | null,
+  id?: string | number | null,
+  order?: number | string | null,
+  contact?: {
+    id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`speakers.listCategories`
+
+List speaker categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.speakers.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as active eq 'true'. Fields: active, id, name, ne. |
+| `sort` | `string` | No | Order of the results, such as name:DESC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  id?: string | number | null,
+  active?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSessions
+
+`speakers.listSessions`
+
+List the sessions of a speaker.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.speakers.listSessions({ speakerId: '6c2d0b71-4b1f-4b68-9e8b-2a1d3f0c8e22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speakerId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  speaker?: {
+    id?: string | number | null
+  } | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`speakers.update`
+
+Replace the details of a speaker. visibility decides whether visitors see them. Send every value you want to keep, because the reference does not say what happens to the others. speakers.list shows them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.speakers.update({
+	speakerId: '6c2d0b71-4b1f-4b68-9e8b-2a1d3f0c8e22',
+	event: { id: 'abc123' },
+	firstName: 'Barbra',
+	lastName: 'Smith',
+	visibility: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speakerId` | `string \| number` | Yes | — |
+| `event` | `object` | Yes | The event the speaker is linked to. |
+| `firstName` | `string` | Yes | The speaker's first name. |
+| `lastName` | `string` | Yes | The speaker's last name. |
+| `code` | `string` | No | The unique code associated with the speaker in an event |
+| `email` | `string` | No | The speaker's email address |
+| `prefix` | `string` | No | Used to denote what is traditionally a title of an individual. For example, Mr., Mrs., Dr., etc. |
+| `designation` | `string` | No | The speaker's Designation |
+| `company` | `string` | No | The company to which the speaker is associated |
+| `title` | `string` | No | The speaker's title |
+| `category` | `object` | No | A defined speaker category. |
+| `links` | `object` | No | Collection of social media links for the contact. |
+| `visibility` | `boolean` | Yes | true to show the speaker to visitors, false to hide them. |
+| `biography` | `string` | No | The speaker's biography |
+| `internalNote` | `string` | No | The Internal Note of the speaker |
+| `featured` | `boolean` | No | Indicates if a given speaker is a featured speaker. Left out, Cvent uses false. |
+| `relevance` | `number` | No | Returned when the match filter is applied. Indicates how relevant the match filter term is to the search result. Larger numbers represent higher relevance with respect to other search results in the request. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id: string | number,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  twitterUrl?: {
+    href: string
+  },
+  facebookUrl?: {
+    href: string
+  },
+  linkedInUrl?: {
+    href: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `designation` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `visibility` | `boolean \| number \| string \| null` | No | — |
+| `biography` | `string \| number \| null` | No | — |
+| `internalNote` | `string \| number \| null` | No | — |
+| `featured` | `boolean \| number \| string \| null` | No | — |
+| `relevance` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `order` | `number \| string \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  twitterUrl?: {
+    href?: string | number | null
+  } | null,
+  facebookUrl?: {
+    href?: string | number | null
+  } | null,
+  linkedInUrl?: {
+    href?: string | number | null
+  } | null,
+  profilePicture?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

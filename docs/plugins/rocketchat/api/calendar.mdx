@@ -1,0 +1,257 @@
+---
+title: "Rocket.Chat API: Calendar"
+sidebarTitle: "Calendar"
+description: "Rocket.Chat API reference for Calendar: 6 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calendar.create`
+
+Add an event to your own calendar in Rocket.Chat.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.calendar.create({
+	startTime: '2025-11-05T07:17:00.000Z',
+	endTime: '2025-11-05T07:18:00.000Z',
+	subject: 'Subject8',
+	description: 'Description8',
+	reminderMinutesBeforeStart: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string \| string` | Yes | The time at which the event starts. |
+| `endTime` | `string \| string` | No | The time at which the event ends. |
+| `subject` | `string` | Yes | A subject for the event. |
+| `description` | `string` | Yes | A description for the event. |
+| `reminderMinutesBeforeStart` | `number` | No | The number of minutes before the event that the reminder should be sent. |
+| `busy` | `boolean` | No | Whether or not you want to set your status as busy. |
+| `externalId` | `string` | No | If you want to use an external event from another calendar, enter the event ID (eid) of the external calendar event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`calendar.get`
+
+Read one of your calendar events.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.calendar.get({ id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The event ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  _id?: string | null,
+  uid?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  subject?: string | null,
+  description?: string | null,
+  meetingUrl?: string | null,
+  reminderMinutesBeforeStart?: number | null,
+  reminderTime?: string | null,
+  notificationSent?: boolean | null,
+  _updatedAt?: string | null,
+  source?: string | null,
+  seriesMasterId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`calendar.import`
+
+Add an event from another calendar, or change it if its external ID exists.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.calendar.import({
+	externalId: 'NWwwcnU3NmM1NW03dDRtZGdkMWNjNDRmamsgcmFjaGFuYS52aXNhdmFkaXlhQHJvY2tldC5jaGF0',
+	startTime: '2025-11-05T07:17:00.000Z',
+	endTime: '2025-11-05T07:18:00.000Z',
+	subject: 'Subject8',
+	description: 'Description8',
+	reminderMinutesBeforeStart: 10,
+	busy: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | The event ID (eid) of the external calendar event. |
+| `startTime` | `string \| string` | Yes | The time at which the event begins. |
+| `endTime` | `string \| string` | No | The time at which the event ends. |
+| `subject` | `string` | Yes | The event subject. |
+| `description` | `string` | Yes | The event description. |
+| `reminderMinutesBeforeStart` | `number` | No | The number of minutes before the event that the reminder must be sent. |
+| `busy` | `boolean` | No | Whether or not you want to set your status as busy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`calendar.list`
+
+List your calendar events of one day.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.calendar.list({ date: '2026-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | The date for which you want to view the calendar events. Use the format YYYY-MM-DD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## remove
+
+`calendar.remove`
+
+Delete one of your calendar events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.calendar.remove({ eventId: '6909b8ea4e7e8bcf6985b1a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | The event ID that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`calendar.update`
+
+Change one of your calendar events.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.calendar.update({
+	eventId: '690b08674e7e8bcf6985b2d5',
+	startTime: '2025-11-05T07:17:00.000Z',
+	endTime: '2025-11-05T07:18:00.000Z',
+	subject: 'Subject8',
+	description: 'Description8',
+	reminderMinutesBeforeStart: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | The event ID that you want to update. |
+| `startTime` | `string \| string` | Yes | The time at which the event starts. |
+| `endTime` | `string \| string` | No | The time at which the event ends. |
+| `subject` | `string` | Yes | A subject for the event. |
+| `description` | `string` | Yes | A description for the event. |
+| `reminderMinutesBeforeStart` | `number` | No | The number of minutes before the event that the reminder should be sent. |
+| `busy` | `boolean` | No | Whether or not you want to set your status as busy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

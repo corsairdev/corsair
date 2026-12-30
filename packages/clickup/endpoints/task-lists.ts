@@ -14,7 +14,7 @@ export async function add(
 ): Promise<TaskListsAddResponse> {
 	const response = await makeClickupRequest<TaskListsAddResponse>(
 		`list/${input.list_id}/task/${input.task_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'POST' },
 	);
 
@@ -33,7 +33,7 @@ export async function remove(
 ): Promise<TaskListsRemoveResponse> {
 	const response = await makeClickupRequest<TaskListsRemoveResponse>(
 		`list/${input.list_id}/task/${input.task_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 

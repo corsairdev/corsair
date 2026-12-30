@@ -1,27 +1,21 @@
 import type { PortableTextBlock } from '@portabletext/types';
+import { and, asc, desc, eq } from 'drizzle-orm';
+import { unstable_cache } from 'next/cache';
+
+import { db } from '@/db';
+import { blogPost } from '@/db/blog-schema';
+import { postImages } from '@/lib/blog-blocks';
+import { draftOf } from '@/lib/blog-draft';
 import type { BlogFaq } from '@/lib/blog-seo';
-import { faqsFromJsonLd } from '@/lib/blog-seo';
-import { getSanityClient } from '@/lib/sanity/client';
-import {
-	allPostSlugsQuery,
-	allPostsQuery,
-	postBySlugQuery,
-} from '@/lib/sanity/queries';
-import { sanityProjectId } from '../../sanity/env';
 
 export type BlogPostMeta = {
 	slug: string;
 	title: string;
 	description: string;
 	publishedAt: string;
-	/** Sanity `_updatedAt`: when the published post last changed. */
-	updatedAt?: string;
+	/** When the post's content last changed. */
+	updatedAt: string;
 	author: string;
-};
-
-export type BlogImage = {
-	asset?: { _ref?: string };
-	alt?: string;
 };
 
 export type BlogPost = BlogPostMeta & {
@@ -29,149 +23,169 @@ export type BlogPost = BlogPostMeta & {
 	metaTitle?: string;
 	metaDescription?: string;
 	keywords: string[];
-	coverImage?: BlogImage;
-	socialShareImage?: BlogImage;
+	/** A site path, /blog-images/<name>. The cover when there is no share image. */
+	shareImage?: string;
+	coverImage?: string;
 	faqs: BlogFaq[];
 };
 
-type SanityPostRecord = {
-	slug: string | null;
-	title: string | null;
-	description: string | null;
-	publishedAt: string | null;
-	updatedAt?: string | null;
-	author: string | null;
-	body?: PortableTextBlock[];
-};
+export const BLOG_CACHE_TAG = 'blog';
 
-type SanityPostDetailRecord = SanityPostRecord & {
-	metaTitle?: string | null;
-	metaDescription?: string | null;
-	targetKeywords?: string[] | null;
-	coverImage?: BlogImage | null;
-	socialShareImage?: BlogImage | null;
-	faqs?: Array<{
-		_key?: string;
-		question?: string | null;
-		answer?: string | null;
-	}> | null;
-	jsonLd?: string | null;
-};
+// Publishing clears the tag. The day is a fallback for an edit made straight in
+// the database.
+const cached = { revalidate: 86_400, tags: [BLOG_CACHE_TAG] };
 
-function hasAsset(image: BlogImage | null | undefined): image is BlogImage {
-	return Boolean(image?.asset?._ref);
+/**
+ * Preview builds and local runs have no DATABASE_URL and get an empty blog.
+ * Production never does: there, a missing database or a failed read has to
+ * throw. Next then keeps the last good page, where "no post" would be a 404.
+ */
+function blogIsEmpty() {
+	return !process.env.DATABASE_URL && process.env.VERCEL_ENV !== 'production';
 }
 
-function toFaqs(record: SanityPostDetailRecord): BlogFaq[] {
-	const faqs = (record.faqs ?? []).flatMap((faq, index) => {
-		const question = faq.question?.trim();
-		const answer = faq.answer?.trim();
-		return question && answer
-			? [{ id: faq._key ?? `faq-${index}`, question, answer }]
-			: [];
-	});
+const metaColumns = {
+	slug: blogPost.slug,
+	title: blogPost.title,
+	description: blogPost.description,
+	author: blogPost.author,
+	publishedAt: blogPost.publishedAt,
+	updatedAt: blogPost.updatedAt,
+};
 
-	return faqs.length > 0 ? faqs : faqsFromJsonLd(record.jsonLd);
-}
+type MetaRow = Pick<typeof blogPost.$inferSelect, keyof typeof metaColumns>;
 
-const fetchOptions = { next: { tags: ['blog'] } };
-
-function toPostMeta(record: SanityPostRecord): BlogPostMeta | null {
-	if (!record.slug || !record.title || !record.publishedAt) {
-		return null;
-	}
-
+function toPostMeta(row: MetaRow): BlogPostMeta {
 	return {
-		slug: record.slug,
-		title: record.title,
-		description: record.description ?? '',
-		publishedAt: record.publishedAt,
-		updatedAt: record.updatedAt ?? undefined,
-		author: record.author ?? 'Corsair Team',
+		slug: row.slug,
+		title: row.title,
+		description: row.description,
+		author: row.author,
+		// Null only on a draft (blog_post_published_at_check).
+		publishedAt: (row.publishedAt ?? row.updatedAt).toISOString(),
+		updatedAt: row.updatedAt.toISOString(),
 	};
 }
 
-export async function getAllPosts(): Promise<BlogPostMeta[]> {
-	const sanityClient = getSanityClient();
-
-	if (!sanityProjectId || !sanityClient) return [];
-
-	const records = await sanityClient.fetch<SanityPostRecord[]>(
-		allPostsQuery,
-		{},
-		fetchOptions,
-	);
-
-	return records
-		.map(toPostMeta)
-		.filter((post): post is BlogPostMeta => post !== null);
+function toPost(row: typeof blogPost.$inferSelect): BlogPost {
+	return {
+		...toPostMeta(row),
+		body: row.body,
+		metaTitle: row.metaTitle ?? undefined,
+		metaDescription: row.metaDescription ?? undefined,
+		keywords: row.keywords,
+		shareImage: row.shareImage ?? row.coverImage ?? undefined,
+		coverImage: row.coverImage ?? undefined,
+		faqs: row.faqs.map((faq, index) => ({ id: `faq-${index}`, ...faq })),
+	};
 }
 
-/** Every post with its body, newest first (for /llms-full.txt). */
+/**
+ * An empty table is a database that wasn't filled, not a site without a blog.
+ * Throwing keeps the last good pages, and the last good deployment, live.
+ */
+function filled<Row>(rows: Row[]): Row[] {
+	if (rows.length === 0) throw new Error('No published posts in blog_post');
+	return rows;
+}
+
+const isPublished = eq(blogPost.status, 'published');
+// The slug decides between posts published at the same moment.
+const newestFirst = [desc(blogPost.publishedAt), asc(blogPost.slug)];
+
+/** Every published post without its body, newest first. */
+export async function getAllPosts(): Promise<
+	Array<BlogPostMeta & { images: string[] }>
+> {
+	if (blogIsEmpty()) return [];
+
+	return unstable_cache(
+		async () => {
+			const rows = await db
+				.select({
+					...metaColumns,
+					shareImage: blogPost.shareImage,
+					coverImage: blogPost.coverImage,
+					body: blogPost.body,
+				})
+				.from(blogPost)
+				.where(isPublished)
+				.orderBy(...newestFirst);
+			return filled(rows).map((row) => ({
+				...toPostMeta(row),
+				images: postImages(row),
+			}));
+		},
+		['blog-posts-with-images'],
+		cached,
+	)();
+}
+
+/**
+ * Three recent posts other than `slug`, without their bodies. Never throws:
+ * a post renders without "Keep reading" rather than failing.
+ */
+export async function getRelatedPosts(slug: string): Promise<BlogPostMeta[]> {
+	const posts = await getAllPosts().catch(() => []);
+	return posts.filter((post) => post.slug !== slug).slice(0, 3);
+}
+
+/**
+ * Every post with its body, newest first (for /llms-full.txt). Not cached: it
+ * is over the 2 MB Next's data cache takes, and the one file made from it is.
+ */
 export async function getAllPostsWithBody(): Promise<
 	Array<BlogPostMeta & { body: PortableTextBlock[] }>
 > {
-	const sanityClient = getSanityClient();
+	if (blogIsEmpty()) return [];
 
-	if (!sanityProjectId || !sanityClient) return [];
-
-	const records = await sanityClient.fetch<SanityPostRecord[]>(
-		allPostsQuery,
-		{},
-		fetchOptions,
-	);
-
-	return records.flatMap((record) => {
-		const meta = toPostMeta(record);
-		return meta && record.body ? [{ ...meta, body: record.body }] : [];
-	});
+	const rows = await db
+		.select({ ...metaColumns, body: blogPost.body })
+		.from(blogPost)
+		.where(isPublished)
+		.orderBy(...newestFirst);
+	return filled(rows).map((row) => ({ ...toPostMeta(row), body: row.body }));
 }
 
+/** A published post, or null when there is none at this slug. */
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
-	const sanityClient = getSanityClient();
+	if (blogIsEmpty()) return null;
 
-	if (!sanityProjectId || !sanityClient) return null;
+	return unstable_cache(
+		async (): Promise<BlogPost | null> => {
+			const [row] = await db
+				.select()
+				.from(blogPost)
+				.where(and(eq(blogPost.slug, slug), isPublished));
+			if (!row) {
+				// "No such post" is only true of a table that has posts.
+				filled(
+					await db
+						.select({ slug: blogPost.slug })
+						.from(blogPost)
+						.where(isPublished)
+						.limit(1),
+				);
+				return null;
+			}
 
-	const record = await sanityClient.fetch<SanityPostDetailRecord | null>(
-		postBySlugQuery,
-		{ slug },
-		fetchOptions,
-	);
-
-	const meta = record ? toPostMeta(record) : null;
-
-	if (!meta || !record?.body) {
-		return null;
-	}
-
-	return {
-		...meta,
-		body: record.body,
-		metaTitle: record.metaTitle?.trim() || undefined,
-		metaDescription: record.metaDescription?.trim() || undefined,
-		keywords: (record.targetKeywords ?? []).filter(Boolean),
-		coverImage: hasAsset(record.coverImage) ? record.coverImage : undefined,
-		socialShareImage: hasAsset(record.socialShareImage)
-			? record.socialShareImage
-			: undefined,
-		faqs: toFaqs(record),
-	};
+			return toPost(row);
+		},
+		['blog-post', slug],
+		cached,
+	)();
 }
 
+/** A post as it was last saved, with what is only a draft. Only for its preview. */
+export async function getSavedPost(slug: string): Promise<BlogPost | null> {
+	const [row] = await db.select().from(blogPost).where(eq(blogPost.slug, slug));
+	return row ? toPost(draftOf(row) ?? row) : null;
+}
+
+/** The posts to build ahead of time. */
 export async function getAllSlugs(): Promise<string[]> {
-	const sanityClient = getSanityClient();
-
-	if (!sanityProjectId || !sanityClient) return [];
-
-	const records = await sanityClient.fetch<Array<{ slug: string | null }>>(
-		allPostSlugsQuery,
-		{},
-		fetchOptions,
-	);
-
-	return records
-		.map((record) => record.slug)
-		.filter((slug): slug is string => Boolean(slug));
+	const posts = await getAllPosts();
+	return posts.map((post) => post.slug);
 }
 
 export function formatPostDate(date: string) {

@@ -59,3 +59,97 @@ describe('request with responseHeader', () => {
 		await expect(call).rejects.toMatchObject({ body, message });
 	});
 });
+
+it('expands repeated path parameters while preserving literal and unknown segments', async () => {
+	reply(200, {});
+	await request(
+		{ ...config, ENCODE_PATH: encodeURIComponent },
+		{
+			method: 'GET',
+			url: '/{api-version}/{id}/{id}/{unknown}/{unfinished',
+			path: { id: 'a/b' },
+		},
+	);
+	expect(jest.mocked(globalThis.fetch).mock.calls.at(-1)?.[0]).toBe(
+		'https://api.example.com/1/a%2Fb/a%2Fb/{unknown}/{unfinished',
+	);
+	jest.restoreAllMocks();
+});
+
+it.each([
+	['45', 45000],
+	['Wed, 09 Dec 2026 00:00:45 GMT', 45000],
+	['Tuesday, 08-Dec-26 00:00:00 GMT', 0],
+	['Wed Dec  9 00:00:45 2026', 45000],
+	['invalid', undefined],
+])(
+	'reports Retry-After %s on an opted-in 503 without replaying',
+	async (header, expected) => {
+		jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 11, 9));
+		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response('{}', {
+				status: 503,
+				headers: {
+					'content-type': 'application/json',
+					'retry-after': String(header),
+					'x-ratelimit-reset': String(Date.UTC(2026, 11, 10) / 1000),
+				},
+			}),
+		);
+		await expect(
+			request(config, {
+				method: 'POST',
+				url: '/example',
+				includeServerRetryAfter: true,
+			}),
+		).rejects.toMatchObject({ status: 503, retryAfter: expected });
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('preserves bytes when a binary request also requires JSON', async () => {
+	reply(200, { ok: true });
+	await expect(
+		request(config, {
+			method: 'GET',
+			url: '/file',
+			responseType: 'binary',
+			requireJsonResponse: true,
+		}),
+	).resolves.toEqual({
+		bytes: new TextEncoder().encode('{"ok":true}'),
+		contentType: 'application/json',
+	});
+});
+
+it('distinguishes a successful 204 deletion from an invalid JSON body', async () => {
+	const options = {
+		method: 'DELETE',
+		url: '/resource',
+		requireJsonResponse: true,
+	} as const;
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(
+			new Response('{', {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response('{"ok":true}', {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			}),
+		);
+	try {
+		await expect(request(config, options)).resolves.toBeUndefined();
+		await expect(request(config, options)).rejects.toThrow(
+			'Expected a valid JSON response',
+		);
+		await expect(request(config, options)).resolves.toEqual({ ok: true });
+	} finally {
+		jest.restoreAllMocks();
+	}
+});

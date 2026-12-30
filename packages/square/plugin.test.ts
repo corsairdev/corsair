@@ -330,12 +330,14 @@ describe('Square plugin definition', () => {
 		);
 	});
 
-	it('offers an access token and OAuth, and needs nothing else', () => {
+	it("offers an access token, OAuth and Corsair's managed OAuth, and needs nothing else", () => {
 		expect(Object.keys(squareAuthConfig).sort()).toEqual([
 			'api_key',
+			'managed',
 			'oauth_2',
 		]);
 		expect(squareAuthConfig.api_key.account).toEqual([]);
+		expect(squareAuthConfig.managed.account).toEqual([]);
 		expect(plugin.authConfig).toBe(squareAuthConfig);
 		expect(plugin.endpointMeta).toBe(squareEndpointMeta);
 		expect(plugin.oauthConfig?.tokenUrl).toBe(

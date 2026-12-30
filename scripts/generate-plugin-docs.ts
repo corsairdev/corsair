@@ -16,30 +16,62 @@ import {
 	mkdirSync,
 	readdirSync,
 	readFileSync,
+	renameSync,
+	rmdirSync,
 	unlinkSync,
 	writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parse as parseYaml } from 'yaml';
+import { isMap, parseDocument } from 'yaml';
 import type {
 	DocSchemaShape,
 	DocsApiEndpoint,
 	DocsWebhook,
 	PluginDocsIntrospection,
 } from '../packages/corsair/core/inspect/index.ts';
-import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import type {
+	ApiDocSection,
+	ApiPageLimits,
+	DocsJson,
+	DocsNavEntry,
+	ReferenceSubpages,
+} from './api-docs-split.ts';
+import {
+	API_PAGE_LIMITS,
+	capTypeBlock,
+	fitsOnePage,
+	pageAnchors,
+	planApiPages,
+	SPLIT_PAGE_LIMITS,
+	shortSummary,
+	syncPluginReferenceTab,
+} from './api-docs-split.ts';
 import {
 	fieldSchemaCheck,
 	topLevelUnionMembers,
 	valueMatchesDocType,
 	zodObjectFields,
 } from './doc-type-match.ts';
-import { navInsertIndex } from './docs-nav-order.ts';
-import { formatExampleArgs, formatExampleKey, quoted } from './example-args.ts';
+import type { PluginCategory } from './docs-nav-order.ts';
+import {
+	groupPluginsTabByCategory,
+	navInsertIndex,
+	placePluginInCategory,
+} from './docs-nav-order.ts';
+import {
+	formatApiEndpointCallArgs,
+	formatExampleArgs,
+	formatExampleKey,
+	normalizeApiExampleEntry,
+	quoted,
+} from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
+import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
+import { needsKey } from './plugin-connect.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
+import { readShutDownOn } from './shut-down-date.mjs';
 
 /** Optional per-plugin overrides for the doc generator (next to package.json). */
 const PLUGIN_DOCS_FILE = 'plugin-docs.yaml';
@@ -60,7 +92,20 @@ type PluginDocsExampleCall =
 	  };
 
 type PluginDocsFile = {
+	/** Explicit opt-in for public plugins with no credentials or tenant setup. */
+	credentialFree?: boolean;
+	connect?: {
+		fields?: Record<
+			string,
+			{ required?: boolean; optional?: boolean; needed_for?: string }
+		>;
+		instead_of_key?: string[];
+		without_key?: 'ready' | 'choice';
+		needs_key?: string[];
+	};
 	displayName?: string;
+	/** Category id (scripts/plugin-categories.json); wins over that file's map. */
+	category?: string;
 	/** Overrides Mintlify frontmatter `description` when set. */
 	description?: string;
 	/**
@@ -81,6 +126,8 @@ type PluginDocsFile = {
 	 * `overviewNote` (.github/PLUGIN_PR_RULES.md, R10).
 	 */
 	deprecated?: boolean;
+	/** The day the vendor's service shut down (YYYY-MM-DD), on a deprecated plugin. */
+	shutDownOn?: string;
 	/** The plugin id to use instead of a deprecated one. */
 	replacedBy?: string;
 	/**
@@ -88,13 +135,15 @@ type PluginDocsFile = {
 	 * Falls back to `managed` when offered, else the plugin's `defaultAuthType`.
 	 */
 	recommendedAuth?: string;
+	/** Plugin-specific Markdown for OAuth setup. Omit either entry to keep the standard instructions. */
+	authInstructions?: Partial<Record<'managed' | 'oauth_2', string>>;
 	/**
 	 * Construct-time factory options (+ optional note) shown in setup / auth tabs.
 	 * Also passed when invoking the factory for introspection (plugins that cannot
 	 * be constructed with `()`).
 	 */
 	factory?: {
-		/** Markdown shown above the factory snippet in auth tabs. */
+		/** Markdown shown once above multiple auth tabs or in the only tab. */
 		note?: string;
 		/** Options object passed to `plugin({ ... })` in docs snippets. */
 		options?: Record<string, unknown>;
@@ -302,18 +351,49 @@ function titleFromPackageDir(packageDir: string): string | undefined {
 	}
 }
 
-function readPluginDocsConfig(packageDir: string): PluginDocsFile {
-	const p = join(packageDir, PLUGIN_DOCS_FILE);
-	if (!existsSync(p)) return {};
+function loadPluginDocsConfig(
+	packageDir: string,
+): { ok: true; config: PluginDocsFile } | { ok: false; error: string } {
+	const file = join(packageDir, PLUGIN_DOCS_FILE);
+	let source: string;
 	try {
-		const doc = parseYaml(readFileSync(p, 'utf8')) as unknown;
-		if (doc && typeof doc === 'object' && !Array.isArray(doc)) {
-			return doc as PluginDocsFile;
-		}
-	} catch {
-		// ignore invalid yaml
+		source = readFileSync(file, 'utf8');
+	} catch (error) {
+		if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
+			return { ok: true, config: {} };
+		return { ok: false, error: 'Cannot read ' + file };
 	}
-	return {};
+	// Keep YAML values out of errors. Parser messages can include credential examples.
+	try {
+		const doc = parseDocument(source);
+		const problem = doc.errors[0];
+		if (problem) {
+			const line = problem.linePos?.[0]?.line;
+			return {
+				ok: false,
+				error:
+					'Invalid ' +
+					file +
+					(line ? ' at line ' + line : '') +
+					' (' +
+					problem.code +
+					')',
+			};
+		}
+		if (doc.contents === null) return { ok: true, config: {} };
+		if (!isMap(doc.contents))
+			return { ok: false, error: 'Expected a YAML mapping in ' + file };
+		return { ok: true, config: doc.toJS() as PluginDocsFile };
+	} catch {
+		return { ok: false, error: 'Invalid YAML in ' + file };
+	}
+}
+
+// A sidebar or replacement label may reference a different package. Its
+// own generation reports a bad file without aborting the rest of --all.
+function readPluginDocsConfig(packageDir: string): PluginDocsFile {
+	const result = loadPluginDocsConfig(packageDir);
+	return result.ok ? result.config : {};
 }
 
 /** When package.json / yaml do not set a title, split camelCase-ish ids for display. */
@@ -378,35 +458,21 @@ function readPackageMeta(packageDir: string): {
 	}
 }
 
-/**
- * Reads `PickAuth<'a' | 'b'>` (and similar) from the plugin entry source — same types authors use in `*PluginOptions`.
- */
-function inferAuthTypesFromPluginSource(source: string): string[] {
-	const re = /PickAuth<\s*([^>]+)\s*>/g;
+// Match the catalog's longest declared PickAuth union, ignoring examples in comments.
+function longestAuthUnion(unions: string[][]): string[] {
 	let best: string[] = [];
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(source)) !== null) {
-		const inner = m[1]!.replace(/\s+/g, ' ').trim();
-		const types = inner
-			.split('|')
-			.map((s) => s.trim().replace(/['"]/g, ''))
-			.filter((s): s is (typeof KNOWN_AUTH_TYPES)[number] =>
-				(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
-			);
-		if (types.length > best.length) {
-			best = types;
-		}
+	for (const offered of unions) {
+		const types = offered.filter((s) =>
+			(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
+		);
+		if (types.length > best.length) best = types;
 	}
 	return best;
 }
 
 function inferDefaultAuthTypeFromSource(source: string): string | undefined {
-	// Matches `const defaultAuthType = 'oauth_2'`, `const defaultAuthType: AuthTypes = 'oauth_2'`,
-	// and `const defaultAuthType: AuthTypes = 'api_key' as const` (optional `as const`).
-	const match = source.match(
-		/const\s+defaultAuthType\b\s*[^=]*=\s*['"](managed|oauth_2|api_key|bot_token)['"]\s*(?:as\s+const)?/,
-	);
-	return match?.[1];
+	const declared = declaredDefaultAuthType(source);
+	return KNOWN_AUTH_TYPES.find((method) => method === declared);
 }
 
 function authTypeHumanLabel(authType: string): string {
@@ -439,20 +505,58 @@ function authTypeCredentialInstructions(
 	authType: string,
 	title: string,
 	base: string,
-	pluginId: string,
+	connect: PluginDocsFile['connect'],
 ): string {
 	switch (authType) {
 		case 'managed':
 			return `No setup required. Corsair hosts the OAuth app for **${title}** — your tenants connect through Hub when they sign in.`;
 		case 'oauth_2':
 			return `Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your ${title} OAuth app.`;
-		// Corsair does not prompt for a key: a call without one throws
-		// AuthMissingError (with a connect link only when Hub or manual connect
-		// is set up). Say how the key gets stored instead.
 		case 'api_key':
-			return `Store the ${title} API key before the first call: \`pnpm corsair setup --plugin=${pluginId} --tenant=acme api_key=<your-key>\` (leave out \`--tenant\` without \`multiTenancy\`), or pass it as \`key\` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).`;
-		case 'bot_token':
-			return `Store the ${title} bot token before the first call: \`pnpm corsair setup --plugin=${pluginId} --tenant=acme bot_token=<your-token>\` (leave out \`--tenant\` without \`multiTenancy\`), or pass it as \`key\` in the plugin options. With Hub, each tenant enters their own token on the connect page. See [API key auth](/concepts/api-key).`;
+		case 'bot_token': {
+			// Use the same account fields as the connection form. Avoid putting
+			// credentials in shell history or exposing them in process arguments.
+			const extra = Object.entries(connect?.fields ?? {})
+				.filter(
+					([field, config]) => field !== authType && config?.required === true,
+				)
+				.map(([field]) => field);
+			const fields = (keys: string[]) =>
+				[...new Set(keys)].map((key) => '`' + key + '`').join(', ');
+			const alternatives =
+				authType === 'api_key' ? connect?.instead_of_key : undefined;
+			const primary = connect?.fields?.[authType];
+			if (connect?.without_key) {
+				const link = 'See [API key auth](/concepts/api-key).';
+				if (!primary?.needed_for)
+					return `Public reads run without a key, and no call uses one. ${link}`;
+				// Packagist changes need a username beside the token, though its reads need neither.
+				const beside = Object.entries(connect.fields ?? {})
+					.filter(([, config]) => config?.required || config?.needed_for)
+					.map(([field]) => field);
+				const stored = [fields([authType, ...beside])]
+					.concat(alternatives?.length ? fields(alternatives) : [])
+					.join(' or ');
+				return `Public reads run without a key. For ${escapeMdxText(primary.needed_for)}, store ${stored} for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. ${link}`;
+			}
+			const usePrimary = !primary?.optional && !primary?.needed_for;
+			const credentials = alternatives?.length
+				? [
+						usePrimary
+							? fields([
+									authType,
+									...extra.filter((field) => !alternatives.includes(field)),
+								])
+							: '',
+						fields([...alternatives, ...extra]),
+					]
+						.filter(Boolean)
+						.join(' or ')
+				: fields(usePrimary ? [authType, ...extra] : extra);
+			if (!credentials)
+				return `See [API key auth](/concepts/api-key) for connection options. Keep secrets out of shell arguments.`;
+			return `Before the first authenticated call, store the ${title} credentials for the selected tenant and account. Supply ${credentials}. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).`;
+		}
 		default:
 			return `See [Get Credentials](${base}/get-credentials) for provider-specific setup steps.`;
 	}
@@ -487,6 +591,28 @@ function fitDescription(full: string, short: string): string {
  */
 function pageTitleFrontmatter(title: string, sidebarTitle: string): string {
 	return `title: ${yamlDoubleQuotedScalar(title)}\nsidebarTitle: ${yamlDoubleQuotedScalar(sidebarTitle)}`;
+}
+
+/**
+ * Reference pages Google lists as "crawled, currently not indexed": per-resource
+ * API pages, database pages and webhook pages. They get a robots noindex meta
+ * tag: search engines skip them, while docs search, the assistant and llms.txt
+ * keep them (Mintlify's `noindex: true` would drop them from all three).
+ * Pages that had Search Console clicks in the 90 days to 2026-12-12 stay indexed.
+ */
+export const INDEXED_REFERENCE_PAGES = new Set([
+	'xquik/webhooks',
+	'contextsevenmcp/database',
+	'github/database',
+	'imgbb/database',
+]);
+
+export function noindexFrontmatter(
+	pluginId: string,
+	kind: 'api-resource' | 'database' | 'webhooks' | 'webhooks-group',
+): string {
+	if (INDEXED_REFERENCE_PAGES.has(`${pluginId}/${kind}`)) return '';
+	return '\nrobots: "noindex"';
 }
 
 function sortAuthTypesForTabs(
@@ -555,31 +681,6 @@ function normalizeExampleCall(
 			? raw.title.trim()
 			: undefined;
 	return { path, args, title };
-}
-
-function normalizeApiExampleEntry(raw: unknown): {
-	args?: Record<string, unknown>;
-	call?: string;
-} {
-	if (raw === null || raw === undefined) return {};
-	if (typeof raw !== 'object' || Array.isArray(raw)) return {};
-	const o = raw as Record<string, unknown>;
-	if (typeof o.call === 'string' && o.call.trim()) {
-		return { call: o.call.trim() };
-	}
-	if (o.args && typeof o.args === 'object' && !Array.isArray(o.args)) {
-		return { args: o.args as Record<string, unknown> };
-	}
-	if ('call' in o || 'args' in o) {
-		return { args: {} };
-	}
-	return { args: o };
-}
-
-function formatApiEndpointCallArgs(raw: unknown): string {
-	const { args, call } = normalizeApiExampleEntry(raw);
-	if (call) return call;
-	return formatExampleArgs(args);
 }
 
 function findEndpointByShortPath(
@@ -707,6 +808,34 @@ function validatePluginDocsConfig(
 	const prefix = `plugin-docs.yaml`;
 	const zodInputFor = (shortPath: string) =>
 		endpointSchemas?.[shortPath]?.input;
+
+	// YAML can hold any type here. Refuse it now, before any page is deleted.
+	const instructions: unknown = docsConfig.authInstructions ?? undefined;
+	if (instructions !== undefined) {
+		if (
+			!instructions ||
+			typeof instructions !== 'object' ||
+			Array.isArray(instructions)
+		) {
+			errors.push(
+				`${prefix}: authInstructions must map managed or oauth_2 to markdown text`,
+			);
+		} else {
+			for (const [authType, text] of Object.entries(instructions)) {
+				if (authType !== 'managed' && authType !== 'oauth_2')
+					errors.push(
+						`${prefix}: authInstructions."${authType}" is not managed or oauth_2`,
+					);
+				else if (text !== null && typeof text !== 'string')
+					errors.push(
+						`${prefix}: authInstructions.${authType} must be markdown text`,
+					);
+			}
+		}
+	}
+	const factoryNote: unknown = docsConfig.factory?.note ?? undefined;
+	if (factoryNote !== undefined && typeof factoryNote !== 'string')
+		errors.push(`${prefix}: factory.note must be markdown text`);
 
 	const recommended = docsConfig.recommendedAuth?.trim();
 	if (recommended && authTypes.length > 0 && !authTypes.includes(recommended)) {
@@ -937,12 +1066,42 @@ function resolveRecommendedAuth(
 	return authTypes[0];
 }
 
+function findApiExample(
+	apiExamples: PluginDocsFile['apiExamples'],
+	shortPath: string,
+) {
+	if (!apiExamples) return;
+	if (Object.hasOwn(apiExamples, shortPath)) return apiExamples[shortPath];
+	const target = shortPath.toLowerCase();
+	const key = Object.keys(apiExamples).find((k) => k.toLowerCase() === target);
+	return key === undefined ? undefined : apiExamples[key];
+}
+
 function formatTenantApiCall(
 	pluginId: string,
 	shortPath: string,
 	args: Record<string, unknown> | undefined,
+	apiExamples: PluginDocsFile['apiExamples'],
+	credentialFree = false,
 ): string {
-	return `const tenant = corsair.withTenant('acme');\nawait tenant.${pluginId}.api.${shortPath}(${formatExampleArgs(args)});`;
+	const entry = findApiExample(apiExamples, shortPath);
+	const callArgs = formatApiEndpointCallArgs(entry, args);
+	if (credentialFree)
+		return `await corsair.${pluginId}.api.${shortPath}(${callArgs});`;
+	// Raw API examples may read through corsair before updating a record.
+	// Bind that identifier locally without rewriting strings inside the expression.
+	if (
+		!args &&
+		normalizeApiExampleEntry(entry).call &&
+		/\bcorsair\b/.test(callArgs)
+	) {
+		return `const tenant = corsair.withTenant('acme');
+{
+    const corsair = tenant;
+    await corsair.${pluginId}.api.${shortPath}(${callArgs});
+}`;
+	}
+	return `const tenant = corsair.withTenant('acme');\nawait tenant.${pluginId}.api.${shortPath}(${callArgs});`;
 }
 
 function pluginFactorySnippet(
@@ -1015,7 +1174,29 @@ function formatWebhookHookSnippet(
 	return lines.join('\n');
 }
 
-function buildMainMdx(opts: {
+function credentialFreeProblem(
+	pluginId: string,
+	docsConfig: PluginDocsFile,
+	data: PluginDocsIntrospection,
+	authTypes: readonly string[],
+	defaultAuthType: string | undefined,
+	hasGetCredentials: boolean,
+): string | undefined {
+	if (docsConfig.credentialFree !== true) return;
+	if (
+		authTypes.length ||
+		defaultAuthType ||
+		docsConfig.recommendedAuth ||
+		docsConfig.connect ||
+		hasGetCredentials ||
+		data.db.length ||
+		data.webhooks.length
+	) {
+		return `Conflicting credential-free setup for ${pluginId}. Check auth, storage and webhook configuration.`;
+	}
+}
+
+export function buildMainMdx(opts: {
 	pluginId: string;
 	title: string;
 	exportKey: string;
@@ -1050,6 +1231,16 @@ function buildMainMdx(opts: {
 		docsConfig.recommendedAuth?.trim(),
 	);
 	const authOrdered = sortAuthTypesForTabs(authTypes, recommendedAuth);
+	const credentialFree = docsConfig.credentialFree === true;
+	const problem = credentialFreeProblem(
+		pluginId,
+		docsConfig,
+		data,
+		authTypes,
+		defaultAuthType,
+		hasGetCredentials,
+	);
+	if (problem) throw new Error(problem);
 	const {
 		read: exRead,
 		write: exWrite,
@@ -1067,7 +1258,18 @@ function buildMainMdx(opts: {
 
 	const bullets: string[] = [];
 	if (data.api.length > 0) {
-		bullets.push(`${data.api.length} typed API operations`);
+		const free = data.api.filter(
+			(ep) => !needsKey(docsConfig.connect, ep.shortPath),
+		).length;
+		bullets.push(
+			`${data.api.length} typed API operations${
+				free === 0
+					? ''
+					: free === data.api.length
+						? ', all of them without a key'
+						: `, ${free} of them without a key`
+			}`,
+		);
 	}
 	if (data.db.length > 0) {
 		const names = data.db.map((e) => `\`${e.entityName}\``).slice(0, 6);
@@ -1087,7 +1289,9 @@ function buildMainMdx(opts: {
 	}
 
 	const factoryOptions = docsConfig.factory?.options;
-	const factoryNote = docsConfig.factory?.note?.trim();
+	const factoryNote = escapeMdxText(docsConfig.factory?.note?.trim());
+	const sharedNote =
+		factoryNote && authOrdered.length > 1 ? `${factoryNote}\n\n` : '';
 
 	const setupPluginCall = pluginFactorySnippet(
 		exportKey,
@@ -1110,7 +1314,18 @@ function buildMainMdx(opts: {
 ${authOrdered
 	.map((t) => {
 		const label = authTabLabel(t, recommendedAuth);
-		const note = authTypeCredentialInstructions(t, title, base, pluginId);
+		const custom =
+			t === 'managed' || t === 'oauth_2'
+				? docsConfig.authInstructions?.[t]?.trim()
+				: undefined;
+		// A leading > is a Markdown quote. Hold it back from the escaping, which still covers every other >.
+		const note = custom
+			? escapeMdxText(
+					custom.replace(/^(?:> ?)+/gm, (quote) =>
+						quote.replaceAll('>', '\uE000'),
+					),
+				).replaceAll('\uE000', '>')
+			: authTypeCredentialInstructions(t, title, base, docsConfig.connect);
 		const callSnippet = pluginFactorySnippet(
 			exportKey,
 			t,
@@ -1118,7 +1333,8 @@ ${authOrdered
 			'',
 			factoryOptions,
 		);
-		const extraNote = factoryNote ? `\n\n${escapeMdxText(factoryNote)}` : '';
+		const extraNote =
+			factoryNote && authOrdered.length === 1 ? `\n\n${factoryNote}` : '';
 		return `<Tab title="${escapeAttr(label)}">
 
 ${note}${credentialsLink}${extraNote}
@@ -1138,7 +1354,7 @@ More: [${authTypeHumanLabel(t)}](${authConceptPath(t)})
 
 	const exampleRead = exRead
 		? `\`\`\`ts
-${formatTenantApiCall(pluginId, exRead.shortPath, readArgs)}
+${formatTenantApiCall(pluginId, exRead.shortPath, readArgs, docsConfig.apiExamples, credentialFree)}
 \`\`\`
 `
 		: '_No read-style endpoint inferred; pick any operation from the [API](' +
@@ -1146,18 +1362,18 @@ ${formatTenantApiCall(pluginId, exRead.shortPath, readArgs)}
 			'/api) reference._\n';
 
 	const exampleWrite = exWrite
-		? `\`\`\`ts
-${formatTenantApiCall(pluginId, exWrite.shortPath, writeArgs)}
+		? `**${writeTitle ?? '`' + exWrite.shortPath + '`'}**
+
+\`\`\`ts
+${formatTenantApiCall(pluginId, exWrite.shortPath, writeArgs, docsConfig.apiExamples, credentialFree)}
 \`\`\`
+
+
 `
-		: '_No write-style endpoint inferred; pick any operation from the [API](' +
-			base +
-			'/api) reference._\n';
+		: '';
 
 	const readHeading =
 		readTitle ?? (exRead ? `\`${exRead.shortPath}\`` : 'Read');
-	const writeHeading =
-		writeTitle ?? (exWrite ? `\`${exWrite.shortPath}\`` : 'Write');
 
 	// DB section
 	let dbSection = '';
@@ -1256,7 +1472,8 @@ See [Webhooks](${base}/webhooks) for every event path and payload shape, and [We
     Event paths, payloads, and \`webhookHooks\` examples.
   </Card>`);
 	}
-	cards.push(`  <Card title="Connect / OAuth" href="/management/connect">
+	if (!credentialFree)
+		cards.push(`  <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
   </Card>`);
 	cards.push(`  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
@@ -1268,20 +1485,22 @@ See [Webhooks](${base}/webhooks) for every event path and payload shape, and [We
   </Card>`);
 	}
 
-	return `---
-${pageTitleFrontmatter(`${title} plugin`, 'Overview')}
-description: ${yamlDoubleQuotedScalar(frontmatterDescription)}
----
+	const setup = credentialFree
+		? `\`\`\`bash
+pnpm add corsair ${npmPackageName}
+\`\`\`
 
-${deprecationWarning ? `${deprecationWarning}\n` : ''}${intro}
-${overviewNote ? `\n${escapeMdxText(overviewNote)}\n` : ''}
-**What you get:**
+\`\`\`ts
+import { createCorsair } from 'corsair';
+import { ${exportKey} } from '${npmPackageName}';
 
-${bullets.map((b) => `- ${b}`).join('\n')}
-
-## Setup
-
-<Steps>
+export const corsair = createCorsair({
+	plugins: [
+${setupPluginCall},
+	],
+});
+\`\`\``
+		: `<Steps>
 
 <Step title="Install">
 <CodeGroup>
@@ -1330,7 +1549,7 @@ With \`multiTenancy: true\`, scope calls with \`corsair.withTenant(id)\`. See [Q
 </Step>
 
 <Step title="Choose authentication">
-${authTabs}
+${sharedNote}${authTabs}
 
 </Step>
 
@@ -1347,7 +1566,21 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 </Step>
 
-</Steps>
+</Steps>`;
+	return `---
+${pageTitleFrontmatter(`${title} plugin`, 'Overview')}
+description: ${yamlDoubleQuotedScalar(frontmatterDescription)}
+---
+
+${deprecationWarning ? `${deprecationWarning}\n` : ''}${intro}
+${overviewNote ? `\n${escapeMdxText(overviewNote)}\n` : ''}
+**What you get:**
+
+${bullets.map((b) => `- ${b}`).join('\n')}
+
+## Setup
+
+${setup}
 
 ## Example API calls
 
@@ -1355,11 +1588,7 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ${exampleRead}
 
-**${writeHeading}**
-
-${exampleWrite}
-
-See the full list on the [API](${base}/api) page.
+${exampleWrite}See the full list on the [API](${base}/api) page.
 
 ${dbSection}${webhooksSection}## What's next
 
@@ -1507,11 +1736,17 @@ function prettifyTypeBlock(type: string): string {
 	return out.trim();
 }
 
+/**
+ * The full type, collapsed. Fenced as `text`, not `ts`: Mintlify highlights a
+ * `ts` block with one colored span per token, which made these blocks ~78% of
+ * a big API page's HTML (github/api/issues: 9.6 MB of content, 3.0 MB as
+ * text). Googlebot reads only the first 2 MB of a page's HTML.
+ */
 function renderTypeAccordionItem(label: string, fullType: string): string {
 	return `<Accordion title="${escapeAttr(`${label} full type`)}">
 
-\`\`\`ts
-${prettifyTypeBlock(fullType)}
+\`\`\`text
+${capTypeBlock(prettifyTypeBlock(fullType))}
 \`\`\`
 </Accordion>`;
 }
@@ -1590,13 +1825,69 @@ function methodKey(shortPath: string): string {
 	return i === -1 ? shortPath : shortPath.slice(i + 1);
 }
 
-function buildApiMdx(
+/** One operation's reference: heading, call, input and output. */
+function renderApiEndpoint(
+	pluginId: string,
+	ep: DocsApiEndpoint,
+	apiExamples: PluginDocsFile['apiExamples'],
+	apiNotes: PluginDocsFile['apiNotes'],
+	headingLevel: '##' | '###',
+	connect: PluginDocsFile['connect'],
+): string {
+	const method = methodKey(ep.shortPath);
+	const risk =
+		ep.riskLevel !== undefined
+			? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}${
+					connect?.without_key
+						? ` · **Key:** ${needsKey(connect, ep.shortPath) ? 'needed' : 'not needed'}`
+						: ''
+				}`
+			: '';
+	const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
+	const [, ...pathParts] = ep.path.split('.');
+	const callExpr = `corsair.${pluginId}.${pathParts.join('.')}`;
+	const callArgs = formatApiEndpointCallArgs(
+		findApiExample(apiExamples, ep.shortPath),
+	);
+	return [
+		`${headingLevel} ${method}`,
+		'',
+		`\`${ep.shortPath}\`${desc}${risk}`,
+		'',
+		'```ts',
+		`await ${callExpr}(${callArgs});`,
+		'```',
+		'',
+		formatSchemaShape(ep.input, 'Input', apiNotes?.[ep.shortPath]),
+		formatSchemaShape(ep.output, 'Output'),
+		'---',
+		'',
+	].join('\n');
+}
+
+const API_INTRO_INFO = `<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>`;
+
+/**
+ * `api.mdx` or `webhooks.mdx`, plus `api/<slug>.mdx` or `webhooks/<slug>.mdx`
+ * pages when one page would be too big.
+ */
+type SplitDocsOutput = {
+	index: string;
+	pages: { slug: string; mdx: string }[];
+};
+
+export function buildApiMdx(
 	pluginId: string,
 	title: string,
 	data: PluginDocsIntrospection,
 	apiExamples: PluginDocsFile['apiExamples'],
 	apiNotes?: PluginDocsFile['apiNotes'],
-): string {
+	limits: ApiPageLimits = API_PAGE_LIMITS,
+	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
+	connect?: PluginDocsFile['connect'],
+): SplitDocsOutput {
 	const byGroup = new Map<string, typeof data.api>();
 	for (const ep of data.api) {
 		const g = groupKey(ep.shortPath);
@@ -1604,38 +1895,8 @@ function buildApiMdx(
 		byGroup.get(g)!.push(ep);
 	}
 	const groupNames = [...byGroup.keys()].sort((a, b) => a.localeCompare(b));
-
-	const sections: string[] = [];
 	for (const g of groupNames) {
-		const endpoints = byGroup.get(g)!;
-		endpoints.sort((a, b) => a.shortPath.localeCompare(b.shortPath));
-		sections.push(`## ${resourceTitle(g)}`);
-		sections.push('');
-		for (const ep of endpoints) {
-			const method = methodKey(ep.shortPath);
-			const risk =
-				ep.riskLevel !== undefined
-					? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}`
-					: '';
-			const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
-			sections.push(`### ${method}`);
-			sections.push('');
-			sections.push(`\`${ep.shortPath}\`${desc}${risk}`);
-			sections.push('');
-			const [, ...pathParts] = ep.path.split('.');
-			const callExpr = `corsair.${pluginId}.${pathParts.join('.')}`;
-			const callArgs = formatApiEndpointCallArgs(apiExamples?.[ep.shortPath]);
-			sections.push('```ts');
-			sections.push(`await ${callExpr}(${callArgs});`);
-			sections.push('```');
-			sections.push('');
-			sections.push(
-				formatSchemaShape(ep.input, 'Input', apiNotes?.[ep.shortPath]),
-			);
-			sections.push(formatSchemaShape(ep.output, 'Output'));
-			sections.push('---');
-			sections.push('');
-		}
+		byGroup.get(g)!.sort((a, b) => a.shortPath.localeCompare(b.shortPath));
 	}
 
 	const apiDescriptionShort = `API reference for ${title}: every \`${pluginId}.api.*\` operation with input and output types.`;
@@ -1643,17 +1904,186 @@ function buildApiMdx(
 		`API reference for the ${title} plugin in Corsair: every \`${pluginId}.api.*\` operation with its input and output types, taken from the plugin's Zod schemas.`,
 		apiDescriptionShort,
 	);
-	return `---
+
+	const sections: string[] = [];
+	for (const g of groupNames) {
+		sections.push(`## ${resourceTitle(g)}`);
+		sections.push('');
+		for (const ep of byGroup.get(g)!) {
+			sections.push(
+				renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '###', connect),
+			);
+		}
+	}
+	const onePage = `---
 ${pageTitleFrontmatter(`${title} API reference`, 'API')}
 description: ${yamlDoubleQuotedScalar(apiDescription)}
 ---
 
-<Info>
-**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
-</Info>
+${API_INTRO_INFO}
 
 ${sections.join('\n')}
 `;
+	if (fitsOnePage(onePage, limits)) {
+		return { index: onePage, pages: [] };
+	}
+
+	// Too big for one page: an index that lists every operation, and a page per
+	// resource. Operations sit under `##` there, since the page is the resource.
+	const endpointByKey = new Map<string, DocsApiEndpoint>();
+	// The limits count operations only; leave room for each page's
+	// frontmatter and intro so the whole page stays under them.
+	const pageLimits: ApiPageLimits = {
+		maxLines: splitLimits.maxLines - 100,
+		maxHtmlBytes: splitLimits.maxHtmlBytes - 20_000,
+	};
+	const plan = planApiPages(
+		groupNames.flatMap((g) =>
+			byGroup.get(g)!.map((ep) => {
+				endpointByKey.set(`${g}\u0000${methodKey(ep.shortPath)}`, ep);
+				return {
+					group: g,
+					method: methodKey(ep.shortPath),
+					text: renderApiEndpoint(
+						pluginId,
+						ep,
+						apiExamples,
+						apiNotes,
+						'##',
+						connect,
+					),
+				};
+			}),
+		),
+		pageLimits,
+	);
+	const base = `/plugins/${pluginId}/api`;
+
+	const pages = plan.map((page) => {
+		const resource = resourceTitle(page.group);
+		const partNote =
+			page.parts > 1 ? `, part ${page.part} of ${page.parts}` : '';
+		const sidebar =
+			page.parts > 1 ? `${resource} (${page.part}/${page.parts})` : resource;
+		const count = page.sections.length;
+		const shortPathOf = (s: ApiDocSection) =>
+			endpointByKey.get(`${s.group}\u0000${s.method}`)!.shortPath;
+		const range =
+			page.parts > 1
+				? `This part has \`${shortPathOf(page.sections[0]!)}\` to \`${shortPathOf(page.sections.at(-1)!)}\`. `
+				: '';
+		const description = fitDescription(
+			`${title} API reference for ${resource}${partNote}: ${count} \`${pluginId}.api.*\` operation${count === 1 ? '' : 's'} with input and output types.`,
+			`${title} API: ${resource}${partNote}.`,
+		);
+		return {
+			slug: page.slug,
+			mdx: `---
+${pageTitleFrontmatter(`${title} API: ${resource}${partNote}`, sidebar)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'api-resource')}
+---
+
+<Info>
+${range}Part of the [${escapeMdxText(title)} API reference](${base}), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+${page.sections.map((s) => s.text).join('\n')}
+`,
+		};
+	});
+
+	// Every operation with a link to its section, and where it lives.
+	type IndexRow = { ep: DocsApiEndpoint; href: string };
+	const rowsByGroup = new Map<string, IndexRow[]>();
+	for (const page of plan) {
+		const anchors = pageAnchors(page.sections.map((s) => s.method));
+		const rows = rowsByGroup.get(page.group) ?? [];
+		page.sections.forEach((s, i) => {
+			rows.push({
+				ep: endpointByKey.get(`${s.group}\u0000${s.method}`)!,
+				href: `${base}/${page.slug}#${anchors[i]}`,
+			});
+		});
+		rowsByGroup.set(page.group, rows);
+	}
+	const resourceLinks = (g: string): string => {
+		const groupPages = plan.filter((p) => p.group === g);
+		return groupPages.length === 1
+			? `[${escapeMdxText(resourceTitle(g))}](${base}/${groupPages[0]!.slug})`
+			: groupPages.map((p) => `[part ${p.part}](${base}/${p.slug})`).join(', ');
+	};
+
+	// The index has to fit the same limits. The fullest layout that fits wins:
+	// a table of every operation with its risk and summary, then every
+	// operation as a bare link, then one row per resource.
+	const layouts: { intro: string; body: () => string[] }[] = [
+		{
+			intro: 'The tables below list every operation and link to its reference.',
+			body: () =>
+				groupNames.flatMap((g) => [
+					`## ${resourceTitle(g)}`,
+					'',
+					`Reference: ${resourceLinks(g)}`,
+					'',
+					'| Operation | Risk | Summary |',
+					'|-----------|------|---------|',
+					...rowsByGroup.get(g)!.map(({ ep, href }) => {
+						const risk =
+							ep.riskLevel !== undefined
+								? `\`${ep.riskLevel}\`${ep.irreversible ? ' · irreversible' : ''}`
+								: '—';
+						const summary =
+							escapeCell(escapeMdxText(shortSummary(ep.description))) || '—';
+						return `| [\`${escapeCell(ep.shortPath)}\`](${href}) | ${risk} | ${summary} |`;
+					}),
+					'',
+				]),
+		},
+		{
+			intro:
+				'Each resource below lists its operations, linked to their reference.',
+			body: () =>
+				groupNames.flatMap((g) => [
+					`## ${resourceTitle(g)}`,
+					'',
+					`Reference: ${resourceLinks(g)}`,
+					'',
+					rowsByGroup
+						.get(g)!
+						.map(({ ep, href }) => `[\`${methodKey(ep.shortPath)}\`](${href})`)
+						.join(' · '),
+					'',
+				]),
+		},
+		{
+			intro: 'The table below links each resource’s reference page.',
+			body: () => [
+				'| Resource | Operations | Reference |',
+				'|----------|-----------:|-----------|',
+				...groupNames.map(
+					(g) =>
+						`| ${escapeCell(escapeMdxText(resourceTitle(g)))} | ${rowsByGroup.get(g)!.length} | ${resourceLinks(g)} |`,
+				),
+				'',
+			],
+		},
+	];
+	const opCount = data.api.length;
+	const indexPage = (layout: (typeof layouts)[number]) => `---
+${pageTitleFrontmatter(`${title} API reference`, 'API')}
+description: ${yamlDoubleQuotedScalar(apiDescription)}
+---
+
+${API_INTRO_INFO}
+
+${title} has ${opCount.toLocaleString('en-US')} operations, too many for one page, so each resource has its own page. ${layout.intro}
+
+${layout.body().join('\n')}`;
+	const index =
+		layouts.map(indexPage).find((page) => fitsOnePage(page, limits)) ??
+		indexPage(layouts.at(-1)!);
+
+	return { index, pages };
 }
 
 function buildDbMdx(
@@ -1671,7 +2101,7 @@ function buildDbMdx(
 		);
 		return `---
 ${pageTitleFrontmatter(`${title} database`, 'Database')}
-description: ${yamlDoubleQuotedScalar(description)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'database')}
 ---
 
 No local \`.search()\` operations are available for ${title}. To read its data, call the [API operations](/plugins/${pluginId}/api), which return what ${title} has at that moment.
@@ -1726,7 +2156,7 @@ No local \`.search()\` operations are available for ${title}. To read its data, 
 	);
 	return `---
 ${pageTitleFrontmatter(`${title} database`, 'Database')}
-description: ${yamlDoubleQuotedScalar(dbDescription)}
+description: ${yamlDoubleQuotedScalar(dbDescription)}${noindexFrontmatter(pluginId, 'database')}
 ---
 
 The ${title} plugin syncs data locally. Use \`corsair.${pluginId}.db.<entity>.search({ data, limit?, offset? })\` with the filters listed per entity.
@@ -1739,11 +2169,46 @@ ${blocks.join('\n')}
 `;
 }
 
-function buildWebhooksMdx(
+export function buildWebhooksMdx(
 	pluginId: string,
 	title: string,
 	data: PluginDocsIntrospection,
-): string {
+	limits: ApiPageLimits = API_PAGE_LIMITS,
+	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
+): SplitDocsOutput {
+	// Jira and Jira Service Management recognize overlapping issue events.
+	const route =
+		pluginId === 'jira' || pluginId === 'jiraservicemanagement'
+			? `, { plugin: '${pluginId}' }`
+			: '';
+	const handlerPath = route ? 'api/webhook/' + pluginId : 'api/webhook';
+	const routingNote = route
+		? `Use a dedicated endpoint for ${title}. Set its subscription URL to \`/${handlerPath}\` on your server. Jira and Jira Service Management can send the same issue events, so give each its own URL and select the plugin from the route.
+
+Keep an existing shared endpoint on \`processWebhook(corsair, headers, body, query)\` so Corsair can dispatch deliveries to all configured plugins.\n\n`
+		: '';
+	const accountRoute =
+		pluginId === 'jiraservicemanagement'
+			? `
+### Multiple service desk accounts
+
+The tenant-only handler above assumes one account per tenant. With multiple accounts, configure a separate route and unique signing secret for each subscription. Enable \`multiTenancy\` and \`multiAccount\`. Replace the block from \`const query\` through \`const result\` in the handler above. Give each route its own pair of server environment variables by changing the \`JSM_\` prefix for each subscription. Set \`JSM_ACCOUNT_ID\` to the Corsair account row ID. Never accept an account or tenant override from the request.
+
+\`\`\`ts
+const tenantId = process.env.JSM_TENANT_ID?.trim();
+const accountId = process.env.JSM_ACCOUNT_ID?.trim();
+if (!tenantId || !accountId) {
+    return Response.json({ success: false }, { status: 503 });
+}
+const body = await request.text();
+const result = await processWebhook(corsair, headers, body, { tenantId }, {
+    plugin: 'jiraservicemanagement', accountId, accountRequired: true,
+});
+\`\`\`
+
+Keep the response handling above. If the account is disconnected, the handler refuses delivery instead of choosing another account.
+`
+			: '';
 	const entries = data.webhooks
 		.map((wh) => {
 			const shortPath = wh.path.replace(`${pluginId}.webhooks.`, '');
@@ -1751,6 +2216,7 @@ function buildWebhooksMdx(
 			return { wh, shortPath, segments };
 		})
 		.sort((a, b) => a.shortPath.localeCompare(b.shortPath));
+	type WebhookEntry = (typeof entries)[number];
 
 	const byGroup = new Map<string, typeof entries>();
 	for (const entry of entries) {
@@ -1758,6 +2224,47 @@ function buildWebhooksMdx(
 		if (!byGroup.has(group)) byGroup.set(group, []);
 		byGroup.get(group)!.push(entry);
 	}
+	const groupNames = [...byGroup.keys()].sort((a, b) => a.localeCompare(b));
+
+	const eventLabel = (entry: WebhookEntry): string =>
+		entry.segments.length > 1
+			? entry.segments.slice(1).map(resourceTitle).join(' · ')
+			: resourceTitle(entry.shortPath);
+
+	/** One event's reference: heading, path, payload, response and hook example. */
+	const renderEvent = (entry: WebhookEntry, headingLevel: '##' | '###') => {
+		const lines: string[] = [];
+		lines.push(`${headingLevel} ${eventLabel(entry)}`);
+		lines.push('');
+		lines.push(`\`${entry.shortPath}\``);
+		lines.push('');
+		// Escaped like API descriptions: `{channel_id}` or `<hook>` in raw text
+		// is an MDX expression or tag (woocommerce's page failed to build).
+		if (entry.wh.description) {
+			lines.push(escapeMdxText(entry.wh.description), '');
+		}
+		lines.push(formatSchemaShape(entry.wh.payload, 'Payload'));
+		if (entry.wh.responseType) {
+			const rt = entry.wh.responseType;
+			if (isObjectLikeType(rt)) {
+				lines.push('<AccordionGroup>');
+				lines.push(renderTypeAccordionItem('Response data', rt));
+				lines.push('</AccordionGroup>');
+				lines.push('');
+			} else {
+				lines.push(`**Response \`data\`:** \`${escapeCell(rt)}\`\n\n`);
+			}
+		}
+		lines.push('**`webhookHooks` example**');
+		lines.push('');
+		lines.push('```ts');
+		lines.push(entry.wh.usageExample);
+		lines.push('```');
+		lines.push('');
+		lines.push('---');
+		lines.push('');
+		return lines.join('\n');
+	};
 
 	type WebhookTreeNode = {
 		children: Map<string, WebhookTreeNode>;
@@ -1776,67 +2283,36 @@ function buildWebhooksMdx(
 		node.shortPath = entry.shortPath;
 	}
 
-	const overviewLines: string[] = [];
-	const renderTree = (node: WebhookTreeNode, depth: number): void => {
-		const keys = [...node.children.keys()].sort((a, b) => a.localeCompare(b));
-		for (const key of keys) {
-			const child = node.children.get(key)!;
-			const indent = '  '.repeat(depth);
-			if (child.shortPath) {
-				overviewLines.push(`${indent}- \`${key}\` (\`${child.shortPath}\`)`);
-			} else {
-				overviewLines.push(`${indent}- \`${key}\``);
-			}
-			renderTree(child, depth + 1);
-		}
-	};
-	renderTree(treeRoot, 0);
-
-	const blocks: string[] = [];
-	for (const group of [...byGroup.keys()].sort((a, b) => a.localeCompare(b))) {
-		const groupEntries = byGroup.get(group)!;
-		blocks.push(`## ${resourceTitle(group)}`);
-		blocks.push('');
-		for (const entry of groupEntries) {
-			const endpointLabel =
-				entry.segments.length > 1
-					? entry.segments.slice(1).map(resourceTitle).join(' · ')
-					: resourceTitle(entry.shortPath);
-			blocks.push(`### ${endpointLabel}`);
-			blocks.push('');
-			blocks.push(`\`${entry.shortPath}\``);
-			blocks.push('');
-			if (entry.wh.description) blocks.push(entry.wh.description, '');
-			blocks.push(formatSchemaShape(entry.wh.payload, 'Payload'));
-			if (entry.wh.responseType) {
-				const rt = entry.wh.responseType;
-				if (isObjectLikeType(rt)) {
-					blocks.push('<AccordionGroup>');
-					blocks.push(renderTypeAccordionItem('Response data', rt));
-					blocks.push('</AccordionGroup>');
-					blocks.push('');
+	/** The event tree; with `hrefOf`, each event links to its reference. */
+	const webhookMap = (hrefOf?: (shortPath: string) => string): string => {
+		const lines: string[] = [];
+		const renderTree = (node: WebhookTreeNode, depth: number): void => {
+			const keys = [...node.children.keys()].sort((a, b) => a.localeCompare(b));
+			for (const key of keys) {
+				const child = node.children.get(key)!;
+				const indent = '  '.repeat(depth);
+				if (child.shortPath) {
+					const name = hrefOf
+						? `[\`${key}\`](${hrefOf(child.shortPath)})`
+						: `\`${key}\``;
+					lines.push(`${indent}- ${name} (\`${child.shortPath}\`)`);
 				} else {
-					blocks.push(`**Response \`data\`:** \`${escapeCell(rt)}\`\n\n`);
+					lines.push(`${indent}- \`${key}\``);
 				}
+				renderTree(child, depth + 1);
 			}
-			blocks.push('**`webhookHooks` example**');
-			blocks.push('');
-			blocks.push('```ts');
-			blocks.push(entry.wh.usageExample);
-			blocks.push('```');
-			blocks.push('');
-			blocks.push('---');
-			blocks.push('');
-		}
-	}
+		};
+		renderTree(treeRoot, 0);
+		return lines.join('\n');
+	};
 
 	const whDescription = fitDescription(
 		`${title} incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data.`,
 		`${title} incoming webhooks: event paths, payloads, and response data.`,
 	);
-	return `---
+	const page = (map: string, events: string) => `---
 ${pageTitleFrontmatter(`${title} webhooks`, 'Webhooks')}
-description: ${yamlDoubleQuotedScalar(whDescription)}
+description: ${yamlDoubleQuotedScalar(whDescription)}${noindexFrontmatter(pluginId, 'webhooks')}
 ---
 
 The ${title} plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/${pluginId}/overview) for setup context and the exact URL shape).
@@ -1847,40 +2323,165 @@ The ${title} plugin handles incoming webhooks. Point your provider’s subscript
 
 ## Webhook map
 
-${overviewLines.join('\n')}
+${map}
 
 ## HTTP handler setup
 
-\`\`\`ts app/api/webhook/route.ts
+${routingNote}\`\`\`ts app/${handlerPath}/route.ts
 import { processWebhook } from "corsair";
 import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // With multiTenancy, give each tenant its own URL (/${handlerPath}?tenantId=acme):
     // the query says whose account, secret and hooks handle the delivery.
     const query = Object.fromEntries(new URL(request.url).searchParams);
     // The raw text, not request.json(): signatures are checked over the exact bytes sent.
     const body = await request.text();
-    const result = await processWebhook(corsair, headers, body, query);
+    const result = await processWebhook(corsair, headers, body, query${route});
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
-    // A refusal (bad signature) carries no status and answers 400; a handler
-    // that threw comes back with 500, so the sender retries it.
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
     const status =
-        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;${
+					pluginId === 'iterable'
+						? `
+    // Iterable retries 503 but does not retry 500.
+    const deliveryStatus = status === 500 ? 503 : status;`
+						: ''
+				}
     return Response.json(result.response ?? { success: true }, {
-        status,
+        ${pluginId === 'iterable' ? 'status: deliveryStatus,' : 'status,'}
         headers: result.responseHeaders,
     });
 }
 \`\`\`
-
+${accountRoute}
 ## Events
 
-${blocks.join('\n')}
+${events}
 `;
+
+	const blocks: string[] = [];
+	for (const group of groupNames) {
+		blocks.push(`## ${resourceTitle(group)}`);
+		blocks.push('');
+		for (const entry of byGroup.get(group)!) {
+			blocks.push(renderEvent(entry, '###'));
+		}
+	}
+	const onePage = page(webhookMap(), blocks.join('\n'));
+	if (fitsOnePage(onePage, limits)) {
+		return { index: onePage, pages: [] };
+	}
+
+	// Too big for one page (the same payload types repeat for every event): the
+	// map and handler setup stay here, and each group of events gets a page,
+	// with its events under `##`.
+	const pageLimits: ApiPageLimits = {
+		maxLines: splitLimits.maxLines - 100,
+		maxHtmlBytes: splitLimits.maxHtmlBytes - 20_000,
+	};
+	const entryByKey = new Map<string, WebhookEntry>();
+	const plan = planApiPages(
+		groupNames.flatMap((g) =>
+			byGroup.get(g)!.map((entry) => {
+				entryByKey.set(`${g}\u0000${entry.shortPath}`, entry);
+				return {
+					group: g,
+					method: entry.shortPath,
+					text: renderEvent(entry, '##'),
+				};
+			}),
+		),
+		pageLimits,
+	);
+	const base = `/plugins/${pluginId}/webhooks`;
+
+	const hrefByPath = new Map<string, string>();
+	const pages = plan.map((p) => {
+		const group = resourceTitle(p.group);
+		const pageEntries = p.sections.map(
+			(s) => entryByKey.get(`${s.group}\u0000${s.method}`)!,
+		);
+		const anchors = pageAnchors(pageEntries.map(eventLabel));
+		pageEntries.forEach((entry, i) => {
+			hrefByPath.set(entry.shortPath, `${base}/${p.slug}#${anchors[i]}`);
+		});
+		const partNote = p.parts > 1 ? `, part ${p.part} of ${p.parts}` : '';
+		const sidebar = p.parts > 1 ? `${group} (${p.part}/${p.parts})` : group;
+		const range =
+			p.parts > 1
+				? `This part has \`${pageEntries[0]!.shortPath}\` to \`${pageEntries.at(-1)!.shortPath}\`. `
+				: '';
+		const count = pageEntries.length;
+		const description = fitDescription(
+			`${title} webhooks for ${group}${partNote}: ${count} event${count === 1 ? '' : 's'} with payload and response types.`,
+			`${title} webhooks: ${group}${partNote}.`,
+		);
+		return {
+			slug: p.slug,
+			mdx: `---
+${pageTitleFrontmatter(`${title} webhooks: ${group}${partNote}`, sidebar)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'webhooks-group')}
+---
+
+<Info>
+${range}Part of the [${escapeMdxText(title)} webhooks reference](${base}), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+${p.sections.map((s) => s.text).join('\n')}
+`,
+		};
+	});
+
+	const groupLinks = (g: string): string => {
+		const groupPages = plan.filter((p) => p.group === g);
+		return groupPages.length === 1
+			? `[${escapeMdxText(resourceTitle(g))}](${base}/${groupPages[0]!.slug})`
+			: groupPages.map((p) => `[part ${p.part}](${base}/${p.slug})`).join(', ');
+	};
+	const eventCount = entries.length;
+	const index = page(
+		webhookMap((shortPath) => hrefByPath.get(shortPath)!),
+		[
+			`${title} has ${eventCount.toLocaleString('en-US')} webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.`,
+			'',
+			'| Group | Events | Reference |',
+			'|-------|-------:|-----------|',
+			...groupNames.map(
+				(g) =>
+					`| ${escapeCell(escapeMdxText(resourceTitle(g)))} | ${byGroup.get(g)!.length} | ${groupLinks(g)} |`,
+			),
+		].join('\n'),
+	);
+	return { index, pages };
+}
+
+/**
+ * Writes `<dir>/<slug>.mdx` for a split API or webhooks reference and removes
+ * pages a previous run left there (a resource renamed or merged back, or the
+ * whole reference fitting on one page again).
+ */
+function writeSubpages(
+	dir: string,
+	pages: { slug: string; mdx: string }[],
+): void {
+	const keep = new Set(pages.map((p) => `${p.slug}.mdx`));
+	if (existsSync(dir)) {
+		for (const f of readdirSync(dir)) {
+			if (f.endsWith('.mdx') && !keep.has(f)) unlinkSync(join(dir, f));
+		}
+		if (pages.length === 0 && readdirSync(dir).length === 0) {
+			rmdirSync(dir);
+		}
+	}
+	if (pages.length === 0) return;
+	mkdirSync(dir, { recursive: true });
+	for (const p of pages) {
+		writeFileSync(join(dir, `${p.slug}.mdx`), p.mdx, 'utf8');
+	}
 }
 
 function pluginMdxExists(pluginDir: string, basename: string): boolean {
@@ -1926,43 +2527,53 @@ function orderedPluginPageBasenames(pluginDir: string): string[] {
 	return out;
 }
 
-type DocsNavEntry = string | { group: string; pages: string[] };
-
-/** Sort key for plugin subgroups under navigation → Plugins → Plugins (display name). */
-function pluginNavGroupSortKey(entry: DocsNavEntry): string {
-	if (typeof entry === 'string') {
-		const m = /^plugins\/([^/]+)\//.exec(entry);
-		if (m) return titleCaseSegment(m[1]);
-		return entry;
-	}
-	if (entry && typeof entry === 'object' && 'group' in entry) {
-		return (entry as { group: string }).group;
-	}
-	return '';
+/** scripts/plugin-categories.json: the category list and each plugin's category. */
+function readPluginCategories(repoRoot: string): {
+	categories: PluginCategory[];
+	plugins: Record<string, string>;
+} {
+	const p = join(repoRoot, 'scripts/plugin-categories.json');
+	if (!existsSync(p)) return { categories: [], plugins: {} };
+	return JSON.parse(readFileSync(p, 'utf8'));
 }
 
-function pluginNavEntryMatches(entry: unknown, pluginId: string): boolean {
-	const prefix = `plugins/${pluginId}/`;
-	if (typeof entry === 'string') {
-		return entry.startsWith(prefix);
+/** Each package's plugin-docs.yaml `category:`, keyed by package folder. */
+function readYamlCategories(
+	repoRoot: string,
+	registry: ReturnType<typeof readPluginCategories>,
+): Record<string, string> {
+	const out: Record<string, string> = {};
+	const packagesDir = join(repoRoot, 'packages');
+	for (const dir of readdirSync(packagesDir)) {
+		// Same parser as the plugin being generated; an unknown id lands in Other.
+		const category = catalogCategory(
+			readPluginDocsConfig(join(packagesDir, dir)),
+			null,
+			registry,
+			dir,
+		);
+		if (category) out[dir] = category;
 	}
-	if (entry && typeof entry === 'object' && 'pages' in entry) {
-		const pages = (entry as { pages: string[] }).pages;
-		return Array.isArray(pages) && pages.some((p) => p.startsWith(prefix));
-	}
-	return false;
+	return out;
 }
 
 /**
  * Lists `plugins/<pluginId>/*.mdx` and updates `docs/docs.json` so the Mintlify sidebar
  * includes every page in Overview → Get credentials (if present) → API → Database → Webhooks → …
- * order, nested under the plugin display name. A new plugin goes in at its alphabetical place by
- * display name; other plugins' entries are left where they are.
+ * order, nested under the plugin display name, in its category's section of the Plugins tab
+ * (plugin-docs.yaml `category:`, else scripts/plugin-categories.json). A new plugin goes in at
+ * its alphabetical place by display name; other plugins' entries are left where they are.
+ *
+ * The pages of a split API or webhooks reference (`subpages`, the `api/<slug>` and
+ * `webhooks/<slug>` pages in order) go in a hidden tab of their own
+ * (`syncPluginReferenceTab`), not under the plugin's entry.
  */
-function syncPluginDocsJson(
+export function syncPluginDocsJson(
 	repoRoot: string,
 	pluginId: string,
 	displayGroupTitle: string,
+	subpages: ReferenceSubpages = { api: [], webhooks: [] },
+	yamlCategory?: string,
 ): void {
 	const pluginDir = join(repoRoot, 'docs/plugins', pluginId);
 	if (!existsSync(pluginDir)) {
@@ -1984,54 +2595,78 @@ function syncPluginDocsJson(
 		return;
 	}
 
-	const raw = readFileSync(docsJsonPath, 'utf8');
-	const doc = JSON.parse(raw) as {
-		navigation: {
-			tabs: {
-				tab: string;
-				groups: { group: string; pages: DocsNavEntry[] }[];
-			}[];
-		};
-	};
-
-	const pluginsTab = doc.navigation.tabs.find((t) => t.tab === 'Plugins');
-	const pluginsGroup = pluginsTab?.groups.find((g) => g.group === 'Plugins');
-	if (!pluginsGroup?.pages) {
-		console.warn(
-			'Could not find navigation.tabs → Plugins → group "Plugins"; skipping docs.json.',
-		);
-		return;
+	// Different plugins share this file. Reserve the update before reading it,
+	// then publish the complete replacement with a single rename.
+	const lockPath = docsJsonPath + '.lock';
+	try {
+		writeFileSync(lockPath, '', { flag: 'wx' });
+	} catch (error) {
+		if (error instanceof Error && 'code' in error && error.code === 'EEXIST') {
+			throw new Error(
+				`Another generator may be updating docs.json. Retry when it finishes. If no generator is running, remove ${lockPath} first.`,
+			);
+		}
+		throw error;
 	}
+	let published = false;
+	try {
+		const raw = readFileSync(docsJsonPath, 'utf8');
+		const doc = JSON.parse(raw) as DocsJson;
 
-	const { pages } = pluginsGroup;
-	const originalPluginPagesJson = JSON.stringify(pages);
-	const newEntry: DocsNavEntry =
-		pagePaths.length === 1
-			? pagePaths[0]!
-			: { group: displayGroupTitle, pages: pagePaths };
+		const pluginsTab = doc.navigation.tabs.find((t) => t.tab === 'Plugins');
+		if (!pluginsTab) {
+			console.warn(
+				'Could not find navigation.tabs → Plugins; skipping docs.json.',
+			);
+			return;
+		}
 
-	// Touch only this plugin's entry. Re-sorting the whole list moved other
-	// plugins' groups (2Captcha, Raisely) on every run, so a docs PR for one
-	// plugin showed hundreds of unrelated docs.json lines.
-	const idx = pages.findIndex((e) => pluginNavEntryMatches(e, pluginId));
-	if (idx !== -1) {
-		pages[idx] = newEntry;
-	} else {
-		pages.splice(
-			navInsertIndex(
-				pages.map(pluginNavGroupSortKey),
-				pluginNavGroupSortKey(newEntry),
-			),
-			0,
+		const originalNavJson = JSON.stringify(doc.navigation);
+		const registry = readPluginCategories(repoRoot);
+		const { categories } = registry;
+		// plugin-docs.yaml `category:` wins over the map, as in the catalog.
+		const yamlCategories = pluginsTab.groups
+			? readYamlCategories(repoRoot, registry)
+			: {};
+		const categoryOf = (id: string) =>
+			id === pluginId && yamlCategory?.trim()
+				? yamlCategory.trim()
+				: (yamlCategories[id] ?? catalogCategory({}, null, registry, id));
+		// docs.json from before the Plugins tab was split by category.
+		groupPluginsTabByCategory(pluginsTab, categories, categoryOf);
+		const newEntry: DocsNavEntry =
+			pagePaths.length === 1
+				? pagePaths[0]!
+				: { group: displayGroupTitle, pages: pagePaths };
+		// Touches only this plugin's entry. Re-sorting a whole list moved other
+		// plugins' groups (2Captcha, Raisely) on every run, so a docs PR for one
+		// plugin showed hundreds of unrelated docs.json lines.
+		placePluginInCategory(
+			pluginsTab,
+			pluginId,
 			newEntry,
+			categoryOf(pluginId),
+			categories,
 		);
-	}
 
-	if (JSON.stringify(pages) === originalPluginPagesJson) {
-		return;
-	}
+		syncPluginReferenceTab(
+			doc,
+			pluginId,
+			displayGroupTitle,
+			subpages,
+			navInsertIndex,
+		);
 
-	writeFileSync(docsJsonPath, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
+		if (JSON.stringify(doc.navigation) === originalNavJson) {
+			return;
+		}
+
+		writeFileSync(lockPath, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
+		renameSync(lockPath, docsJsonPath);
+		published = true;
+	} finally {
+		if (!published) unlinkSync(lockPath);
+	}
 }
 
 type GeneratePluginDocsOpts = {
@@ -2040,7 +2675,7 @@ type GeneratePluginDocsOpts = {
 	skipMain: boolean;
 };
 
-async function generatePluginDocsForEntry(
+export async function generatePluginDocsForEntry(
 	root: string,
 	entryPath: string,
 	opts: GeneratePluginDocsOpts,
@@ -2076,7 +2711,9 @@ async function generatePluginDocsForEntry(
 
 	const packageDir = dirname(entryPath);
 	const packageDirName = basename(packageDir);
-	const docsConfig = readPluginDocsConfig(packageDir);
+	const loaded = loadPluginDocsConfig(packageDir);
+	if (!loaded.ok) return loaded;
+	const docsConfig = loaded.config;
 	const docsFactoryOptions =
 		docsConfig.factory?.options ??
 		DOCS_FACTORY_OPTIONS[exportKey] ??
@@ -2099,6 +2736,15 @@ async function generatePluginDocsForEntry(
 		};
 	}
 
+	if (
+		plugin.options?.authType != null &&
+		typeof plugin.options.authType !== 'string'
+	) {
+		return {
+			ok: false,
+			error: 'Invalid authentication method for ' + plugin.id,
+		};
+	}
 	const pluginId = plugin.id;
 	const title =
 		titleArg ??
@@ -2106,14 +2752,37 @@ async function generatePluginDocsForEntry(
 		titleFromPackageDir(packageDir) ??
 		humanizePluginId(pluginId);
 	const entrySource = readFileSync(entryPath, 'utf8');
-	const authTypes = inferAuthTypesFromPluginSource(entrySource);
+	const { offeredAuthTypes, offersSignIn, connectProblems } = await import(
+		'./plugin-connect.ts'
+	);
+	const authTypes = longestAuthUnion(offeredAuthTypes(entrySource));
 	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
+	// A literal method rules out public access, but does not describe the
+	// credentials required for setup. Keep it out of the generated auth tabs.
+	const selected = plugin.options?.authType;
+	let category: string | undefined;
+	try {
+		category = catalogCategory(
+			docsConfig,
+			{ source: entrySource, selected, config: plugin.authConfig },
+			readPluginCategories(root),
+			pluginId,
+		);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		return { ok: false, error: `Invalid plugin-docs.yaml: ${reason}` };
+	}
+	// Category-map opt-ins need the same standalone setup as YAML opt-ins.
+	if (category === 'publicdata') docsConfig.credentialFree = true;
 	const pkgMeta = readPackageMeta(packageDir);
 	const frontmatterDescription =
 		docsConfig.description?.trim() ??
 		pkgMeta.description ??
 		`${title} integration for Corsair.`;
 
+	const { introspectPluginForDocs } = await import(
+		'../packages/corsair/core/inspect/index.ts'
+	);
 	const result = introspectPluginForDocs([plugin], pluginId);
 	if (!result.ok) {
 		return { ok: false, error: result.error };
@@ -2130,6 +2799,55 @@ async function generatePluginDocsForEntry(
 			| Record<string, { input?: unknown } | undefined>
 			| undefined,
 	);
+	try {
+		readShutDownOn(docsConfig);
+	} catch (error) {
+		configErrors.push(error instanceof Error ? error.message : String(error));
+	}
+	// Reject the same malformed or unsupported credentials as the catalog,
+	// including literal-only factories with no PickAuth type in their source.
+	if (docsConfig.connect !== undefined) {
+		const { BASE_AUTH_FIELDS } = await import(
+			'../packages/corsair/core/auth/types.ts'
+		);
+		const selectedMethod = plugin.options?.authType ?? defaultAuthType;
+		const keyMethods = ['api_key', 'bot_token'] as const;
+		const auth = keyMethods
+			.filter((method) =>
+				authTypes.length
+					? authTypes.includes(method)
+					: selectedMethod === method,
+			)
+			.map((method) => ({
+				authType: method,
+				accountFields: [
+					...BASE_AUTH_FIELDS[method].account,
+					...(plugin.authConfig?.[method]?.account ?? []),
+				],
+			}));
+		configErrors.push(
+			...connectProblems(docsConfig.connect, {
+				auth,
+				api: docData.api,
+				signIn: offersSignIn(
+					entrySource,
+					selectedMethod ? [selectedMethod] : [],
+				),
+			}),
+		);
+	}
+	const outDir = join(docsRoot(root), pluginId);
+	const hasGetCredentials = pluginMdxExists(outDir, 'get-credentials');
+	// --skip-main still updates API pages, so check setup before any file changes.
+	const problem = credentialFreeProblem(
+		pluginId,
+		docsConfig,
+		docData,
+		authTypes,
+		defaultAuthType ?? plugin.options?.authType ?? undefined,
+		hasGetCredentials,
+	);
+	if (problem) configErrors.push(problem);
 	if (configErrors.length > 0) {
 		return {
 			ok: false,
@@ -2137,7 +2855,6 @@ async function generatePluginDocsForEntry(
 		};
 	}
 
-	const outDir = join(docsRoot(root), pluginId);
 	mkdirSync(outDir, { recursive: true });
 
 	const legacyMain = join(outDir, 'main.mdx');
@@ -2162,7 +2879,7 @@ async function generatePluginDocsForEntry(
 				authTypes,
 				defaultAuthType,
 				docsConfig,
-				hasGetCredentials: pluginMdxExists(outDir, 'get-credentials'),
+				hasGetCredentials,
 				deprecationWarning: deprecationWarningMdx(
 					docsConfig,
 					replacementInfo(packageDir, docsConfig.replacedBy),
@@ -2172,17 +2889,18 @@ async function generatePluginDocsForEntry(
 		);
 	}
 
-	writeFileSync(
-		join(outDir, 'api.mdx'),
-		buildApiMdx(
-			pluginId,
-			title,
-			docData,
-			docsConfig.apiExamples,
-			docsConfig.apiNotes,
-		),
-		'utf8',
+	const apiDocs = buildApiMdx(
+		pluginId,
+		title,
+		docData,
+		docsConfig.apiExamples,
+		docsConfig.apiNotes,
+		undefined,
+		undefined,
+		docsConfig.connect,
 	);
+	writeFileSync(join(outDir, 'api.mdx'), apiDocs.index, 'utf8');
+	writeSubpages(join(outDir, 'api'), apiDocs.pages);
 	writeFileSync(
 		join(outDir, 'database.mdx'),
 		buildDbMdx(pluginId, title, docData),
@@ -2190,22 +2908,38 @@ async function generatePluginDocsForEntry(
 	);
 
 	const webhooksMdxPath = join(outDir, 'webhooks.mdx');
-	if (docData.webhooks.length > 0) {
-		writeFileSync(
-			webhooksMdxPath,
-			buildWebhooksMdx(pluginId, title, docData),
-			'utf8',
-		);
+	const webhookDocs =
+		docData.webhooks.length > 0
+			? buildWebhooksMdx(pluginId, title, docData)
+			: undefined;
+	if (webhookDocs) {
+		writeFileSync(webhooksMdxPath, webhookDocs.index, 'utf8');
 	} else if (existsSync(webhooksMdxPath)) {
 		unlinkSync(webhooksMdxPath);
 	}
+	writeSubpages(join(outDir, 'webhooks'), webhookDocs?.pages ?? []);
 
-	syncPluginDocsJson(root, pluginId, title);
+	syncPluginDocsJson(
+		root,
+		pluginId,
+		title,
+		{
+			api: apiDocs.pages.map((p) => p.slug),
+			webhooks: webhookDocs?.pages.map((p) => p.slug) ?? [],
+		},
+		category,
+	);
 
 	const logBits = [
 		`${outDir}`,
 		`${docData.api.length} API · ${docData.db.length} DB · ${docData.webhooks.length} webhooks`,
 	];
+	if (apiDocs.pages.length > 0) {
+		logBits.push(`API split into ${apiDocs.pages.length} pages`);
+	}
+	if (webhookDocs && webhookDocs.pages.length > 0) {
+		logBits.push(`webhooks split into ${webhookDocs.pages.length} pages`);
+	}
 	if (skipMain) logBits.push('overview.mdx not written (--skip-main)');
 	console.log(logBits.join(' — '));
 
@@ -2274,7 +3008,9 @@ async function main() {
 	}
 }
 
-main().catch((e) => {
-	console.error(e);
-	process.exit(1);
-});
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+	main().catch((e) => {
+		console.error(e);
+		process.exit(1);
+	});
+}

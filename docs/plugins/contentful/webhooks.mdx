@@ -1,0 +1,1796 @@
+---
+title: "Contentful webhooks"
+sidebarTitle: "Webhooks"
+description: "Contentful incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Contentful plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/contentful/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `assets`
+  - `archived` (`assets.archived`)
+  - `autoSaved` (`assets.autoSaved`)
+  - `created` (`assets.created`)
+  - `deleted` (`assets.deleted`)
+  - `published` (`assets.published`)
+  - `saved` (`assets.saved`)
+  - `unarchived` (`assets.unarchived`)
+  - `unpublished` (`assets.unpublished`)
+- `contentTypes`
+  - `created` (`contentTypes.created`)
+  - `deleted` (`contentTypes.deleted`)
+  - `published` (`contentTypes.published`)
+  - `saved` (`contentTypes.saved`)
+  - `unpublished` (`contentTypes.unpublished`)
+- `entries`
+  - `archived` (`entries.archived`)
+  - `autoSaved` (`entries.autoSaved`)
+  - `created` (`entries.created`)
+  - `deleted` (`entries.deleted`)
+  - `published` (`entries.published`)
+  - `saved` (`entries.saved`)
+  - `unarchived` (`entries.unarchived`)
+  - `unpublished` (`entries.unpublished`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Assets
+
+### Archived
+
+`assets.archived`
+
+Receive a signed ContentManagement.Asset.archive event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        assets: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Auto Saved
+
+`assets.autoSaved`
+
+Receive a signed ContentManagement.Asset.auto_save event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        assets: {
+            autoSaved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`assets.created`
+
+Receive a signed ContentManagement.Asset.create event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        assets: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`assets.deleted`
+
+Receive a signed ContentManagement.Asset.delete event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        assets: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`assets.published`
+
+Receive a signed ContentManagement.Asset.publish event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        assets: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`assets.saved`
+
+Receive a signed ContentManagement.Asset.save event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        assets: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unarchived
+
+`assets.unarchived`
+
+Receive a signed ContentManagement.Asset.unarchive event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        assets: {
+            unarchived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unpublished
+
+`assets.unpublished`
+
+Receive a signed ContentManagement.Asset.unpublish event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        assets: {
+            unpublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Content Types
+
+### Created
+
+`contentTypes.created`
+
+Receive a signed ContentManagement.ContentType.create event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        contentTypes: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`contentTypes.deleted`
+
+Receive a signed ContentManagement.ContentType.delete event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        contentTypes: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`contentTypes.published`
+
+Receive a signed ContentManagement.ContentType.publish event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        contentTypes: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`contentTypes.saved`
+
+Receive a signed ContentManagement.ContentType.save event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        contentTypes: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unpublished
+
+`contentTypes.unpublished`
+
+Receive a signed ContentManagement.ContentType.unpublish event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        contentTypes: {
+            unpublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Entries
+
+### Archived
+
+`entries.archived`
+
+Receive a signed ContentManagement.Entry.archive event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        entries: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Auto Saved
+
+`entries.autoSaved`
+
+Receive a signed ContentManagement.Entry.auto_save event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        entries: {
+            autoSaved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`entries.created`
+
+Receive a signed ContentManagement.Entry.create event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        entries: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`entries.deleted`
+
+Receive a signed ContentManagement.Entry.delete event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        entries: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`entries.published`
+
+Receive a signed ContentManagement.Entry.publish event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        entries: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`entries.saved`
+
+Receive a signed ContentManagement.Entry.save event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        entries: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unarchived
+
+`entries.unarchived`
+
+Receive a signed ContentManagement.Entry.unarchive event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        entries: {
+            unarchived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unpublished
+
+`entries.unpublished`
+
+Receive a signed ContentManagement.Entry.unpublish event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: string,
+  space: {
+    sys: {
+      id: string
+    }
+  },
+  environment?: {
+    sys: {
+      id: string
+    }
+  },
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: string,
+    space: {
+      sys: {
+        id: string
+      }
+    },
+    environment?: {
+      sys: {
+        id: string
+      }
+    },
+    version?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+contentful({
+    webhookHooks: {
+        entries: {
+            unpublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

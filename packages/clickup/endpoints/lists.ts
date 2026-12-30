@@ -37,7 +37,7 @@ export async function list(
 	const { folder_id, ...query } = input;
 	const response = await makeClickupRequest<ListsListResponse>(
 		`folder/${folder_id}/list`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -57,7 +57,7 @@ export async function folderless(
 	const { space_id, ...query } = input;
 	const response = await makeClickupRequest<ListsFolderlessResponse>(
 		`space/${space_id}/list`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -76,7 +76,7 @@ export async function get(
 ): Promise<ListsGetResponse> {
 	const response = await makeClickupRequest<ListsGetResponse>(
 		`list/${input.list_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -96,7 +96,7 @@ export async function create(
 	const { folder_id, ...body } = input;
 	const response = await makeClickupRequest<ListsCreateResponse>(
 		`folder/${folder_id}/list`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -116,7 +116,7 @@ export async function createFolderless(
 	const { space_id, ...body } = input;
 	const response = await makeClickupRequest<ListsCreateFolderlessResponse>(
 		`space/${space_id}/list`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -136,7 +136,7 @@ export async function createFromTemplate(
 	const { folder_id, template_id } = input;
 	const response = await makeClickupRequest<ListsCreateFromTemplateResponse>(
 		`folder/${folder_id}/list_template/${template_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'POST' },
 	);
 
@@ -156,7 +156,7 @@ export async function update(
 	const { list_id, ...body } = input;
 	const response = await makeClickupRequest<ListsUpdateResponse>(
 		`list/${list_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -175,7 +175,7 @@ export async function deleteFn(
 ): Promise<ListsDeleteResponse> {
 	const response = await makeClickupRequest<ListsDeleteResponse>(
 		`list/${input.list_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -194,7 +194,7 @@ export async function members(
 ): Promise<ListsMembersResponse> {
 	const response = await makeClickupRequest<ListsMembersResponse>(
 		`list/${input.list_id}/member`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -214,7 +214,7 @@ export async function commentsGet(
 	const { list_id, ...query } = input;
 	const response = await makeClickupRequest<ListsCommentsGetResponse>(
 		`list/${list_id}/comment`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -234,7 +234,7 @@ export async function commentsCreate(
 	const { list_id, ...body } = input;
 	const response = await makeClickupRequest<ListsCommentsCreateResponse>(
 		`list/${list_id}/comment`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -253,7 +253,7 @@ export async function viewsGet(
 ): Promise<ListsViewsGetResponse> {
 	const response = await makeClickupRequest<ListsViewsGetResponse>(
 		`list/${input.list_id}/view`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -273,7 +273,7 @@ export async function viewsCreate(
 	const { list_id, ...body } = input;
 	const response = await makeClickupRequest<ListsViewsCreateResponse>(
 		`list/${list_id}/view`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 

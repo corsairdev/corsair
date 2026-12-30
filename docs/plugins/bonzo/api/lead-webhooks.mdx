@@ -1,0 +1,243 @@
+---
+title: "Bonzo API: Lead Webhooks"
+sidebarTitle: "Lead Webhooks"
+description: "Bonzo API reference for Lead Webhooks: 6 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadWebhooks.create`
+
+Create a webhook that takes in leads from another system and files them in a campaign (sequence_id) or pipeline stage. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.leadWebhooks.create({
+	name: 'Website form',
+	business_id: '77',
+	enabled: true,
+	update_duplicates: false,
+	reattach_duplicates: false,
+	integration: 'custom',
+	run_enrichment: false,
+	run_scrubber: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `sequence_id` | `string \| number \| null` | No | Id of the sequence (campaign) that new leads join. campaigns.list has the ids. |
+| `pipeline_stage_id` | `string \| number \| null` | No | Id of the pipeline stage that new leads join. |
+| `business_id` | `string \| number` | Yes | Id of the company. account.get and companies.list have it. |
+| `enabled` | `boolean` | Yes | true takes in leads, false does not. |
+| `integration` | `bonzo \| mmi \| modex \| zillow \| hubspot \| mortech \| leadpops \| bankrate \| unbounce \| realtor.com \| leadpoint \| custom \| loansifter \| wikirealty \| loan_bright \| insellerate \| lending_tree \| zip_recruiter \| career_builder \| lending_tree_2 \| free_rate_update \| lower_my_bills \| retr \| retr_agent \| refinder \| banking_bridge \| monitor_base` | No | — |
+| `update_duplicates` | `boolean` | Yes | true lets a lead change the prospect that exists already. |
+| `reattach_duplicates` | `boolean` | Yes | true puts a prospect that exists already in the campaign again, so they get its messages from the start. |
+| `callback_url` | `string \| null` | No | Address Bonzo calls back. |
+| `run_scrubber` | `boolean` | No | Check each lead against do-not-call lists. Costs a Bonzo token for each prospect. Off unless you say true. Defaults to false. |
+| `run_enrichment` | `boolean` | No | Look up more details of each lead. Costs Bonzo tokens, 15 for each prospect. Off unless you say true. Defaults to false. |
+| `fields` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## delete
+
+`leadWebhooks.delete`
+
+Delete a webhook that takes in leads. Leads sent to it no longer arrive.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.leadWebhooks.delete({ webhook: '41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string \| number` | Yes | The webhook ID |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## get
+
+`leadWebhooks.get`
+
+Get one webhook that takes in leads.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.leadWebhooks.get({ webhook: '41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string \| number` | Yes | The webhook ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getOrCreate
+
+`leadWebhooks.getOrCreate`
+
+Get the webhook that takes in leads for an integration, or create it when there is none. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.leadWebhooks.getOrCreate({
+	name: 'Website form',
+	business_id: '77',
+	enabled: true,
+	update_duplicates: false,
+	reattach_duplicates: false,
+	integration: 'custom',
+	run_enrichment: false,
+	run_scrubber: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `sequence_id` | `string \| number \| null` | No | Id of the sequence (campaign) that new leads join. campaigns.list has the ids. |
+| `pipeline_stage_id` | `string \| number \| null` | No | Id of the pipeline stage that new leads join. |
+| `business_id` | `string \| number` | Yes | Id of the company. account.get and companies.list have it. |
+| `enabled` | `boolean` | Yes | true takes in leads, false does not. |
+| `integration` | `bonzo \| mmi \| modex \| zillow \| hubspot \| mortech \| leadpops \| bankrate \| unbounce \| realtor.com \| leadpoint \| custom \| loansifter \| wikirealty \| loan_bright \| insellerate \| lending_tree \| zip_recruiter \| career_builder \| lending_tree_2 \| free_rate_update \| lower_my_bills \| retr \| retr_agent \| refinder \| banking_bridge \| monitor_base` | No | — |
+| `update_duplicates` | `boolean` | Yes | true lets a lead change the prospect that exists already. |
+| `reattach_duplicates` | `boolean` | Yes | true puts a prospect that exists already in the campaign again, so they get its messages from the start. |
+| `callback_url` | `string \| null` | No | Address Bonzo calls back. |
+| `run_scrubber` | `boolean` | No | Check each lead against do-not-call lists. Costs a Bonzo token for each prospect. Off unless you say true. Defaults to false. |
+| `run_enrichment` | `boolean` | No | Look up more details of each lead. Costs Bonzo tokens, 15 for each prospect. Off unless you say true. Defaults to false. |
+| `fields` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## list
+
+`leadWebhooks.list`
+
+List the webhooks that take in leads from other systems.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.leadWebhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`leadWebhooks.update`
+
+Change a webhook that takes in leads. Send every value you want to keep, because Bonzo does not say what happens to those left out. The campaigns and pipeline stages of the account may text, email or call the prospect by themselves. run_enrichment and run_scrubber have to be sent, so that an update never switches off the do-not-call check by itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.leadWebhooks.update({
+	webhook: '41',
+	name: 'Website form',
+	business_id: '77',
+	enabled: true,
+	update_duplicates: false,
+	reattach_duplicates: false,
+	run_scrubber: false,
+	run_enrichment: false,
+	integration: 'custom',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string \| number` | Yes | The webhook ID |
+| `name` | `string` | Yes | — |
+| `sequence_id` | `string \| number \| null` | No | Id of the sequence (campaign) that new leads join. campaigns.list has the ids. |
+| `pipeline_stage_id` | `string \| number \| null` | No | Id of the pipeline stage that new leads join. |
+| `business_id` | `string \| number` | Yes | Id of the company. account.get and companies.list have it. |
+| `enabled` | `boolean` | Yes | true takes in leads, false does not. |
+| `integration` | `bonzo \| mmi \| modex \| zillow \| hubspot \| mortech \| leadpops \| bankrate \| unbounce \| realtor.com \| leadpoint \| custom \| loansifter \| wikirealty \| loan_bright \| insellerate \| lending_tree \| zip_recruiter \| career_builder \| lending_tree_2 \| free_rate_update \| lower_my_bills \| retr \| retr_agent \| refinder \| banking_bridge \| monitor_base` | No | — |
+| `update_duplicates` | `boolean` | Yes | true lets a lead change the prospect that exists already. |
+| `reattach_duplicates` | `boolean` | Yes | true puts a prospect that exists already in the campaign again, so they get its messages from the start. |
+| `callback_url` | `string \| null` | No | Address Bonzo calls back. |
+| `run_scrubber` | `boolean` | Yes | Check each lead against do-not-call lists. Costs a Bonzo token for each prospect. Send the value it has now, unless you want to change it: false lets leads in without the check. |
+| `run_enrichment` | `boolean` | Yes | Look up more details of each lead. Costs Bonzo tokens, 15 for each prospect. Send the value it has now, unless you want to change it. |
+| `fields` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+

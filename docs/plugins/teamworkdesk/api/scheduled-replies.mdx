@@ -1,0 +1,285 @@
+---
+title: "Teamwork Desk API: Scheduled Replies"
+sidebarTitle: "Scheduled Replies"
+description: "Teamwork Desk API reference for Scheduled Replies: 3 `teamworkdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teamwork Desk API reference](/plugins/teamworkdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`scheduledReplies.cancel`
+
+Cancel a scheduled reply, so that it is not sent. Only the person who scheduled it and administrators can.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamworkdesk.api.scheduledReplies.cancel({ scheduledReplyId: 64021 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledReplyId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`scheduledReplies.get`
+
+Get one scheduled reply with its text and time.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.scheduledReplies.get({ scheduledReplyId: 64021 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledReplyId` | `number \| string` | Yes | — |
+| `includes` | `(files \| scheduledemailsrefs \| timezones \| users \| all)[]` | No | Records to add under included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `scheduledemail` | `object` | Yes | — |
+| `sendNow` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduledemail full type">
+
+```text
+{
+  body?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  id?: string | number | null,
+  message?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  note?: string | number | null,
+  scheduledemailsrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  sendAt?: string | number | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  timezone?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  title?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  zone?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scheduledReplies.list`
+
+List the replies and tickets that wait for their time to be sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.scheduledReplies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, JsonValue>` | No | Filter by any of: body, createdAt, createdBy, deletedAt, deletedBy, id, message, note, sendAt, state, status, ticket, timezone, title, updatedAt, updatedBy, zone. |
+| `orderBy` | `string` | No | Field to sort by, such as updatedAt, createdAt, title, status, state, id. |
+| `orderMode` | `asc \| desc` | No | asc or desc. |
+| `includes` | `(files \| scheduledemailsrefs \| timezones \| users \| all)[]` | No | Records to add under included. |
+| `page` | `number` | No | Page to give, from 1. |
+| `pageSize` | `number` | No | How many to give on a page. pagination.pageSize shows what Desk used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `scheduledemails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  groups?: {
+    keys?: Record<string, JsonValue> | null,
+    values?: Record<string, JsonValue> | null
+  }[] | null,
+  truncated?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: {
+    count?: number | string | null,
+    hasMore?: boolean | number | string | null,
+    hasMorePages?: boolean | number | string | null,
+    page?: number | string | null,
+    pageOffset?: number | string | null,
+    pageSize?: number | string | null,
+    pages?: number | string | null,
+    records?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  hasMore?: boolean | number | string | null,
+  hasMorePages?: boolean | number | string | null,
+  page?: number | string | null,
+  pageOffset?: number | string | null,
+  pageSize?: number | string | null,
+  pages?: number | string | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scheduledemails full type">
+
+```text
+{
+  body?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  id?: string | number | null,
+  message?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  note?: string | number | null,
+  scheduledemailsrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  sendAt?: string | number | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  timezone?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  title?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  zone?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

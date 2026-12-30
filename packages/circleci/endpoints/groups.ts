@@ -14,8 +14,7 @@ const LABEL = 'group';
  * Confirmed live to answer 403 "Permission denied" on the development
  * account, even though reading the same collection succeeds. Not documented
  * as plan-gated: the cause was not narrowed between a plan restriction and a
- * personal-GitHub-account limitation (the same ambiguity the GraphQL
- * `organization(name:,vcsType:)` lookup showed). The operation is still
+ * personal-GitHub-account limitation. The operation is still
  * implemented and tested against a mocked 201, since a different
  * organization on a different plan may reach it successfully.
  */

@@ -1,0 +1,273 @@
+---
+title: "Open Exchange Rates API reference"
+sidebarTitle: "API"
+description: "API reference for Open Exchange Rates: every `openexchangerates.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getUsage
+
+`account.getUsage`
+
+Check plan features and remaining quota without returning the App ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.openexchangerates.api.account.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prettyprint` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status: string,
+  plan: {
+    name: string,
+    quota?: string,
+    update_frequency?: string,
+    features?: Record<string, boolean>
+  },
+  usage: {
+    requests: number,
+    requests_quota: number | null,
+    requests_remaining: number | null,
+    days_elapsed?: number,
+    days_remaining?: number,
+    daily_average?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Currencies
+
+### list
+
+`currencies.list`
+
+List currency codes and names, optionally including inactive currencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.openexchangerates.api.currencies.list({ show_inactive: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_alternative` | `boolean` | No | — |
+| `show_inactive` | `boolean` | No | — |
+| `prettyprint` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## Rates
+
+### convert
+
+`rates.convert`
+
+Calculate the converted amount and return the rate used.
+
+**Risk:** `read`
+
+```ts
+await corsair.openexchangerates.api.rates.convert({ value: 19999.95, from: 'GBP', to: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `prettyprint` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license` | `string` | No | — |
+| `disclaimer` | `string` | No | — |
+| `request` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `response` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  amount: number,
+  from: string,
+  to: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  timestamp: number,
+  rate: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getHistorical
+
+`rates.getHistorical`
+
+Get rates for a single UTC date.
+
+**Risk:** `read`
+
+```ts
+await corsair.openexchangerates.api.rates.getHistorical({ date: '2015-12-11', base: 'USD', symbols: 'EUR,GBP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string` | No | — |
+| `symbols` | `string` | No | — |
+| `show_alternative` | `boolean` | No | — |
+| `prettyprint` | `boolean` | No | — |
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license` | `string` | No | — |
+| `disclaimer` | `string` | No | — |
+| `base` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `rates` | `Record<string, number>` | Yes | — |
+
+
+
+---
+
+### getLatest
+
+`rates.getLatest`
+
+Read current rates relative to the base currency.
+
+**Risk:** `read`
+
+```ts
+await corsair.openexchangerates.api.rates.getLatest({ symbols: 'EUR,GBP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string` | No | — |
+| `symbols` | `string` | No | — |
+| `show_alternative` | `boolean` | No | — |
+| `prettyprint` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license` | `string` | No | — |
+| `disclaimer` | `string` | No | — |
+| `base` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `rates` | `Record<string, number>` | Yes | — |
+
+
+
+---
+
+### getSeries
+
+`rates.getSeries`
+
+Read one inclusive date range. Each requested day consumes one API request, up to 31 per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.openexchangerates.api.rates.getSeries({ start: '2012-01-01', end: '2012-01-02', symbols: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string` | No | — |
+| `symbols` | `string` | No | — |
+| `show_alternative` | `boolean` | No | — |
+| `prettyprint` | `boolean` | No | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license` | `string` | No | — |
+| `disclaimer` | `string` | No | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `base` | `string` | Yes | — |
+| `rates` | `Record<string, Record<string, number>>` | Yes | — |
+
+
+
+---

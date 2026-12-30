@@ -1,0 +1,100 @@
+---
+title: "Service Fusion API: Availability"
+sidebarTitle: "Availability"
+description: "Service Fusion API reference for Availability: 1 `servicefusion.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Service Fusion API reference](/plugins/servicefusion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`availability.list`
+
+Find free time of technicians and crews, over 7 days at most. It needs the right to see workforce or crew management.
+
+**Risk:** `read`
+
+```ts
+await corsair.servicefusion.api.availability.list({
+	period_start_date: '2026-03-18',
+	period_end_date: '2026-03-22',
+	page: 2,
+	per_page: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `techs \| crews \| all` | No | Determines whether to return individual tech slots, crew slots, or both. The default is techs. |
+| `period_start_date` | `string` | Yes | Start of the date range (inclusive) in YYYY-MM-DD format. Required. |
+| `period_end_date` | `string` | Yes | End of the date range (inclusive) in YYYY-MM-DD format. Required. Must not be more than 7 days after period_start_date. |
+| `time_window_start_time` | `string` | No | Restrict results to slots that start at or after this time-of-day (HH:MM), applied across all days in the range. |
+| `time_window_end_time` | `string` | No | Restrict results to slots that end at or before this time-of-day (HH:MM), applied across all days in the range. Must be after time_window_start_time. |
+| `tech_ids` | `number \| string` | No | Comma-separated list of technician IDs to include. Must contain positive integers only. |
+| `crew_ids` | `number \| string` | No | Comma-separated list of crew IDs to include. Must contain positive integers only. |
+| `departments` | `string[]` | No | Case-insensitive partial match against the tech `department` field. Any of them is enough. For `scope=crews`, a crew is eligible if at least one member matches; all members are still shown in the response. |
+| `experience_level` | `string` | No | Comma-separated list of experience level integers (0–10). Multiple values are OR'd. For `scope=crews`, a crew is eligible if at least one member matches; all members are still shown in the response. |
+| `min_duration` | `number` | No | Minimum slot duration in minutes. Slots shorter than this value are excluded. |
+| `max_duration` | `number` | No | Maximum slot duration in minutes. Slots longer than this value are excluded. |
+| `ignore_work_schedule` | `0 \| 1` | No | When set to `1`, bypasses the per-technician work schedule check. The available window is defined entirely by time_window_start_time and time_window_end_time. |
+| `sort` | `(date \| duration \| -date \| -duration)[]` | No | Fields to sort by. A minus in front sorts downwards. The default is date. |
+| `page` | `number` | No | The page, from 1. |
+| `per_page` | `number` | No | Slots on a page, up to 100. The default is 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  date?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  duration_minutes?: number | string | null,
+  crew?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  techs?: {
+    id?: number | string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    department?: string | null,
+    experience_level?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null,
+  timezone?: string | null,
+  filters_applied?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

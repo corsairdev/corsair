@@ -30,7 +30,7 @@ export function SkillCard({
 	return (
 		<a
 			href={`/skills/${skill.slug}`}
-			className="flex min-w-0 flex-col gap-2.5 border border-[#1c1c1c1a] bg-white p-5 no-underline transition-colors hover:border-[#4a38f5] md:p-6"
+			className="flex min-w-0 flex-col gap-2.5 border border-border bg-card p-5 no-underline transition-colors hover:border-primary md:p-6"
 		>
 			<span className="flex min-h-6 items-center gap-1.5" aria-hidden>
 				{skill.required.map((id) => (
@@ -42,17 +42,17 @@ export function SkillCard({
 					</span>
 				))}
 			</span>
-			<h3 className="mt-1.5 text-lg font-medium tracking-[-0.015em] text-[#1c1c1c]">
+			<h3 className="mt-1.5 text-lg font-medium tracking-[-0.015em] text-foreground">
 				{skill.name}
 			</h3>
-			<p className="flex-1 text-[15px] leading-[1.5] text-[#1c1c1c99]">
+			<p className="flex-1 text-[15px] leading-[1.5] text-muted-foreground">
 				{skill.summary}
 			</p>
-			<span className="mt-1.5 flex justify-between gap-3 text-xs text-[#1c1c1c99]">
-				<span className="font-[family-name:var(--landing-font-mono)]">
+			<span className="mt-1.5 flex justify-between gap-3 text-xs text-muted-foreground">
+				<span className="font-[family-name:var(--font-code)]">
 					{skillWhen(skill)}
 				</span>
-				<span className="whitespace-nowrap text-[#4a38f5]">Set up →</span>
+				<span className="whitespace-nowrap text-primary">Set up →</span>
 			</span>
 		</a>
 	);

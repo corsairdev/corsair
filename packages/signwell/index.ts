@@ -36,6 +36,7 @@ import type { JsonObject, UnknownJson } from './json';
 import { isJsonObject } from './json';
 import { SignwellSchema } from './schema';
 import { DocumentWebhooks } from './webhooks';
+import { signwellWebhookContract } from './webhooks/contract';
 import { resolveWebhookId } from './webhooks/secret';
 import type { SignwellWebhookPayload } from './webhooks/types';
 import { SignwellWebhookPayloadSchema } from './webhooks/types';
@@ -557,6 +558,7 @@ export function signwell<const T extends SignwellPluginOptions>(
 		webhookHooks: options.webhookHooks,
 		endpoints: signwellEndpointsNested,
 		webhooks: signwellWebhooksNested,
+		webhookContract: signwellWebhookContract,
 		endpointMeta: signwellEndpointMeta,
 		endpointSchemas: signwellEndpointSchemas,
 		webhookSchemas: signwellWebhookSchemas,

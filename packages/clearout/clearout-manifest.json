@@ -1,0 +1,2565 @@
+{
+  "source": "https://docs.clearout.io/developers/api",
+  "fetched": "2026-12-09",
+  "operations": [
+    {
+      "id": "account.getCredits",
+      "method": "GET",
+      "path": "/v2/account/credits",
+      "tag": "Account",
+      "summary": "Get Remaining Credits",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "description": "Success response containing credits data",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Response status"
+          },
+          "data": {
+            "$ref": "CreditsDataType"
+          }
+        }
+      }
+    },
+    {
+      "id": "account.getLimits",
+      "method": "GET",
+      "path": "/v2/account/limits",
+      "tag": "Account",
+      "summary": "Get Service Limits",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "description": "Success response containing limits data",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Response status"
+          },
+          "data": {
+            "$ref": "LimitsDataType"
+          }
+        }
+      }
+    },
+    {
+      "id": "account.getPlans",
+      "method": "GET",
+      "path": "/v2/account/myplans",
+      "tag": "Account",
+      "summary": "Get Plans and Addons",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "description": "Success response containing plan details",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Response status"
+          },
+          "data": {
+            "$ref": "MyPlansDataType"
+          }
+        }
+      }
+    },
+    {
+      "id": "companies.lookupByDomain",
+      "method": "GET",
+      "path": "/v2/reverse_lookup/domain",
+      "tag": "Reverse Lookup",
+      "summary": "Reverse Lookup Domain",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Domain name to lookup",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "$ref": "ReverseLookupDomainSuccessResponseType"
+      }
+    },
+    {
+      "id": "companies.suggestDomains",
+      "method": "GET",
+      "path": "/public/companies/autocomplete",
+      "tag": "Autocomplete",
+      "summary": "Find Domains for Company",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A company name or domain or even the website URL",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["query"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": true
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "domains.lookupMx",
+      "method": "POST",
+      "path": "/v2/domain/resolve/mx",
+      "tag": "Misc Domain API",
+      "summary": "Find MX",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Find MX records for domain"
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Request wait time (in milliseconds), Maximum allowed wait time should not exceed 110000 milliseconds",
+            "default": 90000,
+            "maximum": 110000
+          }
+        },
+        "additionalProperties": false,
+        "required": ["domain"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "domain": {
+                "type": "string"
+              },
+              "mx_records": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "exchange": {
+                      "type": "string"
+                    },
+                    "priority": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "domains.lookupWhois",
+      "method": "POST",
+      "path": "/v2/domain/resolve/whois",
+      "tag": "Misc Domain API",
+      "summary": "Find Whois",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Find Whois record for domain"
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Request wait time (in milliseconds), Maximum allowed wait time should not exceed 110000 milliseconds",
+            "default": 90000,
+            "maximum": 110000
+          }
+        },
+        "additionalProperties": false,
+        "required": ["domain"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    {
+      "id": "emailFinder.find",
+      "method": "POST",
+      "path": "/v2/email_finder/instant",
+      "tag": "Email Finder",
+      "summary": "Instant Email Finder",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the person (eg:- Mr. Tony Stark or Robert Downey Jr.)"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Domain or Company name (eg:- marvel.com or Marvel Entertainment Company)"
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Request wait time (in milliseconds)",
+            "maximum": 180000,
+            "default": 30000
+          },
+          "queue": {
+            "type": "boolean",
+            "description": "Flag to indicate whether email discovery can be performed in background even after the request timed out, this will help to retrieve result later using queue id or downloaded from Clearout App -> My Activities. Setting 'false' will stop the email discovery immediately when timeout occured",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name", "domain"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "InstantEmailFinderSuccessResponseType"
+          },
+          {
+            "$ref": "InstantEmailFinderFailureResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emailFinder.getQueuedResult",
+      "method": "GET",
+      "path": "/v2/email_finder/instant/queue_status",
+      "tag": "Email Finder",
+      "summary": "Instant Email Finder Status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "qid": {
+            "type": "string",
+            "description": "Queue ID received as part of the instant email finder response object",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["qid"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "InstantEmailFinderStatusSuccessResponseType"
+          },
+          {
+            "$ref": "InstantEmailFinderStatusFailureResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emailVerifier.checkBusiness",
+      "method": "POST",
+      "path": "/v2/email/verify/business",
+      "tag": "Email Verify",
+      "summary": "Business Account Verify",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "BusinessAccountVerifySuccessResponseType"
+          },
+          {
+            "$ref": "BusinessAccountVerifyFailureResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emailVerifier.checkCatchAll",
+      "method": "POST",
+      "path": "/v2/email/verify/catchall",
+      "tag": "Email Verify",
+      "summary": "Catch-All Verify",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "CatchAllVerifySuccessResponseType"
+          },
+          {
+            "$ref": "CatchAllVerifyFailureResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emailVerifier.checkDisposable",
+      "method": "POST",
+      "path": "/v2/email/verify/disposable",
+      "tag": "Email Verify",
+      "summary": "Disposable Account Verify",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "DisposableVerifySuccessResponseType"
+          },
+          {
+            "$ref": "DisposableVerifyFailureResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emailVerifier.checkFree",
+      "method": "POST",
+      "path": "/v2/email/verify/free",
+      "tag": "Email Verify",
+      "summary": "Free Account Verify",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "FreeAccountVerifySuccessResponseType"
+          },
+          {
+            "$ref": "FreeAccountVerifyFailureResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emailVerifier.checkGibberish",
+      "method": "POST",
+      "path": "/v2/email/verify/gibberish",
+      "tag": "Email Verify",
+      "summary": "Gibberish Account Verify",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "GibberishAccountVerifySuccessResponseType"
+          },
+          {
+            "$ref": "GibberishAccountVerifyFailureResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emailVerifier.checkRole",
+      "method": "POST",
+      "path": "/v2/email/verify/role",
+      "tag": "Email Verify",
+      "summary": "Role Account Verify",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "RoleAccountVerifySuccessResponseType"
+          },
+          {
+            "$ref": "RoleAccountVerifyFailureResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emailVerifier.verify",
+      "method": "POST",
+      "path": "/v2/email_verify/instant",
+      "tag": "Email Verify",
+      "summary": "Instant Verify",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 180000,
+            "default": 130000,
+            "description": "Request wait time (in milliseconds), Maximum allowed wait time should not exceed 180,000 milliseconds"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "InstantVerifySuccessResponseType"
+          },
+          {
+            "$ref": "InstantVerifyFailureResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "finderLists.cancel",
+      "method": "POST",
+      "path": "/v2/email_finder/list/cancel",
+      "tag": "Email Finder",
+      "summary": "Bulk Finder Cancel",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "list_id": {
+            "type": "string",
+            "description": "Pass the value of bulk list_id property from response object"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["list_id"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "BulkCancelSuccessResponseType"
+          },
+          {
+            "$ref": "BulkFailureListNotAvailableResponseType"
+          },
+          {
+            "$ref": "BulkFailureListNotRunningResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "finderLists.delete",
+      "method": "POST",
+      "path": "/v2/email_finder/list/remove",
+      "tag": "Email Finder",
+      "summary": "Bulk Email Finder Removal",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "list_id": {
+            "type": "string",
+            "description": "Pass the value of bulk list_id property from response object"
+          },
+          "ignore_result": {
+            "type": "boolean",
+            "description": "Set this value to true when download request is in progress, otherwise list removal will be denied",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["list_id"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "BulkSuccessResponseType"
+          },
+          {
+            "$ref": "BulkFailureListNotAvailableResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "finderLists.download",
+      "method": "POST",
+      "path": "/v2/email_finder/download/result",
+      "tag": "Email Finder",
+      "summary": "Bulk Finder Result Download",
+      "request": "json",
+      "response": "file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "list_id": {
+            "type": "string",
+            "description": "Pass the value of bulk list_id property from response object"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["list_id"]
+      }
+    },
+    {
+      "id": "finderLists.getStatus",
+      "method": "GET",
+      "path": "/v2/email_finder/bulk/progress_status",
+      "tag": "Email Finder",
+      "summary": "Bulk Email Finder Progress Status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "list_id": {
+            "type": "string",
+            "description": "Pass the value of bulk list_id property from response object",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["list_id"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "BulkEmailFinderProgressStatusSuccessResponseType"
+          },
+          {
+            "$ref": "BulkEmailFinderProgressStatusFailureResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "finderLists.list",
+      "method": "POST",
+      "path": "/v2/email_finder/list",
+      "tag": "Email Finder",
+      "summary": "Get Email Finder List",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number of records to fetch (max 100)"
+          },
+          "start_after": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cursor for pagination. - Pass null for first request - Use `page_info.last_cursor` from previous response for next page"
+          },
+          "filter": {
+            "type": "object",
+            "description": "Filters to refine the email finder list results. If `filter` is omitted, lists created in the last 30 days (`ps_last_30_days_including_today`) are returned.",
+            "required": ["date_range"],
+            "properties": {
+              "date_range": {
+                "type": "string",
+                "description": "Select any one predefined date range to filter results based on `created_on`. Required when `filter` is provided.",
+                "enum": [
+                  "ps_today",
+                  "ps_yesterday",
+                  "ps_last_24_hours",
+                  "ps_this_week_mon_today",
+                  "ps_last_7_days_including_today",
+                  "ps_last_week_mon_sun",
+                  "ps_this_month",
+                  "ps_last_30_days"
+                ]
+              },
+              "processed": {
+                "type": "string",
+                "description": "Filter lists based on processing status. If not provided, results will include all processing statuses.",
+                "enum": [
+                  "non_processed",
+                  "processed",
+                  "in_progress",
+                  "cancelled"
+                ]
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["limit"]
+      },
+      "output": {
+        "$ref": "EmailFinderListResponse"
+      }
+    },
+    {
+      "id": "finderLists.start",
+      "method": "POST",
+      "path": "/v2/email_finder/bulk",
+      "tag": "Email Finder",
+      "summary": "Bulk Email Finder",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ignore_duplicate_file": {
+            "type": "boolean",
+            "description": "Whether to allow file with the same name and size that match with your recent upload",
+            "default": false
+          },
+          "csv": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 262144,
+            "description": "UTF-8 CSV text with one header row and at most 100 contact rows."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["csv"]
+      },
+      "output": {
+        "$ref": "BulkEmailFinderSuccessResponseType"
+      }
+    },
+    {
+      "id": "leads.lookupByEmail",
+      "method": "GET",
+      "path": "/v2/reverse_lookup/email",
+      "tag": "Reverse Lookup",
+      "summary": "Reverse Lookup Email Address",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email_address": {
+            "type": "string",
+            "description": "Email address to lookup",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email_address"]
+      },
+      "output": {
+        "$ref": "ReverseLookupEmailSuccessResponseType"
+      }
+    },
+    {
+      "id": "leads.lookupByProfile",
+      "method": "GET",
+      "path": "/v2/reverse_lookup/linkedin",
+      "tag": "Reverse Lookup",
+      "summary": "Reverse Lookup LinkedIn Profile",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "LinkedIn profile URL to lookup",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "ReverseLookupLinkedinSuccessResponseType"
+      }
+    },
+    {
+      "id": "names.validate",
+      "method": "POST",
+      "path": "/v2/name/validate",
+      "tag": "Name Validation",
+      "summary": "Name validate",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The full name or name string to validate."
+          },
+          "settings": {
+            "type": "object",
+            "description": "Optional validation settings.",
+            "properties": {
+              "gibberish_threshold": {
+                "type": "string",
+                "default": "high",
+                "description": "Adjusts the sensitivity of the AI model's gibberish detection. Allowed values are off, medium, high.",
+                "enum": ["off", "medium", "high"]
+              }
+            }
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Request timeout in milliseconds",
+            "minimum": 1000,
+            "maximum": 10000,
+            "default": 8000
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "$ref": "NameValidateSuccessResponseType"
+      }
+    },
+    {
+      "id": "verificationLists.cancel",
+      "method": "POST",
+      "path": "/v2/email_verify/list/cancel",
+      "tag": "Email Verify",
+      "summary": "Bulk Verify Cancel",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "list_id": {
+            "type": "string",
+            "description": "Pass the value of bulk list_id property from response object"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["list_id"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "BulkCancelSuccessResponseType"
+          },
+          {
+            "$ref": "BulkFailureListNotAvailableResponseType"
+          },
+          {
+            "$ref": "BulkFailureListNotRunningResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "verificationLists.delete",
+      "method": "POST",
+      "path": "/v2/email_verify/list/remove",
+      "tag": "Email Verify",
+      "summary": "Bulk Verify Result Removal",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "list_id": {
+            "type": "string",
+            "description": "Pass the value of bulk list_id property from response object"
+          },
+          "ignore_result": {
+            "type": "boolean",
+            "description": "Set this value to true when download request is in progress, otherwise list removal will be denied",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["list_id"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "BulkSuccessResponseType"
+          },
+          {
+            "$ref": "BulkFailureListNotAvailableResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "verificationLists.download",
+      "method": "POST",
+      "path": "/v2/download/result",
+      "tag": "Email Verify",
+      "summary": "Bulk Verify Result Download",
+      "request": "json",
+      "response": "file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "list_id": {
+            "type": "string",
+            "description": "Pass the value of bulk list_id property from response object"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["list_id"]
+      }
+    },
+    {
+      "id": "verificationLists.getStatus",
+      "method": "GET",
+      "path": "/v2/email_verify/bulk/progress_status",
+      "tag": "Email Verify",
+      "summary": "Bulk Verify Progress Status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "list_id": {
+            "type": "string",
+            "description": "Pass the value of bulk verify list_id property from response object",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["list_id"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "BulkVerifyProgressStatusSuccessResponseType"
+          },
+          {
+            "$ref": "BulkVerifyProgressStatusFailureResponseType"
+          },
+          {
+            "$ref": "BulkVerifyProgressStatusDailyLimitReachedResponseType"
+          },
+          {
+            "$ref": "BulkVerifyProgressStatusDeepVerifyRejectedResponseType"
+          }
+        ]
+      }
+    },
+    {
+      "id": "verificationLists.list",
+      "method": "POST",
+      "path": "/v2/email_verify/list",
+      "tag": "Email Verify",
+      "summary": "Get Email Verifier List",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "Number of records to fetch (max 100)",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "start_after": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cursor for pagination. - Pass null for first request - Use `page_info.last_cursor` from previous response"
+          },
+          "filter": {
+            "type": "object",
+            "description": "Filters to refine the email verifier list results. If `filter` is omitted, lists created in the last 30 days (`ps_last_30_days_including_today`) are returned.",
+            "required": ["date_range"],
+            "properties": {
+              "date_range": {
+                "type": "string",
+                "description": "Select any one predefined date range to filter results based on `created_on`. Required when `filter` is provided.",
+                "enum": [
+                  "ps_today",
+                  "ps_yesterday",
+                  "ps_last_24_hours",
+                  "ps_this_week_mon_today",
+                  "ps_last_7_days_including_today",
+                  "ps_last_week_mon_sun",
+                  "ps_this_month",
+                  "ps_last_30_days"
+                ]
+              },
+              "verified": {
+                "type": "string",
+                "description": "Filter lists based on verification status. If not provided, results will include all verification statuses.",
+                "enum": ["non_verified", "verified", "in_progress", "cancelled"]
+              },
+              "type": {
+                "type": "string",
+                "description": "Filter lists based on source type. If not provided, results will include all source types.",
+                "enum": [
+                  "upload",
+                  "leads",
+                  "mailchimp",
+                  "active_campaign",
+                  "moosend",
+                  "sendgrid",
+                  "automizy",
+                  "hubspot",
+                  "mailerlite",
+                  "clevertap",
+                  "apollo",
+                  "lemlist",
+                  "go_high_level",
+                  "kit",
+                  "zoho",
+                  "skylead"
+                ]
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "EmailVerifierListResponse"
+      }
+    },
+    {
+      "id": "verificationLists.start",
+      "method": "POST",
+      "path": "/v2/email_verify/bulk",
+      "tag": "Email Verify",
+      "summary": "Bulk Verify",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "optimize": {
+            "type": "string",
+            "enum": ["highest_accuracy", "fastest_turnaround"],
+            "description": "Choose highest_accuracy or fastest_turnaround. Clearout defaults to highest_accuracy.",
+            "default": "highest_accuracy"
+          },
+          "ignore_duplicate_file": {
+            "type": "boolean",
+            "description": "Whether to allow file with the same name and size that match with your recent upload",
+            "default": false
+          },
+          "csv": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 262144,
+            "description": "UTF-8 CSV text with one header row and at most 100 contact rows."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["csv"]
+      },
+      "output": {
+        "$ref": "BulkVerifySuccessResponseType"
+      }
+    }
+  ],
+  "definitions": {
+    "AddonType": {
+      "type": "object",
+      "description": "Addon subscription details",
+      "required": ["name", "status", "type"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the addon"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the addon",
+          "enum": ["active", "inactive", "suspended"]
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of the addon",
+          "enum": ["subscription", "one-time"]
+        },
+        "charge": {
+          "type": "string",
+          "description": "Charge information for the addon"
+        },
+        "next_charge_renewal": {
+          "type": "string",
+          "description": "Date of the next charge renewal"
+        }
+      }
+    },
+    "AddressType": {
+      "type": "object",
+      "properties": {
+        "full_address": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "country_code": {
+          "type": "string"
+        }
+      }
+    },
+    "ApiRateLimitType": {
+      "type": "object",
+      "description": "API rate limit information for a specific service",
+      "required": ["total", "remaining"],
+      "properties": {
+        "total": {
+          "type": "string",
+          "description": "Total API rate limit"
+        },
+        "remaining": {
+          "type": "string",
+          "description": "Remaining API rate limit"
+        },
+        "next_limit_reset": {
+          "type": "string",
+          "description": "Timestamp when the rate limit resets"
+        }
+      }
+    },
+    "BulkCancelSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "created_on": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkEmailFinderFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkEmailFinderProgressStatusFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkEmailFinderProgressStatusSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "progress_status": {
+              "type": "string"
+            },
+            "percentile": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "BulkEmailFinderSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "list_id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkFailureListNotAvailableResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkFailureListNotRunningResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkFinderResultDownloadFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkFinderResultDownloadResultFileExpiredResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkFinderResultDownloadSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "created_on": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkVerifyDailyLimitReachedResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkVerifyFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkVerifyProgressStatusDailyLimitReachedResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkVerifyProgressStatusDeepVerifyRejectedResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer",
+              "description": "3025 - the list exceeds your Deep Verify list size limit, 3024 - Deep Verify of the list would take longer than the allowed limit"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkVerifyProgressStatusFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkVerifyProgressStatusSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "progress_status": {
+              "type": "string",
+              "description": "Status of the verify request, e.g. 'running', 'completed'. Deep Verify lists report 'deep_verify_in_progress' between the two"
+            },
+            "percentile": {
+              "type": "integer",
+              "description": "Progress of the standard verification pass, stays at or near 100 while progress_status is 'deep_verify_in_progress'"
+            }
+          }
+        }
+      }
+    },
+    "BulkVerifyResultDownloadFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkVerifyResultDownloadResultFileExpiredResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkVerifyResultDownloadSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BulkVerifySuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "list_id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BusinessAccountVerifyFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "BusinessAccountVerifySuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "email_address": {
+              "type": "string"
+            },
+            "business_account": {
+              "type": "string"
+            },
+            "verified_on": {
+              "type": "string"
+            },
+            "time_taken": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "CatchAllVerifyFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "CatchAllVerifySuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "email_address": {
+              "type": "string"
+            },
+            "catchall": {
+              "type": "string"
+            },
+            "verified_on": {
+              "type": "string"
+            },
+            "time_taken": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "CompanyAddressType": {
+      "type": "object",
+      "properties": {
+        "full_address": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "country_code": {
+          "type": "string"
+        }
+      }
+    },
+    "CompanyLeadType": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "profile_picture": {
+          "type": "string"
+        },
+        "linkedin_url": {
+          "type": "string"
+        },
+        "addresses": {
+          "$ref": "CompanyAddressType"
+        }
+      }
+    },
+    "ConcurrencyLimitType": {
+      "type": "object",
+      "description": "Concurrency limit information for bulk operations",
+      "required": ["total", "remaining"],
+      "properties": {
+        "total": {
+          "type": "string",
+          "description": "Total concurrency limit"
+        },
+        "remaining": {
+          "type": "string",
+          "description": "Remaining concurrency limit"
+        }
+      }
+    },
+    "CreditsDataType": {
+      "type": "object",
+      "properties": {
+        "total_remaining_credits": {
+          "type": "integer",
+          "description": "Total credits available in the account (sum of pay_as_you_go, subscription and reccuring_credits)"
+        },
+        "plan_remaining_credits": {
+          "type": "object",
+          "description": "Remaining credits split by plan type",
+          "properties": {
+            "pay_as_you_go": {
+              "type": "integer",
+              "description": "Credits available from pay-as-you-go plan"
+            },
+            "subscription": {
+              "type": "integer",
+              "description": "Credits available from subscription plan"
+            },
+            "reccuring_credits": {
+              "type": "integer",
+              "description": "Credits available from recurring credit allocation"
+            }
+          }
+        },
+        "low_credit_balance_min_threshold": {
+          "type": "integer",
+          "description": "Minimum threshold to trigger low credit alert, 0 when low credit balance alert is disabled"
+        }
+      }
+    },
+    "DisposableVerifyFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "DisposableVerifySuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "email_address": {
+              "type": "string"
+            },
+            "disposable": {
+              "type": "string"
+            },
+            "verified_on": {
+              "type": "string"
+            },
+            "time_taken": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "EmailFinderListResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "list_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "description": "Source of the list"
+              },
+              "action_inprogress": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              },
+              "last_processed_on": {
+                "type": "string",
+                "nullable": true
+              },
+              "created_on": {
+                "type": "string"
+              },
+              "email_finder_result": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "integer"
+                  },
+                  "duplicate": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "percentage": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "found": {
+                    "type": "object",
+                    "properties": {
+                      "found": {
+                        "type": "integer"
+                      },
+                      "percentage": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "billable": {
+                    "type": "integer"
+                  },
+                  "business": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "percentage": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "role": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      },
+                      "percentage": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "confidence_score": {
+                    "type": "object",
+                    "properties": {
+                      "average": {
+                        "type": "integer",
+                        "description": "Average confidence score across the found emails"
+                      }
+                    }
+                  },
+                  "confidence_level": {
+                    "type": "string"
+                  },
+                  "time_taken": {
+                    "type": "integer",
+                    "description": "Time taken in milliseconds"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "page_info": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer"
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "last_cursor": {
+              "type": "string",
+              "nullable": true,
+              "description": "Use this value as `start_after` for next page"
+            }
+          }
+        }
+      }
+    },
+    "EmailVerifierListResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "list_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "description": "Source of the list"
+              },
+              "action_inprogress": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              },
+              "last_verified_on": {
+                "type": "string",
+                "nullable": true
+              },
+              "last_cancelled_on": {
+                "type": "string",
+                "nullable": true
+              },
+              "result_expires_on": {
+                "type": "string",
+                "nullable": true
+              },
+              "last_exported_on": {
+                "type": "string",
+                "nullable": true
+              },
+              "non_verified_list_expires_on": {
+                "type": "string",
+                "nullable": true
+              },
+              "last_analysed_on": {
+                "type": "string",
+                "nullable": true
+              },
+              "created_on": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "page_info": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer"
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "last_cursor": {
+              "type": "string",
+              "nullable": true,
+              "description": "Use this value as `start_after` for next page"
+            }
+          }
+        }
+      }
+    },
+    "EmailVerifyLimitsType": {
+      "type": "object",
+      "description": "Service-specific limits for email verify API",
+      "required": ["api_rate_limit"],
+      "properties": {
+        "api_rate_limit": {
+          "$ref": "ApiRateLimitType"
+        },
+        "bulk_concurrency_limit": {
+          "$ref": "ConcurrencyLimitType"
+        }
+      }
+    },
+    "FreeAccountVerifyFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "FreeAccountVerifySuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "email_address": {
+              "type": "string"
+            },
+            "free_account": {
+              "type": "string"
+            },
+            "verified_on": {
+              "type": "string"
+            },
+            "time_taken": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "GibberishAccountVerifyFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "GibberishAccountVerifySuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "email_address": {
+              "type": "string"
+            },
+            "gibberish": {
+              "type": "string"
+            },
+            "verified_on": {
+              "type": "string"
+            },
+            "time_taken": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "InstantEmailFinderFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "InstantEmailFinderStatusFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "InstantEmailFinderStatusSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "emails": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "email_address": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  },
+                  "business": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "first_name": {
+              "type": "string"
+            },
+            "last_name": {
+              "type": "string"
+            },
+            "full_name": {
+              "type": "string"
+            },
+            "domain": {
+              "type": "string"
+            },
+            "confidence_score": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            },
+            "company": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "found_on": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "InstantEmailFinderSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "emails": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "email_address": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  },
+                  "business": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "first_name": {
+              "type": "string"
+            },
+            "last_name": {
+              "type": "string"
+            },
+            "full_name": {
+              "type": "string"
+            },
+            "domain": {
+              "type": "string"
+            },
+            "confidence_score": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            },
+            "company": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "found_on": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "InstantVerifyFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "InstantVerifySuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Response Object status"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "email_address": {
+              "type": "string"
+            },
+            "safe_to_send": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "verified_on": {
+              "type": "string"
+            },
+            "time_taken": {
+              "type": "integer"
+            },
+            "sub_status": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "desc": {
+                  "type": "string"
+                }
+              }
+            },
+            "detail_info": {
+              "type": "object",
+              "properties": {
+                "mx_record": {
+                  "type": "string"
+                },
+                "smtp_provider": {
+                  "type": "string"
+                },
+                "account": {
+                  "type": "string"
+                },
+                "domain": {
+                  "type": "string"
+                }
+              }
+            },
+            "disposable": {
+              "type": "string"
+            },
+            "free": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            },
+            "gibberish": {
+              "type": "string"
+            },
+            "suggested_email_address": {
+              "type": "string"
+            },
+            "profile": {
+              "type": "string"
+            },
+            "bounce_type": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "LeadType": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "contructed_title": {
+          "type": "string"
+        },
+        "profile_picture": {
+          "type": "string"
+        },
+        "linkedin_url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "company_name": {
+          "type": "string"
+        },
+        "company_domain": {
+          "type": "string"
+        },
+        "addresses": {
+          "type": "array",
+          "items": {
+            "$ref": "AddressType"
+          }
+        },
+        "total_experience_in_months": {
+          "type": "integer"
+        }
+      }
+    },
+    "LimitsDataType": {
+      "type": "object",
+      "description": "Account service limits and concurrency restrictions",
+      "required": ["email_verify"],
+      "properties": {
+        "email_verify": {
+          "$ref": "EmailVerifyLimitsType"
+        }
+      }
+    },
+    "MyPlansDataType": {
+      "type": "object",
+      "description": "User's current plan and addons information",
+      "required": ["current_plan", "addons"],
+      "properties": {
+        "current_plan": {
+          "$ref": "PlanType"
+        },
+        "addons": {
+          "type": "array",
+          "description": "List of active addons for the account",
+          "items": {
+            "$ref": "AddonType"
+          }
+        }
+      }
+    },
+    "NameValidateSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Response Object status"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "input_name": {
+              "type": "string",
+              "description": "Original input name"
+            },
+            "status": {
+              "type": "string",
+              "description": "Validation status"
+            },
+            "profanity": {
+              "type": "boolean",
+              "description": "Whether the name contains profanity"
+            },
+            "gibberish": {
+              "type": "boolean",
+              "description": "Whether the name is gibberish"
+            },
+            "time_taken": {
+              "type": "integer",
+              "description": "Time taken to process in milliseconds"
+            }
+          }
+        }
+      }
+    },
+    "PlanType": {
+      "type": "object",
+      "description": "Plan information for the current subscription",
+      "required": ["name", "status", "type", "charge"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the plan"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the plan",
+          "enum": ["active", "inactive", "suspended"]
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of the plan",
+          "enum": ["subscription", "one-time"]
+        },
+        "charge": {
+          "type": "string",
+          "description": "Charge information for the plan"
+        },
+        "next_credit_allocation": {
+          "type": "string",
+          "description": "Date when next credits will be allocated"
+        },
+        "next_charge_renewal": {
+          "type": "string",
+          "description": "Date of the next charge renewal"
+        }
+      }
+    },
+    "ReverseLookupDomainSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Response Object status"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "lead": {
+              "$ref": "CompanyLeadType"
+            }
+          }
+        }
+      }
+    },
+    "ReverseLookupEmailSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Response Object status"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "email_address": {
+              "type": "string"
+            },
+            "lead": {
+              "$ref": "LeadType"
+            }
+          }
+        }
+      }
+    },
+    "ReverseLookupLinkedinSuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Response Object status"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "lead": {
+              "$ref": "LeadType"
+            }
+          }
+        }
+      }
+    },
+    "RoleAccountVerifyFailureResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "RoleAccountVerifySuccessResponseType": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "email_address": {
+              "type": "string"
+            },
+            "role_account": {
+              "type": "string"
+            },
+            "verified_on": {
+              "type": "string"
+            },
+            "time_taken": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  }
+}

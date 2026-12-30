@@ -1,0 +1,307 @@
+---
+title: "SumUp API: Sales"
+sidebarTitle: "Sales"
+description: "SumUp API reference for Sales: 3 `sumup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SumUp API reference](/plugins/sumup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sales.get`
+
+Get a sale. OAuth requires sales.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.sales.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `sale_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `currency` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `price` | `object \| null` | No | — |
+| `tax_mode` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `closed_at` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  code?: string | null,
+  scale?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  name?: string | null,
+  quantity?: number | null,
+  unit_of_measure?: {
+    group_id?: JsonValue | null,
+    unit_id?: JsonValue | null,
+    unit_ratio?: JsonValue | null
+  } | null,
+  service_type?: string | null,
+  note?: string | null,
+  price?: {
+    unit_amount?: JsonValue | null,
+    total_net_amount?: JsonValue | null,
+    total_gross_amount?: JsonValue | null,
+    taxes?: JsonValue | null,
+    discounts?: JsonValue | null,
+    total_net_amount_final?: JsonValue | null,
+    total_gross_amount_final?: JsonValue | null,
+    taxes_final?: JsonValue | null
+  } | null,
+  categories?: JsonValue[] | null,
+  modifiers?: JsonValue[] | null,
+  references?: {
+    catalog_source?: JsonValue | null,
+    catalog_reference?: JsonValue | null,
+    external_id?: JsonValue | null,
+    sku?: JsonValue | null
+  } | null,
+  features?: JsonValue[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  net_amount?: number | null,
+  gross_amount?: number | null,
+  cart_discounts?: {
+    id?: JsonValue | null,
+    description?: JsonValue | null,
+    level?: JsonValue | null,
+    source?: JsonValue | null,
+    value?: JsonValue | null,
+    net_amount?: JsonValue | null,
+    gross_amount?: JsonValue | null,
+    tax_amount?: JsonValue | null
+  }[] | null,
+  taxes?: {
+    id?: JsonValue | null,
+    name?: JsonValue | null,
+    percentage?: JsonValue | null,
+    net_amount?: JsonValue | null,
+    gross_amount?: JsonValue | null,
+    tax_amount?: JsonValue | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  channel?: string | null,
+  sub_channel?: string | null,
+  external_id?: string | number | null,
+  external_sub_channel_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  method?: string | null,
+  reference?: string | null,
+  type?: string | null,
+  amount?: number | null,
+  status?: string | null,
+  apm_type?: string | null,
+  card?: {
+    brand?: JsonValue | null,
+    type?: JsonValue | null,
+    last_4_digits?: JsonValue | null
+  } | null,
+  gift_card?: {
+    id?: JsonValue | null
+  } | null,
+  processed_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sales.list`
+
+List point-of-sale sales. Continue with the pagination_token returned by this same list. OAuth requires sales.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.sales.list({ merchant_code: 'MH4H92C7', pagination_limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `pagination_token` | `string` | No | — |
+| `pagination_limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  currency?: {
+    code?: JsonValue | null,
+    scale?: JsonValue | null
+  } | null,
+  name?: string | null,
+  note?: string | null,
+  items?: JsonValue[] | null,
+  price?: {
+    net_amount?: JsonValue | null,
+    gross_amount?: JsonValue | null,
+    cart_discounts?: JsonValue | null,
+    taxes?: JsonValue | null
+  } | null,
+  tax_mode?: string | null,
+  source?: {
+    channel?: JsonValue | null,
+    sub_channel?: JsonValue | null,
+    external_id?: JsonValue | null,
+    external_sub_channel_id?: JsonValue | null
+  } | null,
+  payments?: JsonValue[] | null,
+  created_at?: string | null,
+  closed_at?: string | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`sales.search`
+
+Search point-of-sale sales by time, channel and status. Keep filters unchanged when passing pagination_token. OAuth requires sales.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.sales.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start_date?: string,
+  end_date?: string,
+  sale_statuses?: CLOSED[],
+  payment_statuses?: (PAID | CHARGED_BACK)[],
+  sales_channels?: (POS | ONLINE_PAYMENTS | KIOSK | ONLINE_STORE | SOLO | ORDER_AND_PAY | INVOICE | BOOKINGS | ORDER_AGGREGATOR | SUBSCRIPTIONS | UNKNOWN)[],
+  pagination_token?: string,
+  pagination_limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  state?: string | null,
+  name?: string | null,
+  tax_mode?: string | null,
+  currency?: {
+    code?: JsonValue | null,
+    scale?: JsonValue | null
+  } | null,
+  total_amount?: number | null,
+  created_at?: string | null,
+  closed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,414 @@
+---
+title: "CloudPDF API reference"
+sidebarTitle: "API"
+description: "API reference for the CloudPDF plugin in Corsair: every `cloudpdf.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read upload, view and storage quotas.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudpdf.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationName` | `string` | Yes | — |
+| `plan` | `string` | Yes | — |
+| `allowedMonthlyUploads` | `number` | Yes | — |
+| `usedMonthlyUploads` | `number` | Yes | — |
+| `allowedMonthlyViews` | `number` | Yes | — |
+| `usedMonthlyViews` | `number` | Yes | — |
+| `allowedStorage` | `number` | Yes | — |
+| `usedStorage` | `number \| null` | No | — |
+
+
+
+---
+
+### verify
+
+`account.verify`
+
+Verify the key and identify the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudpdf.api.account.verify({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `Authorized` | Yes | — |
+| `organizationName` | `string` | Yes | — |
+
+
+
+---
+
+## Documents
+
+### create
+
+`documents.create`
+
+Create a document and obtain a private upload URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudpdf.api.documents.create({
+	name: 'sales.pdf',
+	tags: ['sales'],
+	defaultPermissions: { public: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `parentId` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `defaultPermissions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaultPermissions full type">
+
+```text
+{
+  public?: boolean,
+  search?: boolean,
+  selection?: boolean,
+  download?: NotAllowed | Allowed | EmailRequired,
+  info?: (email | name | organization | phone)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `file` | `object` | Yes | — |
+| `defaultPermissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  status: string,
+  documentId?: string | null,
+  size?: number | null,
+  thumbnail?: string | null,
+  uploadUrl: string
+}
+```
+</Accordion>
+
+<Accordion title="defaultPermissions full type">
+
+```text
+{
+  public?: boolean,
+  search?: boolean,
+  selection?: boolean,
+  download?: NotAllowed | Allowed | EmailRequired,
+  info?: (email | name | organization | phone)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`documents.get`
+
+Read current file status and document permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudpdf.api.documents.get({ id: '5e6665b0-c276-494f-abfc-01e7b1151461' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `file` | `object \| null` | No | — |
+| `defaultPermissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  status: string,
+  documentId?: string | null,
+  size?: number | null,
+  thumbnail?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="defaultPermissions full type">
+
+```text
+{
+  public?: boolean,
+  search?: boolean,
+  selection?: boolean,
+  download?: NotAllowed | Allowed | EmailRequired,
+  info?: (email | name | organization | phone)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`documents.update`
+
+Update the name, folder, tags or sharing settings of a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudpdf.api.documents.update({
+	id: '5e6665b0-c276-494f-abfc-01e7b1151461',
+	name: 'sales.pdf',
+	defaultPermissions: { download: 'NotAllowed', public: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `parentId` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `defaultPermissions` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="defaultPermissions full type">
+
+```text
+{
+  public: boolean,
+  search?: boolean,
+  selection?: boolean,
+  download: NotAllowed | Allowed | EmailRequired,
+  info?: (email | name | organization | phone)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `file` | `object \| null` | No | — |
+| `defaultPermissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  status: string,
+  documentId?: string | null,
+  size?: number | null,
+  thumbnail?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="defaultPermissions full type">
+
+```text
+{
+  public?: boolean,
+  search?: boolean,
+  selection?: boolean,
+  download?: NotAllowed | Allowed | EmailRequired,
+  info?: (email | name | organization | phone)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### completeUpload
+
+`files.completeUpload`
+
+Start processing after the PDF has been uploaded to storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudpdf.api.files.completeUpload({ id: '5e6665b0-c276-494f-abfc-01e7b1151461', fileId: '804ac929-7c46-404f-a166-72c6b3cea049', uploadCompleted: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `fileId` | `string` | Yes | — |
+| `uploadCompleted` | `true` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `documentId` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+
+
+
+---
+
+### createVersion
+
+`files.createVersion`
+
+Request a new version and a private upload URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudpdf.api.files.createVersion({ id: '5e6665b0-c276-494f-abfc-01e7b1151461', name: 'sales.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `documentId` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `uploadUrl` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`files.get`
+
+Poll a file version for processing status.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudpdf.api.files.get({ id: '5e6665b0-c276-494f-abfc-01e7b1151461', fileId: '804ac929-7c46-404f-a166-72c6b3cea049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `documentId` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+
+
+
+---

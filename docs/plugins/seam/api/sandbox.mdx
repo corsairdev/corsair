@@ -1,0 +1,507 @@
+---
+title: "Seam API: Sandbox"
+sidebarTitle: "Sandbox"
+description: "Seam API reference for Sandbox: 11 `seam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Seam API reference](/plugins/seam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adjustThermostat
+
+`sandbox.adjustThermostat`
+
+Act as if someone changed the mode of a thermostat by hand. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.adjustThermostat({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', hvac_mode: 'heat', heating_set_point_celsius: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the thermostat device for which you want to simulate having adjusted the HVAC mode. |
+| `hvac_mode` | `off \| cool \| heat \| heat_cool` | Yes | HVAC mode that you want to simulate. |
+| `cooling_set_point_celsius` | `number` | No | Cooling set point in °C. The modes cool and heat_cool need one, in °C or °F. Leave it out for the others. |
+| `cooling_set_point_fahrenheit` | `number` | No | Cooling set point in °F. The modes cool and heat_cool need one, in °C or °F. Leave it out for the others. |
+| `heating_set_point_celsius` | `number` | No | Heating set point in °C. The modes heat and heat_cool need one, in °C or °F. Leave it out for the others. |
+| `heating_set_point_fahrenheit` | `number` | No | Heating set point in °F. The modes heat and heat_cool need one, in °C or °F. Leave it out for the others. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## connectDevice
+
+`sandbox.connectDevice`
+
+Act as if a device came online. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.connectDevice({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the device that you want to simulate connecting to Seam. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## createCodeOutsideSeam
+
+`sandbox.createCodeOutsideSeam`
+
+Act as if someone set a door code outside Seam. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.createCodeOutsideSeam({ code: '4871', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Code of the simulated unmanaged access code. |
+| `device_id` | `string \| number` | Yes | ID of the device for which you want to simulate the creation of an unmanaged access code. |
+| `name` | `string` | Yes | Name of the simulated unmanaged access code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_code` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_code full type">
+
+```text
+{
+  access_code_id?: string | number | null,
+  cannot_be_managed?: boolean | number | string | null,
+  cannot_delete_unmanaged_access_code?: boolean | number | string | null,
+  code?: string | number | null,
+  created_at?: string | number | null,
+  device_id?: string | number | null,
+  display_status?: string | number | null,
+  dormakaba_oracode_metadata?: Record<string, JsonValue> | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_access_code_error?: boolean | number | string | null,
+    message?: string | number | null,
+    managed_access_code_id?: string | number | null,
+    unmanaged_access_code_id?: string | number | null,
+    change_type?: string | number | null,
+    modified_fields?: {
+      field?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    }[] | null,
+    is_connected_account_error?: boolean | number | string | null,
+    is_device_error?: boolean | number | string | null,
+    is_bridge_error?: boolean | number | string | null
+  }[] | null,
+  is_managed?: boolean | number | string | null,
+  name?: string | number | null,
+  starts_at?: string | number | null,
+  type?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    device_unreachable_since?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPhone
+
+`sandbox.createPhone`
+
+Create a virtual phone for a person. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.createPhone({ user_identity_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assa_abloy_metadata` | `object` | No | ASSA ABLOY metadata that you want to associate with the simulated phone. |
+| `custom_sdk_installation_id` | `string \| number` | No | ID of the custom SDK installation that you want to use for the simulated phone. |
+| `phone_metadata` | `object` | No | Metadata that you want to associate with the simulated phone. |
+| `user_identity_id` | `string \| number` | Yes | ID of the user identity that you want to associate with the simulated phone. |
+
+<AccordionGroup>
+<Accordion title="assa_abloy_metadata full type">
+
+```text
+{
+  application_version?: string,
+  ble_capability?: boolean,
+  hce_capability?: boolean,
+  nfc_capability?: boolean,
+  seos_applet_version?: string,
+  seos_tsm_endpoint_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="phone_metadata full type">
+
+```text
+{
+  device_manufacturer?: string,
+  device_model?: string,
+  operating_system?: android | ios,
+  os_version?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `phone` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone full type">
+
+```text
+{
+  created_at?: string | number | null,
+  custom_metadata?: Record<string, string | number | boolean | number | string> | null,
+  device_id?: string | number | null,
+  device_type?: string | number | null,
+  display_name?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    is_connected_account_error?: boolean | number | string | null,
+    is_device_error?: boolean | number | string | null,
+    message?: string | number | null,
+    is_bridge_error?: boolean | number | string | null
+  }[] | null,
+  nickname?: string | number | null,
+  properties?: {
+    assa_abloy_credential_service_metadata?: Record<string, JsonValue> | null,
+    salto_space_credential_service_metadata?: Record<string, JsonValue> | null
+  } | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    active_access_code_count?: number | string | null,
+    max_active_access_code_count?: number | string | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disconnectAccount
+
+`sandbox.disconnectAccount`
+
+Act as if a connected account lost its connection. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.disconnectAccount({ connected_account_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account_id` | `string \| number` | Yes | ID of the connected account you want to simulate as disconnected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## disconnectDevice
+
+`sandbox.disconnectDevice`
+
+Act as if a device went offline. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.disconnectDevice({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the device that you want to simulate disconnecting from Seam. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## enterCode
+
+`sandbox.enterCode`
+
+Act as if someone typed a code on an August lock. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.enterCode({ code: '4871', device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Code that you want to simulate entering on a keypad. |
+| `device_id` | `string \| number` | Yes | ID of the device for which you want to simulate a keypad code entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_attempt` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_attempt full type">
+
+```text
+{
+  action_attempt_id?: string | number | null,
+  action_type?: string | number | null,
+  created_at?: string | number | null,
+  error?: {
+    type?: string | number | null,
+    message?: string | number | null
+  } | null,
+  result?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lockByKeypad
+
+`sandbox.lockByKeypad`
+
+Act as if someone locked an August lock with its keypad. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.lockByKeypad({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the device for which you want to simulate a manual lock action using a keypad. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_attempt` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_attempt full type">
+
+```text
+{
+  action_attempt_id?: string | number | null,
+  action_type?: string | number | null,
+  created_at?: string | number | null,
+  error?: {
+    type?: string | number | null,
+    message?: string | number | null
+  } | null,
+  result?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reachTemperature
+
+`sandbox.reachTemperature`
+
+Act as if a thermostat reached a temperature. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.reachTemperature({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the thermostat device that you want to simulate reaching a specified temperature. |
+| `temperature_celsius` | `number` | No | Temperature in °C that you want simulate the thermostat reaching. You must set temperature_celsius or temperature_fahrenheit. |
+| `temperature_fahrenheit` | `number` | No | Temperature in °F that you want simulate the thermostat reaching. You must set temperature_fahrenheit or temperature_celsius. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## removeDevice
+
+`sandbox.removeDevice`
+
+Act as if a device was removed at its maker. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.removeDevice({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the device that you want to simulate removing from Seam. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## triggerNoise
+
+`sandbox.triggerNoise`
+
+Act as if a noise threshold was passed. For sandbox workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.seam.api.sandbox.triggerNoise({ device_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string \| number` | Yes | ID of the device for which you want to simulate the triggering of a noise threshold. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

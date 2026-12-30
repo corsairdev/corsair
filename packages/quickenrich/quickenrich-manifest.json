@@ -1,0 +1,1641 @@
+{
+  "source": "https://app.quickenrich.io/docs/openapi.json",
+  "fetched": "1.0.0",
+  "operations": [
+    {
+      "id": "companies.search",
+      "method": "POST",
+      "path": "/api/companies/company-finder",
+      "tag": "Company Finder",
+      "summary": "Search companies by filters",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "Offset page. Limited to the first 10,000 results. Ignored when `cursor` is set."
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Opaque cursor from `meta.next_cursor`. Use to fetch past the first 10,000 rows. Echo unchanged."
+          },
+          "include_full_text": {
+            "type": "boolean",
+            "description": "When true, include full home_page_text on each company."
+          },
+          "company_name": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "company_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "description": "Include only; exclude is not supported.",
+                "properties": {
+                  "include": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ],
+            "description": "The public guide accepts a single company domain or URL. The API specification also lists an include-only filter."
+          },
+          "city": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "country_code": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "region_code": {
+            "allOf": [
+              {
+                "$ref": "IncludeExcludeFilter"
+              },
+              {
+                "description": "Exact abbreviations from GET /api/lookups/region-codes (region_code, not full_state)"
+              }
+            ]
+          },
+          "number_of_employees": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "revenue": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "industry": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "services": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "home_page_text": {
+            "allOf": [
+              {
+                "$ref": "IncludeExcludeFilter"
+              },
+              {
+                "description": "Full-text search against homepage content"
+              }
+            ]
+          },
+          "bio_li": {
+            "allOf": [
+              {
+                "$ref": "IncludeExcludeFilter"
+              },
+              {
+                "description": "Full-text search against LinkedIn bio"
+              }
+            ]
+          },
+          "technology": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "press": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "hiring_for": {
+            "$ref": "IncludeExcludeFilter"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "CompanyFinderCompany"
+                }
+              },
+              "meta": {
+                "$ref": "PaginationCreditsMeta"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "contacts.reveal",
+      "method": "POST",
+      "path": "/api/employees/contact-finder/reveal",
+      "tag": "Contact Finder",
+      "summary": "Reveal contact email and phone",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "emp_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "employee_linkedin": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "first_name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "company_url": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "ContactFinderEmployeeRevealed"
+              },
+              "meta": {
+                "$ref": "CreditsMeta"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "contacts.search",
+      "method": "POST",
+      "path": "/api/employees/contact-finder",
+      "tag": "Contact Finder",
+      "summary": "Search contacts by filters",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "Offset page. Limited to the first 10,000 results. Ignored when `cursor` is set."
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Opaque cursor from `meta.next_cursor`. Use to fetch past the first 10,000 rows. Echo unchanged."
+          },
+          "has_email": {
+            "type": "boolean"
+          },
+          "has_phone": {
+            "type": "boolean"
+          },
+          "company_name": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "company_url": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "city": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "country_code": {
+            "allOf": [
+              {
+                "$ref": "IncludeExcludeFilter"
+              },
+              {
+                "description": "Exact values from GET /api/lookups/country-codes"
+              }
+            ]
+          },
+          "region_code": {
+            "allOf": [
+              {
+                "$ref": "IncludeExcludeFilter"
+              },
+              {
+                "description": "Exact abbreviations from GET /api/lookups/region-codes (region_code, not full_state)"
+              }
+            ]
+          },
+          "industry_linkedin": {
+            "allOf": [
+              {
+                "$ref": "IncludeExcludeFilter"
+              },
+              {
+                "description": "Exact values from GET /api/lookups/industries"
+              }
+            ]
+          },
+          "number_of_employees": {
+            "allOf": [
+              {
+                "$ref": "IncludeExcludeFilter"
+              },
+              {
+                "description": "Exact values from GET /api/lookups/employee-ranges"
+              }
+            ]
+          },
+          "revenue": {
+            "allOf": [
+              {
+                "$ref": "IncludeExcludeFilter"
+              },
+              {
+                "description": "Exact values from GET /api/lookups/revenue-ranges"
+              }
+            ]
+          },
+          "title": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "locality": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "bio_li": {
+            "allOf": [
+              {
+                "$ref": "IncludeExcludeFilter"
+              },
+              {
+                "description": "Full-text search against LinkedIn bio (max 500 chars per value)"
+              }
+            ]
+          },
+          "services": {
+            "allOf": [
+              {
+                "$ref": "IncludeExcludeFilter"
+              },
+              {
+                "description": "Exact values from GET /api/lookups/company-services"
+              }
+            ]
+          },
+          "technology": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "press": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "hiring_for": {
+            "$ref": "IncludeExcludeFilter"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "ContactFinderEmployee"
+                }
+              },
+              "meta": {
+                "$ref": "PaginationCreditsMeta"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "employees.enrich",
+      "method": "GET",
+      "path": "/api/employees/search",
+      "tag": "Employees",
+      "summary": "Email/People Enrich",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "linkedin_url": {
+            "type": "string",
+            "description": "LinkedIn profile URL. Provide this OR (company_url + first_name + last_name).",
+            "x-corsair-in": "query"
+          },
+          "company_url": {
+            "type": "string",
+            "description": "Company website URL or domain (normalized server-side).",
+            "x-corsair-in": "query"
+          },
+          "first_name": {
+            "type": "string",
+            "maxLength": 255,
+            "x-corsair-in": "query"
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 255,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "oneOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "ApiSuccess"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "$ref": "EnrichmentEmployee"
+                  },
+                  "meta": {
+                    "$ref": "CreditsMeta"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "ApiSuccess"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "maxItems": 0,
+                    "items": {}
+                  },
+                  "meta": {
+                    "$ref": "NotFoundMeta"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "employees.enrichPhone",
+      "method": "GET",
+      "path": "/api/employees/phone-search",
+      "tag": "Employees",
+      "summary": "Enrich employee (phone)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "linkedin_url": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "company_url": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "first_name": {
+            "type": "string",
+            "maxLength": 255,
+            "x-corsair-in": "query"
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 255,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "oneOf": [
+                  {
+                    "$ref": "PhoneEnrichmentEmployee"
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 0,
+                    "items": {}
+                  }
+                ]
+              },
+              "meta": {
+                "$ref": "CreditsMeta"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "employees.getBulkVerification",
+      "method": "GET",
+      "path": "/api/employees/bulk-verify/{task_id}",
+      "tag": "Employees",
+      "summary": "Bulk Find and Verify status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "default": 100,
+            "maximum": 500,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["task_id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "task_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "reverify": {
+                "type": "boolean"
+              },
+              "include_risky": {
+                "type": "boolean"
+              },
+              "total_rows": {
+                "type": "integer"
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "properties": {
+                        "first_name": {
+                          "type": "string"
+                        },
+                        "last_name": {
+                          "type": "string"
+                        },
+                        "company_url": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "email_status": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "employee_phone": {
+                          "type": "string"
+                        },
+                        "employee_phone_type": {
+                          "type": "string"
+                        },
+                        "employee_linkedin": {
+                          "type": "string"
+                        },
+                        "email_verification_date": {
+                          "type": "string"
+                        },
+                        "company_name": {
+                          "type": "string"
+                        },
+                        "email_domain": {
+                          "type": "string"
+                        },
+                        "company_linked": {
+                          "type": "string"
+                        },
+                        "company_phone": {
+                          "type": "string"
+                        },
+                        "industry": {
+                          "type": "string"
+                        },
+                        "revenue": {
+                          "type": "string"
+                        },
+                        "employee_count": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "region_code": {
+                          "type": "string"
+                        },
+                        "zip": {
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "properties": {
+                        "first_name": {
+                          "type": "string"
+                        },
+                        "last_name": {
+                          "type": "string"
+                        },
+                        "company_url": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "email_status": {},
+                        "title": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "employee_phone": {
+                          "type": "string"
+                        },
+                        "employee_phone_type": {
+                          "type": "string"
+                        },
+                        "employee_linkedin": {
+                          "type": "string"
+                        },
+                        "email_verification_date": {
+                          "type": "string"
+                        },
+                        "company_name": {
+                          "type": "string"
+                        },
+                        "email_domain": {
+                          "type": "string"
+                        },
+                        "company_linked": {
+                          "type": "string"
+                        },
+                        "company_phone": {
+                          "type": "string"
+                        },
+                        "industry": {
+                          "type": "string"
+                        },
+                        "revenue": {
+                          "type": "string"
+                        },
+                        "employee_count": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "region_code": {
+                          "type": "string"
+                        },
+                        "zip": {
+                          "type": "string"
+                        },
+                        "country_code": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "error_message": {
+                "type": "string"
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "employees.reverseEmail",
+      "method": "GET",
+      "path": "/api/employees/email-search",
+      "tag": "Employees",
+      "summary": "Reverse email lookup",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["email"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "oneOf": [
+                  {
+                    "$ref": "EnrichmentEmployee"
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 0,
+                    "items": {}
+                  }
+                ]
+              },
+              "meta": {
+                "$ref": "CreditsMeta"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "employees.searchDomain",
+      "method": "GET",
+      "path": "/api/employees/dataset-search",
+      "tag": "Employees",
+      "summary": "Dataset search by company URL",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "company_url": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Single title or comma-separated titles (e.g. \"CEO, CFO\").",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "x-corsair-in": "query"
+          },
+          "has_email": {
+            "type": "boolean",
+            "description": "When true, only contacts with a real email in the dataset.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["company_url"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "EnrichmentEmployee"
+                }
+              },
+              "meta": {
+                "$ref": "PaginationCreditsMeta"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "employees.startBulkVerification",
+      "method": "POST",
+      "path": "/api/employees/bulk-find-verify",
+      "tag": "Employees",
+      "summary": "Bulk Email Find & Verify",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reverify": {
+            "type": "boolean",
+            "default": false,
+            "description": "Optional. Default false. True reverifies every stored email in the task."
+          },
+          "include_risky": {
+            "type": "boolean",
+            "default": false,
+            "description": "Optional. Default false. Used only when reverify is true. Returns risky and unknown emails for every row."
+          },
+          "people": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "linkedin_url": {
+                  "type": "string"
+                },
+                "first_name": {
+                  "type": "string"
+                },
+                "last_name": {
+                  "type": "string"
+                },
+                "company_url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": ["people"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "task_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "reverify": {
+                "type": "boolean"
+              },
+              "include_risky": {
+                "type": "boolean"
+              },
+              "total_rows": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "lookups.companyServices",
+      "method": "GET",
+      "path": "/api/lookups/company-services",
+      "tag": "Lookups",
+      "summary": "List or search company services",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Optional search query for service autocomplete.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "CompanyServiceLookup"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lookups.countries",
+      "method": "GET",
+      "path": "/api/lookups/country-codes",
+      "tag": "Lookups",
+      "summary": "List country codes",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lookups.employeeBands",
+      "method": "GET",
+      "path": "/api/lookups/employee-bands",
+      "tag": "Lookups",
+      "summary": "List employee count ranges (alias)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lookups.employeeRanges",
+      "method": "GET",
+      "path": "/api/lookups/employee-ranges",
+      "tag": "Lookups",
+      "summary": "List employee count ranges",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lookups.industries",
+      "method": "GET",
+      "path": "/api/lookups/industries",
+      "tag": "Lookups",
+      "summary": "List LinkedIn industries",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lookups.press",
+      "method": "GET",
+      "path": "/api/lookups/press",
+      "tag": "Other",
+      "summary": "List press categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {}
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lookups.regions",
+      "method": "GET",
+      "path": "/api/lookups/region-codes",
+      "tag": "Lookups",
+      "summary": "List region and state codes",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "RegionCodeLookup"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lookups.revenueRanges",
+      "method": "GET",
+      "path": "/api/lookups/revenue-ranges",
+      "tag": "Lookups",
+      "summary": "List revenue ranges",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lookups.technologies",
+      "method": "GET",
+      "path": "/api/lookups/technologies",
+      "tag": "Other",
+      "summary": "List technologies",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Search text. Omit to return top values.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "ApiSuccess"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {}
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": {
+    "ApiSuccess": {
+      "type": "object",
+      "required": ["success", "message", "code"],
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "code": {
+          "type": "integer"
+        },
+        "data": {},
+        "meta": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "CompanyFinderCompany": {
+      "type": "object",
+      "properties": {
+        "company_name": {
+          "type": "string",
+          "nullable": true
+        },
+        "url": {
+          "type": "string",
+          "nullable": true
+        },
+        "email_domain": {
+          "type": "string",
+          "nullable": true
+        },
+        "final_email_domain": {
+          "type": "string",
+          "nullable": true
+        },
+        "home_page_email": {
+          "type": "string",
+          "nullable": true
+        },
+        "phone": {
+          "type": "string",
+          "nullable": true
+        },
+        "linkedin_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "city": {
+          "type": "string",
+          "nullable": true
+        },
+        "region_code": {
+          "type": "string",
+          "nullable": true
+        },
+        "country_code": {
+          "type": "string",
+          "nullable": true
+        },
+        "industry": {
+          "type": "string",
+          "nullable": true
+        },
+        "employee_count": {
+          "type": "string",
+          "nullable": true
+        },
+        "revenue": {
+          "type": "string",
+          "nullable": true
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "service_count": {
+          "type": "integer"
+        },
+        "home_page_text_snippet": {
+          "type": "string",
+          "nullable": true
+        },
+        "bio_li_snippet": {
+          "type": "string",
+          "nullable": true
+        },
+        "home_page_text": {
+          "type": "string",
+          "nullable": true,
+          "description": "Only present when include_full_text=true"
+        }
+      }
+    },
+    "CompanyServiceLookup": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        }
+      }
+    },
+    "ContactFinderEmployee": {
+      "type": "object",
+      "description": "Masked contact (no email/phone values). Use reveal to unlock.",
+      "properties": {
+        "emp_id": {
+          "type": "integer",
+          "nullable": true
+        },
+        "first_name": {
+          "type": "string"
+        },
+        "last_name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "employee_linkedin": {
+          "type": "string"
+        },
+        "has_email": {
+          "type": "boolean"
+        },
+        "has_phone": {
+          "type": "boolean"
+        },
+        "has_linkedin": {
+          "type": "boolean"
+        },
+        "company_url": {
+          "type": "string"
+        },
+        "company_name": {
+          "type": "string"
+        },
+        "email_domain": {
+          "type": "string"
+        },
+        "home_page_email": {
+          "type": "string"
+        },
+        "company_linked": {
+          "type": "string"
+        },
+        "company_phone": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "revenue": {
+          "type": "string"
+        },
+        "employee_count": {
+          "type": "string"
+        },
+        "address1": {
+          "type": "string"
+        },
+        "address2": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "region_code": {
+          "type": "string"
+        },
+        "zip": {
+          "type": "string"
+        },
+        "locality": {
+          "type": "string"
+        },
+        "country_code": {
+          "type": "string"
+        }
+      }
+    },
+    "ContactFinderEmployeeRevealed": {
+      "allOf": [
+        {
+          "$ref": "ContactFinderEmployee"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string"
+            },
+            "employee_phone": {
+              "type": "string"
+            },
+            "employee_phone_type": {
+              "type": "string"
+            },
+            "email_verification_date": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        }
+      ]
+    },
+    "CreditsMeta": {
+      "type": "object",
+      "properties": {
+        "credits_used": {
+          "type": "integer"
+        },
+        "remaining_credits": {
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Present on empty/not-found success responses.",
+          "enum": [
+            "EMPLOYEE_NOT_FOUND",
+            "EMAIL_NOT_FOUND",
+            "PHONE_NOT_FOUND",
+            "COMPANY_NOT_FOUND"
+          ]
+        }
+      }
+    },
+    "EnrichmentEmployee": {
+      "type": "object",
+      "properties": {
+        "first_name": {
+          "type": "string"
+        },
+        "last_name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "employee_phone": {
+          "type": "string"
+        },
+        "employee_phone_type": {
+          "type": "string"
+        },
+        "employee_linkedin": {
+          "type": "string"
+        },
+        "email_verification_date": {
+          "type": "string",
+          "nullable": true
+        },
+        "company_url": {
+          "type": "string"
+        },
+        "company_name": {
+          "type": "string"
+        },
+        "email_domain": {
+          "type": "string"
+        },
+        "company_linked": {
+          "type": "string"
+        },
+        "company_phone": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "revenue": {
+          "type": "string"
+        },
+        "employee_count": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "region_code": {
+          "type": "string"
+        },
+        "zip": {
+          "type": "string"
+        },
+        "country_code": {
+          "type": "string"
+        }
+      }
+    },
+    "IncludeExcludeFilter": {
+      "type": "object",
+      "properties": {
+        "include": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "NotFoundMeta": {
+      "allOf": [
+        {
+          "$ref": "CreditsMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "credits_used": {
+              "type": "integer"
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "PaginationCreditsMeta": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer"
+        },
+        "per_page": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "last_page": {
+          "type": "integer"
+        },
+        "credits_used": {
+          "type": "integer"
+        },
+        "remaining_credits": {
+          "type": "integer"
+        },
+        "next_cursor": {
+          "type": "string",
+          "nullable": true,
+          "description": "Opaque cursor for the next page. Null when there are no more results. Pass this value as `cursor` to continue past the first 10,000 rows."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "True when more results can be fetched via `cursor`."
+        },
+        "max_pages": {
+          "type": "integer",
+          "description": "Present on Free plans. Contact Finder and Company Finder search is limited to this many pages (5). Cursor pagination is not available."
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "PhoneEnrichmentEmployee": {
+      "type": "object",
+      "properties": {
+        "first_name": {
+          "type": "string",
+          "nullable": true
+        },
+        "last_name": {
+          "type": "string",
+          "nullable": true
+        },
+        "company_name": {
+          "type": "string",
+          "nullable": true
+        },
+        "company_url": {
+          "type": "string",
+          "nullable": true
+        },
+        "employee_phone": {
+          "type": "string",
+          "nullable": true
+        },
+        "employee_phone_type": {
+          "type": "string",
+          "nullable": true
+        },
+        "employee_count": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "region_code": {
+          "type": "string"
+        },
+        "zip": {
+          "type": "string"
+        },
+        "country_code": {
+          "type": "string"
+        }
+      }
+    },
+    "RegionCodeLookup": {
+      "type": "object",
+      "properties": {
+        "region_code": {
+          "type": "string",
+          "description": "Abbreviation to send as the region_code filter. Matches statesregions.state_abbrev."
+        },
+        "full_state": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

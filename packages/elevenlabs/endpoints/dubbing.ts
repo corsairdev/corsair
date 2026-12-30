@@ -20,13 +20,7 @@ export const create: ElevenLabsEndpoints['dubbingCreate'] = async (
 ) => {
 	const input = ElevenLabsEndpointInputSchemas.dubbingCreate.parse(rawInput);
 	const form = new FormData();
-	if (input.fileBase64) {
-		appendFile(form, 'file', {
-			fileBase64: input.fileBase64,
-			fileName: input.fileName,
-			contentType: input.contentType,
-		});
-	}
+	if (!input.sourceUrl) await appendFile(form, 'file', input);
 	appendFields(form, {
 		source_url: input.sourceUrl,
 		target_lang: input.targetLang,
@@ -119,7 +113,7 @@ export const getAudio: ElevenLabsEndpoints['dubbingGetAudio'] = async (
 			await elevenLabsBinary(path, ctx.key, {
 				timeoutMs: TIMEOUTS_MS.shortGeneration,
 			}),
-			{ ...input, refetchable: true, downloadPath: path },
+			{ ...input, refetchable: true, downloadPath: path, name: 'dubbed-audio' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.dubbing.getAudio', {

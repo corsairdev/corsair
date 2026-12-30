@@ -9,6 +9,8 @@ import {
 } from '../schema/database';
 import type {
 	AccountResponse,
+	AnalyticsInput,
+	AnalyticsResponse,
 	EmptyInput,
 	HtmlResponse,
 	IdInput,
@@ -19,6 +21,8 @@ import type {
 } from './types';
 import {
 	AccountResponseSchema,
+	AnalyticsInputSchema,
+	AnalyticsResponseSchema,
 	EmptyInputSchema,
 	HtmlResponseSchema,
 	IdInputSchema,
@@ -72,6 +76,7 @@ function resultsOf(body: unknown) {
 				position: num(row.position),
 				title: text(row.title),
 				link: text(row.link),
+				link_token: text(row.link_token),
 				displayed_link: text(row.displayed_link),
 				snippet: text(row.snippet),
 				date: text(row.date),
@@ -87,6 +92,7 @@ const NOT_SECTIONS = new Set([
 	'search_metadata',
 	'search_parameters',
 	'organic_results',
+	'error',
 ]);
 
 // unknown: the raw response body; everything but bookkeeping and organic_results is passed through.
@@ -142,6 +148,28 @@ export const getAccount: CorsairEndpoint<
 		'completed',
 	);
 	return AccountResponseSchema.parse({ account });
+};
+
+export const getAnalytics: CorsairEndpoint<
+	SearchApiContext,
+	AnalyticsInput,
+	AnalyticsResponse
+> = async (ctx, input) => {
+	const parsed = AnalyticsInputSchema.parse(input ?? {});
+	// unknown: raw JSON; the response schema checks it.
+	const body = await searchApiGet<unknown>(
+		ctx.key,
+		'/api/v1/search_analytics',
+		parsed,
+	);
+	const analytics = AnalyticsResponseSchema.parse(body);
+	await logEventFromContext(
+		ctx,
+		'searchapi.account.analytics',
+		{ count: analytics.buckets.length },
+		'completed',
+	);
+	return analytics;
 };
 
 export const listLocations: CorsairEndpoint<
@@ -205,6 +233,7 @@ export const runSearch: CorsairEndpoint<
 	);
 	return SearchResponseSchema.parse({
 		search: search.data,
+		error: text(asRecord(body)?.error),
 		results: resultsOf(body),
 		sections: sectionsOf(body),
 	});
@@ -233,6 +262,7 @@ export const getSearch: CorsairEndpoint<
 	);
 	return SearchResponseSchema.parse({
 		search: search.data,
+		error: text(asRecord(body)?.error),
 		results: resultsOf(body),
 		sections: sectionsOf(body),
 	});

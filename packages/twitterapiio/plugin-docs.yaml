@@ -1,2 +1,77 @@
-displayName: TwitterAPI.io
-description: Third-party X/Twitter data API for tweets, users, search, and social media analytics.
+displayName: TwitterAPI.io (deprecated)
+description: "Deprecated: use the TwittrAPI plugin (twittrapi) to read X data or the X plugin (twitter) to post. TwitterAPI.io shut down on 19 December 2026, so calls made with this plugin fail."
+# See .github/PLUGIN_PR_RULES.md, R10. The vendor answers every call with 410
+# service_discontinued, so nothing here can be connected any more.
+deprecated: true
+replacedBy: twittrapi
+shutDownOn: '2026-12-19'
+connect:
+  fields:
+    user_id: { optional: true }
+  check:
+    op: trends.get
+overviewNote: |
+  TwitterAPI.io says it will refund unused paid balances and unused subscription time. Sign in at https://twitterapi.io to see the status.
+
+  Two plugins cover most of what this one did:
+
+  - The [TwittrAPI plugin](/plugins/twittrapi/overview) reads posts, profiles, lists, communities and trends, and sends new posts from accounts you watch to a webhook. It needs a TwittrAPI key, not an X developer account.
+  - The [X plugin](/plugins/twitter/overview) uses the official X API. Use it to post, like, repost and follow.
+
+  Responses change too:
+
+  - **TwittrAPI.** Results are in `data`, not `tweets`, `users`, `replies`, `members` or `trends`. Read `hasNextPage` and `nextCursor` instead of `has_next_page` and `next_cursor`, and send the cursor back as `cursor`.
+  - **X.** Results are in `data`. Read `meta.next_token` for the next page. Calls that act as you take no `loginCookie`: sign in with OAuth, and get your own user ID from `users.me`.
+  - **X stream rules** need the app's bearer token, not a user sign-in. They use X's rule syntax.
+
+  | This plugin | Use | Operation | What changes |
+  |-------------|-----|-----------|--------------|
+  | `tweets.getByIds` | TwittrAPI | `tweets.getById` | one `tweetId` per call |
+  | `tweets.search` | TwittrAPI | `tweets.search` | `query` → `searchItem`, `queryType` → `category` |
+  | `tweets.advancedSearch` | TwittrAPI | `tweets.search` | write the filters as X search operators in `searchItem`, such as `from:jack since:2026-01-01` |
+  | `tweets.getUserTimeline` | TwittrAPI | `users.getTweets` | same `userId` |
+  | `tweets.getUserLastTweets` | TwittrAPI | `users.getTweets` | `userId: "-1"` with `username` |
+  | `tweets.getUserMentions` | TwittrAPI | `tweets.search` | `searchItem: "@handle"`, `category: "Latest"` |
+  | `tweets.getQuotations` | TwittrAPI | `tweets.getQuotes` |  |
+  | `tweets.getRetweeters` | TwittrAPI | `tweets.getRetweeters` |  |
+  | `tweets.getThreadContext` | TwittrAPI | `tweets.getReplies` | the tweet with its replies in display order |
+  | `replies.get` | TwittrAPI | `tweets.getReplies` | no time range |
+  | `replies.getV2` | TwittrAPI | `tweets.getReplies` | `queryType` → `rankingMode`, `Latest` → `Recency` |
+  | `users.getByUsername` | TwittrAPI | `users.getByUsername` | `userName` → `username` |
+  | `users.batchGetByIds` | TwittrAPI | `users.batchGetByIds` | `userIds` → `ids` |
+  | `users.getFollowers` | TwittrAPI | `users.getFollowers` | `userId: "-1"` with `username` |
+  | `users.getVerifiedFollowers` | TwittrAPI | `users.getVerifiedFollowers` | `userId: "-1"` with `username` |
+  | `users.getFollowings` | TwittrAPI | `users.getFollowings` | `userId: "-1"` with `username` |
+  | `users.checkFollowRelationship` | TwittrAPI | `users.getFriendship` | `sourceUserName` → `sourceScreenName`, `targetUserName` → `targetScreenName` |
+  | `lists.getTweets` | TwittrAPI | `lists.getTweets` |  |
+  | `lists.getMembers` | TwittrAPI | `lists.getMembers` |  |
+  | `lists.getFollowers` | TwittrAPI | `lists.getFollowers` |  |
+  | `communities.getById` | TwittrAPI | `communities.getById` |  |
+  | `communities.getTweets` | TwittrAPI | `communities.getTweets` |  |
+  | `communities.getMembers` | TwittrAPI | `communities.getMembers` |  |
+  | `communities.getModerators` | TwittrAPI | `communities.getModerators` |  |
+  | `trends.get` | TwittrAPI | `trends.getByLocation` | `woeid` → `locationId`, a string |
+  | `stream.addUser` | TwittrAPI | `monitors.addAccounts` | `userName` → `username`; needs a monitoring plan |
+  | `stream.removeUser` | TwittrAPI | `monitors.removeAccount` | `userName` → `usernameOrId` |
+  | `stream.listUsers` | TwittrAPI | `monitors.listAccounts` |  |
+  | `users.search` | X (Twitter) | `users.search` | `keyword` → `query`, `cursor` → `next_token` |
+  | `users.getMe` | X (Twitter) | `users.me` | no `loginCookie` |
+  | `users.follow` | X (Twitter) | `users.following.follow` | `followId` → `target_user_id`, plus your own user ID as `id` |
+  | `users.unfollow` | X (Twitter) | `users.following.unfollow` | `followId` → `target_user_id`, plus your own user ID as `source_user_id` |
+  | `tweets.create` | X (Twitter) | `posts.create` | `tweet` → `text`, `replyToTweetId` → `reply.in_reply_to_tweet_id`, `mediaIds` → `media.media_ids` |
+  | `tweets.delete` | X (Twitter) | `posts.delete` | `tweetId` → `id` |
+  | `tweets.like` | X (Twitter) | `users.likes.like` | `tweetId` → `tweet_id`, plus your own user ID as `id` |
+  | `tweets.unlike` | X (Twitter) | `users.likes.unlike` | `tweetId` → `tweet_id`, plus your own user ID as `id` |
+  | `tweets.retweet` | X (Twitter) | `users.reposts.create` | `tweetId` → `tweet_id`, plus your own user ID as `id` |
+  | `api.webhooks.addRule` | X (Twitter) | `posts.streamRules.update` | `add: [{ value, tag }]`; no `intervalSeconds` |
+  | `api.webhooks.updateRule` | X (Twitter) | `posts.streamRules.update` | rules can't be edited: `add` the new rule, then `delete` the old one in a second call |
+  | `api.webhooks.deleteRule` | X (Twitter) | `posts.streamRules.update` | `ruleId` → `delete: { ids: [ruleId] }` |
+  | `api.webhooks.getRules` | X (Twitter) | `posts.streamRules.list` |  |
+  | `users.login` | None |  | the X plugin signs in with OAuth, so there is no login cookie |
+  | `communities.searchTweets` | None |  |  |
+  | `communities.create` | None |  |  |
+  | `communities.delete` | None |  |  |
+  | `communities.join` | None |  |  |
+  | `communities.leave` | None |  |  |
+
+  For webhooks, `tweets.created` becomes `tweets.tweet` in TwittrAPI. `tweets.filterMatch` has no webhook in either plugin; with the X plugin, `posts.streamLinks.create` sends posts that match your stream rules to a webhook you host.

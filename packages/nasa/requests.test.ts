@@ -540,6 +540,7 @@ describe('eonet', () => {
 		const parsed = new URL(url);
 		expect(parsed.pathname).toBe('/api/v3/events');
 		expect(parsed.searchParams.get('category')).toBe('wildfires');
+		expect(parsed.searchParams.get('status')).toBe('open');
 		expect(asRecord(result)?.events).toHaveLength(1);
 	});
 

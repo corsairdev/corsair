@@ -1,0 +1,141 @@
+---
+title: "Gem API: Candidate Events"
+sidebarTitle: "Candidate Events"
+description: "Gem API reference for Candidate Events: 3 `gem.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`candidateEvents.create`
+
+Returns the newly created event object. NOTE: only `manual_touchpoints` type event can be created currently. NOTE: an `inmail` event for a candidate with a pending InMail stage in a sequence marks that stage as sent, and the response is the `sequences` event for that send.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.candidateEvents.create({
+	candidate_id: '5f43a1f4b0b1853d687d15c2',
+	contact_medium: 'inmail',
+	project_id: '5f43a1f4b0b1853d687d15c3',
+	sequence_id: '8efc4207b6f14a6e58cb1c92',
+	subtype: 'first_outreach',
+	timestamp: 1,
+	type: 'manual_touchpoints',
+	user_id: '5f43a1f4b0b1853d687d15c4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `on_behalf_of_user_id` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `sequence_id` | `string` | Yes | — |
+| `type` | `manual_touchpoints` | Yes | — |
+| `subtype` | `first_outreach \| follow_up \| reply` | Yes | — |
+| `contact_medium` | `inmail \| phone_call \| text_message \| email \| meeting \| li_connect_request` | Yes | — |
+| `reply_status` | `interested \| not_interested \| later \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `candidate_id` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `on_behalf_of_user_id` | `string \| null \| null` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `sequence_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `subtype` | `string \| null` | No | — |
+| `contact_medium` | `string \| null` | No | — |
+| `reply_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`candidateEvents.delete`
+
+Deletes an event by its ID. NOTE: only `manual_touchpoints` events can be deleted currently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.candidateEvents.delete({ candidate_id: '5f43a1f4b0b1853d687d15c2', event_id: '37f3f49cff78e58f36a51101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gem accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`candidateEvents.get`
+
+Returns the event object with the corresponding candidate ID and event ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.candidateEvents.get({ candidate_id: '5f43a1f4b0b1853d687d15c2', event_id: '37f3f49cff78e58f36a51101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `candidate_id` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `on_behalf_of_user_id` | `string \| null \| null` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `sequence_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `subtype` | `string \| null` | No | — |
+| `contact_medium` | `string \| null` | No | — |
+| `reply_status` | `string \| null \| null` | No | — |
+
+
+
+---
+

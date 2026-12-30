@@ -1,3 +1,4 @@
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // ── Shared sub-schemas ────────────────────────────────────────────────────────
@@ -250,6 +251,11 @@ const MeetingSuggestionSchema = z
 
 // ── Input Schemas ────────────────────────────────────────────────────────────
 
+const AttachmentsInputSchema = z
+	.array(FileInputSchema)
+	.optional()
+	.describe('Files to attach, 25 MB in all.');
+
 const MessagesSendInputSchema = z.object({
 	to: z.string(),
 	subject: z.string(),
@@ -260,8 +266,13 @@ const MessagesSendInputSchema = z.object({
 	cc_emails: z.array(z.string()).optional(),
 	bcc_emails: z.array(z.string()).optional(),
 	from_address: z.string().optional(),
-	save_to_sent_items: z.boolean().optional(),
-	attachment: z.record(z.string(), z.unknown()).optional(),
+	save_to_sent_items: z
+		.boolean()
+		.optional()
+		.describe(
+			'Defaults to true. false is refused for a large message (about 2.5 MB of attachments, or less with a long body): Outlook always saves those.',
+		),
+	attachments: AttachmentsInputSchema,
 });
 
 const MessagesCreateDraftInputSchema = z.object({
@@ -271,7 +282,7 @@ const MessagesCreateDraftInputSchema = z.object({
 	to_recipients: z.array(z.string()).optional(),
 	cc_recipients: z.array(z.string()).optional(),
 	bcc_recipients: z.array(z.string()).optional(),
-	attachment: z.record(z.string(), z.unknown()).optional(),
+	attachments: AttachmentsInputSchema,
 });
 
 const MessagesGetInputSchema = z.object({
@@ -446,7 +457,10 @@ const MessagesBatchUpdateInputSchema = z.object({
 });
 
 const MessagesAddAttachmentInputSchema = z.object({
-	message_id: z.string(),
+	message_id: z.string().describe('A draft: a sent message takes no files.'),
+	file: FileInputSchema.optional().describe(
+		'The file to attach: a public URL to it, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. Up to 25 MB. Give this, contentBytes or item.',
+	),
 	name: z.string().optional(),
 	user_id: z.string().optional(),
 	odata_type: z.string().optional(),
@@ -457,13 +471,6 @@ const MessagesAddAttachmentInputSchema = z.object({
 	isInline: z.boolean().optional(),
 	// item holds a pre-formed itemAttachment object passed through verbatim to Graph
 	item: z.record(z.string(), z.unknown()).optional(),
-	attachment: z
-		.object({
-			name: z.string(),
-			mimetype: z.string(),
-			s3key: z.string(),
-		})
-		.optional(),
 });
 
 const EventsCreateInputSchema = z.object({

@@ -590,7 +590,8 @@ const onedriveEndpointMeta = {
 	},
 	'items.updateContent': {
 		riskLevel: 'write',
-		description: 'Update the content of a file',
+		description:
+			"Replace a file's content with new text (content) or a file (file: a public URL, or base64 for a small one; up to 25 MB). description and file_system_info also set the item's description and times.",
 	},
 	'items.preview': {
 		riskLevel: 'read',
@@ -651,7 +652,8 @@ const onedriveEndpointMeta = {
 	},
 	'files.createTextFile': {
 		riskLevel: 'write',
-		description: 'Create a new text file with content',
+		description:
+			'Create a text file whose content is the given text, as it is.',
 	},
 	'files.findFile': { riskLevel: 'read', description: 'Find a file by name' },
 	'files.findFolder': {
@@ -664,7 +666,8 @@ const onedriveEndpointMeta = {
 	},
 	'files.upload': {
 		riskLevel: 'write',
-		description: 'Upload a file to OneDrive',
+		description:
+			"Upload a file to OneDrive from a link (file.s3key: a public URL, or a Corsair file's link), up to 25 MB.",
 	},
 	// Permissions
 	'permissions.getForItem': {

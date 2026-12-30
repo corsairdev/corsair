@@ -1,0 +1,854 @@
+---
+title: "Tidio API: Lyro"
+sidebarTitle: "Lyro"
+description: "Tidio API reference for Lyro: 23 `tidio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tidio API reference](/plugins/tidio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAnswer
+
+`lyro.createAnswer`
+
+Add a question and answer to what the Lyro AI agent knows. Lyro can use it with visitors. The API has no call that deletes it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.createAnswer({ title: 'How to use Tidio Chat', content: 'Detailed instructions on how to use Tidio Chat effectively.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the QA data source |
+| `content` | `string` | Yes | Content of the QA data source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## createGuidance
+
+`lyro.createGuidance`
+
+Add an instruction for the Lyro AI agent. With enabled true it changes answers to visitors at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.createGuidance({
+	type: 'handoff',
+	name: 'Refund requests',
+	prompt: 'Hand over every refund request above $100 to an operator.',
+	enabled: true,
+	audience_ids: ['b7c0f0c2-6f0e-4d53-9a5e-0a4cf0a5f1b2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `communication \| handoff \| other` | Yes | What the guidance is about: how Lyro communicates, when it hands a conversation over to an operator, or anything else |
+| `name` | `string` | Yes | Name of the guidance |
+| `prompt` | `string` | Yes | The instruction Lyro follows |
+| `enabled` | `boolean` | Yes | Whether Lyro uses the guidance |
+| `audience_ids` | `string[]` | No | IDs of the audiences the guidance applies to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## draftTicketAnswer
+
+`lyro.draftTicketAnswer`
+
+Ask Lyro to write an answer to the first message of a ticket. It returns the text and sends nothing. Takes up to 40 seconds.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.lyro.draftTicketAnswer({
+	ticket_id: '01H6XZJ88T5PMRRQC3C54WY1EJ',
+	subject: 'Question about delivery',
+	contact_email: 'user@tidio.com',
+	contact_name: 'John Doe',
+	recipient_email: 'support@tidio.com',
+	messages: [{
+		created_at: '2023-01-01T00:00:00+00:00',
+		message_id: '01JVRXTTZ4ACV3JZTQS8ZVKASK',
+		author_type: 'contact',
+		message_type: 'public',
+		attachments: ['image.png'],
+		message_content: 'Is it possible to ship the product to the USA?',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string` | Yes | ID of the ticket |
+| `subject` | `string` | Yes | Subject of the ticket |
+| `contact_email` | `string` | Yes | Email of the contact person |
+| `contact_name` | `string` | Yes | Name of the contact person |
+| `recipient_email` | `string` | Yes | Email of the recipient |
+| `messages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  created_at: string,
+  message_id: string,
+  author_type: contact,
+  message_type: public,
+  attachments?: string[],
+  message_content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_content` | `string \| null` | No | — |
+
+
+
+---
+
+## getGuidance
+
+`lyro.getGuidance`
+
+Read one guidance.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.lyro.getGuidance({ id: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the guidance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `prompt` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `audience_ids` | `string[]` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getGuidanceSettings
+
+`lyro.getGuidanceSettings`
+
+Read the settings that apply to every Lyro answer, such as emojis.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.lyro.getGuidanceSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `use_emojis` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getHandoff
+
+`lyro.getHandoff`
+
+Read what Lyro does when a visitor asks for a person, while the team is online and offline.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.lyro.getHandoff({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `online` | `object \| null` | No | — |
+| `offline` | `object \| null` | No | — |
+| `departments_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="online full type">
+
+```text
+{
+  mode?: string | null,
+  action_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offline full type">
+
+```text
+{
+  mode?: string | null,
+  action_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHandoffMessages
+
+`lyro.getHandoffMessages`
+
+Read the messages Lyro sends when it hands a visitor over.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.lyro.getHandoffMessages({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_online` | `string \| null` | No | — |
+| `transfer_offline` | `string \| null` | No | — |
+| `no_transfer` | `string \| null` | No | — |
+| `create_ticket_online` | `string \| null` | No | — |
+| `create_ticket_offline` | `string \| null` | No | — |
+
+
+
+---
+
+## getTone
+
+`lyro.getTone`
+
+Read how the Lyro AI agent sounds: a template or a custom prompt.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.lyro.getTone({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `string \| null` | No | — |
+| `custom_prompt` | `string \| null` | No | — |
+
+
+
+---
+
+## listAudiences
+
+`lyro.listAudiences`
+
+List the audiences, the groups of visitors a guidance applies to.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.lyro.listAudiences({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audiences` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="audiences full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDataSources
+
+`lyro.listDataSources`
+
+List what the Lyro AI agent knows: questions and answers, and folders for websites, files and help centers.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.lyro.listDataSources({
+	kind: ['qa', 'folder'],
+	parent_id: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e',
+	order: 'desc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | meta.cursor from the previous page |
+| `kind` | `(qa \| folder)[]` | No | Filter by data source kind. Multiple values can be provided as a comma-separated list (e.g. kind=qa,folder). Use qa for individual question-answer pairs, folder for top-level containers (e.g. websites). |
+| `parent_id` | `string` | No | Filter by parent data source ID (UUID). Returns only direct children of the given folder. |
+| `order` | `asc \| desc` | No | Sort order by updated_at. Defaults to desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sources` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_sources full type">
+
+```text
+{
+  id?: string | null,
+  parent_id?: string | null,
+  title?: string | null,
+  type?: string | null,
+  kind?: string | null,
+  origin?: string | null,
+  status?: string | null,
+  used_by_lyro?: boolean | null,
+  used_by_copilot?: boolean | null,
+  sync_status?: string | null,
+  source_url?: string | null,
+  content?: string | null,
+  skip_auto_sync?: boolean | null,
+  manual_sync_available_at?: string | null,
+  next_auto_sync_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExcludedAudiences
+
+`lyro.listExcludedAudiences`
+
+List the audiences Lyro does not answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.lyro.listExcludedAudiences({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_ids` | `string[]` | Yes | — |
+
+
+
+---
+
+## listGuidances
+
+`lyro.listGuidances`
+
+List the guidances, the instructions that tell the Lyro AI agent how to answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.lyro.listGuidances({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guidances` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="guidances full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  prompt?: string | null,
+  enabled?: boolean | null,
+  audience_ids?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHandoffActions
+
+`lyro.listHandoffActions`
+
+List the actions a custom_action handoff can run.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.lyro.listHandoffActions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null,
+  description?: string | null,
+  enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeGuidance
+
+`lyro.removeGuidance`
+
+Delete a guidance. Lyro stops following it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.removeGuidance({ id: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the guidance to delete. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## saveWebsite
+
+`lyro.saveWebsite`
+
+Add or replace a web page, given as HTML, in what the Lyro AI agent knows. A source with the same URL is overwritten.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.saveWebsite({ url: 'https://example.com/help/shipping-policy', content: '<html><h1>Shipping Policy</h1><p>We ship worldwide within 3-5 business days.</p></html>', title: 'Shipping Policy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Unique URL identifier for the data source |
+| `content` | `string` | Yes | HTML content of the data source |
+| `title` | `string` | Yes | Title of the data source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## scrapeWebsite
+
+`lyro.scrapeWebsite`
+
+Have Tidio read a web page and add it to what the Lyro AI agent knows. Each URL works once per project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.scrapeWebsite({ url: 'https://example.com/help/shipping-policy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL of the website to scrape |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## updateAnswer
+
+`lyro.updateAnswer`
+
+Replace a question and answer the Lyro AI agent uses with visitors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.updateAnswer({ id: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e', title: 'How to use Tidio Chat - Updated', content: 'Updated detailed instructions on how to use Tidio Chat effectively.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the QA data source to update. |
+| `title` | `string` | Yes | Title of the QA data source |
+| `content` | `string` | Yes | Content of the QA data source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## updateExcludedAudiences
+
+`lyro.updateExcludedAudiences`
+
+Replace the audiences Lyro does not answer. An empty list makes Lyro answer everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.updateExcludedAudiences({
+	audience_ids: ['b7c0f0c2-6f0e-4d53-9a5e-0a4cf0a5f1b2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateGuidance
+
+`lyro.updateGuidance`
+
+Replace a guidance's name and prompt, and turn it on or off. Lyro follows it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.updateGuidance({
+	id: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e',
+	name: 'Refund requests',
+	prompt: 'Hand over every refund request above $100 to an operator.',
+	enabled: true,
+	audience_ids: ['b7c0f0c2-6f0e-4d53-9a5e-0a4cf0a5f1b2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the guidance to update. |
+| `name` | `string` | Yes | Name of the guidance |
+| `prompt` | `string` | Yes | The instruction Lyro follows |
+| `enabled` | `boolean` | Yes | Whether Lyro uses the guidance |
+| `audience_ids` | `string[]` | No | IDs of the audiences the guidance applies to |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateGuidanceSettings
+
+`lyro.updateGuidanceSettings`
+
+Change the settings that apply to every Lyro answer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.updateGuidanceSettings({ use_emojis: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `use_emojis` | `boolean` | No | Whether Lyro may use emojis in its answers |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateHandoff
+
+`lyro.updateHandoff`
+
+Replace what Lyro does when a visitor asks for a person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.updateHandoff({
+	online: { mode: 'custom_action', action_id: '01HAVMVKF90KH3EC0HK2T6QYP6' },
+	offline: { mode: 'custom_action', action_id: '01HAVMVKF90KH3EC0HK2T6QYP6' },
+	departments_enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `online` | `object` | Yes | — |
+| `offline` | `object` | Yes | — |
+| `departments_enabled` | `boolean` | Yes | Whether Lyro picks the department to transfer the conversation to |
+
+<AccordionGroup>
+<Accordion title="online full type">
+
+```text
+{
+  mode: route_to_operator | never_route_to_operator | create_ticket | custom_action,
+  action_id?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="offline full type">
+
+```text
+{
+  mode: route_to_operator | never_route_to_operator | create_ticket | custom_action,
+  action_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateHandoffMessages
+
+`lyro.updateHandoffMessages`
+
+Replace the messages Lyro sends when it hands a visitor over. All five are needed. Null restores the built-in text.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.updateHandoffMessages({
+	transfer_online: 'Connecting you with our team now',
+	create_ticket_offline: 'We\'ll get back to you by email',
+	transfer_offline: 'Our team is away and will answer by email',
+	no_transfer: 'I cannot hand you over right now',
+	create_ticket_online: 'I made a ticket for our team',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_online` | `string \| null` | Yes | — |
+| `transfer_offline` | `string \| null` | Yes | — |
+| `no_transfer` | `string \| null` | Yes | — |
+| `create_ticket_online` | `string \| null` | Yes | — |
+| `create_ticket_offline` | `string \| null` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateTone
+
+`lyro.updateTone`
+
+Set how the Lyro AI agent sounds in every answer. Send either template or custom_prompt, not both.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.lyro.updateTone({ template: 'formal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `neutral \| friendly \| formal` | No | A built-in tone |
+| `custom_prompt` | `string` | No | Your own description of the tone |
+
+
+
+**Output:** `null \| null`
+
+
+---
+

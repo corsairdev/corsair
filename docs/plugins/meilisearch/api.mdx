@@ -1,0 +1,707 @@
+---
+title: "Meilisearch API reference"
+sidebarTitle: "API"
+description: "API reference for the Meilisearch plugin in Corsair: every `meilisearch.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Addons
+
+### get
+
+`addons.get`
+
+Check whether a project add-on is enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.addons.get({ projectId: 5, key: 'search_rules' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `pricingModel` | `string` | Yes | — |
+| `quantity` | `number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`addons.list`
+
+List addons by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.addons.list({ offset: 0, limit: 10, projectId: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `projectId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  key: string,
+  name: string,
+  enabled: boolean,
+  pricingModel: string,
+  quantity?: number | null,
+  state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Get one organization by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.organizations.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `isAdmin` | `boolean` | Yes | — |
+
+
+
+---
+
+### list
+
+`organizations.list`
+
+List organizations by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.organizations.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: number,
+  name: string,
+  identifier: string,
+  isAdmin: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### cost
+
+`projects.cost`
+
+Review project cost over a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.projects.cost({ projectId: 5, from: '2026-01-01', to: '2026-01-03' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `total` | `number` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  kind: string,
+  resourceId?: number | null,
+  quantity: number,
+  unit: string,
+  unitPrice: number,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Get one project by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.projects.get({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `projectUid` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `teamId` | `number` | Yes | — |
+| `resourceId` | `number` | Yes | — |
+| `msVersion` | `string` | Yes | — |
+| `readOnly` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `paused` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `terminatedAt` | `string \| null` | No | — |
+| `freeTrialEndsAt` | `string \| null` | No | — |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id: number,
+  name: string,
+  displayName?: string | null,
+  plan: string,
+  regionId: number,
+  storage?: number | null,
+  memory?: number | null,
+  vcpu?: number | null,
+  productionReady: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List projects by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.projects.list({
+	offset: 0,
+	limit: 10,
+	teamId: 3,
+	includeTerminated: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `teamId` | `number` | No | — |
+| `includeTerminated` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: number,
+  name: string,
+  projectUid: string,
+  url?: string | null,
+  teamId: number,
+  resourceId: number,
+  msVersion: string,
+  readOnly: boolean,
+  status: string,
+  paused: boolean,
+  createdAt: string,
+  terminatedAt?: string | null,
+  freeTrialEndsAt?: string | null,
+  resource: {
+    id: number,
+    name: string,
+    displayName?: string | null,
+    plan: string,
+    regionId: number,
+    storage?: number | null,
+    memory?: number | null,
+    vcpu?: number | null,
+    productionReady: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### ruleQuota
+
+`projects.ruleQuota`
+
+Check active rules against the project limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.projects.ruleQuota({ projectId: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeRules` | `number` | Yes | — |
+| `activeRulesLimit` | `number` | Yes | — |
+| `addonEnabled` | `boolean` | Yes | — |
+
+
+
+---
+
+### usage
+
+`projects.usage`
+
+Review project usage over a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.projects.usage({ projectId: 5, from: '2026-01-01', to: '2026-01-03' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `days` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  date: string,
+  runtime: {
+    resourceId: number,
+    hours: number
+  }[],
+  storageGb: number | null,
+  bandwidthBytes: number | null,
+  documents: number | null,
+  searches: number | null,
+  chatTokens: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Regions
+
+### list
+
+`regions.list`
+
+List regions by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.regions.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: number,
+  name: string,
+  awsRegion: string,
+  countryCode: string,
+  greenLabel: boolean,
+  regionUrl: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Resources
+
+### list
+
+`resources.list`
+
+List resources by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.resources.list({
+	offset: 0,
+	limit: 10,
+	regionId: 1,
+	plan: 'grow_plan',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `regionId` | `number` | No | — |
+| `plan` | `legacy \| build_plan \| pro_plan \| custom_plan \| grow_plan \| free_trial \| enterprise_plan \| resource_based_plan` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: number,
+  name: string,
+  displayName?: string | null,
+  plan: string,
+  regionId: number,
+  storage?: number | null,
+  memory?: number | null,
+  vcpu?: number | null,
+  productionReady: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### get
+
+`teams.get`
+
+Get one team by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.teams.get({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `organizationId` | `number` | Yes | — |
+| `isAdmin` | `boolean` | Yes | — |
+
+
+
+---
+
+### list
+
+`teams.list`
+
+List teams by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.teams.list({ offset: 0, limit: 10, organizationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `organizationId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: number,
+  name: string,
+  organizationId: number,
+  isAdmin: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Versions
+
+### list
+
+`versions.list`
+
+List versions by offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.meilisearch.api.versions.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name: string,
+  tag: string,
+  latest: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

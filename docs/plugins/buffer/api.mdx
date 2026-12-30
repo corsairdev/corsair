@@ -1,0 +1,3452 @@
+---
+title: "Buffer API reference"
+sidebarTitle: "API"
+description: "API reference for the Buffer plugin in Corsair: every `buffer.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the authenticated Buffer account and its organizations.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  timezone: string | null,
+  organizations: {
+    id: string,
+    name: string,
+    channelCount: number
+  }[]
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Assets
+
+### list
+
+`assets.list`
+
+List media assets with cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.assets.list({
+	input: {
+		ids: ['asset_123'],
+		organizationId: 'org_123',
+	},
+	first: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | — |
+| `first` | `number \| null` | No | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  ids: string[],
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  edges: {
+    cursor: string,
+    node: {
+      id: string | null,
+      source: string,
+      mimeType: string,
+      type: string,
+      status: string,
+      thumbnail: string
+    }
+  }[],
+  pageInfo: {
+    startCursor: string | null,
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean
+  }
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Channels
+
+### get
+
+`channels.get`
+
+Read a connected social channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.channels.get({
+	input: { id: 'example_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  displayName: string | null,
+  service: string,
+  organizationId: string,
+  timezone: string,
+  isQueuePaused: boolean,
+  isDisconnected: boolean,
+  externalLink: string | null
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`channels.list`
+
+List connected channels for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.channels.list({
+	input: { organizationId: 'org_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  filter?: {
+    isLocked?: boolean | null,
+    product?: analyze | buffer | comments | engage | publish | startPage | null
+  } | null,
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  displayName: string | null,
+  service: string,
+  organizationId: string,
+  timezone: string,
+  isQueuePaused: boolean,
+  isDisconnected: boolean,
+  externalLink: string | null
+}[] | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Ideas
+
+### create
+
+`ideas.create`
+
+Save a content idea for an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.buffer.api.ideas.create({
+	input: {
+		organizationId: 'org_123',
+		content: { title: 'Spring launch', text: 'Share a preview of the campaign.' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  content: {
+    aiAssisted?: boolean | null,
+    date?: string | null,
+    media?: {
+      id?: string | null,
+      url?: string | null,
+      alt?: string | null,
+      thumbnailUrl?: string | null,
+      type: image | gif | video | link | document | unsupported,
+      size?: number | null,
+      source?: {
+        name: string,
+        id?: string | null,
+        trigger?: string | null,
+        author?: string | null,
+        authorUrl?: string | null
+      } | null
+    }[] | null,
+    services?: (bluesky | facebook | googlebusiness | instagram | linkedin | mastodon | pinterest | startPage | substack | threads | tiktok | twitter | whatsapp | youtube)[] | null,
+    tags?: {
+      id: string,
+      name: string,
+      color: string
+    }[] | null,
+    text?: string | null,
+    title?: string | null
+  },
+  cta?: string | null,
+  group?: {
+    groupId?: string | null,
+    placeAfterId?: string | null
+  } | null,
+  organizationId: string,
+  templateId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: Idea,
+  id: string,
+  organizationId: string,
+  groupId: string | null,
+  position: number | null,
+  createdAt: number,
+  updatedAt: number,
+  content: {
+    title: string | null,
+    text: string | null,
+    aiAssisted: boolean,
+    date: string | null,
+    services: string[]
+  }
+} | {
+  __typename: IdeaResponse,
+  idea: {
+    id: string,
+    organizationId: string,
+    groupId: string | null,
+    position: number | null,
+    createdAt: number,
+    updatedAt: number,
+    content: {
+      title: string | null,
+      text: string | null,
+      aiAssisted: boolean,
+      date: string | null,
+      services: string[]
+    }
+  } | null,
+  refreshIdeas: boolean
+} | {
+  __typename: InvalidInputError,
+  message: string
+} | {
+  __typename: UnauthorizedError,
+  message: string
+} | {
+  __typename: UnexpectedError,
+  message: string
+} | {
+  __typename: LimitReachedError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`ideas.list`
+
+List ideas for an organization with cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.ideas.list({
+	input: { organizationId: 'org_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | — |
+| `first` | `number \| null` | No | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  groupFilter?: {
+    groups?: string[] | null,
+    membership?: grouped | ungrouped | null
+  } | null,
+  organizationId: string,
+  tagsFilter?: {
+    in: string[],
+    isEmpty: boolean
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  edges: {
+    cursor: string,
+    node: {
+      id: string,
+      organizationId: string,
+      groupId: string | null,
+      position: number | null,
+      createdAt: number,
+      updatedAt: number,
+      content: {
+        title: string | null,
+        text: string | null,
+        aiAssisted: boolean,
+        date: string | null,
+        services: string[]
+      }
+    }
+  }[],
+  pageInfo: {
+    startCursor: string | null,
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean
+  }
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listGroups
+
+`ideas.listGroups`
+
+List idea groups for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.ideas.listGroups({
+	input: { organizationId: 'org_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  isLocked: boolean
+}[] | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Links
+
+### shorten
+
+`links.shorten`
+
+Create a shortened link.
+
+**Risk:** `write`
+
+```ts
+await corsair.buffer.api.links.shorten({
+	input: { channelId: 'channel_123', url: 'https://example.com/article' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  channelId: string,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: ShortenLinkSuccess,
+  longUrl: string,
+  url: string
+} | {
+  __typename: VoidMutationError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Posts
+
+### create
+
+`posts.create`
+
+Create a Buffer draft, schedule a post, or publish it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buffer.api.posts.create({
+	input: {
+		channelId: 'channel_123',
+		text: 'A scheduled announcement',
+		mode: 'addToQueue',
+		schedulingType: 'automatic',
+		needsApproval: false,
+		assets: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  aiAssisted?: boolean | null,
+  assets: {
+    document?: {
+      id?: string | null,
+      thumbnailUrl?: string | null,
+      title: string,
+      url?: string | null
+    } | null,
+    image?: {
+      id?: string | null,
+      metadata?: {
+        altText: string,
+        animatedThumbnail?: string | null,
+        dimensions?: {
+          height: number,
+          width: number
+        } | null,
+        userTags?: {
+          handle: string,
+          x: number,
+          y: number
+        }[] | null
+      } | null,
+      thumbnailUrl?: string | null,
+      url?: string | null
+    } | null,
+    video?: {
+      id?: string | null,
+      metadata?: {
+        thumbnailOffset?: number | null,
+        title?: string | null
+      } | null,
+      thumbnailUrl?: string | null,
+      url?: string | null
+    } | null
+  }[],
+  channelId: string,
+  draftId?: string | null,
+  dueAt?: string | null,
+  ideaId?: string | null,
+  metadata?: {
+    bluesky?: {
+      linkAttachment?: {
+        description?: string | null,
+        thumbnail?: {
+          id?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        url: string
+      } | null,
+      thread?: {
+        assets: {
+          document?: {
+            id?: string | null,
+            thumbnailUrl?: string | null,
+            title: string,
+            url?: string | null
+          } | null,
+          image?: {
+            id?: string | null,
+            metadata?: {
+              altText: string,
+              animatedThumbnail?: string | null,
+              dimensions?: {
+                height: number,
+                width: number
+              } | null,
+              userTags?: {
+                handle: string,
+                x: number,
+                y: number
+              }[] | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null,
+          video?: {
+            id?: string | null,
+            metadata?: {
+              thumbnailOffset?: number | null,
+              title?: string | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null
+        }[],
+        metadata?: {
+          bluesky?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null,
+          threads?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null
+        } | null,
+        text?: string | null
+      }[] | null
+    } | null,
+    facebook?: {
+      annotations?: {
+        content: string,
+        indices: number[],
+        text: string,
+        url: string
+      }[] | null,
+      firstComment?: string | null,
+      linkAttachment?: {
+        description?: string | null,
+        thumbnail?: {
+          id?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        url: string
+      } | null,
+      type: post | reel | story
+    } | null,
+    google?: {
+      detailsEvent?: {
+        button?: book | call | learn_more | none | order | shop | signup | null,
+        endDate?: string | null,
+        isFullDayEvent: boolean,
+        link?: string | null,
+        startDate?: string | null,
+        title?: string | null
+      } | null,
+      detailsOffer?: {
+        code?: string | null,
+        endDate?: string | null,
+        link?: string | null,
+        startDate?: string | null,
+        terms?: string | null,
+        title?: string | null
+      } | null,
+      detailsWhatsNew?: {
+        button?: book | call | learn_more | none | order | shop | signup | null,
+        link?: string | null
+      } | null,
+      title?: string | null,
+      type: event | offer | whats_new
+    } | null,
+    instagram?: {
+      audio?: {
+        audioId: string,
+        audioVolume?: number | null,
+        creatorUsername?: string | null,
+        displayArtist?: string | null,
+        duration: number,
+        title: string,
+        type: music | originalSound,
+        videoVolume?: number | null
+      } | null,
+      collaborators?: string[] | null,
+      firstComment?: string | null,
+      geolocation?: {
+        id?: string | null,
+        text?: string | null
+      } | null,
+      isAiGenerated?: boolean | null,
+      link?: string | null,
+      shouldShareToFeed: boolean,
+      stickerFields?: {
+        music?: string | null,
+        other?: string | null,
+        products?: string | null,
+        text?: string | null,
+        topics?: string | null
+      } | null,
+      trialReelGraduationStrategy?: automatic | manual | null,
+      type: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new
+    } | null,
+    linkedin?: {
+      annotations?: {
+        id: string,
+        entity: string,
+        length: number,
+        link: string,
+        localizedName: string,
+        start: number,
+        vanityName: string
+      }[] | null,
+      firstComment?: string | null,
+      linkAttachment?: {
+        description?: string | null,
+        thumbnail?: {
+          id?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        url: string
+      } | null
+    } | null,
+    mastodon?: {
+      spoilerText?: string | null,
+      thread?: {
+        assets: {
+          document?: {
+            id?: string | null,
+            thumbnailUrl?: string | null,
+            title: string,
+            url?: string | null
+          } | null,
+          image?: {
+            id?: string | null,
+            metadata?: {
+              altText: string,
+              animatedThumbnail?: string | null,
+              dimensions?: {
+                height: number,
+                width: number
+              } | null,
+              userTags?: {
+                handle: string,
+                x: number,
+                y: number
+              }[] | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null,
+          video?: {
+            id?: string | null,
+            metadata?: {
+              thumbnailOffset?: number | null,
+              title?: string | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null
+        }[],
+        metadata?: {
+          bluesky?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null,
+          threads?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null
+        } | null,
+        text?: string | null
+      }[] | null
+    } | null,
+    pinterest?: {
+      boardServiceId?: string | null,
+      title?: string | null,
+      url?: string | null
+    } | null,
+    substack?: {
+      linkAttachment?: {
+        description?: string | null,
+        thumbnail?: {
+          id?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        url: string
+      } | null
+    } | null,
+    threads?: {
+      linkAttachment?: {
+        description?: string | null,
+        thumbnail?: {
+          id?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        url: string
+      } | null,
+      locationId?: string | null,
+      locationName?: string | null,
+      thread?: {
+        assets: {
+          document?: {
+            id?: string | null,
+            thumbnailUrl?: string | null,
+            title: string,
+            url?: string | null
+          } | null,
+          image?: {
+            id?: string | null,
+            metadata?: {
+              altText: string,
+              animatedThumbnail?: string | null,
+              dimensions?: {
+                height: number,
+                width: number
+              } | null,
+              userTags?: {
+                handle: string,
+                x: number,
+                y: number
+              }[] | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null,
+          video?: {
+            id?: string | null,
+            metadata?: {
+              thumbnailOffset?: number | null,
+              title?: string | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null
+        }[],
+        metadata?: {
+          bluesky?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null,
+          threads?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null
+        } | null,
+        text?: string | null
+      }[] | null,
+      topic?: string | null,
+      type?: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new | null
+    } | null,
+    tiktok?: {
+      isAiGenerated?: boolean | null,
+      isBrandedContent?: boolean | null,
+      isBrandOrganic?: boolean | null,
+      title?: string | null
+    } | null,
+    twitter?: {
+      isAiGenerated?: boolean | null,
+      retweet?: {
+        id: string,
+        comment?: string | null
+      } | null,
+      thread?: {
+        assets: {
+          document?: {
+            id?: string | null,
+            thumbnailUrl?: string | null,
+            title: string,
+            url?: string | null
+          } | null,
+          image?: {
+            id?: string | null,
+            metadata?: {
+              altText: string,
+              animatedThumbnail?: string | null,
+              dimensions?: {
+                height: number,
+                width: number
+              } | null,
+              userTags?: {
+                handle: string,
+                x: number,
+                y: number
+              }[] | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null,
+          video?: {
+            id?: string | null,
+            metadata?: {
+              thumbnailOffset?: number | null,
+              title?: string | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null
+        }[],
+        metadata?: {
+          bluesky?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null,
+          threads?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null
+        } | null,
+        text?: string | null
+      }[] | null
+    } | null,
+    youtube?: {
+      categoryId?: string | null,
+      embeddable?: boolean | null,
+      isAiGenerated?: boolean | null,
+      license?: creativeCommon | youtube | null,
+      madeForKids?: boolean | null,
+      notifySubscribers?: boolean | null,
+      privacy?: private | public | unlisted | null,
+      title?: string | null,
+      type?: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new | null
+    } | null
+  } | null,
+  mode: addToQueue | customScheduled | shareNext | shareNow,
+  needsApproval: boolean,
+  saveToDraft?: boolean | null,
+  schedulingType: automatic | notification,
+  source?: string | null,
+  tagIds?: string[] | null,
+  text?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: PostActionSuccess,
+  post: {
+    id: string,
+    text: string,
+    status: string,
+    dueAt: string | null,
+    sentAt: string | null,
+    createdAt: string,
+    updatedAt: string,
+    channelId: string,
+    channelService: string,
+    externalLink: string | null,
+    schedulingType: string | null,
+    shareMode: string,
+    assets: {
+      id: string | null,
+      source: string,
+      mimeType: string,
+      type: string,
+      status: string,
+      thumbnail: string
+    }[],
+    error: {
+      message: string,
+      supportUrl: string | null
+    } | null,
+    tags: {
+      id: string,
+      name: string,
+      color: string
+    }[]
+  }
+} | {
+  __typename: NotFoundError,
+  message: string
+} | {
+  __typename: UnauthorizedError,
+  message: string
+} | {
+  __typename: UnexpectedError,
+  message: string
+} | {
+  __typename: RestProxyError,
+  message: string
+} | {
+  __typename: LimitReachedError,
+  message: string
+} | {
+  __typename: InvalidInputError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### dailyLimits
+
+`posts.dailyLimits`
+
+Read the daily publishing limits for social channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.posts.dailyLimits({
+	input: {
+		channelIds: ['channel_123'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  channelIds: string[],
+  date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channelId: string,
+  isAtLimit: boolean,
+  limit: number | null,
+  scheduled: number,
+  sent: number
+}[] | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`posts.delete`
+
+Delete a Buffer post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buffer.api.posts.delete({
+	input: { id: 'example_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: DeletePostSuccess,
+  id: string
+} | {
+  __typename: VoidMutationError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`posts.get`
+
+Read a Buffer post and its publication state.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.posts.get({
+	input: { id: 'example_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  text: string,
+  status: string,
+  dueAt: string | null,
+  sentAt: string | null,
+  createdAt: string,
+  updatedAt: string,
+  channelId: string,
+  channelService: string,
+  externalLink: string | null,
+  schedulingType: string | null,
+  shareMode: string,
+  assets: {
+    id: string | null,
+    source: string,
+    mimeType: string,
+    type: string,
+    status: string,
+    thumbnail: string
+  }[],
+  error: {
+    message: string,
+    supportUrl: string | null
+  } | null,
+  tags: {
+    id: string,
+    name: string,
+    color: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`posts.list`
+
+List Buffer posts with filters and cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.posts.list({
+	input: { organizationId: 'org_123' },
+	first: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | — |
+| `first` | `number \| null` | No | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  filter?: {
+    channelIds?: string[] | null,
+    dueAt?: {
+      end?: string | null,
+      start?: string | null
+    } | null,
+    dueAtPresence?: absent | present | null,
+    endDate?: string | null,
+    postTypes?: (carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new)[] | null,
+    startDate?: string | null,
+    status?: (draft | error | needs_approval | scheduled | sending | sent)[] | null,
+    tagIds?: string[] | null,
+    tags?: {
+      in: string[],
+      isEmpty: boolean
+    } | null,
+    createdAt?: {
+      end?: string | null,
+      start?: string | null
+    } | null
+  } | null,
+  organizationId: string,
+  sort?: {
+    direction: asc | desc,
+    field: dueAt | createdAt
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  edges: {
+    cursor: string,
+    node: {
+      id: string,
+      text: string,
+      status: string,
+      dueAt: string | null,
+      sentAt: string | null,
+      createdAt: string,
+      updatedAt: string,
+      channelId: string,
+      channelService: string,
+      externalLink: string | null,
+      schedulingType: string | null,
+      shareMode: string,
+      assets: {
+        id: string | null,
+        source: string,
+        mimeType: string,
+        type: string,
+        status: string,
+        thumbnail: string
+      }[],
+      error: {
+        message: string,
+        supportUrl: string | null
+      } | null,
+      tags: {
+        id: string,
+        name: string,
+        color: string
+      }[]
+    }
+  }[] | null,
+  pageInfo: {
+    startCursor: string | null,
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean
+  }
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### metrics
+
+`posts.metrics`
+
+Read aggregate metrics for eligible posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.posts.metrics({
+	input: { endDateTime: '2027-01-15T12:00:00Z', organizationId: 'org_123', startDateTime: '2027-01-15T12:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  channelIds?: string[] | null,
+  endDateTime: string,
+  organizationId: string,
+  startDateTime: string,
+  tags?: {
+    in: string[],
+    isEmpty: boolean
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  metrics: {
+    name: string,
+    description: string,
+    type: string,
+    unit: string,
+    value: number
+  }[],
+  metricsUpdatedAt: string | null
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### moveInQueue
+
+`posts.moveInQueue`
+
+Move a queued post to the top or bottom. Experimental.
+
+**Risk:** `write`
+
+```ts
+await corsair.buffer.api.posts.moveInQueue({
+	input: { id: 'example_123', position: 'bottom' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string,
+  position: bottom | top
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: PostActionSuccess,
+  post: {
+    id: string,
+    text: string,
+    status: string,
+    dueAt: string | null,
+    sentAt: string | null,
+    createdAt: string,
+    updatedAt: string,
+    channelId: string,
+    channelService: string,
+    externalLink: string | null,
+    schedulingType: string | null,
+    shareMode: string,
+    assets: {
+      id: string | null,
+      source: string,
+      mimeType: string,
+      type: string,
+      status: string,
+      thumbnail: string
+    }[],
+    error: {
+      message: string,
+      supportUrl: string | null
+    } | null,
+    tags: {
+      id: string,
+      name: string,
+      color: string
+    }[]
+  }
+} | {
+  __typename: VoidMutationError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### publishNow
+
+`posts.publishNow`
+
+Send an eligible post for immediate publishing. Experimental.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buffer.api.posts.publishNow({
+	input: { id: 'example_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: PostActionSuccess,
+  post: {
+    id: string,
+    text: string,
+    status: string,
+    dueAt: string | null,
+    sentAt: string | null,
+    createdAt: string,
+    updatedAt: string,
+    channelId: string,
+    channelService: string,
+    externalLink: string | null,
+    schedulingType: string | null,
+    shareMode: string,
+    assets: {
+      id: string | null,
+      source: string,
+      mimeType: string,
+      type: string,
+      status: string,
+      thumbnail: string
+    }[],
+    error: {
+      message: string,
+      supportUrl: string | null
+    } | null,
+    tags: {
+      id: string,
+      name: string,
+      color: string
+    }[]
+  }
+} | {
+  __typename: NotFoundError,
+  message: string
+} | {
+  __typename: UnauthorizedError,
+  message: string
+} | {
+  __typename: UnexpectedError,
+  message: string
+} | {
+  __typename: RestProxyError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`posts.update`
+
+Edit a Buffer post and its schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buffer.api.posts.update({
+	input: { id: 'post_123', text: 'Updated announcement' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string,
+  aiAssisted?: boolean | null,
+  approvalChange?: request | revert | null,
+  assets?: {
+    document?: {
+      id?: string | null,
+      thumbnailUrl?: string | null,
+      title: string,
+      url?: string | null
+    } | null,
+    image?: {
+      id?: string | null,
+      metadata?: {
+        altText: string,
+        animatedThumbnail?: string | null,
+        dimensions?: {
+          height: number,
+          width: number
+        } | null,
+        userTags?: {
+          handle: string,
+          x: number,
+          y: number
+        }[] | null
+      } | null,
+      thumbnailUrl?: string | null,
+      url?: string | null
+    } | null,
+    video?: {
+      id?: string | null,
+      metadata?: {
+        thumbnailOffset?: number | null,
+        title?: string | null
+      } | null,
+      thumbnailUrl?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  draftId?: string | null,
+  dueAt?: string | null,
+  ideaId?: string | null,
+  metadata?: {
+    bluesky?: {
+      linkAttachment?: {
+        description?: string | null,
+        thumbnail?: {
+          id?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        url: string
+      } | null,
+      thread?: {
+        assets: {
+          document?: {
+            id?: string | null,
+            thumbnailUrl?: string | null,
+            title: string,
+            url?: string | null
+          } | null,
+          image?: {
+            id?: string | null,
+            metadata?: {
+              altText: string,
+              animatedThumbnail?: string | null,
+              dimensions?: {
+                height: number,
+                width: number
+              } | null,
+              userTags?: {
+                handle: string,
+                x: number,
+                y: number
+              }[] | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null,
+          video?: {
+            id?: string | null,
+            metadata?: {
+              thumbnailOffset?: number | null,
+              title?: string | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null
+        }[],
+        metadata?: {
+          bluesky?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null,
+          threads?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null
+        } | null,
+        text?: string | null
+      }[] | null
+    } | null,
+    facebook?: {
+      annotations?: {
+        content: string,
+        indices: number[],
+        text: string,
+        url: string
+      }[] | null,
+      firstComment?: string | null,
+      linkAttachment?: {
+        description?: string | null,
+        thumbnail?: {
+          id?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        url: string
+      } | null,
+      type: post | reel | story
+    } | null,
+    google?: {
+      detailsEvent?: {
+        button?: book | call | learn_more | none | order | shop | signup | null,
+        endDate?: string | null,
+        isFullDayEvent: boolean,
+        link?: string | null,
+        startDate?: string | null,
+        title?: string | null
+      } | null,
+      detailsOffer?: {
+        code?: string | null,
+        endDate?: string | null,
+        link?: string | null,
+        startDate?: string | null,
+        terms?: string | null,
+        title?: string | null
+      } | null,
+      detailsWhatsNew?: {
+        button?: book | call | learn_more | none | order | shop | signup | null,
+        link?: string | null
+      } | null,
+      title?: string | null,
+      type: event | offer | whats_new
+    } | null,
+    instagram?: {
+      audio?: {
+        audioId: string,
+        audioVolume?: number | null,
+        creatorUsername?: string | null,
+        displayArtist?: string | null,
+        duration: number,
+        title: string,
+        type: music | originalSound,
+        videoVolume?: number | null
+      } | null,
+      collaborators?: string[] | null,
+      firstComment?: string | null,
+      geolocation?: {
+        id?: string | null,
+        text?: string | null
+      } | null,
+      isAiGenerated?: boolean | null,
+      link?: string | null,
+      shouldShareToFeed: boolean,
+      stickerFields?: {
+        music?: string | null,
+        other?: string | null,
+        products?: string | null,
+        text?: string | null,
+        topics?: string | null
+      } | null,
+      trialReelGraduationStrategy?: automatic | manual | null,
+      type: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new
+    } | null,
+    linkedin?: {
+      annotations?: {
+        id: string,
+        entity: string,
+        length: number,
+        link: string,
+        localizedName: string,
+        start: number,
+        vanityName: string
+      }[] | null,
+      firstComment?: string | null,
+      linkAttachment?: {
+        description?: string | null,
+        thumbnail?: {
+          id?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        url: string
+      } | null
+    } | null,
+    mastodon?: {
+      spoilerText?: string | null,
+      thread?: {
+        assets: {
+          document?: {
+            id?: string | null,
+            thumbnailUrl?: string | null,
+            title: string,
+            url?: string | null
+          } | null,
+          image?: {
+            id?: string | null,
+            metadata?: {
+              altText: string,
+              animatedThumbnail?: string | null,
+              dimensions?: {
+                height: number,
+                width: number
+              } | null,
+              userTags?: {
+                handle: string,
+                x: number,
+                y: number
+              }[] | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null,
+          video?: {
+            id?: string | null,
+            metadata?: {
+              thumbnailOffset?: number | null,
+              title?: string | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null
+        }[],
+        metadata?: {
+          bluesky?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null,
+          threads?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null
+        } | null,
+        text?: string | null
+      }[] | null
+    } | null,
+    pinterest?: {
+      boardServiceId?: string | null,
+      title?: string | null,
+      url?: string | null
+    } | null,
+    substack?: {
+      linkAttachment?: {
+        description?: string | null,
+        thumbnail?: {
+          id?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        url: string
+      } | null
+    } | null,
+    threads?: {
+      linkAttachment?: {
+        description?: string | null,
+        thumbnail?: {
+          id?: string | null,
+          url?: string | null
+        } | null,
+        title?: string | null,
+        url: string
+      } | null,
+      locationId?: string | null,
+      locationName?: string | null,
+      thread?: {
+        assets: {
+          document?: {
+            id?: string | null,
+            thumbnailUrl?: string | null,
+            title: string,
+            url?: string | null
+          } | null,
+          image?: {
+            id?: string | null,
+            metadata?: {
+              altText: string,
+              animatedThumbnail?: string | null,
+              dimensions?: {
+                height: number,
+                width: number
+              } | null,
+              userTags?: {
+                handle: string,
+                x: number,
+                y: number
+              }[] | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null,
+          video?: {
+            id?: string | null,
+            metadata?: {
+              thumbnailOffset?: number | null,
+              title?: string | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null
+        }[],
+        metadata?: {
+          bluesky?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null,
+          threads?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null
+        } | null,
+        text?: string | null
+      }[] | null,
+      topic?: string | null,
+      type?: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new | null
+    } | null,
+    tiktok?: {
+      isAiGenerated?: boolean | null,
+      isBrandedContent?: boolean | null,
+      isBrandOrganic?: boolean | null,
+      title?: string | null
+    } | null,
+    twitter?: {
+      isAiGenerated?: boolean | null,
+      retweet?: {
+        id: string,
+        comment?: string | null
+      } | null,
+      thread?: {
+        assets: {
+          document?: {
+            id?: string | null,
+            thumbnailUrl?: string | null,
+            title: string,
+            url?: string | null
+          } | null,
+          image?: {
+            id?: string | null,
+            metadata?: {
+              altText: string,
+              animatedThumbnail?: string | null,
+              dimensions?: {
+                height: number,
+                width: number
+              } | null,
+              userTags?: {
+                handle: string,
+                x: number,
+                y: number
+              }[] | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null,
+          video?: {
+            id?: string | null,
+            metadata?: {
+              thumbnailOffset?: number | null,
+              title?: string | null
+            } | null,
+            thumbnailUrl?: string | null,
+            url?: string | null
+          } | null
+        }[],
+        metadata?: {
+          bluesky?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null,
+          threads?: {
+            linkAttachment?: {
+              description?: string | null,
+              thumbnail?: {
+                id?: string | null,
+                url?: string | null
+              } | null,
+              title?: string | null,
+              url: string
+            } | null
+          } | null
+        } | null,
+        text?: string | null
+      }[] | null
+    } | null,
+    youtube?: {
+      categoryId?: string | null,
+      embeddable?: boolean | null,
+      isAiGenerated?: boolean | null,
+      license?: creativeCommon | youtube | null,
+      madeForKids?: boolean | null,
+      notifySubscribers?: boolean | null,
+      privacy?: private | public | unlisted | null,
+      title?: string | null,
+      type?: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new | null
+    } | null
+  } | null,
+  mode?: addToQueue | customScheduled | shareNext | shareNow | null,
+  saveToDraft?: boolean | null,
+  schedulingType?: automatic | notification | null,
+  source?: string | null,
+  tagIds?: string[] | null,
+  text?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: PostActionSuccess,
+  post: {
+    id: string,
+    text: string,
+    status: string,
+    dueAt: string | null,
+    sentAt: string | null,
+    createdAt: string,
+    updatedAt: string,
+    channelId: string,
+    channelService: string,
+    externalLink: string | null,
+    schedulingType: string | null,
+    shareMode: string,
+    assets: {
+      id: string | null,
+      source: string,
+      mimeType: string,
+      type: string,
+      status: string,
+      thumbnail: string
+    }[],
+    error: {
+      message: string,
+      supportUrl: string | null
+    } | null,
+    tags: {
+      id: string,
+      name: string,
+      color: string
+    }[]
+  }
+} | {
+  __typename: NotFoundError,
+  message: string
+} | {
+  __typename: UnauthorizedError,
+  message: string
+} | {
+  __typename: UnexpectedError,
+  message: string
+} | {
+  __typename: RestProxyError,
+  message: string
+} | {
+  __typename: LimitReachedError,
+  message: string
+} | {
+  __typename: InvalidInputError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tags
+
+### create
+
+`tags.create`
+
+Create an organization tag. Experimental.
+
+**Risk:** `write`
+
+```ts
+await corsair.buffer.api.tags.create({
+	input: {
+		organizationId: 'org_123',
+		tag: { color: '#F523F1', name: 'Example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  organizationId: string,
+  tag: {
+    color: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: TagActionSuccess,
+  tag: {
+    id: string,
+    name: string,
+    color: string,
+    colorName: string | null
+  }
+} | {
+  __typename: InvalidInputError,
+  message: string
+} | {
+  __typename: DuplicateError,
+  message: string
+} | {
+  __typename: LimitReachedError,
+  message: string
+} | {
+  __typename: NotFoundError,
+  message: string
+} | {
+  __typename: UnauthorizedError,
+  message: string
+} | {
+  __typename: UnexpectedError,
+  message: string
+} | {
+  __typename: RestProxyError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`tags.delete`
+
+Delete an organization tag. Experimental.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buffer.api.tags.delete({
+	input: { id: 'example_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: DeleteTagActionSuccess,
+  id: string
+} | {
+  __typename: InvalidInputError,
+  message: string
+} | {
+  __typename: NotFoundError,
+  message: string
+} | {
+  __typename: UnauthorizedError,
+  message: string
+} | {
+  __typename: UnexpectedError,
+  message: string
+} | {
+  __typename: RestProxyError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`tags.get`
+
+Read an organization tag. Experimental.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.tags.get({
+	input: { id: 'example_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string,
+  colorName: string | null
+} | null | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`tags.list`
+
+List organization tags with pagination. Experimental.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.tags.list({
+	input: { organizationId: 'org_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | — |
+| `first` | `number \| null` | No | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  filter?: {
+    isLocked?: boolean | null
+  } | null,
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  edges: {
+    cursor: string,
+    node: {
+      id: string,
+      name: string,
+      color: string,
+      colorName: string | null
+    }
+  }[],
+  pageInfo: {
+    startCursor: string | null,
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean
+  }
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`tags.update`
+
+Update an organization tag. Experimental.
+
+**Risk:** `write`
+
+```ts
+await corsair.buffer.api.tags.update({
+	input: {
+		id: 'example_123',
+		tag: { color: '#F523F1', name: 'Example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string,
+  tag: {
+    color: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: TagActionSuccess,
+  tag: {
+    id: string,
+    name: string,
+    color: string,
+    colorName: string | null
+  }
+} | {
+  __typename: InvalidInputError,
+  message: string
+} | {
+  __typename: DuplicateError,
+  message: string
+} | {
+  __typename: NotFoundError,
+  message: string
+} | {
+  __typename: UnauthorizedError,
+  message: string
+} | {
+  __typename: UnexpectedError,
+  message: string
+} | {
+  __typename: RestProxyError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Templates
+
+### catalog
+
+`templates.catalog`
+
+List entries in the public template catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.templates.catalog({
+	input: { organizationId: 'org_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | — |
+| `first` | `number \| null` | No | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  filter?: {
+    categories?: string[] | null,
+    channels?: string[] | null,
+    formats?: string[] | null,
+    intents?: string[] | null,
+    madeFor?: string[] | null,
+    search?: string | null
+  } | null,
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  edges: {
+    cursor: string,
+    node: {
+      id: string,
+      slug: string,
+      title: string,
+      body: string,
+      description: string,
+      emoji: string,
+      categories: string[],
+      channels: string[],
+      format: string,
+      intent: string,
+      madeFor: string[]
+    }
+  }[],
+  pageInfo: {
+    startCursor: string | null,
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean
+  },
+  totalCount: number
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### catalogEntry
+
+`templates.catalogEntry`
+
+Read a post template catalog entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.templates.catalogEntry({
+	input: { id: 'example_123', organizationId: 'org_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string,
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  title: string,
+  body: string,
+  description: string,
+  emoji: string,
+  categories: string[],
+  channels: string[],
+  format: string,
+  intent: string,
+  madeFor: string[]
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`templates.create`
+
+Create a reusable post template.
+
+**Risk:** `write`
+
+```ts
+await corsair.buffer.api.templates.create({
+	input: {
+		body: 'Post template body',
+		description: 'Reusable campaign announcement',
+		organizationId: 'org_123',
+		title: 'Campaign update',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  body: string,
+  description: string,
+  emoji?: string | null,
+  organizationId: string,
+  title: string,
+  visibility?: internal | private | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: CreatePostTemplateSuccess,
+  postTemplate: {
+    id: string,
+    title: string,
+    body: string,
+    description: string,
+    emoji: string,
+    organizationId: string,
+    visibility: string,
+    createdAt: string,
+    updatedAt: string
+  }
+} | {
+  __typename: VoidMutationError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`templates.delete`
+
+Delete a reusable post template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buffer.api.templates.delete({
+	input: { id: 'example_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: EmptySuccess,
+  _empty: string
+} | {
+  __typename: VoidMutationError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`templates.get`
+
+Read an organization post template.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.templates.get({
+	input: { id: 'example_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  title: string,
+  body: string,
+  description: string,
+  emoji: string,
+  organizationId: string,
+  visibility: string,
+  createdAt: string,
+  updatedAt: string
+} | null | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`templates.list`
+
+List organization post templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.templates.list({
+	input: { organizationId: 'org_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | — |
+| `first` | `number \| null` | No | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  filter?: {
+    visibility?: internal | private | public | null
+  } | null,
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  edges: {
+    cursor: string,
+    node: {
+      id: string,
+      title: string,
+      body: string,
+      description: string,
+      emoji: string,
+      organizationId: string,
+      visibility: string,
+      createdAt: string,
+      updatedAt: string
+    }
+  }[],
+  pageInfo: {
+    startCursor: string | null,
+    endCursor: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean
+  }
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### taxonomy
+
+`templates.taxonomy`
+
+Read available template catalog filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.buffer.api.templates.taxonomy({
+	input: { organizationId: 'org_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  categories: {
+    slug: string,
+    label: string,
+    value: string,
+    description: string | null
+  }[],
+  channels: {
+    slug: string,
+    label: string,
+    value: string,
+    description: string | null
+  }[],
+  formats: {
+    slug: string,
+    label: string,
+    value: string,
+    description: string | null
+  }[],
+  intents: {
+    slug: string,
+    label: string,
+    value: string,
+    description: string | null
+  }[],
+  madeFor: {
+    slug: string,
+    label: string,
+    value: string,
+    description: string | null
+  }[]
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`templates.update`
+
+Update a reusable post template.
+
+**Risk:** `write`
+
+```ts
+await corsair.buffer.api.templates.update({
+	input: { id: 'example_123', title: 'Updated campaign' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string,
+  body?: string | null,
+  description?: string | null,
+  emoji?: string | null,
+  title?: string | null,
+  visibility?: internal | private | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __typename: UpdatePostTemplateSuccess,
+  postTemplate: {
+    id: string,
+    title: string,
+    body: string,
+    description: string,
+    emoji: string,
+    organizationId: string,
+    visibility: string,
+    createdAt: string,
+    updatedAt: string
+  }
+} | {
+  __typename: VoidMutationError,
+  message: string
+} | {
+  ok: true,
+  status: number,
+  bodyUnavailable: true
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -12,7 +12,8 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	instaboxEndpointMeta as generatedEndpointMeta,
@@ -32,12 +33,13 @@ import {
 } from './webhooks';
 
 export type InstaboxPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/**
 	 * An InstaBox API key (`ibk_...`) from the dashboard's API keys page or
 	 * `instabox keys create`, sent as `Authorization: Bearer`. Its scopes decide
 	 * which operations work; member, invite and workspace-secret changes need
-	 * a workspace key with workspace:admin.
+	 * a workspace key with workspace:admin. Used by `api_key` only: an OAuth or
+	 * managed connection never falls back to it.
 	 */
 	key?: string;
 	/**
@@ -52,10 +54,36 @@ export type InstaboxPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof instaboxEndpointsNested>;
 };
 
-/** The key travels in the Authorization header; nothing else is account config. */
+/**
+ * The key or token travels in the Authorization header; nothing else is
+ * account config. `oauth_2` is your own InstaBox OAuth app (Settings > OAuth
+ * apps; authorization code with PKCE S256), `managed` is Corsair's app through
+ * Hub. Their access tokens (`iboa_...`, 1 hour) work wherever an API key does,
+ * with the grant's scopes, except routes that need `workspace:admin` (members,
+ * invites, workspace secrets, webhooks).
+ */
 export const instaboxAuthConfig = {
 	api_key: {},
+	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
+
+/** InstaBox's token endpoint, for refreshing `oauth_2` tokens. */
+export const INSTABOX_OAUTH_TOKEN_URL = 'https://api.instabox.sh/oauth/token';
+
+/**
+ * Every scope an InstaBox OAuth app can ask for. The person picks one
+ * workspace and may untick scopes on InstaBox's screen; the token answer's
+ * `scope` says what they kept.
+ */
+export const INSTABOX_OAUTH_SCOPES = [
+	'machines:read',
+	'machines:write',
+	'machines:delete',
+	'images:read',
+	'images:write',
+	'images:delete',
+] as const;
 
 export type InstaboxContext = CorsairPluginContext<
 	typeof InstaboxSchema,
@@ -130,6 +158,16 @@ export function instabox<const T extends InstaboxPluginOptions>(
 		endpoints: instaboxEndpointsNested,
 		webhooks: instaboxWebhooksNested,
 		authConfig: instaboxAuthConfig,
+		// No revokeUrl: InstaBox's /oauth/revoke wants the client's credentials,
+		// and core's revoke-on-disconnect sends only the token.
+		oauthConfig: {
+			providerName: 'InstaBox',
+			authUrl: 'https://api.instabox.sh/oauth/authorize',
+			tokenUrl: INSTABOX_OAUTH_TOKEN_URL,
+			scopes: [...INSTABOX_OAUTH_SCOPES],
+			pkce: true,
+			requiresRegisteredRedirect: true,
+		},
 		endpointMeta: instaboxEndpointMeta,
 		endpointSchemas: instaboxEndpointSchemas,
 		webhookSchemas: instaboxWebhookSchemas,
@@ -155,6 +193,38 @@ export function instabox<const T extends InstaboxPluginOptions>(
 				);
 			}
 			if (source !== 'endpoint') return '';
+
+			// Core leaves ctx.authType unset without account storage: an OAuth or
+			// managed configuration still never falls back to options.key.
+			if (
+				ctx.authType === undefined &&
+				(options.authType === 'managed' || options.authType === 'oauth_2')
+			) {
+				// No account storage either: say the connection is missing. The
+				// narrowed ctx is `never` here (no auth type matches undefined), so
+				// it is read as a plain record; `unknown`: only the field's presence
+				// matters.
+				if (!(ctx as { keys?: unknown }).keys)
+					throw new AuthMissingError('instabox', options.authType);
+				return options.authType === 'managed'
+					? resolveManagedAccessToken(ctx, 'instabox')
+					: getOAuthAccessToken(ctx, {
+							plugin: 'instabox',
+							tokenUrl: INSTABOX_OAUTH_TOKEN_URL,
+						});
+			}
+			if (ctx.authType === 'managed') {
+				// Corsair's InstaBox app issued the token; Hub renews it (1 hour
+				// access token, single-use 30-day refresh token).
+				return resolveManagedAccessToken(ctx, 'instabox');
+			}
+			if (ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'instabox',
+					tokenUrl: INSTABOX_OAUTH_TOKEN_URL,
+				});
+			}
+
 			if (options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.

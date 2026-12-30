@@ -1,0 +1,607 @@
+---
+title: "Airwallex API: Rate Cards"
+sidebarTitle: "Rate Cards"
+description: "Airwallex API reference for Rate Cards: 9 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRateCard
+
+`rateCards.createRateCard`
+
+Create a Rate Card
+
+**Risk:** `write`
+
+```ts
+await corsair.airwallex.api.rateCards.createRateCard({
+	body: {
+		currency: 'sample',
+		dimension_keys: ['sample'],
+		items: [{
+			dimension_values: { item: 'sample' },
+			pricing_model: 'sample',
+		}],
+		meter_id: 'sample',
+		name: 'sample',
+		product_id: 'sample',
+		recurring: { period_unit: 'sample' },
+		request_id: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  currency: string,
+  description?: string,
+  dimension_keys: string[],
+  items: {
+    dimension_values: Record<string, string>,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    },
+    pricing_model: string,
+    tiers?: {
+      flat_amount?: number,
+      unit_amount?: number,
+      unit_description?: string,
+      upper_bound?: number
+    }[],
+    unit_amount?: number,
+    unit_description?: string
+  }[],
+  metadata?: Record<string, string>,
+  meter_id: string,
+  name: string,
+  product_id: string,
+  recurring: {
+    period?: number,
+    period_unit: string
+  },
+  request_id: string,
+  tax_included?: boolean,
+  purpose?: CHARGE | CREDIT_CONSUMPTION,
+  credit_unit_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `meter_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `product_id` | `string` | Yes | — |
+| `recurring` | `object` | Yes | — |
+| `tax_included` | `boolean` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `purpose` | `CHARGE \| CREDIT_CONSUMPTION \| null` | No | — |
+| `credit_unit_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRateCardVersion
+
+`rateCards.createRateCardVersion`
+
+Create a Rate Card Version
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.rateCards.createRateCardVersion({
+	id: 'sample',
+	body: {
+		items: [{
+			dimension_values: { item: 'sample' },
+		}],
+		request_id: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dimension_keys?: string[],
+  items: {
+    dimension_values?: Record<string, string>,
+    id?: string,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    },
+    pricing_model?: string,
+    tiers?: {
+      flat_amount?: number,
+      unit_amount?: number,
+      unit_description?: string,
+      upper_bound?: number
+    }[],
+    unit_amount?: number,
+    unit_description?: string
+  }[],
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | Yes | — |
+| `dimension_keys` | `string[]` | Yes | — |
+| `rate_card_id` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+---
+
+## listRateCards
+
+`rateCards.listRateCards`
+
+List all Rate Cards
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.rateCards.listRateCards({ page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | — |
+| `currency` | `string` | No | — |
+| `product_id` | `string` | No | — |
+| `meter_id` | `string` | No | — |
+| `recurring_period` | `number` | No | — |
+| `recurring_period_unit` | `string` | No | — |
+| `from_created_at` | `string` | No | — |
+| `to_created_at` | `string` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  active: boolean,
+  created_at: string,
+  currency: string,
+  description?: string | null,
+  id: string,
+  meter_id: string,
+  name: string,
+  product_id: string,
+  recurring: {
+    period: number,
+    period_unit: string
+  },
+  tax_included: boolean,
+  updated_at: string,
+  purpose?: CHARGE | CREDIT_CONSUMPTION | null,
+  credit_unit_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRateCardVersionItems
+
+`rateCards.listRateCardVersionItems`
+
+List all Rate Card Items
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.rateCards.listRateCardVersionItems({
+	id: 'sample',
+	version: 1,
+	page: 'sample',
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+| `dimension_filters` | `Record<string, string>` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at: string,
+  dimension_values: Record<string, string>,
+  id: string,
+  lot?: {
+    rounding_mode: string,
+    size: number
+  } | null,
+  pricing_model: string,
+  rate_card_id: string,
+  tiers?: {
+    flat_amount?: number | null,
+    level?: number | null,
+    lot?: {
+      rounding_mode: string,
+      size: number
+    } | null,
+    unit_amount?: number | null,
+    unit_description?: string | null,
+    upper_bound?: number | null
+  }[] | null,
+  unit_amount?: number | null,
+  unit_description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRateCardVersions
+
+`rateCards.listRateCardVersions`
+
+List all Rate Card Versions
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.rateCards.listRateCardVersions({ id: 'sample', page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at: string,
+  dimension_keys: string[],
+  rate_card_id: string,
+  version: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveRateCard
+
+`rateCards.retrieveRateCard`
+
+Retrieve a Rate Card
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.rateCards.retrieveRateCard({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `meter_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `product_id` | `string` | Yes | — |
+| `recurring` | `object` | Yes | — |
+| `tax_included` | `boolean` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `purpose` | `CHARGE \| CREDIT_CONSUMPTION \| null` | No | — |
+| `credit_unit_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveRateCardVersion
+
+`rateCards.retrieveRateCardVersion`
+
+Retrieve a Rate Card Version
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.rateCards.retrieveRateCardVersion({ id: 'sample', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | Yes | — |
+| `dimension_keys` | `string[]` | Yes | — |
+| `rate_card_id` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+---
+
+## retrieveRateCardVersionItem
+
+`rateCards.retrieveRateCardVersionItem`
+
+Retrieve a Rate Card Item
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.rateCards.retrieveRateCardVersionItem({ id: 'sample', version: 1, item_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+| `item_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | Yes | — |
+| `dimension_values` | `Record<string, string>` | Yes | — |
+| `id` | `string` | Yes | — |
+| `lot` | `object \| null` | No | — |
+| `pricing_model` | `string` | Yes | — |
+| `rate_card_id` | `string` | Yes | — |
+| `tiers` | `object[] \| null` | No | — |
+| `unit_amount` | `number \| null` | No | — |
+| `unit_description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lot full type">
+
+```text
+{
+  rounding_mode: string,
+  size: number
+} | null
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  flat_amount?: number | null,
+  level?: number | null,
+  lot?: {
+    rounding_mode: string,
+    size: number
+  } | null,
+  unit_amount?: number | null,
+  unit_description?: string | null,
+  upper_bound?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRateCard
+
+`rateCards.updateRateCard`
+
+Update a Rate Card
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.rateCards.updateRateCard({
+	id: 'sample',
+	body: { active: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active?: boolean,
+  description?: string,
+  metadata?: Record<string, string>,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `meter_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `product_id` | `string` | Yes | — |
+| `recurring` | `object` | Yes | — |
+| `tax_included` | `boolean` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `purpose` | `CHARGE \| CREDIT_CONSUMPTION \| null` | No | — |
+| `credit_unit_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring full type">
+
+```text
+{
+  period: number,
+  period_unit: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

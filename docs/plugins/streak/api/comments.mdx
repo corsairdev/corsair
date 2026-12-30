@@ -1,0 +1,608 @@
+---
+title: "Streak API: Comments"
+sidebarTitle: "Comments"
+description: "Streak API reference for Comments: 7 `streak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Streak API reference](/plugins/streak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createComment
+
+`comments.createComment`
+
+Create comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.comments.createComment({
+	boxKey: '123',
+	body: { message: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boxKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message: string,
+  mentions?: {
+    userKey: string,
+    offset?: number,
+    length?: number
+  }[] | null,
+  parent?: string | null,
+  searchForAtMentions?: boolean | null,
+  disableNotifications?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `boxKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+| `creatorKey` | `string` | Yes | — |
+| `newsfeedEntryKey` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mentions` | `object[]` | Yes | — |
+| `parent` | `string \| null` | No | — |
+| `children` | `string[]` | Yes | — |
+| `reactions` | `object[]` | Yes | — |
+| `reactionSummary` | `object[]` | Yes | — |
+| `lastSavedTimestamp` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mentions full type">
+
+```text
+{
+  userKey: string,
+  offset: number,
+  length: number
+}[]
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  emoji: string,
+  timestamp: number,
+  userKey: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reactionSummary full type">
+
+```text
+{
+  emoji: string,
+  count: number,
+  users: {
+    userKey: string,
+    email?: string | null,
+    displayName?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    avatarUrl?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteComment
+
+`comments.deleteComment`
+
+Delete comment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.streak.api.comments.deleteComment({ commentKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getComment
+
+`comments.getComment`
+
+Get comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.comments.getComment({ commentKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `boxKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+| `creatorKey` | `string` | Yes | — |
+| `newsfeedEntryKey` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mentions` | `object[]` | Yes | — |
+| `parent` | `string \| null` | No | — |
+| `children` | `string[]` | Yes | — |
+| `reactions` | `object[]` | Yes | — |
+| `reactionSummary` | `object[]` | Yes | — |
+| `lastSavedTimestamp` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mentions full type">
+
+```text
+{
+  userKey: string,
+  offset: number,
+  length: number
+}[]
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  emoji: string,
+  timestamp: number,
+  userKey: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reactionSummary full type">
+
+```text
+{
+  emoji: string,
+  count: number,
+  users: {
+    userKey: string,
+    email?: string | null,
+    displayName?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    avatarUrl?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getComments
+
+`comments.getComments`
+
+List comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.comments.getComments({ boxKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boxKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasNextPage` | `boolean` | No | — |
+| `results` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  key: string,
+  boxKey: string,
+  pipelineKey: string,
+  creatorKey: string,
+  newsfeedEntryKey?: string | null,
+  timestamp?: number | null,
+  message?: string | null,
+  mentions: {
+    userKey: string,
+    offset: number,
+    length: number
+  }[],
+  parent?: string | null,
+  children: string[],
+  reactions: {
+    emoji: string,
+    timestamp: number,
+    userKey: string
+  }[],
+  reactionSummary: {
+    emoji: string,
+    count: number,
+    users: {
+      userKey: string,
+      email?: string | null,
+      displayName?: string | null,
+      fullName?: string | null,
+      givenName?: string | null,
+      avatarUrl?: string | null
+    }[]
+  }[],
+  lastSavedTimestamp?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactToComment
+
+`comments.reactToComment`
+
+React to comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.comments.reactToComment({
+	commentKey: '123',
+	body: { emoji: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emoji: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `boxKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+| `creatorKey` | `string` | Yes | — |
+| `newsfeedEntryKey` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mentions` | `object[]` | Yes | — |
+| `parent` | `string \| null` | No | — |
+| `children` | `string[]` | Yes | — |
+| `reactions` | `object[]` | Yes | — |
+| `reactionSummary` | `object[]` | Yes | — |
+| `lastSavedTimestamp` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mentions full type">
+
+```text
+{
+  userKey: string,
+  offset: number,
+  length: number
+}[]
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  emoji: string,
+  timestamp: number,
+  userKey: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reactionSummary full type">
+
+```text
+{
+  emoji: string,
+  count: number,
+  users: {
+    userKey: string,
+    email?: string | null,
+    displayName?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    avatarUrl?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unreactToComment
+
+`comments.unreactToComment`
+
+Remove comment reaction.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.comments.unreactToComment({
+	commentKey: '123',
+	body: { emoji: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emoji: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `boxKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+| `creatorKey` | `string` | Yes | — |
+| `newsfeedEntryKey` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mentions` | `object[]` | Yes | — |
+| `parent` | `string \| null` | No | — |
+| `children` | `string[]` | Yes | — |
+| `reactions` | `object[]` | Yes | — |
+| `reactionSummary` | `object[]` | Yes | — |
+| `lastSavedTimestamp` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mentions full type">
+
+```text
+{
+  userKey: string,
+  offset: number,
+  length: number
+}[]
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  emoji: string,
+  timestamp: number,
+  userKey: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reactionSummary full type">
+
+```text
+{
+  emoji: string,
+  count: number,
+  users: {
+    userKey: string,
+    email?: string | null,
+    displayName?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    avatarUrl?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateComment
+
+`comments.updateComment`
+
+Update comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.comments.updateComment({
+	commentKey: '123',
+	body: { message: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message?: string | null,
+  mentions?: {
+    userKey: string,
+    offset?: number,
+    length?: number
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `boxKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+| `creatorKey` | `string` | Yes | — |
+| `newsfeedEntryKey` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mentions` | `object[]` | Yes | — |
+| `parent` | `string \| null` | No | — |
+| `children` | `string[]` | Yes | — |
+| `reactions` | `object[]` | Yes | — |
+| `reactionSummary` | `object[]` | Yes | — |
+| `lastSavedTimestamp` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mentions full type">
+
+```text
+{
+  userKey: string,
+  offset: number,
+  length: number
+}[]
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  emoji: string,
+  timestamp: number,
+  userKey: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reactionSummary full type">
+
+```text
+{
+  emoji: string,
+  count: number,
+  users: {
+    userKey: string,
+    email?: string | null,
+    displayName?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    avatarUrl?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

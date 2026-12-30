@@ -1,0 +1,378 @@
+{
+  "source": "https://stage.iplocate.io/openapi.yaml",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "ip.filter",
+      "method": "GET",
+      "path": "/lookup/{ip}/{filter}",
+      "tag": "Other",
+      "summary": "Returns filtered information about the provided IP",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "description": "A single IPv4 or IPv6 IP address.",
+            "x-corsair-in": "path"
+          },
+          "filter": {
+            "type": "string",
+            "pattern": "^[a-z_]+(\\.[a-z_]+)*$",
+            "description": "A single filter to apply to the response. **Examples**: `ip`, `asn.asn`, `privacy.is_vpn`, `asn`",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["ip", "filter"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "LookupResponse"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ip.filterSelf",
+      "method": "GET",
+      "path": "/lookup/{filter}",
+      "tag": "Other",
+      "summary": "Returns filtered information about the current IP",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "pattern": "^[a-z_]+(\\.[a-z_]+)*$",
+            "description": "A single filter to apply to the response. **Examples**: `ip`, `asn.asn`, `privacy.is_vpn`, `asn`",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["filter"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "LookupResponse"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ip.lookup",
+      "method": "GET",
+      "path": "/lookup/{ip}",
+      "tag": "Other",
+      "summary": "Returns information about the provided IP",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "description": "A single IPv4 or IPv6 IP address.",
+            "x-corsair-in": "path"
+          },
+          "include": {
+            "type": "string",
+            "description": "Comma-separated list of fields to include in the response. Always returns JSON format. **Examples**: `ip`, `asn.asn,privacy.is_vpn`, `asn,company.name`",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["ip"]
+      },
+      "output": {
+        "$ref": "LookupResponse"
+      }
+    },
+    {
+      "id": "ip.lookupBatch",
+      "method": "POST",
+      "path": "/batch",
+      "tag": "Other",
+      "summary": "Performs bulk IP address lookups",
+      "request": "json",
+      "response": "json",
+      "bodyField": "ips",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "IPv4 or IPv6 address to lookup"
+            },
+            "minItems": 1,
+            "maxItems": 1000,
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["ips"]
+      },
+      "output": {
+        "type": "object",
+        "description": "Object containing IP addresses as keys and their corresponding lookup results as values. For invalid IP addresses, the value will be an error object.",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "$ref": "LookupResponse"
+            },
+            {
+              "$ref": "BatchLookupResponseError"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ip.lookupSelf",
+      "method": "GET",
+      "path": "/lookup/",
+      "tag": "Other",
+      "summary": "Returns IP information about the current IP",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "include": {
+            "type": "string",
+            "description": "Comma-separated list of fields to include in the response. Always returns JSON format. **Examples**: `ip`, `asn.asn,privacy.is_vpn`, `asn,company.name`",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "LookupResponse"
+      }
+    }
+  ],
+  "definitions": {
+    "BatchLookupResponseError": {
+      "type": "object",
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "string",
+          "description": "Error message for invalid IP addresses"
+        }
+      }
+    },
+    "LookupResponse": {
+      "type": "object",
+      "properties": {
+        "ip": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string",
+          "nullable": true
+        },
+        "country_code": {
+          "type": "string",
+          "nullable": true
+        },
+        "is_eu": {
+          "type": "boolean"
+        },
+        "city": {
+          "type": "string",
+          "nullable": true
+        },
+        "continent": {
+          "type": "string",
+          "nullable": true
+        },
+        "latitude": {
+          "type": "number",
+          "nullable": true
+        },
+        "longitude": {
+          "type": "number",
+          "nullable": true
+        },
+        "time_zone": {
+          "type": "string",
+          "nullable": true
+        },
+        "postal_code": {
+          "type": "string",
+          "nullable": true
+        },
+        "subdivision": {
+          "type": "string",
+          "nullable": true
+        },
+        "currency_code": {
+          "type": "string",
+          "nullable": true
+        },
+        "calling_code": {
+          "type": "string",
+          "nullable": true
+        },
+        "is_anycast": {
+          "type": "boolean"
+        },
+        "is_satellite": {
+          "type": "boolean"
+        },
+        "asn": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "asn": {
+              "type": "string"
+            },
+            "route": {
+              "type": "string"
+            },
+            "netname": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "country_code": {
+              "type": "string"
+            },
+            "domain": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "rir": {
+              "type": "string"
+            }
+          }
+        },
+        "privacy": {
+          "type": "object",
+          "properties": {
+            "is_abuser": {
+              "type": "boolean"
+            },
+            "is_anonymous": {
+              "type": "boolean"
+            },
+            "is_bogon": {
+              "type": "boolean"
+            },
+            "is_hosting": {
+              "type": "boolean"
+            },
+            "is_icloud_relay": {
+              "type": "boolean"
+            },
+            "is_proxy": {
+              "type": "boolean"
+            },
+            "is_tor": {
+              "type": "boolean"
+            },
+            "is_vpn": {
+              "type": "boolean"
+            }
+          }
+        },
+        "company": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "domain": {
+              "type": "string"
+            },
+            "country_code": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            }
+          }
+        },
+        "hosting": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "provider": {
+              "type": "string",
+              "nullable": true
+            },
+            "domain": {
+              "type": "string",
+              "nullable": true
+            },
+            "network": {
+              "type": "string",
+              "nullable": true
+            },
+            "region": {
+              "type": "string",
+              "nullable": true
+            },
+            "service": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        },
+        "abuse": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "address": {
+              "type": "string",
+              "nullable": true
+            },
+            "country_code": {
+              "type": "string",
+              "nullable": true
+            },
+            "email": {
+              "type": "string",
+              "nullable": true
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            },
+            "network": {
+              "type": "string",
+              "nullable": true
+            },
+            "phone": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        },
+        "network": {
+          "type": "string",
+          "description": "Network block containing the IP address in CIDR notation."
+        }
+      }
+    }
+  }
+}

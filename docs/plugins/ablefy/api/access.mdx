@@ -1,0 +1,87 @@
+---
+title: "ablefy API: Access"
+sidebarTitle: "Access"
+description: "ablefy API reference for Access: 1 `ablefy.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ablefy API reference](/plugins/ablefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`access.list`
+
+List who has access to which product now, one record for each purchase line. A person can have a GRANT and a REVOKE for the same product: one GRANT is enough for access.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.access.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payer_email` | `string` | No | Part of the email. ann@example.com also finds joann@example.com, so compare the address yourself |
+| `product_id` | `string \| number` | No | Product id |
+| `access_type` | `GRANT \| REVOKE` | No | GRANT has access now, REVOKE does not |
+| `latest_only` | `boolean` | No | Only the newest purchase line for each email and product. Use it only together with access_type GRANT, or a newer unpaid checkout hides a paid purchase |
+| `page` | `number` | No | Page to return, from 1 |
+| `page_size` | `number` | No | Records on a page, at most 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    product_id?: string | number | null,
+    payer_email?: string | number | null,
+    access?: {
+      access_type?: string | number | null,
+      access_valid_until?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  relationships?: {
+    product?: {
+      data?: {
+        type?: string | number | null,
+        id?: string | number | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

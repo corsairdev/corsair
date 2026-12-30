@@ -1,0 +1,152 @@
+---
+title: "Buddy plugin"
+sidebarTitle: "Overview"
+description: "Inspect Buddy workspaces, Git repositories, pipelines and runs, and manage projects and pipelines."
+---
+
+Use **Buddy** through Corsair: one client, typed API calls.
+
+Enable the Developer API in workspace settings. Create a scoped personal access token in your profile, or connect a registered Buddy OAuth app.
+Buddy Cloud defaults to the US API. For the EU or Asia, store the documented API URL as the account’s api_origin.
+For self-hosted Buddy, store its HTTPS URL including /api. The baseUrl option applies to the default tenant when api_origin is empty.
+BYO OAuth uses Buddy Cloud’s documented authorization and token endpoints. Use a personal access token on self-hosted installations.
+Webhook subscription metadata is available. Incoming deliveries need a documented routing field and delivery sample.
+
+**What you get:**
+
+- 33 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/buddyworks better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/buddyworks better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/buddyworks better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/buddyworks better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { buddyworks } from '@corsair-dev/buddyworks';
+
+export const corsair = createCorsair({
+	plugins: [
+		buddyworks(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Buddy API key before the first call: `pnpm corsair setup --plugin=buddyworks --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+buddyworks()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Buddy OAuth app.
+
+```ts
+buddyworks({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'buddyworks',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the workspaces available to the token**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.buddyworks.api.workspaces.list({});
+```
+
+
+**Run a pipeline at a specific revision**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.buddyworks.api.runs.start({
+	workspace_domain: 'my-company',
+	project_name: 'my-project',
+	pipeline_id: 123,
+	to_revision: { revision: 'a3006ad167' },
+	comment: 'Deploy hotfix to production',
+});
+```
+
+
+See the full list on the [API](/plugins/buddyworks/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/buddyworks/api">
+    Every `buddyworks.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

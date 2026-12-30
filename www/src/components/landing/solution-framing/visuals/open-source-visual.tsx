@@ -17,9 +17,9 @@ export function OpenSourceVisual() {
 		<FeatureScene align="right">
 			<PreviewPanel align="right">
 				<div
-					className={`flex h-full w-full flex-col overflow-hidden bg-white ${WINDOW_SLICE_FRAME.right.github}`}
+					className={`flex h-full w-full flex-col overflow-hidden bg-card ${WINDOW_SLICE_FRAME.right.github}`}
 				>
-					<div className="flex items-center justify-end gap-1.5 border-b border-[#d0d7de] bg-[#f6f8fa] px-2.5 py-2">
+					<div className="flex items-center justify-end gap-1.5 border-b border-border bg-muted/50 px-2.5 py-2">
 						<div className={DIM_ON_HOVER}>
 							<GhButton skeleton className="min-w-[56px]" />
 						</div>
@@ -42,7 +42,7 @@ export function OpenSourceVisual() {
 					<div
 						className={`grid min-h-0 flex-1 grid-cols-[1fr_72px] ${DIM_ON_HOVER}`}
 					>
-						<div className="border-r border-[#d0d7de] p-2.5">
+						<div className="border-r border-border p-2.5">
 							<button
 								type="button"
 								tabIndex={-1}
@@ -61,7 +61,7 @@ export function OpenSourceVisual() {
 						<div className="p-2.5">
 							<div className="mb-2.5 flex items-center justify-between">
 								<SkeletonLine className="h-2.5 w-12" />
-								<span className="size-3 rounded bg-[#1c1c1c0d]" aria-hidden />
+								<span className="size-3 rounded bg-foreground/5" aria-hidden />
 							</div>
 							<div className="space-y-2">
 								<SkeletonLine className="h-2 w-full" />
@@ -95,9 +95,9 @@ function GhButton({
 		<button
 			type="button"
 			tabIndex={-1}
-			className={`flex items-center gap-1 rounded-md border border-[#d0d7de] bg-[#f6f8fa] px-2 py-1 text-[13px] font-medium text-[#1f2328] transition-all duration-200 hover:bg-[#eaeef2] ${
+			className={`flex items-center gap-1 rounded-md border border-border bg-muted/50 px-2 py-1 text-[13px] font-medium text-foreground transition-all duration-200 hover:bg-muted ${
 				focused
-					? 'relative z-10 group-hover/scene:border-[#4a38f5]/35 group-hover/scene:bg-white'
+					? 'relative z-10 group-hover/scene:border-primary/35 group-hover/scene:bg-card'
 					: ''
 			} ${pulse ? 'landing-fork-pulse' : ''} ${className}`}
 		>
@@ -107,8 +107,8 @@ function GhButton({
 			) : skeleton ? (
 				<SkeletonLine className="h-2.5 w-9" />
 			) : null}
-			<span className="mx-0.5 h-3.5 w-px bg-[#d0d7de]" aria-hidden />
-			<CaretDown size={10} weight="bold" className="text-[#656d76]" />
+			<span className="mx-0.5 h-3.5 w-px bg-border" aria-hidden />
+			<CaretDown size={10} weight="bold" className="text-muted-foreground" />
 		</button>
 	);
 }

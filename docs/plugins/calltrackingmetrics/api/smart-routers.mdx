@@ -1,0 +1,285 @@
+---
+title: "CallTrackingMetrics API: Smart Routers"
+sidebarTitle: "Smart Routers"
+description: "CallTrackingMetrics API reference for Smart Routers: 5 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`smartRouters.create`
+
+Make a smart router. It takes no calls until a tracking number points to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.calltrackingmetrics.api.smartRouters.create({
+	body: {
+		conditional_router: { name: 'By tag', play_message: 'say:man:en:' },
+		voice: 'man',
+		lang: 'en',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conditional_router: {
+    name: string,
+    play_message?: string,
+    router_default_type?: string,
+    router_default_id?: string,
+    tag_list?: string,
+    routing_rules?: {
+      conditions?: {
+        position?: number,
+        field_name: string,
+        match_value?: string,
+        match_join?: or | and
+      }[],
+      route_dest_type?: string,
+      route_dest_id?: string
+    }[]
+  },
+  voice?: string,
+  lang?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`smartRouters.get`
+
+Get one smart router.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.smartRouters.get({ conditional_router_id: 'COR0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `conditional_router_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`smartRouters.list`
+
+List smart routers, which send calls by rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.smartRouters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`smartRouters.remove`
+
+Delete a smart router.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.smartRouters.remove({ conditional_router_id: 'COR0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `conditional_router_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`smartRouters.update`
+
+Change a smart router. It changes where live calls go. routing_rules can replace the saved rules, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.smartRouters.update({
+	conditional_router_id: 'COR0123',
+	body: {
+		conditional_router: {
+			name: 'By tag',
+			routing_rules: [{
+				conditions: [{
+					position: 0,
+					field_name: 'tag',
+					match_value: 'vip',
+					match_join: 'or',
+				}],
+				route_dest_type: 'VoiceMenu',
+				route_dest_id: 'VOM93F974B7707B24',
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `conditional_router_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conditional_router: {
+    name: string,
+    play_message?: string,
+    router_default_type?: string,
+    router_default_id?: string,
+    tag_list?: string,
+    routing_rules?: {
+      conditions?: {
+        position?: number,
+        field_name: string,
+        match_value?: string,
+        match_join?: or | and
+      }[],
+      route_dest_type?: string,
+      route_dest_id?: string
+    }[]
+  },
+  voice?: string,
+  lang?: string,
+  virtual_phone_number_ids?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

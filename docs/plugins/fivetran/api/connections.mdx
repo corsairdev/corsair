@@ -1,0 +1,2607 @@
+---
+title: "Fivetran API: Connections"
+sidebarTitle: "Connections"
+description: "Fivetran API reference for Connections: 35 `fivetran.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fivetran API reference](/plugins/fivetran/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveConnectionCertificate
+
+`connections.approveConnectionCertificate`
+
+Approve a Certificate for the Connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.approveConnectionCertificate({
+	connectionId: 'item',
+	body: { hash: 'sample', encoded_cert: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hash: string,
+  encoded_cert: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  hash: string,
+  type: string,
+  sha1: string,
+  sha256: string,
+  public_key: string,
+  validated_date: string,
+  validated_by: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectCard
+
+`connections.connectCard`
+
+Create a Connect Card
+
+**Risk:** `write`
+
+```ts
+await corsair.fivetran.api.connections.connectCard({
+	connectionId: 'item',
+	body: {
+		connect_card_config: { redirect_uri: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  connect_card_config: {
+    redirect_uri: string,
+    hide_setup_guide?: boolean,
+    all_fields?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connector_id: string,
+  connect_card?: {
+    token?: string | null,
+    uri?: string | null
+  } | null,
+  connect_card_config?: {
+    redirect_uri: string,
+    hide_setup_guide?: boolean | null,
+    all_fields?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectionColumnConfig
+
+`connections.connectionColumnConfig`
+
+Retrieve Source Table Columns Config
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.connectionColumnConfig({ connectionId: 'item', schemaName: 'item', tableName: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `schemaName` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columns: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    hashed: boolean,
+    enabled_patch_settings: {
+      allowed: boolean,
+      reason?: string | null,
+      reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+    },
+    is_primary_key?: boolean | null,
+    target_data_type?: string | null
+  } | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectionDetails
+
+`connections.connectionDetails`
+
+Retrieve Connection Details
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.connectionDetails({ connectionId: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  service: string,
+  schema: string,
+  paused: boolean,
+  status: {
+    tasks?: {
+      code?: JsonValue | null,
+      message?: JsonValue | null,
+      details?: JsonValue | null
+    }[] | null,
+    warnings?: {
+      code?: JsonValue | null,
+      message?: JsonValue | null,
+      details?: JsonValue | null
+    }[] | null,
+    setup_state: string,
+    schema_status?: string | null,
+    sync_state: string,
+    update_state: string,
+    is_historical_sync: boolean,
+    rescheduled_for?: string | null
+  },
+  schedule?: {
+    cron?: string | null,
+    interval?: number | null,
+    schedule_type?: TIME_OF_DAY | INTERVAL | CRON | MANUAL | null,
+    days_of_week?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[] | null,
+    time_of_day?: string | null,
+    time_zone?: string | null
+  } | null,
+  group_id: string,
+  service_version: number,
+  connected_by?: string | null,
+  created_by?: string | null,
+  created_at: string,
+  succeeded_at?: string | null,
+  failed_at?: string | null,
+  pause_after_trial: boolean,
+  sync_frequency?: number | null,
+  data_delay_threshold?: number | null,
+  data_delay_sensitivity: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY,
+  private_link_id?: string | null,
+  networking_method?: Directly | SshTunnel | PrivateLink | ProxyAgent | UnmanagedProxyAgent | Unknown | null,
+  proxy_agent_id?: string | null,
+  daily_sync_time?: string | null,
+  schedule_type: string,
+  setup_tests?: {
+    title: string,
+    status: PASSED | SKIPPED | WARNING | FAILED | JOB_FAILED,
+    message?: string | null,
+    details?: string | Record<string, JsonValue> | null
+  }[] | null,
+  source_sync_details?: string | Record<string, JsonValue> | null,
+  connect_card?: {
+    token?: string | null,
+    uri?: string | null
+  } | null,
+  connect_card_config?: {
+    redirect_uri: string,
+    hide_setup_guide?: boolean | null,
+    all_fields?: boolean | null
+  } | null,
+  hybrid_deployment_agent_id?: string | null,
+  destination_configuration?: {
+    virtual_warehouse?: string | null
+  } | null,
+  destination_schema_names?: FIVETRAN_NAMING | SOURCE_NAMING | null,
+  external_secrets_manager_id?: string | null,
+  data_checks?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectionErrors
+
+`connections.connectionErrors`
+
+Retrieve Connection Errors
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.connectionErrors({ connectionId: 'item', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    type: string,
+    title: string,
+    reason: string,
+    message: string,
+    created_at: string
+  }[],
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectionMoved
+
+`connections.connectionMoved`
+
+Move a Connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.connectionMoved({
+	connectionId: 'item',
+	body: { destination_group_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  destination_group_id: string,
+  sync_behavior?: CONTINUE | BACKFILL | CONTINUE_WITH_DATA,
+  force_move?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connection_id: string,
+  source_group_id: string,
+  destination_group_id: string,
+  sync_behavior: CONTINUE | BACKFILL | CONTINUE_WITH_DATA,
+  moved_at?: string | null,
+  job_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectionMovedJobStatus
+
+`connections.connectionMovedJobStatus`
+
+Retrieve Move Connection Job Status
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.connectionMovedJobStatus({ connectionId: 'item', jobId: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: PENDING | IN_PROGRESS | SUCCESS | FAILED | ROLLBACK_PENDING | ROLLBACK_IN_PROGRESS | ROLLBACK_SUCCESS | ROLLBACK_FAILED,
+  connection_id: string,
+  source_group_id: string,
+  destination_group_id: string,
+  created_at: string,
+  started_at?: string | null,
+  completed_at?: string | null,
+  error_message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectionSchemaConfig
+
+`connections.connectionSchemaConfig`
+
+Retrieve a Connection Schema Config
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.connectionSchemaConfig({ connectionId: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_new_by_default?: boolean | null,
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
+      name_in_destination: string,
+      enabled: boolean,
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
+  row_filtering_supported?: boolean | null,
+  schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectionState
+
+`connections.connectionState`
+
+Retrieve Connection State
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.connectionState({ connectionId: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectionSyncHistory
+
+`connections.connectionSyncHistory`
+
+Retrieve Connection Sync History
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.connectionSyncHistory({ connectionId: 'item', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `duration` | `number` | No | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    start?: string | null,
+    end?: string | null,
+    status: string,
+    reason?: string | null,
+    stages: {
+      extract?: {
+        volume?: number | null,
+        duration?: number | null,
+        rows?: number | null
+      } | null,
+      process?: {
+        volume?: number | null,
+        duration?: number | null,
+        rows?: number | null
+      } | null,
+      load?: {
+        volume?: number | null,
+        duration?: number | null,
+        rows?: number | null
+      } | null
+    },
+    sync_id: string
+  }[],
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectionWarnings
+
+`connections.connectionWarnings`
+
+Retrieve Connection Warnings
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.connectionWarnings({ connectionId: 'item', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    type: string,
+    title: string,
+    message: string,
+    created_at?: string | null
+  }[],
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConnection
+
+`connections.createConnection`
+
+Create a Connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.createConnection({
+	body: { group_id: 'sample', service: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  group_id: string,
+  service: string,
+  trust_certificates?: boolean,
+  trust_fingerprints?: boolean,
+  run_setup_tests?: boolean,
+  paused?: boolean,
+  pause_after_trial?: boolean,
+  sync_frequency?: number,
+  data_delay_sensitivity?: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY,
+  data_delay_threshold?: number,
+  daily_sync_time?: string,
+  schedule_type?: auto | manual,
+  connect_card_config?: {
+    redirect_uri: string,
+    hide_setup_guide?: boolean,
+    all_fields?: boolean
+  },
+  proxy_agent_id?: string,
+  private_link_id?: string,
+  networking_method?: Directly | SshTunnel | PrivateLink | ProxyAgent,
+  hybrid_deployment_agent_id?: string,
+  destination_configuration?: {
+    virtual_warehouse?: string
+  },
+  destination_schema_names?: FIVETRAN_NAMING | SOURCE_NAMING,
+  schedule?: {
+    cron?: string,
+    interval?: number,
+    schedule_type?: TIME_OF_DAY | INTERVAL | CRON | MANUAL,
+    days_of_week?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[],
+    time_of_day?: string,
+    time_zone?: string
+  },
+  external_secrets_manager_id?: string,
+  data_checks?: boolean,
+  config?: Record<string, JsonValue>,
+  auth?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  service: string,
+  schema: string,
+  paused: boolean,
+  status: {
+    tasks?: {
+      code?: JsonValue | null,
+      message?: JsonValue | null,
+      details?: JsonValue | null
+    }[] | null,
+    warnings?: {
+      code?: JsonValue | null,
+      message?: JsonValue | null,
+      details?: JsonValue | null
+    }[] | null,
+    setup_state: string,
+    schema_status?: string | null,
+    sync_state: string,
+    update_state: string,
+    is_historical_sync: boolean,
+    rescheduled_for?: string | null
+  },
+  schedule?: {
+    cron?: string | null,
+    interval?: number | null,
+    schedule_type?: TIME_OF_DAY | INTERVAL | CRON | MANUAL | null,
+    days_of_week?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[] | null,
+    time_of_day?: string | null,
+    time_zone?: string | null
+  } | null,
+  group_id: string,
+  service_version: number,
+  connected_by?: string | null,
+  created_by?: string | null,
+  created_at: string,
+  succeeded_at?: string | null,
+  failed_at?: string | null,
+  pause_after_trial: boolean,
+  sync_frequency?: number | null,
+  data_delay_threshold?: number | null,
+  data_delay_sensitivity: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY,
+  private_link_id?: string | null,
+  networking_method?: Directly | SshTunnel | PrivateLink | ProxyAgent | UnmanagedProxyAgent | Unknown | null,
+  proxy_agent_id?: string | null,
+  daily_sync_time?: string | null,
+  schedule_type: string,
+  setup_tests?: {
+    title: string,
+    status: PASSED | SKIPPED | WARNING | FAILED | JOB_FAILED,
+    message?: string | null,
+    details?: string | Record<string, JsonValue> | null
+  }[] | null,
+  source_sync_details?: string | Record<string, JsonValue> | null,
+  connect_card?: {
+    token?: string | null,
+    uri?: string | null
+  } | null,
+  connect_card_config?: {
+    redirect_uri: string,
+    hide_setup_guide?: boolean | null,
+    all_fields?: boolean | null
+  } | null,
+  hybrid_deployment_agent_id?: string | null,
+  destination_configuration?: {
+    virtual_warehouse?: string | null
+  } | null,
+  destination_schema_names?: FIVETRAN_NAMING | SOURCE_NAMING | null,
+  external_secrets_manager_id?: string | null,
+  data_checks?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteColumnConnectionConfig
+
+`connections.deleteColumnConnectionConfig`
+
+Drop a Blocked Column From the Destination
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.deleteColumnConnectionConfig({
+	connectionId: 'item',
+	schemaName: 'item',
+	tableName: 'item',
+	columnName: 'item',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `schemaName` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `columnName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deleteConnection
+
+`connections.deleteConnection`
+
+Delete a Connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.deleteConnection({ connectionId: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deleteMultipleColumnsConnectionConfig
+
+`connections.deleteMultipleColumnsConnectionConfig`
+
+Drop Blocked Columns from the Destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.deleteMultipleColumnsConnectionConfig({
+	connectionId: 'item',
+	body: {
+		schemas: {
+			Sales: {
+				tables: {
+					Orders: {
+						columns: ['legacy_id'],
+					},
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schemas: Record<string, {
+    tables: Record<string, {
+      columns: string[]
+    }>
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## dismissConnectionWarnings
+
+`connections.dismissConnectionWarnings`
+
+Dismiss Connection Warnings
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.dismissConnectionWarnings({
+	connectionId: 'item',
+	body: {
+		warning_types: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  warning_types?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## getConnectionCertificateDetails
+
+`connections.getConnectionCertificateDetails`
+
+Retrieve Connection Certificate Details
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.getConnectionCertificateDetails({ connectionId: 'item', hash: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `hash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  hash: string,
+  type: string,
+  sha1: string,
+  sha256: string,
+  public_key: string,
+  validated_date: string,
+  validated_by: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectionCertificatesList
+
+`connections.getConnectionCertificatesList`
+
+List Certificates Approved for the Connection
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.getConnectionCertificatesList({ connectionId: 'item', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    id: string,
+    name: string,
+    hash: string,
+    type: string,
+    sha1: string,
+    sha256: string,
+    public_key: string,
+    validated_date: string,
+    validated_by: string
+  }[],
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectionFingerprintDetails
+
+`connections.getConnectionFingerprintDetails`
+
+Retrieve Connection Fingerprint Details
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.getConnectionFingerprintDetails({ connectionId: 'item', hash: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `hash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  hash: string,
+  public_key: string,
+  validated_date: string,
+  validated_by: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectionFingerprintsList
+
+`connections.getConnectionFingerprintsList`
+
+List Fingerprints Approved for the Connection
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.getConnectionFingerprintsList({ connectionId: 'item', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    id: string,
+    hash: string,
+    public_key: string,
+    validated_date: string,
+    validated_by: string
+  }[],
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConnections
+
+`connections.listConnections`
+
+List All Connections
+
+**Risk:** `read`
+
+```ts
+await corsair.fivetran.api.connections.listConnections({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | No | — |
+| `schema` | `string` | No | — |
+| `service` | `string` | No | — |
+| `statuses` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    id: string,
+    service: string,
+    schema: string,
+    paused: boolean,
+    status: {
+      tasks?: {
+        code?: JsonValue | null,
+        message?: JsonValue | null,
+        details?: JsonValue | null
+      }[] | null,
+      warnings?: {
+        code?: JsonValue | null,
+        message?: JsonValue | null,
+        details?: JsonValue | null
+      }[] | null,
+      setup_state: string,
+      schema_status?: string | null,
+      sync_state: string,
+      update_state: string,
+      is_historical_sync: boolean,
+      rescheduled_for?: string | null
+    },
+    schedule?: {
+      cron?: string | null,
+      interval?: number | null,
+      schedule_type?: TIME_OF_DAY | INTERVAL | CRON | MANUAL | null,
+      days_of_week?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[] | null,
+      time_of_day?: string | null,
+      time_zone?: string | null
+    } | null,
+    group_id: string,
+    service_version?: number | null,
+    connected_by: string,
+    created_by?: string | null,
+    created_at: string,
+    succeeded_at?: string | null,
+    failed_at?: string | null,
+    pause_after_trial: boolean,
+    sync_frequency?: number | null,
+    data_delay_threshold?: number | null,
+    data_delay_sensitivity?: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY | null,
+    daily_sync_time?: string | null,
+    schedule_type: string,
+    setup_tests?: {
+      title: string,
+      status: PASSED | SKIPPED | WARNING | FAILED | JOB_FAILED,
+      message?: string | null,
+      details?: string | Record<string, JsonValue> | null
+    }[] | null,
+    private_link_id?: string | null,
+    networking_method?: Directly | SshTunnel | PrivateLink | ProxyAgent | UnmanagedProxyAgent | Unknown | null,
+    proxy_agent_id?: string | null,
+    source_sync_details?: string | Record<string, JsonValue> | null,
+    hybrid_deployment_agent_id?: string | null,
+    connect_card?: {
+      token?: string | null,
+      uri?: string | null
+    } | null,
+    connect_card_config?: {
+      redirect_uri: string,
+      hide_setup_guide?: boolean | null,
+      all_fields?: boolean | null
+    } | null,
+    destination_configuration?: {
+      virtual_warehouse?: string | null
+    } | null,
+    destination_schema_names?: FIVETRAN_NAMING | SOURCE_NAMING | null,
+    external_secrets_manager_id?: string | null,
+    external_secrets_keys_config?: Record<string, string> | null,
+    data_checks?: boolean | null
+  }[],
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyConnection
+
+`connections.modifyConnection`
+
+Update a Connection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.modifyConnection({
+	connectionId: 'item',
+	body: {
+		config: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  config?: Record<string, JsonValue>,
+  auth?: Record<string, JsonValue>,
+  paused?: boolean,
+  schedule?: {
+    cron?: string,
+    interval?: number,
+    schedule_type?: TIME_OF_DAY | INTERVAL | CRON | MANUAL,
+    days_of_week?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[],
+    time_of_day?: string,
+    time_zone?: string
+  },
+  trust_certificates?: boolean,
+  trust_fingerprints?: boolean,
+  sync_frequency?: number,
+  data_delay_threshold?: number,
+  data_delay_sensitivity?: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY,
+  daily_sync_time?: string,
+  pause_after_trial?: boolean,
+  schema_status?: blocked_on_capture | ready,
+  is_historical_sync?: boolean,
+  schedule_type?: auto | manual,
+  run_setup_tests?: boolean,
+  networking_method?: Directly | SshTunnel | PrivateLink | ProxyAgent,
+  hybrid_deployment_agent_id?: string,
+  proxy_agent_id?: string,
+  private_link_id?: string,
+  destination_configuration?: {
+    virtual_warehouse?: string
+  },
+  external_secrets_manager_id?: string,
+  external_secrets_keys_config?: Record<string, JsonValue>,
+  data_checks?: boolean,
+  destination_schema_names?: FIVETRAN_NAMING | SOURCE_NAMING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  service: string,
+  schema: string,
+  paused: boolean,
+  status: {
+    tasks?: {
+      code?: JsonValue | null,
+      message?: JsonValue | null,
+      details?: JsonValue | null
+    }[] | null,
+    warnings?: {
+      code?: JsonValue | null,
+      message?: JsonValue | null,
+      details?: JsonValue | null
+    }[] | null,
+    setup_state: string,
+    schema_status?: string | null,
+    sync_state: string,
+    update_state: string,
+    is_historical_sync: boolean,
+    rescheduled_for?: string | null
+  },
+  schedule?: {
+    cron?: string | null,
+    interval?: number | null,
+    schedule_type?: TIME_OF_DAY | INTERVAL | CRON | MANUAL | null,
+    days_of_week?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[] | null,
+    time_of_day?: string | null,
+    time_zone?: string | null
+  } | null,
+  group_id: string,
+  service_version: number,
+  connected_by?: string | null,
+  created_by?: string | null,
+  created_at: string,
+  succeeded_at?: string | null,
+  failed_at?: string | null,
+  pause_after_trial: boolean,
+  sync_frequency?: number | null,
+  data_delay_threshold?: number | null,
+  data_delay_sensitivity: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY,
+  private_link_id?: string | null,
+  networking_method?: Directly | SshTunnel | PrivateLink | ProxyAgent | UnmanagedProxyAgent | Unknown | null,
+  proxy_agent_id?: string | null,
+  daily_sync_time?: string | null,
+  schedule_type: string,
+  setup_tests?: {
+    title: string,
+    status: PASSED | SKIPPED | WARNING | FAILED | JOB_FAILED,
+    message?: string | null,
+    details?: string | Record<string, JsonValue> | null
+  }[] | null,
+  source_sync_details?: string | Record<string, JsonValue> | null,
+  connect_card?: {
+    token?: string | null,
+    uri?: string | null
+  } | null,
+  connect_card_config?: {
+    redirect_uri: string,
+    hide_setup_guide?: boolean | null,
+    all_fields?: boolean | null
+  } | null,
+  hybrid_deployment_agent_id?: string | null,
+  destination_configuration?: {
+    virtual_warehouse?: string | null
+  } | null,
+  destination_schema_names?: FIVETRAN_NAMING | SOURCE_NAMING | null,
+  external_secrets_manager_id?: string | null,
+  data_checks?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyConnectionColumnConfig
+
+`connections.modifyConnectionColumnConfig`
+
+Update a Connection Column Config
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.modifyConnectionColumnConfig({
+	connectionId: 'item',
+	schemaName: 'item',
+	tableName: 'item',
+	columnName: 'item',
+	body: { enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `schemaName` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `columnName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: JsonValue,
+  hashed?: JsonValue,
+  is_primary_key?: JsonValue,
+  target_data_type?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_new_by_default?: boolean | null,
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
+      name_in_destination: string,
+      enabled: boolean,
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
+  row_filtering_supported?: boolean | null,
+  schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyConnectionDatabaseSchemaConfig
+
+`connections.modifyConnectionDatabaseSchemaConfig`
+
+Update a Connection Database Schema Config
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.modifyConnectionDatabaseSchemaConfig({
+	connectionId: 'item',
+	schemaName: 'item',
+	body: { enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `schemaName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean,
+  tables?: Record<string, {
+    enabled: boolean,
+    columns?: Record<string, {
+      enabled: JsonValue,
+      hashed?: JsonValue,
+      is_primary_key?: JsonValue,
+      target_data_type?: JsonValue
+    }>,
+    sync_mode?: SOFT_DELETE | HISTORY | LIVE,
+    row_filter?: {
+      name?: string,
+      description?: string,
+      operator?: AND | OR,
+      column_clauses?: JsonValue[]
+    } | null
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_new_by_default?: boolean | null,
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
+      name_in_destination: string,
+      enabled: boolean,
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
+  row_filtering_supported?: boolean | null,
+  schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyConnectionSchemaConfig
+
+`connections.modifyConnectionSchemaConfig`
+
+Update a Connection Schema Config
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.modifyConnectionSchemaConfig({
+	connectionId: 'item',
+	body: {
+		schemas: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schemas?: Record<string, {
+    enabled: boolean,
+    tables?: Record<string, {
+      enabled: boolean,
+      columns?: Record<string, {
+        enabled: JsonValue,
+        hashed?: JsonValue,
+        is_primary_key?: JsonValue,
+        target_data_type?: JsonValue
+      }>,
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE,
+      row_filter?: {
+        name?: string,
+        description?: string,
+        operator?: AND | OR,
+        column_clauses?: JsonValue[]
+      } | null
+    }>
+  }>,
+  schema_change_handling?: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL,
+  is_type_locked?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_new_by_default?: boolean | null,
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
+      name_in_destination: string,
+      enabled: boolean,
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
+  row_filtering_supported?: boolean | null,
+  schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyConnectionState
+
+`connections.modifyConnectionState`
+
+Update a Connection State
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.modifyConnectionState({
+	connectionId: 'item',
+	body: {
+		state: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyConnectionTableConfig
+
+`connections.modifyConnectionTableConfig`
+
+Update a Connection Table Config
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.modifyConnectionTableConfig({
+	connectionId: 'item',
+	schemaName: 'item',
+	tableName: 'item',
+	body: { enabled: true, row_filter: null },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `schemaName` | `string` | Yes | — |
+| `tableName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean,
+  columns?: Record<string, {
+    enabled: JsonValue,
+    hashed?: JsonValue,
+    is_primary_key?: JsonValue,
+    target_data_type?: JsonValue
+  }>,
+  sync_mode?: SOFT_DELETE | HISTORY | LIVE,
+  row_filter?: {
+    name?: string,
+    description?: string,
+    operator?: AND | OR,
+    column_clauses?: JsonValue[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_new_by_default?: boolean | null,
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
+      name_in_destination: string,
+      enabled: boolean,
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
+  row_filtering_supported?: boolean | null,
+  schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preCreateConnectionSchemaConfig
+
+`connections.preCreateConnectionSchemaConfig`
+
+Set Up a New Connection Schema Config
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.preCreateConnectionSchemaConfig({
+	connectionId: 'item',
+	body: {
+		schemas: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schemas: Record<string, {
+    enabled: boolean,
+    tables?: Record<string, {
+      enabled: boolean,
+      columns?: Record<string, {
+        enabled: JsonValue,
+        hashed?: JsonValue,
+        is_primary_key?: JsonValue,
+        target_data_type?: JsonValue
+      }>,
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE,
+      row_filter?: {
+        name?: string,
+        description?: string,
+        operator?: AND | OR,
+        column_clauses?: JsonValue[]
+      } | null
+    }>
+  }>,
+  schema_change_handling?: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_new_by_default?: boolean | null,
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
+      name_in_destination: string,
+      enabled: boolean,
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
+  row_filtering_supported?: boolean | null,
+  schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reloadConnectionSchemaConfig
+
+`connections.reloadConnectionSchemaConfig`
+
+Reload a Connection Schema Config
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.reloadConnectionSchemaConfig({
+	connectionId: 'item',
+	body: { exclude_mode: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  exclude_mode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_new_by_default?: boolean | null,
+  schemas: Record<string, {
+    name_in_destination: string,
+    enabled: boolean,
+    tables: Record<string, {
+      sync_mode?: SOFT_DELETE | HISTORY | LIVE | null,
+      name_in_destination: string,
+      enabled: boolean,
+      columns: Record<string, {
+        name_in_destination: string,
+        enabled: boolean,
+        hashed: boolean,
+        enabled_patch_settings: {
+          allowed: boolean,
+          reason?: string | null,
+          reason_code?: SYSTEM_COLUMN | DELETED | OTHER | null
+        },
+        is_primary_key?: boolean | null,
+        target_data_type?: string | null
+      } | null>,
+      enabled_patch_settings: {
+        allowed: JsonValue,
+        reason?: JsonValue | null,
+        reason_code?: JsonValue | null
+      },
+      supports_columns_config: boolean,
+      supports_history_mode: boolean,
+      row_filter?: {
+        name?: JsonValue | null,
+        description?: JsonValue | null,
+        operator?: JsonValue | null,
+        column_clauses?: JsonValue | null
+      } | null,
+      parent_table?: string | null
+    } | null>
+  } | null>,
+  row_filtering_supported?: boolean | null,
+  schema_change_handling: ALLOW_ALL | ALLOW_COLUMNS | BLOCK_ALL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resyncConnection
+
+`connections.resyncConnection`
+
+Re-sync Connection Data (Historical Sync)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.resyncConnection({
+	connectionId: 'item',
+	body: {
+		scope: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scope?: Record<string, string[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## resyncTables
+
+`connections.resyncTables`
+
+Re-sync Connection Table Data
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.resyncTables({
+	connectionId: 'item',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `Record<string, string[]>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## revokeConnectionCertificate
+
+`connections.revokeConnectionCertificate`
+
+Revoke Connection Certificate
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.revokeConnectionCertificate({ connectionId: 'item', hash: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `hash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## revokeConnectionFingerprint
+
+`connections.revokeConnectionFingerprint`
+
+Revoke Connection Fingerprint
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.revokeConnectionFingerprint({ connectionId: 'item', hash: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `hash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## runSetupTests
+
+`connections.runSetupTests`
+
+Run Connection Setup Tests
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.runSetupTests({
+	connectionId: 'item',
+	body: { trust_certificates: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trust_certificates?: boolean,
+  trust_fingerprints?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  service: string,
+  schema: string,
+  paused: boolean,
+  status: {
+    tasks?: {
+      code?: JsonValue | null,
+      message?: JsonValue | null,
+      details?: JsonValue | null
+    }[] | null,
+    warnings?: {
+      code?: JsonValue | null,
+      message?: JsonValue | null,
+      details?: JsonValue | null
+    }[] | null,
+    setup_state: string,
+    schema_status?: string | null,
+    sync_state: string,
+    update_state: string,
+    is_historical_sync: boolean,
+    rescheduled_for?: string | null
+  },
+  schedule?: {
+    cron?: string | null,
+    interval?: number | null,
+    schedule_type?: TIME_OF_DAY | INTERVAL | CRON | MANUAL | null,
+    days_of_week?: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[] | null,
+    time_of_day?: string | null,
+    time_zone?: string | null
+  } | null,
+  group_id: string,
+  service_version: number,
+  connected_by?: string | null,
+  created_by?: string | null,
+  created_at: string,
+  succeeded_at?: string | null,
+  failed_at?: string | null,
+  pause_after_trial: boolean,
+  sync_frequency?: number | null,
+  data_delay_threshold?: number | null,
+  data_delay_sensitivity: LOW | NORMAL | HIGH | CUSTOM | SYNC_FREQUENCY,
+  private_link_id?: string | null,
+  networking_method?: Directly | SshTunnel | PrivateLink | ProxyAgent | UnmanagedProxyAgent | Unknown | null,
+  proxy_agent_id?: string | null,
+  daily_sync_time?: string | null,
+  schedule_type: string,
+  setup_tests?: {
+    title: string,
+    status: PASSED | SKIPPED | WARNING | FAILED | JOB_FAILED,
+    message?: string | null,
+    details?: string | Record<string, JsonValue> | null
+  }[] | null,
+  source_sync_details?: string | Record<string, JsonValue> | null,
+  connect_card?: {
+    token?: string | null,
+    uri?: string | null
+  } | null,
+  connect_card_config?: {
+    redirect_uri: string,
+    hide_setup_guide?: boolean | null,
+    all_fields?: boolean | null
+  } | null,
+  hybrid_deployment_agent_id?: string | null,
+  destination_configuration?: {
+    virtual_warehouse?: string | null
+  } | null,
+  destination_schema_names?: FIVETRAN_NAMING | SOURCE_NAMING | null,
+  external_secrets_manager_id?: string | null,
+  data_checks?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncConnection
+
+`connections.syncConnection`
+
+Sync Connection Data
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fivetran.api.connections.syncConnection({
+	connectionId: 'item',
+	body: { force: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  force?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success \| Created \| Accepted \| SuccessWithWarnings \| SuccessWithWarning` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  result: STARTED | PAUSED | INCOMPLETE | ALREADY_RUNNING | NOT_STARTED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

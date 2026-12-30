@@ -1,0 +1,291 @@
+---
+title: "Sequenzy API: Tags"
+sidebarTitle: "Tags"
+description: "Sequenzy API reference for Tags: 5 `sequenzy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.tags.create({
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  color?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `tag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string | null,
+  isSystem?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.tags.delete({ tagId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.tags.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `tags` | `object[] \| null` | No | — |
+| `changeInProgress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  color?: string | null,
+  isSystem?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeInProgress full type">
+
+```text
+{
+  kind?: rename | merge | null,
+  fromName?: string | null,
+  toName?: string | null,
+  tagId?: string | null,
+  sourceTagId?: string | null,
+  stopped?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`tags.merge`
+
+Merge tags.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.tags.merge({
+	tagId: 'example',
+	body: { targetTagId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  targetTagId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: boolean,
+  tag?: {
+    id: string,
+    name?: string | null,
+    color?: string | null,
+    isSystem?: boolean | null
+  } | null,
+  status?: completed | null,
+  contactsUpdated?: number | null
+} | {
+  success: boolean,
+  tag?: {
+    id: string,
+    name?: string | null,
+    color?: string | null,
+    isSystem?: boolean | null
+  } | null,
+  status?: processing | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tags.update`
+
+Update tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.tags.update({
+	tagId: 'example',
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  color?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: boolean,
+  tag?: {
+    id: string,
+    name?: string | null,
+    color?: string | null,
+    isSystem?: boolean | null
+  } | null,
+  status?: completed | null,
+  contactsUpdated?: number | null
+} | {
+  success: boolean,
+  tag?: {
+    id: string,
+    name?: string | null,
+    color?: string | null,
+    isSystem?: boolean | null
+  } | null,
+  status?: processing | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

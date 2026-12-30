@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
-import type { ApiRequestOptions } from 'corsair/http';
-import { ApiError } from 'corsair/http';
+import type { ApiRequestOptions, FileInput, FileOutput } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 
 export const ELEVENLABS_API_BASE = 'https://api.elevenlabs.io';
 
@@ -362,6 +362,12 @@ export type BinaryResultOptions = {
 	maxBytes?: number;
 	/** The bytes can be read again from where they came (a read, not a generation). */
 	refetchable?: boolean;
+	/**
+	 * false when the caller can't read the history item back, which is the case
+	 * under managed pricing: the item is on Corsair's shared account. The audio is
+	 * then treated as kept nowhere else.
+	 */
+	historyReadable?: boolean;
 	/** Where to download them directly when they're over HARD_MAX_CONTENT_BYTES. */
 	downloadPath?: string;
 };
@@ -383,13 +389,15 @@ export function contentOmission(
 ):
 	| { contentOmitted: 'not_requested' | 'over_limit'; note: string }
 	| undefined {
-	const refetchable = options.refetchable || Boolean(historyItemId);
+	const historyId =
+		options.historyReadable === false ? undefined : historyItemId;
+	const refetchable = options.refetchable || Boolean(historyId);
 
 	if (refetchable && options.includeContent === false) {
 		return {
 			contentOmitted: 'not_requested',
-			note: historyItemId
-				? `Left out as asked. Read it with history.getAudio({ historyItemId: '${historyItemId}' }); a new item can take a few seconds to appear.`
+			note: historyId
+				? `Left out as asked. Read it with history.getAudio({ historyItemId: '${historyId}' }); a new item can take a few seconds to appear.`
 				: 'Left out as asked. Ask again with includeContent true to get it.',
 		};
 	}
@@ -404,13 +412,13 @@ export function contentOmission(
 
 	const downloadPath =
 		options.downloadPath ??
-		(historyItemId ? `/v1/history/${pathId(historyItemId)}/audio` : undefined);
+		(historyId ? `/v1/history/${pathId(historyId)}/audio` : undefined);
 	const how = !refetchable
 		? "ElevenLabs keeps no copy of this output, so it can't be fetched again; generate less at a time."
 		: byteLength > HARD_MAX_CONTENT_BYTES && downloadPath
 			? directDownload(downloadPath)
-			: historyItemId
-				? `Read it with history.getAudio({ historyItemId: '${historyItemId}', maxBytes: ${byteLength} }).`
+			: historyId
+				? `Read it with history.getAudio({ historyItemId: '${historyId}', maxBytes: ${byteLength} }).`
 				: `Read it again with maxBytes: ${byteLength}.`;
 	return {
 		contentOmitted: 'over_limit',
@@ -418,17 +426,96 @@ export function contentOmission(
 	};
 }
 
-/** Puts fetched bytes in a result, unless contentOmission says they stay out. */
+// File extensions for the media types ElevenLabs answers with, for the name a host keeps a file under.
+const EXTENSIONS: Record<string, string> = {
+	'audio/mpeg': 'mp3',
+	'audio/mp3': 'mp3',
+	'audio/wav': 'wav',
+	'audio/x-wav': 'wav',
+	'audio/wave': 'wav',
+	'audio/pcm': 'pcm',
+	'audio/basic': 'ulaw',
+	'audio/alaw': 'alaw',
+	'audio/opus': 'opus',
+	'audio/ogg': 'ogg',
+	'audio/aac': 'aac',
+	'audio/flac': 'flac',
+	'video/mp4': 'mp4',
+	'application/zip': 'zip',
+};
+
+/** `speech.mp3`, `speech-<history item>.mp3`: the name a host keeps the output under. */
+export function outputFilename(
+	name: string,
+	contentType: string,
+	historyItemId?: string,
+): string {
+	const type = contentType.split(';')[0]?.trim().toLowerCase() ?? '';
+	const extension = EXTENSIONS[type];
+	const id = historyItemId?.replace(/[^A-Za-z0-9_-]/g, '');
+	return `${name}${id ? `-${id}` : ''}${extension ? `.${extension}` : ''}`;
+}
+
+/**
+ * Puts output bytes in a result through core's toFileOutput, so a host that keeps
+ * files (Corsair's file store) holds them and the result carries their `fileId`:
+ * a long or generated clip is then never dropped, and an agent can pass it on or
+ * download it. With no host, the rules are contentOmission's: output that can be
+ * fetched again is left out past maxBytes with a note on how to get it, and
+ * output that can't (a generation with no readable history) comes back up to
+ * HARD_MAX_CONTENT_BYTES. `name` names the file (see outputFilename).
+ */
+/** An output as a result carries it: the file (core's FileOutput), what ElevenLabs reported, and how to get what was left out. */
+export type BinaryResult = Omit<ResponseMetadata, 'historyItemId'> &
+	FileOutput & { historyItemId?: string; note?: string };
+
 export function toBinaryResult(
 	fetched: FetchedBinary,
-	options: BinaryResultOptions = {},
-) {
-	const { bytes, ...fields } = fetched;
+	options: BinaryResultOptions & { name?: string } = {},
+): BinaryResult {
+	const { bytes, contentType, ...metadata } = fetched;
 	const byteLength = bytes.byteLength;
+	// On a shared account (managed pricing) the history item is someone else's to read: it isn't offered.
+	const historyReadable = options.historyReadable !== false;
+	const fields = historyReadable
+		? metadata
+		: { ...metadata, historyItemId: undefined };
 	const omission = contentOmission(byteLength, fetched.historyItemId, options);
-	return omission
-		? { ...fields, byteLength, ...omission }
-		: { ...fields, byteLength, contentBase64: bytes.toString('base64') };
+	if (omission?.contentOmitted === 'not_requested') {
+		return { ...fields, contentType, byteLength, ...omission };
+	}
+	const historyId = historyReadable ? fetched.historyItemId : undefined;
+	const refetchable = options.refetchable || Boolean(historyId);
+	// The most this plugin returns inline with no host. A host caps it at its own limit and keeps what's over.
+	const limit = refetchable
+		? Math.min(
+				options.maxBytes ?? DEFAULT_MAX_CONTENT_BYTES,
+				HARD_MAX_CONTENT_BYTES,
+			)
+		: HARD_MAX_CONTENT_BYTES;
+	const file = toFileOutput(bytes, contentType, {
+		maxBytes: limit,
+		text: false,
+		...(options.name
+			? { filename: outputFilename(options.name, contentType, historyId) }
+			: {}),
+	});
+	if (file.fileId || file.contentOmitted !== 'over_limit') {
+		return { ...fields, ...file, byteLength };
+	}
+	// A host that declined a file this plugin would return (one too large for it,
+	// or too many in one call): it comes back inline, as with no host, since a
+	// generation may exist nowhere else.
+	if (!omission) {
+		const { contentOmitted: _over, ...described } = file;
+		return {
+			...fields,
+			...described,
+			byteLength,
+			contentBase64: bytes.toString('base64'),
+		};
+	}
+	return { ...fields, ...file, byteLength, note: omission.note };
 }
 
 /**
@@ -448,6 +535,44 @@ export async function logQuietly(
 	} catch (error) {
 		console.warn('Failed to log event:', error);
 	}
+}
+
+// ── Managed pricing ─────────────────────────────────────────────────────────
+
+/**
+ * Under managed pricing every caller shares Corsair's ElevenLabs account, so
+ * whatever that account stores (history, transcripts, voices, dubs, agents,
+ * webhooks) and its own user, plan and usage belong to no one caller.
+ */
+export function isManagedPricing(ctx: {
+	options?: { authType?: string };
+}): boolean {
+	return ctx.options?.authType === 'managed_pricing';
+}
+
+/** The error for something that only works on the caller's own ElevenLabs account. */
+export function ownAccountOnly(what: string): ElevenLabsRequestError {
+	return new ElevenLabsRequestError(
+		`elevenlabs: ${what}, so this isn't available with authType 'managed_pricing', which runs on Corsair's shared ElevenLabs account. Use your own key (authType 'api_key') for it.`,
+	);
+}
+
+/**
+ * Binary options for a speech operation, whose audio also lands in history.
+ * Under managed pricing that history is Corsair's, so the audio can't be read
+ * back later: includeContent false is refused before anything is generated,
+ * and the audio always comes back in the result (up to HARD_MAX_CONTENT_BYTES).
+ */
+export function speechResultOptions<
+	T extends { includeContent?: boolean; maxBytes?: number },
+>(ctx: { options?: { authType?: string } }, operation: string, input: T) {
+	if (!isManagedPricing(ctx)) return input;
+	if (input.includeContent === false) {
+		throw ownAccountOnly(
+			`${operation} with includeContent false leaves the audio in history, which can't be read back on a shared account`,
+		);
+	}
+	return { ...input, historyReadable: false };
 }
 
 // ── Inputs ──────────────────────────────────────────────────────────────────
@@ -495,17 +620,48 @@ export function decodeBase64(content: string): Buffer {
 	return Buffer.from(unpadded, 'base64');
 }
 
-export type FileInput = {
-	fileBase64: string;
+export type UploadInput = {
+	file?: FileInput;
+	fileBase64?: string;
 	fileName?: string;
 	contentType?: string;
 };
 
-export function appendFile(form: FormData, field: string, file: FileInput) {
-	const blob = new Blob([new Uint8Array(decodeBase64(file.fileBase64))], {
-		type: file.contentType ?? 'application/octet-stream',
-	});
-	form.append(field, blob, file.fileName ?? 'audio');
+/** Puts the file in the form, read from its link or decoded from base64. */
+export async function appendFile(
+	form: FormData,
+	field: string,
+	input: UploadInput,
+): Promise<void> {
+	if ((input.file === undefined) === (input.fileBase64 === undefined)) {
+		throw new ElevenLabsRequestError('Pass exactly one of file or fileBase64.');
+	}
+	if (input.file !== undefined) {
+		const got = await resolveFileInput(input.file, {
+			maxBytes: MAX_UPLOAD_BYTES,
+			fallbackName: 'audio',
+			// Core's 30 s is short for 100 MB.
+			timeoutMs: 120_000,
+		});
+		if (got.bytes.byteLength === 0) {
+			throw new ElevenLabsRequestError('The file is empty.');
+		}
+		form.append(
+			field,
+			input.contentType
+				? new Blob([got.file], { type: input.contentType })
+				: got.file,
+			input.fileName ?? got.filename,
+		);
+		return;
+	}
+	const blob = new Blob(
+		[new Uint8Array(decodeBase64(input.fileBase64 ?? ''))],
+		{
+			type: input.contentType ?? 'application/octet-stream',
+		},
+	);
+	form.append(field, blob, input.fileName ?? 'audio');
 }
 
 /** Sets multipart fields, skipping undefined and JSON-encoding objects. */

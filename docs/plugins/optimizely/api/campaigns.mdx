@@ -1,0 +1,486 @@
+---
+title: "Optimizely API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Optimizely API reference for Campaigns: 9 `optimizely.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Optimizely API reference](/plugins/optimizely/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`campaigns.archive`
+
+Archive Campaign by ID. Removes the resource from active use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.optimizely.api.campaigns.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create the campaign. The start and publish actions change the live website for targeted visitors. Pause stops delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.optimizely.api.campaigns.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `publish \| start \| pause` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archived?: boolean,
+  changes?: JsonValue[],
+  custom_field_values?: Record<string, JsonValue>,
+  description?: string,
+  experiment_priorities?: JsonValue[],
+  for_journey?: boolean,
+  holdback?: number,
+  journey_id?: string,
+  metrics?: JsonValue[],
+  name?: string,
+  page_ids?: JsonValue[],
+  project_id: number | string,
+  type?: string,
+  url_targeting?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean \| null` | No | — |
+| `changes` | `JsonValue[] \| null` | No | — |
+| `concluded` | `boolean \| null` | No | — |
+| `concluded_at` | `string \| null` | No | — |
+| `concluded_by` | `string \| null` | No | — |
+| `concluded_conclusions` | `string \| null` | No | — |
+| `concluded_results_outcome` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `custom_field_values` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `earliest` | `string \| null` | No | — |
+| `experiment_priorities` | `JsonValue[] \| null` | No | — |
+| `for_journey` | `boolean \| null` | No | — |
+| `holdback` | `number \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `journey_id` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `page_ids` | `JsonValue[] \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_targeting` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## exportResults
+
+`campaigns.exportResults`
+
+Get results for a Campaign as a CSV. A pending computation or no data returns null. Retry later.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimizely.api.campaigns.exportResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `browser` | `string` | No | — |
+| `device` | `string` | No | — |
+| `source` | `string` | No | — |
+| `attribute_id` | `number \| string` | No | — |
+| `attribute_value` | `string` | No | — |
+| `segment_conditions` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get metadata for a single Campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimizely.api.campaigns.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean \| null` | No | — |
+| `changes` | `JsonValue[] \| null` | No | — |
+| `concluded` | `boolean \| null` | No | — |
+| `concluded_at` | `string \| null` | No | — |
+| `concluded_by` | `string \| null` | No | — |
+| `concluded_conclusions` | `string \| null` | No | — |
+| `concluded_results_outcome` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `custom_field_values` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `earliest` | `string \| null` | No | — |
+| `experiment_priorities` | `JsonValue[] \| null` | No | — |
+| `for_journey` | `boolean \| null` | No | — |
+| `holdback` | `number \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `journey_id` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `page_ids` | `JsonValue[] \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_targeting` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Get a list of all the Campaigns in a Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimizely.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+| `project_id` | `number \| string` | Yes | — |
+| `for_journey` | `boolean` | No | — |
+| `archived` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  archived?: boolean | null,
+  changes?: JsonValue[] | null,
+  concluded?: boolean | null,
+  concluded_at?: string | null,
+  concluded_by?: string | null,
+  concluded_conclusions?: string | null,
+  concluded_results_outcome?: string | null,
+  created?: string | null,
+  custom_field_values?: Record<string, JsonValue> | string | null,
+  description?: string | null,
+  earliest?: string | null,
+  experiment_priorities?: JsonValue[] | null,
+  for_journey?: boolean | null,
+  holdback?: number | null,
+  id?: number | string | null,
+  journey_id?: string | null,
+  last_modified?: string | null,
+  latest?: string | null,
+  metrics?: JsonValue[] | null,
+  name?: string | null,
+  page_ids?: JsonValue[] | null,
+  project_id?: number | string | null,
+  status?: string | null,
+  type?: string | null,
+  url_targeting?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## results
+
+`campaigns.results`
+
+Get results for a Campaign. A pending computation or no data returns null. Retry later.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimizely.api.campaigns.results({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `browser` | `string` | No | — |
+| `device` | `string` | No | — |
+| `source` | `string` | No | — |
+| `attribute_id` | `number \| string` | No | — |
+| `attribute_value` | `string` | No | — |
+| `segment_conditions` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string \| "" \| null` | No | — |
+| `confidence_threshold` | `number \| string \| null` | No | — |
+| `end_time` | `string \| null` | No | — |
+| `is_stale` | `boolean \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+
+
+
+---
+
+## shareResults
+
+`campaigns.shareResults`
+
+This link allows read-only access for anyone to view the results, even if they don't have an Optimizely account. Because anyone can use the link, be careful where you share it. Anyone with this link can see the results. Keep it private.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.optimizely.api.campaigns.shareResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Update the campaign. The start and publish actions change the live website for targeted visitors. Pause stops delivery. Resume restores delivery. Unarchive requires an empty body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.optimizely.api.campaigns.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | — |
+| `action` | `publish \| start \| pause \| resume \| unarchive` | No | — |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  changes?: JsonValue[],
+  concluded?: boolean,
+  concluded_conclusions?: string,
+  concluded_results_outcome?: string,
+  description?: string,
+  experiment_priorities?: JsonValue[],
+  for_journey?: boolean,
+  holdback?: number,
+  journey_id?: string,
+  metrics?: JsonValue[],
+  name?: string,
+  page_ids?: JsonValue[],
+  url_targeting?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean \| null` | No | — |
+| `changes` | `JsonValue[] \| null` | No | — |
+| `concluded` | `boolean \| null` | No | — |
+| `concluded_at` | `string \| null` | No | — |
+| `concluded_by` | `string \| null` | No | — |
+| `concluded_conclusions` | `string \| null` | No | — |
+| `concluded_results_outcome` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `custom_field_values` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `earliest` | `string \| null` | No | — |
+| `experiment_priorities` | `JsonValue[] \| null` | No | — |
+| `for_journey` | `boolean \| null` | No | — |
+| `holdback` | `number \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `journey_id` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `page_ids` | `JsonValue[] \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_targeting` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateDescription
+
+`campaigns.updateDescription`
+
+Edit only the description without changing delivery, visibility, permissions or traffic.
+
+**Risk:** `write`
+
+```ts
+await corsair.optimizely.api.campaigns.updateDescription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | — |
+| `description` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean \| null` | No | — |
+| `changes` | `JsonValue[] \| null` | No | — |
+| `concluded` | `boolean \| null` | No | — |
+| `concluded_at` | `string \| null` | No | — |
+| `concluded_by` | `string \| null` | No | — |
+| `concluded_conclusions` | `string \| null` | No | — |
+| `concluded_results_outcome` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `custom_field_values` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `earliest` | `string \| null` | No | — |
+| `experiment_priorities` | `JsonValue[] \| null` | No | — |
+| `for_journey` | `boolean \| null` | No | — |
+| `holdback` | `number \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `journey_id` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `page_ids` | `JsonValue[] \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_targeting` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

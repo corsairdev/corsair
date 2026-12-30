@@ -1,0 +1,3157 @@
+{
+  "id": "vwo",
+  "displayName": "VWO",
+  "description": "Run website experiments with VWO: A/B tests and their results, goals, variations, feature flags, custom widgets, page insights and visitor lists.",
+  "npmPackageName": "@corsair-dev/vwo",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 77,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "analytics",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API token",
+        "placeholder": "From app.wingify.com/#/developers/tokens"
+      }
+    },
+    "check": {
+      "op": "workspaces.get",
+      "args": {
+        "account_id": "current"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "vwo.api.attributeLists.create",
+      "shortPath": "attributeLists.create",
+      "description": "Create a list of values to target visitors by. Campaigns match against new values once a day, at the hour the list was made.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name, up to 25 characters"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it holds, up to 50 characters"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "string[]",
+            "description": "Values, one per user or item. No email addresses, phone numbers or names: VWO asks for hashed or anonymous IDs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, createdOn?: number | string | null, updatedOn?: number | string | null, source?: string | number | null, status?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.attributeLists.replace",
+      "shortPath": "attributeLists.replace",
+      "description": "Replace all values of a list. Values you leave out are gone, and running campaigns that target by the list follow within a day.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the list, from attributeLists.create"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name, up to 25 characters"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it holds, up to 50 characters"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "string[]",
+            "description": "Values, one per user or item. No email addresses, phone numbers or names: VWO asks for hashed or anonymous IDs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.billing.get",
+      "shortPath": "billing.get",
+      "description": "Get the payment method and billing address of the VWO account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ paymentProcessor?: string | number | null, customerName?: string | number | null, billingAddress?: string | number | null, paymentMethod?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.billing.getInvoice",
+      "shortPath": "billing.getInvoice",
+      "description": "Download the invoice of one billing period as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "billing-cycle",
+            "optional": false,
+            "type": "number",
+            "description": "Billing period ID, from billing.listCycles"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.billing.listCycles",
+      "shortPath": "billing.listCycles",
+      "description": "List the billing periods with plan, visitors allowed and visitors used.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, visitorsAllowed?: number | string | null, visitorsUsed?: number | string | null, plan?: JsonValue | null, isCurrent?: boolean | number | string | null, usages?: JsonValue | null, invoice?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.campaigns.create",
+      "shortPath": "campaigns.create",
+      "description": "Create a campaign. It does not start: use campaigns.setStatus for that. A split test needs two or more variations with their own urls. VWO does not say how many visitors take part without percentTraffic; its examples show 100, so give it when only a part should.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "ab | multivariate | heatmap | conversion | split",
+            "description": "Type of campaign"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "{ type: url | startsWith | endsWith | contains | pattern | regex, value: string }[]",
+            "description": "Pages the campaign runs on"
+          },
+          {
+            "key": "primaryUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Page the test is made on"
+          },
+          {
+            "key": "goals",
+            "optional": false,
+            "type": "{ name: string, type: visitPage | engagement | formSubmit | clickLink | clickElement | revenue | custom-conversion, urls?: { type: url | startsWith | endsWith | contains | pattern | regex, value: string }[], cssSelectors?: string[] }[]",
+            "description": "What counts as a conversion. engagement needs no urls, clickElement needs cssSelectors, all others need urls"
+          },
+          {
+            "key": "percentTraffic",
+            "optional": true,
+            "type": "number",
+            "description": "Percent of visitors who take part"
+          },
+          {
+            "key": "variations",
+            "optional": true,
+            "type": "{ name: string, urls?: { type: url | startsWith | endsWith | contains | pattern | regex, value: string }[], percentSplit?: number }[]",
+            "description": "Variations, the original first"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | number | null, goals?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Get one campaign with its settings, goals and variations, and the results per variation and goal in variationGoalData.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, status?: string | number | null, platform?: string | number | null, createdOn?: number | string | null, percentTraffic?: number | string | null, primaryUrl?: string | number | null, urls?: JsonValue | null, labels?: JsonValue | null, goals?: JsonValue | null, variations?: JsonValue | null, thresholds?: JsonValue | null, variationGoalData?: JsonValue | null, stats?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List the campaigns of a workspace, 25 at a time: A/B tests, split tests, heatmaps, surveys, recordings and more. Results of a test are in campaigns.get.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "ab | multivariate | split | targeting | heatmap | conversion | usability | survey | analysis | analyze-heatmap | recording | form-analysis | mobile-ab | server-ab | feature-rollout | feature-test | experience",
+            "description": "Only this type"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "website | full-stack | mobile-app",
+            "description": "Only this platform"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only campaigns with one of these labels"
+          },
+          {
+            "key": "showDetailedInfo",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also segments, schedules, variations and notes"
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "number",
+            "description": "Only campaigns that use this Feature Experimentation project"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.campaigns.setStatus",
+      "shortPath": "campaigns.setStatus",
+      "description": "Start, pause, stop, trash or restore campaigns. RUNNING shows the test to real visitors at once. The reply names the status they have now: check that it is the one you asked for.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "Campaign IDs, from campaigns.list"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "PAUSED | RUNNING | STOPPED | TRASHED | RESTORED",
+            "description": "What to do with them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ status?: string | number | null, ids?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.campaigns.update",
+      "shortPath": "campaigns.update",
+      "description": "Change a campaign: name, traffic, pages or thresholds. On a running campaign visitors see the change at once, and changed pages or traffic affect the results. A list of pages replaces the old one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "percentTraffic",
+            "optional": true,
+            "type": "number",
+            "description": "Percent of visitors who take part"
+          },
+          {
+            "key": "isCrossDomainEnabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Count conversions across several domains"
+          },
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "{ type: url | startsWith | endsWith | contains | pattern | regex, value: string }[]",
+            "description": "All pages the campaign runs on"
+          },
+          {
+            "key": "excludedUrls",
+            "optional": true,
+            "type": "{ type: url | startsWith | endsWith | contains | pattern | regex, value: string }[]",
+            "description": "All pages it must not run on"
+          },
+          {
+            "key": "primaryUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Page the test is made on"
+          },
+          {
+            "key": "thresholds",
+            "optional": true,
+            "type": "{ winningPercent?: number, losingPercent?: number, visitors?: number }",
+            "description": "When a variation counts as a winner or loser. Here 0.95 means 95 percent"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, status?: string | number | null, platform?: string | number | null, createdOn?: number | string | null, percentTraffic?: number | string | null, primaryUrl?: string | number | null, urls?: JsonValue | null, labels?: JsonValue | null, goals?: JsonValue | null, variations?: JsonValue | null, thresholds?: JsonValue | null, variationGoalData?: JsonValue | null, stats?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.drafts.delete",
+      "shortPath": "drafts.delete",
+      "description": "Delete an unfinished campaign.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number",
+            "description": "Draft ID, from drafts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "vwo.api.drafts.get",
+      "shortPath": "drafts.get",
+      "description": "Get one unfinished campaign with its pages, variations, goals and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number",
+            "description": "Draft ID, from drafts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ draftId?: string | number | null, type?: string | number | null, status?: string | number | null, platform?: string | number | null, name?: string | number | null, urls?: JsonValue | null, variations?: JsonValue | null, goals?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.drafts.list",
+      "shortPath": "drafts.list",
+      "description": "List the unfinished campaigns of a workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ draftId?: string | number | null, type?: string | number | null, status?: string | number | null, platform?: string | number | null, createdOn?: number | string | null, currentDraftStepIndex?: number | string | null, name?: string | number | null, urls?: JsonValue | null, createdBy?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.drafts.update",
+      "shortPath": "drafts.update",
+      "description": "Save an unfinished campaign. VWO shows the whole draft in the request and does not say what happens to parts left out, so read the draft with drafts.get, change it, and give all of it back. Values that show as [set] are hidden here and are refused: such a draft has to be changed in VWO.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "draft_id",
+            "optional": false,
+            "type": "number",
+            "description": "Draft ID, from drafts.list"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "The whole draft, as _data of drafts.get returned it, with your changes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ draftId?: string | number | null, createdOn?: number | string | null, createdBy?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.flagRules.create",
+      "shortPath": "flagRules.create",
+      "description": "Add a rule that gives a feature flag to part of the users: a rollout, a personalization, an A/B test or a multivariate test. It can reach real users at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the environment, from projects.list"
+          },
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the feature flag"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Key of the rule"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "FLAG_ROLLOUT | FLAG_PERSONALIZE | FLAG_TESTING | FLAG_MULTIVARIATE",
+            "description": "Kind of rule"
+          },
+          {
+            "key": "campaignData",
+            "optional": false,
+            "type": "{ percentSplit: number, variations?: { featureVariationId: number }[] }",
+            "description": "percentSplit is the percent of users who get it. variations are IDs from flags.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.flagRules.delete",
+      "shortPath": "flagRules.delete",
+      "description": "Delete a rule of a feature flag. Users it reached no longer get the feature through it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the environment, from projects.list"
+          },
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the feature flag"
+          },
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the rule, from flagRules.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.flagRules.get",
+      "shortPath": "flagRules.get",
+      "description": "Get one rule of a feature flag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the environment, from projects.list"
+          },
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the feature flag"
+          },
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the rule, from flagRules.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "vwo.api.flagRules.list",
+      "shortPath": "flagRules.list",
+      "description": "List the rules that decide who gets a feature flag in one environment, 10 at a time. For all of them, go on with offset until a page has fewer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the environment, from projects.list"
+          },
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the feature flag"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "vwo.api.flagRules.setEnabled",
+      "shortPath": "flagRules.setEnabled",
+      "description": "Switch one rule of a feature flag on or off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the environment, from projects.list"
+          },
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the feature flag"
+          },
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the rule, from flagRules.list"
+          },
+          {
+            "key": "isEnabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true switches it on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.flagRules.update",
+      "shortPath": "flagRules.update",
+      "description": "Change how many users a rule reaches and with which variations. Real users get the change at once. VWO does not say what happens to variations you leave out, so read the rule with flagRules.get first and give all of them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the environment, from projects.list"
+          },
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the feature flag"
+          },
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the rule, from flagRules.list"
+          },
+          {
+            "key": "campaignData",
+            "optional": false,
+            "type": "{ percentSplit: number, variations?: { featureVariationId: number }[] }",
+            "description": "percentSplit is the percent of users who get it. variations are IDs from flags.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.flags.create",
+      "shortPath": "flags.create",
+      "description": "Create a feature flag. Who gets it is set with flagRules.create and flags.setEnabled.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "featureKey",
+            "optional": false,
+            "type": "string",
+            "description": "Key your code asks for. It cannot be changed later"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "featureType",
+            "optional": false,
+            "type": "TEMPORARY | PERMANENT",
+            "description": "TEMPORARY for a release, PERMANENT for a setting that stays"
+          },
+          {
+            "key": "goals",
+            "optional": false,
+            "type": "{ metricId: number }[]",
+            "description": "Metrics to measure, at least one"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ variableName: string, dataType: string | int | integer | float | boolean | json, defaultValue: JsonValue }[]",
+            "description": "Variables. The default must match the type"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.flags.delete",
+      "shortPath": "flags.delete",
+      "description": "Delete a feature flag. Apps that still ask for it no longer get it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the feature flag"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.flags.get",
+      "shortPath": "flags.get",
+      "description": "Get one feature flag with its variables, variations and metrics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the feature flag"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "vwo.api.flags.list",
+      "shortPath": "flags.list",
+      "description": "List the feature flags of a workspace, 10 at a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "vwo.api.flags.setEnabled",
+      "shortPath": "flags.setEnabled",
+      "description": "Switch a feature flag on or off in one environment. In production this changes the live app at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the environment, from projects.list"
+          },
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the feature flag"
+          },
+          {
+            "key": "isEnabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true switches it on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.flags.update",
+      "shortPath": "flags.update",
+      "description": "Change a feature flag. Apps that use it get the new values. VWO does not say what happens to variables, variations and metrics you leave out of a list, so read the flag first and give the whole list, each entry with its id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "feature",
+            "optional": false,
+            "type": "number | string",
+            "description": "ID or key of the feature flag"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "goals",
+            "optional": true,
+            "type": "{ metricId: number }[]",
+            "description": "All metrics to measure, each as flags.get gave it"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ id?: number, variableName: string, dataType: string | int | integer | float | boolean | json, defaultValue: JsonValue }[]",
+            "description": "All variables, each as flags.get gave it, with its id. A new one has none. The default must match the type"
+          },
+          {
+            "key": "variations",
+            "optional": true,
+            "type": "{ id?: number, name: string, key: string, variables?: { variableId: number, value: JsonValue }[] }[]",
+            "description": "All variations with their variable values, each as flags.get gave it, with its id: rules point to that id. A new one has none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.goals.create",
+      "shortPath": "goals.create",
+      "description": "Add a goal to a campaign. A running campaign starts to count it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "visitPage | engagement | formSubmit | clickLink | clickElement | revenue | custom-conversion",
+            "description": "Type. engagement needs no urls, clickElement needs cssSelectors, all others need urls"
+          },
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "{ type: url | startsWith | endsWith | contains | pattern | regex, value: string }[]",
+            "description": "Pages the goal counts on"
+          },
+          {
+            "key": "cssSelectors",
+            "optional": true,
+            "type": "string[]",
+            "description": "Elements that count when clicked"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, isPrimary?: boolean | number | string | null, urls?: JsonValue | null, excludedUrls?: JsonValue | null, cssSelectors?: JsonValue | null, isCreatedInEditor?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.goals.delete",
+      "shortPath": "goals.delete",
+      "description": "Delete a goal of a campaign.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "goal_id",
+            "optional": false,
+            "type": "number",
+            "description": "Goal ID, from goals.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "vwo.api.goals.get",
+      "shortPath": "goals.get",
+      "description": "Get one goal of a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "goal_id",
+            "optional": false,
+            "type": "number",
+            "description": "Goal ID, from goals.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, isPrimary?: boolean | number | string | null, urls?: JsonValue | null, excludedUrls?: JsonValue | null, cssSelectors?: JsonValue | null, isCreatedInEditor?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.goals.list",
+      "shortPath": "goals.list",
+      "description": "List the goals of a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, isPrimary?: boolean | number | string | null, urls?: JsonValue | null, excludedUrls?: JsonValue | null, cssSelectors?: JsonValue | null, isCreatedInEditor?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.goals.update",
+      "shortPath": "goals.update",
+      "description": "Change a goal. VWO warns that a new type can affect the data that is collected.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "goal_id",
+            "optional": false,
+            "type": "number",
+            "description": "Goal ID, from goals.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "visitPage | engagement | formSubmit | clickLink | clickElement | revenue | custom-conversion",
+            "description": "Type"
+          },
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "{ type: url | startsWith | endsWith | contains | pattern | regex, value: string }[]",
+            "description": "Pages the goal counts on"
+          },
+          {
+            "key": "cssSelectors",
+            "optional": true,
+            "type": "string[]",
+            "description": "Elements that count when clicked"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, isPrimary?: boolean | number | string | null, urls?: JsonValue | null, excludedUrls?: JsonValue | null, cssSelectors?: JsonValue | null, isCreatedInEditor?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.integrations.delete",
+      "shortPath": "integrations.delete",
+      "description": "Remove the connection to another tool. Data no longer goes there.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the connection"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.integrations.list",
+      "shortPath": "integrations.list",
+      "description": "See which other tools a workspace is connected to. Keys, tokens and web addresses in the settings of a connection show as [set].",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.labels.add",
+      "shortPath": "labels.add",
+      "description": "Put labels on a campaign. Give id for a label the workspace has, or name to make a new one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "labels",
+            "optional": false,
+            "type": "({ id: number } | { name: string })[]",
+            "description": "Labels, each with an id or a name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.labels.list",
+      "shortPath": "labels.list",
+      "description": "List the labels on a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.labels.remove",
+      "shortPath": "labels.remove",
+      "description": "Take a label off a campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "label_id",
+            "optional": false,
+            "type": "number",
+            "description": "Label ID, from labels.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "vwo.api.metricReports.get",
+      "shortPath": "metricReports.get",
+      "description": "Get one metric report with its data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "report_id",
+            "optional": false,
+            "type": "number",
+            "description": "Report ID, from metricReports.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, status?: string | number | null, type?: string | number | null, platform?: string | number | null, createdOn?: number | string | null, modifiedOn?: number | string | null, isDeleted?: boolean | number | string | null, dataIntervalRange?: JsonValue | null, goals?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.metricReports.list",
+      "shortPath": "metricReports.list",
+      "description": "List the metric reports of a workspace, 25 at a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Only this status, such as RUNNING"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ partialCollection?: { id?: string | number | null, name?: string | number | null, status?: string | number | null, type?: string | number | null, platform?: string | number | null, createdOn?: number | string | null, modifiedOn?: number | string | null, isDeleted?: boolean | number | string | null, dataIntervalRange?: JsonValue | null, goals?: JsonValue | null }[] | null, totalCount?: number | string | null, offset?: number | string | null, limit?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.pageInsights.get",
+      "shortPath": "pageInsights.get",
+      "description": "See how visitors get on with one page: sessions, rage clicks, dead clicks, friction and experience score per day.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "number",
+            "description": "First moment, in seconds since 1970"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "number",
+            "description": "Last moment, in seconds since 1970"
+          },
+          {
+            "key": "pageUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Page to look at"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ stats?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.partners.get",
+      "shortPath": "partners.get",
+      "description": "Get the partner details of the account: referred users, sales and commission.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List the Feature Experimentation projects with their environments. SDK keys show as [set].",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, createdOn?: number | string | null, modifiedOn?: number | string | null, languages?: JsonValue | null, environments?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.sections.create",
+      "shortPath": "sections.create",
+      "description": "Add a section to a multivariate campaign. This changes which combinations visitors get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "cssSelector",
+            "optional": false,
+            "type": "string",
+            "description": "Where the section is on the page"
+          },
+          {
+            "key": "variations",
+            "optional": true,
+            "type": "{ name: string }[]",
+            "description": "Variations of the section"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, cssSelector?: string | number | null, variations?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.sections.delete",
+      "shortPath": "sections.delete",
+      "description": "Delete a section of a multivariate campaign with its variations.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "section_id",
+            "optional": false,
+            "type": "number",
+            "description": "Section ID, from sections.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "vwo.api.sections.get",
+      "shortPath": "sections.get",
+      "description": "Get one section of a multivariate campaign with its variations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "section_id",
+            "optional": false,
+            "type": "number",
+            "description": "Section ID, from sections.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, cssSelector?: string | number | null, variations?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.sections.list",
+      "shortPath": "sections.list",
+      "description": "List the page sections of a multivariate campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, cssSelector?: string | number | null, variations?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.sections.rename",
+      "shortPath": "sections.rename",
+      "description": "Change the name of a section.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "section_id",
+            "optional": false,
+            "type": "number",
+            "description": "Section ID, from sections.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "New name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, cssSelector?: string | number | null, variations?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.thresholds.get",
+      "shortPath": "thresholds.get",
+      "description": "See when a workspace counts a variation as a winner or loser.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ winningPercent?: number | string | null, losingPercent?: number | string | null, visitors?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.thresholds.update",
+      "shortPath": "thresholds.update",
+      "description": "Change when a workspace counts a variation as a winner or loser. This changes which results are reported as winners.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "winningPercent",
+            "optional": true,
+            "type": "number",
+            "description": "Percent to win, such as 95"
+          },
+          {
+            "key": "losingPercent",
+            "optional": true,
+            "type": "number",
+            "description": "Percent to lose, such as 5"
+          },
+          {
+            "key": "visitors",
+            "optional": true,
+            "type": "number",
+            "description": "Visitors needed before a result counts"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ winningPercent?: number | string | null, losingPercent?: number | string | null, visitors?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Remove a person from a workspace. They lose access at once.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "User ID, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "vwo.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get one person in a workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "User ID, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, permission?: string | number | null, account?: number | string | null, createdOn?: number | string | null, phone?: string | number | null, country?: string | number | null, department?: string | number | null, title?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.users.list",
+      "shortPath": "users.list",
+      "description": "List the people in a workspace with email and permission.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, permission?: string | number | null, account?: number | string | null, createdOn?: number | string | null, phone?: string | number | null, country?: string | number | null, department?: string | number | null, title?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.users.setPermission",
+      "shortPath": "users.setPermission",
+      "description": "Change what a person may do in the workspace. Admin gives full access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "User ID, from users.list"
+          },
+          {
+            "key": "permission",
+            "optional": false,
+            "type": "Browse | Design | Publish | Admin",
+            "description": "New permission"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, permission?: string | number | null, account?: number | string | null, createdOn?: number | string | null, phone?: string | number | null, country?: string | number | null, department?: string | number | null, title?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.users.update",
+      "shortPath": "users.update",
+      "description": "Change the name, phone, country, department or title of a person.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "User ID, from users.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Country"
+          },
+          {
+            "key": "department",
+            "optional": true,
+            "type": "string",
+            "description": "Department"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Job title"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, permission?: string | number | null, account?: number | string | null, createdOn?: number | string | null, phone?: string | number | null, country?: string | number | null, department?: string | number | null, title?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.variations.create",
+      "shortPath": "variations.create",
+      "description": "Add a variation to a campaign. VWO then shares the traffic equally among all variations. In a running campaign visitors can get it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "string",
+            "description": "JavaScript or CSS that makes the change on the page. It runs in the browser of every visitor who gets this variation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, isControl?: boolean | number | string | null, isDisabled?: boolean | number | string | null, percentSplit?: number | string | null, editorData?: JsonValue | null, sectionId?: string | number | null, heatmapThumbUrl?: string | number | null, screenshots?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.variations.delete",
+      "shortPath": "variations.delete",
+      "description": "Delete a variation. The later ones move up: after deleting 2 of 1, 2 and 3, the old 3 is now 2. Read variations.list again before the next change.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "variation_id",
+            "optional": false,
+            "type": "string",
+            "description": "Variation ID. For a multivariate campaign give section and variation, such as 1,2"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "vwo.api.variations.get",
+      "shortPath": "variations.get",
+      "description": "Get one variation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "variation_id",
+            "optional": false,
+            "type": "string",
+            "description": "Variation ID. For a multivariate campaign give section and variation, such as 1,2"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, isControl?: boolean | number | string | null, isDisabled?: boolean | number | string | null, percentSplit?: number | string | null, editorData?: JsonValue | null, sectionId?: string | number | null, heatmapThumbUrl?: string | number | null, screenshots?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.variations.list",
+      "shortPath": "variations.list",
+      "description": "List the variations of a campaign with their share of the traffic.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, isControl?: boolean | number | string | null, isDisabled?: boolean | number | string | null, percentSplit?: number | string | null, editorData?: JsonValue | null, sectionId?: string | number | null, heatmapThumbUrl?: string | number | null, screenshots?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.variations.update",
+      "shortPath": "variations.update",
+      "description": "Change a variation. changes replaces all earlier changes of this variation. percentSplit 0 switches it off. VWO does not say what a new percentSplit does to the share of the other variations, so read variations.list afterwards.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "number",
+            "description": "Campaign ID, from campaigns.list"
+          },
+          {
+            "key": "variation_id",
+            "optional": false,
+            "type": "string",
+            "description": "Variation ID. For a multivariate campaign give section and variation, such as 1,2"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "percentSplit",
+            "optional": true,
+            "type": "number",
+            "description": "Percent of the traffic"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "string",
+            "description": "JavaScript or CSS that makes the change on the page. It runs in the browser of every visitor who gets this variation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, isControl?: boolean | number | string | null, isDisabled?: boolean | number | string | null, percentSplit?: number | string | null, editorData?: JsonValue | null, sectionId?: string | number | null, heatmapThumbUrl?: string | number | null, screenshots?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.websites.get",
+      "shortPath": "websites.get",
+      "description": "Get one website.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "website_id",
+            "optional": false,
+            "type": "number",
+            "description": "Website ID, from websites.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, accountId?: string | number | null, name?: string | number | null, domain?: string | number | null, platform?: string | number | null, isArchived?: boolean | number | string | null, archivedAt?: JsonValue | null, isRegistered?: boolean | number | string | null, createdAt?: number | string | null, lastUpdatedAt?: number | string | null, lastActivity?: JsonValue | null, status?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.websites.getCode",
+      "shortPath": "websites.getCode",
+      "description": "Get the VWO code to put on one website.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "website_id",
+            "optional": false,
+            "type": "number",
+            "description": "Website ID, from websites.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ code?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.websites.getCodeSettings",
+      "shortPath": "websites.getCodeSettings",
+      "description": "Get the settings of the VWO code of one website: type, timeouts and page hiding.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "website_id",
+            "optional": false,
+            "type": "number",
+            "description": "Website ID, from websites.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ codeType?: string | number | null, settingsTimeout?: number | string | null, libraryTimeout?: number | string | null, useJquery?: boolean | number | string | null, rocketLoader?: boolean | number | string | null, hideBodyHtml?: boolean | number | string | null, id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.websites.list",
+      "shortPath": "websites.list",
+      "description": "List the websites and apps of a workspace and whether the VWO code was found on them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, accountId?: string | number | null, name?: string | number | null, domain?: string | number | null, platform?: string | number | null, isArchived?: boolean | number | string | null, archivedAt?: JsonValue | null, isRegistered?: boolean | number | string | null, createdAt?: number | string | null, lastUpdatedAt?: number | string | null, lastActivity?: JsonValue | null, status?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.websites.updateCodeSettings",
+      "shortPath": "websites.updateCodeSettings",
+      "description": "Change the settings of the VWO code of one website. This changes how fast and in which way the live site loads. Only the settings you give are sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "website_id",
+            "optional": false,
+            "type": "number",
+            "description": "Website ID, from websites.list"
+          },
+          {
+            "key": "codeType",
+            "optional": true,
+            "type": "async | sync",
+            "description": "How the code loads"
+          },
+          {
+            "key": "settingsTimeout",
+            "optional": true,
+            "type": "number",
+            "description": "Milliseconds to wait for the settings"
+          },
+          {
+            "key": "libraryTimeout",
+            "optional": true,
+            "type": "number",
+            "description": "Milliseconds to wait for the library"
+          },
+          {
+            "key": "useJquery",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use the jQuery of the site"
+          },
+          {
+            "key": "rocketLoader",
+            "optional": true,
+            "type": "boolean",
+            "description": "The site uses Cloudflare Rocket Loader"
+          },
+          {
+            "key": "hideBodyHtml",
+            "optional": true,
+            "type": "boolean",
+            "description": "Hide the page until the test is ready"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ codeType?: string | number | null, settingsTimeout?: number | string | null, libraryTimeout?: number | string | null, useJquery?: boolean | number | string | null, rocketLoader?: boolean | number | string | null, hideBodyHtml?: boolean | number | string | null, id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.widgets.create",
+      "shortPath": "widgets.create",
+      "description": "Create a custom widget. With isGlobal, later changes to the widget reach every running campaign that uses it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it does"
+          },
+          {
+            "key": "isGlobal",
+            "optional": false,
+            "type": "boolean",
+            "description": "Changes to a global widget reach all campaigns that use it"
+          },
+          {
+            "key": "code",
+            "optional": false,
+            "type": "{ html: string, js?: { data: string }, css?: string }",
+            "description": "HTML, with JavaScript in js.data and CSS if needed. A global widget can have 500 KB"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "_data",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.widgets.createMany",
+      "shortPath": "widgets.createMany",
+      "description": "Create up to 25 custom widgets at once.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "widgets",
+            "optional": false,
+            "type": "{ name: string, description?: string, isGlobal: boolean, code: { html: string, js?: { data: string }, css?: string } }[]",
+            "description": "Widgets to create"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.widgets.delete",
+      "shortPath": "widgets.delete",
+      "description": "Delete a custom widget. Every running campaign that uses a global widget is affected. See them with widgets.listCampaigns.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "widget_id",
+            "optional": false,
+            "type": "number",
+            "description": "Widget ID, from widgets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "vwo.api.widgets.get",
+      "shortPath": "widgets.get",
+      "description": "Get one custom widget with its HTML, JavaScript and CSS.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "widget_id",
+            "optional": false,
+            "type": "number",
+            "description": "Widget ID, from widgets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.widgets.list",
+      "shortPath": "widgets.list",
+      "description": "List the custom widgets of a workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.widgets.listCampaigns",
+      "shortPath": "widgets.listCampaigns",
+      "description": "List the campaigns that use a widget.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "widget_id",
+            "optional": false,
+            "type": "number",
+            "description": "Widget ID, from widgets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.widgets.update",
+      "shortPath": "widgets.update",
+      "description": "Change a custom widget. code replaces all code of the widget, so give HTML, JavaScript and CSS together. A global widget changes in every running campaign that uses it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "widget_id",
+            "optional": false,
+            "type": "number",
+            "description": "Widget ID, from widgets.list"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it does"
+          },
+          {
+            "key": "isGlobal",
+            "optional": true,
+            "type": "boolean",
+            "description": "true makes it global"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "{ html: string, js: { data: string }, css: string }",
+            "description": "All code of the widget. js and css must be given too, empty text for none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.workspaces.create",
+      "shortPath": "workspaces.create",
+      "description": "Add a workspace to the VWO account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the workspace"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, createdOn?: number | string | null, timezone?: string | number | null, enabled?: boolean | number | string | null, company?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Get one workspace: name, time zone and company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, createdOn?: number | string | null, timezone?: string | number | null, enabled?: boolean | number | string | null, company?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.workspaces.getCode",
+      "shortPath": "workspaces.getCode",
+      "description": "Get the VWO code of a workspace, for loading at once (sync) and beside the page (async).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ sync?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "List the other workspaces of this VWO account. With includeCurrent the workspace of the token is in the list too.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeCurrent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also the workspace of the token"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "all | active | disabled",
+            "description": "Which ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, createdOn?: number | string | null, timezone?: string | number | null, enabled?: boolean | number | string | null, company?: Record<string, JsonValue> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.workspaces.listActivity",
+      "shortPath": "workspaces.listActivity",
+      "description": "See what happened in a workspace and who did it, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "number",
+            "description": "From this moment, in seconds since 1970"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "number",
+            "description": "Until this moment, in seconds since 1970"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, what?: string | number | null, when?: JsonValue | null, who?: { name?: string | number | null } | null, campaign?: { id?: string | number | null, name?: string | number | null, platform?: string | number | null, type?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.workspaces.setEnabled",
+      "shortPath": "workspaces.setEnabled",
+      "description": "Switch a workspace on or off. VWO asks to use this with caution: a workspace that is off is disabled for everyone in it. Name it by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number",
+            "description": "Workspace ID, from workspaces.list"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "false switches it off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ name?: string | number | null, timezone?: string | number | null, enabled?: boolean | number | string | null, company?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vwo.api.workspaces.update",
+      "shortPath": "workspaces.update",
+      "description": "Change the name, time zone or company details of a workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "current | number",
+            "description": "Workspace ID from workspaces.list, or current for the workspace of the token"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone such as Asia/Kolkata"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ name?: string, website?: string, size?: 1-200 | 201-500 | 501-1000 | 1001-2000 | 2000+, industry?: { type: ecommerce | saas | media | agency | travel | ngo | entertainment | banking | businessConsulting | health | education | telecom } }",
+            "description": "Company the workspace belongs to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_data",
+            "optional": false,
+            "type": "{ name?: string | number | null, timezone?: string | number | null, enabled?: boolean | number | string | null, company?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

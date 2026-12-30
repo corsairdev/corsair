@@ -1,0 +1,402 @@
+---
+title: "Mealie API: Foods"
+sidebarTitle: "Foods"
+description: "Mealie API reference for Foods: 7 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`foods.create`
+
+Adds a food.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.foods.create({ name: 'flour' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `pluralName` | `string` | No | Name for more than one |
+| `description` | `string` | No | What it is |
+| `labelId` | `string` | No | Label it is sorted under, from labels.list |
+| `aliases` | `string[]` | No | Other names, so that ingredients.parse finds it. The list replaces the old one |
+| `substitutions` | `object[]` | No | Foods that can take its place. The list replaces the old one |
+| `householdsWithIngredientFood` | `string[]` | No | Slugs of the households that always have it, from group.listHouseholds. It is then left out of their shopping lists. The list replaces the old one |
+
+<AccordionGroup>
+<Accordion title="substitutions full type">
+
+```text
+{
+  substituteFoodId: string,
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `pluralName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `labelId` | `string \| number \| null` | No | — |
+| `aliases` | `object[] \| null` | No | — |
+| `substitutions` | `JsonValue \| null` | No | — |
+| `householdsWithIngredientFood` | `JsonValue[] \| null` | No | — |
+| `label` | `object \| null` | No | — |
+| `recipeCount` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliases full type">
+
+```text
+{
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`foods.delete`
+
+Deletes a food. Recipes and shopping items that use it keep their amount and lose the name of the food, and it goes from the substitutions of other foods and recipes, so use foods.merge for one that is in use. Filters of cookbooks and meal plan rules that name it are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.foods.delete({ foodId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `foodId` | `string` | Yes | Id of the food, from foods.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`foods.get`
+
+Reads one food.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.foods.get({ foodId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `foodId` | `string` | Yes | Id of the food, from foods.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `pluralName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `labelId` | `string \| number \| null` | No | — |
+| `aliases` | `object[] \| null` | No | — |
+| `substitutions` | `JsonValue \| null` | No | — |
+| `householdsWithIngredientFood` | `JsonValue[] \| null` | No | — |
+| `label` | `object \| null` | No | — |
+| `recipeCount` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliases full type">
+
+```text
+{
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`foods.list`
+
+Lists the foods that ingredients and shopping items can use, 50 at a time if perPage is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.foods.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+| `orderBy` | `name \| created_at \| updated_at` | No | Order of the records |
+| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+| `search` | `string` | No | Words in the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  pluralName?: string | number | null,
+  description?: string | number | null,
+  labelId?: string | number | null,
+  aliases?: {
+    name?: string | number | null
+  }[] | null,
+  substitutions?: JsonValue | null,
+  householdsWithIngredientFood?: JsonValue[] | null,
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  } | null,
+  recipeCount?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnused
+
+`foods.listUnused`
+
+Lists the foods no recipe and no shopping item uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.foods.listUnused({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  aliases?: {
+    name?: string | number | null
+  }[] | null,
+  substitutions?: JsonValue | null,
+  householdsWithIngredientFood?: JsonValue[] | null,
+  recipeCount?: number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  pluralName?: string | number | null,
+  labelId?: string | number | null,
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`foods.merge`
+
+Puts one food in the place of another everywhere, and deletes the other one. The name, aliases, description and label of the deleted one are lost: add what is worth keeping with foods.update. Filters of cookbooks and meal plan rules that name the deleted one are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.foods.merge({ fromFood: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', toFood: 'c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromFood` | `string` | Yes | The food that is deleted, from foods.list |
+| `toFood` | `string` | Yes | The food that stays |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`foods.update`
+
+Changes a food for all recipes that use it. The plugin reads it first, so values left out stay. Filters of cookbooks and meal plan rules that name the old name are not changed: they then find nothing by it, or with NOT every recipe. See cookbooks.list and mealPlanRules.list first.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.foods.update({ foodId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', description: 'Plain wheat flour' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `foodId` | `string` | Yes | Id of the food, from foods.list |
+| `name` | `string` | No | Name |
+| `pluralName` | `string` | No | Name for more than one |
+| `description` | `string` | No | What it is |
+| `labelId` | `string` | No | Label it is sorted under, from labels.list |
+| `aliases` | `string[]` | No | Other names, so that ingredients.parse finds it. The list replaces the old one |
+| `substitutions` | `object[]` | No | Foods that can take its place. The list replaces the old one |
+| `householdsWithIngredientFood` | `string[]` | No | Slugs of the households that always have it, from group.listHouseholds. It is then left out of their shopping lists. The list replaces the old one |
+
+<AccordionGroup>
+<Accordion title="substitutions full type">
+
+```text
+{
+  substituteFoodId: string,
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `pluralName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `labelId` | `string \| number \| null` | No | — |
+| `aliases` | `object[] \| null` | No | — |
+| `substitutions` | `JsonValue \| null` | No | — |
+| `householdsWithIngredientFood` | `JsonValue[] \| null` | No | — |
+| `label` | `object \| null` | No | — |
+| `recipeCount` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliases full type">
+
+```text
+{
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

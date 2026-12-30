@@ -76,7 +76,7 @@ describe('x-corsair-capabilities on the wire', () => {
 		const sent = mockFetch();
 		await post(hub(undefined, true));
 		expect(sent[0]?.['x-corsair-capabilities']).toBe(CORSAIR_SDK_CAPABILITIES);
-		expect(CORSAIR_SDK_CAPABILITIES).toBe('multi-account');
+		expect(CORSAIR_SDK_CAPABILITIES).toBe('multi-account,key-accounts');
 	});
 
 	it('is absent by default', async () => {

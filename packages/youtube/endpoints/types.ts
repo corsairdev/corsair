@@ -1,3 +1,4 @@
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // ── Shared Primitives ─────────────────────────────────────────────────────────
@@ -55,6 +56,7 @@ const PlaylistSnippetSchema = z.object({
 	channelTitle: z.string().optional(),
 	publishedAt: z.string().optional(),
 	thumbnails: ThumbnailsSchema.optional(),
+	defaultLanguage: z.string().optional(),
 	localized: z
 		.object({
 			title: z.string().optional(),
@@ -62,6 +64,14 @@ const PlaylistSnippetSchema = z.object({
 		})
 		.optional(),
 });
+
+const LocalizationsSchema = z.record(
+	z.string(),
+	z.object({
+		title: z.string().optional(),
+		description: z.string().optional(),
+	}),
+);
 
 const PlaylistItemSchema = z
 	.object({
@@ -71,6 +81,7 @@ const PlaylistItemSchema = z
 		snippet: PlaylistSnippetSchema.optional(),
 		status: z.object({ privacyStatus: z.string().optional() }).optional(),
 		contentDetails: z.object({ itemCount: z.number().optional() }).optional(),
+		localizations: LocalizationsSchema.optional(),
 	})
 	.loose();
 
@@ -253,6 +264,7 @@ const VideoSnippetSchema = z.object({
 	tags: z.array(z.string()).optional(),
 	categoryId: z.string().optional(),
 	defaultLanguage: z.string().optional(),
+	defaultAudioLanguage: z.string().optional(),
 	liveBroadcastContent: z.string().optional(),
 });
 
@@ -270,7 +282,13 @@ const VideoResourceSchema = z
 				license: z.string().optional(),
 				embeddable: z.boolean().optional(),
 				publicStatsViewable: z.boolean().optional(),
+				madeForKids: z.boolean().optional(),
+				selfDeclaredMadeForKids: z.boolean().optional(),
+				containsSyntheticMedia: z.boolean().optional(),
 			})
+			.optional(),
+		paidProductPlacementDetails: z
+			.object({ hasPaidProductPlacement: z.boolean().optional() })
 			.optional(),
 		statistics: z
 			.object({
@@ -341,8 +359,10 @@ const VideosListInputSchema = z.object({
 	mine: z
 		.boolean()
 		.optional()
-		.describe('List videos for the authenticated user'),
-	channelId: z.string().optional().describe('Filter by channel ID'),
+		.describe(
+			'List videos of the signed-in channel, private ones too. Used when no channelId is given.',
+		),
+	channelId: z.string().optional().describe('List videos of this channel'),
 	part: z.string().optional(),
 	pageToken: z.string().optional(),
 	maxResults: z.number().int().optional(),
@@ -371,6 +391,45 @@ const VideosListMostPopularInputSchema = z.object({
 
 const VideosListMostPopularResponseSchema = VideosListResponseSchema;
 
+const TimeSchema = z.iso.datetime({ offset: true });
+
+const videoSettings = {
+	containsSyntheticMedia: z
+		.boolean()
+		.optional()
+		.describe(
+			'Whether the video has realistic altered or AI-generated content',
+		),
+	selfDeclaredMadeForKids: z
+		.boolean()
+		.optional()
+		.describe('Whether the video is made for kids'),
+	hasPaidProductPlacement: z
+		.boolean()
+		.optional()
+		.describe('Whether the video has a paid promotion, such as a sponsor'),
+	embeddable: z
+		.boolean()
+		.optional()
+		.describe('Whether other websites can embed the video'),
+	license: z
+		.enum(['youtube', 'creativeCommon'])
+		.optional()
+		.describe('The license of the video'),
+	publicStatsViewable: z
+		.boolean()
+		.optional()
+		.describe('Whether everyone sees the extended statistics'),
+	defaultLanguage: z
+		.string()
+		.optional()
+		.describe('Language of the title and description, e.g. en'),
+	defaultAudioLanguage: z
+		.string()
+		.optional()
+		.describe('Language spoken in the video, e.g. en-US'),
+};
+
 const VideosUpdateInputSchema = z.object({
 	video_id: z.string().describe('The ID of the video to update'),
 	title: z.string().optional().describe('Updated video title'),
@@ -381,28 +440,16 @@ const VideosUpdateInputSchema = z.object({
 		.string()
 		.optional()
 		.describe('Updated privacy status (public, private, unlisted)'),
+	publishAt: TimeSchema.nullable()
+		.optional()
+		.describe(
+			'When YouTube makes the video public, with a time zone: 2027-01-15T18:00:00Z or 2027-01-15T19:00:00+01:00. Only for a private video that was never published. null cancels the schedule.',
+		),
+	...videoSettings,
 });
 
-const VideosUpdateResponseSchema = z
-	.object({
-		id: z.string().optional(),
-		etag: z.string().optional(),
-		kind: z.string().optional(),
-		snippet: VideoSnippetSchema.optional(),
-		status: z
-			.object({
-				privacyStatus: z.string().optional(),
-				uploadStatus: z.string().optional(),
-			})
-			.optional(),
-		statistics: z
-			.object({
-				viewCount: z.string().optional(),
-				likeCount: z.string().optional(),
-			})
-			.optional(),
-	})
-	.loose();
+// Only the parts the update sent.
+const VideosUpdateResponseSchema = VideoResourceSchema;
 
 const VideoFileSchema = z.object({
 	name: z.string().optional(),
@@ -413,33 +460,50 @@ const VideoFileSchema = z.object({
 	content_length: z.number().optional(),
 });
 
-const VideosUploadInputSchema = z.object({
-	title: z.string().describe('Video title'),
-	categoryId: z.string().describe('Video category ID'),
-	description: z.string().describe('Video description'),
+const UploadFileSchema = FileInputSchema.optional().describe(
+	'The video, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too.',
+);
+
+const uploadDetails = {
+	title: z.string().describe('Video title, up to 100 characters'),
+	description: z.string().optional().describe('Video description'),
 	privacyStatus: z
 		.enum(['public', 'private', 'unlisted'])
-		.describe('Privacy status'),
-	tags: z.array(z.string()).describe('Video tags'),
-	videoFilePath: VideoFileSchema.describe('Video file reference'),
+		.describe('Who can watch it'),
+	categoryId: z
+		.string()
+		.optional()
+		.describe('Video category ID. Defaults to 22 (People & Blogs).'),
+	tags: z.array(z.string()).optional().describe('Video tags'),
+	publishAt: TimeSchema.optional().describe(
+		'When YouTube makes the video public, with a time zone: 2027-01-15T18:00:00Z or 2027-01-15T19:00:00+01:00. Needs privacyStatus private.',
+	),
+	notifySubscribers: z
+		.boolean()
+		.optional()
+		.describe(
+			'Whether subscribers get a notification. YouTube starts with true.',
+		),
+	...videoSettings,
+};
+
+const VideosUploadInputSchema = z.object({
+	...uploadDetails,
+	file: UploadFileSchema,
+	videoFilePath: VideoFileSchema.optional().describe(
+		'Older form of file: its s3_url is the link to the video. Use file.',
+	),
 });
 
-const VideosUploadResponseSchema = z
-	.object({
-		// Upload response structure varies by resumable upload state and YouTube API version
-		response_data: z.unknown().optional(),
-	})
-	.loose();
+// The video as YouTube made it; it may still be processing.
+const VideosUploadResponseSchema = VideoResourceSchema;
 
 const VideosUploadMultipartInputSchema = z.object({
-	title: z.string().describe('Video title'),
-	videoFile: VideoFileSchema.describe('Video file reference'),
-	categoryId: z.string().describe('Video category ID'),
-	description: z.string().describe('Video description'),
-	privacyStatus: z
-		.enum(['public', 'private', 'unlisted'])
-		.describe('Privacy status'),
-	tags: z.array(z.string()).optional().describe('Video tags'),
+	...uploadDetails,
+	file: UploadFileSchema,
+	videoFile: VideoFileSchema.optional().describe(
+		'Older form of file: its s3_url is the link to the video. Use file.',
+	),
 });
 
 const VideosUploadMultipartResponseSchema = z
@@ -505,6 +569,10 @@ const ChannelResourceSchema = z
 						title: z.string().optional(),
 						description: z.string().optional(),
 						keywords: z.string().optional(),
+						country: z.string().optional(),
+						defaultLanguage: z.string().optional(),
+						trackingAnalyticsAccountId: z.string().optional(),
+						unsubscribedTrailer: z.string().optional(),
 					})
 					.optional(),
 			})
@@ -624,7 +692,12 @@ const ChannelsUpdateInputSchema = z.object({
 		.object({
 			channel: z
 				.object({
-					title: z.string().optional(),
+					title: z
+						.string()
+						.optional()
+						.describe(
+							'YouTube ignores this: change the name in YouTube Studio',
+						),
 					description: z.string().optional(),
 					keywords: z.string().optional(),
 					country: z.string().optional(),
@@ -633,7 +706,12 @@ const ChannelsUpdateInputSchema = z.object({
 		})
 		.optional(),
 	// localizations is a map of language code to localized strings — shape varies per channel
-	localizations: z.record(z.string(), z.unknown()).optional(),
+	localizations: z
+		.record(z.string(), z.unknown())
+		.optional()
+		.describe(
+			'All translations by language: one you leave out is removed. Send it without brandingSettings.',
+		),
 	onBehalfOfContentOwner: z.string().optional(),
 });
 
@@ -964,12 +1042,56 @@ const CommentsSetModerationStatusResponseSchema = z.object({
 // ── Search ────────────────────────────────────────────────────────────────────
 
 const SearchYouTubeInputSchema = z.object({
-	q: z.string().describe('Search query'),
+	q: z
+		.string()
+		.optional()
+		.describe('Search query. Optional with another filter, such as channelId.'),
 	part: z.string().optional(),
 	type: z
 		.string()
 		.optional()
-		.describe('Resource type to search (video, channel, playlist)'),
+		.describe(
+			'Resource type to search (video, channel, playlist). forMine, eventType and the video filters set it to video.',
+		),
+	channelId: z.string().optional().describe('Only from this channel'),
+	forMine: z
+		.boolean()
+		.optional()
+		.describe("Only the signed-in channel's own videos"),
+	order: z
+		.enum(['date', 'rating', 'relevance', 'title', 'videoCount', 'viewCount'])
+		.optional()
+		.describe('Sort order. YouTube starts with relevance.'),
+	publishedAfter: TimeSchema.optional().describe(
+		'Only from this time on, e.g. 2026-12-01T00:00:00Z',
+	),
+	publishedBefore: TimeSchema.optional().describe(
+		'Only up to this time, e.g. 2026-12-31T00:00:00Z',
+	),
+	regionCode: z
+		.string()
+		.optional()
+		.describe('Only what can be watched in this country, e.g. US'),
+	relevanceLanguage: z
+		.string()
+		.optional()
+		.describe('Prefer results in this language, e.g. en'),
+	safeSearch: z.enum(['moderate', 'none', 'strict']).optional(),
+	eventType: z
+		.enum(['completed', 'live', 'upcoming'])
+		.optional()
+		.describe('Only live streams in this state'),
+	videoDuration: z
+		.enum(['any', 'short', 'medium', 'long'])
+		.optional()
+		.describe('short is under 4 minutes, medium 4 to 20, long over 20'),
+	videoDefinition: z.enum(['any', 'high', 'standard']).optional(),
+	videoCaption: z
+		.enum(['any', 'closedCaption', 'none'])
+		.optional()
+		.describe('Only videos with or without captions'),
+	videoLicense: z.enum(['any', 'creativeCommon', 'youtube']).optional(),
+	videoCategoryId: z.string().optional(),
 	pageToken: z.string().optional(),
 	maxResults: z.number().int().optional(),
 });
@@ -1515,6 +1637,7 @@ export type YoutubeEndpointInputs = {
 	videosUploadMultipart: z.infer<typeof VideosUploadMultipartInputSchema>;
 	videosDelete: z.infer<typeof VideosDeleteInputSchema>;
 	// Channels
+	channelsList: z.infer<typeof ChannelsGetStatisticsInputSchema>;
 	channelsGetStatistics: z.infer<typeof ChannelsGetStatisticsInputSchema>;
 	channelsGetIdByHandle: z.infer<typeof ChannelsGetIdByHandleInputSchema>;
 	channelsGetActivities: z.infer<typeof ChannelsGetActivitiesInputSchema>;
@@ -1589,6 +1712,7 @@ export type YoutubeEndpointOutputs = {
 	videosUploadMultipart: z.infer<typeof VideosUploadMultipartResponseSchema>;
 	videosDelete: z.infer<typeof VideosDeleteResponseSchema>;
 	// Channels
+	channelsList: z.infer<typeof ChannelsGetStatisticsResponseSchema>;
 	channelsGetStatistics: z.infer<typeof ChannelsGetStatisticsResponseSchema>;
 	channelsGetIdByHandle: z.infer<typeof ChannelsGetIdByHandleResponseSchema>;
 	channelsGetActivities: z.infer<typeof ChannelsGetActivitiesResponseSchema>;
@@ -1667,6 +1791,7 @@ export const YoutubeEndpointInputSchemas = {
 	videosUploadMultipart: VideosUploadMultipartInputSchema,
 	videosDelete: VideosDeleteInputSchema,
 	// Channels
+	channelsList: ChannelsGetStatisticsInputSchema,
 	channelsGetStatistics: ChannelsGetStatisticsInputSchema,
 	channelsGetIdByHandle: ChannelsGetIdByHandleInputSchema,
 	channelsGetActivities: ChannelsGetActivitiesInputSchema,
@@ -1733,6 +1858,7 @@ export const YoutubeEndpointOutputSchemas = {
 	videosUploadMultipart: VideosUploadMultipartResponseSchema,
 	videosDelete: VideosDeleteResponseSchema,
 	// Channels
+	channelsList: ChannelsGetStatisticsResponseSchema,
 	channelsGetStatistics: ChannelsGetStatisticsResponseSchema,
 	channelsGetIdByHandle: ChannelsGetIdByHandleResponseSchema,
 	channelsGetActivities: ChannelsGetActivitiesResponseSchema,
@@ -1825,6 +1951,8 @@ export type VideosUploadMultipartResponse =
 export type VideosDeleteInput = YoutubeEndpointInputs['videosDelete'];
 export type VideosDeleteResponse = YoutubeEndpointOutputs['videosDelete'];
 
+export type ChannelsListInput = YoutubeEndpointInputs['channelsList'];
+export type ChannelsListResponse = YoutubeEndpointOutputs['channelsList'];
 export type ChannelsGetStatisticsInput =
 	YoutubeEndpointInputs['channelsGetStatistics'];
 export type ChannelsGetStatisticsResponse =

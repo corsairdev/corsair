@@ -37,12 +37,12 @@ pnpm add @corsair-dev/splitwise
 | `groups.undelete` | `splitwise.api.groups.undelete` | `write` | Restore a deleted group |
 | `notifications.list` | `splitwise.api.notifications.list` | `read` | List recent activity on the account, newest first, optionally after a given time |
 | `users.get` | `splitwise.api.users.get` | `read` | Get another user by ID; Splitwise only answers for people you share a group or expense with |
-| `users.getCurrentUser` | `splitwise.api.users.getCurrentUser` | `read` | Get the user the key belongs to, with its notification settings and unread count |
+| `users.getCurrentUser` | `splitwise.api.users.getCurrentUser` | `read` | Get the connected user, with its notification settings and unread count |
 | `users.update` | `splitwise.api.users.update` | `write` | Change a user's name, email, password, locale or default currency |
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+A personal API key by default, from your app's page at https://secure.splitwise.com/apps. Use `splitwise({ authType: 'managed' })` to let people sign in with Splitwise through Corsair Hub, or `splitwise({ authType: 'oauth_2' })` for your own Splitwise app. Registering an app or making a key needs Splitwise Pro. Signing in does not.
 
 ## Webhooks
 

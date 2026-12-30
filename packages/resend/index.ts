@@ -8,11 +8,18 @@ import type {
 	CorsairWebhook,
 	KeyBuilderContext,
 	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { Contacts, Domains, Emails } from './endpoints';
+import {
+	resendGeneratedEndpointMeta,
+	resendGeneratedEndpointSchemas,
+	resendGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import type {
 	ResendEndpointInputs,
 	ResendEndpointOutputs,
@@ -63,7 +70,8 @@ import {
 } from './webhooks/types';
 
 export type ResendPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** A Resend API key (`api_key` only: it never stands in for a sign-in). */
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalResendPlugin['hooks'];
@@ -135,7 +143,7 @@ export type ResendWebhooks = {
 
 export type ResendBoundWebhooks = BindWebhooks<ResendWebhooks>;
 
-const resendEndpointsNested = {
+const handWrittenEndpointsNested = {
 	emails: {
 		send: Emails.send,
 		get: Emails.get,
@@ -159,7 +167,21 @@ const resendEndpointsNested = {
 	},
 } as const;
 
+// The rest of Resend's API, generated from its OpenAPI description
+// (endpoints/generated). A route a hand-written operation already calls is not
+// generated again, so those 15 keep their names, inputs and local tables.
+const generated = resendGeneratedEndpointsNested;
+const legacy = handWrittenEndpointsNested;
+const resendEndpointsNested = {
+	...generated,
+	...legacy,
+	emails: { ...generated.emails, ...legacy.emails },
+	domains: { ...generated.domains, ...legacy.domains },
+	contacts: { ...generated.contacts, ...legacy.contacts },
+} as const;
+
 export const resendEndpointSchemas = {
+	...resendGeneratedEndpointSchemas,
 	'emails.send': {
 		input: ResendEndpointInputSchemas.emailsSend,
 		output: ResendEndpointOutputSchemas.emailsSend,
@@ -332,13 +354,23 @@ const resendWebhookSchemas = {
 
 const defaultAuthType = 'api_key' as const;
 
+export const resendAuthConfig = {
+	api_key: {},
+	oauth_2: {},
+	managed: {},
+} as const satisfies PluginAuthConfig;
+
+const RESEND_TOKEN_URL = 'https://api.resend.com/oauth/token';
+
 /**
  * Risk-level metadata for each Resend endpoint.
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
 const resendEndpointMeta = {
+	...resendGeneratedEndpointMeta,
+	// Sends a message: destructive (PLUGIN_PR_RULES R8), so cautious mode asks first.
 	'emails.send': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Send an email to one or more recipients',
 	},
 	'emails.get': {
@@ -346,8 +378,9 @@ const resendEndpointMeta = {
 		description: 'Get info about a sent email',
 	},
 	'emails.list': { riskLevel: 'read', description: 'List sent emails' },
+	// Sends a message: destructive (PLUGIN_PR_RULES R8), so cautious mode asks first.
 	'emails.batch': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Send up to 100 emails in a single API call',
 	},
 	'emails.cancel': {
@@ -426,6 +459,17 @@ export function resend<const T extends ResendPluginOptions>(
 	};
 	return {
 		id: 'resend',
+		authConfig: resendAuthConfig,
+		oauthConfig: {
+			providerName: 'Resend',
+			authUrl: 'https://api.resend.com/oauth/authorize',
+			tokenUrl: RESEND_TOKEN_URL,
+			// Resend's other scope, `emails:send`, reaches only the send routes.
+			scopes: ['full_access'],
+			tokenAuthMethod: 'basic',
+			requiresRegisteredRedirect: true,
+			pkce: true,
+		},
 		schema: ResendSchema,
 		options: options,
 		hooks: options.hooks,
@@ -444,8 +488,6 @@ export function resend<const T extends ResendPluginOptions>(
 		pluginTenantWebhookMatcher: matchResendTenantWebhook,
 		errorHandlers: options.errorHandlers,
 		keyBuilder: async (ctx: ResendKeyBuilderContext, source) => {
-			const authType = ctx.authType;
-
 			if (source === 'webhook' && options.webhookSecret) {
 				return options.webhookSecret;
 			}
@@ -460,6 +502,40 @@ export function resend<const T extends ResendPluginOptions>(
 				}
 
 				return res;
+			}
+
+			if (
+				options.authType !== 'api_key' ||
+				ctx.authType === 'oauth_2' ||
+				ctx.authType === 'managed'
+			) {
+				// A sign-in never falls back to an API key.
+				const authType =
+					options.authType === 'managed' || ctx.authType === 'managed'
+						? 'managed'
+						: 'oauth_2';
+				if (
+					(ctx.authType !== 'oauth_2' && ctx.authType !== 'managed') ||
+					ctx.authType !== options.authType ||
+					!ctx.keys
+				)
+					throw new AuthMissingError('resend', authType);
+				try {
+					// Resend revokes the whole sign-in when a refresh token is used twice.
+					// Core renews once per account, and saves the new pair before this returns.
+					return ctx.authType === 'managed'
+						? await resolveManagedAccessToken(ctx, 'resend')
+						: await getOAuthAccessToken(ctx, {
+								plugin: 'resend',
+								tokenUrl: RESEND_TOKEN_URL,
+								tokenAuthMethod: 'basic',
+							});
+				} catch (error) {
+					// The account has no encryption key until someone connects it.
+					if (error instanceof Error && /no dek found/i.test(error.message))
+						throw new AuthMissingError('resend', authType);
+					throw error;
+				}
 			}
 
 			if (source === 'endpoint' && options.key) {

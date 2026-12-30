@@ -1,0 +1,338 @@
+---
+title: "Fatture in Cloud API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Fatture in Cloud API reference for Subscriptions: 6 `fattureincloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fatture in Cloud API reference](/plugins/fattureincloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Send signed notices about changes in a company to an https address. They carry IDs only. Fatture in Cloud first sends a GET request with a challenge that this address must answer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.subscriptions.create({
+	company_id: '12345',
+	body: {
+		data: {
+			sink: 'https://example.org/notifications',
+			types: ['it.fattureincloud.webhooks.issued_documents.invoices.create'],
+			verification_method: 'header',
+			config: { mapping: 'binary' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    sink: string,
+    types: (it.fattureincloud.webhooks.archive_documents.create | it.fattureincloud.webhooks.archive_documents.delete | it.fattureincloud.webhooks.archive_documents.update | it.fattureincloud.webhooks.cashbook.create | it.fattureincloud.webhooks.cashbook.delete | it.fattureincloud.webhooks.cashbook.update | it.fattureincloud.webhooks.entities.all.create | it.fattureincloud.webhooks.entities.all.delete | it.fattureincloud.webhooks.entities.all.update | it.fattureincloud.webhooks.entities.clients.create | it.fattureincloud.webhooks.entities.clients.delete | it.fattureincloud.webhooks.entities.clients.update | it.fattureincloud.webhooks.entities.suppliers.create | it.fattureincloud.webhooks.entities.suppliers.delete | it.fattureincloud.webhooks.entities.suppliers.update | it.fattureincloud.webhooks.issued_documents.all.create | it.fattureincloud.webhooks.issued_documents.all.delete | it.fattureincloud.webhooks.issued_documents.all.email_sent | it.fattureincloud.webhooks.issued_documents.all.update | it.fattureincloud.webhooks.issued_documents.credit_notes.create | it.fattureincloud.webhooks.issued_documents.credit_notes.delete | it.fattureincloud.webhooks.issued_documents.credit_notes.email_sent | it.fattureincloud.webhooks.issued_documents.credit_notes.update | it.fattureincloud.webhooks.issued_documents.delivery_notes.create | it.fattureincloud.webhooks.issued_documents.delivery_notes.delete | it.fattureincloud.webhooks.issued_documents.delivery_notes.email_sent | it.fattureincloud.webhooks.issued_documents.delivery_notes.update | it.fattureincloud.webhooks.issued_documents.e_invoices.status_update | it.fattureincloud.webhooks.issued_documents.invoices.create | it.fattureincloud.webhooks.issued_documents.invoices.delete | it.fattureincloud.webhooks.issued_documents.invoices.email_sent | it.fattureincloud.webhooks.issued_documents.invoices.update | it.fattureincloud.webhooks.issued_documents.orders.create | it.fattureincloud.webhooks.issued_documents.orders.delete | it.fattureincloud.webhooks.issued_documents.orders.email_sent | it.fattureincloud.webhooks.issued_documents.orders.update | it.fattureincloud.webhooks.issued_documents.proformas.create | it.fattureincloud.webhooks.issued_documents.proformas.delete | it.fattureincloud.webhooks.issued_documents.proformas.email_sent | it.fattureincloud.webhooks.issued_documents.proformas.update | it.fattureincloud.webhooks.issued_documents.quotes.create | it.fattureincloud.webhooks.issued_documents.quotes.delete | it.fattureincloud.webhooks.issued_documents.quotes.email_sent | it.fattureincloud.webhooks.issued_documents.quotes.update | it.fattureincloud.webhooks.issued_documents.receipts.create | it.fattureincloud.webhooks.issued_documents.receipts.delete | it.fattureincloud.webhooks.issued_documents.receipts.email_sent | it.fattureincloud.webhooks.issued_documents.receipts.update | it.fattureincloud.webhooks.issued_documents.self_own_invoices.create | it.fattureincloud.webhooks.issued_documents.self_own_invoices.delete | it.fattureincloud.webhooks.issued_documents.self_own_invoices.email_sent | it.fattureincloud.webhooks.issued_documents.self_own_invoices.update | it.fattureincloud.webhooks.issued_documents.self_supplier_invoices.create | it.fattureincloud.webhooks.issued_documents.self_supplier_invoices.delete | it.fattureincloud.webhooks.issued_documents.self_supplier_invoices.email_sent | it.fattureincloud.webhooks.issued_documents.self_supplier_invoices.update | it.fattureincloud.webhooks.issued_documents.supplier_orders.create | it.fattureincloud.webhooks.issued_documents.supplier_orders.delete | it.fattureincloud.webhooks.issued_documents.supplier_orders.email_sent | it.fattureincloud.webhooks.issued_documents.supplier_orders.update | it.fattureincloud.webhooks.issued_documents.work_reports.create | it.fattureincloud.webhooks.issued_documents.work_reports.delete | it.fattureincloud.webhooks.issued_documents.work_reports.email_sent | it.fattureincloud.webhooks.issued_documents.work_reports.update | it.fattureincloud.webhooks.products.create | it.fattureincloud.webhooks.products.delete | it.fattureincloud.webhooks.products.stock_update | it.fattureincloud.webhooks.products.update | it.fattureincloud.webhooks.receipts.create | it.fattureincloud.webhooks.receipts.delete | it.fattureincloud.webhooks.receipts.update | it.fattureincloud.webhooks.received_documents.create | it.fattureincloud.webhooks.received_documents.delete | it.fattureincloud.webhooks.received_documents.e_invoices.receive | it.fattureincloud.webhooks.received_documents.update | it.fattureincloud.webhooks.taxes.create | it.fattureincloud.webhooks.taxes.delete | it.fattureincloud.webhooks.taxes.update)[],
+    verification_method?: header | query,
+    config?: {
+      mapping: binary | structured
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `warnings` | `string[] \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  sink?: string | null,
+  verified?: boolean | null,
+  types?: string[] | null,
+  config?: {
+    mapping?: string | null
+  } | null,
+  verification_method?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Delete a webhook subscription, so its address stops getting notices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.subscriptions.delete({ company_id: '12345', subscription_id: 'SUB123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `subscription_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Read one webhook subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.subscriptions.get({ company_id: '12345', subscription_id: 'SUB123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `subscription_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  sink?: string | null,
+  verified?: boolean | null,
+  types?: string[] | null,
+  config?: {
+    mapping?: string | null
+  } | null,
+  verification_method?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List webhook subscriptions made by this app.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.subscriptions.list({ company_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  sink?: string | null,
+  verified?: boolean | null,
+  types?: string[] | null,
+  config?: {
+    mapping?: string | null
+  } | null,
+  verification_method?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Change the address or event types of a webhook subscription. The types you send replace the saved ones. Fatture in Cloud first sends a GET request with a challenge that this address must answer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.subscriptions.update({
+	company_id: '12345',
+	subscription_id: 'SUB123',
+	body: {
+		data: {
+			sink: 'https://example.org/notifications',
+			types: ['it.fattureincloud.webhooks.issued_documents.invoices.create'],
+			verification_method: 'header',
+			config: { mapping: 'binary' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `subscription_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    sink: string,
+    types: (it.fattureincloud.webhooks.archive_documents.create | it.fattureincloud.webhooks.archive_documents.delete | it.fattureincloud.webhooks.archive_documents.update | it.fattureincloud.webhooks.cashbook.create | it.fattureincloud.webhooks.cashbook.delete | it.fattureincloud.webhooks.cashbook.update | it.fattureincloud.webhooks.entities.all.create | it.fattureincloud.webhooks.entities.all.delete | it.fattureincloud.webhooks.entities.all.update | it.fattureincloud.webhooks.entities.clients.create | it.fattureincloud.webhooks.entities.clients.delete | it.fattureincloud.webhooks.entities.clients.update | it.fattureincloud.webhooks.entities.suppliers.create | it.fattureincloud.webhooks.entities.suppliers.delete | it.fattureincloud.webhooks.entities.suppliers.update | it.fattureincloud.webhooks.issued_documents.all.create | it.fattureincloud.webhooks.issued_documents.all.delete | it.fattureincloud.webhooks.issued_documents.all.email_sent | it.fattureincloud.webhooks.issued_documents.all.update | it.fattureincloud.webhooks.issued_documents.credit_notes.create | it.fattureincloud.webhooks.issued_documents.credit_notes.delete | it.fattureincloud.webhooks.issued_documents.credit_notes.email_sent | it.fattureincloud.webhooks.issued_documents.credit_notes.update | it.fattureincloud.webhooks.issued_documents.delivery_notes.create | it.fattureincloud.webhooks.issued_documents.delivery_notes.delete | it.fattureincloud.webhooks.issued_documents.delivery_notes.email_sent | it.fattureincloud.webhooks.issued_documents.delivery_notes.update | it.fattureincloud.webhooks.issued_documents.e_invoices.status_update | it.fattureincloud.webhooks.issued_documents.invoices.create | it.fattureincloud.webhooks.issued_documents.invoices.delete | it.fattureincloud.webhooks.issued_documents.invoices.email_sent | it.fattureincloud.webhooks.issued_documents.invoices.update | it.fattureincloud.webhooks.issued_documents.orders.create | it.fattureincloud.webhooks.issued_documents.orders.delete | it.fattureincloud.webhooks.issued_documents.orders.email_sent | it.fattureincloud.webhooks.issued_documents.orders.update | it.fattureincloud.webhooks.issued_documents.proformas.create | it.fattureincloud.webhooks.issued_documents.proformas.delete | it.fattureincloud.webhooks.issued_documents.proformas.email_sent | it.fattureincloud.webhooks.issued_documents.proformas.update | it.fattureincloud.webhooks.issued_documents.quotes.create | it.fattureincloud.webhooks.issued_documents.quotes.delete | it.fattureincloud.webhooks.issued_documents.quotes.email_sent | it.fattureincloud.webhooks.issued_documents.quotes.update | it.fattureincloud.webhooks.issued_documents.receipts.create | it.fattureincloud.webhooks.issued_documents.receipts.delete | it.fattureincloud.webhooks.issued_documents.receipts.email_sent | it.fattureincloud.webhooks.issued_documents.receipts.update | it.fattureincloud.webhooks.issued_documents.self_own_invoices.create | it.fattureincloud.webhooks.issued_documents.self_own_invoices.delete | it.fattureincloud.webhooks.issued_documents.self_own_invoices.email_sent | it.fattureincloud.webhooks.issued_documents.self_own_invoices.update | it.fattureincloud.webhooks.issued_documents.self_supplier_invoices.create | it.fattureincloud.webhooks.issued_documents.self_supplier_invoices.delete | it.fattureincloud.webhooks.issued_documents.self_supplier_invoices.email_sent | it.fattureincloud.webhooks.issued_documents.self_supplier_invoices.update | it.fattureincloud.webhooks.issued_documents.supplier_orders.create | it.fattureincloud.webhooks.issued_documents.supplier_orders.delete | it.fattureincloud.webhooks.issued_documents.supplier_orders.email_sent | it.fattureincloud.webhooks.issued_documents.supplier_orders.update | it.fattureincloud.webhooks.issued_documents.work_reports.create | it.fattureincloud.webhooks.issued_documents.work_reports.delete | it.fattureincloud.webhooks.issued_documents.work_reports.email_sent | it.fattureincloud.webhooks.issued_documents.work_reports.update | it.fattureincloud.webhooks.products.create | it.fattureincloud.webhooks.products.delete | it.fattureincloud.webhooks.products.stock_update | it.fattureincloud.webhooks.products.update | it.fattureincloud.webhooks.receipts.create | it.fattureincloud.webhooks.receipts.delete | it.fattureincloud.webhooks.receipts.update | it.fattureincloud.webhooks.received_documents.create | it.fattureincloud.webhooks.received_documents.delete | it.fattureincloud.webhooks.received_documents.e_invoices.receive | it.fattureincloud.webhooks.received_documents.update | it.fattureincloud.webhooks.taxes.create | it.fattureincloud.webhooks.taxes.delete | it.fattureincloud.webhooks.taxes.update)[],
+    verification_method?: header | query,
+    config?: {
+      mapping: binary | structured
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `warnings` | `string[] \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  sink?: string | null,
+  verified?: boolean | null,
+  types?: string[] | null,
+  config?: {
+    mapping?: string | null
+  } | null,
+  verification_method?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`subscriptions.verify`
+
+Ask Fatture in Cloud to send the challenge again, so an unverified webhook subscription can start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.subscriptions.verify({
+	company_id: '12345',
+	subscription_id: 'SUB123',
+	body: {
+		data: { verification_method: 'header' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `subscription_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    verification_method: header | query
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

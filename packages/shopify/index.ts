@@ -15,8 +15,10 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { ShopifyAuthContext, ShopifyCredentials } from './auth';
 import { resolveShopDomain, resolveShopifyCredentials } from './auth';
+import { packShopifyManagedKey } from './client';
 import { Shopify } from './endpoints';
 import type {
 	ShopifyEndpointInputs,
@@ -63,10 +65,21 @@ export const shopifyAuthConfig = {
 			'expires_at',
 		] as const,
 	},
+	// One click through Corsair's Shopify app. Hub runs the store's OAuth and
+	// refresh (1-hour tokens), and delivers the store as `shop_domain`.
+	managed: {
+		account: ['shop_domain'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type ShopifyPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * - `api_key` (default): a static Admin API token, or a Dev Dashboard app's
+	 *   client id and secret, with the shop domain.
+	 * - `managed`: one click through Corsair's Shopify app via Hub. Hub keeps
+	 *   the store's token fresh; needs `hub` in createCorsair().
+	 */
+	authType?: PickAuth<'api_key' | 'managed'>;
 	/**
 	 * Admin API access token. Prefer the stored key; this exists so one
 	 * instance can point at a specific shop without touching account state.
@@ -508,8 +521,34 @@ export function shopify<const T extends ShopifyPluginOptions>(
 
 			// An instance-level token wins, as before.
 			if (options.key?.trim()) {
-				await resolveShopDomain(ctx, options);
+				await resolveShopDomain(ctx, options, ctx.authType);
 				return options.key.trim();
+			}
+
+			// Corsair's Shopify app: Hub holds the store's OAuth grant and hands
+			// out its 1-hour token; the store came with the connect.
+			if (ctx.authType === 'managed') {
+				await resolveShopDomain(ctx, options, 'managed');
+				const token = await resolveManagedAccessToken(ctx, 'shopify');
+				// Corsair's Shopify app only takes calls from Corsair's networks,
+				// so the calls go through Hub: the key carries where to send them.
+				// resolveManagedAccessToken has already checked ctx.hub is set.
+				const hub = ctx.hub;
+				if (!hub) return token;
+				const pack = (value: string) =>
+					packShopifyManagedKey({ token: value, tenantId: ctx.tenantId, hub });
+				// The renewal after a 401 hands back a key in the same form, so
+				// whichever path retries (call.ts or core) still goes through Hub.
+				// unknown: `_refreshAuth` is core's convention, set by
+				// resolveManagedAccessToken; KeyBuilderContext doesn't declare it.
+				const holder = ctx as unknown as {
+					_refreshAuth?: () => Promise<string>;
+				};
+				const renew = holder._refreshAuth;
+				if (typeof renew === 'function') {
+					holder._refreshAuth = async () => pack(await renew());
+				}
+				return pack(token);
 			}
 
 			// A Dev Dashboard app: mint a 24-hour token from its client

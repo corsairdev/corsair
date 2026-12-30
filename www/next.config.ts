@@ -2,6 +2,10 @@ import type { NextConfig } from 'next';
 import { REDIRECTED_INTEGRATIONS } from './src/lib/redirected-integrations';
 
 const nextConfig: NextConfig = {
+	// app/global-not-found.tsx: the 404 for URLs outside both root layouts.
+	experimental: {
+		globalNotFound: true,
+	},
 	// The icon route reads these by a computed path, which the build can't trace.
 	outputFileTracingIncludes: {
 		'/plugin-icons/[id]': [
@@ -13,9 +17,32 @@ const nextConfig: NextConfig = {
 		'/integrations/[slug]': [
 			'../explorer/data/icon-manifest.json',
 			'../explorer/data/catalog.json',
+			'../explorer/data/categories.json',
+			'../scripts/plugin-categories.json',
 		],
-		// /start's app list when there's no database (previews, local runs).
-		'/start': ['../explorer/data/catalog.json'],
+		// The category filter, and the checked-in catalog when there's no database.
+		'/integrations': [
+			'../explorer/data/categories.json',
+			'../scripts/plugin-categories.json',
+			'../explorer/data/catalog.json',
+		],
+		// The listing's later pages and the full list its search fetches read the same files.
+		'/integrations/page/[page]': [
+			'../explorer/data/categories.json',
+			'../scripts/plugin-categories.json',
+			'../explorer/data/catalog.json',
+		],
+		'/api/integrations': [
+			'../explorer/data/categories.json',
+			'../scripts/plugin-categories.json',
+			'../explorer/data/catalog.json',
+		],
+	},
+	// No page reads the per-plugin schemas (260 MB on 12-08, more with every
+	// plugin). Kept out of every function so a read whose path the build can't
+	// pin down can't pack them and push a function past Vercel's 250 MB limit.
+	outputFileTracingExcludes: {
+		'*': ['../explorer/data/plugins/**'],
 	},
 	images: {
 		remotePatterns: [
@@ -47,6 +74,13 @@ const nextConfig: NextConfig = {
 	},
 	async redirects() {
 		return [
+			// Page 1 of the listing is /integrations itself. A config redirect keeps
+			// the query (?category=), which a redirect from the page would drop.
+			{
+				source: '/integrations/page/1',
+				destination: '/integrations',
+				permanent: true,
+			},
 			// Deprecated plugins whose page now points at the replacement
 			// (src/lib/redirected-integrations.ts).
 			...Object.entries(REDIRECTED_INTEGRATIONS).flatMap(([from, to]) => [
@@ -61,6 +95,11 @@ const nextConfig: NextConfig = {
 					permanent: true,
 				},
 			]),
+			{
+				source: '/partnerships',
+				destination: '/partners',
+				permanent: true,
+			},
 			{
 				source: '/oss/waitlist',
 				destination: '/oss',
@@ -86,10 +125,9 @@ const nextConfig: NextConfig = {
 				permanent: true,
 			},
 			// Lug, the MCP gateway, is one of Corsair's products (Products menu).
-			// /mcp-gateway stays its page, so search keeps one address for it.
 			{
 				source: '/lug',
-				destination: '/mcp-gateway',
+				destination: '/',
 				permanent: true,
 			},
 			// Agents look for auth.md on the company's domain too; hub serves it.
@@ -112,6 +150,11 @@ const nextConfig: NextConfig = {
 	// catch-all — first match wins.
 	async rewrites() {
 		return [
+			// Each blog post as markdown, next to its page (app/blog-md).
+			{
+				source: '/blog/:slug.md',
+				destination: '/blog-md/:slug',
+			},
 			// Agents are told to read SKILL.md as often as skill.md.
 			{
 				source: '/SKILL.md',

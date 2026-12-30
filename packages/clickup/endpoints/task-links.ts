@@ -15,7 +15,7 @@ export async function add(
 	const { task_id, links_to, ...query } = input;
 	const response = await makeClickupRequest<TaskLinksAddResponse>(
 		`task/${task_id}/link/${links_to}`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', query },
 	);
 
@@ -35,7 +35,7 @@ export async function deleteFn(
 	const { task_id, links_to, ...query } = input;
 	const response = await makeClickupRequest<TaskLinksDeleteResponse>(
 		`task/${task_id}/link/${links_to}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', query },
 	);
 

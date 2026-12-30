@@ -1,0 +1,1233 @@
+---
+title: "Drata API: Monitors"
+sidebarTitle: "Monitors"
+description: "Drata API reference for Monitors: 15 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCodebaseExclusions
+
+`monitors.createCodebaseExclusions`
+
+Exclude Findings of a codebase Monitoring Test, with a reason.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.monitors.createCodebaseExclusions({
+	workspaceId: 1,
+	testId: 1,
+	body: {
+		reason: 'example',
+		findingIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string,
+  findingIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  statusCode: number | string,
+  outcome: string,
+  data: {
+    findingId: string,
+    exclusionIds: (number | string)[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomMonitoringTest
+
+`monitors.createCustomMonitoringTest`
+
+Create a custom Monitoring Test over Custom Connection data.
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.monitors.createCustomMonitoringTest({
+	workspaceId: 1,
+	body: {
+		name: 'example',
+		recipe: {
+			assertion: 'nofail',
+			allConnections: true,
+			providers: [{
+				provider: 'example',
+				resources: [{
+					resource: {},
+					evaluator: {},
+				}],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  connectionIds?: number[],
+  name: string,
+  description?: string,
+  recipe: {
+    assertion: nofail | failonce | hasonepass,
+    allConnections: boolean,
+    providers: {
+      provider: string,
+      resources: {
+        resource: any,
+        evaluator: any,
+        filteringCriteria?: any
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `checkResultStatus` | `string` | Yes | — |
+| `checkStatus` | `string` | Yes | — |
+| `testSource` | `string` | Yes | — |
+| `draft` | `boolean` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `parentTestId` | `number \| string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `lastPassedAt` | `string \| null` | Yes | — |
+| `failedSince` | `string \| null` | Yes | — |
+| `toleranceEligible` | `boolean \| null` | No | — |
+| `passRateTolerance` | `number \| string \| null` | No | — |
+| `passRate` | `number \| string \| null` | No | — |
+| `passRatePassedCount` | `number \| string \| null` | No | — |
+| `passRateEvaluatedCount` | `number \| string \| null` | No | — |
+| `monitorInstances` | `object[] \| null` | No | — |
+| `disabledByUser` | `object \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitorInstances full type">
+
+```text
+{
+  id: number | string,
+  checkResultStatus: string,
+  collectionDescription: string | null,
+  createdAt: string,
+  updatedAt: string,
+  checkTypes: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="disabledByUser full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createExclusions
+
+`monitors.createExclusions`
+
+Exclude failures of a Monitoring Test, with a reason.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.monitors.createExclusions({
+	workspaceId: 1,
+	testId: 1,
+	body: {
+		reason: 'example',
+		exclusions: [{ id: 'example', connectionId: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string,
+  exclusions: {
+    id: string,
+    connectionId: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  statusCode: number | string,
+  outcome: string,
+  data: {
+    id: string,
+    connectionId: number | string | null,
+    exclusionIds: (number | string)[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCodebaseExclusions
+
+`monitors.deleteCodebaseExclusions`
+
+Delete Codebase Exclusions by ID, so their Findings count against the test again from the next test run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.monitors.deleteCodebaseExclusions({
+	workspaceId: 1,
+	testId: 1,
+	body: {
+		exclusionIds: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  exclusionIds: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  statusCode: number | string,
+  outcome: string,
+  data: {
+    exclusionId: number | string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteExclusions
+
+`monitors.deleteExclusions`
+
+Delete Monitoring Test Exclusions by ID, so their failures count against the test again from the next test run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.monitors.deleteExclusions({
+	workspaceId: 1,
+	testId: 1,
+	body: {
+		exclusionIds: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  exclusionIds: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  statusCode: number | string,
+  outcome: string,
+  data: {
+    exclusionId: number | string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`monitors.get`
+
+Get a specific Monitoring Test by Test ID 🔒 Requires **Monitoring: Get Monitor** permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.monitors.get({ workspaceId: 1, testId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `expand[]` | `(controls \| monitorInstances \| disablingUser)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `checkResultStatus` | `string` | Yes | — |
+| `checkStatus` | `string` | Yes | — |
+| `testSource` | `string` | Yes | — |
+| `draft` | `boolean` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `parentTestId` | `number \| string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `lastPassedAt` | `string \| null` | Yes | — |
+| `failedSince` | `string \| null` | Yes | — |
+| `toleranceEligible` | `boolean \| null` | No | — |
+| `passRateTolerance` | `number \| string \| null` | No | — |
+| `passRate` | `number \| string \| null` | No | — |
+| `passRatePassedCount` | `number \| string \| null` | No | — |
+| `passRateEvaluatedCount` | `number \| string \| null` | No | — |
+| `monitorInstances` | `object[] \| null` | No | — |
+| `disabledByUser` | `object \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitorInstances full type">
+
+```text
+{
+  id: number | string,
+  checkResultStatus: string,
+  collectionDescription: string | null,
+  createdAt: string,
+  updatedAt: string,
+  checkTypes: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="disabledByUser full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`monitors.list`
+
+Find Monitoring Tests matching the provided filters 🔒 Requires **Monitoring: List Monitors** permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.monitors.list({ workspaceId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(controls \| monitorInstances \| disablingUser)[]` | No | — |
+| `checkResultStatus` | `READY \| PASSED \| FAILED \| ERROR \| PREAUDIT` | No | — |
+| `checkStatus` | `UNUSED \| NEW \| ENABLED \| DISABLED \| TESTING` | No | — |
+| `type` | `POLICY \| IN_DRATA \| AGENT \| INFRASTRUCTURE \| VERSION_CONTROL \| IDENTITY \| TICKETING \| HRIS \| OBSERVABILITY \| CUSTOM` | No | — |
+| `testSource` | `DRATA \| CUSTOM \| EXTERNAL \| ACORN \| DRATA_LIBRARY` | No | — |
+| `draft` | `boolean` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  description: string,
+  checkResultStatus: string,
+  checkStatus: string,
+  testSource: string,
+  draft: boolean,
+  testId: number | string,
+  parentTestId: number | string | null,
+  createdAt: string,
+  updatedAt: string,
+  lastPassedAt: string | null,
+  failedSince: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCodebaseExclusions
+
+`monitors.listCodebaseExclusions`
+
+List the Codebase Exclusions of a codebase Monitoring Test.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.monitors.listCodebaseExclusions({ size: 1, workspaceId: 1, testId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `exclusionDesignator[]` | No | — |
+| `repositoryName` | `string` | No | — |
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  findingId: string,
+  repositoryName: string,
+  reason: string,
+  exclusionDesignatorId: number | string,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExclusions
+
+`monitors.listExclusions`
+
+Find Monitor Exclusions for a specific Monitoring Test 🔒 Requires **Monitoring: Get Monitor** permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.monitors.listExclusions({ workspaceId: 1, testId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(connection \| exclusionDesignator)[]` | No | — |
+| `targetId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  targetId: string,
+  targetName: string,
+  exclusionReason: string,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTestFailures
+
+`monitors.listTestFailures`
+
+Find Monitoring Test Failures for a specific Monitoring Test.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.monitors.listTestFailures({ workspaceId: 1, testId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `includeExclusions` | `boolean` | No | — |
+| `expand[]` | `tags[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+| `lastCheck` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: string,
+  providerName: string,
+  resourceName: string,
+  accountName: string | null,
+  connectionId: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTestPasses
+
+`monitors.listTestPasses`
+
+Find resources that are currently passing a specific Monitoring Test.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.monitors.listTestPasses({ workspaceId: 1, testId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `tags[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+| `lastCheck` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  providerName: string,
+  resourceName: string,
+  accountName: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPassRateTolerance
+
+`monitors.setPassRateTolerance`
+
+Set the minimum pass rate a Monitoring Test must reach to pass, as a percentage from 50 to 100 with up to 2 decimal places.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.monitors.setPassRateTolerance({
+	workspaceId: 1,
+	testId: 1,
+	body: { passRateTolerance: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  passRateTolerance: number | null,
+  reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `number \| string` | Yes | — |
+| `updated` | `boolean` | Yes | — |
+| `skipReason` | `string \| null` | Yes | — |
+| `previousPassRateTolerance` | `number \| string \| null` | Yes | — |
+| `passRateTolerance` | `number \| string \| null` | Yes | — |
+
+
+
+---
+
+## update
+
+`monitors.update`
+
+Update a Monitoring Test's name, description, and/or enabled state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.monitors.update({
+	workspaceId: 1,
+	testId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  enabled?: boolean,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `checkResultStatus` | `string` | Yes | — |
+| `checkStatus` | `string` | Yes | — |
+| `testSource` | `string` | Yes | — |
+| `draft` | `boolean` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `parentTestId` | `number \| string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `lastPassedAt` | `string \| null` | Yes | — |
+| `failedSince` | `string \| null` | Yes | — |
+| `toleranceEligible` | `boolean \| null` | No | — |
+| `passRateTolerance` | `number \| string \| null` | No | — |
+| `passRate` | `number \| string \| null` | No | — |
+| `passRatePassedCount` | `number \| string \| null` | No | — |
+| `passRateEvaluatedCount` | `number \| string \| null` | No | — |
+| `monitorInstances` | `object[] \| null` | No | — |
+| `disabledByUser` | `object \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitorInstances full type">
+
+```text
+{
+  id: number | string,
+  checkResultStatus: string,
+  collectionDescription: string | null,
+  createdAt: string,
+  updatedAt: string,
+  checkTypes: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="disabledByUser full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomMonitoringTestRecipe
+
+`monitors.updateCustomMonitoringTestRecipe`
+
+Replace all test logic in the draft monitoring recipe.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.monitors.updateCustomMonitoringTestRecipe({
+	workspaceId: 1,
+	testId: 1,
+	body: {
+		recipe: {
+			assertion: 'nofail',
+			allConnections: true,
+			providers: [{
+				provider: 'example',
+				resources: [{
+					resource: {},
+					evaluator: {},
+				}],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  connectionIds?: number[],
+  recipe: {
+    assertion: nofail | failonce | hasonepass,
+    allConnections: boolean,
+    providers: {
+      provider: string,
+      resources: {
+        resource: any,
+        evaluator: any,
+        filteringCriteria?: any
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `checkResultStatus` | `string` | Yes | — |
+| `checkStatus` | `string` | Yes | — |
+| `testSource` | `string` | Yes | — |
+| `draft` | `boolean` | Yes | — |
+| `testId` | `number \| string` | Yes | — |
+| `parentTestId` | `number \| string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `lastPassedAt` | `string \| null` | Yes | — |
+| `failedSince` | `string \| null` | Yes | — |
+| `toleranceEligible` | `boolean \| null` | No | — |
+| `passRateTolerance` | `number \| string \| null` | No | — |
+| `passRate` | `number \| string \| null` | No | — |
+| `passRatePassedCount` | `number \| string \| null` | No | — |
+| `passRateEvaluatedCount` | `number \| string \| null` | No | — |
+| `monitorInstances` | `object[] \| null` | No | — |
+| `disabledByUser` | `object \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitorInstances full type">
+
+```text
+{
+  id: number | string,
+  checkResultStatus: string,
+  collectionDescription: string | null,
+  createdAt: string,
+  updatedAt: string,
+  checkTypes: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="disabledByUser full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateCustomTestRecipe
+
+`monitors.validateCustomTestRecipe`
+
+Check custom test logic (a recipe) against the Custom Connection data sources in this workspace without saving anything.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.monitors.validateCustomTestRecipe({
+	workspaceId: 1,
+	body: {
+		recipe: {
+			assertion: 'nofail',
+			allConnections: true,
+			providers: [{
+				provider: 'example',
+				resources: [{
+					resource: {},
+					evaluator: {},
+				}],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recipe: {
+    assertion: nofail | failonce | hasonepass,
+    allConnections: boolean,
+    providers: {
+      provider: string,
+      resources: {
+        resource: any,
+        evaluator: any,
+        filteringCriteria?: any
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isValid` | `boolean` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  type: string,
+  message: string,
+  location: string | null,
+  provider: string | null,
+  resource: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

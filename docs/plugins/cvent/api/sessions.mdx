@@ -1,0 +1,1596 @@
+---
+title: "Cvent API: Sessions"
+sidebarTitle: "Sessions"
+description: "Cvent API reference for Sessions: 21 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLocation
+
+`sessions.addLocation`
+
+Add a room or place for sessions to an event.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.sessions.addLocation({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', code: 'ConfA', name: 'Conference Room A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `code` | `string` | Yes | Code / Abbreviation of the location. |
+| `name` | `string` | Yes | Name of the location. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `code` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## assignSpeaker
+
+`sessions.assignSpeaker`
+
+Put a speaker on a session. On a live event the agenda shows it.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.sessions.assignSpeaker({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11', speakerId: '6c2d0b71-4b1f-4b68-9e8b-2a1d3f0c8e22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `speakerId` | `string \| number` | Yes | — |
+| `speakerCategory` | `object` | No | A reference to a category by its ID. |
+| `order` | `number` | No | Preferred position where the speaker will appear in an ordered list for a session. Smaller values indicate a higher position in the list with the value 1 being the first item in the list. |
+
+<AccordionGroup>
+<Accordion title="speakerCategory full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## checkIn
+
+`sessions.checkIn`
+
+Check attendees in to a session. The reply has one answer for each: a status of 400 or more means that this one failed.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.sessions.checkIn({
+	sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11',
+	body: [{
+		id: '9463c74e-18c6-401a-a710-ae0f485bf059',
+		checkOut: '2018-01-13T02:00:00Z',
+		device: 'Mobile App',
+		duration: 4000,
+		checkIn: '2018-01-13T02:00:00Z',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string | number,
+  checkOut?: string,
+  device?: string,
+  duration?: number,
+  checkIn: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null
+  } | {
+    code?: number | string | null,
+    message?: string | number | null,
+    target?: string | number | null,
+    details?: {
+      code?: number | string | null,
+      message?: string | number | null,
+      target?: string | number | null
+    }[] | null
+  } | null,
+  status?: number | string | null,
+  message?: string | number | null,
+  request?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`sessions.create`
+
+Add a session to an event. displayOnAgenda and openForRegistration decide whether visitors of a live event see it and can sign up at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.sessions.create({
+	event: { id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' },
+	title: 'Opening keynote',
+	start: '2027-06-01T09:00:00Z',
+	end: '2027-06-01T10:00:00Z',
+	status: 'Active',
+	displayOnAgenda: false,
+	openForRegistration: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | Event of the session: its id. |
+| `title` | `string` | Yes | Title of the session. For example, Keynote Session. |
+| `code` | `string` | No | A unique code for this session. |
+| `category` | `object` | No | A Named object |
+| `type` | `object` | No | — |
+| `location` | `object` | No | A location identified by its ID, code, and name. |
+| `description` | `string` | No | Detailed description of the session. HTML is supported, but only a limited set of elements and attributes are allowed. Use of HTML will count towards the character limit. Planners are responsible for confirming the visual output of HTML content. |
+| `start` | `string` | Yes | The ISO 8601 formatted date and time when the session starts. |
+| `end` | `string` | Yes | The ISO 8601 formatted date and time when the session ends. |
+| `status` | `Active \| Cancelled \| Closed` | Yes | Active: The registration process is visible to invitees and accepts new registrations. Closed: The registration process is visible but does not accept new registrations or submissions. Cancelled: The planner cancelled the registration process. |
+| `automaticallyOpensOn` | `string` | No | The ISO 8601 formatted date when the session registration automatically opens. |
+| `automaticallyClosesOn` | `string` | No | The ISO 8601 formatted date when the session registration automatically closes. |
+| `enableWaitlist` | `boolean` | No | Indicates if the waitlist is supported for the session. |
+| `waitlistCapacity` | `number` | No | The maximum number of attendees who can waitlist for the in-person portion of the session. |
+| `enableWaitlistVirtual` | `boolean` | No | Indicates if the virtual waitlist for the session is open. |
+| `capacity` | `number` | No | The maximum number of attendees who can enroll in the in-person portion of the session. |
+| `capacityUnlimited` | `boolean` | No | Indicates whether a given session has unlimited in-person capacity. |
+| `capacityVirtual` | `number` | No | The maximum number of attendees who can enroll in the virtual portion of the session. |
+| `virtualCapacityUnlimited` | `boolean` | No | Indicates whether a given session has unlimited virtual capacity. |
+| `waitlistCapacityVirtual` | `number` | No | The maximum number of attendees who can waitlist the virtual portion of the session. |
+| `displayOnAgenda` | `boolean` | Yes | true to show it on the agenda. |
+| `featured` | `boolean` | No | Indicates if the session is featured |
+| `group` | `object` | No | The session group, if the session belongs to one. |
+| `admissionItems` | `string[]` | No | IDs of admission items associated with the session, if any. |
+| `openForRegistration` | `boolean` | Yes | true to let people sign up. |
+| `openForAttendeeHub` | `boolean` | No | Indicates if the session is open for AttendeeHub. |
+| `registrationTypes` | `string[]` | No | Registration type IDs associated with this session. |
+| `presentationType` | `string` | No | The presentation type of the session. |
+| `dataTagCode` | `string` | No | A tag associated with the session. |
+| `order` | `number` | No | The display order of session, set by planner for concurrent sessions |
+| `includedSession` | `boolean` | No | Indicator to specify if this session was automatically included with the event. Left out, Cvent uses false. |
+| `relevance` | `number` | No | Returned when the match filter is applied. Indicates how relevant the match filter term is to the search result. Larger numbers represent higher relevance with respect to other search results in the request. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number,
+  code?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `virtual` | `boolean \| number \| string \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `automaticallyOpensOn` | `string \| number \| null` | No | — |
+| `automaticallyClosesOn` | `string \| number \| null` | No | — |
+| `enableWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `waitlistCapacity` | `number \| string \| null` | No | — |
+| `enableWaitlistVirtual` | `boolean \| number \| string \| null` | No | — |
+| `capacity` | `number \| string \| null` | No | — |
+| `capacityUnlimited` | `boolean \| number \| string \| null` | No | — |
+| `capacityVirtual` | `number \| string \| null` | No | — |
+| `virtualCapacityUnlimited` | `boolean \| number \| string \| null` | No | — |
+| `waitlistCapacityVirtual` | `number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `displayOnAgenda` | `boolean \| number \| string \| null` | No | — |
+| `featured` | `boolean \| number \| string \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `admissionItems` | `(string \| number)[] \| null` | No | — |
+| `openForRegistration` | `boolean \| number \| string \| null` | No | — |
+| `openForAttendeeHub` | `boolean \| number \| string \| null` | No | — |
+| `registrationTypes` | `(string \| number)[] \| null` | No | — |
+| `presentationType` | `string \| number \| null` | No | — |
+| `dataTagCode` | `string \| number \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `segments` | `(string \| number)[] \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `includedSession` | `boolean \| number \| string \| null` | No | — |
+| `relevance` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  value?: (string | number)[] | null,
+  order?: number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCategory
+
+`sessions.createCategory`
+
+Add a session category.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.sessions.createCategory({ name: 'Networking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the session category. |
+| `description` | `string` | No | A description for the session category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`sessions.delete`
+
+Delete a session for good. To call it off and keep it, set the status Cancelled with sessions.update.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cvent.api.sessions.delete({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`sessions.get`
+
+Get one session.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.sessions.get({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `virtual` | `boolean \| number \| string \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `automaticallyOpensOn` | `string \| number \| null` | No | — |
+| `automaticallyClosesOn` | `string \| number \| null` | No | — |
+| `enableWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `waitlistCapacity` | `number \| string \| null` | No | — |
+| `enableWaitlistVirtual` | `boolean \| number \| string \| null` | No | — |
+| `capacity` | `number \| string \| null` | No | — |
+| `capacityUnlimited` | `boolean \| number \| string \| null` | No | — |
+| `capacityVirtual` | `number \| string \| null` | No | — |
+| `virtualCapacityUnlimited` | `boolean \| number \| string \| null` | No | — |
+| `waitlistCapacityVirtual` | `number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `displayOnAgenda` | `boolean \| number \| string \| null` | No | — |
+| `featured` | `boolean \| number \| string \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `admissionItems` | `(string \| number)[] \| null` | No | — |
+| `openForRegistration` | `boolean \| number \| string \| null` | No | — |
+| `openForAttendeeHub` | `boolean \| number \| string \| null` | No | — |
+| `registrationTypes` | `(string \| number)[] \| null` | No | — |
+| `presentationType` | `string \| number \| null` | No | — |
+| `dataTagCode` | `string \| number \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `segments` | `(string \| number)[] \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `includedSession` | `boolean \| number \| string \| null` | No | — |
+| `relevance` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  value?: (string | number)[] | null,
+  order?: number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sessions.list`
+
+List sessions, or find them by title, time or category. Filter by event.id.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `sort` | `string` | No | Order of the results, such as start:DESC,order:ASC,title:ASC. |
+| `locale` | `string` | No | Language of the texts, such as en-US. |
+| `filter` | `string` | No | Filter, such as status eq 'active' or status eq 'closed' or event.id eq '550e8400-e29b-41d4-a716-446655440001' or customField.550e8400-e29b-41d4-a716-446655440002 in ('abc','def'). Fields: id, status, event.id, title, code, category.id, category.name, start, end, description, capacity, location.id, location.name, location.code, includedSession, enableWaitlist, featured, openForRegistration and more. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  virtual?: boolean | number | string | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  title?: string | number | null,
+  code?: string | number | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  type?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  location?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  description?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  status?: string | number | null,
+  automaticallyOpensOn?: string | number | null,
+  automaticallyClosesOn?: string | number | null,
+  enableWaitlist?: boolean | number | string | null,
+  waitlistCapacity?: number | string | null,
+  enableWaitlistVirtual?: boolean | number | string | null,
+  capacity?: number | string | null,
+  capacityUnlimited?: boolean | number | string | null,
+  capacityVirtual?: number | string | null,
+  virtualCapacityUnlimited?: boolean | number | string | null,
+  waitlistCapacityVirtual?: number | string | null,
+  timezone?: string | number | null,
+  displayOnAgenda?: boolean | number | string | null,
+  featured?: boolean | number | string | null,
+  group?: {
+    id?: string | number | null
+  } | null,
+  admissionItems?: (string | number)[] | null,
+  openForRegistration?: boolean | number | string | null,
+  openForAttendeeHub?: boolean | number | string | null,
+  registrationTypes?: (string | number)[] | null,
+  presentationType?: string | number | null,
+  dataTagCode?: string | number | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    value?: (string | number)[] | null,
+    order?: number | string | null,
+    type?: string | number | null
+  }[] | null,
+  segments?: (string | number)[] | null,
+  order?: number | string | null,
+  includedSession?: boolean | number | string | null,
+  relevance?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttendance
+
+`sessions.listAttendance`
+
+List who was in sessions, with times. Filter by session.id or event.id.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.sessions.listAttendance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as id eq '1ffa56d9-9f60-4b8c-8b3b-3451de21293c::2ffa56d9-9f60-4b8c-8b3b-3451de21293c'. Fields: id, event.id, attendee.id, session.id, deleted, created, le, lastModified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  session?: {
+    id?: string | number | null
+  } | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  checkIn?: string | number | null,
+  checkOut?: string | number | null,
+  duration?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`sessions.listCategories`
+
+List session categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.sessions.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `sort` | `string` | No | Order of the results, such as name:ASC. |
+| `filter` | `string` | No | Filter, such as name contains 'general'. Fields: id, name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocuments
+
+`sessions.listDocuments`
+
+List the documents of a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.sessions.listDocuments({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as file.id eq '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3'. Fields: file.id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  file?: {
+    id?: string | number | null
+  } | null,
+  href?: string | number | null,
+  friendlyName?: string | number | null,
+  type?: string | number | null,
+  size?: number | string | null,
+  displayEnabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocations
+
+`sessions.listLocations`
+
+List the rooms and places of an event for sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.sessions.listLocations({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRegistrants
+
+`sessions.listRegistrants`
+
+List who is registered for sessions. Filter by session.id or event.id.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.sessions.listRegistrants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as id eq '1ffa56d9-9f60-4b8c-8b3b-3451de21293c::2ffa56d9-9f60-4b8c-8b3b-3451de21293c'. Fields: id, event.id, attendee.id, session.id, status, deleted, created, le, lastModified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  session?: {
+    id?: string | number | null
+  } | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSpeakers
+
+`sessions.listSpeakers`
+
+List the speakers of a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.sessions.listSpeakers({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  session?: {
+    id?: string | number | null
+  } | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  order?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerAttendee
+
+`sessions.registerAttendee`
+
+Register an attendee for a session. Cvent only takes the request: look at sessions.listRegistrants a little later. The registration path of the event needs the widget for changing registrations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.sessions.registerAttendee({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11', attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `attendeeId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeSpeaker
+
+`sessions.removeSpeaker`
+
+Take a speaker off a session. The speaker stays in the event.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.sessions.removeSpeaker({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11', speakerId: '6c2d0b71-4b1f-4b68-9e8b-2a1d3f0c8e22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `speakerId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setCustomField
+
+`sessions.setCustomField`
+
+Answer one custom field of a session. The values replace the earlier answer.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.sessions.setCustomField({
+	sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11',
+	customFieldId: '9f503ea4-7e42-4e9b-81be-5d40623fb155',
+	value: ['Choice C', 'Choice A'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `customFieldId` | `string \| number` | Yes | — |
+| `value` | `string[]` | Yes | The answer, as a list of texts: one for a text or a single choice, several for a multiple choice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `value` | `(string \| number)[] \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## undoCheckIn
+
+`sessions.undoCheckIn`
+
+Delete the attendance of an attendee in a session, with its times.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.sessions.undoCheckIn({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11', attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `attendeeId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## unregisterAttendee
+
+`sessions.unregisterAttendee`
+
+Take an attendee off a session. The place can go to somebody else. The registration path of the event needs the widget for changing registrations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.sessions.unregisterAttendee({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11', attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `attendeeId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`sessions.update`
+
+Replace the details of a session: time, place, capacity, status. People who signed up see it at once, and the status Cancelled calls it off. What you leave out stays, because the plugin reads the session first and sends it back whole. null empties a value. A change that somebody else makes in the same moment can be lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.sessions.update({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11', title: 'Opening keynote' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `title` | `string` | No | Title of the session. For example, Keynote Session. |
+| `code` | `string \| null` | No | A unique code for this session. |
+| `category` | `object \| null` | No | A Named object |
+| `type` | `object \| null` | No | — |
+| `location` | `object \| null` | No | Place: its id from sessions.listLocations. |
+| `description` | `string \| null` | No | Detailed description of the session. HTML is supported, but only a limited set of elements and attributes are allowed. Use of HTML will count towards the character limit. Planners are responsible for confirming the visual output of HTML content. |
+| `start` | `string` | No | The ISO 8601 formatted date and time when the session starts. |
+| `end` | `string` | No | The ISO 8601 formatted date and time when the session ends. |
+| `status` | `Active \| Cancelled \| Closed` | No | Active: The registration process is visible to invitees and accepts new registrations. Closed: The registration process is visible but does not accept new registrations or submissions. Cancelled: The planner cancelled the registration process. |
+| `automaticallyOpensOn` | `string \| null` | No | The ISO 8601 formatted date when the session registration automatically opens. |
+| `automaticallyClosesOn` | `string \| null` | No | The ISO 8601 formatted date when the session registration automatically closes. |
+| `enableWaitlist` | `boolean \| null` | No | Indicates if the waitlist is supported for the session. |
+| `waitlistCapacity` | `number \| null` | No | The maximum number of attendees who can waitlist for the in-person portion of the session. |
+| `enableWaitlistVirtual` | `boolean \| null` | No | Indicates if the virtual waitlist for the session is open. |
+| `capacity` | `number \| null` | No | The maximum number of attendees who can enroll in the in-person portion of the session. |
+| `capacityUnlimited` | `boolean \| null` | No | Indicates whether a given session has unlimited in-person capacity. |
+| `capacityVirtual` | `number \| null` | No | The maximum number of attendees who can enroll in the virtual portion of the session. |
+| `virtualCapacityUnlimited` | `boolean \| null` | No | Indicates whether a given session has unlimited virtual capacity. |
+| `waitlistCapacityVirtual` | `number \| null` | No | The maximum number of attendees who can waitlist the virtual portion of the session. |
+| `displayOnAgenda` | `boolean \| null` | No | Indicates whether to display the session on Agenda. |
+| `featured` | `boolean \| null` | No | Indicates if the session is featured |
+| `group` | `object \| null` | No | The session group, if the session belongs to one. |
+| `admissionItems` | `string[] \| null` | No | IDs of admission items associated with the session, if any. |
+| `openForRegistration` | `boolean \| null` | No | Indicates if the session is open for registration. |
+| `openForAttendeeHub` | `boolean \| null` | No | Indicates if the session is open for AttendeeHub. |
+| `registrationTypes` | `string[] \| null` | No | Registration type IDs associated with this session. |
+| `presentationType` | `string \| null` | No | The presentation type of the session. |
+| `dataTagCode` | `string \| null` | No | A tag associated with the session. |
+| `order` | `number \| null` | No | The display order of session, set by planner for concurrent sessions |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number,
+  name?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number,
+  code?: string,
+  name?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `virtual` | `boolean \| number \| string \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `automaticallyOpensOn` | `string \| number \| null` | No | — |
+| `automaticallyClosesOn` | `string \| number \| null` | No | — |
+| `enableWaitlist` | `boolean \| number \| string \| null` | No | — |
+| `waitlistCapacity` | `number \| string \| null` | No | — |
+| `enableWaitlistVirtual` | `boolean \| number \| string \| null` | No | — |
+| `capacity` | `number \| string \| null` | No | — |
+| `capacityUnlimited` | `boolean \| number \| string \| null` | No | — |
+| `capacityVirtual` | `number \| string \| null` | No | — |
+| `virtualCapacityUnlimited` | `boolean \| number \| string \| null` | No | — |
+| `waitlistCapacityVirtual` | `number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `displayOnAgenda` | `boolean \| number \| string \| null` | No | — |
+| `featured` | `boolean \| number \| string \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `admissionItems` | `(string \| number)[] \| null` | No | — |
+| `openForRegistration` | `boolean \| number \| string \| null` | No | — |
+| `openForAttendeeHub` | `boolean \| number \| string \| null` | No | — |
+| `registrationTypes` | `(string \| number)[] \| null` | No | — |
+| `presentationType` | `string \| number \| null` | No | — |
+| `dataTagCode` | `string \| number \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `segments` | `(string \| number)[] \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `includedSession` | `boolean \| number \| string \| null` | No | — |
+| `relevance` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  value?: (string | number)[] | null,
+  order?: number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCheckIn
+
+`sessions.updateCheckIn`
+
+Record when attendees left a session, or how long they stayed. The reply has one answer for each: a status of 400 or more means that this one failed.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.sessions.updateCheckIn({
+	sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11',
+	body: [{
+		id: '9463c74e-18c6-401a-a710-ae0f485bf059',
+		checkOut: '2018-01-13T02:00:00Z',
+		device: 'Mobile App',
+		duration: 4000,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string | number,
+  checkOut?: string,
+  device?: string,
+  duration?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null
+  } | {
+    code?: number | string | null,
+    message?: string | number | null,
+    target?: string | number | null,
+    details?: {
+      code?: number | string | null,
+      message?: string | number | null,
+      target?: string | number | null
+    }[] | null
+  } | null,
+  status?: number | string | null,
+  message?: string | number | null,
+  request?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

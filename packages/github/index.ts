@@ -130,8 +130,10 @@ import type {
 	MilestoneDeletedEvent,
 	MilestoneEditedEvent,
 	MilestoneOpenedEvent,
+	PullRequestAssignedEvent,
 	PullRequestClosedEvent,
 	PullRequestConvertedToDraftEvent,
+	PullRequestEditedEvent,
 	PullRequestLabeledEvent,
 	PullRequestOpenedEvent,
 	PullRequestReadyForReviewEvent,
@@ -146,6 +148,7 @@ import type {
 	PullRequestReviewThreadResolvedEvent,
 	PullRequestReviewThreadUnresolvedEvent,
 	PullRequestSynchronizeEvent,
+	PullRequestUnassignedEvent,
 	PullRequestUnlabeledEvent,
 	PushEventType,
 	ReleaseCreatedEvent,
@@ -232,8 +235,10 @@ import {
 	MilestoneDeletedEventSchema,
 	MilestoneEditedEventSchema,
 	MilestoneOpenedEventSchema,
+	PullRequestAssignedEventSchema,
 	PullRequestClosedEventSchema,
 	PullRequestConvertedToDraftEventSchema,
+	PullRequestEditedEventSchema,
 	PullRequestLabeledEventSchema,
 	PullRequestOpenedEventSchema,
 	PullRequestReadyForReviewEventSchema,
@@ -248,6 +253,7 @@ import {
 	PullRequestReviewThreadResolvedEventSchema,
 	PullRequestReviewThreadUnresolvedEventSchema,
 	PullRequestSynchronizeEventSchema,
+	PullRequestUnassignedEventSchema,
 	PullRequestUnlabeledEventSchema,
 	PushEventSchema,
 	ReleaseCreatedEventSchema,
@@ -398,6 +404,15 @@ export type GithubWebhooks = {
 	pullRequestConvertedToDraft: GithubWebhook<
 		'pullRequestConvertedToDraft',
 		PullRequestConvertedToDraftEvent
+	>;
+	pullRequestEdited: GithubWebhook<'pullRequestEdited', PullRequestEditedEvent>;
+	pullRequestAssigned: GithubWebhook<
+		'pullRequestAssigned',
+		PullRequestAssignedEvent
+	>;
+	pullRequestUnassigned: GithubWebhook<
+		'pullRequestUnassigned',
+		PullRequestUnassignedEvent
 	>;
 	// Pull Request Reviews
 	pullRequestReviewSubmitted: GithubWebhook<
@@ -951,6 +966,9 @@ const githubWebhooksNested = {
 		reviewRequested: PullRequestWebhooks.reviewRequested,
 		readyForReview: PullRequestWebhooks.readyForReview,
 		convertedToDraft: PullRequestWebhooks.convertedToDraft,
+		edited: PullRequestWebhooks.edited,
+		assigned: PullRequestWebhooks.assigned,
+		unassigned: PullRequestWebhooks.unassigned,
 	},
 	// Pull Request Reviews
 	pullRequestReview: {
@@ -1159,6 +1177,21 @@ const githubWebhookSchemas = {
 		description: 'A pull request was converted to a draft',
 		payload: PullRequestConvertedToDraftEventSchema,
 		response: PullRequestConvertedToDraftEventSchema,
+	},
+	'pullRequest.edited': {
+		description: 'A pull request title or body was edited',
+		payload: PullRequestEditedEventSchema,
+		response: PullRequestEditedEventSchema,
+	},
+	'pullRequest.assigned': {
+		description: 'A pull request was assigned',
+		payload: PullRequestAssignedEventSchema,
+		response: PullRequestAssignedEventSchema,
+	},
+	'pullRequest.unassigned': {
+		description: 'A pull request was unassigned',
+		payload: PullRequestUnassignedEventSchema,
+		response: PullRequestUnassignedEventSchema,
 	},
 	// Pull Request Reviews
 	'pullRequestReview.submitted': {

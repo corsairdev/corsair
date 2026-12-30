@@ -1,0 +1,2261 @@
+---
+title: "Sakari API: Workflows"
+sidebarTitle: "Workflows"
+description: "Sakari API reference for Workflows: 21 `sakari.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sakari API reference](/plugins/sakari/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNode
+
+`workflows.addNode`
+
+Add a step to a workflow. Sakari does not say which version it goes to, so a workflow at work may change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.workflows.addNode({
+	workflowId: 'abc123',
+	id: 'n1',
+	type: { id: 'delay', type: 'action', name: 'delay' },
+	config: {
+		delay: { days: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `id` | `string \| number` | Yes | Id for the new step |
+| `type` | `object` | Yes | Kind of step, copied from workflows.getVersion |
+| `config` | `Record<string, JsonValue>` | Yes | Settings of the step, copied from one of the same kind |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  node?: {
+    id?: string | number | null,
+    type?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      group?: {
+        id?: string | number | null,
+        label?: string | number | null
+      } | null,
+      name?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      icon?: string | number | null,
+      properties?: {
+        label?: string | number | null,
+        helperText?: string | number | null,
+        link?: string | number | null,
+        type?: string | number | null,
+        mandatory?: boolean | number | string | null,
+        args?: (string | number)[] | null,
+        options?: {
+          value?: string | number | null,
+          label?: string | number | null
+        }[] | null,
+        min?: number | string | null,
+        max?: number | string | null,
+        defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+        name?: string | number | null,
+        conditions?: {
+          property?: string | number | null,
+          comparator?: string | number | null,
+          value?: string | number | null
+        }[] | null
+      }[] | null,
+      outputs?: {
+        default?: boolean | number | string | null,
+        path?: string | number | null,
+        name?: string | number | null,
+        dataType?: string | number | null
+      }[] | null,
+      validation?: {
+        numEdgeCondition?: string | number | null,
+        numEdges?: number | string | null,
+        edges?: {
+          type?: string | number | null,
+          value?: {
+            mandatory?: boolean | number | string | null,
+            editable?: boolean | number | string | null,
+            value?: string | number | number | string | boolean | number | string | null,
+            default?: string | number | number | string | boolean | number | string | null
+          } | null,
+          multiple?: boolean | number | string | null,
+          defaultEdge?: boolean | number | string | null
+        }[] | null
+      } | null,
+      supportsReenrollment?: boolean | number | string | null,
+      color?: string | number | null,
+      status?: string | number | null,
+      supportLink?: string | number | null
+    } | null,
+    config?: Record<string, JsonValue> | null
+  } | null,
+  edges?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    source?: string | number | null,
+    target?: string | number | null,
+    value?: string | number | boolean | number | string | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`workflows.create`
+
+Create a workflow, from its steps or from a template. workflows.publish puts it to work.
+
+**Risk:** `write`
+
+```ts
+await corsair.sakari.api.workflows.create({
+	name: 'Welcome',
+	definition: {
+		nodes: [{
+			id: 'n1',
+			type: { id: 'delay', type: 'action', name: 'delay' },
+			config: {
+				delay: { days: 1 },
+			},
+		}],
+		edges: [{
+			id: 'e1',
+			type: 'standard',
+			source: 'n0',
+			target: 'n1',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | Yes | Name of the workflow |
+| `definition` | `object` | No | Steps and what connects them |
+| `templateId` | `string \| number` | No | Id of a template, from workflowTemplates.list |
+| `parameters` | `object[]` | No | Values the template asks for |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  nodes: {
+    id: string,
+    type: {
+      id: string,
+      type?: string,
+      name: string
+    },
+    config: Record<string, JsonValue>
+  }[],
+  edges: {
+    id: string,
+    type: standard | timeout | error,
+    source: string,
+    target?: string | null,
+    value?: string | boolean | number | null
+  }[],
+  properties?: {
+    name: string,
+    dataType: string | number | boolean | date,
+    created?: Record<string, JsonValue> | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id: string | number,
+  value: string | boolean | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  versions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    definition?: {
+      nodes?: {
+        id?: string | number | null,
+        type?: {
+          id?: string | number | null,
+          type?: string | number | null,
+          group?: {
+            id?: string | number | null,
+            label?: string | number | null
+          } | null,
+          name?: string | number | null,
+          label?: string | number | null,
+          description?: string | number | null,
+          icon?: string | number | null,
+          properties?: {
+            label?: string | number | null,
+            helperText?: string | number | null,
+            link?: string | number | null,
+            type?: string | number | null,
+            mandatory?: boolean | number | string | null,
+            args?: (string | number)[] | null,
+            options?: {
+              value?: string | number | null,
+              label?: string | number | null
+            }[] | null,
+            min?: number | string | null,
+            max?: number | string | null,
+            defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+            name?: string | number | null,
+            conditions?: {
+              property?: string | number | null,
+              comparator?: string | number | null,
+              value?: string | number | null
+            }[] | null
+          }[] | null,
+          outputs?: {
+            default?: boolean | number | string | null,
+            path?: string | number | null,
+            name?: string | number | null,
+            dataType?: string | number | null
+          }[] | null,
+          validation?: {
+            numEdgeCondition?: string | number | null,
+            numEdges?: number | string | null,
+            edges?: {
+              type?: string | number | null,
+              value?: {
+                mandatory?: boolean | number | string | null,
+                editable?: boolean | number | string | null,
+                value?: string | number | number | string | boolean | number | string | null,
+                default?: string | number | number | string | boolean | number | string | null
+              } | null,
+              multiple?: boolean | number | string | null,
+              defaultEdge?: boolean | number | string | null
+            }[] | null
+          } | null,
+          supportsReenrollment?: boolean | number | string | null,
+          color?: string | number | null,
+          status?: string | number | null,
+          supportLink?: string | number | null
+        } | null,
+        config?: Record<string, JsonValue> | null
+      }[] | null,
+      edges?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        source?: string | number | null,
+        target?: string | number | null,
+        value?: string | number | boolean | number | string | number | string | null
+      }[] | null,
+      properties?: {
+        name?: string | number | null,
+        dataType?: string | number | null,
+        created?: {
+          at?: string | number | null
+        } | null
+      }[] | null
+    } | null,
+    readonly?: boolean | number | string | null,
+    active?: string | number | null,
+    lastActive?: string | number | null,
+    created?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null,
+    updated?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createProperty
+
+`workflows.createProperty`
+
+Add a value that a version of a workflow keeps.
+
+**Risk:** `write`
+
+```ts
+await corsair.sakari.api.workflows.createProperty({
+	workflowId: 'abc123',
+	versionId: 'abc123',
+	name: 'visits',
+	dataType: 'string',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `versionId` | `string \| number` | Yes | Id of the version, from workflows.listVersions |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | Yes | Name of the value |
+| `dataType` | `string \| number \| boolean \| date` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  dataType?: string | number | null,
+  created?: {
+    at?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`workflows.deactivate`
+
+Stop a workflow. Contacts in the middle of it may not get the remaining messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.workflows.deactivate({ workflowId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Delete a workflow with all its versions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.workflows.delete({ workflowId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## deleteVersion
+
+`workflows.deleteVersion`
+
+Delete a version of a workflow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.workflows.deleteVersion({ workflowId: 'abc123', versionId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `versionId` | `string \| number` | Yes | Id of the version, from workflows.listVersions |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## duplicate
+
+`workflows.duplicate`
+
+Copy a workflow. workflows.publish puts the copy to work.
+
+**Risk:** `write`
+
+```ts
+await corsair.sakari.api.workflows.duplicate({ workflowId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `version` | `number` | No | Number of the version to copy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  versions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    definition?: {
+      nodes?: {
+        id?: string | number | null,
+        type?: {
+          id?: string | number | null,
+          type?: string | number | null,
+          group?: {
+            id?: string | number | null,
+            label?: string | number | null
+          } | null,
+          name?: string | number | null,
+          label?: string | number | null,
+          description?: string | number | null,
+          icon?: string | number | null,
+          properties?: {
+            label?: string | number | null,
+            helperText?: string | number | null,
+            link?: string | number | null,
+            type?: string | number | null,
+            mandatory?: boolean | number | string | null,
+            args?: (string | number)[] | null,
+            options?: {
+              value?: string | number | null,
+              label?: string | number | null
+            }[] | null,
+            min?: number | string | null,
+            max?: number | string | null,
+            defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+            name?: string | number | null,
+            conditions?: {
+              property?: string | number | null,
+              comparator?: string | number | null,
+              value?: string | number | null
+            }[] | null
+          }[] | null,
+          outputs?: {
+            default?: boolean | number | string | null,
+            path?: string | number | null,
+            name?: string | number | null,
+            dataType?: string | number | null
+          }[] | null,
+          validation?: {
+            numEdgeCondition?: string | number | null,
+            numEdges?: number | string | null,
+            edges?: {
+              type?: string | number | null,
+              value?: {
+                mandatory?: boolean | number | string | null,
+                editable?: boolean | number | string | null,
+                value?: string | number | number | string | boolean | number | string | null,
+                default?: string | number | number | string | boolean | number | string | null
+              } | null,
+              multiple?: boolean | number | string | null,
+              defaultEdge?: boolean | number | string | null
+            }[] | null
+          } | null,
+          supportsReenrollment?: boolean | number | string | null,
+          color?: string | number | null,
+          status?: string | number | null,
+          supportLink?: string | number | null
+        } | null,
+        config?: Record<string, JsonValue> | null
+      }[] | null,
+      edges?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        source?: string | number | null,
+        target?: string | number | null,
+        value?: string | number | boolean | number | string | number | string | null
+      }[] | null,
+      properties?: {
+        name?: string | number | null,
+        dataType?: string | number | null,
+        created?: {
+          at?: string | number | null
+        } | null
+      }[] | null
+    } | null,
+    readonly?: boolean | number | string | null,
+    active?: string | number | null,
+    lastActive?: string | number | null,
+    created?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null,
+    updated?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get one workflow with its versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.workflows.get({ workflowId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  versions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    definition?: {
+      nodes?: {
+        id?: string | number | null,
+        type?: {
+          id?: string | number | null,
+          type?: string | number | null,
+          group?: {
+            id?: string | number | null,
+            label?: string | number | null
+          } | null,
+          name?: string | number | null,
+          label?: string | number | null,
+          description?: string | number | null,
+          icon?: string | number | null,
+          properties?: {
+            label?: string | number | null,
+            helperText?: string | number | null,
+            link?: string | number | null,
+            type?: string | number | null,
+            mandatory?: boolean | number | string | null,
+            args?: (string | number)[] | null,
+            options?: {
+              value?: string | number | null,
+              label?: string | number | null
+            }[] | null,
+            min?: number | string | null,
+            max?: number | string | null,
+            defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+            name?: string | number | null,
+            conditions?: {
+              property?: string | number | null,
+              comparator?: string | number | null,
+              value?: string | number | null
+            }[] | null
+          }[] | null,
+          outputs?: {
+            default?: boolean | number | string | null,
+            path?: string | number | null,
+            name?: string | number | null,
+            dataType?: string | number | null
+          }[] | null,
+          validation?: {
+            numEdgeCondition?: string | number | null,
+            numEdges?: number | string | null,
+            edges?: {
+              type?: string | number | null,
+              value?: {
+                mandatory?: boolean | number | string | null,
+                editable?: boolean | number | string | null,
+                value?: string | number | number | string | boolean | number | string | null,
+                default?: string | number | number | string | boolean | number | string | null
+              } | null,
+              multiple?: boolean | number | string | null,
+              defaultEdge?: boolean | number | string | null
+            }[] | null
+          } | null,
+          supportsReenrollment?: boolean | number | string | null,
+          color?: string | number | null,
+          status?: string | number | null,
+          supportLink?: string | number | null
+        } | null,
+        config?: Record<string, JsonValue> | null
+      }[] | null,
+      edges?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        source?: string | number | null,
+        target?: string | number | null,
+        value?: string | number | boolean | number | string | number | string | null
+      }[] | null,
+      properties?: {
+        name?: string | number | null,
+        dataType?: string | number | null,
+        created?: {
+          at?: string | number | null
+        } | null
+      }[] | null
+    } | null,
+    readonly?: boolean | number | string | null,
+    active?: string | number | null,
+    lastActive?: string | number | null,
+    created?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null,
+    updated?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExecution
+
+`workflows.getExecution`
+
+Get one run of a workflow with every step it took.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.workflows.getExecution({ workflowId: 'abc123', executionId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `executionId` | `string \| number` | Yes | Id of the run, from workflows.listExecutions |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  version?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  steps?: {
+    id?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null,
+    node?: {
+      id?: string | number | null,
+      type?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          label?: string | number | null
+        } | null,
+        name?: string | number | null,
+        label?: string | number | null,
+        description?: string | number | null,
+        icon?: string | number | null,
+        properties?: {
+          label?: string | number | null,
+          helperText?: string | number | null,
+          link?: string | number | null,
+          type?: string | number | null,
+          mandatory?: boolean | number | string | null,
+          args?: (string | number)[] | null,
+          options?: {
+            value?: string | number | null,
+            label?: string | number | null
+          }[] | null,
+          min?: number | string | null,
+          max?: number | string | null,
+          defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+          name?: string | number | null,
+          conditions?: {
+            property?: string | number | null,
+            comparator?: string | number | null,
+            value?: string | number | null
+          }[] | null
+        }[] | null,
+        outputs?: {
+          default?: boolean | number | string | null,
+          path?: string | number | null,
+          name?: string | number | null,
+          dataType?: string | number | null
+        }[] | null,
+        validation?: {
+          numEdgeCondition?: string | number | null,
+          numEdges?: number | string | null,
+          edges?: {
+            type?: string | number | null,
+            value?: {
+              mandatory?: boolean | number | string | null,
+              editable?: boolean | number | string | null,
+              value?: string | number | number | string | boolean | number | string | null,
+              default?: string | number | number | string | boolean | number | string | null
+            } | null,
+            multiple?: boolean | number | string | null,
+            defaultEdge?: boolean | number | string | null
+          }[] | null
+        } | null,
+        supportsReenrollment?: boolean | number | string | null,
+        color?: string | number | null,
+        status?: string | number | null,
+        supportLink?: string | number | null
+      } | null,
+      context?: Record<string, JsonValue> | null
+    } | null,
+    edge?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      source?: string | number | null,
+      target?: string | number | null,
+      value?: string | number | boolean | number | string | number | string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`workflows.getMetrics`
+
+See how many contacts took each path of a version.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.workflows.getMetrics({ workflowId: 'abc123', versionId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `versionId` | `string \| number` | Yes | Id of the version, from workflows.listVersions |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `start` | `string \| string` | No | From this day or time |
+| `end` | `string \| string` | No | Up to this day or time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | string | null,
+  paths?: {
+    edge?: string | number | null,
+    count?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`workflows.getVersion`
+
+Get one version of a workflow with its steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.workflows.getVersion({ workflowId: 'abc123', versionId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `versionId` | `string \| number` | Yes | Id of the version, from workflows.listVersions |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  definition?: {
+    nodes?: {
+      id?: string | number | null,
+      type?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          label?: string | number | null
+        } | null,
+        name?: string | number | null,
+        label?: string | number | null,
+        description?: string | number | null,
+        icon?: string | number | null,
+        properties?: {
+          label?: string | number | null,
+          helperText?: string | number | null,
+          link?: string | number | null,
+          type?: string | number | null,
+          mandatory?: boolean | number | string | null,
+          args?: (string | number)[] | null,
+          options?: {
+            value?: string | number | null,
+            label?: string | number | null
+          }[] | null,
+          min?: number | string | null,
+          max?: number | string | null,
+          defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+          name?: string | number | null,
+          conditions?: {
+            property?: string | number | null,
+            comparator?: string | number | null,
+            value?: string | number | null
+          }[] | null
+        }[] | null,
+        outputs?: {
+          default?: boolean | number | string | null,
+          path?: string | number | null,
+          name?: string | number | null,
+          dataType?: string | number | null
+        }[] | null,
+        validation?: {
+          numEdgeCondition?: string | number | null,
+          numEdges?: number | string | null,
+          edges?: {
+            type?: string | number | null,
+            value?: {
+              mandatory?: boolean | number | string | null,
+              editable?: boolean | number | string | null,
+              value?: string | number | number | string | boolean | number | string | null,
+              default?: string | number | number | string | boolean | number | string | null
+            } | null,
+            multiple?: boolean | number | string | null,
+            defaultEdge?: boolean | number | string | null
+          }[] | null
+        } | null,
+        supportsReenrollment?: boolean | number | string | null,
+        color?: string | number | null,
+        status?: string | number | null,
+        supportLink?: string | number | null
+      } | null,
+      config?: Record<string, JsonValue> | null
+    }[] | null,
+    edges?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      source?: string | number | null,
+      target?: string | number | null,
+      value?: string | number | boolean | number | string | number | string | null
+    }[] | null,
+    properties?: {
+      name?: string | number | null,
+      dataType?: string | number | null,
+      created?: {
+        at?: string | number | null
+      } | null
+    }[] | null
+  } | null,
+  readonly?: boolean | number | string | null,
+  active?: string | number | null,
+  lastActive?: string | number | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List workflows.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `type` | `string` | No | Type of workflow |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  versions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    definition?: {
+      nodes?: {
+        id?: string | number | null,
+        type?: {
+          id?: string | number | null,
+          type?: string | number | null,
+          group?: {
+            id?: string | number | null,
+            label?: string | number | null
+          } | null,
+          name?: string | number | null,
+          label?: string | number | null,
+          description?: string | number | null,
+          icon?: string | number | null,
+          properties?: {
+            label?: string | number | null,
+            helperText?: string | number | null,
+            link?: string | number | null,
+            type?: string | number | null,
+            mandatory?: boolean | number | string | null,
+            args?: (string | number)[] | null,
+            options?: {
+              value?: string | number | null,
+              label?: string | number | null
+            }[] | null,
+            min?: number | string | null,
+            max?: number | string | null,
+            defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+            name?: string | number | null,
+            conditions?: {
+              property?: string | number | null,
+              comparator?: string | number | null,
+              value?: string | number | null
+            }[] | null
+          }[] | null,
+          outputs?: {
+            default?: boolean | number | string | null,
+            path?: string | number | null,
+            name?: string | number | null,
+            dataType?: string | number | null
+          }[] | null,
+          validation?: {
+            numEdgeCondition?: string | number | null,
+            numEdges?: number | string | null,
+            edges?: {
+              type?: string | number | null,
+              value?: {
+                mandatory?: boolean | number | string | null,
+                editable?: boolean | number | string | null,
+                value?: string | number | number | string | boolean | number | string | null,
+                default?: string | number | number | string | boolean | number | string | null
+              } | null,
+              multiple?: boolean | number | string | null,
+              defaultEdge?: boolean | number | string | null
+            }[] | null
+          } | null,
+          supportsReenrollment?: boolean | number | string | null,
+          color?: string | number | null,
+          status?: string | number | null,
+          supportLink?: string | number | null
+        } | null,
+        config?: Record<string, JsonValue> | null
+      }[] | null,
+      edges?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        source?: string | number | null,
+        target?: string | number | null,
+        value?: string | number | boolean | number | string | number | string | null
+      }[] | null,
+      properties?: {
+        name?: string | number | null,
+        dataType?: string | number | null,
+        created?: {
+          at?: string | number | null
+        } | null
+      }[] | null
+    } | null,
+    readonly?: boolean | number | string | null,
+    active?: string | number | null,
+    lastActive?: string | number | null,
+    created?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null,
+    updated?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExecutions
+
+`workflows.listExecutions`
+
+List the runs of a workflow, for one contact or all.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.workflows.listExecutions({ workflowId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `contactId` | `string \| number` | No | Only of this contact |
+| `status` | `string` | No | Such as completed, error or inProgress |
+| `start` | `string \| string` | No | From this day or time |
+| `end` | `string \| string` | No | Up to this day or time |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  version?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  start?: string | number | null,
+  end?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProperties
+
+`workflows.listProperties`
+
+List the values a version of a workflow keeps.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.workflows.listProperties({ workflowId: 'abc123', versionId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `versionId` | `string \| number` | Yes | Id of the version, from workflows.listVersions |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  dataType?: string | number | null,
+  created?: {
+    at?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`workflows.listVersions`
+
+List the versions of a workflow, by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.workflows.listVersions({ workflowId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | number | null,
+  definition?: {
+    nodes?: {
+      id?: string | number | null,
+      type?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          label?: string | number | null
+        } | null,
+        name?: string | number | null,
+        label?: string | number | null,
+        description?: string | number | null,
+        icon?: string | number | null,
+        properties?: {
+          label?: string | number | null,
+          helperText?: string | number | null,
+          link?: string | number | null,
+          type?: string | number | null,
+          mandatory?: boolean | number | string | null,
+          args?: (string | number)[] | null,
+          options?: {
+            value?: string | number | null,
+            label?: string | number | null
+          }[] | null,
+          min?: number | string | null,
+          max?: number | string | null,
+          defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+          name?: string | number | null,
+          conditions?: {
+            property?: string | number | null,
+            comparator?: string | number | null,
+            value?: string | number | null
+          }[] | null
+        }[] | null,
+        outputs?: {
+          default?: boolean | number | string | null,
+          path?: string | number | null,
+          name?: string | number | null,
+          dataType?: string | number | null
+        }[] | null,
+        validation?: {
+          numEdgeCondition?: string | number | null,
+          numEdges?: number | string | null,
+          edges?: {
+            type?: string | number | null,
+            value?: {
+              mandatory?: boolean | number | string | null,
+              editable?: boolean | number | string | null,
+              value?: string | number | number | string | boolean | number | string | null,
+              default?: string | number | number | string | boolean | number | string | null
+            } | null,
+            multiple?: boolean | number | string | null,
+            defaultEdge?: boolean | number | string | null
+          }[] | null
+        } | null,
+        supportsReenrollment?: boolean | number | string | null,
+        color?: string | number | null,
+        status?: string | number | null,
+        supportLink?: string | number | null
+      } | null,
+      config?: Record<string, JsonValue> | null
+    }[] | null,
+    edges?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      source?: string | number | null,
+      target?: string | number | null,
+      value?: string | number | boolean | number | string | number | string | null
+    }[] | null,
+    properties?: {
+      name?: string | number | null,
+      dataType?: string | number | null,
+      created?: {
+        at?: string | number | null
+      } | null
+    }[] | null
+  } | null,
+  readonly?: boolean | number | string | null,
+  active?: string | number | null,
+  lastActive?: string | number | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`workflows.publish`
+
+Put a workflow to work. From then on it runs for every contact who meets its trigger and may text them, which uses the balance. Check it with workflows.getVersion first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.workflows.publish({ workflowId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## removeEdge
+
+`workflows.removeEdge`
+
+Delete a connection between two steps of a workflow. Sakari does not say which version is changed, so a workflow at work may change.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.workflows.removeEdge({ workflowId: 'abc123', edgeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `edgeId` | `string \| number` | Yes | Id of the connection, from workflows.getVersion |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## removeNode
+
+`workflows.removeNode`
+
+Delete a step of a workflow. Sakari does not say which version is changed, so a workflow at work may change.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.workflows.removeNode({ workflowId: 'abc123', nodeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `nodeId` | `string \| number` | Yes | Id of the step, from workflows.getVersion |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `behavior` | `string` | No | What happens to the steps after it. Sakari does not list the choices |
+| `path` | `string` | No | Id of the step to connect to instead |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## rename
+
+`workflows.rename`
+
+Change the name of a workflow. Sakari describes the whole workflow as the body of this call and does not say whether steps that are left out stay, so the versions with their steps could be lost. Copy it with workflows.duplicate first and check it with workflows.listVersions afterwards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.workflows.rename({ workflowId: 'abc123', name: 'Welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | Yes | Name of the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  versions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    definition?: {
+      nodes?: {
+        id?: string | number | null,
+        type?: {
+          id?: string | number | null,
+          type?: string | number | null,
+          group?: {
+            id?: string | number | null,
+            label?: string | number | null
+          } | null,
+          name?: string | number | null,
+          label?: string | number | null,
+          description?: string | number | null,
+          icon?: string | number | null,
+          properties?: {
+            label?: string | number | null,
+            helperText?: string | number | null,
+            link?: string | number | null,
+            type?: string | number | null,
+            mandatory?: boolean | number | string | null,
+            args?: (string | number)[] | null,
+            options?: {
+              value?: string | number | null,
+              label?: string | number | null
+            }[] | null,
+            min?: number | string | null,
+            max?: number | string | null,
+            defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+            name?: string | number | null,
+            conditions?: {
+              property?: string | number | null,
+              comparator?: string | number | null,
+              value?: string | number | null
+            }[] | null
+          }[] | null,
+          outputs?: {
+            default?: boolean | number | string | null,
+            path?: string | number | null,
+            name?: string | number | null,
+            dataType?: string | number | null
+          }[] | null,
+          validation?: {
+            numEdgeCondition?: string | number | null,
+            numEdges?: number | string | null,
+            edges?: {
+              type?: string | number | null,
+              value?: {
+                mandatory?: boolean | number | string | null,
+                editable?: boolean | number | string | null,
+                value?: string | number | number | string | boolean | number | string | null,
+                default?: string | number | number | string | boolean | number | string | null
+              } | null,
+              multiple?: boolean | number | string | null,
+              defaultEdge?: boolean | number | string | null
+            }[] | null
+          } | null,
+          supportsReenrollment?: boolean | number | string | null,
+          color?: string | number | null,
+          status?: string | number | null,
+          supportLink?: string | number | null
+        } | null,
+        config?: Record<string, JsonValue> | null
+      }[] | null,
+      edges?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        source?: string | number | null,
+        target?: string | number | null,
+        value?: string | number | boolean | number | string | number | string | null
+      }[] | null,
+      properties?: {
+        name?: string | number | null,
+        dataType?: string | number | null,
+        created?: {
+          at?: string | number | null
+        } | null
+      }[] | null
+    } | null,
+    readonly?: boolean | number | string | null,
+    active?: string | number | null,
+    lastActive?: string | number | null,
+    created?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null,
+    updated?: {
+      at?: string | number | null,
+      by?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null,
+        source?: string | number | null,
+        subSource?: string | number | null
+      } | null
+    } | null
+  }[] | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNode
+
+`workflows.updateNode`
+
+Change the settings of a step. Sakari does not say which version is changed, so a workflow at work may change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.workflows.updateNode({
+	workflowId: 'abc123',
+	nodeId: 'abc123',
+	config: {
+		delay: { days: 2 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `nodeId` | `string \| number` | Yes | Id of the step, from workflows.getVersion |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `config` | `Record<string, JsonValue>` | Yes | All settings of the step. Read them with workflows.getVersion first |
+| `type` | `string` | No | Kind of step |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `object \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  group?: {
+    id?: string | number | null,
+    label?: string | number | null
+  } | null,
+  name?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  icon?: string | number | null,
+  properties?: {
+    label?: string | number | null,
+    helperText?: string | number | null,
+    link?: string | number | null,
+    type?: string | number | null,
+    mandatory?: boolean | number | string | null,
+    args?: (string | number)[] | null,
+    options?: {
+      value?: string | number | null,
+      label?: string | number | null
+    }[] | null,
+    min?: number | string | null,
+    max?: number | string | null,
+    defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+    name?: string | number | null,
+    conditions?: {
+      property?: string | number | null,
+      comparator?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null,
+  outputs?: {
+    default?: boolean | number | string | null,
+    path?: string | number | null,
+    name?: string | number | null,
+    dataType?: string | number | null
+  }[] | null,
+  validation?: {
+    numEdgeCondition?: string | number | null,
+    numEdges?: number | string | null,
+    edges?: {
+      type?: string | number | null,
+      value?: {
+        mandatory?: boolean | number | string | null,
+        editable?: boolean | number | string | null,
+        value?: string | number | number | string | boolean | number | string | null,
+        default?: string | number | number | string | boolean | number | string | null
+      } | null,
+      multiple?: boolean | number | string | null,
+      defaultEdge?: boolean | number | string | null
+    }[] | null
+  } | null,
+  supportsReenrollment?: boolean | number | string | null,
+  color?: string | number | null,
+  status?: string | number | null,
+  supportLink?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVersion
+
+`workflows.updateVersion`
+
+Replace all steps of a version. A version that is at work may text people by the new steps. Read it with workflows.getVersion and give back all nodes, edges and properties of its definition with your changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.workflows.updateVersion({
+	workflowId: 'abc123',
+	versionId: 'abc123',
+	nodes: [{
+		id: 'n1',
+		type: { id: 'delay', type: 'action', name: 'delay' },
+		config: {
+			delay: { days: 1 },
+		},
+	}],
+	edges: [{
+		id: 'e1',
+		type: 'standard',
+		source: 'n0',
+		target: 'n1',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `versionId` | `string \| number` | Yes | Id of the version, from workflows.listVersions |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `nodes` | `object[]` | Yes | The steps. Copy their form from workflows.getVersion |
+| `edges` | `object[]` | Yes | What leads from one step to the next |
+| `properties` | `object[] \| null` | No | Values the workflow keeps |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  type: {
+    id: string,
+    type?: string,
+    name: string
+  },
+  config: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  id: string,
+  type: standard | timeout | error,
+  source: string,
+  target?: string | null,
+  value?: string | boolean | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  name: string,
+  dataType: string | number | boolean | date,
+  created?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  definition?: {
+    nodes?: {
+      id?: string | number | null,
+      type?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        group?: {
+          id?: string | number | null,
+          label?: string | number | null
+        } | null,
+        name?: string | number | null,
+        label?: string | number | null,
+        description?: string | number | null,
+        icon?: string | number | null,
+        properties?: {
+          label?: string | number | null,
+          helperText?: string | number | null,
+          link?: string | number | null,
+          type?: string | number | null,
+          mandatory?: boolean | number | string | null,
+          args?: (string | number)[] | null,
+          options?: {
+            value?: string | number | null,
+            label?: string | number | null
+          }[] | null,
+          min?: number | string | null,
+          max?: number | string | null,
+          defaultValue?: string | number | boolean | number | string | number | string | Record<string, JsonValue> | null,
+          name?: string | number | null,
+          conditions?: {
+            property?: string | number | null,
+            comparator?: string | number | null,
+            value?: string | number | null
+          }[] | null
+        }[] | null,
+        outputs?: {
+          default?: boolean | number | string | null,
+          path?: string | number | null,
+          name?: string | number | null,
+          dataType?: string | number | null
+        }[] | null,
+        validation?: {
+          numEdgeCondition?: string | number | null,
+          numEdges?: number | string | null,
+          edges?: {
+            type?: string | number | null,
+            value?: {
+              mandatory?: boolean | number | string | null,
+              editable?: boolean | number | string | null,
+              value?: string | number | number | string | boolean | number | string | null,
+              default?: string | number | number | string | boolean | number | string | null
+            } | null,
+            multiple?: boolean | number | string | null,
+            defaultEdge?: boolean | number | string | null
+          }[] | null
+        } | null,
+        supportsReenrollment?: boolean | number | string | null,
+        color?: string | number | null,
+        status?: string | number | null,
+        supportLink?: string | number | null
+      } | null,
+      config?: Record<string, JsonValue> | null
+    }[] | null,
+    edges?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      source?: string | number | null,
+      target?: string | number | null,
+      value?: string | number | boolean | number | string | number | string | null
+    }[] | null,
+    properties?: {
+      name?: string | number | null,
+      dataType?: string | number | null,
+      created?: {
+        at?: string | number | null
+      } | null
+    }[] | null
+  } | null,
+  readonly?: boolean | number | string | null,
+  active?: string | number | null,
+  lastActive?: string | number | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

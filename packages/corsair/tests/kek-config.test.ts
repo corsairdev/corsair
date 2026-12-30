@@ -5,6 +5,7 @@ import { CorsairKekMissingError } from '../core/auth/errors/kek-missing';
 import { createMissingConfigProxy } from '../core/auth/errors/missing-config';
 import { signState, verifyAndDecodeState } from '../core/auth/state';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
+import { setupCorsair } from '../setup';
 import { createTestDatabase } from './setup-db';
 
 describe('createCorsair — KEK validation', () => {
@@ -45,6 +46,38 @@ describe('createCorsair — KEK validation', () => {
 		});
 
 		expect(getCorsairInternal(corsair).kek).toBe(kek);
+	});
+});
+
+describe('setupCorsair without a KEK', () => {
+	it('leaves the DEKs for a setup that has one, so the app works afterwards', async () => {
+		const env = createTestDatabase();
+		const make = (kek?: string) =>
+			createCorsair({
+				plugins: [slack({ authType: 'oauth_2' })],
+				database: env.db,
+				multiTenancy: false,
+				...(kek && { kek }),
+			});
+		try {
+			await setupCorsair(make(), { silent: true });
+			const corsair = make('a-real-kek');
+			await setupCorsair(corsair, { silent: true });
+			await corsair.keys.slack.set_client_id('client');
+			await expect(corsair.keys.slack.get_client_id()).resolves.toBe('client');
+			await corsair.slack.keys.set_access_token('token');
+			await expect(corsair.slack.keys.get_access_token()).resolves.toBe(
+				'token',
+			);
+		} finally {
+			env.cleanup();
+		}
+	});
+
+	it('refuses to seal a DEK with an empty KEK', async () => {
+		await expect(encryptDEK(generateDEK(), '')).rejects.toThrow(
+			CorsairKekMissingError,
+		);
 	});
 });
 

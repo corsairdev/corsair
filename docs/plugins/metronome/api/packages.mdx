@@ -1,0 +1,1158 @@
+---
+title: "Metronome API: Packages"
+sidebarTitle: "Packages"
+description: "Metronome API reference for Packages: 3 `metronome.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metronome API reference](/plugins/metronome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archivePackageV1
+
+`packages.archivePackageV1`
+
+Archive a package
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.packages.archivePackageV1({
+	'Idempotency-Key': 'sample',
+	body: { package_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  package_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPackageV1
+
+`packages.getPackageV1`
+
+Get a package
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.packages.getPackageV1({
+	'Idempotency-Key': 'sample',
+	body: { package_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  package_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  uniqueness_key?: string | null,
+  name?: string | null,
+  rate_card_id?: string | null,
+  aliases?: {
+    name: string,
+    starting_at?: string | null,
+    ending_before?: string | null
+  }[] | null,
+  duration?: {
+    value: number,
+    unit: DAYS | WEEKS | MONTHS | YEARS
+  } | null,
+  commits: {
+    id: string,
+    type: PREPAID | POSTPAID,
+    rate_type?: COMMIT_RATE | LIST_RATE | null,
+    name?: string | null,
+    priority?: number | null,
+    product: {
+      id: string,
+      name: string
+    },
+    access_schedule?: {
+      access_type?: SPEND | QUANTITY | null,
+      credit_type: {
+        name: string,
+        id: string
+      },
+      schedule_items: {
+        id: string,
+        starting_at_offset: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        },
+        duration: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        },
+        amount: number
+      }[]
+    } | null,
+    invoice_schedule?: {
+      quantity_to_fiat_conversion_rate?: number | null,
+      credit_type: {
+        name: string,
+        id: string
+      },
+      schedule_items: {
+        id: string,
+        unit_price: number,
+        quantity: number,
+        date_offset: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        }
+      }[],
+      do_not_invoice: boolean
+    } | null,
+    description?: string | null,
+    rollover_fraction?: number | null,
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null
+  }[],
+  credits?: {
+    id: string,
+    name?: string | null,
+    description?: string | null,
+    priority?: number | null,
+    product: {
+      id: string,
+      name: string
+    },
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null,
+    access_schedule?: {
+      access_type?: SPEND | QUANTITY | null,
+      credit_type: {
+        name: string,
+        id: string
+      },
+      schedule_items: {
+        id: string,
+        starting_at_offset: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        },
+        duration: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        },
+        amount: number
+      }[]
+    } | null,
+    rate_type?: COMMIT_RATE | LIST_RATE | null
+  }[] | null,
+  overrides: {
+    id: string,
+    product?: {
+      id: string,
+      name: string
+    } | null,
+    applicable_product_tags?: string[] | null,
+    override_specifiers: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string | null> | null,
+      commit_template_ids?: string[] | null,
+      recurring_commit_template_ids?: string[] | null,
+      any_commit_or_credit_template_ids?: string[] | null,
+      billing_frequency?: MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL | WEEKLY | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[],
+    starting_at_offset: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    },
+    duration?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null,
+    entitled?: boolean | null,
+    type?: OVERWRITE | MULTIPLIER | TIERED | null,
+    priority?: number | null,
+    multiplier?: number | null,
+    overwrite_rate?: {
+      rate_type: FLAT | flat | PERCENTAGE | percentage | SUBSCRIPTION | subscription | TIERED | tiered | TIERED_PERCENTAGE | tiered_percentage | CUSTOM | custom,
+      price?: number | null,
+      quantity?: number | null,
+      is_prorated?: boolean | null,
+      tiers?: {
+        size?: number | null,
+        price: number
+      }[] | null,
+      minimum_config?: {
+        minimum: number
+      } | null,
+      custom_rate?: Record<string, JsonValue> | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null
+    } | null,
+    override_tiers?: {
+      size?: number | null,
+      multiplier: number
+    }[] | null,
+    is_commit_specific?: boolean | null,
+    target?: COMMIT_RATE | LIST_RATE | null
+  }[],
+  scheduled_charges: {
+    id: string,
+    product: {
+      id: string,
+      name: string
+    },
+    schedule: {
+      quantity_to_fiat_conversion_rate?: number | null,
+      credit_type: {
+        name: string,
+        id: string
+      },
+      schedule_items: {
+        id: string,
+        unit_price: number,
+        quantity: number,
+        date_offset: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        }
+      }[]
+    },
+    name?: string | null,
+    description?: string | null
+  }[],
+  scheduled_charges_on_usage_invoices?: ALL | null,
+  created_at: string,
+  created_by: string,
+  net_payment_terms_days?: number | null,
+  usage_statement_schedule: {
+    frequency: MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL | WEEKLY,
+    day?: FIRST_OF_MONTH | CONTRACT_START | CUSTOM_DATE | null
+  },
+  multiplier_override_prioritization?: LOWEST_MULTIPLIER | EXPLICIT | null,
+  billing_provider?: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome | null,
+  delivery_method?: direct_to_billing_provider | aws_sqs | aws_sns | null,
+  recurring_commits?: {
+    id: string,
+    name?: string | null,
+    product: {
+      id: string,
+      name: string
+    },
+    access_amount: {
+      access_type?: SPEND | QUANTITY | null,
+      unit_price: number,
+      quantity?: number | null,
+      credit_type_id: string
+    },
+    description?: string | null,
+    rollover_fraction?: number | null,
+    priority: number,
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null,
+    rate_type: COMMIT_RATE | LIST_RATE,
+    starting_at_offset: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    },
+    duration?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null,
+    commit_duration: {
+      value: number,
+      unit?: PERIODS | null
+    },
+    recurrence_frequency?: MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL | WEEKLY | DAILY | null,
+    proration?: NONE | FIRST | LAST | FIRST_AND_LAST | null,
+    anchor_date?: SUBSCRIPTION_START | FIRST_OF_MONTH | USAGE_STATEMENT_ANCHOR | CUSTOM_DATE | null,
+    subscription_config?: {
+      allocation: INDIVIDUAL | POOLED,
+      apply_seat_increase_config: {
+        is_prorated: boolean
+      },
+      subscription_template_id: string,
+      access_policy?: BILLING_PERIOD_PAID | INITIAL_BILLING_PERIOD_PAID_ONLY | null
+    } | null,
+    invoice_amount?: {
+      unit_price: number,
+      quantity: number,
+      credit_type_id: string
+    } | null,
+    proration_rounding?: {
+      access?: {
+        rounding_method: HALF_UP | FLOOR | CEILING | half_up | floor | ceiling,
+        decimal_places: number
+      } | null,
+      invoice?: {
+        rounding_method: HALF_UP | FLOOR | CEILING | half_up | floor | ceiling,
+        decimal_places: number
+      } | null
+    } | null | null
+  }[] | null,
+  recurring_credits?: {
+    id: string,
+    name?: string | null,
+    product: {
+      id: string,
+      name: string
+    },
+    access_amount: {
+      access_type?: SPEND | QUANTITY | null,
+      unit_price: number,
+      quantity?: number | null,
+      credit_type_id: string
+    },
+    description?: string | null,
+    rollover_fraction?: number | null,
+    priority: number,
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null,
+    rate_type: COMMIT_RATE | LIST_RATE,
+    starting_at_offset: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    },
+    duration?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null,
+    commit_duration: {
+      value: number,
+      unit?: PERIODS | null
+    },
+    recurrence_frequency?: MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL | WEEKLY | DAILY | null,
+    proration?: NONE | FIRST | LAST | FIRST_AND_LAST | null,
+    anchor_date?: SUBSCRIPTION_START | FIRST_OF_MONTH | USAGE_STATEMENT_ANCHOR | CUSTOM_DATE | null,
+    subscription_config?: {
+      allocation: INDIVIDUAL | POOLED,
+      apply_seat_increase_config: {
+        is_prorated: boolean
+      },
+      subscription_template_id: string,
+      access_policy?: BILLING_PERIOD_PAID | INITIAL_BILLING_PERIOD_PAID_ONLY | null
+    } | null,
+    proration_rounding?: {
+      access?: {
+        rounding_method: HALF_UP | FLOOR | CEILING | half_up | floor | ceiling,
+        decimal_places: number
+      } | null
+    } | null | null
+  }[] | null,
+  spend_threshold_configuration?: {
+    is_enabled: boolean,
+    threshold_amount: number,
+    commit: {
+      product_id: string,
+      name?: string | null,
+      description?: string | null,
+      priority?: number | null
+    },
+    payment_gate_config: {
+      payment_gate_type: NONE | STRIPE | EXTERNAL,
+      tax_type?: NONE | STRIPE | ANROK | PRECALCULATED | null,
+      stripe_config?: {
+        payment_type: INVOICE | PAYMENT_INTENT,
+        invoice_metadata?: Record<string, string> | null
+      } | null,
+      precalculated_tax_config?: {
+        tax_amount: number,
+        tax_name?: string | null
+      } | null
+    },
+    discount_configuration?: {
+      payment_fraction: number,
+      cap?: {
+        spend_tracker_alias: string,
+        amount: number
+      } | null
+    } | null
+  } | null,
+  prepaid_balance_threshold_configuration?: {
+    is_enabled: boolean,
+    threshold_amount: number,
+    recharge_to_amount: number,
+    custom_credit_type_id?: string | null,
+    commit: {
+      product_id: string,
+      name?: string | null,
+      description?: string | null,
+      priority?: number | null,
+      duration?: {
+        value: number,
+        unit: DAYS | WEEKS | MONTHS | YEARS
+      } | null,
+      rollover_fraction?: number | null,
+      rate_type?: COMMIT_RATE | commit_rate | LIST_RATE | list_rate | null,
+      applicable_product_ids?: string[] | null,
+      applicable_product_tags?: string[] | null,
+      specifiers?: {
+        product_id?: string | null,
+        product_tags?: string[] | null,
+        pricing_group_values?: Record<string, string> | null,
+        presentation_group_values?: Record<string, string> | null,
+        exclude?: {
+          product_tags?: string[] | null
+        }[] | null
+      }[] | null
+    },
+    payment_gate_config: {
+      payment_gate_type: NONE | STRIPE | EXTERNAL,
+      tax_type?: NONE | STRIPE | ANROK | PRECALCULATED | null,
+      stripe_config?: {
+        payment_type: INVOICE | PAYMENT_INTENT,
+        invoice_metadata?: Record<string, string> | null
+      } | null,
+      precalculated_tax_config?: {
+        tax_amount: number,
+        tax_name?: string | null
+      } | null
+    },
+    discount_configuration?: {
+      payment_fraction: number,
+      cap?: {
+        spend_tracker_alias: string,
+        amount: number
+      } | null
+    } | null,
+    threshold_balance_specifiers?: {
+      exclude: {
+        custom_field_filters: {
+          entity: Commit | ContractCredit | ContractCreditOrCommit,
+          key: string,
+          value: string
+        }[]
+      }[]
+    }[] | null
+  } | null,
+  spend_trackers?: {
+    alias: string,
+    credit_type_id: string,
+    reset_frequency: BILLING_PERIOD,
+    applicable_spend_specifiers: {
+      spend_type: COMMIT_PURCHASE,
+      sources: (THRESHOLD_RECHARGE | MANUAL)[],
+      discounted?: ANY | DISCOUNTED_ONLY | UNDISCOUNTED_ONLY | null
+    }[]
+  }[] | null,
+  credit_type_conversion_overrides?: {
+    id: string,
+    custom_credit_type_id: string,
+    fiat_per_custom_credit: number | null,
+    starting_at_offset: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    },
+    duration?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | null,
+    subscription_rate: {
+      billing_frequency: MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL | WEEKLY | monthly | quarterly | semi_annual | annual | weekly,
+      product: {
+        id: string,
+        name: string
+      }
+    },
+    name?: string | null,
+    description?: string | null,
+    subscription_alias?: string | null,
+    collection_schedule: ADVANCE | ARREARS | advance | arrears,
+    proration: {
+      is_prorated: boolean,
+      invoice_behavior: BILL_IMMEDIATELY | BILL_ON_NEXT_COLLECTION_DATE | bill_immediately | bill_on_next_collection_date,
+      rounding?: {
+        rounding_method: HALF_UP | FLOOR | CEILING | half_up | floor | ceiling,
+        decimal_places: number
+      } | null
+    },
+    initial_quantity?: number | null,
+    quantity_management_mode?: SEAT_BASED | seat_based | QUANTITY_ONLY | quantity_only | null,
+    seat_config?: {
+      seat_group_key: string,
+      add_seat_policy?: REUSE_PAYMENT | ALWAYS_INVOICE | reuse_payment | always_invoice | null
+    } | null,
+    starting_at_offset?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null,
+    duration?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null,
+    fiat_credit_type_id?: string | null,
+    custom_credit_type_id?: string | null,
+    billing_cycle_config?: {
+      invoice_placement?: ON_SCHEDULED_INVOICE | ON_USAGE_INVOICE | null,
+      billing_cycle_anchor?: SUBSCRIPTION_START | FIRST_OF_MONTH | CUSTOM_DATE | USAGE_STATEMENT_ANCHOR | null
+    } | null,
+    payment_gate_config?: {
+      payment_gate_type: STRIPE,
+      tax_type?: NONE | STRIPE | null
+    } | null
+  }[] | null,
+  contract_name?: string | null,
+  archived_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPackagesV1
+
+`packages.listPackagesV1`
+
+List all packages
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.packages.listPackagesV1({
+	limit: 1,
+	'Idempotency-Key': 'sample',
+	body: { archive_filter: 'ARCHIVED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `next_page` | `string` | No | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archive_filter?: ARCHIVED | NOT_ARCHIVED | ALL | archived | not_archived | all
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  uniqueness_key?: string | null,
+  name?: string | null,
+  rate_card_id?: string | null,
+  aliases?: {
+    name: string,
+    starting_at?: string | null,
+    ending_before?: string | null
+  }[] | null,
+  duration?: {
+    value: number,
+    unit: DAYS | WEEKS | MONTHS | YEARS
+  } | null,
+  commits: {
+    id: string,
+    type: PREPAID | POSTPAID,
+    rate_type?: COMMIT_RATE | LIST_RATE | null,
+    name?: string | null,
+    priority?: number | null,
+    product: {
+      id: string,
+      name: string
+    },
+    access_schedule?: {
+      access_type?: SPEND | QUANTITY | null,
+      credit_type: {
+        name: string,
+        id: string
+      },
+      schedule_items: {
+        id: string,
+        starting_at_offset: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        },
+        duration: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        },
+        amount: number
+      }[]
+    } | null,
+    invoice_schedule?: {
+      quantity_to_fiat_conversion_rate?: number | null,
+      credit_type: {
+        name: string,
+        id: string
+      },
+      schedule_items: {
+        id: string,
+        unit_price: number,
+        quantity: number,
+        date_offset: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        }
+      }[],
+      do_not_invoice: boolean
+    } | null,
+    description?: string | null,
+    rollover_fraction?: number | null,
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null
+  }[],
+  credits?: {
+    id: string,
+    name?: string | null,
+    description?: string | null,
+    priority?: number | null,
+    product: {
+      id: string,
+      name: string
+    },
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null,
+    access_schedule?: {
+      access_type?: SPEND | QUANTITY | null,
+      credit_type: {
+        name: string,
+        id: string
+      },
+      schedule_items: {
+        id: string,
+        starting_at_offset: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        },
+        duration: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        },
+        amount: number
+      }[]
+    } | null,
+    rate_type?: COMMIT_RATE | LIST_RATE | null
+  }[] | null,
+  overrides: {
+    id: string,
+    product?: {
+      id: string,
+      name: string
+    } | null,
+    applicable_product_tags?: string[] | null,
+    override_specifiers: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string | null> | null,
+      commit_template_ids?: string[] | null,
+      recurring_commit_template_ids?: string[] | null,
+      any_commit_or_credit_template_ids?: string[] | null,
+      billing_frequency?: MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL | WEEKLY | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[],
+    starting_at_offset: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    },
+    duration?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null,
+    entitled?: boolean | null,
+    type?: OVERWRITE | MULTIPLIER | TIERED | null,
+    priority?: number | null,
+    multiplier?: number | null,
+    overwrite_rate?: {
+      rate_type: FLAT | flat | PERCENTAGE | percentage | SUBSCRIPTION | subscription | TIERED | tiered | TIERED_PERCENTAGE | tiered_percentage | CUSTOM | custom,
+      price?: number | null,
+      quantity?: number | null,
+      is_prorated?: boolean | null,
+      tiers?: {
+        size?: number | null,
+        price: number
+      }[] | null,
+      minimum_config?: {
+        minimum: number
+      } | null,
+      custom_rate?: Record<string, JsonValue> | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null
+    } | null,
+    override_tiers?: {
+      size?: number | null,
+      multiplier: number
+    }[] | null,
+    is_commit_specific?: boolean | null,
+    target?: COMMIT_RATE | LIST_RATE | null
+  }[],
+  scheduled_charges: {
+    id: string,
+    product: {
+      id: string,
+      name: string
+    },
+    schedule: {
+      quantity_to_fiat_conversion_rate?: number | null,
+      credit_type: {
+        name: string,
+        id: string
+      },
+      schedule_items: {
+        id: string,
+        unit_price: number,
+        quantity: number,
+        date_offset: {
+          value: number,
+          unit: DAYS | WEEKS | MONTHS | YEARS
+        }
+      }[]
+    },
+    name?: string | null,
+    description?: string | null
+  }[],
+  scheduled_charges_on_usage_invoices?: ALL | null,
+  created_at: string,
+  created_by: string,
+  net_payment_terms_days?: number | null,
+  usage_statement_schedule: {
+    frequency: MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL | WEEKLY,
+    day?: FIRST_OF_MONTH | CONTRACT_START | CUSTOM_DATE | null
+  },
+  multiplier_override_prioritization?: LOWEST_MULTIPLIER | EXPLICIT | null,
+  billing_provider?: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome | null,
+  delivery_method?: direct_to_billing_provider | aws_sqs | aws_sns | null,
+  recurring_commits?: {
+    id: string,
+    name?: string | null,
+    product: {
+      id: string,
+      name: string
+    },
+    access_amount: {
+      access_type?: SPEND | QUANTITY | null,
+      unit_price: number,
+      quantity?: number | null,
+      credit_type_id: string
+    },
+    description?: string | null,
+    rollover_fraction?: number | null,
+    priority: number,
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null,
+    rate_type: COMMIT_RATE | LIST_RATE,
+    starting_at_offset: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    },
+    duration?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null,
+    commit_duration: {
+      value: number,
+      unit?: PERIODS | null
+    },
+    recurrence_frequency?: MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL | WEEKLY | DAILY | null,
+    proration?: NONE | FIRST | LAST | FIRST_AND_LAST | null,
+    anchor_date?: SUBSCRIPTION_START | FIRST_OF_MONTH | USAGE_STATEMENT_ANCHOR | CUSTOM_DATE | null,
+    subscription_config?: {
+      allocation: INDIVIDUAL | POOLED,
+      apply_seat_increase_config: {
+        is_prorated: boolean
+      },
+      subscription_template_id: string,
+      access_policy?: BILLING_PERIOD_PAID | INITIAL_BILLING_PERIOD_PAID_ONLY | null
+    } | null,
+    invoice_amount?: {
+      unit_price: number,
+      quantity: number,
+      credit_type_id: string
+    } | null,
+    proration_rounding?: {
+      access?: {
+        rounding_method: HALF_UP | FLOOR | CEILING | half_up | floor | ceiling,
+        decimal_places: number
+      } | null,
+      invoice?: {
+        rounding_method: HALF_UP | FLOOR | CEILING | half_up | floor | ceiling,
+        decimal_places: number
+      } | null
+    } | null | null
+  }[] | null,
+  recurring_credits?: {
+    id: string,
+    name?: string | null,
+    product: {
+      id: string,
+      name: string
+    },
+    access_amount: {
+      access_type?: SPEND | QUANTITY | null,
+      unit_price: number,
+      quantity?: number | null,
+      credit_type_id: string
+    },
+    description?: string | null,
+    rollover_fraction?: number | null,
+    priority: number,
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null,
+    rate_type: COMMIT_RATE | LIST_RATE,
+    starting_at_offset: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    },
+    duration?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null,
+    commit_duration: {
+      value: number,
+      unit?: PERIODS | null
+    },
+    recurrence_frequency?: MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL | WEEKLY | DAILY | null,
+    proration?: NONE | FIRST | LAST | FIRST_AND_LAST | null,
+    anchor_date?: SUBSCRIPTION_START | FIRST_OF_MONTH | USAGE_STATEMENT_ANCHOR | CUSTOM_DATE | null,
+    subscription_config?: {
+      allocation: INDIVIDUAL | POOLED,
+      apply_seat_increase_config: {
+        is_prorated: boolean
+      },
+      subscription_template_id: string,
+      access_policy?: BILLING_PERIOD_PAID | INITIAL_BILLING_PERIOD_PAID_ONLY | null
+    } | null,
+    proration_rounding?: {
+      access?: {
+        rounding_method: HALF_UP | FLOOR | CEILING | half_up | floor | ceiling,
+        decimal_places: number
+      } | null
+    } | null | null
+  }[] | null,
+  spend_threshold_configuration?: {
+    is_enabled: boolean,
+    threshold_amount: number,
+    commit: {
+      product_id: string,
+      name?: string | null,
+      description?: string | null,
+      priority?: number | null
+    },
+    payment_gate_config: {
+      payment_gate_type: NONE | STRIPE | EXTERNAL,
+      tax_type?: NONE | STRIPE | ANROK | PRECALCULATED | null,
+      stripe_config?: {
+        payment_type: INVOICE | PAYMENT_INTENT,
+        invoice_metadata?: Record<string, string> | null
+      } | null,
+      precalculated_tax_config?: {
+        tax_amount: number,
+        tax_name?: string | null
+      } | null
+    },
+    discount_configuration?: {
+      payment_fraction: number,
+      cap?: {
+        spend_tracker_alias: string,
+        amount: number
+      } | null
+    } | null
+  } | null,
+  prepaid_balance_threshold_configuration?: {
+    is_enabled: boolean,
+    threshold_amount: number,
+    recharge_to_amount: number,
+    custom_credit_type_id?: string | null,
+    commit: {
+      product_id: string,
+      name?: string | null,
+      description?: string | null,
+      priority?: number | null,
+      duration?: {
+        value: number,
+        unit: DAYS | WEEKS | MONTHS | YEARS
+      } | null,
+      rollover_fraction?: number | null,
+      rate_type?: COMMIT_RATE | commit_rate | LIST_RATE | list_rate | null,
+      applicable_product_ids?: string[] | null,
+      applicable_product_tags?: string[] | null,
+      specifiers?: {
+        product_id?: string | null,
+        product_tags?: string[] | null,
+        pricing_group_values?: Record<string, string> | null,
+        presentation_group_values?: Record<string, string> | null,
+        exclude?: {
+          product_tags?: string[] | null
+        }[] | null
+      }[] | null
+    },
+    payment_gate_config: {
+      payment_gate_type: NONE | STRIPE | EXTERNAL,
+      tax_type?: NONE | STRIPE | ANROK | PRECALCULATED | null,
+      stripe_config?: {
+        payment_type: INVOICE | PAYMENT_INTENT,
+        invoice_metadata?: Record<string, string> | null
+      } | null,
+      precalculated_tax_config?: {
+        tax_amount: number,
+        tax_name?: string | null
+      } | null
+    },
+    discount_configuration?: {
+      payment_fraction: number,
+      cap?: {
+        spend_tracker_alias: string,
+        amount: number
+      } | null
+    } | null,
+    threshold_balance_specifiers?: {
+      exclude: {
+        custom_field_filters: {
+          entity: Commit | ContractCredit | ContractCreditOrCommit,
+          key: string,
+          value: string
+        }[]
+      }[]
+    }[] | null
+  } | null,
+  spend_trackers?: {
+    alias: string,
+    credit_type_id: string,
+    reset_frequency: BILLING_PERIOD,
+    applicable_spend_specifiers: {
+      spend_type: COMMIT_PURCHASE,
+      sources: (THRESHOLD_RECHARGE | MANUAL)[],
+      discounted?: ANY | DISCOUNTED_ONLY | UNDISCOUNTED_ONLY | null
+    }[]
+  }[] | null,
+  credit_type_conversion_overrides?: {
+    id: string,
+    custom_credit_type_id: string,
+    fiat_per_custom_credit: number | null,
+    starting_at_offset: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    },
+    duration?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | null,
+    subscription_rate: {
+      billing_frequency: MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL | WEEKLY | monthly | quarterly | semi_annual | annual | weekly,
+      product: {
+        id: string,
+        name: string
+      }
+    },
+    name?: string | null,
+    description?: string | null,
+    subscription_alias?: string | null,
+    collection_schedule: ADVANCE | ARREARS | advance | arrears,
+    proration: {
+      is_prorated: boolean,
+      invoice_behavior: BILL_IMMEDIATELY | BILL_ON_NEXT_COLLECTION_DATE | bill_immediately | bill_on_next_collection_date,
+      rounding?: {
+        rounding_method: HALF_UP | FLOOR | CEILING | half_up | floor | ceiling,
+        decimal_places: number
+      } | null
+    },
+    initial_quantity?: number | null,
+    quantity_management_mode?: SEAT_BASED | seat_based | QUANTITY_ONLY | quantity_only | null,
+    seat_config?: {
+      seat_group_key: string,
+      add_seat_policy?: REUSE_PAYMENT | ALWAYS_INVOICE | reuse_payment | always_invoice | null
+    } | null,
+    starting_at_offset?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null,
+    duration?: {
+      value: number,
+      unit: DAYS | WEEKS | MONTHS | YEARS
+    } | null,
+    fiat_credit_type_id?: string | null,
+    custom_credit_type_id?: string | null,
+    billing_cycle_config?: {
+      invoice_placement?: ON_SCHEDULED_INVOICE | ON_USAGE_INVOICE | null,
+      billing_cycle_anchor?: SUBSCRIPTION_START | FIRST_OF_MONTH | CUSTOM_DATE | USAGE_STATEMENT_ANCHOR | null
+    } | null,
+    payment_gate_config?: {
+      payment_gate_type: STRIPE,
+      tax_type?: NONE | STRIPE | null
+    } | null
+  }[] | null,
+  contract_name?: string | null,
+  archived_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

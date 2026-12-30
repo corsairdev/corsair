@@ -1,0 +1,268 @@
+---
+title: "7shifts API: Tip Pools"
+sidebarTitle: "Tip Pools"
+description: "7shifts API reference for Tip Pools: 3 `sevenshifts.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDetails
+
+`tipPools.getDetails`
+
+Retrieve Tip Pool Detailed Report for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.tipPools.getDetails({
+	company_id: 1,
+	location_id: 1,
+	start_date: '2025-06-01',
+	end_date: '2025-06-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | Location ID |
+| `tip_pool_uuid` | `string` | No | The tip pool UUID, when omitted the report will return all tip pools |
+| `day_part_uuid` | `string` | No | Daypart UUID, when omitted the report will return all dayparts |
+| `start_date` | `string` | Yes | The start date in YYYY-MM-DD format |
+| `end_date` | `string` | Yes | The end date in YYYY-MM-DD format |
+| `skip_validation` | `boolean` | No | If true, the report will run even if there are unapproved or unclosed time punches |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  location_id?: number | null,
+  location_name?: string | null,
+  report_rows?: {
+    date?: string | null,
+    tip_pools?: {
+      tip_pool_uuid?: string | null,
+      tip_pool_name?: string | null,
+      unassigned_tips?: {
+        net_sales?: number | null,
+        cc_tips?: number | null,
+        cc_tips_withheld?: number | null,
+        auto_grat_tips?: number | null,
+        cash_tips?: number | null,
+        declared_tips?: number | null
+      }[] | null,
+      assigned_tips?: {
+        net_sales?: number | null,
+        cc_tips?: number | null,
+        cc_tips_withheld?: number | null,
+        auto_grat_tips?: number | null,
+        cash_tips?: number | null,
+        declared_tips?: number | null,
+        employee_id?: string | null | null,
+        user_id?: number | null | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        role_name?: string | null,
+        department_name?: string | null,
+        time_punch_id?: number | null | null,
+        clocked_in?: string | null | null,
+        clocked_out?: string | null | null,
+        approved?: boolean | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`tipPools.getSummary`
+
+Retrieve Tip Pool Summary Report for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.tipPools.getSummary({
+	company_id: 1,
+	location_id: 1,
+	start_date: '2025-06-01',
+	end_date: '2025-06-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | Location ID |
+| `tip_pool_uuid` | `string` | No | The tip pool UUID, when omitted the report will return all tip pools |
+| `day_part_uuid` | `string` | No | Daypart UUID, when omitted the report will return all dayparts |
+| `start_date` | `string` | Yes | The start date in YYYY-MM-DD format |
+| `end_date` | `string` | Yes | The end date in YYYY-MM-DD format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tip_pool_uuid?: string | null,
+  tip_pool_name?: string | null,
+  unassigned_tips?: {
+    net_sales?: number | null,
+    cc_tips?: number | null,
+    cc_tips_withheld?: number | null,
+    auto_grat_tips?: number | null,
+    cash_tips?: number | null,
+    declared_tips?: number | null,
+    hours_worked?: number | null,
+    tip_in?: number | null
+  } | null,
+  assigned_tips?: {
+    net_sales?: number | null,
+    cc_tips?: number | null,
+    cc_tips_withheld?: number | null,
+    auto_grat_tips?: number | null,
+    cash_tips?: number | null,
+    declared_tips?: number | null,
+    employee_id?: string | null | null,
+    user_id?: number | null | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    hours_worked?: number | null,
+    tip_in?: number | null,
+    tip_out?: number | null
+  }[] | null,
+  total?: {
+    hours_worked?: number | null,
+    tip_in?: number | null,
+    tip_out?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSettings
+
+`tipPools.listSettings`
+
+Retrieve Tip Pool Settings for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.tipPools.listSettings({ company_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | null | null,
+  company_id?: number | null,
+  location_id?: number | null,
+  day_part_uuids?: string[] | null | null,
+  contribution_type?: string | null,
+  distribution_type?: string | null,
+  sales_tip_percentage?: number | null | null,
+  unmapped_contribution_method?: string | null | null,
+  unmapped_contribution_filters?: {
+    uuid?: string | null | null,
+    tip_pool_settings_uuid?: string | null | null,
+    filter_type?: string | null,
+    filter_value?: string | null | null,
+    filter_name?: string | null
+  }[] | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  tip_pool_stakeholders?: {
+    uuid?: string | null | null,
+    tip_pool_settings_uuid?: string | null | null,
+    stakeholder_type?: string | null,
+    stakeholder_subtype?: string | null,
+    role_id?: number | null | null,
+    department_id?: number | null | null,
+    stake_amount?: number | null | null,
+    contribution_method?: string | null | null,
+    filters?: {
+      uuid?: string | null | null,
+      tip_pool_stakeholder_uuid?: string | null | null,
+      tip_pool_settings_uuid?: string | null | null,
+      filter_type?: string | null,
+      filter_value?: string | null | null,
+      filter_name?: string | null
+    }[] | null
+  }[] | null,
+  tip_pool_contributions?: {
+    uuid?: string | null | null,
+    tip_pool_settings_uuid?: string | null | null,
+    source?: string | null
+  }[] | null,
+  tip_pool_cadence_settings?: {
+    uuid?: string | null | null,
+    tip_pool_settings_uuid?: string | null | null,
+    cadence_type?: string | null,
+    period_start_date?: string | null | null
+  } | null | null,
+  created?: string | null,
+  modified?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

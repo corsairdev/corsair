@@ -1,7 +1,6 @@
 import { defineOp } from './factory';
 
 export const find = defineOp('findEvent');
-export const queryEventsGraphql = defineOp('queryEventsGraphql');
 export const bulkDeleteRsvpsByFilter = defineOp('bulkDeleteRsvpsByFilter');
 export const bulkDeleteTicketDefinitions = defineOp(
 	'bulkDeleteTicketDefinitions',
@@ -19,7 +18,6 @@ export const bulkUnassignFromCategories = defineOp(
 
 export const EventsEndpoints = {
 	find,
-	queryEventsGraphql,
 	bulkDeleteRsvpsByFilter,
 	bulkDeleteTicketDefinitions,
 	deleteTicketCheckIn,

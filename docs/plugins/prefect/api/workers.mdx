@@ -1,0 +1,120 @@
+---
+title: "Prefect API: Workers"
+sidebarTitle: "Workers"
+description: "Prefect API reference for Workers: 2 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`workers.list`
+
+List the workers of a work pool and when they last reported. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.workers.list({
+	work_pool_name: 'my-pool',
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_pool_name` | `string \| number` | Yes | The work pool name |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workers?: {
+    operator?: and_ | or_,
+    last_heartbeat_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    status?: {
+      any_?: (ONLINE | OFFLINE)[] | null,
+      not_any_?: (ONLINE | OFFLINE)[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      like_?: string | null
+    } | null
+  } | null,
+  sort?: NAME_ASC | NAME_DESC | LAST_HEARTBEAT_ASC | LAST_HEARTBEAT_DESC | STATUS_ASC | STATUS_DESC | CLIENT_VERSION_ASC | CLIENT_VERSION_DESC,
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  work_pool_id?: string | number | null,
+  last_heartbeat_time?: string | null | null,
+  status?: string | null,
+  heartbeat_interval_seconds?: number | string | null | null,
+  client_version?: string | null | null,
+  metadata_?: Record<string, JsonValue> | null | null,
+  created_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`workers.remove`
+
+Delete a worker's record. A worker that is still running registers again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.workers.remove({ work_pool_name: 'my-pool', name: 'worker-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_pool_name` | `string \| number` | Yes | The work pool name |
+| `name` | `string \| number` | Yes | The work pool's worker name |
+
+
+
+**Output:** `null`
+
+
+---
+

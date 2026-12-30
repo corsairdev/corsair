@@ -5,12 +5,14 @@
   "npmPackageName": "@corsair-dev/posthog",
   "authTypes": ["api_key"],
   "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
   "counts": {
-    "api": 71,
+    "api": 80,
     "webhooks": 1,
     "db": 1
   },
   "docsUrl": "https://posthog.com/docs",
+  "category": "analytics",
   "auth": [
     {
       "authType": "api_key",
@@ -18,6 +20,20 @@
       "accountFields": ["api_key", "webhook_signature", "project_id"]
     }
   ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "example": "phx_abcdefghijklmnop"
+      },
+      "project_id": {
+        "needed_for": "calls that don't name a project",
+        "example": "12345"
+      }
+    },
+    "check": {
+      "op": "projects.list"
+    }
+  },
   "api": [
     {
       "path": "posthog.api.actions.create",
@@ -913,6 +929,62 @@
       }
     },
     {
+      "path": "posthog.api.cohorts.persons",
+      "shortPath": "cohorts.persons",
+      "description": "List the people in a cohort",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: string | number, uuid?: string, name?: string | null, distinct_ids?: string[], properties?: Record<string, any>, created_at?: string | null, last_seen_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
       "path": "posthog.api.cohorts.update",
       "shortPath": "cohorts.update",
       "description": "Update a cohort (name, description, rules)",
@@ -1450,6 +1522,208 @@
       }
     },
     {
+      "path": "posthog.api.errorTracking.issuesEvents",
+      "shortPath": "errorTracking.issuesEvents",
+      "description": "Read an error's occurrences, each with its stack trace, page, browser and recorded session",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_test_accounts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_direction",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(exception | stacktrace | code_variables | environment | release | navigation | correlation | diagnostics)[]"
+          },
+          {
+            "key": "only_app_frames",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ uuid?: string, timestamp?: string | null, distinct_id?: string | null, properties?: Record<string, any> }[]"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "nextOffset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "posthog.api.errorTracking.issuesGet",
+      "shortPath": "errorTracking.issuesGet",
+      "description": "Get one error: how often it happens, to how many people, its trend, and the code it came from",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_test_accounts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "breakdown",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "top_in_app_frame",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "impact",
+            "optional": true,
+            "type": "{ occurrences?: number | null, users?: number | null, sessions?: number | null } | null"
+          },
+          {
+            "key": "trend",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "breakdown",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
       "path": "posthog.api.errorTracking.issuesList",
       "shortPath": "errorTracking.issuesList",
       "description": "List error tracking issues with occurrence, user and session counts",
@@ -1531,6 +1805,82 @@
             "key": "offset",
             "optional": true,
             "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "posthog.api.errorTracking.issuesUpdate",
+      "shortPath": "errorTracking.issuesUpdate",
+      "description": "Resolve, suppress or reopen an error, or change its severity, name or description",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | resolved | suppressed"
+          },
+          {
+            "key": "resolved_until",
+            "optional": true,
+            "type": "next_occurrence | new_release"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "low | medium | high | critical | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
           }
         ]
       }
@@ -4646,6 +4996,77 @@
       }
     },
     {
+      "path": "posthog.api.sessionRecordings.consoleLogs",
+      "shortPath": "sessionRecordings.consoleLogs",
+      "description": "List the browser console messages in a session recording",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "info | warn | error"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ timestamp?: string | null, level?: string, message?: string, truncated?: boolean }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "console_log_capture_enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "logs_expired",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
       "path": "posthog.api.sessionRecordings.get",
       "shortPath": "sessionRecordings.get",
       "description": "Get session recording metadata",
@@ -4778,6 +5199,71 @@
             "key": "person_uuid",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "session_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "distinct_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "console_log_filters",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "having_predicates",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "operand",
+            "optional": true,
+            "type": "AND | OR"
+          },
+          {
+            "key": "filter_test_accounts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hide_viewed_recordings",
+            "optional": true,
+            "type": "current-user | any-user"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_direction",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
           }
         ]
       },
@@ -4798,6 +5284,209 @@
             "key": "next",
             "optional": true,
             "type": "string | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "posthog.api.sessionRecordings.snapshots",
+      "shortPath": "sessionRecordings.snapshots",
+      "description": "Read a session recording's raw rrweb events, or list the parts it is stored in",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_blob_key",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end_blob_key",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sources: { source: string, blob_key: string, start_timestamp?: string | null, end_timestamp?: string | null }[] } | { events: { window_id: string, event: any }[], skipped_events: number }"
+      }
+    },
+    {
+      "path": "posthog.api.sessionRecordings.summaries",
+      "shortPath": "sessionRecordings.summaries",
+      "description": "Read PostHog's AI summaries and scan results for a session recording",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scan_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: string, session_id?: string, status?: string, summary_line?: string | null, scanner_result?: any, error_reason?: string | null, completed_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "posthog.api.sessionRecordings.summarize",
+      "shortPath": "sessionRecordings.summarize",
+      "description": "Start PostHog's AI summary of a session recording (uses PostHog credits)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "started",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "scan_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ session_id?: string, scan_outcome?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "posthog.api.sessionRecordings.timeline",
+      "shortPath": "sessionRecordings.timeline",
+      "description": "Watch a session recording: the pages, clicks, typing, on-screen text and failed or slow requests in it, in order",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_blob_key",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_steps",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "steps",
+            "optional": false,
+            "type": "{ at: string, seconds: number, tab: number, type: page | screen | click | input | tab_hidden | tab_visible | console | request_failed | request_slow, text?: string, element?: string, x?: number, y?: number, status?: number, ms?: number }[]"
+          },
+          {
+            "key": "next_blob_key",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "skipped_events",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "foreign_elements",
+            "optional": false,
+            "type": "string[]"
           }
         ]
       }

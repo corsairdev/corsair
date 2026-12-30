@@ -1,0 +1,407 @@
+---
+title: "impact.com API: Partner Programs"
+sidebarTitle: "Partner Programs"
+description: "impact.com API reference for Partner Programs: 6 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`partnerPrograms.get`
+
+Read one program the partner has joined.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.partnerPrograms.get({ CampaignId: '1017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | Unique identifier for the program. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AdvertiserId` | `number \| string \| null` | No | — |
+| `AdvertiserName` | `string \| null` | No | — |
+| `AdvertiserUrl` | `string \| null` | No | — |
+| `CampaignId` | `number \| string \| null` | No | — |
+| `CampaignName` | `string \| null` | No | — |
+| `CampaignUrl` | `string \| null` | No | — |
+| `CampaignDescription` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `ShippingRegions` | `string[] \| null` | No | — |
+| `CampaignLogoUri` | `string \| null` | No | — |
+| `PublicTermsUri` | `string \| null` | No | — |
+| `ContractStatus` | `string \| null` | No | — |
+| `ContractUri` | `string \| null` | No | — |
+| `TrackingLink` | `string \| null` | No | — |
+| `HasStandDownPolicy` | `string \| null` | No | — |
+| `AllowsDeeplinking` | `string \| null` | No | — |
+| `DeeplinkDomains` | `string[] \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## getLogo
+
+`partnerPrograms.getLogo`
+
+Download the logo of a program.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.partnerPrograms.getLogo({ CampaignId: '1017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | Unique identifier for the program. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getStore
+
+`partnerPrograms.getStore`
+
+Read one shop with its product groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.partnerPrograms.getStore({ Id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | Unique identifier for the store. |
+| `ShowAutoCreatedGroups` | `TRUE \| FALSE` | No | When `TRUE` (the default), the response includes groups that impact.com auto-generated for the storefront. Set to `FALSE` to return only brand-curated groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `NumberOfGroups` | `string \| null` | No | — |
+| `DateLastUpdated` | `string \| null` | No | — |
+| `StoreUri` | `string \| null` | No | — |
+| `StoreAvatar` | `string \| null` | No | — |
+| `StoreBanner` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+| `Groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Groups full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  NumberOfProducts?: string | null,
+  DateLastUpdated?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  Status?: string | null,
+  CatalogId?: number | string | null,
+  Uri?: string | null,
+  ItemsUri?: string | null,
+  GroupProductPreview?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`partnerPrograms.list`
+
+List the programs the partner has joined.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.partnerPrograms.list({ Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InsertionOrderStatus` | `Active \| Expired` | No | Filter the result to programs whose contract has the specified status. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Campaigns` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Campaigns full type">
+
+```text
+{
+  AdvertiserId?: number | string | null,
+  AdvertiserName?: string | null,
+  AdvertiserUrl?: string | null,
+  CampaignId?: number | string | null,
+  CampaignName?: string | null,
+  CampaignUrl?: string | null,
+  CampaignDescription?: string | null,
+  Type?: string | null,
+  ShippingRegions?: string[] | null,
+  CampaignLogoUri?: string | null,
+  PublicTermsUri?: string | null,
+  ContractStatus?: string | null,
+  ContractUri?: string | null,
+  TrackingLink?: string | null,
+  HasStandDownPolicy?: string | null,
+  AllowsDeeplinking?: string | null,
+  DeeplinkDomains?: string[] | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoreItems
+
+`partnerPrograms.listStoreItems`
+
+List the products in a group of a shop.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.partnerPrograms.listStoreItems({ Id: '1001', GroupId: '21', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | Unique identifier for the store containing the group. |
+| `GroupId` | `number \| string` | Yes | Unique identifier for the group whose items you want to list. |
+| `Query` | `string` | No | Narrows the list by attribute (e.g., `CurrentPrice > 10.00`). |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Id?: number | string | null,
+  CatalogId?: number | string | null,
+  CampaignId?: number | string | null,
+  CampaignName?: string | null,
+  CatalogItemId?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  MultiPack?: string | null,
+  Bullets?: string[] | null,
+  Labels?: string[] | null,
+  Manufacturer?: string | null,
+  Url?: string | null,
+  MobileUrl?: string | null,
+  ImageUrl?: string | null,
+  ProductBid?: string | null,
+  AdditionalImageUrls?: string[] | null,
+  Promotions?: string[] | null,
+  CurrentPrice?: string | null,
+  OriginalPrice?: string | null,
+  DiscountPercentage?: string | null,
+  Currency?: string | null,
+  StockAvailability?: string | null,
+  EstimatedShipDate?: string | null,
+  LaunchDate?: string | null,
+  ExpirationDate?: string | null,
+  Gtin?: string | null,
+  GtinType?: string | null,
+  Asin?: string | null,
+  Mpn?: string | null,
+  ShippingRate?: string | null,
+  ShippingWeight?: string | null,
+  ShippingWeightUnit?: string | null,
+  ShippingLength?: string | null,
+  ShippingWidth?: string | null,
+  ShippingHeight?: string | null,
+  ShippingLengthUnit?: string | null,
+  ShippingLabel?: string | null,
+  Category?: string | null,
+  SubCategory?: string | null,
+  AdvertiserFormatCategories?: string[] | null,
+  OriginalFormatCategory?: string | null,
+  OriginalFormatCategoryId?: number | string | null,
+  ParentName?: string | null,
+  ParentSku?: string | null,
+  IsParent?: boolean | null,
+  ItemGroupId?: number | string | null,
+  Colors?: string[] | null,
+  Material?: string | null,
+  Pattern?: string | null,
+  Size?: string | null,
+  SizeUnit?: string | null,
+  Weight?: string | null,
+  WeightUnit?: string | null,
+  Condition?: string | null,
+  AgeGroup?: string | null,
+  AgeRangeMin?: string | null,
+  AgeRangeMax?: string | null,
+  AgeRangeUnit?: string | null,
+  Gender?: string | null,
+  Adult?: string | null,
+  Text1?: string | null,
+  Text2?: string | null,
+  Text3?: string | null,
+  Numeric1?: string | null,
+  Numeric2?: string | null,
+  Numeric3?: string | null,
+  Money1?: string | null,
+  Money2?: string | null,
+  Money3?: string | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStores
+
+`partnerPrograms.listStores`
+
+List the shops of brands the partner can promote.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.partnerPrograms.listStores({ Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Stores` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Stores full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  NumberOfGroups?: string | null,
+  DateLastUpdated?: string | null,
+  StoreUri?: string | null,
+  StoreAvatar?: string | null,
+  StoreBanner?: string | null,
+  Uri?: string | null,
+  Groups?: {
+    Id?: number | string | null,
+    Name?: string | null,
+    NumberOfProducts?: string | null,
+    DateLastUpdated?: string | null,
+    StartDate?: string | null,
+    EndDate?: string | null,
+    Status?: string | null,
+    CatalogId?: number | string | null,
+    Uri?: string | null,
+    ItemsUri?: string | null,
+    GroupProductPreview?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

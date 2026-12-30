@@ -1,11 +1,17 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { UnfinishedDraftError, UploadPieceError } from './client';
 
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 429) {
-				return true;
+			// A status is sure. Only without one is the message read: a byte count or an id can hold the digits 429.
+			if (error instanceof ApiError) return error.status === 429;
+			if (
+				error instanceof UnfinishedDraftError ||
+				error instanceof UploadPieceError
+			) {
+				return false;
 			}
 			const errorMessage = error.message.toLowerCase();
 			return (

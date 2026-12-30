@@ -11,6 +11,7 @@
     "db": 0
   },
   "docsUrl": "https://fal.ai/docs/documentation",
+  "category": "ai",
   "auth": [
     {
       "authType": "api_key",
@@ -18,6 +19,24 @@
       "accountFields": ["api_key", "webhook_signature", "user_id"]
     }
   ],
+  "connect": {
+    "key_help": {
+      "url": "https://fal.ai/dashboard/keys",
+      "label": "Create a key in fal",
+      "steps": "Choose Create Key with the API preset and paste it here. Pick FULL instead if your agent should also read usage and billing. fal shows the key once."
+    },
+    "fields": {
+      "user_id": {
+        "optional": true
+      }
+    },
+    "check": {
+      "op": "models.search",
+      "args": {
+        "limit": 1
+      }
+    }
+  },
   "api": [
     {
       "path": "fal.api.account.billing",
@@ -47,27 +66,34 @@
     {
       "path": "fal.api.files.upload",
       "shortPath": "files.upload",
-      "description": "Upload a file to fal storage and get a public URL to pass as a model input",
+      "description": "Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input",
       "riskLevel": "write",
       "input": {
         "kind": "object",
         "fields": [
           {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 90 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or contentBase64."
+          },
+          {
             "key": "contentBase64",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The file’s bytes, base64 encoded (a data: URL prefix is fine)."
+            "description": "The file’s bytes, base64 encoded (a data: URL prefix is fine), in place of file. Needs contentType."
           },
           {
             "key": "contentType",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "MIME type, for example image/png or audio/wav."
+            "description": "MIME type, for example image/png or audio/wav. With file, defaults to the file’s own type."
           },
           {
             "key": "fileName",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Defaults to the file’s own name."
           }
         ]
       },

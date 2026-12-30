@@ -1,0 +1,63 @@
+displayName: Facebook Lead Ads
+domain: facebook.com
+category: marketing
+description: "Read Facebook Page lead forms, submissions and disclaimer choices, and receive signed lead notifications."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: "Page access token", required: true }
+  check:
+    op: connection.get
+    args: {}
+overviewNote: |
+  Use a Page access token as `api_key` or register a Facebook Login app and connect with `oauth_2`. Facebook Login issues a user token. Use `pages.list` to find the Page and `permissions.list` to check grants. Page operations use the selected Page's access token internally. Facebook Login does not supply an OAuth refresh token. Reconnect when the grant expires or is revoked. The connection check tests token validity only.
+
+  Use an advertiser with the Page's ADVERTISE task and the relevant [Leads Access Manager permissions](https://developers.facebook.com/docs/graph-api/reference/has-lead-access/). Meta requires App Review for production lead retrieval. Default OAuth permissions are `pages_show_list`, `pages_read_engagement`, `leads_retrieval`, `pages_manage_ads` and `ads_management` for lead and ad attribution access. Use `scopes` to narrow those grants. For subscriptions add `pages_manage_metadata`. Permission to view a Page does not guarantee lead access.
+
+  Use `forms.list` to get a form ID, then `leads.list` to review submissions. Pass `paging.cursors.after` as `after` or `paging.cursors.before` as `before`. The SDK omits pagination URLs because they can contain credentials. Stop on an empty page, absent cursor or repeated cursor. Set `includeAnswers` only when authorized to retrieve personal data. A form submission alone is not marketing permission. Check the actual disclosures and each `custom_disclaimer_responses` choice. Meta can return an empty string for an unchecked box. Never treat a missing choice as consent. Respect Meta's Lead Ad Terms and the purpose disclosed to the person.
+
+  For [lead webhooks](https://developers.facebook.com/docs/graph-api/webhooks/getting-started/webhooks-for-leadgen), configure a dedicated app's Page callback and select `leadgen`. Store the account's `webhook_signature` as JSON with three string fields, `pageId`, `appSecret` and a separate random `verifyToken`. The default account can use `webhookSecret` with the same JSON. Enter only the verify token in the dashboard. Use the contract's `handshake` for the GET challenge, preserving the plain response. Forward original POST bytes and `X-Hub-Signature-256`. Use `subscriptions.enable` once for this Page after configuring the callback. App-wide callback registration and removal are manual because other Pages can share the same app.
+
+  Each connection accepts deliveries for its configured Page only. Use a separate app for independently routed callbacks. The `leads.created` event includes identifiers and timestamps only. Deduplicate by Page and leadgen ID before calling `leads.get`. A test submission can also trigger this workflow. Use synthetic test data and disable downstream actions first.
+examples:
+  read:
+    path: leads.list
+    title: Find Page form submissions in a time range
+    args: {"pageId":"153125381133","formId":"12312312312","limit":20,"after":"cursor_2","since":1761945743,"until":1762032143}
+  write:
+    path: forms.create
+    title: Create a form with a separate optional consent choice
+    args: {"pageId":"153125381133","name":"Product information","questions":[{"type":"EMAIL","key":"email"}],"privacy_policy":{"url":"https://example.com/privacy"},"follow_up_action_url":"https://example.com/thanks","custom_disclaimer":{"title":"Email preferences","body":{"text":"Choose how we may contact you."},"checkboxes":[{"key":"updates","text":"Send me product news","is_required":false}]}}
+apiExamples:
+  connection.get:
+    args: {}
+  pages.list:
+    args: {"limit":20,"after":"cursor_2"}
+  permissions.list:
+    args: {"limit":20,"after":"cursor_2"}
+  pages.checkAccess:
+    args: {"pageId":"153125381133","userId":"1002","appId":"7209"}
+  forms.list:
+    args: {"pageId":"153125381133","limit":20,"after":"cursor_2"}
+  forms.get:
+    args: {"pageId":"153125381133","formId":"12312312312"}
+  forms.create:
+    args: {"pageId":"153125381133","name":"Product information","questions":[{"type":"EMAIL","key":"email"}],"privacy_policy":{"url":"https://example.com/privacy"},"follow_up_action_url":"https://example.com/thanks","custom_disclaimer":{"title":"Email preferences","body":{"text":"Choose how we may contact you."},"checkboxes":[{"key":"updates","text":"Send me product news","is_required":false}]}}
+  forms.setStatus:
+    args: {"pageId":"153125381133","formId":"12312312312","status":"ARCHIVED"}
+  leads.list:
+    args: {"pageId":"153125381133","formId":"12312312312","limit":20,"after":"cursor_2","since":1761945743,"until":1762032143}
+  leads.get:
+    args: {"pageId":"153125381133","leadId":"1231231231","includeAnswers":true,"attribution":["ad_id"]}
+  leads.disclaimers:
+    args: {"pageId":"153125381133","leadId":"1231231231"}
+  testLeads.list:
+    args: {"pageId":"153125381133","formId":"12312312312","limit":1}
+  testLeads.create:
+    args: {"pageId":"153125381133","formId":"12312312312","field_data":[{"name":"email","values":["test@example.com"]}],"custom_disclaimer_responses":[{"checkbox_key":"updates","is_checked":false}]}
+  testLeads.delete:
+    args: {"pageId":"153125381133","testLeadId":"1231231231"}
+  subscriptions.list:
+    args: {"pageId":"153125381133","limit":20,"after":"cursor_2"}
+  subscriptions.enable:
+    args: {"pageId":"153125381133"}

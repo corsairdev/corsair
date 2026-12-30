@@ -42,13 +42,13 @@ pnpm add @corsair-dev/elevenlabs
 | `music.separateStems` | `elevenlabs.api.music.separateStems` | `write` | Split a song into stems, returned as a zip; spends credits by audio length. |
 | `singleUseTokens.create` | `elevenlabs.api.singleUseTokens.create` | `write` | Mint a single-use token, valid 15 minutes, to give a client instead of the API key. |
 | `soundEffects.generate` | `elevenlabs.api.soundEffects.generate` | `write` | Generate a sound effect from a description; spends credits by duration. ElevenLabs keeps no copy, so the audio comes back in the result. |
-| `speechToText.convert` | `elevenlabs.api.speechToText.convert` | `write` | Transcribe audio or video from a URL or a base64 file; spends credits by audio length. With webhook true it returns at once and delivers the transcript by webhook. |
+| `speechToText.convert` | `elevenlabs.api.speechToText.convert` | `write` | Transcribe audio or video from a file (file: a public URL, or {base64} for a small one) or a page such as YouTube (sourceUrl); spends credits by audio length. With webhook true it returns at once and delivers the transcript by webhook. |
 | `speechToText.deleteTranscript` | `elevenlabs.api.speechToText.deleteTranscript` | `destructive` | Delete a stored transcript, for good. |
 | `speechToText.getTranscript` | `elevenlabs.api.speechToText.getTranscript` | `read` | Read a transcript by the transcription_id speechToText.convert returned. |
 | `textToDialogue.convert` | `elevenlabs.api.textToDialogue.convert` | `write` | Turn lines spoken by several voices into one audio clip; spends credits by text length. |
 | `textToSpeech.convert` | `elevenlabs.api.textToSpeech.convert` | `write` | Turn text into speech; spends credits by text length. Returns the audio as base64 with its history item id; set includeContent false to keep a long clip out of the result and read it later with history.getAudio. |
 | `textToSpeech.convertWithTimestamps` | `elevenlabs.api.textToSpeech.convertWithTimestamps` | `write` | Turn text into speech with the start and end time of each character; spends credits by text length. Same audio fields as textToSpeech.convert. |
-| `voiceChanger.convert` | `elevenlabs.api.voiceChanger.convert` | `write` | Say the same thing in a different voice, from a base64 audio file; spends credits by audio length. |
+| `voiceChanger.convert` | `elevenlabs.api.voiceChanger.convert` | `write` | Say the same thing in a different voice, from an audio file (file: a public URL, or {base64} for a small one); spends credits by audio length. |
 | `voiceDesign.create` | `elevenlabs.api.voiceDesign.create` | `write` | Save a designed preview as a voice in this account; uses a voice slot. |
 | `voiceDesign.design` | `elevenlabs.api.voiceDesign.design` | `write` | Generate voice previews from a description; spends credits. Hear one with voiceDesign.getPreview, then pass its generated_voice_id to voiceDesign.create. |
 | `voiceDesign.getPreview` | `elevenlabs.api.voiceDesign.getPreview` | `read` | Read a preview's audio by its generated_voice_id, without generating again. Subject to a size limit you can raise with maxBytes. |
@@ -70,22 +70,6 @@ Auth: API key. Corsair prompts your tenant for credentials on first use.
 ## Webhooks
 
 Handles 8 webhook events. See the reference for payloads and `webhookHooks`.
-
-## Audio in results
-
-Audio comes back as base64 in `contentBase64`, with `contentType`, `byteLength`, `requestId`, `traceId`, `characterCost` and `historyItemId`. Speech operations can leave it out with `includeContent: false`, and do so on their own above `maxBytes` (default 700000 bytes); `contentOmitted` says why and `history.getAudio` brings it back. Sound effects, music, stems and isolation have no history item, so their output always comes back, up to 50 MB. Voice previews never come back inline; `voiceDesign.getPreview` reads one by its id.
-
-## Time and size on Corsair's cloud
-
-A script there has a 25 s wall and can return at most 1,000,000 bytes. For what we timed, size is the first limit. Single runs on 2026-11-08: a 10 s sound effect took 2.1 s, 530 characters of speech 1.1 s (eleven_flash_v2_5) and 1.7 s (eleven_multilingual_v2), and 15, 30 and 60 s of music took 3.9, 4.6 and 6.9 s. Music's default format is about 24 KB/s, so its base64 passes the cap at about 31 s. Ask for a lower-bitrate `outputFormat` (`mp3_22050_32` gave 4.05 KB/s in one run), or pass `contentBase64` to the next operation in the same script and return only the metadata. We did not time long transcription, isolation, voice changer or stems.
-
-## Retries
-
-ElevenLabs has no idempotency keys, so a repeated generation bills again. By default a generation is retried only when ElevenLabs refused it before running it: a 429 with `rate_limit_exceeded`, `concurrent_limit_exceeded`, `system_busy` or the older `too_many_concurrent_requests`, at most 3 times, waiting as `Retry-After` says. Over 30 s of `Retry-After` it doesn't wait and you get the 429. It never retries a generation on a 5xx, a timeout, a network failure or any other 429. Reads retry any 429 under the same rules, and a 5xx at most 2 times. A custom handler in `errorHandlers` can change this, including retrying a generation after a 5xx, which can bill twice.
-
-## Not covered
-
-Left out on purpose: Studio and projects, professional voice training, instant voice cloning from files (consent and verification concerns), websockets, realtime and Speech Engine, streaming variants (an operation returns one value), phone numbers and outbound calls, workspace admin, SMB, and Flows.
 
 ## Reference
 

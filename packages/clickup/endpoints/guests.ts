@@ -30,7 +30,7 @@ export async function get(
 ): Promise<GuestsGetResponse> {
 	const response = await makeClickupRequest<GuestsGetResponse>(
 		`team/${input.team_id}/guest/${input.guest_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -50,7 +50,7 @@ export async function invite(
 	const { team_id, ...body } = input;
 	const response = await makeClickupRequest<GuestsInviteResponse>(
 		`team/${team_id}/guest`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -70,7 +70,7 @@ export async function update(
 	const { team_id, guest_id, ...body } = input;
 	const response = await makeClickupRequest<GuestsUpdateResponse>(
 		`team/${team_id}/guest/${guest_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -89,7 +89,7 @@ export async function remove(
 ): Promise<GuestsRemoveResponse> {
 	const response = await makeClickupRequest<GuestsRemoveResponse>(
 		`team/${input.team_id}/guest/${input.guest_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -109,7 +109,7 @@ export async function addToTask(
 	const { task_id, guest_id, custom_task_ids, team_id, ...body } = input;
 	const response = await makeClickupRequest<GuestsAddToTaskResponse>(
 		`task/${task_id}/guest/${guest_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body, query: { custom_task_ids, team_id } },
 	);
 
@@ -129,7 +129,7 @@ export async function removeFromTask(
 	const { task_id, guest_id, ...query } = input;
 	const response = await makeClickupRequest<GuestsRemoveFromTaskResponse>(
 		`task/${task_id}/guest/${guest_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', query },
 	);
 
@@ -149,7 +149,7 @@ export async function addToList(
 	const { list_id, guest_id, ...body } = input;
 	const response = await makeClickupRequest<GuestsAddToListResponse>(
 		`list/${list_id}/guest/${guest_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -168,7 +168,7 @@ export async function removeFromList(
 ): Promise<GuestsRemoveFromListResponse> {
 	const response = await makeClickupRequest<GuestsRemoveFromListResponse>(
 		`list/${input.list_id}/guest/${input.guest_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -188,7 +188,7 @@ export async function addToFolder(
 	const { folder_id, guest_id, ...body } = input;
 	const response = await makeClickupRequest<GuestsAddToFolderResponse>(
 		`folder/${folder_id}/guest/${guest_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -207,7 +207,7 @@ export async function removeFromFolder(
 ): Promise<GuestsRemoveFromFolderResponse> {
 	const response = await makeClickupRequest<GuestsRemoveFromFolderResponse>(
 		`folder/${input.folder_id}/guest/${input.guest_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 

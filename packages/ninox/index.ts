@@ -6,12 +6,18 @@ import type {
 	CorsairPluginContext,
 	KeyBuilderContext,
 	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { Records, Structure, Workspace } from './endpoints';
+import {
+	ninoxGeneratedEndpointMeta,
+	ninoxGeneratedEndpointSchemas,
+	ninoxGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import type {
 	NinoxEndpointInputs,
 	NinoxEndpointOutputs,
@@ -27,19 +33,44 @@ export type NinoxPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** A Ninox workspace API key, from the workspace's integration settings. */
 	key?: string;
+	/**
+	 * The workspace the key belongs to. A Ninox key works in that workspace only,
+	 * so every call uses it unless the input names another. Without it, the
+	 * connection's saved `workspace_id` is used.
+	 */
+	workspaceId?: string;
 	hooks?: InternalNinoxPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof ninoxEndpointsNested>;
 };
 
+// A Ninox key is scoped to one workspace and no route lists workspaces, so the
+// workspace id is saved beside the key when the account connects.
+export const ninoxAuthConfig = {
+	api_key: {
+		account: ['workspace_id'] as const,
+	},
+} as const satisfies PluginAuthConfig;
+
 export type NinoxContext = CorsairPluginContext<
 	typeof NinoxSchema,
-	NinoxPluginOptions
+	NinoxPluginOptions,
+	undefined,
+	typeof ninoxAuthConfig
 >;
 
-export type NinoxKeyBuilderContext = KeyBuilderContext<NinoxPluginOptions>;
+export type NinoxKeyBuilderContext = KeyBuilderContext<
+	NinoxPluginOptions,
+	typeof ninoxAuthConfig
+>;
 
 export type NinoxBoundEndpoints = BindEndpoints<typeof ninoxEndpointsNested>;
+
+export type {
+	NinoxOperationId,
+	NinoxOperationInputs,
+	NinoxOperationOutputs,
+} from './endpoints/generated/operation-types';
 
 type NinoxEndpoint<K extends keyof NinoxEndpointOutputs> = CorsairEndpoint<
 	NinoxContext,
@@ -69,7 +100,7 @@ export type NinoxEndpoints = {
 	scriptExecute: NinoxEndpoint<'scriptExecute'>;
 };
 
-export const ninoxEndpointsNested = {
+const handWrittenEndpointsNested = {
 	workspace: {
 		get: Workspace.get,
 	},
@@ -105,7 +136,26 @@ export const ninoxEndpointsNested = {
 	},
 } as const;
 
+// The rest of Ninox's API, generated from its OpenAPI description
+// (endpoints/generated): field and table settings, triggers, form layout,
+// reports and print layouts, module definitions, views, pages, scripts,
+// widgets, roles and webhooks. A route a hand-written operation already calls
+// is not generated again, so those 19 keep their names and inputs.
+const generated = ninoxGeneratedEndpointsNested;
+const legacy = handWrittenEndpointsNested;
+export const ninoxEndpointsNested = {
+	...generated,
+	...legacy,
+	modules: { ...generated.modules, ...legacy.modules },
+	tables: { ...generated.tables, ...legacy.tables },
+	fields: { ...generated.fields, ...legacy.fields },
+	records: { ...generated.records, ...legacy.records },
+	views: { ...generated.views, ...legacy.views },
+	scripts: { ...generated.scripts, ...legacy.scripts },
+} as const;
+
 export const ninoxEndpointSchemas = {
+	...ninoxGeneratedEndpointSchemas,
 	'workspace.get': {
 		input: NinoxEndpointInputSchemas.workspaceGet,
 		output: NinoxEndpointOutputSchemas.workspaceGet,
@@ -187,6 +237,7 @@ export const ninoxEndpointSchemas = {
 const defaultAuthType = 'api_key' as const;
 
 const ninoxEndpointMeta = {
+	...ninoxGeneratedEndpointMeta,
 	'workspace.get': {
 		riskLevel: 'read',
 		description: 'Read the workspace and the modules in it',
@@ -286,7 +337,8 @@ export type BaseNinoxPlugin<T extends NinoxPluginOptions> = CorsairPlugin<
 	typeof ninoxEndpointsNested,
 	{},
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof ninoxAuthConfig
 >;
 
 export type InternalNinoxPlugin = BaseNinoxPlugin<NinoxPluginOptions>;
@@ -303,6 +355,7 @@ export function ninox<const T extends NinoxPluginOptions>(
 	};
 	return {
 		id: 'ninox',
+		authConfig: ninoxAuthConfig,
 		schema: NinoxSchema,
 		options: options,
 		hooks: options.hooks,

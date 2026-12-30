@@ -1,0 +1,128 @@
+---
+title: "YouTube API: Search"
+sidebarTitle: "Search"
+description: "YouTube API reference for Search: 1 `youtube.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [YouTube API reference](/plugins/youtube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## youtube
+
+`search.youtube`
+
+Search YouTube for videos, channels and playlists, by words, channel, date, length, region or live state
+
+**Risk:** `read`
+
+```ts
+await corsair.youtube.api.search.youtube({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Search query. Optional with another filter, such as channelId. |
+| `part` | `string` | No | — |
+| `type` | `string` | No | Resource type to search (video, channel, playlist). forMine, eventType and the video filters set it to video. |
+| `channelId` | `string` | No | Only from this channel |
+| `forMine` | `boolean` | No | Only the signed-in channel's own videos |
+| `order` | `date \| rating \| relevance \| title \| videoCount \| viewCount` | No | Sort order. YouTube starts with relevance. |
+| `publishedAfter` | `string` | No | Only from this time on, e.g. 2026-12-01T00:00:00Z |
+| `publishedBefore` | `string` | No | Only up to this time, e.g. 2026-12-31T00:00:00Z |
+| `regionCode` | `string` | No | Only what can be watched in this country, e.g. US |
+| `relevanceLanguage` | `string` | No | Prefer results in this language, e.g. en |
+| `safeSearch` | `moderate \| none \| strict` | No | — |
+| `eventType` | `completed \| live \| upcoming` | No | Only live streams in this state |
+| `videoDuration` | `any \| short \| medium \| long` | No | short is under 4 minutes, medium 4 to 20, long over 20 |
+| `videoDefinition` | `any \| high \| standard` | No | — |
+| `videoCaption` | `any \| closedCaption \| none` | No | Only videos with or without captions |
+| `videoLicense` | `any \| creativeCommon \| youtube` | No | — |
+| `videoCategoryId` | `string` | No | — |
+| `pageToken` | `string` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `items` | `object[]` | No | — |
+| `pageInfo` | `object` | No | — |
+| `regionCode` | `string` | No | — |
+| `nextPageToken` | `string` | No | — |
+| `prevPageToken` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: {
+    kind?: string,
+    videoId?: string,
+    channelId?: string,
+    playlistId?: string
+  },
+  etag?: string,
+  kind?: string,
+  snippet?: {
+    publishedAt?: string,
+    channelId?: string,
+    title?: string,
+    description?: string,
+    channelTitle?: string,
+    thumbnails?: {
+      default?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      medium?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      high?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      standard?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      maxres?: {
+        url?: string,
+        width?: number,
+        height?: number
+      }
+    },
+    liveBroadcastContent?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  totalResults?: number,
+  resultsPerPage?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

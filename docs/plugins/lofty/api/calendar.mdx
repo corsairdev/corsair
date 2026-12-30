@@ -1,0 +1,415 @@
+---
+title: "Lofty API: Calendar"
+sidebarTitle: "Calendar"
+description: "Lofty API reference for Calendar: 8 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calendar.create`
+
+Schedules either a Task or an Appointment for the target lead, selected by the 'type' field (case-insensitive TASK / APPOINTMENT).
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.calendar.create({
+	body: {
+		type: 'TASK',
+		content: 'Follow up with client about property',
+		leadId: 563172647619608,
+		timeZoneCode: 'America/Los_Angeles',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: string,
+  content: string,
+  leadId: string | number,
+  startAt?: string,
+  endAt?: string,
+  startAtMs?: string | number,
+  endAtMs?: string | number,
+  timeZoneCode: string,
+  taskWay?: string,
+  assignedRole?: string,
+  address?: string,
+  assignedRoleId?: string | number,
+  ownerUserId?: string | number,
+  participants?: {
+    agents?: (string | number)[],
+    leads?: (string | number)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`calendar.delete`
+
+Deletes a Task or Appointment by its composite ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.calendar.delete({ calendarId: '12345-task' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| number` | Yes | Composite calendar ID of the form ' -task' or ' -appointment'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## finish
+
+`calendar.finish`
+
+Marks a Task or Appointment as finished. You need manage permission on the entry's lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.calendar.finish({ calendarId: '12345-task' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| number` | Yes | Composite calendar ID of the form ' -task' or ' -appointment'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`calendar.get`
+
+Returns a single Task or Appointment by its composite ID. You need manage permission on the entry's lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.calendar.get({ calendarId: '12345-task' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| number` | Yes | Composite calendar ID of the form ' -task' or ' -appointment'. |
+| `timeZoneCode` | `string` | No | IANA timezone identifier for formatting start/end times. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  taskId?: number | string | null,
+  sourceType?: number | string | null,
+  content?: string | null,
+  title?: string | null,
+  finished?: boolean | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  startAtMs?: number | string | null,
+  endAtMs?: number | string | null,
+  timeZoneCode?: string | null,
+  leadId?: number | string | null,
+  address?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calendar.list`
+
+Returns a page of calendar entries (Tasks and Appointments) for you, optionally filtered by leadId, type and completion status.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.calendar.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | No | Lead ID (optional, filter by specific lead) |
+| `startTime` | `string` | No | Start time, ISO 8601 with offset. |
+| `endTime` | `string` | No | End time, ISO 8601 with offset. |
+| `startTimeMs` | `string` | No | Start time as Unix timestamp in milliseconds. |
+| `endTimeMs` | `string` | No | End time as Unix timestamp in milliseconds. |
+| `timeZoneCode` | `string` | No | Timezone code (IANA format, e.g., America/Los_Angeles) |
+| `includeFinished` | `string` | No | Include finished calendars |
+| `page` | `string` | No | Page number (starts from 0) |
+| `pageSize` | `string` | No | Page size (max 500) |
+| `sort` | `string` | No | Sort field (e.g., startTime) |
+| `desc` | `string` | No | Sort in descending order |
+| `sourceType` | `string` | No | Filter by source type codes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | string | null,
+  page?: number | string | null,
+  pageSize?: number | string | null,
+  items?: {
+    id?: number | string | null,
+    type?: string | null,
+    taskId?: number | string | null,
+    sourceType?: number | string | null,
+    content?: string | null,
+    title?: string | null,
+    finished?: boolean | null,
+    startAt?: string | null,
+    endAt?: string | null,
+    startAtMs?: number | string | null,
+    endAtMs?: number | string | null,
+    timeZoneCode?: string | null,
+    leadId?: number | string | null,
+    address?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableSlots
+
+`calendar.listAvailableSlots`
+
+Returns available meeting time slots within the given time range, sorted by startTime ascending.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.calendar.listAvailableSlots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | No | Start time in ISO 8601 format with offset. |
+| `endTime` | `string` | No | End time in ISO 8601 format with offset. |
+| `startTimeMs` | `string \| number` | No | Start time as Unix timestamp in milliseconds. |
+| `endTimeMs` | `string \| number` | No | End time as Unix timestamp in milliseconds. |
+| `timeZoneCode` | `string` | No | IANA timezone identifier. |
+| `limit` | `number` | No | Maximum number of slots to return. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | string | null,
+  slots?: {
+    startTime?: string | null,
+    endTime?: string | null,
+    startTimeMs?: number | string | null,
+    endTimeMs?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reopen
+
+`calendar.reopen`
+
+Reopens a Task or Appointment, reverting it to the not-finished state - the opposite of Finish Calendar Event. You need manage permission on the entry's lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.calendar.reopen({ calendarId: '12345-task' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| number` | Yes | Composite calendar ID of the form ' -task' or ' -appointment'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`calendar.update`
+
+Partially updates a Task or Appointment. Only non-empty fields in the request body are applied; omitted fields keep their current values.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.calendar.update({
+	calendarId: '12345-task',
+	body: { content: 'Tile arrives Tuesday' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| number` | Yes | Composite calendar ID returned by POST /v2.0/calendar, of the form ' -task' or ' -appointment'. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content?: string,
+  startAt?: string,
+  endAt?: string,
+  startAtMs?: string | number,
+  endAtMs?: string | number,
+  timeZoneCode?: string,
+  reminderType?: string,
+  reminderTime?: string,
+  leadId?: string | number,
+  address?: string,
+  assignedRoleId?: string | number,
+  ownerUserId?: string | number,
+  participants?: {
+    agents?: (string | number)[],
+    leads?: (string | number)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

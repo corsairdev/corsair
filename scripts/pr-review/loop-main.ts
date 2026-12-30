@@ -4,6 +4,7 @@ import {
 	ASSERTION_WARN_FLOOR,
 	countTestFilesByPlugin,
 	detectPlugin,
+	listTestFiles,
 	PR_FILES_JQ,
 	parsePrFileRows,
 	renderScorecard,
@@ -114,26 +115,21 @@ const plugin = detectPlugin(changedFiles);
 
 // Test existence comes from the head tree (update PRs need not touch
 // tests); assertion depth only inspects changed test files — the gate job
-// (full checkout) is authoritative for depth. One recursive tree call
-// counts tests for every touched plugin (team multi-plugin PRs need all).
-let testFileCounts: Record<string, number> = {};
+// (full checkout) is authoritative for depth. The head commit is fetched
+// without file contents and never checked out. A failed fetch stops the run:
+// "no tests" must never stand for "could not look".
 const touched = touchedPlugins(changedFiles);
 if (touched.length > 0) {
-	try {
-		const testPaths = gh([
-			'api',
-			`repos/${headRepo}/git/trees/${headSha}?recursive=1`,
-			'--jq',
-			'.tree[] | select(.path | startswith("packages/") and endswith(".test.ts")) | .path',
-		])
-			.trim()
-			.split('\n')
-			.filter(Boolean);
-		testFileCounts = countTestFilesByPlugin(testPaths, touched);
-	} catch {
-		testFileCounts = {};
-	}
+	execFileSync(
+		'git',
+		['fetch', '--quiet', '--depth=1', '--filter=blob:none', 'origin', headSha],
+		{ stdio: 'inherit' },
+	);
 }
+const testFileCounts = countTestFilesByPlugin(
+	listTestFiles(headSha, touched),
+	touched,
+);
 const testFileCount = plugin ? (testFileCounts[plugin] ?? 0) : 0;
 let assertionCount = testFileCount > 0 ? ASSERTION_WARN_FLOOR : 0;
 for (const f of changedFiles) {

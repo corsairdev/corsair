@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { FileSink } from '../async-core/files';
 import {
 	FILE_OUTPUT_MAX_BYTES,
 	FileInputSchema,
@@ -138,6 +139,45 @@ describe('downloadPublicFile', () => {
 			once.deps,
 		);
 		expect(got.url).toBe('https://cdn.example.com/f.png');
+	});
+
+	it('stays on https when asked, for the URL and for a redirect', async () => {
+		const down = () =>
+			serving(
+				{ status: 302, headers: { location: 'http://cdn.example.com/f.mp4' } },
+				{ headers: { 'content-type': 'video/mp4' }, body: PDF },
+			);
+		const strict = down();
+		await expect(
+			downloadPublicFile(
+				'https://a.example.com/x',
+				{ httpsOnly: true },
+				strict.deps,
+			),
+		).rejects.toThrow(/stay on https/);
+		// Only the first hop was asked, and it was released.
+		expect(strict.asked).toHaveLength(1);
+		expect(strict.cancelled()).toBeGreaterThanOrEqual(1);
+
+		const plain = serving({ body: PDF });
+		for (const url of [
+			'http://a.example.com/x',
+			'\u0000http://a.example.com/x',
+			'ht\ntp://a.example.com/x',
+			' HTTP://a.example.com/x',
+		])
+			await expect(
+				downloadPublicFile(url, { httpsOnly: true }, plain.deps),
+			).rejects.toThrow(/stay on https/);
+		expect(plain.asked).toEqual([]);
+
+		// Without the option a redirect to http still works, as before.
+		const loose = await downloadPublicFile(
+			'https://a.example.com/x',
+			{},
+			down().deps,
+		);
+		expect(loose.url).toBe('http://cdn.example.com/f.mp4');
 	});
 
 	it("holds a download to the caller's size limit, declared or not", async () => {
@@ -537,6 +577,44 @@ describe('toFileOutput', () => {
 		).toBeDefined();
 	});
 
+	it("carries the app's own link on every result: inline, left out, or not asked for", () => {
+		const link = {
+			sourceUrl: 'https://public.example.com/dl/a.pdf?sig=x',
+			sourceUrlExpiresAt: '2026-12-18T04:00:00.000Z',
+		};
+		const inline = toFileOutput(PDF, 'application/pdf', link);
+		expect(inline).toMatchObject({
+			...link,
+			contentBase64: expect.any(String),
+		});
+		expect(FileOutputSchema.parse(inline)).toEqual(inline);
+		const big = new Uint8Array(FILE_OUTPUT_MAX_BYTES + 1);
+		expect(toFileOutput(big, 'video/mp4', link)).toEqual({
+			contentType: 'video/mp4',
+			byteLength: FILE_OUTPUT_MAX_BYTES + 1,
+			...link,
+			contentOmitted: 'over_limit',
+		});
+		expect(
+			toFileOutput(PDF, 'application/pdf', { ...link, includeContent: false }),
+		).toMatchObject({ ...link, contentOmitted: 'not_requested' });
+		// A text file keeps its link beside its text.
+		expect(
+			toFileOutput(new TextEncoder().encode('a,b'), 'text/csv', link),
+		).toMatchObject({ ...link, text: 'a,b' });
+	});
+
+	it('leaves the link out when the app gives none, and an expiry with no link is dropped', () => {
+		expect(
+			Object.keys(toFileOutput(PDF, 'application/pdf', { filename: 'a.pdf' })),
+		).not.toContain('sourceUrl');
+		const out = toFileOutput(PDF, 'application/pdf', {
+			sourceUrlExpiresAt: '2026-12-18T04:00:00.000Z',
+		});
+		expect(out).not.toHaveProperty('sourceUrl');
+		expect(out).not.toHaveProperty('sourceUrlExpiresAt');
+	});
+
 	it('returns a text file as text, so a CSV reads without decoding base64', () => {
 		const csv = new TextEncoder().encode('name,city\nAnaïs,Zürich\n');
 		const out = toFileOutput(csv, 'text/csv; charset=utf-8', {
@@ -712,6 +790,25 @@ describe('setFileSink', () => {
 			filename: 'clip.mp4',
 		});
 		expect(FileOutputSchema.parse(out)).toEqual(out);
+	});
+
+	it("keeps the app's link beside the host's id, and never hands the link to the sink", () => {
+		const big = new Uint8Array(FILE_OUTPUT_MAX_BYTES + 1);
+		const seen: Array<Parameters<FileSink>[0]> = [];
+		setFileSink(() => (file) => {
+			seen.push(file);
+			return 'held_2';
+		});
+		const out = toFileOutput(big, 'application/pdf', {
+			sourceUrl: 'https://public.example.com/dl/b.pdf',
+		});
+		expect(out).toEqual({
+			contentType: 'application/pdf',
+			byteLength: FILE_OUTPUT_MAX_BYTES + 1,
+			sourceUrl: 'https://public.example.com/dl/b.pdf',
+			fileId: 'held_2',
+		});
+		expect(seen[0]).not.toHaveProperty('sourceUrl');
 	});
 
 	it('leaves the content out as before when no sink is set or the sink declines', () => {

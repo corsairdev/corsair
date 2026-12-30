@@ -1,0 +1,607 @@
+---
+title: "Ontraport API: Calendar Events"
+sidebarTitle: "Calendar Events"
+description: "Ontraport API reference for Calendar Events: 9 `ontraport.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ontraport API reference](/plugins/ontraport/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calendarEvents.create`
+
+Create a calendar event without guests or reminders. Add them with calendarEvents.update, which asks for approval.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.calendarEvents.create({
+	title: 'Planning',
+	start_time: 1625248800,
+	duration: 1800,
+	location: 'My House',
+	staff_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | No | The event location. |
+| `title` | `string` | No | The event title. |
+| `start_time` | `number` | No | The UNIX timestamp of the event's start time. If the event is recurring, this represents the start time of the first event in the series. |
+| `end_time` | `number` | No | The UNIX timestamp of the event's end time. If the event is recurring, this represents the end time of the first event in the series. |
+| `description` | `string` | No | A description of the event. |
+| `duration` | `number` | No | The length of the event, in seconds. |
+| `repeat_every_count` | `number` | No | For recurring events, given a frequency like weekly, the interval the event should repeat. For example, 1 for every week, 3 for every third week. |
+| `repeat_every_frequency` | `number` | No | How often a recurring event should repeat. Integer codes are mapped as follows: 0 =&gt; Yearly 1 =&gt; Monthly 2 =&gt; Weekly 3 =&gt; Daily. Ontraport does not support finer granularity than daily. |
+| `repeat_monthly_modifier` | `number` | No | For monthly recurring events, an indicator of what type of monthly repeat. Repeats can be based on the ordinal day of the month (e.g. the 5th of every month) or a specific day of the week (e.g. the 3rd Tuesday). |
+| `repeat_on_days` | `string \| number` | No | For a recurring event, either a comma-separated list of the the day(s) of the week (for weekly recurring events or monthly recurring events on a particular day of the week) or the day number of the month (for monthly |
+| `repeat_end_type` | `number` | No | The indicator for when a recurring event should end. Integer codes are mapped as follows: 0 =&gt; Never 1 =&gt; After a number of recurrences 2 =&gt; On a specific date. |
+| `repeat_end_date` | `number` | No | If the repeat_end_type is on a specific date, the UNIX timestamp for the date the recurring event should end. |
+| `repeat_end_modifier` | `number` | No | If the repeat_end_type is after a certain number of recurrences, the number of occurrences. |
+| `is_recurring` | `number` | No | A binary integer flag indicating whether or not the event is recurring. |
+| `is_repeat_custom` | `number` | No | A binary integer flag indicating whether or not this event contains custom recurrence settings. |
+| `is_all_day` | `number` | No | A binary integer flag indicating whether or not this event lasts all day. |
+| `staff_id` | `string \| number` | No | The user ID for the owner of this event. |
+| `type_id` | `string \| number` | No | The event type ID for this event. |
+| `event_template` | `number` | No | The template ID for this event. |
+| `calendar_id` | `string \| number` | No | The calendar ID (synced or local) for this event. |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  objectID?: string | number | null,
+  title?: string | number | boolean | null,
+  start_time?: number | string | null,
+  duration?: number | string | null,
+  location?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  repeat_every_frequency?: number | string | null,
+  repeat_end_type?: number | string | null,
+  repeat_end_modifier?: number | string | null,
+  is_recurring?: number | string | null,
+  staff_id?: string | number | null,
+  guestInfo?: {
+    guestList?: {
+      id?: string | number | null,
+      fieldUpdates?: {
+        status?: number | string | null
+      } | any[] | null
+    }[] | null
+  } | any[] | null,
+  timezone?: string | number | boolean | null,
+  repeat_on_days?: string | number | boolean | null,
+  repeat_end_date?: string | number | boolean | null,
+  end_time?: number | string | null,
+  status?: number | string | null,
+  repeat_every_count?: number | string | null,
+  is_multi_day?: number | string | null,
+  repeat_rule_string_rfc5545?: string | number | boolean | null,
+  computed_end_date?: number | string | null,
+  id?: string | number | null,
+  calendar_read_only?: number | string | null,
+  is_remote?: number | string | null,
+  calendar_access_role?: string | number | boolean | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`calendarEvents.delete`
+
+Delete an event, or more of a series with edit_scope. notify_event_guests 1 emails the guests.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.calendarEvents.delete({ id: '2_1625335200', edit_scope: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `edit_scope` | `number` | No | 0 this event, 1 this and later ones, 2 all |
+| `notify_event_guests` | `number` | No | — |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  notify_event_guests?: boolean | number | string | null,
+  isMultipleEvents?: boolean | number | string | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`calendarEvents.get`
+
+Get a calendar event.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.calendarEvents.get({ id: '6_1625248800' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Event ID, such as 6_1625248800 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `recurrence_timestamp` | `string \| number \| boolean \| null` | No | — |
+| `location` | `string \| number \| boolean \| null` | No | — |
+| `title` | `string \| number \| boolean \| null` | No | — |
+| `start_time` | `number \| string \| null` | No | — |
+| `end_time` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| boolean \| null` | No | — |
+| `duration` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `repeat_every_count` | `string \| number \| boolean \| null` | No | — |
+| `repeat_every_frequency` | `string \| number \| boolean \| null` | No | — |
+| `repeat_monthly_modifier` | `string \| number \| boolean \| null` | No | — |
+| `repeat_on_days` | `string \| number \| boolean \| null` | No | — |
+| `repeat_end_type` | `string \| number \| boolean \| null` | No | — |
+| `repeat_end_date` | `string \| number \| boolean \| null` | No | — |
+| `repeat_end_modifier` | `string \| number \| boolean \| null` | No | — |
+| `computed_end_date` | `string \| number \| boolean \| null` | No | — |
+| `is_recurring` | `string \| number \| boolean \| null` | No | — |
+| `is_repeat_custom` | `string \| number \| boolean \| null` | No | — |
+| `is_all_day` | `string \| number \| boolean \| null` | No | — |
+| `staff_id` | `string \| number \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
+| `event_template` | `string \| number \| boolean \| null` | No | — |
+| `calendar_id` | `string \| number \| null` | No | — |
+| `repeat_rule_string_rfc5545` | `string \| number \| boolean \| null` | No | — |
+| `visibility` | `string \| number \| boolean \| null` | No | — |
+| `notifications` | `string \| number \| boolean \| null` | No | — |
+| `remote_id` | `string \| number \| null` | No | — |
+| `remote_parent_id` | `string \| number \| null` | No | — |
+| `dla` | `string \| number \| boolean \| null` | No | — |
+| `dlm` | `string \| number \| boolean \| null` | No | — |
+| `remote_start_timezone` | `string \| number \| boolean \| null` | No | — |
+| `remote_end_timezone` | `string \| number \| boolean \| null` | No | — |
+| `repeat` | `string \| number \| boolean \| null` | No | — |
+| `calendar_read_only` | `number \| string \| null` | No | — |
+| `is_remote` | `number \| string \| null` | No | — |
+| `calendar_access_role` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`calendarEvents.list`
+
+List calendar events.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.calendarEvents.list({ start_time: 1625248800 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number` | Yes | The timestamp you would like to begin retrieving events from. Calendar event pagination is different from regular event pagination, and is controlled by changing the start time. |
+| `search` | `string` | No | A string to search your calendar event objects for. Search fields include: title, location, description, start_time, and end_time. Additionally, in subcollection mode, guest_status can be searched. |
+| `group_id` | `string \| number` | No | The group ID of calendar events to retrieve. |
+| `calendarEventOwner` | `string` | No | Which staff member or staff members to retrieve events for. Options are as follows: all : Retrieve all events regardless of owner. me : Retrieve only the events belonging to the owner of your API keys. |
+| `mode` | `string` | No | Calendar events can be retrieved in slightly different ways to mimic the behavior of the Ontraport app. Options are as follows: events : This is the default option. |
+| `relative_paginate` | `string` | No | This option can only be used with mode set to subcollection , and is a set of controls that allows skipping to the previous or next page, all the way to the beginning, or all the way to the end of the event collection. |
+| `guestsearch` | `string` | No | The composite ID of a guest to search for. This option is necessary when mode is set to subcollection. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  actual_id?: string | number | null,
+  staff_id?: string | number | null,
+  type_id?: string | number | null,
+  title?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  location?: string | number | boolean | null,
+  start_time?: number | string | null,
+  end_time?: number | string | null,
+  duration?: string | number | boolean | null,
+  dla?: string | number | boolean | null,
+  dlm?: string | number | boolean | null,
+  is_recurring?: string | number | boolean | null,
+  repeat_every_count?: string | number | boolean | null,
+  repeat_every_frequency?: string | number | boolean | null,
+  repeat_on_days?: string | number | boolean | null,
+  repeat_end_type?: string | number | boolean | null,
+  repeat_end_modifier?: string | number | boolean | null,
+  is_repeat_custom?: string | number | boolean | null,
+  is_all_day?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  repeat_end_date?: string | number | boolean | null,
+  owner?: string | number | boolean | null,
+  guest_status?: any | null,
+  guests?: any | null,
+  calendar_id?: string | number | null,
+  remote_start_timezone?: string | number | boolean | null,
+  remote_end_timezone?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGuests
+
+`calendarEvents.listGuests`
+
+List the guests of calendar events with their answers.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.calendarEvents.listGuests({ event_id: '6_1625248800' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `event_id` | `string \| number` | No | Event ID, such as 6_1625248800 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  guest_id?: string | number | null,
+  owner?: string | number | boolean | null,
+  name?: string | number | boolean | null,
+  firstname?: string | number | boolean | null,
+  lastname?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  sms_number?: any | null,
+  bulk_mail?: string | number | boolean | null,
+  bulk_sms?: string | number | boolean | null,
+  object_type_id?: string | number | null,
+  object_id?: string | number | null,
+  contact_id?: string | number | null,
+  staff_id?: string | number | null,
+  event_id?: string | number | null,
+  event_recurrence_ts?: string | number | boolean | null,
+  recurrence_flag?: string | number | boolean | null,
+  external_id?: string | number | null,
+  gcal_email?: string | number | boolean | null,
+  date?: string | number | boolean | null,
+  dlm?: string | number | boolean | null,
+  deleted?: string | number | boolean | null,
+  status?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPotentialGuests
+
+`calendarEvents.listPotentialGuests`
+
+List people you could invite to an event: contacts, users and custom objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.calendarEvents.listPotentialGuests({ search: 'Mary' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `search` | `string` | No | Text to look for |
+| `guestmode` | `number` | No | A binary integer flag indicating a change in the data returned. If this value is 1, email and object type will be returned in the data. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | number | boolean | null,
+  value?: string | number | boolean | null,
+  label?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeGuest
+
+`calendarEvents.removeGuest`
+
+Take a guest off one or more events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.calendarEvents.removeGuest({
+	guest_id: '0_1',
+	ids: ['3_1625445000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guest_id` | `string \| number` | Yes | Guest ID, such as 0_1 |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `advanced_ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  guest_id?: string | number | null,
+  event_ids?: (string | number)[] | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setGuestStatus
+
+`calendarEvents.setGuestStatus`
+
+Set a guest's answer for one or more events: 0 unconfirmed, 1 no, 2 maybe, 3 yes. A guest who isn't on the event is added.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.calendarEvents.setGuestStatus({
+	guest_id: '0_1',
+	ids: ['3_1625358600'],
+	status: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guest_id` | `string \| number` | Yes | Guest ID, such as 0_1 |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `advanced_ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `status` | `number` | Yes | — |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  guest_id?: string | number | null,
+  event_ids?: (string | number)[] | null,
+  status?: string | number | boolean | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`calendarEvents.update`
+
+Change an event's time, place, guests or reminders. Guests can be messaged. edit_scope says whether later repeats change too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.calendarEvents.update({
+	id: '6_1625248800',
+	title: 'Edited',
+	guestInfo: {
+		removedList: ['0_1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Event ID, such as 6_1625248800 |
+| `location` | `string` | No | The event location. |
+| `title` | `string` | No | The event title. |
+| `start_time` | `number` | No | The UNIX timestamp of the event's start time. If the event is recurring, this represents the start time of the first event in the series. |
+| `end_time` | `number` | No | The UNIX timestamp of the event's end time. If the event is recurring, this represents the end time of the first event in the series. |
+| `description` | `string` | No | A description of the event. |
+| `duration` | `number` | No | The length of the event, in seconds. |
+| `repeat_every_count` | `number` | No | For recurring events, given a frequency like weekly, the interval the event should repeat. For example, 1 for every week, 3 for every third week. |
+| `repeat_every_frequency` | `number` | No | How often a recurring event should repeat. Integer codes are mapped as follows: 0 =&gt; Yearly 1 =&gt; Monthly 2 =&gt; Weekly 3 =&gt; Daily. Ontraport does not support finer granularity than daily. |
+| `repeat_monthly_modifier` | `number` | No | For monthly recurring events, an indicator of what type of monthly repeat. Repeats can be based on the ordinal day of the month (e.g. the 5th of every month) or a specific day of the week (e.g. the 3rd Tuesday). |
+| `repeat_on_days` | `string \| number` | No | For a recurring event, either a comma-separated list of the the day(s) of the week (for weekly recurring events or monthly recurring events on a particular day of the week) or the day number of the month (for monthly |
+| `repeat_end_type` | `number` | No | The indicator for when a recurring event should end. Integer codes are mapped as follows: 0 =&gt; Never 1 =&gt; After a number of recurrences 2 =&gt; On a specific date. |
+| `repeat_end_date` | `number` | No | If the repeat_end_type is on a specific date, the UNIX timestamp for the date the recurring event should end. |
+| `repeat_end_modifier` | `number` | No | If the repeat_end_type is after a certain number of recurrences, the number of occurrences. |
+| `is_recurring` | `number` | No | A binary integer flag indicating whether or not the event is recurring. |
+| `is_repeat_custom` | `number` | No | A binary integer flag indicating whether or not this event contains custom recurrence settings. |
+| `is_all_day` | `number` | No | A binary integer flag indicating whether or not this event lasts all day. |
+| `staff_id` | `string \| number` | No | The user ID for the owner of this event. |
+| `type_id` | `string \| number` | No | The event type ID for this event. |
+| `event_template` | `number` | No | The template ID for this event. |
+| `calendar_id` | `string \| number` | No | The calendar ID (synced or local) for this event. |
+| `notifications` | `string \| Record<string, any>` | No | Reminder rules, as an object or JSON text with event_notification |
+| `guestInfo` | `object` | No | Guests to add, update or remove |
+| `edit_scope` | `number` | No | For recurring events, the scope of the recurrences to be edited. Integer codes are mapped as follows: 0 =&gt; This event 1 =&gt; This and following events 2 =&gt; All events Default is all events. |
+
+<AccordionGroup>
+<Accordion title="guestInfo full type">
+
+```text
+{
+  guestList?: {
+    id: string | number,
+    fieldUpdates?: {
+      status?: number
+    }
+  }[],
+  removedList?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  recurrence_timestamp?: string | number | boolean | null,
+  location?: string | number | boolean | null,
+  title?: string | number | boolean | null,
+  start_time?: number | string | null,
+  end_time?: number | string | null,
+  description?: string | number | boolean | null,
+  duration?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  repeat_every_count?: string | number | boolean | null,
+  repeat_every_frequency?: string | number | boolean | null,
+  repeat_monthly_modifier?: string | number | boolean | null,
+  repeat_on_days?: string | number | boolean | null,
+  repeat_end_type?: string | number | boolean | null,
+  repeat_end_date?: string | number | boolean | null,
+  repeat_end_modifier?: string | number | boolean | null,
+  computed_end_date?: string | number | boolean | null,
+  is_recurring?: string | number | boolean | null,
+  is_repeat_custom?: string | number | boolean | null,
+  is_all_day?: string | number | boolean | null,
+  staff_id?: string | number | null,
+  type_id?: string | number | null,
+  event_template?: string | number | boolean | null,
+  calendar_id?: string | number | null,
+  repeat_rule_string_rfc5545?: string | number | boolean | null,
+  visibility?: string | number | boolean | null,
+  notifications?: string | number | boolean | null,
+  remote_id?: string | number | null,
+  remote_parent_id?: string | number | null,
+  dla?: string | number | boolean | null,
+  dlm?: string | number | boolean | null,
+  remote_start_timezone?: string | number | boolean | null,
+  remote_end_timezone?: string | number | boolean | null,
+  repeat?: string | number | boolean | null,
+  calendar_read_only?: number | string | null,
+  is_remote?: number | string | null,
+  calendar_access_role?: string | number | boolean | null,
+  objectID?: string | number | null,
+  edit_scope?: number | string | null,
+  guest_ids?: {
+    remove?: {
+      0_1?: string | number | boolean | null
+    } | any[] | null,
+    all?: any[] | null
+  } | any[] | null,
+  timezone?: string | number | boolean | null,
+  is_multi_day?: number | string | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

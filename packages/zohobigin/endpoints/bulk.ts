@@ -9,10 +9,10 @@ export const createBulkReadJob: ZohoBiginEndpoints['createBulkReadJob'] =
 	async (ctx, input: ZohoBiginEndpointInputs['createBulkReadJob']) => {
 		return await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['createBulkReadJob']
-		>('read', ctx.key, {
+		>('read', ctx, {
 			method: 'POST',
 			body: input,
-			baseUrl: 'https://www.zohoapis.com/bigin/bulk/v2',
+			api: 'bulk',
 		});
 	};
 
@@ -21,9 +21,9 @@ export const getBulkReadJobStatus: ZohoBiginEndpoints['getBulkReadJobStatus'] =
 		const { job_id } = input;
 		return await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['getBulkReadJobStatus']
-		>(`read/${job_id}`, ctx.key, {
+		>(`read/${job_id}`, ctx, {
 			method: 'GET',
-			baseUrl: 'https://www.zohoapis.com/bigin/bulk/v2',
+			api: 'bulk',
 		});
 	};
 
@@ -32,8 +32,8 @@ export const downloadBulkReadResult: ZohoBiginEndpoints['downloadBulkReadResult'
 		const { job_id } = input;
 		return await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['downloadBulkReadResult']
-		>(`read/${job_id}/result`, ctx.key, {
+		>(`read/${job_id}/result`, ctx, {
 			method: 'GET',
-			baseUrl: 'https://www.zohoapis.com/bigin/bulk/v2',
+			api: 'bulk',
 		});
 	};

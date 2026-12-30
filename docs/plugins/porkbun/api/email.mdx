@@ -1,0 +1,536 @@
+---
+title: "Porkbun API: Email"
+sidebarTitle: "Email"
+description: "Porkbun API reference for Email: 8 `porkbun.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addForward
+
+`email.addForward`
+
+Forward an address at the domain to another mailbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.email.addForward({
+	domain: 'example.com',
+	body: { address: 'example', forwardTo: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: string,
+  forwardTo: string,
+  confirmDnsChanges?: boolean,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `forwardTo` | `string \| null` | No | — |
+| `dnsChanges` | `object \| null` | No | — |
+| `limits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dnsChanges full type">
+
+```text
+{
+  mxRecordsRemoved?: JsonValue[] | null,
+  spf?: string | null,
+  spfBefore?: string | null,
+  spfAfter?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  used?: number | string | null,
+  max?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMailbox
+
+`email.createMailbox`
+
+Create a mailbox for $36 a year with automatic renewal. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.email.createMailbox({
+	domain: 'example.com',
+	body: { address: 'example', cost: 1, agreeToTerms: 'yes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: string,
+  password?: string,
+  confirmDnsChanges?: boolean,
+  dryRun?: boolean,
+  cost: number,
+  agreeToTerms: yes,
+  payWith?: card | usdc,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string | null,
+  x402Url?: string | null,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string | null
+} | {
+  status: SUCCESS,
+  domain?: string | null,
+  mailbox?: {
+    id?: string | number | null,
+    address?: string | null,
+    status?: string | null,
+    trial?: boolean | null,
+    expires?: string | null,
+    quota?: string | null,
+    autoRenews?: boolean | null,
+    renewalPrice?: number | string | null
+  } | null,
+  dnsChanges?: Record<string, JsonValue> | null,
+  clientSettings?: Record<string, JsonValue> | null,
+  orderId?: string | number | null,
+  charged?: number | string | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteForward
+
+`email.deleteForward`
+
+Delete one forward, named by its `address` and `forwardTo` (an address can forward to several).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.email.deleteForward({
+	domain: 'example.com',
+	body: { address: 'example', forwardTo: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: string,
+  forwardTo: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `address` | `string \| null` | No | — |
+| `forwardTo` | `string \| null` | No | — |
+| `dnsRecordsRemoved` | `boolean \| null` | No | — |
+
+
+
+---
+
+## listForwards
+
+`email.listForwards`
+
+The email forwards on a domain: each `address` at the domain and the `forwardTo` mailbox it is delivered to (an address can forward to several).
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.email.listForwards({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `forwards` | `object[] \| null` | No | — |
+| `limits` | `object \| null` | No | — |
+| `dnsConfigured` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forwards full type">
+
+```text
+{
+  address?: string | null,
+  created?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  used?: number | string | null,
+  max?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMailboxes
+
+`email.listMailboxes`
+
+The domain's email hosting mailboxes, including ones bought or included as a trial that are still waiting to be set up (`status: PENDINGSETUP`, `address: null`).
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.email.listMailboxes({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `mailboxes` | `object[] \| null` | No | — |
+| `price` | `object \| null` | No | — |
+| `clientSettings` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mailboxes full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | string | null,
+  formatted?: string | null,
+  interval?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## renewMailbox
+
+`email.renewMailbox`
+
+Add a year to a mailbox for $36 or its legacy renewal price. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.email.renewMailbox({
+	domain: 'example.com',
+	body: { cost: 1, agreeToTerms: 'yes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mailboxId?: number | string,
+  address?: string,
+  cost: number,
+  agreeToTerms: yes,
+  payWith?: card | usdc,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string | null,
+  x402Url?: string | null,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string | null
+} | {
+  status: SUCCESS,
+  mailbox?: Record<string, JsonValue> | null,
+  orderId?: string | number | null,
+  charged?: number | string | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setPassword
+
+`email.setPassword`
+
+Set the password for an email hosting account associated with a domain managed by your API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.email.setPassword({
+	body: { emailAddress: 'example', password: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emailAddress: string,
+  password: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## setUpMailbox
+
+`email.setUpMailbox`
+
+Give a mailbox that is already paid for, or the free trial mailbox that comes with a domain registration, its address and password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.email.setUpMailbox({
+	domain: 'example.com',
+	body: { address: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: string,
+  password?: string,
+  confirmDnsChanges?: boolean,
+  dryRun?: boolean,
+  mailboxId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `mailbox` | `object \| null` | No | — |
+| `dnsChanges` | `Record<string, JsonValue> \| null` | No | — |
+| `clientSettings` | `Record<string, JsonValue> \| null` | No | — |
+| `orderId` | `string \| number \| null` | No | — |
+| `charged` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mailbox full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | null,
+  status?: string | null,
+  trial?: boolean | null,
+  expires?: string | null,
+  quota?: string | null,
+  autoRenews?: boolean | null,
+  renewalPrice?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

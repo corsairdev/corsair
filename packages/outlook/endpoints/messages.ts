@@ -1,6 +1,13 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeOutlookRequest } from '../client';
+import { makeOutlookRequest, OutlookAPIError } from '../client';
 import type { OutlookEndpoints } from '../index';
+import {
+	attachAll,
+	attachFile,
+	fileAttachment,
+	fitsInMessage,
+	resolveAttachments,
+} from './attachments';
 import type { OutlookEndpointOutputs } from './types';
 
 const userPath = (userId?: string) => (userId ? `/users/${userId}` : '/me');
@@ -36,37 +43,65 @@ const toMessageRecord = (msg: OutlookEndpointOutputs['messagesGet']) => ({
 // ── Endpoints ─────────────────────────────────────────────────────────────────
 
 export const send: OutlookEndpoints['messagesSend'] = async (ctx, input) => {
-	const result = await makeOutlookRequest<
-		OutlookEndpointOutputs['messagesSend']
-	>(`${userPath(input.user_id)}/sendMail`, ctx.key, {
-		method: 'POST',
+	const files = await resolveAttachments(input.attachments);
+	const base = userPath(input.user_id);
+	const content = {
+		subject: input.subject,
 		body: {
-			message: {
-				subject: input.subject,
-				body: {
-					contentType: input.is_html ? 'HTML' : 'Text',
-					content: input.body,
-				},
-				toRecipients: [
-					{ emailAddress: { address: input.to, name: input.to_name } },
-				],
-				...(input.cc_emails?.length && {
-					ccRecipients: input.cc_emails.map((email) => ({
-						emailAddress: { address: email },
-					})),
-				}),
-				...(input.bcc_emails?.length && {
-					bccRecipients: input.bcc_emails.map((email) => ({
-						emailAddress: { address: email },
-					})),
-				}),
-				...(input.from_address && {
-					from: { emailAddress: { address: input.from_address } },
-				}),
-			},
-			saveToSentItems: input.save_to_sent_items ?? true,
+			contentType: input.is_html ? 'HTML' : 'Text',
+			content: input.body,
 		},
-	});
+		toRecipients: [
+			{ emailAddress: { address: input.to, name: input.to_name } },
+		],
+		...(input.cc_emails?.length && {
+			ccRecipients: input.cc_emails.map((email) => ({
+				emailAddress: { address: email },
+			})),
+		}),
+		...(input.bcc_emails?.length && {
+			bccRecipients: input.bcc_emails.map((email) => ({
+				emailAddress: { address: email },
+			})),
+		}),
+		...(input.from_address && {
+			from: { emailAddress: { address: input.from_address } },
+		}),
+	};
+	const inline = fitsInMessage(files, content);
+	if (!inline && input.save_to_sent_items === false) {
+		throw new OutlookAPIError(
+			'Outlook always keeps a copy in Sent Items of a message this large. Leave save_to_sent_items out, or send smaller attachments.',
+			'400',
+		);
+	}
+	const message = {
+		...content,
+		...(inline &&
+			files.length && {
+				attachments: files.map((file) => fileAttachment(file)),
+			}),
+	};
+
+	let result: OutlookEndpointOutputs['messagesSend'];
+	if (inline) {
+		result = await makeOutlookRequest(`${base}/sendMail`, ctx.key, {
+			method: 'POST',
+			body: { message, saveToSentItems: input.save_to_sent_items ?? true },
+		});
+	} else {
+		// Too large for one request: save it as a draft, add the files to that, then send it.
+		const draft = await makeOutlookRequest<{ id: string }>(
+			`${base}/messages`,
+			ctx.key,
+			{ method: 'POST', body: message },
+		);
+		const draftPath = `${base}/messages/${draft.id}`;
+		await attachAll(ctx.key, draftPath, files);
+		result = await makeOutlookRequest(`${draftPath}/send`, ctx.key, {
+			method: 'POST',
+		});
+	}
 
 	await logEventFromContext(
 		ctx,
@@ -81,33 +116,50 @@ export const createDraft: OutlookEndpoints['messagesCreateDraft'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await makeOutlookRequest<
+	const files = await resolveAttachments(input.attachments);
+	const content = {
+		subject: input.subject,
+		body: {
+			contentType: input.is_html ? 'HTML' : 'Text',
+			content: input.body,
+		},
+		...(input.to_recipients?.length && {
+			toRecipients: input.to_recipients.map((address) => ({
+				emailAddress: { address },
+			})),
+		}),
+		...(input.cc_recipients?.length && {
+			ccRecipients: input.cc_recipients.map((address) => ({
+				emailAddress: { address },
+			})),
+		}),
+		...(input.bcc_recipients?.length && {
+			bccRecipients: input.bcc_recipients.map((address) => ({
+				emailAddress: { address },
+			})),
+		}),
+	};
+	const inline = fitsInMessage(files, content);
+	let result = await makeOutlookRequest<
 		OutlookEndpointOutputs['messagesCreateDraft']
 	>(`${userPath()}/messages`, ctx.key, {
 		method: 'POST',
 		body: {
-			subject: input.subject,
-			body: {
-				contentType: input.is_html ? 'HTML' : 'Text',
-				content: input.body,
-			},
-			...(input.to_recipients?.length && {
-				toRecipients: input.to_recipients.map((address) => ({
-					emailAddress: { address },
-				})),
-			}),
-			...(input.cc_recipients?.length && {
-				ccRecipients: input.cc_recipients.map((address) => ({
-					emailAddress: { address },
-				})),
-			}),
-			...(input.bcc_recipients?.length && {
-				bccRecipients: input.bcc_recipients.map((address) => ({
-					emailAddress: { address },
-				})),
-			}),
+			...content,
+			...(inline &&
+				files.length && {
+					attachments: files.map((file) => fileAttachment(file)),
+				}),
 		},
 	});
+	if (!inline) {
+		await attachAll(ctx.key, `${userPath()}/messages/${result.id}`, files);
+		// As it is now, files included: the first answer described it without them.
+		result = await makeOutlookRequest(
+			`${userPath()}/messages/${result.id}`,
+			ctx.key,
+		);
+	}
 
 	if (result.id && ctx.db.messages) {
 		try {
@@ -672,27 +724,55 @@ export const batchUpdateMessages: OutlookEndpoints['messagesBatchUpdate'] =
 
 export const addMailAttachment: OutlookEndpoints['messagesAddAttachment'] =
 	async (ctx, input) => {
+		const messagePath = `${userPath(input.user_id)}/messages/${input.message_id}`;
+		if (input.file !== undefined) {
+			const [file] = await resolveAttachments([input.file]);
+			// resolveAttachments answers one file for one input.
+			const attached = await attachFile(
+				ctx.key,
+				messagePath,
+				{
+					...file!,
+					filename: input.name ?? file!.filename,
+					contentType: input.contentType ?? file!.contentType,
+				},
+				{
+					isInline: input.isInline,
+					contentId: input.contentId,
+					contentLocation: input.contentLocation,
+				},
+			);
+			await logEventFromContext(
+				ctx,
+				'outlook.messages.addAttachment',
+				{ message_id: input.message_id },
+				'completed',
+			);
+			return attached;
+		}
+		if (!input.contentBytes && !input.item) {
+			throw new OutlookAPIError(
+				'Nothing to attach: pass file, contentBytes or item.',
+				'400',
+			);
+		}
 		const result = await makeOutlookRequest<
 			OutlookEndpointOutputs['messagesAddAttachment']
-		>(
-			`${userPath(input.user_id)}/messages/${input.message_id}/attachments`,
-			ctx.key,
-			{
-				method: 'POST',
-				body: {
-					'@odata.type': input.odata_type ?? '#microsoft.graph.fileAttachment',
-					...(input.name && { name: input.name }),
-					...(input.contentBytes && { contentBytes: input.contentBytes }),
-					...(input.contentType && { contentType: input.contentType }),
-					...(input.contentId && { contentId: input.contentId }),
-					...(input.contentLocation && {
-						contentLocation: input.contentLocation,
-					}),
-					...(input.isInline !== undefined && { isInline: input.isInline }),
-					...(input.item && { item: input.item }),
-				},
+		>(`${messagePath}/attachments`, ctx.key, {
+			method: 'POST',
+			body: {
+				'@odata.type': input.odata_type ?? '#microsoft.graph.fileAttachment',
+				...(input.name && { name: input.name }),
+				...(input.contentBytes && { contentBytes: input.contentBytes }),
+				...(input.contentType && { contentType: input.contentType }),
+				...(input.contentId && { contentId: input.contentId }),
+				...(input.contentLocation && {
+					contentLocation: input.contentLocation,
+				}),
+				...(input.isInline !== undefined && { isInline: input.isInline }),
+				...(input.item && { item: input.item }),
 			},
-		);
+		});
 
 		await logEventFromContext(
 			ctx,

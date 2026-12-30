@@ -14,7 +14,16 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
-import { IncidentNotes, Incidents, LogEntries, Users } from './endpoints';
+import {
+	EscalationPolicies,
+	IncidentNotes,
+	Incidents,
+	LogEntries,
+	OnCalls,
+	Schedules,
+	Services,
+	Users,
+} from './endpoints';
 import type {
 	PagerdutyEndpointInputs,
 	PagerdutyEndpointOutputs,
@@ -77,6 +86,46 @@ export type PagerdutyEndpoints = {
 		PagerdutyEndpointInputs['logEntriesList']
 	>;
 	usersGet: PagerdutyEndpoint<'usersGet', PagerdutyEndpointInputs['usersGet']>;
+	servicesList: PagerdutyEndpoint<
+		'servicesList',
+		PagerdutyEndpointInputs['servicesList']
+	>;
+	servicesGet: PagerdutyEndpoint<
+		'servicesGet',
+		PagerdutyEndpointInputs['servicesGet']
+	>;
+	schedulesList: PagerdutyEndpoint<
+		'schedulesList',
+		PagerdutyEndpointInputs['schedulesList']
+	>;
+	schedulesGet: PagerdutyEndpoint<
+		'schedulesGet',
+		PagerdutyEndpointInputs['schedulesGet']
+	>;
+	schedulesListUsers: PagerdutyEndpoint<
+		'schedulesListUsers',
+		PagerdutyEndpointInputs['schedulesListUsers']
+	>;
+	onCallsList: PagerdutyEndpoint<
+		'onCallsList',
+		PagerdutyEndpointInputs['onCallsList']
+	>;
+	escalationPoliciesList: PagerdutyEndpoint<
+		'escalationPoliciesList',
+		PagerdutyEndpointInputs['escalationPoliciesList']
+	>;
+	escalationPoliciesGet: PagerdutyEndpoint<
+		'escalationPoliciesGet',
+		PagerdutyEndpointInputs['escalationPoliciesGet']
+	>;
+	usersList: PagerdutyEndpoint<
+		'usersList',
+		PagerdutyEndpointInputs['usersList']
+	>;
+	usersGetCurrent: PagerdutyEndpoint<
+		'usersGetCurrent',
+		PagerdutyEndpointInputs['usersGetCurrent']
+	>;
 };
 
 const pagerdutyEndpointsNested = {
@@ -96,6 +145,24 @@ const pagerdutyEndpointsNested = {
 	},
 	users: {
 		get: Users.get,
+		getCurrent: Users.getCurrent,
+		list: Users.list,
+	},
+	services: {
+		get: Services.get,
+		list: Services.list,
+	},
+	schedules: {
+		get: Schedules.get,
+		list: Schedules.list,
+		listUsers: Schedules.listUsers,
+	},
+	onCalls: {
+		list: OnCalls.list,
+	},
+	escalationPolicies: {
+		get: EscalationPolicies.get,
+		list: EscalationPolicies.list,
 	},
 } as const;
 
@@ -135,6 +202,46 @@ export const pagerdutyEndpointSchemas = {
 	'users.get': {
 		input: PagerdutyEndpointInputSchemas.usersGet,
 		output: PagerdutyEndpointOutputSchemas.usersGet,
+	},
+	'services.list': {
+		input: PagerdutyEndpointInputSchemas.servicesList,
+		output: PagerdutyEndpointOutputSchemas.servicesList,
+	},
+	'services.get': {
+		input: PagerdutyEndpointInputSchemas.servicesGet,
+		output: PagerdutyEndpointOutputSchemas.servicesGet,
+	},
+	'schedules.list': {
+		input: PagerdutyEndpointInputSchemas.schedulesList,
+		output: PagerdutyEndpointOutputSchemas.schedulesList,
+	},
+	'schedules.get': {
+		input: PagerdutyEndpointInputSchemas.schedulesGet,
+		output: PagerdutyEndpointOutputSchemas.schedulesGet,
+	},
+	'schedules.listUsers': {
+		input: PagerdutyEndpointInputSchemas.schedulesListUsers,
+		output: PagerdutyEndpointOutputSchemas.schedulesListUsers,
+	},
+	'onCalls.list': {
+		input: PagerdutyEndpointInputSchemas.onCallsList,
+		output: PagerdutyEndpointOutputSchemas.onCallsList,
+	},
+	'escalationPolicies.list': {
+		input: PagerdutyEndpointInputSchemas.escalationPoliciesList,
+		output: PagerdutyEndpointOutputSchemas.escalationPoliciesList,
+	},
+	'escalationPolicies.get': {
+		input: PagerdutyEndpointInputSchemas.escalationPoliciesGet,
+		output: PagerdutyEndpointOutputSchemas.escalationPoliciesGet,
+	},
+	'users.list': {
+		input: PagerdutyEndpointInputSchemas.usersList,
+		output: PagerdutyEndpointOutputSchemas.usersList,
+	},
+	'users.getCurrent': {
+		input: PagerdutyEndpointInputSchemas.usersGetCurrent,
+		output: PagerdutyEndpointOutputSchemas.usersGetCurrent,
 	},
 } as const;
 
@@ -221,6 +328,48 @@ const pagerdutyEndpointMeta = {
 	'users.get': {
 		riskLevel: 'read',
 		description: 'Get a user by ID',
+	},
+	'services.list': {
+		riskLevel: 'read',
+		description:
+			'List services, or find one by name. An incident is created on a service',
+	},
+	'services.get': {
+		riskLevel: 'read',
+		description: 'Get a service by ID',
+	},
+	'schedules.list': {
+		riskLevel: 'read',
+		description: 'List on-call schedules, or find one by name',
+	},
+	'schedules.get': {
+		riskLevel: 'read',
+		description: 'Get an on-call schedule and its shifts by ID',
+	},
+	'schedules.listUsers': {
+		riskLevel: 'read',
+		description: 'List the users on call on a schedule in a time range',
+	},
+	'onCalls.list': {
+		riskLevel: 'read',
+		description: 'List who is on call now, or in a time range',
+	},
+	'escalationPolicies.list': {
+		riskLevel: 'read',
+		description: 'List escalation policies, or find one by name',
+	},
+	'escalationPolicies.get': {
+		riskLevel: 'read',
+		description: 'Get an escalation policy and who it notifies by ID',
+	},
+	'users.list': {
+		riskLevel: 'read',
+		description: 'List users, or find one by name',
+	},
+	'users.getCurrent': {
+		riskLevel: 'read',
+		description:
+			'Get the user who connected PagerDuty. Fails with an account API key',
 	},
 } satisfies RequiredPluginEndpointMeta<typeof pagerdutyEndpointsNested>;
 
@@ -412,6 +561,10 @@ export { createPagerdutyMatch } from './webhooks/types';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type {
+	EscalationPoliciesGetInput,
+	EscalationPoliciesGetResponse,
+	EscalationPoliciesListInput,
+	EscalationPoliciesListResponse,
 	IncidentNotesCreateInput,
 	IncidentNotesCreateResponse,
 	IncidentNotesListInput,
@@ -428,8 +581,24 @@ export type {
 	LogEntriesGetResponse,
 	LogEntriesListInput,
 	LogEntriesListResponse,
+	OnCallsListInput,
+	OnCallsListResponse,
 	PagerdutyEndpointInputs,
 	PagerdutyEndpointOutputs,
+	SchedulesGetInput,
+	SchedulesGetResponse,
+	SchedulesListInput,
+	SchedulesListResponse,
+	SchedulesListUsersInput,
+	SchedulesListUsersResponse,
+	ServicesGetInput,
+	ServicesGetResponse,
+	ServicesListInput,
+	ServicesListResponse,
+	UsersGetCurrentInput,
+	UsersGetCurrentResponse,
 	UsersGetInput,
 	UsersGetResponse,
+	UsersListInput,
+	UsersListResponse,
 } from './endpoints/types';

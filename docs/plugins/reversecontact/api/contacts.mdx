@@ -1,0 +1,402 @@
+---
+title: "Reverse Contact API: Contacts"
+sidebarTitle: "Contacts"
+description: "Reverse Contact API reference for Contacts: 3 `reversecontact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Reverse Contact API reference](/plugins/reversecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## startEmailSearch
+
+`contacts.startEmailSearch`
+
+Asynchronously finds email addresses from a Social profile URL, a Reverse Contact person id (prs_...), or a person name with company domain. emailType chooses professional (default), personal, or either. The request is acknowledged with data.webhookId and data.pollUrl. Poll GET /v2/webhooks/&#123;webhookId&#125; for the email array in data.result, or receive it on the optional webhookUrl callback. Credits: billed on the emails found, not on emailType: 10 for a professional email, 30 for a personal one, so an any lookup costs 10, 30 or 40 (40 only when it finds both); 0 when no email is found. The request debits 10 (30 for personal and any) and the result settles the difference. 10 credits when a professional email is found, 30 for a personal one, 40 when an any lookup finds both. Taken when the task is created and settled on what is found: a lookup that finds no email is refunded.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reversecontact.api.contacts.startEmailSearch({ url: 'https://www.linkedin.com/in/example-person', emailType: 'professional' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional. A key you choose (1 to 255 printable ASCII characters, a UUID for example) that makes the request safe to retry. For 24 hours, a request with the same key and the same body returns the first response with Idempotent-Replayed: true, without starting another lookup or debiting credits. |
+| `url` | `string` | No | Public Social profile URL |
+| `id` | `string` | No | Reverse Contact person id (prs_...), as returned in the id field of any person response. Alternative to url. |
+| `fullName` | `string` | No | Person full name |
+| `firstName` | `string` | No | Person first name |
+| `lastName` | `string` | No | Person last name |
+| `companyDomain` | `string` | No | Company domain (e.g. acme.com) |
+| `emailType` | `professional \| personal \| any` | No | Kind of email to find: 'professional', 'personal', or 'any' to accept either |
+| `webhookUrl` | `string` | No | Optional HTTPS URL for the result callback |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  status?: string | null,
+  webhookId?: string | null,
+  pollUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startEmailVerification
+
+`contacts.startEmailVerification`
+
+Asynchronously checks whether an email address can receive mail and returns valid, risky, invalid or unknown. The request is acknowledged with data.webhookId and data.pollUrl. Poll GET /v2/webhooks/&#123;webhookId&#125; for the verdict in data.result (ContactEmailVerifyResult), or receive it on the optional webhookUrl callback. Credits: 3 per verdict, whatever it says, an invalid address included. A check that fails is refunded. 3 credits per verdict, an invalid address included. A check that fails before its verdict is refunded.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reversecontact.api.contacts.startEmailVerification({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional. A key you choose (1 to 255 printable ASCII characters, a UUID for example) that makes the request safe to retry. For 24 hours, a request with the same key and the same body returns the first response with Idempotent-Replayed: true, without starting another lookup or debiting credits. |
+| `email` | `string` | Yes | Email address to verify |
+| `webhookUrl` | `string` | No | Optional HTTPS URL for the result callback |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  status?: string | null,
+  webhookId?: string | null,
+  pollUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startPhoneSearch
+
+`contacts.startPhoneSearch`
+
+Asynchronously finds phone numbers from a Social profile URL, a Reverse Contact person id (prs_...), or a person name with company domain. The request is acknowledged with data.webhookId and data.pollUrl. Poll GET /v2/webhooks/&#123;webhookId&#125; for the phone array in data.result, or receive it on the optional webhookUrl callback. Credits: 100 when a phone number is found, 0 when no phone number is found. Enabled by default; the endpoint returns 410 for a workspace without phone finding access. 100 credits when a phone number is found. Taken when the task is created: a lookup that finds no number is refunded.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reversecontact.api.contacts.startPhoneSearch({ url: 'https://www.linkedin.com/in/example-person' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional. A key you choose (1 to 255 printable ASCII characters, a UUID for example) that makes the request safe to retry. For 24 hours, a request with the same key and the same body returns the first response with Idempotent-Replayed: true, without starting another lookup or debiting credits. |
+| `url` | `string` | No | Public Social profile URL |
+| `id` | `string` | No | Reverse Contact person id (prs_...), as returned in the id field of any person response. Alternative to url. |
+| `fullName` | `string` | No | Person full name |
+| `firstName` | `string` | No | Person first name |
+| `lastName` | `string` | No | Person last name |
+| `companyDomain` | `string` | No | Company domain (e.g. acme.com) |
+| `webhookUrl` | `string` | No | Optional HTTPS URL for the result callback |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  status?: string | null,
+  webhookId?: string | null,
+  pollUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

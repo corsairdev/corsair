@@ -1,0 +1,349 @@
+---
+title: "Ontraport API: Tasks"
+sidebarTitle: "Tasks"
+description: "Ontraport API reference for Tasks: 7 `ontraport.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ontraport API reference](/plugins/ontraport/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`tasks.assign`
+
+Give a saved task message to your team for one or more records. The task owner may be notified.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.tasks.assign({
+	object_type_id: 0,
+	ids: [31],
+	message: {
+		id: 6,
+		type: 'Task',
+		due_date: 7,
+		task_owner: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_type_id` | `string \| number` | Yes | 0 for contacts. It must match the task message |
+| `ids` | `(string \| number)[]` | Yes | — |
+| `message` | `object` | Yes | The task message |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id: string | number,
+  type?: string,
+  due_date?: number,
+  task_owner?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancel
+
+`tasks.cancel`
+
+Cancel tasks.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.tasks.cancel({
+	objectID: 0,
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `ids` | `(string \| number)[]` | Yes | Task IDs |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## complete
+
+`tasks.complete`
+
+Complete tasks, with an outcome and a follow-up task if you like. An outcome can start automations. data can also set the record's fields, as task_form_&lt;field&gt;. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.tasks.complete({
+	object_type_id: 0,
+	ids: [3],
+	data: { outcome: ':=success', task_form_lastname: 'Green' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_type_id` | `string \| number` | Yes | — |
+| `ids` | `(string \| number)[]` | Yes | Task IDs |
+| `data` | `object` | No | Outcome and follow-up |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  outcome?: string,
+  followup?: {
+    message_id?: string | number,
+    due_date?: number,
+    task_owner?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.tasks.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| boolean \| null` | No | — |
+| `drip_id` | `string \| number \| null` | No | — |
+| `contact_id` | `string \| number \| null` | No | — |
+| `step_num` | `string \| number \| boolean \| null` | No | — |
+| `subject` | `string \| number \| boolean \| null` | No | — |
+| `date_assigned` | `string \| number \| boolean \| null` | No | — |
+| `date_due` | `string \| number \| boolean \| null` | No | — |
+| `date_complete` | `any \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `type` | `string \| number \| boolean \| null` | No | — |
+| `details` | `string \| number \| boolean \| null` | No | — |
+| `hidden` | `string \| number \| boolean \| null` | No | — |
+| `call_outcome_id` | `string \| number \| null` | No | — |
+| `item_id` | `string \| number \| null` | No | — |
+| `notifications` | `string \| number \| boolean \| null` | No | — |
+| `rules` | `any \| null` | No | — |
+| `object_type_id` | `string \| number \| null` | No | — |
+| `object_name` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.tasks.list({ range: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `sort` | `string` | No | Field to sort by |
+| `sortDir` | `asc \| desc` | No | — |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `searchNotes` | `boolean` | No | Also search notes. Only with search |
+| `group_id` | `string \| number` | No | Only records of this saved group |
+| `externs` | `string` | No | Related fields to add, such as owner//firstname |
+| `listFields` | `string` | No | Fields to return, separated by commas |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  subject?: string | number | boolean | null,
+  date_due?: string | number | boolean | null,
+  owner?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reschedule
+
+`tasks.reschedule`
+
+Move a task to another date and time.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.tasks.reschedule({ id: 2, newtime: 1713628490 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `newtime` | `number` | Yes | Seconds since 1970 |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task's owner, due date or status: 0 pending, 1 complete, 2 cancelled. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.tasks.update({ id: 1, status: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `owner` | `string \| number` | No | User ID |
+| `date_due` | `number` | No | Seconds since 1970 |
+| `status` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attrs` | `object \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attrs full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

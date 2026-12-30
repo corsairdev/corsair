@@ -8,12 +8,16 @@ import type {
 } from './endpoints/types';
 import { OuraEndpointOutputSchemas } from './endpoints/types';
 
-const TEST_TOKEN = process.env.OURA_PERSONAL_ACCESS_TOKEN!;
+const TEST_TOKEN =
+	process.env.OURA_ACCESS_TOKEN || process.env.OURA_PERSONAL_ACCESS_TOKEN || '';
+if (!TEST_TOKEN)
+	console.warn('Skipping Oura live tests without an access token');
+const describeLive = TEST_TOKEN ? describe : describe.skip;
 
 const DEFAULT_START_DATE = '2026-03-01';
 const DEFAULT_END_DATE = '2026-03-15';
 
-describe('Oura API Type Tests', () => {
+describeLive('Oura API Type Tests', () => {
 	describe('profile', () => {
 		it('profileGet returns correct type', async () => {
 			const result = await makeOuraRequest<ProfileGetResponse>(

@@ -1,0 +1,149 @@
+---
+title: "Tomorrow.io plugin"
+sidebarTitle: "Overview"
+description: "Read real-time weather, forecasts and recent history or request a custom weather timeline from Tomorrow.io."
+---
+
+Use **Tomorrow.io** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a private Tomorrow.io access key on the server. Check your plan before commercial use or requesting premium fields. A weather lookup accepts a city, postal code or coordinate pair. Timelines use a saved location ID or latitude and longitude. The weather endpoints return time windows without page tokens.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+Sign up for Tomorrow.io with Alerts access. In Development → Webhooks, enable Alerts at a public HTTPS receiver such as `?tenantId=harbor&account=coastal` and copy the generated secret. [Provider setup](https://docs.tomorrow.io/reference/api-webhooks).
+
+Store one subscription per Corsair account. On the intended account, use `keys.set_webhook_id('coastal')` and `keys.set_webhook_secret(secret)`. The public `account` query value identifies the webhook. Corsair selects the account by its database row ID, which you should save in the server’s receiver configuration during setup.
+
+For named accounts, enable `multiTenancy: true` and `multiAccount: true`. Load the expected tenant, webhook ID and `savedAccountId` from trusted server configuration. Reject duplicate signature headers before SDK normalization. Pass the original UTF-8 body to `processWebhook` and require the selected account so a stale binding cannot fall back to another account.
+
+```ts
+if (query.tenantId !== 'harbor' || query.account !== 'coastal') {
+  throw new Error('Unexpected Tomorrow.io receiver')
+}
+const accounts = await client.withTenant('harbor').tomorrowio.accounts.list()
+const row = accounts.find(account => account.id === savedAccountId)
+if (!row) throw new Error('Unknown Tomorrow.io account')
+const result = await processWebhook(
+  client,
+  headers,
+  rawBody,
+  { tenantId: 'harbor', account: query.account },
+  { accountId: row.id, accountRequired: true },
+)
+```
+
+Tomorrow.io signs only the timestamp. A valid delivery can be replayed with changed content. The plugin accepts Unix seconds or milliseconds and limits clock skew to under five minutes as a local precaution. Only a constant `alert.received` signal is emitted. Recheck alert details independently before acting. Use `webhookHooks.alerts.received.after` for [alert notifications](https://docs.tomorrow.io/reference/overview-alerts). Never log the SDK’s raw body.
+
+**What you get:**
+
+- 4 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/tomorrowio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/tomorrowio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/tomorrowio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/tomorrowio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { tomorrowio } from '@corsair-dev/tomorrowio';
+
+export const corsair = createCorsair({
+	plugins: [
+		tomorrowio(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `tomorrowio({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'tomorrowio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read current weather at one location**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tomorrowio.api.weather.get({ location: 'Austin', units: 'metric' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/tomorrowio/api) reference._
+
+
+See the full list on the [API](/plugins/tomorrowio/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/tomorrowio/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/tomorrowio/api">
+    Every `tomorrowio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/tomorrowio/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

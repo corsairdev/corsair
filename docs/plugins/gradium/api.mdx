@@ -1,0 +1,403 @@
+---
+title: "Gradium API reference"
+sidebarTitle: "API"
+description: "API reference for the Gradium plugin in Corsair: every `gradium.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Dictionaries
+
+### get
+
+`dictionaries.get`
+
+Read pronunciation rules for one dictionary.
+
+**Risk:** `read`
+
+```ts
+await corsair.gradium.api.dictionaries.get({ uid: 'dictionary_one' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null \| null` | No | — |
+| `language` | `string` | Yes | — |
+| `uid` | `string` | Yes | — |
+| `org_uid` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  original: string,
+  rewrite: string,
+  case_sensitive?: boolean | null,
+  id: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`dictionaries.list`
+
+List dictionaries by language and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.gradium.api.dictionaries.list({ language: 'en', limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionaries` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dictionaries full type">
+
+```text
+{
+  name: string,
+  description?: string | null | null,
+  language: string,
+  uid: string,
+  org_uid: string,
+  created_at: string,
+  rules?: {
+    original: string,
+    rewrite: string,
+    case_sensitive?: boolean | null,
+    id: number
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Usage
+
+### credits
+
+`usage.credits`
+
+Check the current billing period and available credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.gradium.api.usage.credits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remaining_credits` | `number` | Yes | — |
+| `allocated_credits` | `number` | Yes | — |
+| `billing_period` | `string` | Yes | — |
+| `next_rollover_date` | `string \| null \| null` | No | — |
+| `plan_name` | `string \| null` | No | — |
+
+
+
+---
+
+## Voices
+
+### accents
+
+`voices.accents`
+
+List supported accents by language.
+
+**Risk:** `read`
+
+```ts
+await corsair.gradium.api.voices.accents({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languages` | `Record<string, string[]>` | Yes | — |
+
+
+
+---
+
+### candidates
+
+`voices.candidates`
+
+Check previously generated candidate status with optional ID filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.gradium.api.voices.candidates({ skip: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `embedding_id` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `embeddings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="embeddings full type">
+
+```text
+{
+  embedding_id: string,
+  ready: boolean,
+  prompt?: string | null | null,
+  language?: string | null | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  kind?: string | null,
+  generate_config?: {
+    prompt: string,
+    language: string
+  } | null | null,
+  edit_language_config?: {
+    src_voice: string,
+    src_language: string,
+    target_language: string,
+    accent: string
+  } | null | null,
+  enhance_config?: {
+    src_voice: string,
+    src_language: string
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`voices.get`
+
+Read voice metadata and tags by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.gradium.api.voices.get({ voice_uid: 'example_voice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null \| null` | No | — |
+| `start_s` | `number \| null \| null` | No | — |
+| `is_catalog` | `boolean` | Yes | — |
+| `is_pro_clone` | `boolean` | Yes | — |
+| `language` | `string \| null \| null` | No | — |
+| `rank` | `number \| null \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  category?: string | null | null,
+  value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`voices.list`
+
+Filter and page through saved or catalog voices.
+
+**Risk:** `read`
+
+```ts
+await corsair.gradium.api.voices.list({
+	skip: 0,
+	limit: 10,
+	include_catalog: true,
+	language: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `include_catalog` | `boolean` | No | — |
+| `language` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `gender` | `string` | No | — |
+| `use_case` | `string` | No | — |
+| `channel` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uid: string,
+  name: string,
+  description?: string | null | null,
+  start_s?: number | null | null,
+  is_catalog: boolean,
+  is_pro_clone: boolean,
+  language?: string | null | null,
+  rank?: number | null | null,
+  tags?: {
+    category?: string | null | null,
+    value: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### similar
+
+`voices.similar`
+
+Find similar voices in the requested language.
+
+**Risk:** `read`
+
+```ts
+await corsair.gradium.api.voices.similar({ voice_uid: 'example_voice', language: 'en', top_k: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_uid` | `string` | Yes | — |
+| `language` | `en \| fr \| de \| es \| pt \| ar \| hi \| ko \| ja \| pl \| sv \| fi \| no \| it \| nl` | Yes | — |
+| `top_k` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  voice: {
+    uid: string,
+    name: string,
+    description?: string | null | null,
+    start_s?: number | null | null,
+    is_catalog: boolean,
+    is_pro_clone: boolean,
+    language?: string | null | null,
+    rank?: number | null | null,
+    tags?: {
+      category?: string | null | null,
+      value: string
+    }[] | null
+  },
+  similarity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,185 @@
+---
+title: "Gem API: Custom Field Options"
+sidebarTitle: "Custom Field Options"
+description: "Gem API reference for Custom Field Options: 4 `gem.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFieldOptions.create`
+
+Returns the newly created options in a `single_select` or `multi_select` custom field. De-duplication: If options with the values already existed, a 400 error will be returned in the following format. ``` { "code": 400, "errors": { "json": { "options": [ { "id": "example_option_id", "is_hidden": false, "value": "example_value" } ] } }, "message": "Custom field options with the values already existed.", "status": "Bad Request" } ```.
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.customFieldOptions.create({
+	custom_field_id: '7ac26e965e1d4a450142afec',
+	option_values: ['North America'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+| `option_values` | `string[]` | Yes | An array of new option values to be created. Any leading and trailing spaces of the new option values will be removed. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customFieldOptions.get`
+
+Returns an option in a `single_select` or `multi_select` custom field.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.customFieldOptions.get({ custom_field_id: '7ac26e965e1d4a450142afec', option_id: 'b9847ad6eecf153d347e3e65' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+| `option_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | `hidden` options are not selectable in the Gem product. Candidate custom field values with `hidden` options are not returned when making a query to the Candidates endpoint. |
+
+
+
+---
+
+## list
+
+`customFieldOptions.list`
+
+Returns a list of all custom fields options in a `single_select` or `multi_select` custom field.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.customFieldOptions.list({ custom_field_id: '7ac26e965e1d4a450142afec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+| `value` | `string` | No | Value of an option in the custom field. Any leading and trailing spaces of the option value will be removed. |
+| `is_hidden` | `boolean` | No | `hidden` options are not selectable in the Gem product. Candidate custom field values with `hidden` options are not returned when making a query to the Candidates endpoint. |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFieldOptions.update`
+
+Returns an option in a `single_select` or `multi_select` custom field. Custom Field Option cannot be deleted and can only be hidden.
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.customFieldOptions.update({ custom_field_id: '7ac26e965e1d4a450142afec', option_id: 'b9847ad6eecf153d347e3e65', is_hidden: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+| `option_id` | `string` | Yes | — |
+| `is_hidden` | `boolean` | No | `hidden` options are not selectable in the Gem product. Candidate custom field values with `hidden` options are not returned when making a query to the Candidates endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | `hidden` options are not selectable in the Gem product. Candidate custom field values with `hidden` options are not returned when making a query to the Candidates endpoint. |
+
+
+
+---
+

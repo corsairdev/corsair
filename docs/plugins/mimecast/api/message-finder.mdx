@@ -1,0 +1,211 @@
+---
+title: "Mimecast API: Message Finder"
+sidebarTitle: "Message Finder"
+description: "Mimecast API reference for Message Finder: 2 `mimecast.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMessageInfo
+
+`messageFinder.getMessageInfo`
+
+Retrieve detailed information about a specific message.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.messageFinder.getMessageInfo({
+	body: {
+		data: [{ id: 'example' }],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    id: string
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deliveredMessage?: Record<string, any> | null,
+  id?: string | null,
+  recipientInfo?: Record<string, any> | null,
+  retentionInfo?: Record<string, any> | null,
+  spamInfo?: Record<string, any> | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`messageFinder.search`
+
+Find messages by delivery status, route or other message filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.messageFinder.search({
+	body: {
+		data: [{}],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    advancedTrackAndTraceOptions?: {
+      from?: string,
+      senderIP?: string,
+      subject?: string,
+      to?: string,
+      url?: string
+    },
+    attachments?: boolean,
+    end?: string,
+    messageId?: string,
+    route?: (all | internal | outbound | inbound | external)[],
+    searchReason?: string,
+    start?: string,
+    status?: (processing | delivery | system | held | accepted | bulk_processing | bulk_delivery | bounced | deferred | rejected | archived)[]
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trackedEmails?: Record<string, any>[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

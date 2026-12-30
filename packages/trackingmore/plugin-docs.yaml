@@ -1,0 +1,42 @@
+displayName: TrackingMore
+description: "Detect couriers, register shipments, track deliveries and look up air waybills in TrackingMore."
+category: commerce
+domain: trackingmore.com
+recommendedAuth: api_key
+connect:
+  check:
+    op: couriers.list
+overviewNote: |
+  Use a v4 API key. Start with couriers.list, then create a tracking with a courier code. Use pages_amount for the page number and items_amount for page size. Each new courier and tracking number pair costs one credit. Air waybill creation costs 50 credits. Check batch errors individually before retrying. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+examples:
+  read:
+    path: couriers.list
+    title: "List supported couriers and required tracking fields"
+    args: {}
+  write:
+    path: trackings.create
+    title: "Start tracking a package"
+    args: {"body": {"tracking_number": "9400111899562537624656", "courier_code": "usps"}}
+apiExamples:
+  couriers.list:
+    args: {}
+  couriers.detect:
+    args: {"body": {"tracking_number": "9400111899562537624656"}}
+  trackings.create:
+    args: {"body": {"tracking_number": "9400111899562537624656", "courier_code": "usps"}}
+  trackings.batch:
+    args: {"body": [{"tracking_number": "9400111899562537624656", "courier_code": "usps"}, {"tracking_number": "LX123456789CN", "courier_code": "china-post"}]}
+  trackings.list:
+    args: {"tracking_numbers": "9400111899562537624656", "items_amount": 20, "pages_amount": 1}
+  trackings.update:
+    args: {"id": "a12bc3", "body": {"order_number": "ORD-21"}}
+  trackings.delete:
+    args: {"id": "a12bc3"}
+  trackings.retrack:
+    args: {"id": "a12bc3"}
+  airlines.list:
+    args: {}
+  waybills.create:
+    args: {"body": {"awb_number": "071-32830041"}}
+  waybills.get:
+    args: {"awb_numbers": "071-32830041"}

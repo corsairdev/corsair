@@ -1,0 +1,448 @@
+---
+title: "SonarQube API: Projects"
+sidebarTitle: "Projects"
+description: "SonarQube API reference for Projects: 11 `sonarqube.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`projects.bulkDelete`
+
+Delete one or several projects. The organization key is required on Cloud.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.projects.bulkDelete({
+	body: { analyzedBefore: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  analyzedBefore?: string,
+  onProvisionedOnly?: boolean,
+  projects?: string,
+  q?: string,
+  qualifiers?: APP | TRK | VW,
+  visibility?: private | public
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`projects.create`
+
+Create a project. Use projects.createWithVisibility for visibility. The organization key is required on Cloud.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.projects.create({
+	body: { name: 'sample', project: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  mainBranch?: string,
+  name: string,
+  newCodeDefinitionType?: string,
+  newCodeDefinitionValue?: string,
+  project: string,
+  visibility?: private | public
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## createWithVisibility
+
+`projects.createWithVisibility`
+
+Create a project. Can change visibility. The organization key is required on Cloud.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.projects.createWithVisibility({
+	body: { name: 'sample', project: 'sample', visibility: 'private' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: string,
+  mainBranch?: string,
+  name: string,
+  newCodeDefinitionType?: string,
+  newCodeDefinitionValue?: string,
+  project: string,
+  visibility?: private | public
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue> | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.projects.delete({
+	body: { project: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## exportFindings
+
+`projects.exportFindings`
+
+Export all findings (issues and hotspots) of a specific project branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.projects.exportFindings({ project: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `project` | `string` | Yes | — |
+| `pullRequest` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getContainsAiCode
+
+`projects.getContainsAiCode`
+
+Get whether a project contains AI code or not.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.projects.getContainsAiCode({ project: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## licenseUsage
+
+`projects.licenseUsage`
+
+Help admins to understand how much each project affects the total number of lines of code.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.projects.licenseUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## search
+
+`projects.search`
+
+Search for projects or views to administrate them. The organization key is required on Cloud.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.projects.search({ organization: 'confirm', p: 1, ps: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `analyzedBefore` | `string` | No | — |
+| `onProvisionedOnly` | `string` | No | — |
+| `organization` | `string` | No | — |
+| `p` | `number` | No | — |
+| `projectUuidsV4` | `string` | No | — |
+| `projects` | `string` | No | — |
+| `ps` | `number` | No | — |
+| `q` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object` | No | — |
+| `components` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  total?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  organization?: string | null,
+  key?: string | null,
+  name?: string | null,
+  qualifier?: string | null,
+  visibility?: string | null,
+  lastAnalysisDate?: string | null,
+  revision?: string | null,
+  uuidV4?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setContainsAiCode
+
+`projects.setContainsAiCode`
+
+Sets if the project passed as parameter contains or not AI code according to the value of the contains_ai_code parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.projects.setContainsAiCode({
+	body: { contains_ai_code: 'sample', project: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contains_ai_code: string,
+  project: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateKey
+
+`projects.updateKey`
+
+Update a project all its sub-components keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.projects.updateKey({
+	body: { from: 'sample', to: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from: string,
+  to: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateVisibility
+
+`projects.updateVisibility`
+
+Updates visibility of a project, application or a portfolio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.projects.updateVisibility({
+	body: { project: 'sample', visibility: 'private' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project: string,
+  visibility: private | public
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

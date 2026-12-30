@@ -1,0 +1,3897 @@
+{
+  "id": "outbounddev",
+  "displayName": "outbound.dev",
+  "description": "Search and enrich business contacts, manage lists and campaigns, and read outreach conversations.",
+  "npmPackageName": "@corsair-dev/outbounddev",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 120,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://docs.outbound.dev",
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "me.get"
+    }
+  },
+  "api": [
+    {
+      "path": "outbounddev.api.accounts.connectEmail",
+      "shortPath": "accounts.connectEmail",
+      "description": "Connect a mailbox. Connects any mailbox with SMTP and IMAP: both sign-ins are checked before it is saved, and replies come back over IMAP. Connecting a mailbox the organization has signs it in again and keeps its settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ emailAddress: string, name?: string, smtpHost: string, smtpPort?: number, smtpSecure?: boolean, imapHost: string, imapPort?: number, imapSecure?: boolean, authUser?: string, password: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string | null, id?: string | null, name?: string | null, isActive?: boolean | null, isConnected?: boolean | null, emailAddress?: string | null, provider?: string | null, dailyCapacity?: number | null, availableCapacity?: number | null, needsReauthAt?: string | null, needsReauthReason?: string | null, warmup?: { status?: string | null, startedAt?: string | null, daysActive?: number | null, last7Days?: { sent?: number | null, inbox?: number | null, spam?: number | null } | null, dnsGrade?: string | null } | null, email?: string | null, publicIdentifier?: string | null, type?: string | null, status?: string | null, dailyLimits?: { invitations?: number | null, messages?: number | null } | null, dailyRemaining?: { invitations?: number | null, messages?: number | null } | null, weeklyLimits?: { invitations?: number | null, messages?: number | null } | null, weeklyRemaining?: { invitations?: number | null, messages?: number | null } | null, signature?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.accounts.connectEmailBulk",
+      "shortPath": "accounts.connectEmailBulk",
+      "description": "Connect mailboxes in bulk.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ mailboxes: { emailAddress: string, name?: string, smtpHost: string, smtpPort?: number, smtpSecure?: boolean, imapHost: string, imapPort?: number, imapSecure?: boolean, authUser?: string, password: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ totalRows?: number | null, connectingRows?: number | null, skipped?: { index?: number | null, reason?: string | null }[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.accounts.delete",
+      "shortPath": "accounts.delete",
+      "description": "Disconnect a sending account. Disconnects a mailbox, with its synced emails and warmup, or a LinkedIn seat: campaigns stop sending from it. Disconnecting it again answers `404` `account_not_found`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "email | linkedin"
+          },
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Get a sending account. One mailbox (`email`) or LinkedIn seat (`linkedin`), with its signature. A seat also shows its status and its daily and weekly limits with what is left of them. An account the organization does not have answers `404` `account_not_found`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "email | linkedin"
+          },
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isActive",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isConnected",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "emailAddress",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dailyCapacity",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "availableCapacity",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "needsReauthAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "needsReauthReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "warmup",
+            "optional": true,
+            "type": "{ status?: string | null, startedAt?: string | null, daysActive?: number | null, last7Days?: { sent?: number | null, inbox?: number | null, spam?: number | null } | null, dnsGrade?: string | null } | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publicIdentifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dailyLimits",
+            "optional": true,
+            "type": "{ invitations?: number | null, messages?: number | null } | null"
+          },
+          {
+            "key": "dailyRemaining",
+            "optional": true,
+            "type": "{ invitations?: number | null, messages?: number | null } | null"
+          },
+          {
+            "key": "weeklyLimits",
+            "optional": true,
+            "type": "{ invitations?: number | null, messages?: number | null } | null"
+          },
+          {
+            "key": "weeklyRemaining",
+            "optional": true,
+            "type": "{ invitations?: number | null, messages?: number | null } | null"
+          },
+          {
+            "key": "signature",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.accounts.getEmailBulkStatus",
+      "shortPath": "accounts.getEmailBulkStatus",
+      "description": "Get the mailbox import status. Whether a mailbox import is still connecting mailboxes, and when it started. It says so for the organization, not for one import.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "isImporting",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "List sending accounts. The organization's mailboxes and LinkedIn seats, each with its `channel`: whether campaigns may send from it (`isActive`) and whether its sign-in works (`isConnected`). A mailbox shows how many emails it sends a day, what is left of that today, and its warmup.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "email | linkedin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "{ channel?: string | null, id?: string | null, name?: string | null, isActive?: boolean | null, isConnected?: boolean | null, emailAddress?: string | null, provider?: string | null, dailyCapacity?: number | null, availableCapacity?: number | null, needsReauthAt?: string | null, needsReauthReason?: string | null, warmup?: { status?: string | null, startedAt?: string | null, daysActive?: number | null, last7Days?: { sent?: any | null, inbox?: any | null, spam?: any | null } | null, dnsGrade?: string | null } | null, email?: string | null, publicIdentifier?: string | null, type?: string | null, status?: string | null, dailyLimits?: { invitations?: number | null, messages?: number | null } | null, dailyRemaining?: { invitations?: number | null, messages?: number | null } | null, weeklyLimits?: { invitations?: number | null, messages?: number | null } | null, weeklyRemaining?: { invitations?: number | null, messages?: number | null } | null, signature?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.accounts.pauseEmail",
+      "shortPath": "accounts.pauseEmail",
+      "description": "Pause a mailbox. Stops campaigns sending from a mailbox: `isActive` becomes false. A mailbox the organization does not have answers `404` `account_not_found`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string | null, id?: string | null, name?: string | null, isActive?: boolean | null, isConnected?: boolean | null, emailAddress?: string | null, provider?: string | null, dailyCapacity?: number | null, availableCapacity?: number | null, needsReauthAt?: string | null, needsReauthReason?: string | null, warmup?: { status?: string | null, startedAt?: string | null, daysActive?: number | null, last7Days?: { sent?: number | null, inbox?: number | null, spam?: number | null } | null, dnsGrade?: string | null } | null, email?: string | null, publicIdentifier?: string | null, type?: string | null, status?: string | null, dailyLimits?: { invitations?: number | null, messages?: number | null } | null, dailyRemaining?: { invitations?: number | null, messages?: number | null } | null, weeklyLimits?: { invitations?: number | null, messages?: number | null } | null, weeklyRemaining?: { invitations?: number | null, messages?: number | null } | null, signature?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.accounts.pauseEmailWarmup",
+      "shortPath": "accounts.pauseEmailWarmup",
+      "description": "Pause a mailbox's warmup. Pauses a mailbox's warmup. A mailbox whose warmup never started answers `404` `warmup_not_found`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string | null, id?: string | null, name?: string | null, isActive?: boolean | null, isConnected?: boolean | null, emailAddress?: string | null, provider?: string | null, dailyCapacity?: number | null, availableCapacity?: number | null, needsReauthAt?: string | null, needsReauthReason?: string | null, warmup?: { status?: string | null, startedAt?: string | null, daysActive?: number | null, last7Days?: { sent?: number | null, inbox?: number | null, spam?: number | null } | null, dnsGrade?: string | null } | null, email?: string | null, publicIdentifier?: string | null, type?: string | null, status?: string | null, dailyLimits?: { invitations?: number | null, messages?: number | null } | null, dailyRemaining?: { invitations?: number | null, messages?: number | null } | null, weeklyLimits?: { invitations?: number | null, messages?: number | null } | null, weeklyRemaining?: { invitations?: number | null, messages?: number | null } | null, signature?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.accounts.resumeEmail",
+      "shortPath": "accounts.resumeEmail",
+      "description": "Resume a mailbox. Lets campaigns send from a paused mailbox again. A mailbox the organization does not have answers `404` `account_not_found`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string | null, id?: string | null, name?: string | null, isActive?: boolean | null, isConnected?: boolean | null, emailAddress?: string | null, provider?: string | null, dailyCapacity?: number | null, availableCapacity?: number | null, needsReauthAt?: string | null, needsReauthReason?: string | null, warmup?: { status?: string | null, startedAt?: string | null, daysActive?: number | null, last7Days?: { sent?: number | null, inbox?: number | null, spam?: number | null } | null, dnsGrade?: string | null } | null, email?: string | null, publicIdentifier?: string | null, type?: string | null, status?: string | null, dailyLimits?: { invitations?: number | null, messages?: number | null } | null, dailyRemaining?: { invitations?: number | null, messages?: number | null } | null, weeklyLimits?: { invitations?: number | null, messages?: number | null } | null, weeklyRemaining?: { invitations?: number | null, messages?: number | null } | null, signature?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.accounts.startEmailWarmup",
+      "shortPath": "accounts.startEmailWarmup",
+      "description": "Start a mailbox's warmup. Starts warming a mailbox up, or starts a paused warmup again: it exchanges emails with other mailboxes so providers come to trust it. Follow it in the mailbox's `warmup`. Warmup sends under the mailbox's sender name: one without a name answers `409` `mailbox_name_required`. Included at no charge.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ appPassword?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string | null, id?: string | null, name?: string | null, isActive?: boolean | null, isConnected?: boolean | null, emailAddress?: string | null, provider?: string | null, dailyCapacity?: number | null, availableCapacity?: number | null, needsReauthAt?: string | null, needsReauthReason?: string | null, warmup?: { status?: string | null, startedAt?: string | null, daysActive?: number | null, last7Days?: { sent?: number | null, inbox?: number | null, spam?: number | null } | null, dnsGrade?: string | null } | null, email?: string | null, publicIdentifier?: string | null, type?: string | null, status?: string | null, dailyLimits?: { invitations?: number | null, messages?: number | null } | null, dailyRemaining?: { invitations?: number | null, messages?: number | null } | null, weeklyLimits?: { invitations?: number | null, messages?: number | null } | null, weeklyRemaining?: { invitations?: number | null, messages?: number | null } | null, signature?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.accounts.update",
+      "shortPath": "accounts.update",
+      "description": "Update a sending account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "email | linkedin"
+          },
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, dailyCapacity?: number, dailyLimits?: { invitations: number, messages: number }, weeklyLimits?: { invitations: number, messages: number }, signature?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string | null, id?: string | null, name?: string | null, isActive?: boolean | null, isConnected?: boolean | null, emailAddress?: string | null, provider?: string | null, dailyCapacity?: number | null, availableCapacity?: number | null, needsReauthAt?: string | null, needsReauthReason?: string | null, warmup?: { status?: string | null, startedAt?: string | null, daysActive?: number | null, last7Days?: { sent?: number | null, inbox?: number | null, spam?: number | null } | null, dnsGrade?: string | null } | null, email?: string | null, publicIdentifier?: string | null, type?: string | null, status?: string | null, dailyLimits?: { invitations?: number | null, messages?: number | null } | null, dailyRemaining?: { invitations?: number | null, messages?: number | null } | null, weeklyLimits?: { invitations?: number | null, messages?: number | null } | null, weeklyRemaining?: { invitations?: number | null, messages?: number | null } | null, signature?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.addLeadsResume",
+      "shortPath": "campaigns.addLeadsResume",
+      "description": "Resume a lead. Starts a stopped lead's sequence again from where it stopped and queues its next message at once (`nextSend`). A lead who unsubscribed, by an email's unsubscribe link or by asking in a reply, answers `409` `lead_unsubscribed`: nothing is sent and the lead stays stopped.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, nextSend?: { id?: string | null, status?: string | null, channel?: string | null, scheduledAt?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.addLeadsStop",
+      "shortPath": "campaigns.addLeadsStop",
+      "description": "Stop a lead. Stops one lead's sequence in a campaign: nothing more is sent to them from it. Stopping a stopped lead changes nothing. A lead the campaign does not have answers `404` `lead_not_found`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.addLists",
+      "shortPath": "campaigns.addLists",
+      "description": "Add a list to a campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ listId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, listIds?: string[] | null, alreadyPresent?: boolean | null, enrollmentStarted?: boolean | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.addPeople",
+      "shortPath": "campaigns.addPeople",
+      "description": "Add people to a campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ personIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ addedCount?: number | null, activationStarted?: boolean | null, people?: { personId?: string | null, outcome?: string | null, leadId?: string | null, name?: string | null }[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.addSteps",
+      "shortPath": "campaigns.addSteps",
+      "description": "Add a step to a campaign.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channel: email | linkedin_connection | linkedin_message | linkedin_visit | linkedin_like | inmail | condition, type?: manual | ai_generated | ai_reply, sequenceNumber: number, daysBetween: number, subject?: string, body?: string, topic?: string, cc?: string[], parentStepId?: string, branchKey?: yes | no | a | b | null, conditionType?: invite_accepted | clicked_link | ab_split, splitArms?: { key: a | b, label?: string, weight: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, channel?: string | null, type?: string | null, sequenceNumber?: number | null, daysBetween?: number | null, title?: string | null, topic?: string | null, subject?: string | null, body?: string | null, cc?: string[] | null, parentStepId?: string | null, branchKey?: string | null, conditionType?: string | null, splitArms?: { key?: string | null, label?: string | null, weight?: number | null }[] | null, splitWeightsChangedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.addStepsCopyVariant",
+      "shortPath": "campaigns.addStepsCopyVariant",
+      "description": "Copy an A/B variant. Replaces the steps of one variant of an A/B split with copies of the other's, so you can change one thing and compare. `stepId` is the split. A step that is not a split answers `422` `step_not_a_split`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stepId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fromBranchKey: a | b, toBranchKey: a | b }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ stepId?: string | null, copiedStepCount?: number | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.addStepsPreview",
+      "shortPath": "campaigns.addStepsPreview",
+      "description": "Preview a step. Writes a step for the first person on the campaign's lists, as they would get it, and answers it with that person. Nothing is saved or sent. A campaign with nobody to write for answers `422` `step_preview_unavailable`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stepId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "person",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, email?: string | null, jobTitle?: string | null, companyName?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.addStepsRegenerate",
+      "shortPath": "campaigns.addStepsRegenerate",
+      "description": "Rewrite a campaign's AI steps. Writes the topic of every `ai_generated` step of the campaign again, from its knowledge hub. Messages already queued keep what they say.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ totalStepCount?: number | null, regeneratedStepCount?: number | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.addStepsTestEmail",
+      "shortPath": "campaigns.addStepsTestEmail",
+      "description": "Send a step as a test email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stepId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ toEmail: string, fromEmail?: string, personId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ toEmail?: string | null, fromEmail?: string | null, subject?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.create",
+      "shortPath": "campaigns.create",
+      "description": "Create a campaign.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type?: manual | ai-generated, listIds: string[], channels?: (email | linkedin_connection | linkedin_message | inmail)[], templateId?: string, prompt?: string, writingStyleId?: string, knowledgeHubId?: string, startDate?: string, timezone?: string, emailDays?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[], excludeLists?: string[], excludeCompanyLists?: string[], excludeContacted?: none | ever | last_1_month | last_3_months | last_6_months | last_1_year, excludeEngagedContacts?: boolean, isDynamic?: boolean, addUnsubscribeLink?: true, openRateTrackingEnabledAt?: string, clickTrackingEnabledAt?: string, sendOnlyToValidatedEmailsEnabledAt?: string, dailyEmailLimit?: number, dailyLinkedinConnectionLimit?: number, dailyLinkedinMessageLimit?: number, ctaLink?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.delete",
+      "shortPath": "campaigns.delete",
+      "description": "Delete a campaign. Deletes a campaign: nothing more is sent from it. Its people and lists are kept. Deleting it again answers `404` `campaign_not_found`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.duplicate",
+      "shortPath": "campaigns.duplicate",
+      "description": "Duplicate a campaign. Copies a campaign, with its settings and steps, into a new draft named `Copy of` and the original's name. Nobody is enrolled in the copy until you launch it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Get a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "initializationStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "listIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emailDays",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "excludeLists",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "excludeCompanyLists",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "excludeContacted",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "excludeEngagedContacts",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isDynamic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "addUnsubscribeLink",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "openRateTrackingEnabledAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clickTrackingEnabledAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dailyEmailLimit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "dailyLinkedinConnectionLimit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "dailyLinkedinMessageLimit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ctaLink",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.getAbResults",
+      "shortPath": "campaigns.getAbResults",
+      "description": "Get a campaign's A/B results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "splits",
+            "optional": true,
+            "type": "{ splitStepId?: string | null, arms?: { key?: any | null, label?: any | null, weight?: any | null }[] | null, weightsChangedAt?: string | null, waiting?: number | null, allTime?: { entered?: number | null, replied?: number | null, isSmallSample?: boolean | null, arms?: any[] | null } | null, sinceChange?: { entered?: number | null, replied?: number | null, isSmallSample?: boolean | null, arms?: any[] | null } | null, replySeries?: { date?: any | null, isoDate?: any | null, a?: any | null, b?: any | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.getQueue",
+      "shortPath": "campaigns.getQueue",
+      "description": "List a campaign's queue. A campaign's messages in one state: `approval_required` (written by AI and waiting for your approval), `scheduled` (going out at `scheduledAt`), `sent`, `skipped`, `stopped` (declined) or `overwritten` (replaced by an edit).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "approval_required | scheduled | sent | skipped | stopped | overwritten"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "email | linkedin_connection | linkedin_message | linkedin_visit | linkedin_like | inmail"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, campaignId?: string | null, status?: string | null, channel?: string | null, type?: string | null, subject?: string | null, body?: string | null, scheduledAt?: string | null, sentAt?: string | null, outcome?: string | null, fromEmail?: string | null, cc?: string[] | null, bcc?: string[] | null, person?: { id?: string | null, name?: string | null, email?: string | null, linkedinUrl?: string | null } | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | null, nextCursor?: string | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.getReadiness",
+      "shortPath": "campaigns.getReadiness",
+      "description": "Check a campaign is ready to launch.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ready",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ total?: number | null, withEmail?: number | null, withoutEmail?: number | null, withLinkedin?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.getStats",
+      "shortPath": "campaigns.getStats",
+      "description": "Get a campaign's stats. Messages sent, the people who opened and clicked, and replies, since `since` (12 months ago when left out). Opens and clicks are counted only while tracking is on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalSent",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalOpened",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalClicked",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalReplied",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.getVariables",
+      "shortPath": "campaigns.getVariables",
+      "description": "List a campaign's variables.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ token?: string | null, name?: string | null, type?: string | null, listId?: string | null, listName?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.launch",
+      "shortPath": "campaigns.launch",
+      "description": "Launch a campaign. Starts sending a draft campaign, or a paused one again with the messages it had queued. This is the only route that makes a campaign send.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List campaigns. The organization's campaigns, with what each has done: people enrolled, messages sent by kind, and opens, clicks, replies and positive replies as a count and a percentage of messages sent. Narrow them with `status`, `type` or `search`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "manual | ai-generated"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "initializing | active | completed | stopped | paused_manual | initialization_failed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, status?: string | null, isCompleted?: boolean | null, type?: string | null, createdAt?: string | null, startDate?: string | null, leadsStatus?: string | null, channels?: string[] | null, isDynamic?: boolean | null, lists?: { id?: any | null, name?: any | null }[] | null, recipients?: number | null, messagesSent?: number | null, completedActions?: { emails?: number | null, linkedinMessages?: number | null, linkedinInvites?: number | null, inmails?: number | null, profileVisits?: number | null, postsLiked?: number | null } | null, opened?: { count?: number | null, rate?: number | null } | null, clicked?: { count?: number | null, rate?: number | null } | null, replied?: { count?: number | null, rate?: number | null } | null, positiveReplied?: { count?: number | null, rate?: number | null } | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | null, nextCursor?: string | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.listLeads",
+      "shortPath": "campaigns.listLeads",
+      "description": "List a campaign's leads. The people enrolled in a campaign, as leads: where each is in the sequence, what they did (opened, clicked, replied, accepted an invitation), the A/B variants they were given and the account that first wrote to them. `search` matches a name or a company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, personId?: string | null, name?: string | null, email?: string | null, linkedinUrl?: string | null, companyName?: string | null, companyUrl?: string | null, status?: string | null, outcome?: string | null, sentSteps?: number | null, totalSteps?: number | null, openCount?: number | null, clickCount?: number | null, hasOpened?: boolean | null, hasClicked?: boolean | null, hasReplied?: boolean | null, hasConnected?: boolean | null, repliedInOtherCampaignAt?: string | null, repliedInOtherCampaignId?: string | null, firstMessageReceivedAt?: string | null, firstSentBy?: { name?: string | null, email?: string | null, channel?: string | null } | null, arms?: { splitStepId?: any | null, branchKey?: any | null }[] | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | null, nextCursor?: string | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.listSteps",
+      "shortPath": "campaigns.listSteps",
+      "description": "List a campaign's steps. The campaign's steps in the order they run, with their lanes: a step under a condition names it as `parentStepId`, with its lane as `branchKey`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ id?: string | null, channel?: string | null, type?: string | null, sequenceNumber?: number | null, daysBetween?: number | null, title?: string | null, topic?: string | null, subject?: string | null, body?: string | null, cc?: string[] | null, parentStepId?: string | null, branchKey?: string | null, conditionType?: string | null, splitArms?: { key?: any | null, label?: any | null, weight?: any | null }[] | null, splitWeightsChangedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.pause",
+      "shortPath": "campaigns.pause",
+      "description": "Pause a campaign. Stops a campaign from sending: its status becomes `stopped`, and its queued messages wait. Launch it again with `POST /v1/campaigns/{campaignId}/launch` to send them. While a launch or pause of the same campaign is running, it answers `409` `campaign_busy`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.removeSteps",
+      "shortPath": "campaigns.removeSteps",
+      "description": "Delete a step. Deletes a step from a campaign. A step the campaign does not have answers `404` `step_not_found`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stepId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.update",
+      "shortPath": "campaigns.update",
+      "description": "Update a campaign. Changes a campaign's settings: its name, start, sending days and time zone, lists and exclusions, tracking, daily limits and link. Send at least one; it answers the campaign as `GET /v1/campaigns/{campaignId}` does.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, listIds?: string[], startDate?: string, timezone?: string, emailDays?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[], excludeLists?: string[], excludeCompanyLists?: string[], excludeContacted?: none | ever | last_1_month | last_3_months | last_6_months | last_1_year, excludeEngagedContacts?: boolean, isDynamic?: boolean, addUnsubscribeLink?: true, openRateTrackingEnabledAt?: string, clickTrackingEnabledAt?: string, sendOnlyToValidatedEmailsEnabledAt?: string, dailyEmailLimit?: number, dailyLinkedinConnectionLimit?: number, dailyLinkedinMessageLimit?: number, ctaLink?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, type?: string | null, status?: string | null, initializationStatus?: string | null, listIds?: string[] | null, startDate?: string | null, timezone?: string | null, emailDays?: string[] | null, excludeLists?: string[] | null, excludeCompanyLists?: string[] | null, excludeContacted?: string | null, excludeEngagedContacts?: boolean | null, isDynamic?: boolean | null, addUnsubscribeLink?: boolean | null, openRateTrackingEnabledAt?: string | null, clickTrackingEnabledAt?: string | null, dailyEmailLimit?: number | null, dailyLinkedinConnectionLimit?: number | null, dailyLinkedinMessageLimit?: number | null, ctaLink?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaigns.updateSteps",
+      "shortPath": "campaigns.updateSteps",
+      "description": "Update a step. Changes a step: a `manual` step's `subject` and `body` (sent together: they replace its whole message), an AI step's `topic`, the days it waits, or an A/B split's weights, at any time. A condition takes only `daysBetween`, its window of 1 to 30 days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stepId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject?: string, body?: string, topic?: string, daysBetween?: number, splitArms?: { key: a | b, label?: string, weight: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaignTemplates.create",
+      "shortPath": "campaignTemplates.create",
+      "description": "Save a campaign as a template. Keeps a campaign's steps and schedule as a template. Start a campaign from it with `templateId` on `POST /v1/campaigns`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, campaignId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaignTemplates.delete",
+      "shortPath": "campaignTemplates.delete",
+      "description": "Delete a campaign template. Deletes a template. Campaigns made from it keep their steps. Another organization's template answers `404` `template_not_found`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.campaignTemplates.list",
+      "shortPath": "campaignTemplates.list",
+      "description": "List campaign templates. The organization's campaign templates, up to 100, each with its steps and schedule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, type?: string | null, timezone?: string | null, emailDays?: string[] | null, emailStartHour?: string | null, emailEndHour?: string | null, listIds?: string[] | null, generalTopic?: string | null, createdAt?: string | null, steps?: { id?: any | null, sequenceNumber?: any | null, channel?: any | null, daysBetween?: any | null, topic?: any | null, subject?: any | null, body?: any | null, parentStepId?: any | null, branchKey?: any | null, conditionType?: any | null, splitArms?: any | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.companies.count",
+      "shortPath": "companies.count",
+      "description": "Count companies. Counts the companies a search would find, without listing them. Send exactly one of `query`, `filters`, `savedSearchId` or `savedSearchName`, as the search takes them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query?: string, filters?: Record<string, JsonValue>, savedSearchId?: string, savedSearchName?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "unresolvedCriteria",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "closestCompanyMatches",
+            "optional": true,
+            "type": "{ requestedName?: string | null, name?: string | null, domain?: string | null }[] | null"
+          },
+          {
+            "key": "ignoredFilterKeys",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "unappliedCompanyNames",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.companies.getAutocomplete",
+      "shortPath": "companies.getAutocomplete",
+      "description": "Suggest company filter values. Suggests company names (`company`), headquarters places (`location`, values of `headquartersCity`) or states (`state`, values of `headquartersStateName`) as they are typed. `orgType=investor` narrows company names to investors, for the `investors` filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field",
+            "optional": false,
+            "type": "company | location | state"
+          },
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orgType",
+            "optional": true,
+            "type": "investor"
+          },
+          {
+            "key": "countries",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "excludedCountries",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "suggestions",
+            "optional": true,
+            "type": "{ name?: string | null, domain?: string | null, country?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.companies.getFilters",
+      "shortPath": "companies.getFilters",
+      "description": "List company filter values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, { valueShape?: string | null, values?: { label?: any | null, value?: any | null }[] | null, autocomplete?: string | null }> | null"
+          },
+          {
+            "key": "industries",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "linkedinIndustries",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "countries",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "fundingStages",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "technologies",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.companies.listPeople",
+      "shortPath": "companies.listPeople",
+      "description": "List a company's people. Lists the people who work at one company, narrowed by people `filters` such as seniority or department when you send them. Send `company` as `POST /v1/companies/resolve` takes it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ company: { name?: string, domain?: string, linkedinUrl?: string }, filters?: Record<string, JsonValue>, limit?: number, cursor?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status?: string | null, company?: { name?: any | null, domain?: any | null, linkedinUrl?: any | null, logoUrl?: any | null } | null | null, data?: { linkedinMemberId?: string | null, linkedin_url?: string | null, full_name?: string | null, first_name?: string | null, last_name?: string | null, profile_picture_url?: string | null, job_title?: string | null, job_title_levels?: string[] | null, job_title_role?: string | null, job_title_sub_role?: string | null, industry?: string | null, job_company_name?: string | null, job_company_website?: string | null, job_company_linkedin_url?: string | null, job_company_industry?: string | null, job_company_employee_count?: number | null, job_end_date?: string | null, is_open_to_work?: boolean | null, location_name?: string | null, summary?: string | null, experience?: { company?: any | null, title?: any | null, start_date?: any | null, end_date?: any | null, summary?: any | null }[] | null }[] | null, pagination?: { nextCursor?: string | null, total?: number | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.companies.resolve",
+      "shortPath": "companies.resolve",
+      "description": "Resolve a company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, domain?: string, linkedinUrl?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ name?: any | null, domain?: any | null, linkedinUrl?: any | null, logoUrl?: any | null } | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.companies.saveSearchToList",
+      "shortPath": "companies.saveSearchToList",
+      "description": "Save a company search to a list. Saves up to `limit` companies (10,000 at most) that a company search finds to one of your company lists, in the background. Send exactly one of `query`, `filters`, `savedSearchId` or `savedSearchName`, as `POST /v1/companies/search` takes them, and the company list as `listId`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query?: string, filters?: Record<string, JsonValue>, savedSearchId?: string, savedSearchName?: string, limit: number, listId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, type?: string | null, status?: string | null, listId?: string | null, find?: string | null, providers?: string | null, progress?: { done?: number | null, total?: number | null } | null, units?: { item?: string | null, units?: number | null }[] | null, chargedUsd?: string | null, results?: { index?: number | null, personId?: string | null, emails?: { email?: any | null, status?: any | null, atCurrentCompany?: any | null }[] | null, phones?: { phoneNumber?: any | null, status?: any | null }[] | null, primaryEmail?: string | null, primaryPhone?: string | null, found?: { email?: { email?: any | null, foundBy?: any | null } | null, phone?: { phoneNumber?: any | null, foundBy?: any | null } | null } | null, error?: { code?: string | null, message?: string | null } | null }[] | null, createdAt?: string | null, finishedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.companies.search",
+      "shortPath": "companies.search",
+      "description": "Search companies. Finds companies by a plain-language `query`, by `filters`, or by a saved company search: send exactly one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query?: string, filters?: Record<string, JsonValue>, savedSearchId?: string, savedSearchName?: string, limit?: number, cursor?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { preferred_name?: string | null, names?: string[] | null, domains?: string[] | null, linkedin_primary_slug?: string | null, standard_industries?: string[] | null, naics_codes?: string[] | null, tags?: string[] | null, status_consensus?: any | null, funding_stage?: any | null, employee_count_consensus?: any | null, location_consensus?: any | null }[] | null, pagination?: { nextCursor?: string | null, total?: number | null } | null, filters?: Record<string, JsonValue> | null, unresolvedCriteria?: string[] | null, unmatchedDomains?: string[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.conversations.get",
+      "shortPath": "conversations.get",
+      "description": "Get a conversation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "email | linkedin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mailbox",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ messageId?: string | null, direction?: string | null, from?: { name?: string | null, address?: string | null } | null, to?: { name?: any | null, address?: any | null }[] | null, cc?: { name?: any | null, address?: any | null }[] | null, bcc?: { name?: any | null, address?: any | null }[] | null, subject?: string | null, body?: string | null, isRead?: boolean | null, labels?: string[] | null, attachments?: { filename?: any | null }[] | null, text?: string | null, sender?: { name?: string | null, linkedinUrl?: string | null } | null, sentAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.conversations.getCounts",
+      "shortPath": "conversations.getCounts",
+      "description": "Count email conversations. How many email conversations each folder holds: `unread` counts those with an email not yet read. On LinkedIn, the unread count is the `total` of `GET /v1/conversations?channel=linkedin&folder=unread&pageSize=1`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mailbox",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.conversations.list",
+      "shortPath": "conversations.list",
+      "description": "List conversations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "email | linkedin"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "inbox | sent | unread | favorite | archived | spam | trash"
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mailbox",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "repliesOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accountId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, channel?: string | null, mailbox?: string | null, subject?: string | null, participants?: any[] | null, messageCount?: number | null, unreadCount?: number | null, labels?: string[] | null, accountId?: string | null, campaignId?: string | null, lastMessage?: { messageId?: string | null, direction?: string | null, from?: { name?: any | null, address?: any | null } | null, text?: string | null, subject?: string | null, sentAt?: string | null } | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | null, nextCursor?: string | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.conversations.reply",
+      "shortPath": "conversations.reply",
+      "description": "Reply in a conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channel: email | linkedin, content: string, cc?: string[], bcc?: string[], inReplyToMessageId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string | null, conversationId?: string | null, messageId?: string | null, status?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.conversations.update",
+      "shortPath": "conversations.update",
+      "description": "Update a conversation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channel: email | linkedin, isRead?: boolean, isFavorite?: boolean, isArchived?: boolean, isSpam?: boolean, isDeleted?: boolean, label?: interested | not_interested | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, channel?: string | null, isRead?: boolean | null, isFavorite?: boolean | null, isArchived?: boolean | null, isSpam?: boolean | null, isDeleted?: boolean | null, label?: string | null | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.conversations.updateMany",
+      "shortPath": "conversations.updateMany",
+      "description": "Update conversations in bulk.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ conversationIds: string[], isRead?: boolean, isFavorite?: boolean, isArchived?: boolean, isSpam?: boolean, isDeleted?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ results?: { id?: string | null, status?: string | null }[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.emails.verify",
+      "shortPath": "emails.verify",
+      "description": "Verify an email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.exclusions.create",
+      "shortPath": "exclusions.create",
+      "description": "Exclude a list from campaigns.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ listId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, listId?: string | null, listName?: string | null, listType?: string | null, matchedPeopleCount?: number | null, matchedCompanyCount?: number | null, createdAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.exclusions.delete",
+      "shortPath": "exclusions.delete",
+      "description": "Delete an exclusion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.exclusions.list",
+      "shortPath": "exclusions.list",
+      "description": "List exclusions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusions",
+            "optional": true,
+            "type": "{ id?: string | null, listId?: string | null, listName?: string | null, listType?: string | null, matchedPeopleCount?: number | null, matchedCompanyCount?: number | null, createdAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a folder. Creates a folder for people lists (the default) or for company lists. No two folders for one kind of list share a name: a name in use answers `409` `folder_name_taken`. Move a list into it with `PATCH /v1/lists/{listId}`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type?: people | company }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, type?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.folders.delete",
+      "shortPath": "folders.delete",
+      "description": "Delete a folder. Deletes a folder. Its lists are kept, out of every folder.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List folders. The organization's folders for people lists, or with `type=company`, for company lists. Every folder of the kind is listed at once.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "people | company"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.folders.update",
+      "shortPath": "folders.update",
+      "description": "Rename a folder. Renames a folder. A name another folder for the same kind of list has answers `409` `folder_name_taken`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.jobs.cancel",
+      "shortPath": "jobs.cancel",
+      "description": "Cancel a job. Stops a running people enrichment or list enrichment. The job winds down, then reads `cancelled`; what it found before it stopped is kept and charged, and the rest of what was held is released. Asking again changes nothing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, type?: string | null, status?: string | null, listId?: string | null, find?: string | null, providers?: string | null, progress?: { done?: number | null, total?: number | null } | null, units?: { item?: string | null, units?: number | null }[] | null, chargedUsd?: string | null, results?: { index?: number | null, personId?: string | null, emails?: { email?: any | null, status?: any | null, atCurrentCompany?: any | null }[] | null, phones?: { phoneNumber?: any | null, status?: any | null }[] | null, primaryEmail?: string | null, primaryPhone?: string | null, found?: { email?: { email?: any | null, foundBy?: any | null } | null, phone?: { phoneNumber?: any | null, foundBy?: any | null } | null } | null, error?: { code?: string | null, message?: string | null } | null }[] | null, createdAt?: string | null, finishedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Get a job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "listId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "find",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "providers",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ done?: number | null, total?: number | null } | null"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "{ item?: string | null, units?: number | null }[] | null"
+          },
+          {
+            "key": "chargedUsd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ index?: number | null, personId?: string | null, emails?: { email?: any | null, status?: any | null, atCurrentCompany?: any | null }[] | null, phones?: { phoneNumber?: any | null, status?: any | null }[] | null, primaryEmail?: string | null, primaryPhone?: string | null, found?: { email?: { email?: any | null, foundBy?: any | null } | null, phone?: { phoneNumber?: any | null, foundBy?: any | null } | null } | null, error?: { code?: string | null, message?: string | null } | null }[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "finishedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.addPages",
+      "shortPath": "knowledgeHubs.addPages",
+      "description": "Add a page to a hub. Adds a page you wrote to a hub. Campaigns can draw on it once it is answered.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hubId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, content: string, category?: overview | products | pricing | icp-use-cases | differentiators | competitors | faq | source-digest | custom }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, title?: string | null, content?: string | null, category?: string | null, origin?: string | null, createdAt?: string | null, updatedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.addPagesRegenerate",
+      "shortPath": "knowledgeHubs.addPagesRegenerate",
+      "description": "Rewrite a hub's page. Writes a page again from the hub's sources, and answers it. A page written by hand has no sources: `409` `knowledge_page_not_regenerable`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hubId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, title?: string | null, content?: string | null, category?: string | null, origin?: string | null, createdAt?: string | null, updatedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.create",
+      "shortPath": "knowledgeHubs.create",
+      "description": "Create a knowledge hub.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, websites: { url: string, includeSubPages?: boolean, isCompetitor?: boolean }[], notes?: { text: string, filename?: string, isCompetitor?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, companyName?: string | null, status?: string | null, isDefault?: boolean | null, createdAt?: string | null, websites?: { url?: string | null, includeSubPages?: boolean | null, isCompetitor?: boolean | null, parentUrl?: string | null, lastCrawledAt?: string | null }[] | null, notes?: { id?: string | null, text?: string | null, filename?: string | null, isCompetitor?: boolean | null, hasAttachment?: boolean | null }[] | null, updatedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.default",
+      "shortPath": "knowledgeHubs.default",
+      "description": "Set the default knowledge hub. Makes a hub the one campaigns use when they name none.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ hubId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, isDefault?: boolean | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.delete",
+      "shortPath": "knowledgeHubs.delete",
+      "description": "Delete a knowledge hub. Deletes a hub and its pages. The default hub cannot be deleted (`409` `knowledge_hub_default_undeletable`): make another the default first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hubId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.get",
+      "shortPath": "knowledgeHubs.get",
+      "description": "Get a knowledge hub. One knowledge hub: its status, its websites, with when each was last read, and its notes. Another organization's hub answers `404` `knowledge_hub_not_found`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hubId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isDefault",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "websites",
+            "optional": true,
+            "type": "{ url?: string | null, includeSubPages?: boolean | null, isCompetitor?: boolean | null, parentUrl?: string | null, lastCrawledAt?: string | null }[] | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "{ id?: string | null, text?: string | null, filename?: string | null, isCompetitor?: boolean | null, hasAttachment?: boolean | null }[] | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.list",
+      "shortPath": "knowledgeHubs.list",
+      "description": "List knowledge hubs. The organization's knowledge hubs, the default first: what AI steps are written from, built from your websites and notes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "knowledgeHubs",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, companyName?: string | null, status?: string | null, isDefault?: boolean | null, createdAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.listPages",
+      "shortPath": "knowledgeHubs.listPages",
+      "description": "List a hub's pages. A hub's pages, with their content in Markdown: written from its sources (`generated`), changed since (`edited`), or added by hand (`user`).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hubId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, content?: string | null, category?: string | null, origin?: string | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.refresh",
+      "shortPath": "knowledgeHubs.refresh",
+      "description": "Read a hub's website again. Reads one of a hub's websites again, in the background, and writes the pages that draw on it again. A site the hub does not have answers `404` `knowledge_hub_website_not_found`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hubId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.removePages",
+      "shortPath": "knowledgeHubs.removePages",
+      "description": "Delete a hub's page. Deletes a page from a hub.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hubId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.update",
+      "shortPath": "knowledgeHubs.update",
+      "description": "Update a knowledge hub. Renames a hub, or adds websites and notes to it and reads them in the background: it answers `202` with the hub as it was, and its pages follow. A website or note the hub has is replaced by what you send; nothing is removed. A hub still being built answers `409` `knowledge_hub_not_ready`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hubId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, websites?: { url: string, includeSubPages?: boolean, isCompetitor?: boolean }[], notes?: { text: string, filename: string, isCompetitor?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, companyName?: string | null, status?: string | null, isDefault?: boolean | null, createdAt?: string | null, websites?: { url?: string | null, includeSubPages?: boolean | null, isCompetitor?: boolean | null, parentUrl?: string | null, lastCrawledAt?: string | null }[] | null, notes?: { id?: string | null, text?: string | null, filename?: string | null, isCompetitor?: boolean | null, hasAttachment?: boolean | null }[] | null, updatedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.knowledgeHubs.updatePages",
+      "shortPath": "knowledgeHubs.updatePages",
+      "description": "Update a hub's page. Changes a page's title or content. A written page becomes `edited`, and is still written again when its sources change.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hubId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title?: string, content?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, title?: string | null, content?: string | null, category?: string | null, origin?: string | null, createdAt?: string | null, updatedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.limits.list",
+      "shortPath": "limits.list",
+      "description": "List rate limits. Every rate limit the organization's calls share, with what is left of it in the current window, and the calling key's spend today against its daily cap. Free, with its own limit, so reading the limits never spends them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rateLimits",
+            "optional": true,
+            "type": "{ group?: string | null, limit?: number | null, windowSeconds?: number | null, remaining?: number | null, resetsAt?: string | null }[] | null"
+          },
+          {
+            "key": "keyDailySpend",
+            "optional": true,
+            "type": "{ spentUsd?: string | null, capUsd?: string | null, remainingUsd?: string | null, resetsAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.linkedin.sendInvitation",
+      "shortPath": "linkedin.sendInvitation",
+      "description": "Send a LinkedIn invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ accountId: string, linkedinUrl: string, note?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, accountId?: string | null, publicIdentifier?: string | null, linkedinUrl?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.addCompanies",
+      "shortPath": "lists.addCompanies",
+      "description": "Add companies to a list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ companies: { preferred_name?: string | null, domains?: string[] | null, linkedin_primary_slug?: string | null }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ companyIds?: string[] | null, skipped?: { index?: number | null, reason?: string | null }[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.addPeople",
+      "shortPath": "lists.addPeople",
+      "description": "Add people to a list. Adds people already in the workspace to a list, by id: the `id` of their row in another list, or the `personIds` an upload answered with. Up to 5,000 a call. People already in the list are skipped, so sending a call again adds nobody twice.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ personIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ submittedCount?: number | null, addedCount?: number | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.addRows",
+      "shortPath": "lists.addRows",
+      "description": "Add rows to a list. Adds up to 500 people to a people list from what you know about them, each with at least one of `email`, `linkedinUrl`, `firstName` and `lastName`. Nothing is looked up: an email address is kept as sent, unchecked.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ rows: { firstName?: string, lastName?: string, email?: string, phone?: string, linkedinUrl?: string, jobTitle?: string, companyName?: string, companyDomain?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ addedCount?: number | null, personIds?: string[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a list. Creates an empty list of people (the default) or of companies. A name another list of the organization has answers `409` `list_name_taken`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type?: people | company }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, type?: string | null, rowCount?: number | null, createdAt?: string | null, folderId?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.createCompanyList",
+      "shortPath": "lists.createCompanyList",
+      "description": "Make a company list from a people list. Makes a new company list, named `name`, of the companies the people on a people list work at. It answers `202` at once and fills the list in the background: read it with `GET /v1/lists/{listId}` until its `status` is `complete`. The people list is not changed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, type?: string | null, peopleCount?: number | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete a list. Deletes a list and its own columns. Its people stay in the workspace and in every other list they are in. Deleting it again answers `404` `list_not_found`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.enrich",
+      "shortPath": "lists.enrich",
+      "description": "Enrich a list's people. Enriches the people on one of your people lists in a job: finds the work email, phone number or both that each row lacks, and saves what was found on the rows. `find` and `providers` work as on `POST /v1/people/enrich`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ find?: email | phone | email_and_phone, providers?: package | waterfall, maxRows?: number, offset?: number, maxSpendUsd?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, type?: string | null, status?: string | null, listId?: string | null, find?: string | null, providers?: string | null, progress?: { done?: number | null, total?: number | null } | null, units?: { item?: string | null, units?: number | null }[] | null, chargedUsd?: string | null, results?: { index?: number | null, personId?: string | null, emails?: { email?: any | null, status?: any | null, atCurrentCompany?: any | null }[] | null, phones?: { phoneNumber?: any | null, status?: any | null }[] | null, primaryEmail?: string | null, primaryPhone?: string | null, found?: { email?: { email?: any | null, foundBy?: any | null } | null, phone?: { phoneNumber?: any | null, foundBy?: any | null } | null } | null, error?: { code?: string | null, message?: string | null } | null }[] | null, createdAt?: string | null, finishedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Get a list. One list: its kind, its folder, how many rows it holds, whether rows are still being added (`status`), how many of its people have each kind of contact data (`metrics`), and its own `columns`. Another organization's list, or one that was deleted, answers `404`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rowCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ totalEnriched?: number | null, totalWithLinkedin?: number | null, totalWithProfessionalEmail?: number | null, totalWithPersonalEmail?: number | null, totalWithValidPhone?: number | null } | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "List lists. The organization's lists, newest first: all of them, those of one kind with `type`, those in one folder with `folderId`, or those whose name contains `search`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "people | company"
+          },
+          {
+            "key": "folderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, type?: string | null, rowCount?: number | null, createdAt?: string | null, folderId?: string | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | null, nextCursor?: string | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.listRows",
+      "shortPath": "lists.listRows",
+      "description": "List a list's rows. One page of a list's rows: people in a people list, companies in a company list, as `type` says. A row's `columnValues` holds the values of the list's own columns, by column id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, firstName?: string | null, lastName?: string | null, linkedinUrl?: string | null, profilePictureUrl?: string | null, jobTitle?: string | null, companyName?: string | null, companyDomain?: string | null, emails?: { email?: any | null, status?: any | null, isPersonal?: any | null }[] | null, phones?: { phoneNumber?: any | null, status?: any | null }[] | null, primaryEmail?: string | null, primaryPhone?: string | null, icpMatch?: boolean | null, lists?: { id?: any | null, name?: any | null }[] | null, name?: string | null, domain?: string | null, industry?: string | null, employeeCount?: number | null, revenue?: number | null, headquartersCountry?: string | null, engagement?: string | null, source?: string | null, location?: { city?: string | null, state?: string | null, country?: string | null } | null, columnValues?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | null, nextCursor?: string | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.removePeople",
+      "shortPath": "lists.removePeople",
+      "description": "Remove people from a list. Takes people out of a list, by id, up to 5,000 a call. They stay in the workspace and in their other lists. An id that is not in the list is skipped.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ personIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ submittedCount?: number | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Update a list. Renames a list, moves it into a folder, or both. Name the folder by id (`folderId`, or null to take the list out of every folder) or by name (`folderName`, which creates the folder when there is none). A folder holds one kind of list: a folder for the other kind answers `404` `folder_not_found`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, folderId?: string | null, folderName?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, folderId?: string | null | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.me.get",
+      "shortPath": "me.get",
+      "description": "Get the calling key. Which key is calling and for which organization: the key's scope, and what it spent today against its daily cap. Free, for any key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, prefix?: string | null, lastFour?: string | null, scope?: { kind?: string | null, products?: string[] | null } | null, createdAt?: string | null, expiresAt?: string | null, dailySpend?: { spentUsd?: string | null, capUsd?: string | null, remainingUsd?: string | null, resetsAt?: string | null } | null } | null"
+          },
+          {
+            "key": "org",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, slug?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.me.revoke",
+      "shortPath": "me.revoke",
+      "description": "Revoke the calling key. Revokes the key that makes this call. This call succeeds; the key's next call is refused with `api_key_revoked`. Use it when a key may have leaked. Free, with its own limit, so a leaked key flooding other calls cannot block its own revoke.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send a message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channel: email | linkedin, content: string, from?: string, to?: string[], cc?: string[], bcc?: string[], subject?: string, scheduledAt?: string, accountId?: string, linkedinUrl?: string, inMail?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channel?: string | null, conversationId?: string | null, messageId?: string | null, status?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.people.count",
+      "shortPath": "people.count",
+      "description": "Count people. Counts the people a search would find, without listing them. Send exactly one of `query`, `filters`, `savedSearchId` or `savedSearchName`, as the search takes them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query?: string, filters?: Record<string, JsonValue>, savedSearchId?: string, savedSearchName?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "unresolvedCriteria",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "closestCompanyMatches",
+            "optional": true,
+            "type": "{ requestedName?: string | null, name?: string | null, domain?: string | null }[] | null"
+          },
+          {
+            "key": "ignoredFilterKeys",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "unappliedCompanyNames",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.people.enrich",
+      "shortPath": "people.enrich",
+      "description": "Enrich a person.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ personId?: string, linkedinUrl?: string, firstName?: string, lastName?: string, fullName?: string, companyName?: string, companyDomain?: string, find?: email | phone | email_and_phone, providers?: package | waterfall }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ personId?: string | null, emails?: { email?: string | null, status?: string | null, atCurrentCompany?: boolean | null }[] | null, phones?: { phoneNumber?: string | null, status?: string | null }[] | null, primaryEmail?: string | null, primaryPhone?: string | null, found?: { email?: { email?: string | null, foundBy?: string | null } | null, phone?: { phoneNumber?: string | null, foundBy?: string | null } | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.people.enrichBatch",
+      "shortPath": "people.enrichBatch",
+      "description": "Enrich people in a batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ people: { personId?: string, linkedinUrl?: string, firstName?: string, lastName?: string, fullName?: string, companyName?: string, companyDomain?: string }[], find?: email | phone | email_and_phone, providers?: package | waterfall, maxSpendUsd?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, type?: string | null, status?: string | null, listId?: string | null, find?: string | null, providers?: string | null, progress?: { done?: number | null, total?: number | null } | null, units?: { item?: string | null, units?: number | null }[] | null, chargedUsd?: string | null, results?: { index?: number | null, personId?: string | null, emails?: { email?: any | null, status?: any | null, atCurrentCompany?: any | null }[] | null, phones?: { phoneNumber?: any | null, status?: any | null }[] | null, primaryEmail?: string | null, primaryPhone?: string | null, found?: { email?: { email?: any | null, foundBy?: any | null } | null, phone?: { phoneNumber?: any | null, foundBy?: any | null } | null } | null, error?: { code?: string | null, message?: string | null } | null }[] | null, createdAt?: string | null, finishedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.people.getAutocomplete",
+      "shortPath": "people.getAutocomplete",
+      "description": "Suggest people filter values. Suggests values for a free-text people filter as it is typed: job titles, companies, websites, locations, regions, schools and skills. Send a suggestion's `name` as the filter's value.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field",
+            "optional": false,
+            "type": "title | company | website | location | region | school | skill"
+          },
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "suggestions",
+            "optional": true,
+            "type": "{ name?: string | null, domain?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.people.getFilters",
+      "shortPath": "people.getFilters",
+      "description": "List people filter values. The filters the people search takes and the values each accepts, or one filter's with `field`. A free-text filter has no fixed values: its `autocomplete` is the `GET /v1/people/autocomplete` query that suggests them. `jobTitleRoleToSubRole` lists each department's sub-departments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, { valueShape?: string | null, values?: { label?: any | null, value?: any | null }[] | null, autocomplete?: string | null }> | null"
+          },
+          {
+            "key": "jobTitleRoleToSubRole",
+            "optional": true,
+            "type": "Record<string, string[]> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.people.search",
+      "shortPath": "people.search",
+      "description": "Search people. Finds people by a plain-language `query`, by `filters`, or by a saved search (`savedSearchId` or `savedSearchName`): send exactly one. `linkedinUrl` looks up one person, on its own or within the search.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query?: string, filters?: Record<string, JsonValue>, savedSearchId?: string, savedSearchName?: string, linkedinUrl?: string, limit?: number, cursor?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { linkedinMemberId?: string | null, linkedin_url?: string | null, full_name?: string | null, first_name?: string | null, last_name?: string | null, profile_picture_url?: string | null, job_title?: string | null, job_title_levels?: string[] | null, job_title_role?: string | null, job_title_sub_role?: string | null, industry?: string | null, job_company_name?: string | null, job_company_website?: string | null, job_company_linkedin_url?: string | null, job_company_industry?: string | null, job_company_employee_count?: number | null, job_end_date?: string | null, is_open_to_work?: boolean | null, location_name?: string | null, summary?: string | null, experience?: { company?: any | null, title?: any | null, start_date?: any | null, end_date?: any | null, summary?: any | null }[] | null }[] | null, pagination?: { nextCursor?: string | null, total?: number | null } | null, filters?: Record<string, JsonValue> | null, unresolvedCriteria?: string[] | null, closestCompanyMatches?: { requestedName?: string | null, name?: string | null, domain?: string | null }[] | null, ignoredFilterKeys?: string[] | null, unappliedCompanyNames?: Record<string, JsonValue>[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.people.stopCampaigns",
+      "shortPath": "people.stopCampaigns",
+      "description": "Stop a person in campaigns. Stops one person's sequence in up to 50 campaigns, such as when they reply elsewhere. A campaign the organization does not have answers `404` `campaign_not_found`, and one the person is in none of answers `404` `person_not_in_campaign`; either way nothing is stopped.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "personId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ campaignIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.prices.list",
+      "shortPath": "prices.list",
+      "description": "List prices. The price of every billable item, in US dollars, and the version of the list. Free, for any key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prices",
+            "optional": true,
+            "type": "{ item?: string | null, unit?: string | null, chargedWhen?: string | null, unitPriceUsd?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.requests.get",
+      "shortPath": "requests.get",
+      "description": "Get a request. One request of the last 30 days: its status, time and cost, the address it came from and, for a charged call, the balance after its charge. Request and response bodies are never kept. A key without full access reads only its own requests; another key's request answers 404. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "latencyMs",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "costUsd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "apiKey",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, prefix?: string | null, lastFour?: string | null } | null"
+          },
+          {
+            "key": "isReplay",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isMiss",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isHeld",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "balanceAfterUsd",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.requests.list",
+      "shortPath": "requests.list",
+      "description": "List requests. Every request of the last 30 days, newest first, with its status, time and cost. Filter by status class, route, key or time, or find one request by its id. A key without full access sees only its own requests. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "statusClass",
+            "optional": true,
+            "type": "2xx | 4xx | 5xx"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "apiKeyId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, createdAt?: string | null, method?: string | null, endpoint?: string | null, product?: string | null, statusCode?: number | null, latencyMs?: number | null, units?: number | null, costUsd?: string | null, apiKey?: { id?: string | null, name?: string | null, prefix?: string | null, lastFour?: string | null } | null, isReplay?: boolean | null, isMiss?: boolean | null, isHeld?: boolean | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | null, nextCursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.savedSearches.create",
+      "shortPath": "savedSearches.create",
+      "description": "Create a saved search. Keeps a search's `filters` under a `title`, for people (the default) or for companies. To keep a search you ran, send the `filters` its page answered with.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, type?: people | company, filters: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, title?: string | null, type?: string | null, filters?: Record<string, JsonValue> | null, ignoredFilterKeys?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.savedSearches.delete",
+      "shortPath": "savedSearches.delete",
+      "description": "Delete a saved search. Deletes a saved search.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "savedSearchId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.savedSearches.get",
+      "shortPath": "savedSearches.get",
+      "description": "Get a saved search. One saved search. Another organization's, or one that was deleted, answers `404`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "savedSearchId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "ignoredFilterKeys",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.savedSearches.list",
+      "shortPath": "savedSearches.list",
+      "description": "List saved searches. The organization's saved searches, people and company alike, or one kind with `type`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "people | company"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "savedSearches",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, type?: string | null, filters?: Record<string, JsonValue> | null, ignoredFilterKeys?: string[] | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.savedSearches.run",
+      "shortPath": "savedSearches.run",
+      "description": "Run a saved search.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "savedSearchId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ limit?: number, cursor?: string, linkedinUrl?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { linkedinMemberId?: string | null, linkedin_url?: string | null, full_name?: string | null, first_name?: string | null, last_name?: string | null, profile_picture_url?: string | null, job_title?: string | null, job_title_levels?: string[] | null, job_title_role?: string | null, job_title_sub_role?: string | null, industry?: string | null, job_company_name?: string | null, job_company_website?: string | null, job_company_linkedin_url?: string | null, job_company_industry?: string | null, job_company_employee_count?: number | null, job_end_date?: string | null, is_open_to_work?: boolean | null, location_name?: string | null, summary?: string | null, experience?: { company?: any | null, title?: any | null, start_date?: any | null, end_date?: any | null, summary?: any | null }[] | null }[] | null, pagination?: { nextCursor?: string | null, total?: number | null } | null, filters?: Record<string, JsonValue> | null, unresolvedCriteria?: string[] | null, closestCompanyMatches?: { requestedName?: string | null, name?: string | null, domain?: string | null }[] | null, ignoredFilterKeys?: string[] | null, unappliedCompanyNames?: Record<string, JsonValue>[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.savedSearches.update",
+      "shortPath": "savedSearches.update",
+      "description": "Update a saved search. Renames a saved search, replaces its filters, or both. Its kind cannot change.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "savedSearchId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title?: string, filters?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, title?: string | null, type?: string | null, filters?: Record<string, JsonValue> | null, ignoredFilterKeys?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.sends.approve",
+      "shortPath": "sends.approve",
+      "description": "Approve queued messages. Approves up to 100 messages waiting for approval: they become `scheduled` and go out at their time. Ids the organization does not have come back in `notFound`, and messages not waiting for approval in `ignored`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sendIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ approved?: string[] | null, ignored?: string[] | null, notFound?: string[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.sends.decline",
+      "shortPath": "sends.decline",
+      "description": "Decline queued messages. Declines up to 100 messages waiting for approval or scheduled: they become `stopped`, and their people's sequences in the campaign end. Ids the organization does not have come back in `notFound`, and messages that already went out in `ignored`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sendIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ declined?: string[] | null, ignored?: string[] | null, notFound?: string[] | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.sends.skip",
+      "shortPath": "sends.skip",
+      "description": "Skip a queued message.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sendId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.sends.update",
+      "shortPath": "sends.update",
+      "description": "Edit a queued message. Changes a message still waiting to go out: its subject, its body or when it is sent. The edit makes a new message: the answer's `id` is the new one's, and the message you named becomes `overwritten`. A message that already went out, or was skipped or declined, answers `409` `send_not_editable`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sendId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject?: string, body?: string, scheduledAt?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, replacedSendId?: string | null, status?: string | null, subject?: string | null, scheduledAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.trackingDomains.create",
+      "shortPath": "trackingDomains.create",
+      "description": "Add a tracking domain.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ hostname: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, hostname?: string | null, status?: string | null, dnsTarget?: string | null, verifiedAt?: string | null, lastCheckedAt?: string | null, createdAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.trackingDomains.delete",
+      "shortPath": "trackingDomains.delete",
+      "description": "Delete a tracking domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trackingDomainId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: JsonValue, warning?: string } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.trackingDomains.list",
+      "shortPath": "trackingDomains.list",
+      "description": "List tracking domains.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activeOnly",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trackingDomains",
+            "optional": true,
+            "type": "{ id?: string | null, hostname?: string | null, status?: string | null, dnsTarget?: string | null, verifiedAt?: string | null, lastCheckedAt?: string | null, createdAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.trackingDomains.verify",
+      "shortPath": "trackingDomains.verify",
+      "description": "Check a tracking domain now.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trackingDomainId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, hostname?: string | null, status?: string | null, dnsTarget?: string | null, verifiedAt?: string | null, lastCheckedAt?: string | null, createdAt?: string | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "outbounddev.api.usage.list",
+      "shortPath": "usage.list",
+      "description": "Get usage. Calls, billed units, misses, errors and spend for each UTC day of the range, by product, and for each route. A key with full access reads the whole organization's usage, or one key's with `apiKeyId`; any other key reads only its own. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "apiKeyId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": true,
+            "type": "{ day?: string | null, calls?: number | null, billedUnits?: number | null, misses?: number | null, errors4xx?: number | null, errors5xx?: number | null, costUsd?: string | null, rateLimited?: number | null, byProduct?: { product?: any | null, calls?: any | null, costUsd?: any | null }[] | null }[] | null"
+          },
+          {
+            "key": "endpoints",
+            "optional": true,
+            "type": "{ endpoint?: string | null, product?: string | null, calls?: number | null, billedUnits?: number | null, misses?: number | null, errors4xx?: number | null, errors5xx?: number | null, costUsd?: string | null, p95LatencyMs?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.wallet.getTransactions",
+      "shortPath": "wallet.getTransactions",
+      "description": "List ledger entries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "top_up | charge | refund | refund_reversal | adjustment | dispute | free_credit"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, sequence?: number | null, createdAt?: string | null, type?: string | null, amountUsd?: string | null, balanceAfterUsd?: string | null, actor?: { kind?: string | null, apiKeyId?: string | null, apiKeyName?: string | null } | null, product?: string | null, endpoint?: string | null, units?: number | null, requestId?: string | null, accountFee?: { accountId?: string | null, accountName?: string | null, periodStartsAt?: string | null, periodEndsAt?: string | null } | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ pageSize?: number | null, nextCursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.wallet.list",
+      "shortPath": "wallet.list",
+      "description": "Get the balance. The organization's balance, what is set aside for calls in progress, what new calls can use, and whether auto-recharge is on, with the calling key's spend today. Free, for any key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balanceUsd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "heldUsd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "availableUsd",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "autoRecharge",
+            "optional": true,
+            "type": "{ isEnabled?: boolean | null } | null"
+          },
+          {
+            "key": "keyDailySpend",
+            "optional": true,
+            "type": "{ spentUsd?: string | null, capUsd?: string | null, remainingUsd?: string | null, resetsAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "outbounddev.api.writingStyles.list",
+      "shortPath": "writingStyles.list",
+      "description": "List writing styles. The organization's writing styles, the default first: `writingStyleId` on `POST /v1/campaigns` picks the one an `ai-generated` campaign follows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "writingStyles",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, isDefault?: boolean | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

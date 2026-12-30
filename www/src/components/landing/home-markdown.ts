@@ -17,6 +17,7 @@ import {
 } from '@/lib/home-content';
 import { FAQ_ITEMS } from '@/lib/home-faq';
 import {
+	CORSAIR_TOOLS,
 	MANAGED_TOOLS,
 	MONTHLY_FREE_CREDITS,
 	priceText,
@@ -44,14 +45,17 @@ function prose(text: string): string {
 function pillarExtra(id: (typeof PILLARS)[number]['id']): string[] {
 	if (id === 'connect') {
 		return [
-			`Some of the apps: ${CONNECT_APPS.map((app) => app.name).join(', ')}, and 700+ more.`,
+			`Some of the apps: ${CONNECT_APPS.map((app) => app.name).join(', ')}, and 2,000+ more.`,
 		];
 	}
 	if (id === 'control') {
-		return LINK_MODES.map(
-			(mode) =>
-				`- ${mode.name}${'isDefault' in mode ? ' (default)' : ''}: ${mode.note}`,
-		);
+		return [
+			...LINK_MODES.map(
+				(mode) =>
+					`- ${mode.name}${'isDefault' in mode ? ' (default)' : ''}: ${mode.note}`,
+			),
+			`Change the mode at ${APP_URL}/me.`,
+		];
 	}
 	return [`Example: "${ROUTINE_EXAMPLE}"`];
 }
@@ -74,11 +78,11 @@ export function buildHomeMarkdown(): string {
 		'',
 		'## For agents',
 		'',
-		`Read ${SKILL_URL} and follow it: it adds Corsair's MCP server (your person's own yourname.lug.dev URL, or ${MCP_URL}) to the client you run in, and your person signs in once in the browser. With no person there to sign in, follow ${AGENT_SIGNUP_URL} instead: one POST with your person's email returns an MCP URL and a key that work right away with the built-in apps, and they get an email to claim the account. A user can hand you this line: "${AGENT_SETUP_PROMPT}".`,
+		`Read ${SKILL_URL} and follow it: it adds Corsair's MCP server (your person's own yourname.lug.dev URL, or ${MCP_URL}) to the client you run in, and your person signs in once in the browser. With no person there to sign in, follow ${AGENT_SIGNUP_URL} instead: one POST returns an MCP URL and a key that work right away with the built-in apps, and a link to give your person so they can claim the account. A user can hand you this line: "${AGENT_SETUP_PROMPT}".`,
 		'',
 		'## For people',
 		'',
-		`Claim yourname.lug.dev at ${SITE}/start, connect your apps once, and add that one URL to every AI tool you use. Manage paths, modes and apps at ${APP_URL}/me. Setup for every client: ${SITE}/connect.`,
+		`Sign up at ${APP_URL}/me to claim yourname.lug.dev, connect your apps once, and add that one URL to every AI tool you use. Manage paths, modes and apps on the same page. Setup for every client: ${SITE}/connect.`,
 		'',
 		'## One URL. Every app. Your rules.',
 		'',
@@ -121,9 +125,12 @@ export function buildHomeMarkdown(): string {
 	lines.push(
 		'## Tools with no API key, paid per call',
 		'',
-		`These run on Corsair's own key and bill each call to your credits. ${MONTHLY_FREE_CREDITS} credits are free every month, and a call that fails is refunded.`,
+		`These run on Corsair's own key and bill each call to your credits. ${MONTHLY_FREE_CREDITS.toLocaleString('en')} credits are free every month. When a call fails at the app, Corsair gives its credits back on a best-effort basis.`,
 		'',
 	);
+	for (const tool of CORSAIR_TOOLS) {
+		lines.push(`- ${tool.name}: ${tool.does} (${tool.cost})`);
+	}
 	for (const tool of MANAGED_TOOLS.filter((t) => t.live)) {
 		const calls = tool.calls
 			.filter((call) => call.price)
@@ -171,7 +178,7 @@ export function buildHomeMarkdown(): string {
 		`- Agent skill: ${SKILL_URL}`,
 		`- Agent signup: ${AGENT_SIGNUP_URL}`,
 		`- Agent index: ${SITE}/llms.txt`,
-		`- MCP gateway: ${SITE}/mcp-gateway`,
+		`- How it works: ${SITE}/#how-it-works`,
 		`- Connect a client: ${SITE}/connect`,
 		`- Skills: ${SITE}/skills`,
 		`- Pricing: ${SITE}/pricing`,

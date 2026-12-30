@@ -1,0 +1,159 @@
+---
+title: "Zoho Creator plugin"
+sidebarTitle: "Overview"
+description: "Access Zoho Creator v2.1 applications, forms, reports, records, files, and bulk jobs (28 operations)."
+---
+
+Use **Zoho Creator** through Corsair: one client, typed API calls.
+
+Set `region` for OAuth consent when your account is outside the US. For
+API calls and token refreshes, Corsair uses the data center on the account's
+stored `api_domain` when available. The plugin-level region and proxy apply
+to the default tenant. For a direct connection, store the token response’s
+API domain with `keys.set_api_domain` when provisioning the account.
+
+Creator records have app-defined field link names. Use `fields.list`
+to discover the names before sending a record. For paged results, copy
+`nextCursor` into the next request's `recordCursor`. Published operations
+use a component private link and work without an OAuth connection. Use the
+published component’s data center when setting up the default tenant.
+
+Creator has no native outbound webhook for these API events.
+
+**What you get:**
+
+- 28 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohocreator better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohocreator better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohocreator better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohocreator better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohocreator } from '@corsair-dev/zohocreator';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohocreator(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho Creator OAuth app.
+
+```ts
+zohocreator()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho Creator** — your tenants connect through Hub when they sign in.
+
+```ts
+zohocreator({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohocreator',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List applications**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohocreator.api.applications.list({});
+```
+
+
+**Add a record to a form**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohocreator.api.records.create({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	formLinkName: 'Items',
+	data: [{ Item_Name: 'Desk' }],
+});
+```
+
+
+See the full list on the [API](/plugins/zohocreator/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohocreator/api">
+    Every `zohocreator.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

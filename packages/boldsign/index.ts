@@ -14,6 +14,7 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { Brands, CustomFields, Documents, Helpers, Plan } from './endpoints';
 import type {
 	BoldsignEndpointInputs,
@@ -27,7 +28,7 @@ import { errorHandlers } from './error-handlers';
 import { BoldsignSchema } from './schema';
 
 export type BoldsignPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalBoldsignPlugin['hooks'];
 	webhookHooks?: InternalBoldsignPlugin['webhookHooks'];
@@ -234,6 +235,7 @@ const boldsignEndpointMeta = {
 
 export const boldsignAuthConfig = {
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type BaseBoldsignPlugin<T extends BoldsignPluginOptions> = CorsairPlugin<
@@ -280,8 +282,13 @@ export function boldsign<const T extends BoldsignPluginOptions>(
 				return '';
 			}
 
-			if (options.key) {
+			// A Hub-managed connection uses Hub's token, never a leftover key.
+			if (options.key && (ctx.authType ?? options.authType) !== 'managed') {
 				return options.key;
+			}
+
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'boldsign');
 			}
 
 			if (ctx.authType === 'oauth_2') {

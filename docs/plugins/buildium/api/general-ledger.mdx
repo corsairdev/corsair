@@ -1,0 +1,715 @@
+---
+title: "Buildium API: General Ledger"
+sidebarTitle: "General Ledger"
+description: "Buildium API reference for General Ledger: 10 `buildium.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buildium API reference](/plugins/buildium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccount
+
+`generalLedger.createAccount`
+
+Create a general ledger account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.generalLedger.createAccount({
+	body: { SubType: 'CurrentAsset', Name: 'support', AccountNumber: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SubType: string,
+  IsCashAsset?: boolean | null,
+  Name: string,
+  AccountNumber: string,
+  Description?: string | null,
+  IsContraAccount?: boolean | null,
+  CashFlowClassification?: string | null,
+  ParentGLAccountId?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `AccountNumber` | `number \| string \| boolean \| null` | No | — |
+| `Name` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `Type` | `number \| string \| boolean \| null` | No | — |
+| `SubType` | `number \| string \| boolean \| null` | No | — |
+| `IsDefaultGLAccount` | `boolean \| number \| string \| null` | No | — |
+| `DefaultAccountName` | `number \| string \| boolean \| null` | No | — |
+| `IsContraAccount` | `boolean \| number \| string \| null` | No | — |
+| `IsBankAccount` | `boolean \| number \| string \| null` | No | — |
+| `CashFlowClassification` | `number \| string \| boolean \| null` | No | — |
+| `ExcludeFromCashBalances` | `boolean \| number \| string \| null` | No | — |
+| `SubAccounts` | `JsonValue[] \| null` | No | — |
+| `IsActive` | `boolean \| number \| string \| null` | No | — |
+| `ParentGLAccountId` | `number \| string \| null` | No | — |
+| `IsCreditCardAccount` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## createGeneralJournalEntry
+
+`generalLedger.createGeneralJournalEntry`
+
+Create a general journal entry. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.generalLedger.createGeneralJournalEntry({
+	body: {
+		AccountingEntity: { Id: 12, AccountingEntityType: 'Association' },
+		Date: '2026-12-01',
+		Lines: [{ GLAccountId: 12, PostingType: 'Credit', Amount: 12 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AccountingEntity: {
+    Id: number | string,
+    AccountingEntityType: string,
+    UnitId?: number | string | null
+  },
+  Date: string,
+  Memo?: string | null,
+  Lines: {
+    GLAccountId: number | string,
+    Memo?: string | null,
+    PostingType: string,
+    Amount: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `UnitAgreement` | `object \| null` | No | — |
+| `UnitId` | `number \| string \| null` | No | — |
+| `UnitNumber` | `number \| string \| boolean \| null` | No | — |
+| `PaymentDetail` | `object \| null` | No | — |
+| `DepositDetails` | `object \| null` | No | — |
+| `Application` | `object \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+| `LastUpdatedDateTime` | `number \| string \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="UnitAgreement full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Type?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PaymentDetail full type">
+
+```text
+{
+  PaymentMethod?: JsonValue | null,
+  Payee?: JsonValue | null,
+  IsInternalTransaction?: JsonValue | null,
+  InternalTransactionStatus?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DepositDetails full type">
+
+```text
+{
+  BankGLAccountId?: JsonValue | null,
+  PaymentTransactions?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Application full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEntries
+
+`generalLedger.getEntries`
+
+Retrieve all general ledger entries
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.generalLedger.getEntries({
+	accountingbasis: 'Accrual',
+	glaccountids: [12],
+	startdate: 'support',
+	enddate: 'support',
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountingbasis` | `string` | Yes | — |
+| `entitytype` | `string` | No | — |
+| `entityid` | `number` | No | — |
+| `glaccountids` | `number[]` | Yes | — |
+| `startdate` | `string` | Yes | — |
+| `enddate` | `string` | Yes | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getGlAccount
+
+`generalLedger.getGlAccount`
+
+Retrieve a general ledger account
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.generalLedger.getGlAccount({ glAccountId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glAccountId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `AccountNumber` | `number \| string \| boolean \| null` | No | — |
+| `Name` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `Type` | `number \| string \| boolean \| null` | No | — |
+| `SubType` | `number \| string \| boolean \| null` | No | — |
+| `IsDefaultGLAccount` | `boolean \| number \| string \| null` | No | — |
+| `DefaultAccountName` | `number \| string \| boolean \| null` | No | — |
+| `IsContraAccount` | `boolean \| number \| string \| null` | No | — |
+| `IsBankAccount` | `boolean \| number \| string \| null` | No | — |
+| `CashFlowClassification` | `number \| string \| boolean \| null` | No | — |
+| `ExcludeFromCashBalances` | `boolean \| number \| string \| null` | No | — |
+| `SubAccounts` | `JsonValue[] \| null` | No | — |
+| `IsActive` | `boolean \| number \| string \| null` | No | — |
+| `ParentGLAccountId` | `number \| string \| null` | No | — |
+| `IsCreditCardAccount` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getGlAccountBalances
+
+`generalLedger.getGlAccountBalances`
+
+Retrieve all general ledger account balances
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.generalLedger.getGlAccountBalances({
+	glaccountids: [12],
+	accountingbasis: 'Accrual',
+	asofdate: 'support',
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitytype` | `string` | No | — |
+| `entityid` | `number` | No | — |
+| `glaccountids` | `number[]` | No | — |
+| `accountingbasis` | `string` | Yes | — |
+| `asofdate` | `string` | Yes | — |
+| `aggregatebalancesbyunitid` | `boolean` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getTransaction
+
+`generalLedger.getTransaction`
+
+Retrieve a general ledger transaction
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.generalLedger.getTransaction({ transactionId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `UnitAgreement` | `object \| null` | No | — |
+| `UnitId` | `number \| string \| null` | No | — |
+| `UnitNumber` | `number \| string \| boolean \| null` | No | — |
+| `PaymentDetail` | `object \| null` | No | — |
+| `DepositDetails` | `object \| null` | No | — |
+| `Application` | `object \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+| `LastUpdatedDateTime` | `number \| string \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="UnitAgreement full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Type?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PaymentDetail full type">
+
+```text
+{
+  PaymentMethod?: JsonValue | null,
+  Payee?: JsonValue | null,
+  IsInternalTransaction?: JsonValue | null,
+  InternalTransactionStatus?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DepositDetails full type">
+
+```text
+{
+  BankGLAccountId?: JsonValue | null,
+  PaymentTransactions?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Application full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGLAccounts
+
+`generalLedger.listGLAccounts`
+
+Retrieve all general ledger accounts
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.generalLedger.listGLAccounts({
+	accounttypes: ['Asset'],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounttypes` | `string[]` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## listTransactions
+
+`generalLedger.listTransactions`
+
+Retrieve all general ledger transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.generalLedger.listTransactions({
+	startdate: 'support',
+	enddate: 'support',
+	glaccountids: [12],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selectionentityid` | `number` | No | — |
+| `selectionentitytype` | `string` | No | — |
+| `startdate` | `string` | Yes | — |
+| `enddate` | `string` | Yes | — |
+| `glaccountids` | `number[]` | Yes | — |
+| `selectionentityunitid` | `number` | No | — |
+| `lastupdatedfrom` | `string` | No | — |
+| `lastupdatedto` | `string` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## updateGeneralJournalEntry
+
+`generalLedger.updateGeneralJournalEntry`
+
+Update a general journal entry. This replaces the record. Include fields that should be kept.. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.generalLedger.updateGeneralJournalEntry({
+	journalEntryId: 12,
+	body: {
+		AccountingEntity: { Id: 12, AccountingEntityType: 'Association' },
+		Date: '2026-12-01',
+		Lines: [{ GLAccountId: 12, PostingType: 'Credit', Amount: 12 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalEntryId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AccountingEntity: {
+    Id: number | string,
+    AccountingEntityType: string,
+    UnitId?: number | string | null
+  },
+  Date: string,
+  Memo?: string | null,
+  Lines: {
+    GLAccountId: number | string,
+    Memo?: string | null,
+    PostingType: string,
+    Amount: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `TransactionType` | `number \| string \| boolean \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `UnitAgreement` | `object \| null` | No | — |
+| `UnitId` | `number \| string \| null` | No | — |
+| `UnitNumber` | `number \| string \| boolean \| null` | No | — |
+| `PaymentDetail` | `object \| null` | No | — |
+| `DepositDetails` | `object \| null` | No | — |
+| `Application` | `object \| null` | No | — |
+| `Journal` | `object \| null` | No | — |
+| `LastUpdatedDateTime` | `number \| string \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="UnitAgreement full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Type?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PaymentDetail full type">
+
+```text
+{
+  PaymentMethod?: JsonValue | null,
+  Payee?: JsonValue | null,
+  IsInternalTransaction?: JsonValue | null,
+  InternalTransactionStatus?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DepositDetails full type">
+
+```text
+{
+  BankGLAccountId?: JsonValue | null,
+  PaymentTransactions?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Application full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Journal full type">
+
+```text
+{
+  Memo?: JsonValue | null,
+  Lines?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGLAccount
+
+`generalLedger.updateGLAccount`
+
+Update a general ledger account. This replaces the record. Include fields that should be kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.generalLedger.updateGLAccount({
+	glAccountId: 12,
+	body: { Name: 'support', SubType: 'CurrentAsset' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glAccountId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  SubType: string,
+  ParentGLAccountId?: number | string | null,
+  IsCashAsset?: boolean | null,
+  AccountNumber?: string | null,
+  Description?: string | null,
+  IsContraAccount?: boolean | null,
+  CashFlowClassification?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `AccountNumber` | `number \| string \| boolean \| null` | No | — |
+| `Name` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `Type` | `number \| string \| boolean \| null` | No | — |
+| `SubType` | `number \| string \| boolean \| null` | No | — |
+| `IsDefaultGLAccount` | `boolean \| number \| string \| null` | No | — |
+| `DefaultAccountName` | `number \| string \| boolean \| null` | No | — |
+| `IsContraAccount` | `boolean \| number \| string \| null` | No | — |
+| `IsBankAccount` | `boolean \| number \| string \| null` | No | — |
+| `CashFlowClassification` | `number \| string \| boolean \| null` | No | — |
+| `ExcludeFromCashBalances` | `boolean \| number \| string \| null` | No | — |
+| `SubAccounts` | `JsonValue[] \| null` | No | — |
+| `IsActive` | `boolean \| number \| string \| null` | No | — |
+| `ParentGLAccountId` | `number \| string \| null` | No | — |
+| `IsCreditCardAccount` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

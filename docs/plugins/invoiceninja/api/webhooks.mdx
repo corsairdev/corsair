@@ -1,0 +1,452 @@
+---
+title: "Invoice Ninja API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Invoice Ninja API reference for Webhooks: 8 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`webhooks.archive`
+
+Archives webhooks. They leave the lists and keep their data. They stop sending.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.webhooks.archive({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`webhooks.create`
+
+Sends an event to an address of yours. Invoice Ninja does not sign what it sends, so put a secret in headers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.webhooks.create({ event: 'create_invoice', target_url: 'https://example.org/hook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `create_client \| create_invoice \| create_quote \| create_payment \| create_vendor \| update_quote \| delete_quote \| update_invoice \| delete_invoice \| update_client \| delete_client \| delete_payment \| update_vendor \| delete_vendor \| create_expense \| update_expense \| delete_expense \| create_task \| update_task \| delete_task \| approve_quote \| late_invoice \| expired_quote \| remind_invoice \| project_create \| project_update \| create_credit \| update_credit \| delete_credit \| project_delete \| update_payment \| archive_payment \| archive_invoice \| archive_quote \| archive_credit \| archive_task \| archive_client \| archive_project \| archive_expense \| restore_payment \| restore_invoice \| restore_quote \| restore_credit \| restore_task \| restore_client \| restore_project \| restore_expense \| archive_vendor \| restore_vendor \| create_product \| update_product \| delete_product \| restore_product \| archive_product \| create_purchase_order \| update_purchase_order \| delete_purchase_order \| restore_purchase_order \| archive_purchase_order \| sent_invoice \| sent_quote \| sent_credit \| sent_purchase_order \| remind_quote \| accepted_purchase_order` | Yes | What to send |
+| `target_url` | `string` | Yes | Public https address |
+| `rest_method` | `post \| put` | No | How it is sent. post without it |
+| `headers` | `Record<string, string>` | No | Headers to send along, such as one with a secret |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  target_url?: string | number | null,
+  event_id?: string | number | null,
+  event?: string | number | null,
+  format?: string | number | null,
+  rest_method?: string | number | null,
+  headers?: JsonValue | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes webhooks. webhooks.restore brings them back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.webhooks.delete({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Gets one webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.webhooks.get({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  target_url?: string | number | null,
+  event_id?: string | number | null,
+  event?: string | number | null,
+  format?: string | number | null,
+  rest_method?: string | number | null,
+  headers?: JsonValue | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists webhooks, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+| `status` | `(active \| archived \| deleted)[]` | No | Only active ones without it |
+| `sort` | `string` | No | Column and direction, such as id\|desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  target_url?: string | number | null,
+  event_id?: string | number | null,
+  event?: string | number | null,
+  format?: string | number | null,
+  rest_method?: string | number | null,
+  headers?: JsonValue | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`webhooks.restore`
+
+Brings back archived or deleted webhooks. They send again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.webhooks.restore({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`webhooks.retry`
+
+Sends one record to a webhook again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.invoiceninja.api.webhooks.retry({ webhook: 'VolejRejNm', entity: 'client', entity_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string \| number` | Yes | Id |
+| `entity` | `client \| invoice \| quote \| credit \| payment \| product \| project \| task \| expense \| purchase_order \| vendor` | Yes | — |
+| `entity_id` | `string \| number` | Yes | Id of the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  target_url?: string | number | null,
+  event_id?: string | number | null,
+  event?: string | number | null,
+  format?: string | number | null,
+  rest_method?: string | number | null,
+  headers?: JsonValue | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Changes a webhook. Fields you leave out keep their value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.webhooks.update({ id: 'VolejRejNm', target_url: 'https://example.org/hook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `event` | `create_client \| create_invoice \| create_quote \| create_payment \| create_vendor \| update_quote \| delete_quote \| update_invoice \| delete_invoice \| update_client \| delete_client \| delete_payment \| update_vendor \| delete_vendor \| create_expense \| update_expense \| delete_expense \| create_task \| update_task \| delete_task \| approve_quote \| late_invoice \| expired_quote \| remind_invoice \| project_create \| project_update \| create_credit \| update_credit \| delete_credit \| project_delete \| update_payment \| archive_payment \| archive_invoice \| archive_quote \| archive_credit \| archive_task \| archive_client \| archive_project \| archive_expense \| restore_payment \| restore_invoice \| restore_quote \| restore_credit \| restore_task \| restore_client \| restore_project \| restore_expense \| archive_vendor \| restore_vendor \| create_product \| update_product \| delete_product \| restore_product \| archive_product \| create_purchase_order \| update_purchase_order \| delete_purchase_order \| restore_purchase_order \| archive_purchase_order \| sent_invoice \| sent_quote \| sent_credit \| sent_purchase_order \| remind_quote \| accepted_purchase_order` | No | What to send |
+| `target_url` | `string` | No | Public https address |
+| `rest_method` | `post \| put` | No | How it is sent. |
+| `headers` | `Record<string, string>` | No | Headers to send along, such as one with a secret. Replaces the ones it has |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  target_url?: string | number | null,
+  event_id?: string | number | null,
+  event?: string | number | null,
+  format?: string | number | null,
+  rest_method?: string | number | null,
+  headers?: JsonValue | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

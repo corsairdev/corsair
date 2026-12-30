@@ -1,0 +1,135 @@
+[
+  {
+    "id": "account.getUsage",
+    "args": {},
+    "method": "GET",
+    "path": "/v1/usage",
+    "status": 200,
+    "response": {
+      "remaining": 100,
+      "total_used": 0,
+      "credits": {
+        "remaining": 0
+      }
+    }
+  },
+  {
+    "id": "account.getStats",
+    "args": {
+      "path": "/v1/capture"
+    },
+    "method": "GET",
+    "path": "/v1/stats?path=%2Fv1%2Fcapture",
+    "status": 200,
+    "response": {
+      "engine": "capture",
+      "path": "/v1/capture",
+      "health": "operational",
+      "success_rate": 100,
+      "avg_response_time_ms": 1500,
+      "window": "1h"
+    }
+  },
+  {
+    "id": "pages.capture",
+    "args": {
+      "url": "https://example.com/",
+      "format": "png",
+      "viewport_width": 1200
+    },
+    "method": "GET",
+    "path": "/v1/capture?url=https%3A%2F%2Fexample.com%2F&format=png&viewport_width=1200",
+    "status": 200,
+    "expected": {
+      "contentType": "image/png",
+      "byteLength": 3,
+      "contentBase64": "AAEC"
+    },
+    "headers": {
+      "Content-Type": "image/png"
+    },
+    "raw": "AAEC"
+  },
+  {
+    "id": "pages.getContent",
+    "args": {
+      "url": "https://example.com/",
+      "include_markdown": true
+    },
+    "method": "GET",
+    "path": "/v1/content?url=https%3A%2F%2Fexample.com%2F&include_markdown=true",
+    "status": 200,
+    "response": {
+      "success": true,
+      "data": {
+        "metadata": {
+          "title": "Example Domain"
+        },
+        "markdown": "# Example Domain"
+      }
+    }
+  },
+  {
+    "id": "pages.analyze",
+    "args": {
+      "url": "https://example.com/",
+      "is_async": true
+    },
+    "method": "GET",
+    "path": "/v1/analyze?url=https%3A%2F%2Fexample.com%2F&is_async=true",
+    "status": 202,
+    "response": {
+      "job_id": "job-example"
+    }
+  },
+  {
+    "id": "pages.fetch",
+    "args": {
+      "query": "https://example.com/",
+      "allow_redirects": false,
+      "return_page_source": true
+    },
+    "method": "GET",
+    "path": "/v1/website/crawler?query=https%3A%2F%2Fexample.com%2F&allow_redirects=false&return_page_source=true",
+    "status": 200,
+    "expected": "<p>Example</p>",
+    "headers": {
+      "Content-Type": "text/html"
+    },
+    "raw": "PHA+RXhhbXBsZTwvcD4="
+  },
+  {
+    "id": "jobs.get",
+    "args": {
+      "id": "job-example"
+    },
+    "method": "GET",
+    "path": "/v1/jobs/job-example",
+    "status": 200,
+    "response": {
+      "id": "job-example",
+      "progress": 100,
+      "status": "CompletedJob",
+      "result": {
+        "success": true,
+        "data": {
+          "summary": "Example Domain"
+        }
+      },
+      "args": {
+        "x_api_key": "echoed-sensitive-key"
+      }
+    },
+    "expected": {
+      "id": "job-example",
+      "progress": 100,
+      "status": "CompletedJob",
+      "result": {
+        "success": true,
+        "data": {
+          "summary": "Example Domain"
+        }
+      }
+    }
+  }
+]

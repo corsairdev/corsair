@@ -1,3 +1,4 @@
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 export const EntitySchema = z.enum(['parties', 'opportunities', 'kases']);
@@ -1105,9 +1106,26 @@ export type AttachmentsGetOutput = z.infer<typeof AttachmentsGetOutputSchema>;
 
 export const AttachmentsUploadInputSchema = z
 	.object({
-		filename: z.string().min(1),
-		contentType: z.string().min(1),
-		contentBase64: z.string().min(1),
+		file: FileInputSchema.optional().describe(
+			'The file, up to 25 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or contentBase64.',
+		),
+		contentBase64: z
+			.string()
+			.min(1)
+			.optional()
+			.describe(
+				'The file, base64-encoded, in place of file. Needs filename and contentType.',
+			),
+		filename: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('With file, defaults to its own name.'),
+		contentType: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('With file, defaults to its own type.'),
 	})
 	.loose();
 export type AttachmentsUploadInput = z.infer<

@@ -1,0 +1,596 @@
+---
+title: "Resend API: Contacts"
+sidebarTitle: "Contacts"
+description: "Resend API reference for Contacts: 13 `resend.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Resend API reference](/plugins/resend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToSegment
+
+`contacts.addToSegment`
+
+Add a contact (by id or email) to a segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.contacts.addToSegment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The Contact ID or email address. |
+| `segment_id` | `string` | Yes | The Segment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the contact. |
+| `audienceId` | `string \| null` | No | The ID of the segment. |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create a new contact
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.contacts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `unsubscribed` | `boolean` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+| `segments` | `object[]` | No | — |
+| `topics` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="topics full type">
+
+```text
+{
+  id: string,
+  subscription: opt_in | opt_out
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## createImport
+
+`contacts.createImport`
+
+Import contacts from a CSV file (up to 50 MB). column_map, segments and topics are JSON strings, as Resend's form takes them.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.contacts.createImport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | CSV file to import. Maximum size is 50MB. The file: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. |
+| `column_map` | `string` | No | JSON-encoded object mapping contact fields and custom property keys to CSV column names. Supports `email`, `first_name`, `last_name`, `unsubscribed`, and `properties`. Custom property mappings can include `type` as `string`, `number`, or `boolean`; defaults to `string`. |
+| `on_conflict` | `upsert \| skip` | No | Strategy to use when an imported contact already exists. |
+| `segments` | `string` | No | JSON-encoded array of segments to add imported contacts to. |
+| `topics` | `string` | No | JSON-encoded array of topic subscriptions to apply to imported contacts. Each `subscription` must be `opt_in` or `opt_out`. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | Unique identifier for the created contact import. |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact [DESTRUCTIVE · IRREVERSIBLE]
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.contacts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `contact` | `string` | No | — |
+| `object` | `string` | No | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get info about a contact
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.contacts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `created_at` | `Date \| null` | No | — |
+| `unsubscribed` | `boolean` | No | — |
+
+
+
+---
+
+## getImport
+
+`contacts.getImport`
+
+Retrieve a single contact import
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.contacts.getImport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Contact Import ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | Unique identifier for the contact import. |
+| `status` | `queued \| in_progress \| completed \| failed \| string \| null` | No | Current status of the contact import. |
+| `created_at` | `string \| null` | No | Timestamp indicating when the contact import was created. |
+| `completed_at` | `string \| null \| null` | No | Timestamp indicating when the contact import completed. |
+| `counts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  created?: number | null,
+  updated?: number | null,
+  skipped?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List all contacts
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | No | — |
+| `has_more` | `boolean` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string,
+  id: string,
+  email: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  created_at?: Date | null,
+  unsubscribed?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImports
+
+`contacts.listImports`
+
+Retrieve a list of contact imports
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.contacts.listImports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `queued \| in_progress \| completed \| failed` | No | Filter contact imports by status. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing contact imports. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    object?: string | null,
+    id?: string | null,
+    status?: queued | in_progress | completed | failed | string | null,
+    created_at?: string | null,
+    completed_at?: string | null | null,
+    counts?: {
+      total?: number | null,
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      failed?: number | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSegments
+
+`contacts.listSegments`
+
+Retrieve a list of segments for a contact
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.contacts.listSegments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The Contact ID or email address. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing segment information for this contact. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopics
+
+`contacts.listTopics`
+
+Retrieve topics for a contact
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.contacts.listTopics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The Contact ID or email address. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing topic subscriptions for this contact. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    subscription?: opt_in | opt_out | string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromSegment
+
+`contacts.removeFromSegment`
+
+Take a contact (by id or email) out of a segment. The contact is kept.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.contacts.removeFromSegment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The Contact ID or email address. |
+| `segment_id` | `string` | Yes | The Segment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the contact. |
+| `audienceId` | `string \| null` | No | The ID of the segment. |
+| `deleted` | `boolean \| null` | No | Indicates whether the contact was successfully removed from the segment. |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update an existing contact
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.contacts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `unsubscribed` | `boolean` | No | — |
+| `properties` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## updateTopics
+
+`contacts.updateTopics`
+
+Set a contact's subscription (opt_in or opt_out) for one or more topics.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.contacts.updateTopics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The Contact ID or email address. |
+| `topics` | `object[]` | No | The topic subscriptions to update for the contact. |
+
+<AccordionGroup>
+<Accordion title="topics full type">
+
+```text
+{
+  id: string,
+  subscription: opt_in | opt_out
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the contact. |
+
+
+
+---
+

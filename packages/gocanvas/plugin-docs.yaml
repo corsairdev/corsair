@@ -1,0 +1,519 @@
+displayName: GoCanvas
+domain: gocanvas.com
+description: Manage mobile forms, submissions, dispatches, users, projects and reports in GoCanvas.
+category: forms
+docsUrl: https://api.gocanvas.com/api/v3/docs
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: Create an OAuth application in your GoCanvas profile under API Settings with the redirect URL shown here. Copy its client ID, and the client secret you download
+    when you create it.
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+    api_key:
+      required: true
+      label: Client secret
+  check:
+    op: account.get
+overviewNote: 'In GoCanvas, open your profile, then API Settings, and create an OAuth application. Copy its client ID and the client secret you download. Corsair then works
+  as the person who made the application, with the forms and departments they can use. The API is part of some GoCanvas plans only.
+
+
+  To work as another GoCanvas user, let them sign in through your OAuth application instead.
+
+
+  Start with forms.list, then forms.get, which lists the fields of a form. Their entry IDs are what submissions.create and dispatches.create fill in. submissions.list finds
+  filled-in forms by form or by user.
+
+
+  Lists return up to 100 records. Ask for the next page while `page` is below `pages`.
+
+
+  A photo or file goes in two steps: put a new GUID in `content_guid` on the response, then send the file with submissions.uploadFile.
+
+
+  GoCanvas webhooks are not signed, so Corsair does not receive them. formWebhooks.create can send them to an address of your own.'
+examples:
+  read:
+    path: account.get
+    title: Read the user this connection acts as, with their company and default department
+    args: {}
+  write:
+    path: customers.create
+    title: Add a customer, a person or a business
+    args:
+      body:
+        customer_type: business
+        business_name: Acme Repairs
+        contact_email: sam@example.org
+apiExamples:
+  customers.get:
+    args:
+      customer_id: 10
+  customers.create:
+    args:
+      body:
+        customer_type: business
+        business_name: Acme Repairs
+        contact_email: sam@example.org
+  customers.update:
+    args:
+      customer_id: 14
+      body:
+        customer_type: business
+        business_name: Acme Repairs
+        notes: Call before visiting
+  customers.delete:
+    args:
+      customer_id: 14
+      hard_delete: false
+  departments.create:
+    args:
+      body:
+        name: Field team
+        description: Technicians on the road
+  departments.listUsers:
+    args:
+      department_id: 1999
+  departments.addUser:
+    args:
+      department_id: 1999
+      body:
+        user_id: 114
+        department_role: department_user
+  dispatches.list:
+    args:
+      form_id: 346103
+      status: assigned
+  dispatches.get:
+    args:
+      dispatch_id: 194780
+  dispatches.create:
+    args:
+      body:
+        form_id: 346103
+        assignee_id: 840365
+        name: Repair request
+        description: 123 Main St Service Request
+        dispatch_type: immediate_dispatch
+        send_notification: true
+        responses:
+        - entry_id: 4506586
+          value: Jane
+  dispatches.markReceived:
+    args:
+      dispatch_id: 194780
+  dispatches.delete:
+    args:
+      dispatch_id: 194781
+      hard_delete: false
+  forms.list:
+    args:
+      assigned: true
+  forms.get:
+    args:
+      form_id: 346127
+      format: minimal
+      version: published
+  forms.getBasicPdf:
+    args:
+      form_id: 346127
+  forms.create:
+    args:
+      body:
+        name: Site visit
+        sections:
+        - description: Visit
+          sheets:
+          - description: Details
+            sheet_type_id: 10
+            entries:
+            - label: Name
+              original_type_id: 0
+              required: true
+  forms.update:
+    args:
+      form_id: 346127
+      body:
+        name: Site visit
+        status: published
+        sections:
+        - description: Visit
+          sheets:
+          - description: Details
+            sheet_type_id: 10
+            entries:
+            - label: Name
+              original_type_id: 0
+              required: true
+  forms.delete:
+    args:
+      form_id: 346127
+      hard_delete: false
+  forms.listAssignedUsers:
+    args:
+      form_id: 4639578
+  forms.assignUser:
+    args:
+      form_id: 4639578
+      body:
+        user_id: 114
+        department_id: 1234
+  forms.unassignUser:
+    args:
+      form_id: 4639578
+      user_id: 3310
+      department_id: 1234
+  forms.listSharedDepartments:
+    args:
+      form_id: 4639578
+  forms.shareWithDepartments:
+    args:
+      form_id: 4639578
+      body:
+        department_ids:
+        - 1234
+        - 1235
+  groups.list:
+    args:
+      department_id: 21474
+  groups.get:
+    args:
+      group_id: 1873
+  groups.create:
+    args:
+      body:
+        name: Inspectors
+        department_id: 21474
+  groups.updateDetails:
+    args:
+      group_id: 1873
+      body:
+        name: Inspectors
+  groups.replaceAssignments:
+    args:
+      group_id: 1873
+      body:
+        members:
+        - id: 20079
+        assigned_forms:
+        - root_version_id: 74915
+        send_notification: true
+  groups.delete:
+    args:
+      group_id: 1874
+  groups.assignForm:
+    args:
+      group_id: 1874
+      body:
+        root_version_id: 80526
+  groups.removeForm:
+    args:
+      group_id: 1874
+      form_id: 80531
+  groups.addUser:
+    args:
+      group_id: 1874
+      body:
+        login: sam@example.org
+  groups.removeUser:
+    args:
+      group_id: 1874
+      user_id: 20079
+  locations.list:
+    args:
+      user_id: 1
+      start_date: '2025-09-17'
+      end_date: '2025-09-20'
+  projects.get:
+    args:
+      project_id: 11
+  projects.create:
+    args:
+      body:
+        name: Roof repair
+        status: draft
+        start_date: '2026-01-15'
+  projects.update:
+    args:
+      project_id: 21
+      body:
+        name: Roof repair
+        status: active
+  projects.delete:
+    args:
+      project_id: 21
+      hard_delete: false
+  referenceData.list:
+    args:
+      department_id: 21474
+  referenceData.get:
+    args:
+      reference_data_id: 10761
+      format: rows_with_index
+      columns:
+      - 1
+      - 2
+  referenceData.create:
+    args:
+      body:
+        name: US Zip Codes
+        headers:
+        - City
+        - ZIP Code
+        rows:
+        - - Jones
+          - '36749'
+  referenceData.updateRows:
+    args:
+      reference_data_id: 10761
+      body:
+        headers:
+        - gc_row_index
+        - City
+        - ZIP Code
+        - County
+        - State
+        rows:
+        - - '2'
+          - Spanish Fort
+          - '36527'
+          - Baldwin
+          - Alabama
+  referenceData.deleteRows:
+    args:
+      reference_data_id: 10761
+      body:
+        delete_rows:
+        - '6'
+  referenceImages.list:
+    args:
+      form_id: 346127
+  reports.list:
+    args:
+      form_id: 346127
+  reports.get:
+    args:
+      form_id: 346127
+      report_id: 7346
+  sites.get:
+    args:
+      site_id: 7
+  sites.create:
+    args:
+      body:
+        name: Warehouse
+        city: Boca Raton
+        country: US
+  sites.update:
+    args:
+      site_id: 14
+      body:
+        name: Warehouse
+        zip_code: '33431'
+  sites.delete:
+    args:
+      site_id: 14
+      hard_delete: false
+  submissions.list:
+    args:
+      form_id: 346127
+      status: completed
+  submissions.get:
+    args:
+      submission_id: 691911
+  submissions.listRevisions:
+    args:
+      submission_id: 691911
+  submissions.listUploads:
+    args:
+      submission_id: 691911
+  submissions.saveNewDraft:
+    args:
+      body:
+        guid: c2703768-f672-42e9-a307-77abede12346
+        form:
+          id: 346127
+          version: 1
+        responses:
+        - entry_id: 3777059
+          displayed: true
+          value: Jane
+        - entry_id: 3777060
+          displayed: true
+          value: Doe
+  submissions.create:
+    args:
+      body:
+        guid: c2703768-f672-42e9-a307-77abede12346
+        form:
+          id: 346127
+          version: 1
+        responses:
+        - entry_id: 3777059
+          displayed: true
+          value: Jane
+        - entry_id: 3777060
+          displayed: true
+          value: Doe
+        recipients:
+        - sam@example.org
+  submissions.saveDraft:
+    args:
+      submission_id: 691911
+      body:
+        responses:
+        - value_id: 641347
+          value: Jane
+        - entry_id: 3777061
+          displayed: true
+          value: Main Street
+  submissions.update:
+    args:
+      submission_id: 691911
+      body:
+        responses:
+        - value_id: 641347
+          value: Jane
+        - entry_id: 3777061
+          displayed: true
+          value: Main Street
+        edit_guid: 8f14e45f-1
+  submissions.replace:
+    args:
+      submission_id: 691911
+      body:
+        responses:
+        - value_id: 641347
+          value: Jane
+        - value_id: 641349
+          updated: false
+  submissions.assign:
+    args:
+      submission_id: 691911
+      body:
+        next_assigned_workflow_user_id: 843211
+  submissions.advanceWorkflow:
+    args:
+      submission_id: 691911
+      body:
+        workflow:
+          handoff_id: 55
+          handoff_user_id: 843211
+  submissions.delete:
+    args:
+      submission_id: 691911
+      hard_delete: false
+  submissions.deleteValue:
+    args:
+      submission_id: 691911
+      value_id: 641346
+  users.list:
+    args:
+      enabled: true
+  users.get:
+    args:
+      user_id: 20122
+  users.create:
+    args:
+      body:
+        email: new.user@example.org
+        first_name: New
+        last_name: User
+        department_role: department_user
+        department_id: 1999
+  users.update:
+    args:
+      user_id: 114
+      body:
+        phone: '5555555555'
+  users.setEnabled:
+    args:
+      user_id: 114
+      body:
+        enabled: false
+  users.changePassword:
+    args:
+      user_id: 114
+      body:
+        password: a-new-long-passphrase
+  formWebhooks.list:
+    args:
+      form_id: 346127
+  formWebhooks.get:
+    args:
+      form_id: 346127
+      webhook_id: 1
+  formWebhooks.create:
+    args:
+      form_id: 346127
+      body:
+        event_type: submission_create
+        format: json
+        push_url: https://example.org/notify
+  formWebhooks.update:
+    args:
+      form_id: 346127
+      webhook_id: 1
+      body:
+        push_url: https://example.org/notify-v2
+  formWebhooks.delete:
+    args:
+      form_id: 346127
+      webhook_id: 1
+      hard_delete: true
+  companyWebhooks.get:
+    args:
+      webhook_id: 1
+  companyWebhooks.create:
+    args:
+      body:
+        event_type: submission_create
+        format: json
+        push_url: https://example.org/notify
+  companyWebhooks.update:
+    args:
+      webhook_id: 1
+      body:
+        push_url: https://example.org/notify-v2
+  companyWebhooks.delete:
+    args:
+      webhook_id: 1
+      hard_delete: true
+  formWebhooks.sendTest:
+    args:
+      form_id: 346127
+      webhook_id: 1
+  workflows.get:
+    args:
+      workflow_id: 12
+  workflows.listSubmissions:
+    args:
+      form_id: 346127
+  workflows.listHistory:
+    args:
+      filter: Completed
+  referenceImages.download:
+    args:
+      image_id: 9912
+  submissions.downloadPdf:
+    args:
+      submission_id: 691911
+  submissions.downloadStandardPdf:
+    args:
+      submission_id: 691911
+  submissions.downloadReport:
+    args:
+      submission_id: 691911
+      report_id: 8433
+  submissions.downloadValue:
+    args:
+      submission_id: 691911
+      value_id: 641490
+  submissions.uploadFile:
+    args:
+      submission_id: 691911
+      content_guid: 9f1c2b7e-photo-1
+      file: https://example.org/photo.jpg

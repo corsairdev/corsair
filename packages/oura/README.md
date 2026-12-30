@@ -8,26 +8,21 @@ Oura plugin for Corsair.
 pnpm add @corsair-dev/oura
 ```
 
-## Endpoints
+## API coverage
 
-| Operation | Operation ID | Risk | Description |
-|-----------|--------------|------|-------------|
-| `profile.get` | `oura.api.profile.get` | `read` | Get the authenticated user Oura profile and personal info |
-| `summary.getActivity` | `oura.api.summary.getActivity` | `read` | Get daily activity summary data for a date range |
-| `summary.getReadiness` | `oura.api.summary.getReadiness` | `read` | Get daily readiness summary data for a date range |
-| `summary.getSleep` | `oura.api.summary.getSleep` | `read` | Get daily sleep summary data for a date range |
+The [V2 reference](https://docs.corsair.dev/plugins/oura/api) covers 35 user data operations and six subscription operations. Pass a list response’s `next_token` to read another page. Use `document_id` for individual records.
 
-## Auth
+## Authentication
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Use `oura({ authType: 'oauth_2' })` with your own OAuth client and registered callback. The SDK requests all 11 Oura scopes by default. Pass `scopes` to select the permissions you need from `OURA_SCOPES`. The SDK uses PKCE and saves rotated refresh tokens.
+
+For managed sign-in, use `oura({ authType: 'managed' })` with a Hub project that has Oura enabled. Hub controls the managed scopes separately. Both OAuth modes skip local entity and event writes. Keep responses out of AI prompts and tools. See the [Oura API agreement](https://cloud.ouraring.com/legal/api-agreement).
+
+Legacy `api_key` mode accepts an existing bearer token. Oura retired personal access tokens in December 2025. Plugin-level `key` and `webhookSecret` apply only to the unscoped default account. For legacy webhooks, use `keys.set_webhook_signature` and `keys.set_user_id` on every routed account, including the default. Multi-tenant routing selects linked accounts explicitly.
 
 ## Webhooks
 
-Handles 3 webhook events. See the reference for payloads and `webhookHooks`.
-
-## Reference
-
-Full docs, types, and examples: https://docs.corsair.dev/plugins/oura
+The plugin handles 16 types of records, each with create, update and delete events. Configure `webhookVerificationToken` for the initial GET challenge. The app’s client secret verifies signed POST requests. Self-hosted OAuth receivers need profile access to [verify the current user](https://docs.corsair.dev/plugins/oura/webhooks) on each delivery. Subscription management affects the entire app and requires `allowSubscriptionManagement: true` on the local default OAuth account.
 
 ## License
 

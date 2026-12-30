@@ -1,0 +1,482 @@
+---
+title: "ContentStudio API: Media"
+sidebarTitle: "Media"
+description: "ContentStudio API reference for Media: 9 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFromUrl
+
+`media.addFromUrl`
+
+Add an image or video to the content library from a public link. The reply has the media ID for posts.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.media.addFromUrl({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { url: 'https://example.com/image.jpg', folder_id: '625d06734ceb636c2f5e7743' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  folder_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  extension?: string | null,
+  size?: number | string | null,
+  type?: string | null,
+  folder_id?: number | string | null,
+  is_processing?: boolean | null,
+  is_ai_generated?: boolean | null,
+  created_at?: string | null,
+  dimensions?: {
+    width?: number | string | null,
+    height?: number | string | null
+  } | null,
+  duration?: string | null,
+  duration_seconds?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFolder
+
+`media.createFolder`
+
+Create a folder in the content library.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.media.createFolder({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { folder_name: 'Campaign assets' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  folder_name: string,
+  parent_folder_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`media.delete`
+
+Delete an image or video for good. If a post that is not published yet uses it, ContentStudio refuses unless confirmed is true, and then those posts lose it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.media.delete({ workspace_id: '610a1e660cb41530ca40d372', media_id: '625d06734ceb636c2f5e7743', confirmed: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `media_id` | `number \| string` | Yes | — |
+| `confirmed` | `boolean` | No | Set true to delete media that is used by posts which have not published yet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `affected_scheduled_posts` | `string[] \| null` | No | — |
+
+
+
+---
+
+## deleteFolder
+
+`media.deleteFolder`
+
+Delete a folder with every folder and file in it, for good. If it is not empty, ContentStudio refuses and says how much is in it, unless confirmed is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.media.deleteFolder({ workspace_id: '610a1e660cb41530ca40d372', folder_id: '625d06734ceb636c2f5e7743', confirmed: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `folder_id` | `number \| string` | Yes | — |
+| `confirmed` | `boolean` | No | Set true to delete a folder that still contains media or subfolders |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `deleted_media_count` | `number \| string \| null` | No | — |
+| `deleted_subfolder_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`media.list`
+
+List the images and videos in the content library.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.media.list({
+	workspace_id: '610a1e660cb41530ca40d372',
+	page: 1,
+	per_page: 20,
+	type: 'images',
+	search: 'roast',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `page` | `number` | No | Page number for pagination. The default is 1. |
+| `per_page` | `number` | No | Number of items per page (max: 100). The default is 20. |
+| `type` | `images \| videos` | No | Filter by media type |
+| `search` | `string` | No | Search media by name (case-insensitive partial match) |
+| `sort` | `recent \| oldest \| size \| a2z \| z2a` | No | Sort order. The default is recent. |
+| `archived` | `boolean` | No | Set true to list archived media instead of active media. Defaults to false. |
+| `folder_id` | `number \| string` | No | Restrict the listing to one folder. Must belong to this workspace (or its shared tree) — any other id returns 404 FOLDER_NOT_FOUND. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  url?: string | null,
+  mime_type?: string | null,
+  extension?: string | null,
+  size?: number | string | null,
+  type?: string | null,
+  folder_id?: number | string | null,
+  is_processing?: boolean | null,
+  is_ai_generated?: boolean | null,
+  created_at?: string | null,
+  dimensions?: {
+    width?: number | string | null,
+    height?: number | string | null
+  } | null,
+  duration?: string | null,
+  duration_seconds?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFolders
+
+`media.listFolders`
+
+List the folders of the content library.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.media.listFolders({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `folders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id?: number | string | null,
+  folder_name?: string | null,
+  workspace_id?: number | string | null,
+  root_folder_id?: number | string | null,
+  is_root?: boolean | null,
+  is_global?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`media.move`
+
+Move media to a folder. null is the top level. Media in the archive comes out of it.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.media.move({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		media_ids: ['625d06734ceb636c2f5e7743'],
+		folder_id: '625d06734ceb636c2f5e7799',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  media_ids: (number | string)[],
+  folder_id: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `moved` | `number \| string \| null` | No | — |
+| `skipped` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## renameFolder
+
+`media.renameFolder`
+
+Rename a folder of the content library.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.media.renameFolder({
+	workspace_id: '610a1e660cb41530ca40d372',
+	folder_id: '625d06734ceb636c2f5e7743',
+	body: { folder_name: 'Q4 campaign assets' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `folder_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  folder_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setArchived
+
+`media.setArchived`
+
+Archive media, or bring it back. Posts that use it keep working.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.media.setArchived({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		media_ids: ['625d06734ceb636c2f5e7743'],
+		archived: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  media_ids: (number | string)[],
+  archived: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

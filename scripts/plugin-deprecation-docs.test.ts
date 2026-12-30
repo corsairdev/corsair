@@ -27,3 +27,28 @@ test('a deprecated plugin with no replacement still gets the warning', () => {
 		'<Warning>\nThis plugin is deprecated. This package stays published, and connections made with it keep working.\n</Warning>\n',
 	);
 });
+
+test('a plugin whose service shut down says so, not that connections keep working', () => {
+	assert.equal(
+		deprecationWarningMdx(
+			{ deprecated: true, shutDownOn: '2026-12-19' },
+			{
+				id: 'twittrapi',
+				title: 'TwittrAPI',
+				npmPackageName: '@corsair-dev/twittrapi',
+			},
+		),
+		'<Warning>\nThis plugin no longer works: the service behind it shut down on 19 December 2026. Use the [TwittrAPI plugin](/plugins/twittrapi/overview) (`@corsair-dev/twittrapi`) instead.\n</Warning>\n',
+	);
+});
+
+test('a shutdown date that is not real fails instead of saying connections work', () => {
+	assert.throws(
+		() =>
+			deprecationWarningMdx(
+				{ deprecated: true, shutDownOn: '2026-02-31' },
+				undefined,
+			),
+		/real YYYY-MM-DD date/,
+	);
+});

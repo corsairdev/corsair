@@ -1,0 +1,147 @@
+---
+title: "authentik API: Policies"
+sidebarTitle: "Policies"
+description: "authentik API reference for Policies: 3 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`policies.get`
+
+Shows a policy with its settings, also the Python of an expression policy. Texts given to a name such as password or api_key, Bearer values and logins in addresses come back as [hidden]. A secret in another place of the Python is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.policies.get({ policyId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Id of the policy, from policies.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  bound_to?: number | string | null,
+  created?: string | number | null,
+  last_updated?: string | number | null,
+  settings?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`policies.list`
+
+Lists policies. A policy decides whether somebody may go on, such as rules for passwords or a piece of Python.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.policies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in the name |
+| `unused` | `boolean` | No | true for policies nothing uses, false for the others |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policies` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policies full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  bound_to?: number | string | null,
+  created?: string | number | null,
+  last_updated?: string | number | null,
+  settings?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`policies.test`
+
+Runs a policy for a user now and says whether it lets them pass. An expression policy runs its own code, which can also send or change something. messages and log come without the values users.get hides.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.policies.test({ policyId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c', userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Id of the policy, from policies.list |
+| `userId` | `number` | Yes | Id of the user, from users.list |
+| `context` | `Record<string, JsonValue>` | No | Values the policy can read, such as &#123;"prompt_data":&#123;"password":"example"&#125;&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `passing` | `boolean` | Yes | — |
+| `messages` | `string[] \| null` | No | — |
+| `log` | `string[] \| null` | No | — |
+
+
+
+---
+

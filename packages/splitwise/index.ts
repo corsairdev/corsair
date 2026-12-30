@@ -10,7 +10,8 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	CategoriesEndpoints,
 	CommentsEndpoints,
@@ -33,7 +34,8 @@ import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { SplitwiseSchema } from './schema';
 
 export type SplitwisePluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** A personal API key (`api_key` only: it never stands in for a sign-in). */
 	key?: string;
 	hooks?: InternalSplitwisePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -250,11 +252,13 @@ export const splitwiseEndpointSchemas = {
 
 const defaultAuthType = 'api_key' as const;
 
+const SPLITWISE_TOKEN_URL = 'https://secure.splitwise.com/oauth/token';
+
 const splitwiseEndpointMeta = {
 	'users.getCurrentUser': {
 		riskLevel: 'read',
 		description:
-			'Get the user the key belongs to, with its notification settings and unread count',
+			'Get the connected user, with its notification settings and unread count',
 	},
 	'users.get': {
 		riskLevel: 'read',
@@ -417,18 +421,45 @@ export function splitwise<const T extends SplitwisePluginOptions>(
 		endpointMeta: splitwiseEndpointMeta,
 		endpointSchemas: splitwiseEndpointSchemas,
 		pluginWebhookMatcher: () => false,
+		// Splitwise has no scopes: a sign-in grants the whole account.
+		oauthConfig: {
+			providerName: 'Splitwise',
+			authUrl: 'https://secure.splitwise.com/oauth/authorize',
+			tokenUrl: SPLITWISE_TOKEN_URL,
+			tokenAuthMethod: 'body',
+			requiresRegisteredRedirect: true,
+			scopes: [],
+		},
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		keyBuilder: async (ctx: SplitwiseKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
-				return options.key;
+			// Core leaves ctx.authType unset without a database.
+			const authType = ctx.authType ?? options.authType;
+			if (source !== 'endpoint')
+				throw new AuthMissingError('splitwise', authType);
+
+			// Splitwise access tokens have no expiry and come without a refresh
+			// token, so a refused one means the person has to sign in again.
+			if (authType === 'managed') {
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('splitwise', 'managed');
+				return resolveManagedAccessToken(ctx, 'splitwise');
+			}
+			if (authType === 'oauth_2') {
+				if (ctx.authType !== 'oauth_2' || !ctx.keys)
+					throw new AuthMissingError('splitwise', 'oauth_2');
+				return getOAuthAccessToken(ctx, {
+					plugin: 'splitwise',
+					tokenUrl: SPLITWISE_TOKEN_URL,
+					tokenAuthMethod: 'body',
+				});
 			}
 
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
+			if (options.key) return options.key;
+			if (ctx.authType === 'api_key') {
 				const res = await ctx.keys.get_api_key();
 				if (res) return res;
 			}
-
-			throw new AuthMissingError('splitwise', ctx.authType ?? 'api_key');
+			throw new AuthMissingError('splitwise', 'api_key');
 		},
 	} satisfies InternalSplitwisePlugin;
 }

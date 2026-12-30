@@ -1,0 +1,95 @@
+{
+  "id": "photoroom",
+  "displayName": "Photoroom",
+  "description": "Check Photoroom usage and edit product images from HTTPS URLs.",
+  "npmPackageName": "@corsair-dev/photoroom",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 2,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "photoroom.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read remaining image edits or an enterprise currency balance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ plan: string, images: { available: number, subscription: number } } | { plan: string, balance: { amount: string, amountHundredths: number, currency: string | null } }"
+      }
+    },
+    {
+      "path": "photoroom.api.images.edit",
+      "shortPath": "images.edit",
+      "description": "Spend Plus credits to edit one image and return PNG bytes as base64.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "imageUrl",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "removeBackground",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "background.color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "background.prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "outputSize",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "padding",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pngBase64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

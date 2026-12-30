@@ -1,0 +1,161 @@
+---
+title: "Workiz API: Commissions"
+sidebarTitle: "Commissions"
+description: "Workiz API reference for Commissions: 2 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`commissions.list`
+
+Retrieves the commissions paid to users per job and Performance Pay rule, for completed jobs with a total above zero. Filter by userId to list the commissions of one user. Requires the Performance Pay add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.commissions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `field` | `jobEndDate \| jobDate \| jobCreatedDate \| amount` | No | The field to sort results by. |
+| `order` | `ASC \| DESC` | No | The sort direction. |
+| `userId` | `string \| number` | No | Return only the commissions of this user (prefix USR-). |
+| `jobId` | `string \| number` | No | Return only the commissions of this job (prefix JOB-). |
+| `dateProperty` | `jobCreatedDate \| jobDate \| jobEndDate` | No | The job date field to apply the date filter to. |
+| `dateOperator` | `prev \| next \| between` | No | Comparison operator for the date filter. |
+| `date` | `string` | No | Date value(s) for the filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  client?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  job?: {
+    id?: number | string | null,
+    serialId?: number | string | null,
+    uuid?: string | null,
+    createdDate?: string | null,
+    date?: string | null,
+    endDate?: string | null,
+    total?: number | string | null,
+    cost?: number | string | null,
+    taxAmount?: number | string | null,
+    amountDue?: number | string | null
+  } | null,
+  amount?: number | string | null,
+  source?: string | null,
+  ruleName?: string | null,
+  triggerEvent?: string | null,
+  rateType?: string | null,
+  rateValue?: number | string | null,
+  payments?: {
+    cash?: number | string | null,
+    credit?: number | string | null,
+    check?: number | string | null,
+    financing?: number | string | null,
+    bankTransfer?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTotals
+
+`commissions.listTotals`
+
+Retrieves the Performance Pay totals of each user: the number of jobs, the total commission, and the total and payments of those jobs, for completed jobs with a total above zero. A job is counted once per user even when the user earned several commissions on it. Requires the Performance Pay add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.commissions.listTotals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `field` | `userName \| jobCount \| totalCommission \| jobTotal` | No | The field to sort results by. |
+| `order` | `ASC \| DESC` | No | The sort direction. |
+| `userId` | `string \| number` | No | Return only the totals of this user (prefix USR-). |
+| `dateProperty` | `jobCreatedDate \| jobDate \| jobEndDate` | No | The job date field to apply the date filter to. |
+| `dateOperator` | `prev \| next \| between` | No | Comparison operator for the date filter. |
+| `date` | `string` | No | Date value(s) for the filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  jobCount?: number | string | null,
+  totalCommission?: number | string | null,
+  jobTotal?: number | string | null,
+  payments?: {
+    cash?: number | string | null,
+    credit?: number | string | null,
+    check?: number | string | null,
+    financing?: number | string | null,
+    bankTransfer?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

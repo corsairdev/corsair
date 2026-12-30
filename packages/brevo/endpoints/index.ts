@@ -1,3 +1,11 @@
 export * as Account from './account';
+export * as Attributes from './attributes';
+export * as Automations from './automations';
 export * as Contacts from './contacts';
 export * as EmailCampaigns from './email-campaigns';
+export * as EmailTemplates from './email-templates';
+export * as Folders from './folders';
+export * as Lists from './lists';
+export * as Processes from './processes';
+export * as Segments from './segments';
+export * as Senders from './senders';

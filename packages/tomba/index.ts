@@ -13,6 +13,10 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
+import {
 	AccountEndpoints,
 	CombinedEndpoints,
 	CompanyEndpoints,
@@ -33,7 +37,11 @@ import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { TombaSchema } from './schema';
 
 export type TombaPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key`: the tenant's own Tomba key and secret. `managed_pricing`:
+	 * Corsair's Tomba account, billed in Corsair credits.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	key?: string;
 	/**
 	 * The API secret. Tomba needs both this and the API key on every request;
@@ -234,6 +242,11 @@ export const tombaEndpointSchemas = {
 
 const defaultAuthType = 'api_key' as const;
 
+// Short-lived credentials Hub hands out for Corsair's own Tomba account, one
+// per metered operation, cached until they expire. Hub holds the key and the
+// secret together as the JSON `{"apiKey","apiSecret"}` that `ctx.key` carries.
+const tombaManagedPricingCache = createManagedPricingCredentialCache();
+
 const tombaEndpointMeta = {
 	'account.get': {
 		riskLevel: 'read',
@@ -356,6 +369,17 @@ export function tomba<const T extends TombaPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	// managed_pricing runs on Corsair's key, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key or secret would be dropped
+	// silently and the call billed to Corsair credits.
+	if (
+		options.authType === 'managed_pricing' &&
+		(options.key || options.apiSecret)
+	) {
+		throw new Error(
+			"tomba: `key` and `apiSecret` can't be used with authType 'managed_pricing', which runs on Corsair's Tomba account. Drop them, or use authType 'api_key' to call Tomba with your own key and secret.",
+		);
+	}
 	return {
 		id: 'tomba',
 		authConfig: tombaAuthConfig,
@@ -370,10 +394,20 @@ export function tomba<const T extends TombaPluginOptions>(
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		// Core hands an endpoint one key string, so both credentials travel in
 		// it as JSON. A missing secret throws AuthMissingError here, which is
-		// what makes Corsair offer a connect link.
+		// what makes Corsair offer a connect link. On managed_pricing Hub's key
+		// is already that JSON. Webhooks: the plugin has none.
 		keyBuilder: async (ctx: TombaKeyBuilderContext, source) => {
-			if (source !== 'endpoint' || ctx.authType !== 'api_key') {
-				throw new AuthMissingError('tomba', ctx.authType ?? 'api_key');
+			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'tomba',
+					cache: tombaManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
+			// Any other auth type is not one this plugin takes.
+			if (ctx.authType !== 'api_key') {
+				throw new AuthMissingError('tomba', 'api_key');
 			}
 			const apiKey = options.key ?? (await ctx.keys.get_api_key());
 			const apiSecret = options.apiSecret ?? (await ctx.keys.get_api_secret());

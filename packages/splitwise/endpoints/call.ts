@@ -1,10 +1,31 @@
-import { logEventFromContext } from 'corsair/core';
+import { AuthMissingError, logEventFromContext } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import type { SplitwiseContext } from '..';
 import type { SplitwiseRequest } from '../client';
 import { makeSplitwiseRequest, SplitwiseOperationError } from '../client';
 
 type LogFields = Record<string, string | number | boolean | undefined>;
+
+/**
+ * A sign-in Splitwise no longer accepts. Its tokens can't be renewed, so the
+ * person has to sign in again. Core only turns a refused read into that, so
+ * this covers writes too, without sending one twice. A refused personal key
+ * stays an ApiError.
+ */
+function refusedSignIn(
+	ctx: SplitwiseContext,
+	error: unknown, // unknown: whatever the request threw.
+): AuthMissingError | undefined {
+	if (!(error instanceof ApiError) || error.status !== 401) return undefined;
+	const authType = ctx.options?.authType;
+	if (authType !== 'managed' && authType !== 'oauth_2') return undefined;
+	return new AuthMissingError('splitwise', authType, undefined, {
+		connectUrl: null,
+		tenantId: ctx.tenantId ?? null,
+		reason: 'revoked',
+	});
+}
 
 /**
  * Validates the input, sends the request, shapes and validates the response,
@@ -30,7 +51,12 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 	} = {},
 ): Promise<z.output<Output>> {
 	const parsed = operation.input.parse(rawInput ?? {});
-	const raw = await makeSplitwiseRequest(ctx.key, toRequest(parsed));
+	const raw = await makeSplitwiseRequest(ctx.key, toRequest(parsed)).catch(
+		// unknown: a rejection can carry any value.
+		(error: unknown) => {
+			throw refusedSignIn(ctx, error) ?? error;
+		},
+	);
 	const result = operation.output.parse(
 		options.shape ? options.shape(raw, parsed) : raw,
 	);

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatExampleArgs, formatExampleKey } from './example-args.ts';
+import {
+	formatApiEndpointCallArgs,
+	formatExampleArgs,
+	formatExampleKey,
+} from './example-args.ts';
 
 const evaluate = (source: string) => new Function(`return (${source});`)();
 
@@ -35,4 +39,23 @@ test('keeps strings on one line and round-trips them', () => {
 	const source = formatExampleArgs(args);
 	assert.ok(source.includes("'# Notes\\n\\n- it\\'s faster\\r\\n'"));
 	assert.deepEqual(evaluate(source), args);
+});
+
+test('overview calls reuse configured API arguments when no override was supplied', () => {
+	const args = { contact_id: 41, name: 'Branch', city: 'Bern' };
+	const expected = "{ contact_id: 41, name: 'Branch', city: 'Bern' }";
+	assert.equal(formatApiEndpointCallArgs({ args }), expected);
+	assert.equal(formatApiEndpointCallArgs(args), expected);
+	assert.equal(
+		formatApiEndpointCallArgs({ call: ' requestBody ' }),
+		'requestBody',
+	);
+	assert.equal(formatApiEndpointCallArgs(undefined), '{}');
+});
+
+test('explicit overview arguments win even when empty', () => {
+	const entry = { args: { limit: 25 } };
+	assert.equal(formatApiEndpointCallArgs(entry, { limit: 5 }), '{ limit: 5 }');
+	assert.equal(formatApiEndpointCallArgs(entry, {}), '{}');
+	assert.equal(formatApiEndpointCallArgs({ call: 'requestBody' }, {}), '{}');
 });

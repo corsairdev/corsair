@@ -1,0 +1,595 @@
+export const routes = {
+	'account.getProfile': {
+		method: 'GET',
+		path: '/v1/user/profile',
+		query: ['extended'],
+		riskLevel: 'read',
+		description: 'Returns the connected user and their settings.',
+	},
+	'account.listCustomFields': {
+		method: 'GET',
+		path: '/v1/user/fields',
+		query: ['relationtype'],
+		riskLevel: 'read',
+		description:
+			'Returns custom fields for the user. By default all custom fields are retrieved. An optional relationtype query parameter may be specified: one of person, project and company this returns custom field meta-data that apply to the specific relation type. Please refer to samples for further information.',
+	},
+	'account.listPeopleStages': {
+		method: 'GET',
+		path: '/v1/user/stages/people',
+		query: [],
+		riskLevel: 'read',
+		description:
+			'Returns the Cloze stages that apply to people and company contacts. Returns the internal Cloze stage keys along with their user custom label.',
+	},
+	'account.listProjectStages': {
+		method: 'GET',
+		path: '/v1/user/stages/projects',
+		query: [],
+		riskLevel: 'read',
+		description:
+			'Returns the Cloze stages that apply to projects. Returns the internal Cloze project stage keys along with their user custom label.',
+	},
+	'account.listPeopleSegments': {
+		method: 'GET',
+		path: '/v1/user/segments/people',
+		query: [],
+		riskLevel: 'read',
+		description:
+			'Returns the people and company contact segments available within a cloze user account.',
+	},
+	'account.listProjectSegments': {
+		method: 'GET',
+		path: '/v1/user/segments/projects',
+		query: [],
+		riskLevel: 'read',
+		description:
+			'Returns the project segments available within a cloze user account.',
+	},
+	'account.listSteps': {
+		method: 'GET',
+		path: '/v1/user/steps',
+		query: ['segment', 'stage'],
+		riskLevel: 'read',
+		description:
+			'For segments, and stages within each segment, retrieve the steps available for a cloze user account. Optional query parameters may constrain the results by segment, or by segment and stage. Steps are returned as user labels and in Cloze internal step name format.',
+	},
+	'account.listViews': {
+		method: 'GET',
+		path: '/v1/user/views',
+		query: [],
+		riskLevel: 'read',
+		description:
+			'Returns the set of views and audiences that apply to people, companies, and projects. Under the covers audiences and views are equivalent, but the term audience is used for people and view for companies and projects.',
+	},
+	'account.listKeywords': {
+		method: 'GET',
+		path: '/v1/user/keywords',
+		query: ['limit', 'type'],
+		riskLevel: 'read',
+		description:
+			'Returns the set of tags that apply to people, companies, or projects.',
+	},
+	'account.listRecipientLists': {
+		method: 'GET',
+		path: '/v1/user/recipients',
+		query: [],
+		riskLevel: 'read',
+		description:
+			'Returns the tags, audiences, and subscriptions that can be lists of recipients for sending mail merges.',
+	},
+	'people.find': {
+		method: 'GET',
+		path: '/v1/people/find',
+		query: [
+			'pagesize',
+			'pagenumber',
+			'countonly',
+			'sort',
+			'sortdir',
+			'group',
+			'scope',
+			'freeformquery',
+			'stage',
+			'segment',
+			'step',
+			'assignee',
+			'assigned',
+			'format',
+		],
+		riskLevel: 'read',
+		description:
+			'Searches people by text, stage, segment, step or assignee, with sorting and pages. countonly returns just the number.',
+	},
+	'people.get': {
+		method: 'GET',
+		path: '/v1/people/get',
+		query: ['id', 'team', 'format'],
+		riskLevel: 'read',
+		description:
+			'Returns person based on a unique identifier (for example, email address, syncKey, or portableId).',
+	},
+	'people.getMany': {
+		method: 'POST',
+		path: '/v1/people/getmany',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description:
+			'Returns several people by email, domain, syncKey or portableId.',
+	},
+	'people.listChanges': {
+		method: 'GET',
+		path: '/v1/people/feed',
+		query: [
+			'cursor',
+			'keysonly',
+			'pagesize',
+			'scope',
+			'stage',
+			'segment',
+			'freeformquery',
+			'modifiedafter',
+			'includeauditedchanges',
+		],
+		riskLevel: 'read',
+		description:
+			'Returns every person once, then only the ones that changed. Pass cursor back to continue.',
+	},
+	'people.listTimeline': {
+		method: 'POST',
+		path: '/v1/people/timeline',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description:
+			'Returns the keys of the messages on the timeline of a person. Read them with messages.getMany.',
+	},
+	'people.create': {
+		method: 'POST',
+		path: '/v1/people/create',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+		description:
+			'Creates a person, or adds to one who already has the same email, phone or other identifier. A new stage or next step can start a Cloze campaign that emails the person.',
+	},
+	'people.update': {
+		method: 'POST',
+		path: '/v1/people/update',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+		description:
+			'Updates a person found by email, phone, syncKey or another identifier. Only the fields you send change. A new stage or next step can start a Cloze campaign that emails the person.',
+	},
+	'people.submitForm': {
+		method: 'POST',
+		path: '/v1/people/submit',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+		description:
+			'Adds a person from a web form to your own Cloze, with a note on their timeline. It adds to a person who is already there. Use people.submitFormToAccounts to send it to other accounts.',
+	},
+	'people.delete': {
+		method: 'DELETE',
+		path: '/v1/people/delete',
+		query: ['id', 'team'],
+		riskLevel: 'destructive',
+		description: 'Deletes a person.',
+	},
+	'companies.find': {
+		method: 'GET',
+		path: '/v1/companies/find',
+		query: [
+			'pagesize',
+			'pagenumber',
+			'countonly',
+			'sort',
+			'sortdir',
+			'group',
+			'scope',
+			'freeformquery',
+			'stage',
+			'segment',
+			'step',
+			'assignee',
+			'assigned',
+			'format',
+		],
+		riskLevel: 'read',
+		description:
+			'Searches companies by text, stage, segment, step or assignee, with sorting and pages. countonly returns just the number.',
+	},
+	'companies.get': {
+		method: 'GET',
+		path: '/v1/companies/get',
+		query: ['id', 'team', 'format'],
+		riskLevel: 'read',
+		description:
+			'Returns company based on a unique identifier, for example domain name, twitter, email address or direct identifier.',
+	},
+	'companies.getMany': {
+		method: 'POST',
+		path: '/v1/companies/getmany',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description:
+			'Returns several companies by email, domain, syncKey or portableId.',
+	},
+	'companies.listChanges': {
+		method: 'GET',
+		path: '/v1/companies/feed',
+		query: [
+			'cursor',
+			'keysonly',
+			'pagesize',
+			'scope',
+			'stage',
+			'segment',
+			'freeformquery',
+			'modifiedafter',
+			'includeauditedchanges',
+		],
+		riskLevel: 'read',
+		description:
+			'Returns every company once, then only the ones that changed. Pass cursor back to continue.',
+	},
+	'companies.listTimeline': {
+		method: 'POST',
+		path: '/v1/companies/timeline',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description:
+			'Returns the keys of the messages on the timeline of a company. Read them with messages.getMany.',
+	},
+	'companies.create': {
+		method: 'POST',
+		path: '/v1/companies/create',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+		description:
+			'Creates a company, or adds to one with the same domain name or other identifier.',
+	},
+	'companies.update': {
+		method: 'POST',
+		path: '/v1/companies/update',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+		description:
+			'Updates a company found by domain name, syncKey or another identifier. Only the fields you send change.',
+	},
+	'companies.delete': {
+		method: 'DELETE',
+		path: '/v1/companies/delete',
+		query: ['id', 'team'],
+		riskLevel: 'destructive',
+		description: 'Deletes a company.',
+	},
+	'projects.find': {
+		method: 'GET',
+		path: '/v1/projects/find',
+		query: [
+			'pagesize',
+			'pagenumber',
+			'countonly',
+			'sort',
+			'sortdir',
+			'group',
+			'scope',
+			'freeformquery',
+			'hidelostdone',
+			'stage',
+			'segment',
+			'step',
+			'assignee',
+			'assigned',
+			'collaborator',
+			'format',
+			'grader',
+		],
+		riskLevel: 'read',
+		description:
+			'Searches projects by text, stage, segment, step or assignee, with sorting and pages. countonly returns just the number.',
+	},
+	'projects.get': {
+		method: 'GET',
+		path: '/v1/projects/get',
+		query: ['id', 'team', 'format', 'detailed', 'grader'],
+		riskLevel: 'read',
+		description:
+			'Returns project based on a unique identifier, for example, twitter, email address or direct identifier.',
+	},
+	'projects.getMany': {
+		method: 'POST',
+		path: '/v1/projects/getmany',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description: 'Returns several projects by app link, syncKey or portableId.',
+	},
+	'projects.listChanges': {
+		method: 'GET',
+		path: '/v1/projects/feed',
+		query: [
+			'cursor',
+			'keysonly',
+			'pagesize',
+			'scope',
+			'stage',
+			'segment',
+			'freeformquery',
+			'modifiedafter',
+			'includeauditedchanges',
+		],
+		riskLevel: 'read',
+		description:
+			'Returns every project once, then only the ones that changed. Pass cursor back to continue.',
+	},
+	'projects.listTimeline': {
+		method: 'POST',
+		path: '/v1/projects/timeline',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description:
+			'Returns the keys of the messages on the timeline of a project. Read them with messages.getMany.',
+	},
+	'projects.findSimilar': {
+		method: 'POST',
+		path: '/v1/projects/similar',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description: 'Given a project, find ones that are similar.',
+	},
+	'projects.getHistogram': {
+		method: 'GET',
+		path: '/v1/projects/histogram',
+		query: ['scope', 'freeformquery', 'field', 'step', 'adaptive'],
+		riskLevel: 'read',
+		description:
+			'Generate a histogram of number of projects in different buckets of the value or other custom fields. The returned histogram buckets are sparse (no bucket with 0 projects is returned).',
+	},
+	'projects.create': {
+		method: 'POST',
+		path: '/v1/projects/create',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+		description:
+			'Creates a project or deal, or adds to one with the same identifier. A new stage or next step can start a Cloze campaign that emails its people.',
+	},
+	'projects.update': {
+		method: 'POST',
+		path: '/v1/projects/update',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+		description:
+			'Updates a project or deal. Only the fields you send change. A new stage or next step can start a Cloze campaign that emails its people.',
+	},
+	'projects.delete': {
+		method: 'DELETE',
+		path: '/v1/projects/delete',
+		query: ['id', 'team'],
+		riskLevel: 'destructive',
+		description: 'Deletes a project or deal.',
+	},
+	'timeline.createTodo': {
+		method: 'POST',
+		path: '/v1/timeline/todo/create',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+		description:
+			'Creates a to-do, for yourself or for the team member in assignee. Send the same uniqueid again to update it.',
+	},
+	'timeline.logCommunication': {
+		method: 'POST',
+		path: '/v1/timeline/communication/create',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+		description:
+			'Adds a call, text, meeting, email or direct message that already took place to the timeline. Nothing is sent.',
+	},
+	'timeline.addContent': {
+		method: 'POST',
+		path: '/v1/timeline/content/create',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+		description: 'Adds a note, event or outside to-do to the timeline.',
+	},
+	'messages.getMany': {
+		method: 'POST',
+		path: '/v1/messages/get',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description:
+			'Returns the content of messages by their keys, which the listTimeline calls return.',
+	},
+	'messages.getBody': {
+		method: 'POST',
+		path: '/v1/messages/body',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description:
+			'Returns the full body of a message for display. Only fetch it when it is needed, since it can be slow.',
+	},
+	'messages.listOpens': {
+		method: 'GET',
+		path: '/v1/messages/opens',
+		query: ['from'],
+		riskLevel: 'read',
+		description:
+			'Returns who opened the emails you sent. While more is true, next holds a link. Send the from value in that link to get the next batch.',
+	},
+	'team.listMembers': {
+		method: 'GET',
+		path: '/v1/team/members/list',
+		query: [],
+		riskLevel: 'read',
+		description:
+			"Returns a list of the members of the user's current team. Requires View User and Edit Team permissions.",
+	},
+	'team.listRoles': {
+		method: 'GET',
+		path: '/v1/team/roles',
+		query: [],
+		riskLevel: 'read',
+		description:
+			'Returns a list of the defined roles in a team Requires View User and Edit Team permissions.',
+	},
+	'team.listNodes': {
+		method: 'GET',
+		path: '/v1/team/nodes',
+		query: [],
+		riskLevel: 'read',
+		description:
+			'Returns a list of the currently defined subteam nodes within the team Requires View User and Edit Team permissions.',
+	},
+	'team.updateMember': {
+		method: 'POST',
+		path: '/v1/team/members/update',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Changes the role, place in the team or profile fields of a team member, which changes what they can see.',
+	},
+	'analytics.queryMyActivity': {
+		method: 'POST',
+		path: '/v1/analytics/activity',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description: 'Returns activity data for the user.',
+	},
+	'analytics.queryTeamActivity': {
+		method: 'POST',
+		path: '/v1/analytics/teamactivity',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description: "Returns activity data for the user's team.",
+	},
+	'analytics.refreshTeamActivity': {
+		method: 'GET',
+		path: '/v1/analytics/teamactivity/update',
+		query: ['tag', 'wait', 'skip'],
+		riskLevel: 'write',
+		description:
+			'Refreshes the activity numbers of the team. Cloze skips it when the last one was under 15 minutes ago.',
+	},
+	'analytics.queryProjects': {
+		method: 'POST',
+		path: '/v1/analytics/projects',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description:
+			'Returns for data about projects/deals that are active or in the pipeline. You can select projects according to where their start, active and end dates fall relative to a reporting period, and retrieve various metrics for each.',
+	},
+	'analytics.queryLeads': {
+		method: 'POST',
+		path: '/v1/analytics/leads',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description: 'Returns lead qualification data.',
+	},
+	'analytics.queryFunnel': {
+		method: 'POST',
+		path: '/v1/analytics/funnel',
+		query: [],
+		body: true,
+		riskLevel: 'read',
+		description:
+			'Counts how many people or deals entered each stage in a period, and how long they took. Metrics include leadcount, futurecount, currentcount, pendingcount, woncount and lostcount. Cloze marks this call as beta.',
+	},
+	'webhookSubscriptions.list': {
+		method: 'GET',
+		path: '/v1/webhooks/get',
+		query: [],
+		riskLevel: 'read',
+		description: 'This method lets you list your subscriptions.',
+	},
+	'webhookSubscriptions.create': {
+		method: 'POST',
+		path: '/v1/webhooks/subscribe',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Sends changes to people, companies, projects or messages to a URL. Cloze does not sign them.',
+	},
+	'webhookSubscriptions.delete': {
+		method: 'POST',
+		path: '/v1/webhooks/unsubscribe',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description: 'Stops a webhook.',
+	},
+	'people.submitFormToAccounts': {
+		method: 'POST',
+		path: '/v1/people/submit',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Submits a web form to the accounts in account or routes, such as a lead management account. The people who use those accounts can then see the person.',
+	},
+	'people.share': {
+		method: 'POST',
+		path: '/v1/people/update',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Shares a person with the team or a team member, or moves it in the team hierarchy. account set to team submits it to the team, and an email address puts it in the account of that team member. People there can then see it.',
+	},
+	'people.startCampaign': {
+		method: 'POST',
+		path: '/v1/people/update',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description: 'Starts a Cloze campaign for a person, which can email them.',
+	},
+	'companies.share': {
+		method: 'POST',
+		path: '/v1/companies/update',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Shares a company with the team or a team member, or moves it in the team hierarchy. account set to team submits it to the team, and an email address puts it in the account of that team member. People there can then see it.',
+	},
+	'projects.share': {
+		method: 'POST',
+		path: '/v1/projects/update',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Shares a project with the team or a team member, or moves it in the team hierarchy. account set to team submits it to the team, and an email address puts it in the account of that team member. People there can then see it. projectTeam adds collaborators.',
+	},
+	'projects.startCampaign': {
+		method: 'POST',
+		path: '/v1/projects/update',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description: 'Starts a Cloze campaign for a project, which can email them.',
+	},
+} as const;

@@ -11,7 +11,6 @@ export const get: TrelloEndpoints['boardsGet'] = async (ctx, input) => {
 			method: 'GET',
 			query: { fields: input.fields },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.boards) {
@@ -46,7 +45,6 @@ export const list: TrelloEndpoints['boardsList'] = async (ctx, input) => {
 				fields: input.fields,
 			},
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.boards) {
@@ -80,7 +78,6 @@ export const create: TrelloEndpoints['boardsCreate'] = async (ctx, input) => {
 			method: 'POST',
 			body: { ...input },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.boards) {
@@ -112,7 +109,6 @@ export const update: TrelloEndpoints['boardsUpdate'] = async (ctx, input) => {
 			method: 'PUT',
 			body: { ...body },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.boards) {
@@ -141,7 +137,6 @@ export const del: TrelloEndpoints['boardsDelete'] = async (ctx, input) => {
 		{
 			method: 'DELETE',
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (ctx.db.boards) {

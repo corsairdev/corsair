@@ -1,0 +1,414 @@
+displayName: Aikido Security
+domain: aikido.dev
+category: security
+description: "Review Aikido workspace issues, manage team ownership, export compliance reports and receive signed events."
+recommendedAuth: api_key
+readmeAuthLine: "Have a workspace admin create client credentials in the Aikido REST API settings. Enter the client ID and secret for that workspace."
+connect:
+  fields:
+    client_id: {required: true, label: Client ID, placeholder: workspace-client, example: workspace-client}
+    api_key: {required: true, label: Client secret, placeholder: client-secret}
+    region: {optional: true, label: "Workspace region (a mismatch can reject valid credentials)", placeholder: eu, example: us}
+  check: {op: workspace.get, args: {}}
+overviewNote: |
+  Have a workspace admin create a client in [REST API settings](https://app.aikido.dev/settings/integrations/api/aikido/rest). Use its client ID and secret. Match the workspace region (eu by default, us, au or me). A wrong region can look like a wrong secret. The plugin uses that region for both client credentials and API requests. Connect checks workspace.get with basics:read. Add issues:read for issue triage and teams:read to find team IDs. Grant only the additional scopes listed on the operations you use. Keep credentials in your server's key store.
+
+  For a user grant, register a Public app with the exact callback URL. User sign-in is documented for EU workspaces only. Configure basics:read and the workflow scopes in the app settings. The plugin requests no extra scopes by default. Aikido must verify the app before it can connect other customers. See [Authorization](https://apidocs.aikido.dev/reference/authorization).
+
+  Start with issues.listOpenGroups and use the group ID in issues.getIssueGroupDetails. Lists with page and per_page start at page 0. Increment page with the same filters. On lists with the X-Has-Next-Page header, read data and follow nextPage even after a short page. An absent hasNextPage means the server omitted the header. Allow for 20 calls per minute per workspace and respect Retry-After. Check the workspace before repeating any interrupted change. Store newly issued application tokens immediately. Treat issue details and exported reports as confidential.
+
+  An admin must choose Add secret in [Webhooks](https://app.aikido.dev/settings/integrations/api/webhooks). Store that workspace signing secret as webhook_signature. Grant webhooks:read and webhooks:write to register one event per HTTPS callback subscription. For example, use issues.openCreated for issue.open.created. Preserve the original body and keep clocks synchronized. Verification requires a valid SHA-256 HMAC and a dispatch time within 30 seconds. Deduplicate repeated deliveries before acting on them.
+examples:
+  read:
+    path: teams.list
+    title: List workspace teams
+    args: {page: 0, per_page: 20}
+apiExamples:
+  issues.export:
+    args: {"format":"json","page":0,"per_page":100}
+  issues.listOpenGroups:
+    args: {"page":0,"per_page":20}
+  issues.getIssueGroupDetails:
+    args: {"issue_group_id":1}
+  issues.get:
+    args: {"issue_id":1}
+  issues.getMany:
+    args: {"issue_ids":"1,2"}
+  issues.adjustSeverity:
+    args: {"issue_id":1,"body":{"adjusted_severity":"medium","reason":"Not too harmful"}}
+  issues.adjustGroupSeverity:
+    args: {"issue_group_id":1,"body":{"adjusted_severity":"medium","reason":"Not too harmful"}}
+  issues.snoozeIssue:
+    args: {"issue_id":1,"body":{"snooze_until":1716376571,"reason":"Waiting for patch","apply_for_all_tags":false}}
+  issues.ignoreIssue:
+    args: {"issue_id":1,"body":{"reason":"issue is not relevant here","apply_for_all_tags":false}}
+  issues.solveIssue:
+    args: {"issue_id":1}
+  issues.counts:
+    args: {}
+  issues.ignoreIssueGroup:
+    args: {"issue_group_id":1,"body":{"reason":"issue is not relevant here"}}
+  issues.snoozeIssueGroup:
+    args: {"issue_group_id":1,"body":{"snooze_until":1716376571}}
+  issues.unsnoozeIssue:
+    args: {"issue_id":1,"body":{"apply_for_all_tags":false}}
+  issues.unignoreIssue:
+    args: {"issue_id":1,"body":{"reason":"issue is relevant again","apply_for_all_tags":false}}
+  issues.unignoreIssueGroup:
+    args: {"issue_group_id":1,"body":{"reason":"issue is has become relevant"}}
+  issues.unsnoozeIssueGroup:
+    args: {"issue_group_id":1}
+  issues.addNoteToIssueGroup:
+    args: {"issue_group_id":1,"body":{"note":"Note added via public API","cve_id":"CVE-2025-12345"}}
+  issues.listNotesForIssueGroup:
+    args: {"issue_group_id":1}
+  clouds.list:
+    args: {"page":0,"per_page":20}
+  clouds.listAssets:
+    args: {"page":0}
+  clouds.removeCloud:
+    args: {"cloud_id":1}
+  clouds.updateAzureCloudCredentials:
+    args: {"cloud_id":1,"body":{"client_secret":"<provide securely>"}}
+  clouds.updateScalewayCloudCredentials:
+    args: {"cloud_id":1,"body":{"secret_key":"<provide securely>","access_key":"<provide securely>"}}
+  repositories.list:
+    args: {"page":0,"per_page":20}
+  repositories.exportCodeRepoLicenses:
+    args: {"code_repo_id":1,"format":"sbom"}
+  repositories.exportCodeRepoLicensesForTeam:
+    args: {"team_id":1,"format":"sbom"}
+  repositories.get:
+    args: {"code_repo_id":1}
+  repositories.importNewCodeRepositories:
+    args: {}
+  repositories.activateCodeRepo:
+    args: {"body":{"code_repo_id":1}}
+  repositories.deactivateCodeRepo:
+    args: {"body":{"code_repo_id":1}}
+  repositories.addPrivateRegistry:
+    args: {"body":{"type":"npm","payload":"registry=https://registry.npmjs.org/"}}
+  repositories.setEnvironmentVariables:
+    args: {"body":{"env_vars":[{"key":"ENVIRONMENT","value":"test"}]}}
+  repositories.updateCodeRepoDevDepScan:
+    args: {"code_repo_id":1,"body":{"dev_dep_scanning_enabled":true}}
+  repositories.updateCodeRepoSensitivity:
+    args: {"code_repo_id":1,"body":{"sensitivity":"sensitive"}}
+  repositories.updateCodeRepoConnectivity:
+    args: {"code_repo_id":1,"body":{"connectivity":"connected"}}
+  repositories.addCodeRepoExcludePath:
+    args: {"code_repo_id":1,"body":{"path":"/api/v1/","reason":"This is legacy code and is no in use or maintained."}}
+  repositories.removeCodeRepoExcludePath:
+    args: {"code_repo_id":1,"body":{"path":"/api/v1/"}}
+  repositories.addCodeRepoLabel:
+    args: {"code_repo_id":1,"body":{"name":"production"}}
+  repositories.updateCodeRepoLabel:
+    args: {"code_repo_id":1,"label_id":1,"body":{"name":"production"}}
+  repositories.addCodeRepoDeepReviewMemory:
+    args: {"code_repo_id":1,"body":{"instructions":"Follow our repository security review checklist."}}
+  repositories.removeCodeRepoLabel:
+    args: {"code_repo_id":1,"label_id":1}
+  repositories.deleteCodeRepo:
+    args: {"code_repo_id":1}
+  checks.listCiScans:
+    args: {"page":0,"per_page":20}
+  checks.getCiScanDetail:
+    args: {"scan_id":1}
+  checks.listCiScanIssueActions:
+    args: {"page":0,"per_page":20}
+  checks.listPRChecksConfigurations:
+    args: {"page":0,"per_page":20}
+  checks.saveDefaultPRChecksConfiguration:
+    args: {"body":{"minimum_severity":"high","fail_on_dependency_scan":true,"fail_on_sast_scan":true,"fail_on_iac_scan":true,"fail_on_secrets_scan":true,"fail_on_malware_scan":true,"post_inline_comments_min_severity":"critical","minimum_license_severity":"high","enable_code_quality_scan":true,"fail_on_code_quality_scan":true,"post_code_quality_inline_comments_min_severity":"medium","run_deep_audit_pr_scan":true}}
+  checks.getDefaultPRChecksConfiguration:
+    args: {}
+  checks.savePRChecksConfigurationForAllRepos:
+    args: {"body":{"minimum_severity":"high","fail_on_dependency_scan":true,"fail_on_sast_scan":true,"fail_on_iac_scan":true,"fail_on_secrets_scan":true,"fail_on_malware_scan":true,"post_inline_comments_min_severity":"critical","minimum_license_severity":"high","fail_on_code_quality_scan":true,"enable_code_quality_scan":true,"post_code_quality_inline_comments_min_severity":"medium","run_deep_audit_pr_scan":true,"excluded_repos":[1,2,3]}}
+  checks.savePRChecksConfiguration:
+    args: {"body":{"code_repo_id":1,"minimum_severity":"high","fail_on_dependency_scan":true,"fail_on_sast_scan":true,"fail_on_iac_scan":true,"fail_on_secrets_scan":true,"fail_on_malware_scan":true,"post_inline_comments_min_severity":"critical","minimum_license_severity":"high","fail_on_code_quality_scan":true,"enable_code_quality_scan":true,"post_code_quality_inline_comments_min_severity":"medium","run_deep_audit_pr_scan":true}}
+  teams.list:
+    args: {"page":0,"per_page":20}
+  teams.replaceResponsibilities:
+    args: {"team_id":1,"body":{"responsibilities":[{"type":"code_repository","id":2},{"type":"code_repository","id":5}]}}
+  issues.getReachability:
+    args: {"issue_id":1,"include_dev_deps":false}
+  issues.getCveExploitability:
+    args: {"issue_id":1}
+  issues.getCveExploitabilityBulk:
+    args: {"issue_ids":[1,2]}
+  research.getCveDetails:
+    args: {"cve_id":"CVE-2026-23864"}
+  research.listCweDescriptions:
+    args: {}
+  research.listMalwarePackages:
+    args: {"page":0,"per_page":10}
+  zen.getEvent:
+    args: {"app_id":1,"event_id":2}
+  workspace.getLatestLocalScanInfo:
+    args: {}
+  teams.update:
+    args: {"team_id": 1, "body": {"name": "Backend developers"}}
+  teams.linkResourceToTeam:
+    args: {"team_id":1,"body":{"repo_id":1,"repo_path_limitation":{"limitation_type":"include","paths":["/client/","/tests/client/"]}}}
+  teams.unlinkResourceFromTeam:
+    args: {"team_id":1,"body":{"repo_id":1}}
+  teams.addUserToTeam:
+    args: {"team_id":1,"body":{"user_id":1}}
+  teams.removeUserFromTeam:
+    args: {"team_id":1,"body":{"user_id":1}}
+  teams.create:
+    args: {"body":{"name":"Backend developers"}}
+  teams.delete:
+    args: {"team_id":1}
+  teams.updateTeamRepoPathLimitation:
+    args: {"team_id":1,"body":{"repo_id":1,"repo_path_limitation":{"limitation_type":"include","paths":["/client/","/tests/client/"]}}}
+  teams.createParentTeam:
+    args: {"body":{"name":"Engineering","child_team_ids":[1,2,5]}}
+  teams.updateChildTeamsForParentTeam:
+    args: {"parent_team_id":1,"body":{"child_team_ids":[1,2,5]}}
+  containers.list:
+    args: {"page":0,"per_page":20}
+  containers.get:
+    args: {"container_repo_id":1}
+  containers.exportContainerRepoLicenses:
+    args: {"container_repo_id":1,"format":"sbom"}
+  containers.generateContainerSBOM:
+    args: {"body":{"format":"sbom","containers":[{"name":"nginx"},{"name":"node","tag":"14"}]}}
+  containers.uploadContainerSBOM:
+    args: {"body":{"container_image_name":"example:1","sbom":{"bomFormat":"CycloneDX","specVersion":"1.5","version":1,"components":[]}}}
+  containers.deleteContainer:
+    args: {"container_repo_id":1}
+  containers.activateContainer:
+    args: {"body":{"container_repo_id":1}}
+  containers.deactivateContainer:
+    args: {"body":{"container_repo_id":1}}
+  containers.updateTagFilter:
+    args: {"body":{"container_repo_id":1,"tag_filter":"semver-production"}}
+  containers.getContainerRegistry:
+    args: {"registry_id":1}
+  containers.cloneContainer:
+    args: {"body":{"container_repo_id":1,"tag_filter":"semver-production"}}
+  containers.updateContainerSensitivity:
+    args: {"container_repo_id":1,"body":{"sensitivity":"sensitive"}}
+  containers.updateContainerInternetConnection:
+    args: {"container_repo_id":1,"body":{"internet_exposed":"connected"}}
+  containers.linkCodeRepoToContainer:
+    args: {"body":{"container_repo_id":1,"code_repo_id":4}}
+  containers.unlinkCodeRepoToContainer:
+    args: {"body":{"container_repo_id":1}}
+  containers.updateContainerRegistryAccessToken:
+    args: {"registry_id":1,"body":{"access_token":"<provide securely>"}}
+  containers.listContainerRepoRunners:
+    args: {"container_repo_id":1}
+  containers.exportRawContainerSbom:
+    args: {"container_repo_id":1}
+  containers.addContainerLabel:
+    args: {"container_repo_id":1,"body":{"name":"production"}}
+  containers.updateContainerLabel:
+    args: {"container_repo_id":1,"label_id":1,"body":{"name":"production"}}
+  containers.removeContainerLabel:
+    args: {"container_repo_id":1,"label_id":1}
+  containers.updateContainerBuildArgs:
+    args: {"container_repo_id":1,"body":{"build_args":[{"key":"ENVIRONMENT","value":"test"}]}}
+  autofix.createDependencyAutofix:
+    args: {"body":{"code_repo_id":123,"target_path":"app/package-lock.json","packages":[{"name":"lodash"}]}}
+  autofix.listAutofixHistory:
+    args: {"page":0,"per_page":20}
+  autofix.getAutofixHistoryTask:
+    args: {"autofix_task_id":1}
+  autofix.listAutofixTaskIssues:
+    args: {"autofix_task_id":1}
+  autofix.getDependencyAutofixSettings:
+    args: {}
+  autofix.updateDependencyAutofixSettings:
+    args: {"body":{"enabled":false}}
+  autofix.getSastAutofixSettings:
+    args: {}
+  autofix.updateSastAutofixSettings:
+    args: {"body":{"enabled":false}}
+  autofix.getContainerAutofixSettings:
+    args: {}
+  autofix.updateContainerAutofixSettings:
+    args: {"body":{"enabled":false}}
+  autofix.listAikidoImages:
+    args: {"page":0,"per_page":20}
+  autofix.requestContainerImage:
+    args: {"body":{"image_name":"node","image_tag":"22","urgency":"high"}}
+  autofix.listImageRequests:
+    args: {}
+  domains.removeDomain:
+    args: {"domain_id":1}
+  domains.listDomains:
+    args: {"page":0,"per_page":20}
+  domains.listSubdomains:
+    args: {"domain_id":1,"page":0,"per_page":20}
+  domains.removeSubdomain:
+    args: {"domain_id":1,"subdomain_id":"sample"}
+  reports.exportPdf:
+    args: {"included_sections":"soc2,issue_insights"}
+  reports.listActivityLog:
+    args: {"page":0,"per_page":20}
+  reports.listSastRules:
+    args: {}
+  reports.listIacRules:
+    args: {}
+  reports.listMobileRules:
+    args: {}
+  reports.listCloudRules:
+    args: {}
+  zen.createApp:
+    args: {"body":{"name":"Webshop","environment":"production","repo_id":42}}
+  zen.updateApp:
+    args: {"app_id":1,"body":{"name":"Webshop staging","environment":"staging"}}
+  zen.listApps:
+    args: {}
+  zen.getApp:
+    args: {"app_id":1}
+  zen.listZenUsers:
+    args: {"app_id":1,"page":0,"per_page":20}
+  zen.updateUser:
+    args: {"app_id":1,"user_id":"sample","body":{"block":true}}
+  zen.rotateAppToken:
+    args: {"app_id":1}
+  zen.getCountries:
+    args: {"app_id":1}
+  zen.updateCountries:
+    args: {"app_id":1,"body":{"mode":"block","list":["sample"]}}
+  zen.getIpLists:
+    args: {"app_id":1}
+  zen.updateIpLists:
+    args: {"app_id":1,"body":{"known_threat_actors":[{"code":"sample"}]}}
+  zen.getBotLists:
+    args: {"app_id":1}
+  zen.updateBotLists:
+    args: {"app_id":1,"body":[]}
+  zen.updateIpBlocklist:
+    args: {"app_id":1,"body":{"ip_addresses":["198.51.100.1","192.0.2.0/24"]}}
+  zen.updateBlocking:
+    args: {"service_id":1,"body":{"block":true,"disable_minimum_wait_check":false}}
+  zen.deleteApp:
+    args: {"app_id":1}
+  users.list:
+    args: {}
+  users.get:
+    args: {"user_id":1}
+  users.updateUserRights:
+    args: {"user_id":1,"body":{"role":"default","read_only":0,"permissions":{"can_ignore_issues":1,"can_snooze_issues":1,"can_change_issue_severity":1,"can_manage_teams":1,"can_manage_clouds":1,"can_manage_containers":1,"can_manage_domains":1,"can_manage_repos":1,"can_manage_code_quality":1,"can_export_data":1,"can_manage_endpoint_protection":1,"can_manage_pentests":1}}}
+  users.disableUser:
+    args: {"user_id":1}
+  users.listIdeAdoption:
+    args: {}
+  users.listUserLoginHistory:
+    args: {"page":0,"per_page":20}
+  users.listPendingInvites:
+    args: {}
+  compliance.getSoc2ComplianceOverview:
+    args: {}
+  compliance.getNis2ComplianceOverview:
+    args: {}
+  compliance.getIsoComplianceOverview:
+    args: {}
+  compliance.getGdprComplianceOverview:
+    args: {}
+  compliance.getCisComplianceOverview:
+    args: {}
+  compliance.getCisAwsComplianceOverview:
+    args: {}
+  compliance.getDoraComplianceOverview:
+    args: {}
+  compliance.getPciComplianceOverview:
+    args: {}
+  compliance.getFedrampDastReport:
+    args: {}
+  virtualMachines.listVirtualMachines:
+    args: {"page":0,"per_page":20}
+  virtualMachines.exportVirtualMachineSBOM:
+    args: {"virtual_machine_id":1,"format":"sbom"}
+  rules.listCustomRules:
+    args: {}
+  rules.getCustomRule:
+    args: {"rule_id":1}
+  rules.createCustomRule:
+    args: {"body":{"semgrep_rule":"rules:\n- id: CUSTOM-RULE-1\n  pattern: console.log(...)\n  message: Semgrep found a debug statement\n  languages: [javascript]\n  severity: WARNING","issue_title":"console.log","priority":20,"tldr":"console.log should be avoided in frontend applications","how_to_fix":"remove the console.log","language":"JS"}}
+  rules.editCustomRule:
+    args: {"rule_id":1,"body":{"semgrep_rule":"rules:\n- id: CUSTOM-RULE-1\n  pattern: console.log(...)\n  message: Semgrep found a debug statement\n  languages: [javascript]\n  severity: WARNING","issue_title":"console.log","priority":20,"tldr":"console.log should be avoided in frontend applications","how_to_fix":"remove the console.log","language":"JS"}}
+  rules.removeCustomRule:
+    args: {"rule_id":1}
+  reviews.listCodeAudits:
+    args: {"page":0,"per_page":20}
+  tasks.listTaskTrackingIntegrations:
+    args: {}
+  tasks.getProjects:
+    args: {}
+  tasks.getTasks:
+    args: {"project_id":"sample"}
+  tasks.linkTaskToIssueGroup:
+    args: {"body":{"issue_group_id":1,"task_id":"10123","project_id":"10000","scope":"repo","scope_id":11111,"integration_id":1}}
+  tasks.unlinkTaskFromIssueGroup:
+    args: {"body":{"issue_group_id":1,"task_id":42}}
+  tasks.getIssueGroupTasks:
+    args: {"issue_group_id":1}
+  tasks.getProjectMapping:
+    args: {}
+  tasks.mapReposToProject:
+    args: {"body":{"project_repos_map":{"10000":[1,2,3],"10001":[4,6]},"integration_id":1}}
+  tasks.mapTeamsToProject:
+    args: {"body":{"project_teams_map":{"10000":[1,2,3],"10001":[4,6]},"integration_id":1}}
+  licenses.listLicenses:
+    args: {"page":0,"per_page":20}
+  licenses.overwriteLicenseForPackage:
+    args: {"body":{"package_name":"axios","language":"js","license_type":"MIT","risk":"low","reason":"The axios package is very safe to use"}}
+  licenses.markLicenseAsInternalForPackage:
+    args: {"body":{"package_name":"internal-sdk","language":"js"}}
+  research.getPackageDetails:
+    args: {"ecosystem":"pypi","package_name":"litellm"}
+  research.getPackageHealthBulk:
+    args: {"ecosystem":"npm","packages":"express@2.2.1,react@19.0.1"}
+  research.getChangelogSummary:
+    args: {"package_name":"sample","from_version":"sample","to_version":"sample","language":"JS"}
+  research.listEolRuntimes:
+    args: {"page":0,"per_page":20}
+  protection.listEndpointProtectionDevices:
+    args: {}
+  protection.listEndpointProtectionInstalledPackages:
+    args: {"page":0,"per_page":20}
+  protection.listEndpointProtectionActivityLogs:
+    args: {"page":0,"per_page":20}
+  protection.listEndpointProtectionExceptions:
+    args: {"ecosystem":"npm"}
+  protection.listEndpointProtectionPermissionGroups:
+    args: {}
+  protection.listEndpointProtectionFirewallHosts:
+    args: {}
+  protection.removeEndpointProtectionDevice:
+    args: {"device_id":1}
+  quality.listCodeQualityFindingsForPullRequest:
+    args: {"code_repo_id":1,"pr_number":"sample"}
+  quality.listCodeQualityFullRepoFindings:
+    args: {"code_repo_id":1,"page":0,"per_page":20}
+  quality.ignoreCodeQualityRepoFinding:
+    args: {"finding_id":1,"body":{"reason":"Finding is not relevant here"}}
+  coverage.listAllCodeCoverageRepositories:
+    args: {"page":0,"per_page":20}
+  coverage.getCodeCoverageForRepository:
+    args: {"code_repo_id":1}
+  requests.listUserRequests:
+    args: {}
+  requests.reviewUserRequest:
+    args: {"request_id":1,"body":{"status":"approved"}}
+  subscriptions.list:
+    args: {}
+  subscriptions.create:
+    args: {"body":{"target_url":"https://example.org/events","event_type":"issue.open.created"}}
+  subscriptions.delete:
+    args: {"webhook_id":1}
+  workspace.get:
+    args: {}
+  workspace.getWorkspaceConfigurationErrors:
+    args: {}
+  workspace.getSlaSettings:
+    args: {}
+  workspace.getWalletBalance:
+    args: {}
+  brokers.listBrokerApps:
+    args: {}

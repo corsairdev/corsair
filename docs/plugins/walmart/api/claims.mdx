@@ -1,0 +1,412 @@
+---
+title: "Walmart Marketplace API: Claims"
+sidebarTitle: "Claims"
+description: "Walmart Marketplace API reference for Claims: 6 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addInformation
+
+`claims.addInformation`
+
+Adds documents or notes to an existing claim when Walmart requests more details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.claims.addInformation({
+	claimNumber: 'sample',
+	files: [{ base64: 'dGVzdA==', filename: 'sample.pdf' }],
+	documentTypes: [{ fileName: 'sample', type: 'PROOF_OF_DAMAGED_ITEM' }],
+	notes: 'Here is the picture you requested.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claimNumber` | `string` | Yes | Exact claim number for filtering (query) or identifying a specific claim (path). |
+| `files` | `object[]` | Yes | One or more additional supporting files. |
+| `documentTypes` | `object[]` | Yes | Mapping for each uploaded file. |
+| `notes` | `string` | No | Additional information requested by Walmart |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="documentTypes full type">
+
+```text
+{
+  fileName: string,
+  type: PROOF_OF_DAMAGED_ITEM | INVOICE | OTHER | PPOD
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    message?: string | null,
+    documents?: {
+      id?: string | null,
+      fileName?: string | null,
+      fileType?: string | null,
+      documentType?: string | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadDocuments
+
+`claims.downloadDocuments`
+
+Returns a ZIP file containing one or more uploaded claim documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.claims.downloadDocuments({
+	claimNumber: 'sample',
+	documentIds: ['8963F684F4400000D47C1AE5'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claimNumber` | `string` | Yes | Exact claim number for filtering (query) or identifying a specific claim (path). |
+| `documentIds` | `string[]` | Yes | Array of document IDs to download |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`claims.get`
+
+Retrieves detailed information for a single claim.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.claims.get({ claimNumber: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claimNumber` | `string` | Yes | Exact claim number for filtering (query) or identifying a specific claim (path). |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    claimInfo?: {
+      claimNumber?: number | string | null,
+      claimsGroup?: string | null,
+      claimType?: string | null,
+      status?: string | null,
+      returnOrderId?: string | null,
+      purchaseOrderId?: string | null,
+      orderNo?: string | null,
+      trackingNo?: string | null,
+      carrier?: string | null,
+      claimAmount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      paymentStatus?: string | null,
+      autoRejectCountdownMessage?: string | null
+    } | null,
+    orderDetails?: {
+      customerName?: string | null,
+      fulfillmentCenterId?: string | null,
+      fulfillmentCenterName?: string | null,
+      shipMethod?: string | null,
+      orderedDate?: string | null,
+      deliverByDate?: string | null,
+      shipByDate?: string | null,
+      itemsDetails?: {
+        quantity?: string | null,
+        sku?: string | null,
+        productName?: string | null,
+        chargesPerItem?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      }[] | null
+    } | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getHistory
+
+`claims.getHistory`
+
+Returns a chronological log of status changes, notes, and uploaded documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.claims.getHistory({ claimNumber: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claimNumber` | `string` | Yes | Exact claim number for filtering (query) or identifying a specific claim (path). |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    currentClaimStatus?: string | null,
+    history?: {
+      author?: string | null,
+      timestamp?: string | null,
+      status?: string | null,
+      notes?: string | null,
+      documents?: {
+        id?: string | null,
+        fileName?: string | null,
+        fileType?: string | null,
+        documentType?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`claims.list`
+
+Returns a paginated list of claims, with optional filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.claims.list({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return in the response page (default 25, maximum 300). |
+| `offset` | `number` | No | Zero‑based index of the first result to return (default 0). Use together with `limit` for pagination. |
+| `claimsGroup` | `OPEN \| ACTION_NEEDED \| CLOSED` | No | Filter claims by broad status group: OPEN, ACTION_NEEDED, or CLOSED. |
+| `claimNumber` | `string` | No | Exact claim number for filtering (query) or identifying a specific claim (path). |
+| `purchaseOrderId` | `string` | No | Filter by the Walmart purchase order ID associated with the claim. |
+| `trackingNo` | `string` | No | Filter by the package tracking number associated with the claim. |
+| `claimTypes` | `string` | No | Comma‑separated list of claim types to include (LIT, LAD, DAMAGED). |
+| `claimStatuses` | `string` | No | Comma‑separated list of claim status codes to include (INITIATED, IN_REVIEW, NEED_INFO, etc.). |
+| `sortBy` | `claimDate` | No | Field to sort by; currently supports `claimDate`. |
+| `sortOrder` | `ASC \| DESC` | No | Sort direction: `ASC` for ascending or `DESC` for descending (default DESC). |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    claims?: {
+      claimNumber?: string | null,
+      claimDate?: string | null,
+      claimType?: string | null,
+      purchaseOrderId?: string | null,
+      claimAmount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      trackingNo?: string | null,
+      status?: string | null
+    }[] | null,
+    totalPages?: number | string | null,
+    currentPage?: number | string | null,
+    totalElements?: number | string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`claims.submit`
+
+Creates a shipment-protection claim.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.claims.submit({
+	files: [{ base64: 'dGVzdA==', filename: 'sample.pdf' }],
+	documentTypes: [{ fileName: 'sample', type: 'PROOF_OF_DAMAGED_ITEM' }],
+	payload: {
+		purchaseOrderNo: 'RAPMOCK1729803026938',
+		purchaseOrderLineNo: '1',
+		salesOrderNo: 'RAPMOCK1729803026883',
+		salesOrderLineNo: '1',
+		fulfillerLineId: '1',
+		quantity: 3,
+		returnOrderId: '136900073772361154',
+		claimType: 'LIT',
+		notes: 'Claim submission notes.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | One or more supporting files (images, PDFs, etc.). |
+| `documentTypes` | `object[]` | Yes | Maps each uploaded file to its document category. |
+| `payload` | `object` | Yes | Claim details. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="documentTypes full type">
+
+```text
+{
+  fileName: string,
+  type: PROOF_OF_DAMAGED_ITEM | INVOICE | OTHER | PPOD
+}[]
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  purchaseOrderNo: string,
+  purchaseOrderLineNo: string,
+  salesOrderNo: string,
+  salesOrderLineNo: string,
+  fulfillerLineId: string,
+  quantity: number,
+  returnOrderId: string,
+  claimType: LIT | LAD | DAMAGED,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    claimNumber?: string | null,
+    message?: string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

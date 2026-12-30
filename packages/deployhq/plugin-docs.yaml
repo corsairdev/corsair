@@ -2,6 +2,22 @@
   "displayName": "DeployHQ",
   "description": "Manage DeployHQ accounts, projects, servers, deployments, configuration, users, and deployment resources through its documented REST API.",
   "recommendedAuth": "api_key",
+  "connect": {
+    "fields": {
+      "username": {
+        "required": true
+      },
+      "account_subdomain": {
+        "required": true,
+        "host_of": [
+          ".deployhq.com"
+        ]
+      }
+    },
+    "check": {
+      "op": "account.getAccount"
+    }
+  },
   "overviewNote": "Configure the account permalink with the api_key account field account_subdomain or the accountSubdomain plugin option. Authenticated calls use HTTP Basic with the DeployHQ email/username and API key; save the key as Corsair api_key auth and set username in the api_key account fields or plugin option. The API key alone is insufficient. For clients without a database or KEK, provide key, username, and accountSubdomain directly in plugin options and keep credentials in a secret manager. The API guide documents a 40-character API key but no OAuth 2 flow. The OpenAPI document enumerates 216 REST operations, all linked in the package README. Public routes do not send credentials. Writes are not retried; safe GETs use the shared HTTP transport and honor numeric-seconds Retry-After values. The shared transport does not parse HTTP-date Retry-After on JSON routes; fixing that requires shared-core scope. Invoice downloads parse both forms locally. No undocumented pagination or rate limits are assumed. The signup operation posts to `https://api.deployhq.com/api/v1/signup`, so it does not require an existing account subdomain. The [signup guide](https://www.deployhq.com/support/api/signup) shows `https://deployhq.com/api/v1/signup`, but that host answers 301 to www.deployhq.com, which returns 404. SVG status badges are returned as text strings. No inbound webhook contract is documented or implemented.",
   "apiNotes": {
     "languageVersions.replaceProjectBuildConfigurationBuildLanguage": "The OpenAPI path requires override_build_configuration_id in the URL, but the parameter list describes the same field as an optional query parameter. This plugin follows the explicit route template and requires the path value; verify this discrepancy with DeployHQ before use.",

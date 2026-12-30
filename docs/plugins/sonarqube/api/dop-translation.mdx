@@ -1,0 +1,200 @@
+---
+title: "SonarQube API: Dop Translation"
+sidebarTitle: "Dop Translation"
+description: "SonarQube API reference for Dop Translation: 4 `sonarqube.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBoundProject
+
+`dopTranslation.createBoundProject`
+
+Create a SonarQube project with the information from the provided DevOps platform project. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.dopTranslation.createBoundProject({
+	body: {
+		projectKey: 'sample',
+		projectName: 'sample',
+		devOpsPlatformSettingId: 'sample',
+		repositoryIdentifier: 'sample',
+		monorepo: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectKey: string,
+  projectName: string,
+  devOpsPlatformSettingId: string | number,
+  repositoryIdentifier: string,
+  projectIdentifier?: string,
+  newCodeDefinitionType?: string,
+  newCodeDefinitionValue?: string,
+  monorepo: boolean,
+  summaryCommentEnabled?: boolean,
+  inlineAnnotationsEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  projectId?: string | number | null,
+  bindingId?: string | number | null,
+  newProjectCreated?: boolean | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOrUpdateBoundProject
+
+`dopTranslation.createOrUpdateBoundProject`
+
+Create a SonarQube project bound to a DevOps platform repository, or update the binding if the project already exists. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.dopTranslation.createOrUpdateBoundProject({
+	body: {
+		projectKey: 'sample',
+		projectName: 'sample',
+		devOpsPlatformSettingId: 'sample',
+		repositoryIdentifier: 'sample',
+		monorepo: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectKey: string,
+  projectName: string,
+  devOpsPlatformSettingId: string | number,
+  repositoryIdentifier: string,
+  projectIdentifier?: string,
+  newCodeDefinitionType?: string,
+  newCodeDefinitionValue?: string,
+  monorepo: boolean,
+  summaryCommentEnabled?: boolean,
+  inlineAnnotationsEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number \| null` | No | — |
+| `bindingId` | `string \| number \| null` | No | — |
+| `newProjectCreated` | `boolean \| null` | No | — |
+
+
+
+---
+
+## fetchAllDopSettings
+
+`dopTranslation.fetchAllDopSettings`
+
+Requires the 'Create Projects' permission. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.dopTranslation.fetchAllDopSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dopSettings` | `Record<string, JsonValue>[] \| null` | No | — |
+| `page` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getJFrogEvidence
+
+`dopTranslation.getJFrogEvidence`
+
+Returns a JFrog evidence statement for the specified Compute Engine task. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.dopTranslation.getJFrogEvidence({ taskId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `predicateType` | `string \| null` | No | — |
+| `predicate` | `Record<string, JsonValue> \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `markdown` | `string \| null` | No | — |
+
+
+
+---
+

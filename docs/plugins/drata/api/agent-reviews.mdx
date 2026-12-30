@@ -1,0 +1,778 @@
+---
+title: "Drata API: Agent Reviews"
+sidebarTitle: "Agent Reviews"
+description: "Drata API reference for Agent Reviews: 16 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## collectPublicDocuments
+
+`agentReviews.collectPublicDocuments`
+
+Collect the documents the Vendor publishes on its Trust Center, which need no access, and assess them once the criteria are confirmed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.collectPublicDocuments({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `action` | `string` | Yes | — |
+
+
+
+---
+
+## confirmCriteria
+
+`agentReviews.confirmCriteria`
+
+Confirm assessment criteria and potentially start document collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.confirmCriteria({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  criterionIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `criterionIds` | `(number \| string)[]` | Yes | — |
+| `source` | `string` | Yes | — |
+
+
+
+---
+
+## finalize
+
+`agentReviews.finalize`
+
+Complete the Security Review with a decision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.finalize({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: { decision: 'PENDING' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  decision: PENDING | APPROVED | APPROVED_WITH_CONDITIONS | REJECTED,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `action` | `string` | Yes | — |
+| `decision` | `string` | Yes | — |
+
+
+
+---
+
+## generateFollowUpQuestionnaire
+
+`agentReviews.generateFollowUpQuestionnaire`
+
+Generate the follow-up questionnaire for the criteria the assessment did not meet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.generateFollowUpQuestionnaire({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `action` | `string` | Yes | — |
+
+
+
+---
+
+## getAccessRequestRequirements
+
+`agentReviews.getAccessRequestRequirements`
+
+Read the requirements for requesting Trust Center access without submitting the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.agentReviews.getAccessRequestRequirements({ vendorId: 1, securityReviewId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `memberLoginStatusCode` | `string \| null` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  label: string,
+  type: string,
+  required: boolean,
+  minLength: number | string | null,
+  maxLength: number | string | null,
+  options: {
+    value: string,
+    label: string
+  }[],
+  links: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFollowUpQuestionnaire
+
+`agentReviews.getFollowUpQuestionnaire`
+
+Read the follow-up questionnaire the agent generated for the Security Review: its status and questions.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.agentReviews.getFollowUpQuestionnaire({ vendorId: 1, securityReviewId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `followUpQuestionnaire` | `object` | Yes | — |
+| `questions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="followUpQuestionnaire full type">
+
+```text
+{
+  id: number | string,
+  name: string | null,
+  status: string
+}
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id: number | string,
+  question: string,
+  type: string,
+  required: boolean,
+  criterionName: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getObservationSuggestions
+
+`agentReviews.getObservationSuggestions`
+
+Read the latest observation suggestions of the Security Review and their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.agentReviews.getObservationSuggestions({ vendorId: 1, securityReviewId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `generationId` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `requestedAt` | `string \| null` | Yes | — |
+| `generatedAt` | `string \| null` | Yes | — |
+| `stale` | `boolean` | Yes | — |
+| `omittedGapCount` | `number \| string` | Yes | — |
+| `suggestions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  id: number | string,
+  observation: string,
+  source: string,
+  vendorAssessmentId: number | string,
+  criterionName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initiate
+
+`agentReviews.initiate`
+
+Start the AI agent on an existing Security Review, or get the workflow id of the agent already running on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.initiate({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## provideTrustCenterAccessLink
+
+`agentReviews.provideTrustCenterAccessLink`
+
+Give the agent a link that opens the Vendor Trust Center documents, such as one the Vendor shared, so it collects them without an access request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.provideTrustCenterAccessLink({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: { accessLink: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accessLink: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `action` | `string` | Yes | — |
+
+
+
+---
+
+## requestObservationSuggestions
+
+`agentReviews.requestObservationSuggestions`
+
+Draft observations for the gaps of the assessment: the criteria whose current status is not met, inconclusive or partially met.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.requestObservationSuggestions({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `generationId` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## requestTrustCenterAccess
+
+`agentReviews.requestTrustCenterAccess`
+
+Ask the Vendor for access to the private documents of its Trust Center, so the agent collects them once access is granted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.requestTrustCenterAccess({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `action` | `string` | Yes | — |
+
+
+
+---
+
+## sendFollowUpQuestionnaire
+
+`agentReviews.sendFollowUpQuestionnaire`
+
+Email the Vendor a link to the follow-up questionnaire of this Security Review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.sendFollowUpQuestionnaire({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {
+		email: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string[],
+  cc?: string[],
+  bcc?: string[],
+  emailSubject?: string,
+  emailContent?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `action` | `string` | Yes | — |
+
+
+
+---
+
+## skipTrustCenterAccessRequest
+
+`agentReviews.skipTrustCenterAccessRequest`
+
+Stop waiting on a Trust Center access request that is still pending, so documents can be uploaded with POST .../documents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.skipTrustCenterAccessRequest({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `action` | `string` | Yes | — |
+
+
+
+---
+
+## startAssessment
+
+`agentReviews.startAssessment`
+
+Start the assessment, or re-run it when it already ran.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.startAssessment({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `action` | `string` | Yes | — |
+
+
+
+---
+
+## stopAssessment
+
+`agentReviews.stopAssessment`
+
+Stop the assessment that is running or preparing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.agentReviews.stopAssessment({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `action` | `string` | Yes | — |
+
+
+
+---
+
+## uploadDocuments
+
+`agentReviews.uploadDocuments`
+
+Upload documents to a Security Review and notify its agent, so the next assessment run uses them.
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.agentReviews.uploadDocuments({
+	vendorId: 1,
+	securityReviewId: 1,
+	body: {
+		files: [{ fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `securityReviewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  files: (
+    {
+      fileName: string,
+      contentType: string,
+      contentBase64: string
+    } | string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    }
+  )[],
+  type?: COMPLIANCE_REPORT | COMPLIANCE_REPORT_REVIEW | BRIDGE_LETTER | UPLOADED_COMPLIANCE_REPORT_REVIEW | QUESTIONNAIRE_ATTACHMENT | SOC_DOCUMENT | QUESTIONNAIRE_REPORT | TRUST_CENTER_PAGE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityReviewId` | `number \| string` | Yes | — |
+| `workflowId` | `number \| string` | Yes | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  createdAt: string,
+  updatedAt: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

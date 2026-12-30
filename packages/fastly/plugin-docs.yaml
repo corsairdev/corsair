@@ -1,0 +1,393 @@
+displayName: Fastly
+domain: fastly.com
+description: "Manage Fastly services, versions, domains, backends, cache rules, health checks, ACLs and purges."
+category: cloud
+readmeAuthLine: "Create a scoped API token in Account → API tokens."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "Fastly API token", "placeholder": "Create a scoped API token in Account → API tokens"}}
+  check: {"op": "service.list", "args": {"page": 1, "per_page": 1}}
+overviewNote: |
+  Create a scoped API token in Account → API tokens. Connect lists your services. Use page and per_page on supported lists. Clone an active version before editing it, validate the draft, then activate it. Purges and activation affect live traffic immediately. A purge by tag limits the impact to matching objects.
+
+  See the [Fastly API reference](https://github.com/fastly/fastly-js).
+examples:
+  read:
+    path: service.list
+    title: "List services."
+    args: {"page": 1, "per_page": 1}
+apiExamples:
+  purge.clearTags:
+    args: {"service_id": "example", "fastly_soft_purge": 1, "body": {"surrogate_keys": ["news", "/posts"]}}
+  purge.clearUrl:
+    args: {"cached_url": "www.example.org/path/to/object", "fastly_soft_purge": true}
+  responseObject.update:
+    args: {"service_id": "example", "version_id": "1", "response_object_name": "maintenance", "body": {"name": "maintenance", "status": "503", "content": "Unavailable"}}
+  aclEntry.update:
+    args: {"service_id": "example", "acl_id": "acl", "acl_entry_id": "rule", "body": {"ip": "192.0.2.7", "subnet": 32}}
+  responseObject.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"name": "maintenance", "status": "503", "content": "Unavailable"}}
+  aclEntry.create:
+    args: {"service_id": "example", "acl_id": "acl", "body": {"ip": "192.0.2.7", "subnet": 32}}
+  service.create:
+    args: {"body": {"comment": "example", "name": "example"}}
+  service.delete:
+    args: {"service_id": "example"}
+  service.get:
+    args: {"service_id": "example"}
+  service.listDomains:
+    args: {"service_id": "example"}
+  service.list:
+    args: {"page": 1, "per_page": 1}
+  service.search:
+    args: {"name": "example"}
+  service.update:
+    args: {"service_id": "example", "body": {"name": "assets"}}
+  version.activate:
+    args: {"service_id": "example", "version_id": "1"}
+  version.activateEnvironment:
+    args: {"service_id": "example", "version_id": "1", "environment_name": "example"}
+  version.clone:
+    args: {"service_id": "example", "version_id": "1"}
+  version.create:
+    args: {"service_id": "example"}
+  version.deactivate:
+    args: {"service_id": "example", "version_id": "1"}
+  version.deactivateEnvironment:
+    args: {"service_id": "example", "version_id": "1", "environment_name": "example"}
+  version.get:
+    args: {"service_id": "example", "version_id": "1"}
+  version.list:
+    args: {"service_id": "example"}
+  version.lock:
+    args: {"service_id": "example", "version_id": "1"}
+  version.update:
+    args: {"service_id": "example", "version_id": "1", "body": {"comment": "Candidate release"}}
+  version.validate:
+    args: {"service_id": "example", "version_id": "1"}
+  domain.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"comment": "example", "name": "example"}}
+  domain.delete:
+    args: {"service_id": "example", "version_id": "1", "domain_name": "example"}
+  domain.get:
+    args: {"service_id": "example", "version_id": "1", "domain_name": "example"}
+  domain.list:
+    args: {"service_id": "example", "version_id": "1"}
+  domain.update:
+    args: {"service_id": "example", "version_id": "1", "domain_name": "example", "body": {"comment": "example", "name": "example"}}
+  backend.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"address": "example", "name": "example"}}
+  backend.delete:
+    args: {"service_id": "example", "version_id": "1", "backend_name": "example"}
+  backend.get:
+    args: {"service_id": "example", "version_id": "1", "backend_name": "example"}
+  backend.list:
+    args: {"service_id": "example", "version_id": "1"}
+  backend.update:
+    args: {"service_id": "example", "version_id": "1", "backend_name": "example", "body": {"address": "example", "name": "example"}}
+  healthcheck.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"check_interval": 5000, "name": "example", "headers": ["A: one", "B: two"]}}
+  healthcheck.delete:
+    args: {"service_id": "example", "version_id": "1", "healthcheck_name": "example"}
+  healthcheck.get:
+    args: {"service_id": "example", "version_id": "1", "healthcheck_name": "example"}
+  healthcheck.list:
+    args: {"service_id": "example", "version_id": "1"}
+  healthcheck.update:
+    args: {"service_id": "example", "version_id": "1", "healthcheck_name": "example", "body": {"check_interval": 5000, "name": "example", "headers": ["A: one", "B: two"]}}
+  cacheSettings.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"action": "cache", "name": "example"}}
+  cacheSettings.delete:
+    args: {"service_id": "example", "version_id": "1", "cache_settings_name": "example"}
+  cacheSettings.get:
+    args: {"service_id": "example", "version_id": "1", "cache_settings_name": "example"}
+  cacheSettings.list:
+    args: {"service_id": "example", "version_id": "1"}
+  cacheSettings.update:
+    args: {"service_id": "example", "version_id": "1", "cache_settings_name": "example", "body": {"action": "cache", "name": "example"}}
+  gzip.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"cache_condition": "example", "name": "example"}}
+  gzip.delete:
+    args: {"service_id": "example", "version_id": "1", "gzip_name": "example"}
+  gzip.get:
+    args: {"service_id": "example", "version_id": "1", "gzip_name": "example"}
+  gzip.list:
+    args: {"service_id": "example", "version_id": "1"}
+  gzip.update:
+    args: {"service_id": "example", "version_id": "1", "gzip_name": "example", "body": {"cache_condition": "example", "name": "example"}}
+  requestSettings.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"name": "https-only", "force_ssl": 1}}
+  requestSettings.delete:
+    args: {"service_id": "example", "version_id": "1", "request_settings_name": "example"}
+  requestSettings.get:
+    args: {"service_id": "example", "version_id": "1", "request_settings_name": "example"}
+  requestSettings.list:
+    args: {"service_id": "example", "version_id": "1"}
+  requestSettings.update:
+    args: {"service_id": "example", "version_id": "1", "request_settings_name": "example", "body": {"action": "lookup", "name": "example"}}
+  settings.get:
+    args: {"service_id": "example", "version_id": "1"}
+  settings.update:
+    args: {"service_id": "example", "version_id": "1", "body": {"general.default_host": "example"}}
+  pool.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"tls_ca_cert": "example", "name": "example"}}
+  pool.delete:
+    args: {"service_id": "example", "version_id": "1", "pool_name": "example"}
+  pool.get:
+    args: {"service_id": "example", "version_id": "1", "pool_name": "example"}
+  pool.list:
+    args: {"service_id": "example", "version_id": "1"}
+  pool.update:
+    args: {"service_id": "example", "version_id": "1", "pool_name": "example", "body": {"tls_ca_cert": "example", "name": "example"}}
+  director.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"backends": [{"name": "one"}, {"name": "two"}], "name": "example"}}
+  director.delete:
+    args: {"service_id": "example", "version_id": "1", "director_name": "example"}
+  director.get:
+    args: {"service_id": "example", "version_id": "1", "director_name": "example"}
+  director.list:
+    args: {"service_id": "example", "version_id": "1"}
+  director.update:
+    args: {"service_id": "example", "version_id": "1", "director_name": "example", "body": {"quorum": 50}}
+  condition.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"comment": "example", "name": "example"}}
+  condition.delete:
+    args: {"service_id": "example", "version_id": "1", "condition_name": "example"}
+  condition.get:
+    args: {"service_id": "example", "version_id": "1", "condition_name": "example"}
+  condition.list:
+    args: {"service_id": "example", "version_id": "1"}
+  condition.update:
+    args: {"service_id": "example", "version_id": "1", "condition_name": "example", "body": {"comment": "example", "name": "example"}}
+  dictionary.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"name": "example"}}
+  dictionary.delete:
+    args: {"service_id": "example", "version_id": "1", "dictionary_name": "example"}
+  dictionary.get:
+    args: {"service_id": "example", "version_id": "1", "dictionary_name": "example"}
+  dictionary.list:
+    args: {"service_id": "example", "version_id": "1"}
+  dictionary.update:
+    args: {"service_id": "example", "version_id": "1", "dictionary_name": "example", "body": {"name": "example"}}
+  acl.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"name": "example"}}
+  acl.delete:
+    args: {"service_id": "example", "version_id": "1", "acl_name": "example"}
+  acl.get:
+    args: {"service_id": "example", "version_id": "1", "acl_name": "example"}
+  acl.list:
+    args: {"service_id": "example", "version_id": "1"}
+  acl.update:
+    args: {"service_id": "example", "version_id": "1", "acl_name": "example", "body": {"name": "example"}}
+  aclEntry.delete:
+    args: {"service_id": "example", "acl_id": "example", "acl_entry_id": "example"}
+  aclEntry.get:
+    args: {"service_id": "example", "acl_id": "example", "acl_entry_id": "example"}
+  aclEntry.list:
+    args: {"service_id": "example", "acl_id": "example", "page": 1, "per_page": 1}
+  purge.clearAll:
+    args: {"service_id": "example"}
+  purge.clearTag:
+    args: {"service_id": "example", "surrogate_key": "example"}
+  contact.create:
+    args: {"customer_id": "example", "body": {"user_id": "example", "name": "example"}}
+  contact.delete:
+    args: {"customer_id": "example", "contact_id": "example"}
+  contact.list:
+    args: {"customer_id": "example"}
+  content.check:
+    args: {}
+  configStore.create:
+    args: {"body": {"name": "example"}}
+  configStore.delete:
+    args: {"config_store_id": "example"}
+  configStore.get:
+    args: {"config_store_id": "example"}
+  configStore.getInfo:
+    args: {"config_store_id": "example"}
+  configStore.list:
+    args: {}
+  configStore.update:
+    args: {"config_store_id": "example", "body": {"name": "example"}}
+  configStoreItem.create:
+    args: {"config_store_id": "example", "body": {"item_key": "example"}}
+  configStoreItem.delete:
+    args: {"config_store_id": "example", "config_store_item_key": "example"}
+  configStoreItem.get:
+    args: {"config_store_id": "example", "config_store_item_key": "example"}
+  configStoreItem.list:
+    args: {"config_store_id": "example"}
+  configStoreItem.update:
+    args: {"config_store_id": "example", "config_store_item_key": "example", "body": {"item_key": "example"}}
+  configStoreItem.upsert:
+    args: {"config_store_id": "example", "config_store_item_key": "example", "body": {"item_key": "example"}}
+  dictionaryItem.create:
+    args: {"service_id": "example", "dictionary_id": "example", "body": {"item_key": "example"}}
+  dictionaryItem.delete:
+    args: {"service_id": "example", "dictionary_id": "example", "dictionary_item_key": "example"}
+  dictionaryItem.get:
+    args: {"service_id": "example", "dictionary_id": "example", "dictionary_item_key": "example"}
+  dictionaryItem.list:
+    args: {"service_id": "example", "dictionary_id": "example", "page": 1, "per_page": 1}
+  dictionaryItem.update:
+    args: {"service_id": "example", "dictionary_id": "example", "dictionary_item_key": "example", "body": {"item_key": "example"}}
+  dictionaryItem.upsert:
+    args: {"service_id": "example", "dictionary_id": "example", "dictionary_item_key": "example", "body": {"item_key": "example"}}
+  dictionaryInfo.get:
+    args: {"service_id": "example", "version_id": "1", "dictionary_id": "example"}
+  directorBackend.create:
+    args: {"service_id": "example", "version_id": "1", "director_name": "example", "backend_name": "example"}
+  directorBackend.delete:
+    args: {"service_id": "example", "version_id": "1", "director_name": "example", "backend_name": "example"}
+  directorBackend.get:
+    args: {"service_id": "example", "version_id": "1", "director_name": "example", "backend_name": "example"}
+  header.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"action": "set", "name": "example"}}
+  header.delete:
+    args: {"service_id": "example", "version_id": "1", "header_name": "example"}
+  header.get:
+    args: {"service_id": "example", "version_id": "1", "header_name": "example"}
+  header.list:
+    args: {"service_id": "example", "version_id": "1"}
+  header.update:
+    args: {"service_id": "example", "version_id": "1", "header_name": "example", "body": {"action": "set", "name": "example"}}
+  http3.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"service_id": "example"}}
+  http3.delete:
+    args: {"service_id": "example", "version_id": "1"}
+  http3.get:
+    args: {"service_id": "example", "version_id": "1"}
+  imageOptimizerDefaultSettings.get:
+    args: {"service_id": "example", "version_id": "1"}
+  pop.list:
+    args: {}
+  rateLimiter.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"name": "example", "http_methods": ["GET", "POST"], "client_key": ["req.http.Fastly-Client-IP", "req.http.User-Agent"]}}
+  rateLimiter.delete:
+    args: {"rate_limiter_id": "example"}
+  rateLimiter.get:
+    args: {"rate_limiter_id": "example"}
+  rateLimiter.list:
+    args: {"service_id": "example", "version_id": "1"}
+  rateLimiter.update:
+    args: {"rate_limiter_id": "example", "body": {"name": "example", "http_methods": ["GET", "POST"], "client_key": ["req.http.Fastly-Client-IP", "req.http.User-Agent"]}}
+  resource.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"resource_id": "example", "name": "example"}}
+  resource.delete:
+    args: {"service_id": "example", "version_id": "1", "id": "example"}
+  resource.get:
+    args: {"service_id": "example", "version_id": "1", "id": "example"}
+  resource.list:
+    args: {"service_id": "example", "version_id": "1"}
+  resource.update:
+    args: {"service_id": "example", "version_id": "1", "id": "example", "body": {"resource_id": "example", "name": "example"}}
+  responseObject.delete:
+    args: {"service_id": "example", "version_id": "1", "response_object_name": "example"}
+  responseObject.get:
+    args: {"service_id": "example", "version_id": "1", "response_object_name": "example"}
+  responseObject.list:
+    args: {"service_id": "example", "version_id": "1"}
+  server.create:
+    args: {"service_id": "example", "pool_id": "example", "body": {"weight": 50}}
+  server.delete:
+    args: {"service_id": "example", "pool_id": "example", "server_id": "example"}
+  server.get:
+    args: {"service_id": "example", "pool_id": "example", "server_id": "example"}
+  server.list:
+    args: {"service_id": "example", "pool_id": "example"}
+  server.update:
+    args: {"service_id": "example", "pool_id": "example", "server_id": "example", "body": {"weight": 50}}
+  snippet.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"name": "example"}}
+  snippet.delete:
+    args: {"service_id": "example", "version_id": "1", "name": "example"}
+  snippet.get:
+    args: {"service_id": "example", "version_id": "1", "name": "example"}
+  snippet.getDynamic:
+    args: {"service_id": "example", "id": "example"}
+  snippet.list:
+    args: {"service_id": "example", "version_id": "1"}
+  snippet.update:
+    args: {"service_id": "example", "version_id": "1", "name": "example", "body": {"priority": 50}}
+  snippet.updateDynamic:
+    args: {"service_id": "example", "id": "example", "body": {"name": "example"}}
+  tlsCertificates.getBlob:
+    args: {"tls_certificate_id": "example"}
+  user.create:
+    args: {"body": {"login": "example", "name": "example"}}
+  user.delete:
+    args: {"user_id": "example"}
+  user.getCurrent:
+    args: {}
+  user.get:
+    args: {"user_id": "example"}
+  user.update:
+    args: {"user_id": "example", "body": {"login": "example", "name": "example"}}
+  vcl.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"content": "example", "name": "example"}}
+  vcl.delete:
+    args: {"service_id": "example", "version_id": "1", "vcl_name": "example"}
+  vcl.download:
+    args: {"service_id": "example", "version_id": "1", "vcl_name": "main.vcl"}
+  vcl.getBoilerplate:
+    args: {"service_id": "example", "version_id": "1"}
+  vcl.get:
+    args: {"service_id": "example", "version_id": "1", "vcl_name": "example"}
+  vcl.getGenerated:
+    args: {"service_id": "example", "version_id": "1"}
+  vcl.list:
+    args: {"service_id": "example", "version_id": "1"}
+  vcl.setMain:
+    args: {"service_id": "example", "version_id": "1", "vcl_name": "example"}
+  vcl.update:
+    args: {"service_id": "example", "version_id": "1", "vcl_name": "example", "body": {"content": "example", "name": "example"}}
+  vclDiff.compareVersions:
+    args: {"service_id": "example", "from_version_id": "1", "to_version_id": "1"}
+  customer.delete:
+    args: {"customer_id": "example"}
+  customer.get:
+    args: {"customer_id": "example"}
+  customer.getCurrent:
+    args: {}
+  customer.listUsers:
+    args: {"customer_id": "example"}
+  customer.update:
+    args: {"customer_id": "example", "body": {"billing_contact_id": "example", "name": "example"}}
+  billingInvoices.get:
+    args: {"invoice_id": "example"}
+  billingInvoices.getMonthToDate:
+    args: {}
+  apexRedirect.create:
+    args: {"service_id": "example", "version_id": "1", "body": {"service_id": "example"}}
+  apexRedirect.delete:
+    args: {"apex_redirect_id": "example"}
+  apexRedirect.get:
+    args: {"apex_redirect_id": "example"}
+  apexRedirect.list:
+    args: {"service_id": "example", "version_id": "1"}
+  apexRedirect.update:
+    args: {"apex_redirect_id": "example", "body": {"service_id": "example"}}
+  managedDomains.get:
+    args: {"domain_id": "example"}
+  managedDomains.list:
+    args: {}
+  routingConfigs.activateDraft:
+    args: {"config_id": "example"}
+  routingConfigs.deactivate:
+    args: {"config_id": "example"}
+  routingConfigs.get:
+    args: {"config_id": "example"}
+  routingConfigs.getPath:
+    args: {"config_id": "example", "path_id": "example"}
+  routingConfigs.getRule:
+    args: {"config_id": "example", "path_id": "example", "rule_id": "example"}
+  routingConfigs.reactivateVersion:
+    args: {"config_id": "example", "version_id": "1"}
+  iamRoles.get:
+    args: {"role_id": "example"}
+  iamRoles.list:
+    args: {}
+  version.changeState:
+    args: {"service_id": "example", "version_id": "1", "body": {"locked": true}}
+  service.updateOwnership:
+    args: {"service_id": "example", "body": {"customer_id": "example"}}

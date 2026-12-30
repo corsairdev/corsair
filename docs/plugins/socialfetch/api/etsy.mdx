@@ -1,0 +1,329 @@
+---
+title: "Social Fetch API: Etsy"
+sidebarTitle: "Etsy"
+description: "Social Fetch API reference for Etsy: 4 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getListing
+
+`etsy.getListing`
+
+Get an Etsy listing by id or URL. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.etsy.getListing({ listing: '1136507412' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing` | `string` | Yes | Etsy listing id, e.g. `1136507412`: the number in a listing's address. A listing URL such as https://www.etsy.com/listing/1136507412/ is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  listingId?: string | null,
+  listing?: {
+    listingId?: string | null,
+    url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    price?: number | null,
+    originalPrice?: number | null,
+    currency?: string | null,
+    minPrice?: number | null,
+    maxPrice?: number | null,
+    availability?: string | null,
+    quantity?: number | null,
+    images?: {
+      url?: string | null,
+      thumbnailUrl?: string | null
+    }[] | null,
+    videoUrl?: string | null,
+    categoryPath?: string[] | null,
+    material?: string | null,
+    shop?: {
+      shopId?: string | null,
+      name?: string | null,
+      url?: string | null,
+      logoUrl?: string | null
+    } | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    reviews?: {
+      rating?: number | null,
+      date?: string | null,
+      text?: string | null,
+      author?: string | null
+    }[] | null,
+    shipsFrom?: {
+      country?: string | null,
+      region?: string | null
+    } | null,
+    shippingPrice?: number | null,
+    faqs?: {
+      question?: string | null,
+      answer?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSearchSuggestions
+
+`etsy.listSearchSuggestions`
+
+Get the searches Etsy's search box suggests for a partial query, best first. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.etsy.listSearchSuggestions({ query: 'soap' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to complete, as typed into Etsy's search box, e.g. `soap` or `leather wal`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  suggestions?: {
+    query?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShopListings
+
+`etsy.listShopListings`
+
+List an Etsy shop's active listings. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.etsy.listShopListings({ shop: 'PlanetJune' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop` | `string` | Yes | Etsy shop name, e.g. `PlanetJune`: the last part of the shop's address. A shop URL such as https://www.etsy.com/shop/PlanetJune is also accepted. Not case-sensitive. |
+| `sort` | `custom \| newest \| price_asc \| price_desc` | No | Order: `custom` (the shop's own order), `newest`, `price_asc` or `price_desc`. Omit for the shop's default order. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  shopName?: string | null,
+  shop?: {
+    shopId?: string | null,
+    name?: string | null,
+    url?: string | null,
+    headline?: string | null,
+    location?: string | null,
+    logoUrl?: string | null,
+    bannerUrl?: string | null,
+    owners?: string[] | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    salesCount?: number | null
+  } | null,
+  listings?: {
+    listingId?: string | null,
+    title?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    price?: number | null,
+    originalPrice?: number | null,
+    currency?: string | null,
+    shopId?: string | null,
+    shopName?: string | null,
+    isAd?: boolean | null,
+    freeShipping?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    totalListings?: number | null
+  } | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSimilarListings
+
+`etsy.listSimilarListings`
+
+List similar listings Etsy recommends beside a listing. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.etsy.listSimilarListings({ listing: '1136507412' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing` | `string` | Yes | Etsy listing id, e.g. `1136507412`: the number in a listing's address. A listing URL such as https://www.etsy.com/listing/1136507412/ is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  listingId?: string | null,
+  listings?: {
+    listingId?: string | null,
+    title?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    price?: number | null,
+    originalPrice?: number | null,
+    currency?: string | null,
+    shopId?: string | null,
+    shopName?: string | null,
+    isAd?: boolean | null,
+    freeShipping?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,313 @@
+---
+title: "Lark API: Mail Templates"
+sidebarTitle: "Mail Templates"
+description: "Lark API reference for Mail Templates: 3 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailTemplates.create`
+
+Create user mailbox template. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailTemplates.create({
+	user_mailbox_id: 'user@acme.com',
+	template: {
+		name: 'Sales follow-up',
+		subject: 'Following up on this week\'s order',
+		template_content: '<p>Hi ${name},</p>',
+		is_plain_text_mode: false,
+		tos: [{ mail_address: 'mike@outlook.com', name: 'Mike' }],
+		ccs: [{ mail_address: 'mike@outlook.com', name: 'Mike' }],
+		bccs: [{ mail_address: 'mike@outlook.com', name: 'Mike' }],
+		attachments: [{
+			filename: 'plan.xlsx',
+			id: 'boxcnrHpsg1QDqXPrJXWPwbqsKh',
+			attachment_type: 1,
+			is_inline: false,
+			cid: 'image1@acme.com',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can use the placeholder me to indicate the primary mailbox of the currently authorized user. |
+| `template` | `object` | Yes | Template |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name: string,
+  subject?: string,
+  template_content?: string,
+  is_plain_text_mode?: boolean,
+  tos?: {
+    mail_address: string,
+    name?: string
+  }[],
+  ccs?: {
+    mail_address: string,
+    name?: string
+  }[],
+  bccs?: {
+    mail_address: string,
+    name?: string
+  }[],
+  attachments?: {
+    filename?: string,
+    id?: string,
+    attachment_type?: 1 | 2,
+    is_inline?: boolean,
+    cid?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `object \| null` | No | Template |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  template_id?: string | null,
+  name?: string | null,
+  subject?: string | null,
+  template_content?: string | null,
+  is_plain_text_mode?: boolean | null,
+  tos?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  ccs?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  bccs?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  attachments?: {
+    filename?: string | null,
+    id?: string | null,
+    attachment_type?: number | null,
+    is_inline?: boolean | null,
+    cid?: string | null
+  }[] | null,
+  create_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`mailTemplates.get`
+
+Get user mailbox template. Scopes (any one): `mail:user_mailbox.message:modify`, `mail:user_mailbox.message:readonly`. Rate limit: 5 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailTemplates.get({ user_mailbox_id: 'user@acme.com', template_id: '7281187859195772947' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User mailbox email address, used as the user mailbox identity. You can obtain the primary mailbox address from the Get user mailbox profile API. When calling this API with a user_access_token, you can also use me to indicate the primary mailbox of the currently authorized user. |
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `object \| null` | No | Template |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  template_id?: string | null,
+  name?: string | null,
+  subject?: string | null,
+  template_content?: string | null,
+  is_plain_text_mode?: boolean | null,
+  tos?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  ccs?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  bccs?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  attachments?: {
+    filename?: string | null,
+    id?: string | null,
+    attachment_type?: number | null,
+    is_inline?: boolean | null,
+    cid?: string | null
+  }[] | null,
+  create_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`mailTemplates.update`
+
+Update user mailbox template. Scopes (any one): `mail:user_mailbox.message:modify`. Rate limit: 5 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailTemplates.update({
+	user_mailbox_id: 'user@acme.com',
+	template_id: '7281187859195772947',
+	template: {
+		name: 'Sales follow-up',
+		subject: 'Following up on this week\'s order',
+		template_content: '<p>Hi ${name},</p>',
+		is_plain_text_mode: false,
+		tos: [{ mail_address: 'mike@outlook.com', name: 'Mike' }],
+		ccs: [{ mail_address: 'mike@outlook.com', name: 'Mike' }],
+		bccs: [{ mail_address: 'mike@outlook.com', name: 'Mike' }],
+		attachments: [{
+			filename: 'plan.xlsx',
+			id: 'boxcnrHpsg1QDqXPrJXWPwbqsKh',
+			attachment_type: 1,
+			is_inline: false,
+			cid: 'image1@acme.com',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | — |
+| `template` | `object` | Yes | Template |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  name: string,
+  subject?: string,
+  template_content?: string,
+  is_plain_text_mode?: boolean,
+  tos?: {
+    mail_address: string,
+    name?: string
+  }[],
+  ccs?: {
+    mail_address: string,
+    name?: string
+  }[],
+  bccs?: {
+    mail_address: string,
+    name?: string
+  }[],
+  attachments?: {
+    filename?: string,
+    id?: string,
+    attachment_type?: 1 | 2,
+    is_inline?: boolean,
+    cid?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `object \| null` | No | Template |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  template_id?: string | null,
+  name?: string | null,
+  subject?: string | null,
+  template_content?: string | null,
+  is_plain_text_mode?: boolean | null,
+  tos?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  ccs?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  bccs?: {
+    mail_address?: string | null,
+    name?: string | null
+  }[] | null,
+  attachments?: {
+    filename?: string | null,
+    id?: string | null,
+    attachment_type?: number | null,
+    is_inline?: boolean | null,
+    cid?: string | null
+  }[] | null,
+  create_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

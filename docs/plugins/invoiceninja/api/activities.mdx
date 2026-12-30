@@ -1,0 +1,219 @@
+---
+title: "Invoice Ninja API: Activities"
+sidebarTitle: "Activities"
+description: "Invoice Ninja API reference for Activities: 4 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`activities.addNote`
+
+Adds a note to the activity of a record. Only your team sees it.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.activities.addNote({ entity: 'invoices', entity_id: 'abc123', notes: 'Called about the due date' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `invoices \| quotes \| credits \| recurring_invoices \| clients \| vendors \| payments \| projects \| tasks \| expenses \| recurring_expenses \| purchase_orders` | Yes | — |
+| `entity_id` | `string \| number` | Yes | Id of the record |
+| `notes` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  activity_type_id?: string | number | null,
+  client_id?: string | number | null,
+  recurring_invoice_id?: string | number | null,
+  recurring_expense_id?: string | number | null,
+  purchase_order_id?: string | number | null,
+  vendor_id?: string | number | null,
+  user_id?: string | number | null,
+  invoice_id?: string | number | null,
+  quote_id?: string | number | null,
+  payment_id?: string | number | null,
+  credit_id?: string | number | null,
+  expense_id?: string | number | null,
+  task_id?: string | number | null,
+  contact_id?: string | number | null,
+  is_system?: boolean | number | string | null,
+  notes?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocument
+
+`activities.getDocument`
+
+Gets the PDF as it was at an activity, such as when an invoice was sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.activities.getDocument({ activity_id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`activities.list`
+
+Lists the latest activity in the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.activities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | No | How many of the latest. 75 without it |
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  activity_type_id?: string | number | null,
+  client_id?: string | number | null,
+  recurring_invoice_id?: string | number | null,
+  recurring_expense_id?: string | number | null,
+  purchase_order_id?: string | number | null,
+  vendor_id?: string | number | null,
+  user_id?: string | number | null,
+  invoice_id?: string | number | null,
+  quote_id?: string | number | null,
+  payment_id?: string | number | null,
+  credit_id?: string | number | null,
+  expense_id?: string | number | null,
+  task_id?: string | number | null,
+  contact_id?: string | number | null,
+  is_system?: boolean | number | string | null,
+  notes?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForRecord
+
+`activities.listForRecord`
+
+Lists the activity on one record, with notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.activities.listForRecord({ entity: 'invoice', entity_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `invoice \| quote \| credit \| purchase_order \| payment \| client \| vendor \| expense \| task \| project \| subscription \| recurring_invoice \| recurring_expense` | Yes | — |
+| `entity_id` | `string \| number` | Yes | Id of the record |
+| `rows` | `number` | No | How many of the latest. 75 without it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+

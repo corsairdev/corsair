@@ -1,0 +1,304 @@
+---
+title: "SumUp API: Customers"
+sidebarTitle: "Customers"
+description: "SumUp API reference for Customers: 5 `sumup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SumUp API reference](/plugins/sumup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Create a customer with your own unique customer_id for future payments. OAuth requires payment_instruments or customers.write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumup.api.customers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string | number,
+  personal_details?: {
+    first_name?: string,
+    last_name?: string,
+    email?: string,
+    phone?: string,
+    birth_date?: string,
+    tax_id?: string | number,
+    address?: {
+      city?: string,
+      country?: string,
+      line_1?: string,
+      line_2?: string,
+      postal_code?: string,
+      state?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| number \| null` | No | — |
+| `personal_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="personal_details full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  birth_date?: string | null,
+  tax_id?: string | number | null,
+  address?: {
+    city?: string | null,
+    country?: string | null,
+    line_1?: string | null,
+    line_2?: string | null,
+    postal_code?: string | null,
+    state?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivateInstrument
+
+`customers.deactivateInstrument`
+
+Deactivate a saved card using the token from customers.listInstruments. Future payments with it will fail. OAuth requires payment_instruments or customers.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.customers.deactivateInstrument({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| number` | Yes | — |
+| `token` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`customers.get`
+
+Retrieve a customer using the customer_id your integration assigned at creation. OAuth requires payment_instruments or customers.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.customers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| number \| null` | No | — |
+| `personal_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="personal_details full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  birth_date?: string | null,
+  tax_id?: string | number | null,
+  address?: {
+    city?: string | null,
+    country?: string | null,
+    line_1?: string | null,
+    line_2?: string | null,
+    postal_code?: string | null,
+    state?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstruments
+
+`customers.listInstruments`
+
+List saved payment instruments for your customer_id. Keep payment tokens private and use them only for this customer. OAuth requires payment_instruments or customers.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.customers.listInstruments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  token?: string | null,
+  active?: boolean | null,
+  type?: string | null,
+  card?: {
+    last_4_digits?: string | null,
+    type?: string | null
+  } | null,
+  mandate?: {
+    type?: string | null,
+    status?: string | null,
+    merchant_code?: string | null
+  } | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customers.update`
+
+Replace customer personal details. Include the fields you want to keep. OAuth requires payment_instruments or customers.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.customers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  personal_details?: {
+    first_name?: string,
+    last_name?: string,
+    email?: string,
+    phone?: string,
+    birth_date?: string,
+    tax_id?: string | number,
+    address?: {
+      city?: string,
+      country?: string,
+      line_1?: string,
+      line_2?: string,
+      postal_code?: string,
+      state?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| number \| null` | No | — |
+| `personal_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="personal_details full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  birth_date?: string | null,
+  tax_id?: string | number | null,
+  address?: {
+    city?: string | null,
+    country?: string | null,
+    line_1?: string | null,
+    line_2?: string | null,
+    postal_code?: string | null,
+    state?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

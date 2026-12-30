@@ -1,0 +1,474 @@
+displayName: BookStack
+domain: bookstackapp.com
+category: docs
+description: Search and edit BookStack pages, organize books and shelves, export content, manage files and control
+  access.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Token secret shown when creating an API token
+    server:
+      label: BookStack site URL
+      required: true
+      example: https://docs.example.org/wiki
+    token_id:
+      label: API token ID from your profile
+      required: true
+      example: client
+  check:
+    op: books.list
+    args: &id001
+      count: 5
+      offset: 0
+overviewNote: 'End the installation address with a slash to keep every folder, including /api/docs/. Use BookStack v26.12.1 or newer. Your role needs Access System API. Under your profile, open API
+  Tokens, create a token and save its ID and secret. Copy your HTTPS site address including any installation folder.
+  Use count and offset until you reach total. Pass filters as a field or field:operator map, for example {"name:like":"%guide%"}.
+  Search uses page numbers. Use pages.editText for text alone. Full update operations can move content, replace
+  whole tag lists or remove covers. The upload limit is 50,000 KiB and the download limit is 256 MiB. Files use
+  a URL or a Corsair file. Attachment links remain URLs.
+
+
+  Covers the documented content and administration endpoints except for the three API documentation routes. BookStack
+  sends unsigned webhook requests. HTML returned by pages, revisions and comments needs sanitizing before display.
+
+
+  To run the optional live read, set BOOKSTACK_SERVER, BOOKSTACK_TOKEN_ID, BOOKSTACK_API_KEY and BOOKSTACK_LIVE=1.'
+examples:
+  read:
+    path: books.list
+    title: Browse accessible books
+    args: *id001
+  write:
+    path: pages.create
+    title: Create a page in a book
+    args: &id002
+      book_id: 1
+      name: My API Page
+      html: <p>my new API page</p>
+      priority: 15
+      tags:
+      - name: Category
+        value: Not Bad Content
+      - name: Rating
+        value: Average
+apiExamples:
+  pages.list:
+    args:
+      count: 5
+      offset: 0
+  pages.create:
+    args: *id002
+  pages.get:
+    args:
+      id: 1
+  pages.update:
+    args:
+      id: 1
+      chapter_id: 1
+      name: My updated API Page
+      html: <p>my new API page - Updated</p>
+      priority: 16
+      tags:
+      - name: Category
+        value: API Examples
+      - name: Rating
+        value: Alright
+  pages.editText:
+    args:
+      id: 1
+      name: Guide
+  pages.delete:
+    args:
+      id: 1
+  pages.exportHtml:
+    args:
+      id: 1
+  pages.exportPdf:
+    args:
+      id: 1
+  pages.exportPlainText:
+    args:
+      id: 1
+  pages.exportMarkdown:
+    args:
+      id: 1
+  pages.exportZip:
+    args:
+      id: 1
+  chapters.list:
+    args:
+      count: 5
+      offset: 0
+  chapters.create:
+    args:
+      book_id: 1
+      name: My fantastic new chapter
+      description_html: <p>This is a <strong>great new chapter</strong> that I've created via the API</p>
+      priority: 15
+      default_template_id: 25
+      tags:
+      - name: Category
+        value: Top Content
+      - name: Rating
+        value: Highest
+  chapters.get:
+    args:
+      id: 1
+  chapters.update:
+    args:
+      id: 1
+      book_id: 1
+      name: My fantastic updated chapter
+      description_html: <p>This is an <strong>updated chapter</strong> that I've altered via the API</p>
+      priority: 16
+      default_template_id: 2428
+      tags:
+      - name: Category
+        value: Kinda Good Content
+      - name: Rating
+        value: Medium
+  chapters.editText:
+    args:
+      id: 1
+      name: Guide
+  chapters.delete:
+    args:
+      id: 1
+  chapters.exportHtml:
+    args:
+      id: 1
+  chapters.exportPdf:
+    args:
+      id: 1
+  chapters.exportPlainText:
+    args:
+      id: 1
+  chapters.exportMarkdown:
+    args:
+      id: 1
+  chapters.exportZip:
+    args:
+      id: 1
+  books.list:
+    args: *id001
+  books.create:
+    args:
+      name: My own book
+      description_html: <p>This is <strong>my</strong> own little book created via the API</p>
+      default_template_id: 2427
+      tags:
+      - name: Category
+        value: Top Content
+      - name: Rating
+        value: Highest
+  books.get:
+    args:
+      id: 1
+  books.update:
+    args:
+      id: 1
+      name: My updated book
+      description_html: <p>This is my book with <em>updated</em> details</p>
+      default_template_id: 2427
+      tags:
+      - name: Subject
+        value: Updates
+  books.editText:
+    args:
+      id: 1
+      name: Guide
+  books.delete:
+    args:
+      id: 1
+  books.exportHtml:
+    args:
+      id: 1
+  books.exportPdf:
+    args:
+      id: 1
+  books.exportPlainText:
+    args:
+      id: 1
+  books.exportMarkdown:
+    args:
+      id: 1
+  books.exportZip:
+    args:
+      id: 1
+  shelves.list:
+    args:
+      count: 5
+      offset: 0
+  shelves.create:
+    args:
+      name: My shelf
+      description_html: <p>This is <strong>my shelf</strong> with some books</p>
+      books:
+      - 5
+      - 1
+      - 3
+      tags:
+      - name: Category
+        value: Learning
+  shelves.get:
+    args:
+      id: 1
+  shelves.update:
+    args:
+      id: 1
+      name: My updated shelf
+      description_html: <p>This is my <em>updated shelf</em> with some books</p>
+      books:
+      - 5
+      - 1
+      - 3
+  shelves.editText:
+    args:
+      id: 1
+      name: Guide
+  shelves.delete:
+    args:
+      id: 1
+  attachments.list:
+    args:
+      count: 5
+      offset: 0
+  attachments.create:
+    args:
+      name: My uploaded attachment
+      uploaded_to: 8
+      link: https://link.example.com
+  attachments.get:
+    args:
+      id: 1
+  attachments.update:
+    args:
+      id: 1
+      name: My updated attachment
+      uploaded_to: 4
+      link: https://link.example.com/updated
+  attachments.editText:
+    args:
+      id: 1
+      name: Guide
+  attachments.delete:
+    args:
+      id: 1
+  auditLog.list:
+    args:
+      count: 5
+      offset: 0
+  comments.list:
+    args:
+      count: 5
+      offset: 0
+  comments.create:
+    args:
+      page_id: 2646
+      html: <p>Can the title be updated?</p>
+      content_ref: bkmrk-page-title:7341676876991010:3-14
+  comments.get:
+    args:
+      id: 1
+  comments.update:
+    args:
+      id: 1
+      html: <p>Can this comment be updated??????</p>
+      archived: true
+  comments.delete:
+    args:
+      id: 1
+  contentPermissions.get:
+    args:
+      contentType: page
+      contentId: 1
+  contentPermissions.update:
+    args:
+      contentType: page
+      contentId: 1
+      owner_id: 1
+      role_permissions:
+      - role_id: 2
+        view: true
+        create: true
+        update: true
+        delete: false
+      - role_id: 3
+        view: false
+        create: false
+        update: false
+        delete: false
+      fallback_permissions:
+        inheriting: false
+        view: true
+        create: true
+        update: false
+        delete: false
+  imageGallery.list:
+    args:
+      count: 5
+      offset: 0
+  imageGallery.create:
+    args:
+      type: gallery
+      uploaded_to: 1
+      image:
+        filename: a.png
+        base64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=
+  imageGallery.downloadByUrl:
+    args:
+      url: https://docs.example.org/wiki/uploads/image.jpg
+  imageGallery.get:
+    args:
+      id: 1
+  imageGallery.download:
+    args:
+      id: 1
+  imageGallery.update:
+    args:
+      id: 1
+      name: My updated image name
+  imageGallery.editText:
+    args:
+      id: 1
+      name: Guide
+  imageGallery.delete:
+    args:
+      id: 1
+  imports.list:
+    args:
+      count: 5
+      offset: 0
+  imports.create:
+    args:
+      file:
+        filename: book.zip
+        base64: UEsDBBQAAAAAALsDmF0jo7kSzQAAAM0AAAAJAAAAZGF0YS5qc29ueyJwYWdlIjogeyJpZCI6IDEsICJuYW1lIjogIkd1aWRlIiwgImh0bWwiOiAiPHA+V2VsY29tZTwvcD4iLCAidGFncyI6IFtdLCAiaW1hZ2VzIjogW10sICJhdHRhY2htZW50cyI6IFtdfSwgImluc3RhbmNlIjogeyJpZCI6ICJleGFtcGxlIiwgInZlcnNpb24iOiAidjI2LjEyLjEifSwgImV4cG9ydGVkX2F0IjogIjIwMjYtMTItMjNUMTI6MDA6MDArMDA6MDAifVBLAwQUAAAAAAC7A5hdAAAAAAAAAAAAAAAABgAAAGZpbGVzL1BLAQIUAxQAAAAAALsDmF0jo7kSzQAAAM0AAAAJAAAAAAAAAAAAAACAAQAAAABkYXRhLmpzb25QSwECFAMUAAAAAAC7A5hdAAAAAAAAAAAAAAAABgAAAAAAAAAAABAA/UH0AAAAZmlsZXMvUEsFBgAAAAACAAIAawAAABgBAAAAAA==
+  imports.get:
+    args:
+      id: 1
+  imports.run:
+    args:
+      id: 1
+      parent_type: book
+      parent_id: 28
+  imports.delete:
+    args:
+      id: 1
+  recycleBin.list:
+    args:
+      count: 5
+      offset: 0
+  recycleBin.restore:
+    args:
+      deletionId: 1
+  recycleBin.purge:
+    args:
+      deletionId: 1
+  revisions.list:
+    args:
+      count: 5
+      offset: 0
+  revisions.get:
+    args:
+      id: 1
+  revisions.restore:
+    args:
+      id: 1
+  revisions.changes:
+    args:
+      id: 1
+  revisions.delete:
+    args:
+      id: 1
+  roles.list:
+    args:
+      count: 5
+      offset: 0
+  roles.create:
+    args:
+      display_name: Book Maintainer
+      description: People who maintain books
+      mfa_enforced: true
+      permissions:
+      - book-view-all
+      - book-update-all
+      - book-delete-all
+      - restrictions-manage-all
+  roles.get:
+    args:
+      id: 1
+  roles.update:
+    args:
+      id: 1
+      display_name: Book & Shelf Maintainers
+      description: All those who maintain books & shelves
+      mfa_enforced: false
+      permissions:
+      - book-view-all
+      - book-update-all
+      - book-delete-all
+      - bookshelf-view-all
+      - bookshelf-update-all
+      - bookshelf-delete-all
+      - restrictions-manage-all
+  roles.delete:
+    args:
+      id: 1
+  search.all:
+    args:
+      query: guide
+      page: 1
+      count: 5
+  search.book:
+    args:
+      id: 1
+      query: guide
+      page: 1
+      count: 5
+  search.chapter:
+    args:
+      id: 1
+      query: guide
+      page: 1
+      count: 5
+  system.get:
+    args: {}
+  tags.listNames:
+    args:
+      count: 5
+      offset: 0
+  tags.listValues:
+    args:
+      count: 5
+      offset: 0
+      name: Category
+  users.list:
+    args:
+      count: 5
+      offset: 0
+  users.create:
+    args:
+      name: Dan Brown
+      email: dannyb@example.com
+      roles:
+      - 1
+      language: fr
+      send_invite: true
+  users.get:
+    args:
+      id: 1
+  users.update:
+    args:
+      id: 1
+      name: Dan Spaggleforth
+      email: dspaggles@example.com
+      roles:
+      - 2
+      language: de
+  users.delete:
+    args:
+      id: 1
+      migrate_ownership_id: 5

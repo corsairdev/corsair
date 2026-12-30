@@ -1,5 +1,5 @@
 import type { FileOutput } from 'corsair/http';
-import { FileOutputSchema } from 'corsair/http';
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	Draft,
@@ -17,9 +17,51 @@ import type {
 const GMAIL_RAW_MESSAGE_ENCODE_DESCRIPTION =
 	'Base64url-encoded RFC 2822 email — do NOT pass plain email text. Build the MIME message (From, To, Subject, Content-Type headers, blank line, body; lines separated by \\r\\n), then base64url-encode: standard base64, replace + with -, / with _, remove trailing =.';
 
-const GmailRawMessageFieldsSchema = z.object({
-	raw: z.string().optional().describe(GMAIL_RAW_MESSAGE_ENCODE_DESCRIPTION),
-	threadId: z.string().optional(),
+const recipients = (who: string) =>
+	z
+		.union([z.string(), z.array(z.string())])
+		.optional()
+		.describe(
+			`${who}: "ada@example.com" or "Ada <ada@example.com>", or a list.`,
+		);
+
+/** An email as plain fields, or the whole message in `raw`. */
+export const GmailMessageFieldsSchema = z.object({
+	to: recipients('Who it goes to'),
+	cc: recipients('Copied'),
+	bcc: recipients('Copied without the others seeing'),
+	from: z
+		.string()
+		.optional()
+		.describe(
+			'Only to send as an alias set up in Gmail; defaults to the account itself.',
+		),
+	subject: z.string().optional(),
+	text: z.string().optional().describe('The body as plain text.'),
+	html: z
+		.string()
+		.optional()
+		.describe('The body as HTML. With text as well, the reader sees one.'),
+	attachments: z
+		.array(FileInputSchema)
+		.optional()
+		.describe('Files to attach, 25 MB in all.'),
+	inReplyTo: z
+		.string()
+		.optional()
+		.describe(
+			"For a reply: the Message-ID header of the email it answers, like <abc@mail.example.com>. Also pass that email's threadId and its subject.",
+		),
+	raw: z
+		.string()
+		.optional()
+		.describe(
+			`Instead of the fields above, the whole email. ${GMAIL_RAW_MESSAGE_ENCODE_DESCRIPTION}`,
+		),
+	threadId: z
+		.string()
+		.optional()
+		.describe('The conversation this belongs to, for a reply.'),
 });
 
 const GMAIL_QUERY_DESCRIPTION =
@@ -230,10 +272,8 @@ const MessagesGetInputSchema = z.object({
 		),
 });
 
-const MessagesSendInputSchema = z.object({
+const MessagesSendInputSchema = GmailMessageFieldsSchema.extend({
 	userId: z.string().optional(),
-	raw: z.string().describe(GMAIL_RAW_MESSAGE_ENCODE_DESCRIPTION),
-	threadId: z.string().optional(),
 });
 
 const MessagesModifyInputSchema = z.object({
@@ -343,11 +383,11 @@ const DraftsCreateInputSchema = z.object({
 	userId: z.string().optional(),
 	draft: z
 		.object({
-			message: GmailRawMessageFieldsSchema.optional(),
+			message: GmailMessageFieldsSchema.optional(),
 		})
 		.optional()
 		.describe(
-			'Draft payload. message.raw must be a base64url-encoded RFC 2822 email, not plain text.',
+			'The draft. Its message takes the same fields as messages.send: to, subject, text or html, attachments.',
 		),
 });
 
@@ -356,11 +396,11 @@ const DraftsUpdateInputSchema = z.object({
 	id: z.string(),
 	draft: z
 		.object({
-			message: GmailRawMessageFieldsSchema.optional(),
+			message: GmailMessageFieldsSchema.optional(),
 		})
 		.optional()
 		.describe(
-			'Updated draft payload. message.raw must be a base64url-encoded RFC 2822 email, not plain text.',
+			'The draft as it should be now: the whole message, since it replaces the old one, attachments included. Same fields as messages.send.',
 		),
 });
 
@@ -372,8 +412,8 @@ const DraftsDeleteInputSchema = z.object({
 const DraftsSendInputSchema = z.object({
 	userId: z.string().optional(),
 	id: z.string().optional(),
-	message: GmailRawMessageFieldsSchema.optional().describe(
-		'Optional message body when sending without a draft id. raw must be base64url-encoded RFC 2822, not plain text.',
+	message: GmailMessageFieldsSchema.optional().describe(
+		'The message, when sending without a draft id. Same fields as messages.send.',
 	),
 });
 

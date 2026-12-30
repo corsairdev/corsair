@@ -1,0 +1,151 @@
+---
+title: "17TRACK plugin"
+sidebarTitle: "Overview"
+description: "Track parcels and air waybills, check remaining credits, and receive signed delivery updates."
+---
+
+Use **17TRACK** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use this plugin on your server for your own shipments with your own 17TRACK plan. Copy the API Security Key from [Settings](https://api.17track.net/admin/settings). Connect checks the remaining quota. The [license](https://www.17track.net/en/about/licensing) restricts resale, hosting for third parties and competing services. Air cargo access is separate.
+
+Register up to 40 shipments at a time. Check data.accepted and data.rejected before retrying any numbers. Parcel registration costs one credit per number. Email can notify the recipient and third-party translation can add a credit per language. Use tracking.get for stored history. A real-time lookup uses one credit at cacheLevel 0 or ten at cacheLevel 1 and can send an update. Keep the carrier with the number to target one registration. For lists, increase page_no until it reaches page.page_total.
+
+Set an HTTPS webhook URL in the same dashboard. The API Security Key also verifies the sign header against the original request bytes. Use the number and carrier or airline to fetch details. Deliveries can repeat. Deduplicate identical signed bodies while allowing new updates for the same number.
+
+See the [tracking guide](https://plus.17track.net/docs/guides/authentication) and [air cargo guide](https://plus.17track.net/docs/guides/air-cargo/overview).
+
+**What you get:**
+
+- 19 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/seventeentrack better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/seventeentrack better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/seventeentrack better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/seventeentrack better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { seventeentrack } from '@corsair-dev/seventeentrack';
+
+export const corsair = createCorsair({
+	plugins: [
+		seventeentrack({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the 17TRACK credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+seventeentrack({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'seventeentrack',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check remaining tracking credits**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.seventeentrack.api.account.getQuota({});
+```
+
+
+**`airCargo.delete`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.seventeentrack.api.airCargo.delete({
+	items: [{ number: '172-56846414' }],
+});
+```
+
+
+See the full list on the [API](/plugins/seventeentrack/api) page.
+
+## Webhooks
+
+This plugin registers **4** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/seventeentrack/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/seventeentrack/api">
+    Every `seventeentrack.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/seventeentrack/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

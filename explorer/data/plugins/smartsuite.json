@@ -1,0 +1,1570 @@
+{
+  "id": "smartsuite",
+  "displayName": "SmartSuite",
+  "description": "Run work in SmartSuite: solutions, tables, fields, records, comments, files, views, members and teams.",
+  "npmPackageName": "@corsair-dev/smartsuite",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 44,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developers.smartsuite.com/docs/intro",
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "workspace_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key"
+      },
+      "workspace_id": {
+        "required": true,
+        "label": "Workspace ID",
+        "example": "sv25cxf2"
+      }
+    },
+    "check": {
+      "op": "solutions.list",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "smartsuite.api.comments.assign",
+      "shortPath": "comments.assign",
+      "description": "Add a comment to a record and assign it to a member, who gets it as a task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ application: string, record: string, message: { html: string } | { data: Record<string, JsonValue> }, parent_comment?: string, assigned_to: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "record",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "member",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parent_comment",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assigned_to",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Add a comment to a record, or answer one. Members who can see the record can read it, and its followers may get a notification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ application: string, record: string, message: { html: string } | { data: Record<string, JsonValue> }, parent_comment?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "record",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "member",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parent_comment",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assigned_to",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "List the comments on a record, a table or a solution. Without any of them you get all comments of the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "record",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "application",
+            "optional": true,
+            "type": "string",
+            "description": "The table ID."
+          },
+          {
+            "key": "solution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string",
+            "description": "next of the page before. Send it alone."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, record?: string | null, member?: string | null, message?: Record<string, JsonValue> | null, parent_comment?: string | null, assigned_to?: string | null, created_on?: string | null, followers?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Add a field at the end of a table. The reply is empty: read the field with tables.get.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ field: { slug: string, label: string, field_type: string, icon?: string, params: Record<string, JsonValue> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "smartsuite.api.fields.createMany",
+      "shortPath": "fields.createMany",
+      "description": "Add several fields to a table. Files, formulas, checklists and some other types only work one at a time.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fields: { slug: string, label: string, field_type: string, icon?: string, params: Record<string, JsonValue> }[], set_as_visible_fields_in_reports?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "smartsuite.api.fields.delete",
+      "shortPath": "fields.delete",
+      "description": "Delete a field with its values in all records.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ slug: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "solution",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "structure",
+            "optional": true,
+            "type": "{ slug: string, label?: string | null, field_type?: string | null, params?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "primary_field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.fields.update",
+      "shortPath": "fields.update",
+      "description": "Change a field. Send it whole, with every setting from tables.get: settings you leave out are lost. Changing the type changes the stored values. Without set_is_migrating such a change succeeds and changes nothing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "set_is_migrating",
+            "optional": true,
+            "type": "1",
+            "description": "Needed when the field type changes. Without it the call succeeds and changes nothing."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ slug: string, label: string, field_type: string, icon?: string, params: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "smartsuite.api.files.attach",
+      "shortPath": "files.attach",
+      "description": "Put files from public links in a files field of a record. SmartSuite does not say whether files already in the field stay, so read the record first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string",
+            "description": "The slug of a files and images field."
+          },
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "smartsuite.api.files.createPublicUrl",
+      "shortPath": "files.createPublicUrl",
+      "description": "Get a public link to a file. Anyone with the link can open the file, for 20 years.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileHandle",
+            "optional": false,
+            "type": "number | string",
+            "description": "The handle of the file, from a files field of a record."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.members.list",
+      "shortPath": "members.list",
+      "description": "List the people in the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip: add up the pages you have read."
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ filter?: { operator: and | or, fields: { field: string, comparison: string, value?: JsonValue }[] } | {}, sort?: { field: string, direction: asc | desc }[] }",
+            "description": "Defaults to {}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.members.update",
+      "shortPath": "members.update",
+      "description": "Change any field of a member, including email, role and status, which decide who gets in and what they can do.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memberId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "smartsuite.api.members.updateProfile",
+      "shortPath": "members.updateProfile",
+      "description": "Change the profile of a member: job, department, texts, language or social links.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memberId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ job_title?: string, department?: string, company_name?: string, about_me?: string, timezone?: string, language?: string, locale?: string, skills?: string[], hobbies?: string[], certifications?: string[], linkedin?: string[], twitter?: string[], facebook?: string[], instagram?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.create",
+      "shortPath": "records.create",
+      "description": "Add a record to a table. Automations of the workspace can run, and assigning someone can notify them.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.createMany",
+      "shortPath": "records.createMany",
+      "description": "Add up to 25 records. SmartSuite does not check here that required fields are filled. Automations of the workspace can run, and assigning someone can notify them.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ items: Record<string, JsonValue>[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.delete",
+      "shortPath": "records.delete",
+      "description": "Move a record to the trash. records.restore brings it back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.deleteMany",
+      "shortPath": "records.deleteMany",
+      "description": "Move up to 25 records to the trash. records.restore brings them back. Compare the IDs in the reply with yours: SmartSuite skips unknown ones without an error on updates, and does not say what it does here.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields in the reply, such as id."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ items: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.get",
+      "shortPath": "records.get",
+      "description": "Read one record. Fields without a value are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "hydrated",
+            "optional": true,
+            "type": "boolean",
+            "description": "Names instead of IDs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.list",
+      "shortPath": "records.list",
+      "description": "List or search the records of a table. Filter and sort by field slug, which tables.get shows. No records can also mean a wrong slug or comparison in the filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip: add up the pages you have read."
+          },
+          {
+            "key": "all",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also deleted records."
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ filter?: { operator: and | or, fields: { field: string, comparison: string, value?: JsonValue }[] } | {}, sort?: { field: string, direction: asc | desc }[], hydrated?: boolean }",
+            "description": "Defaults to {}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.records.listDeleted",
+      "shortPath": "records.listDeleted",
+      "description": "List the deleted records of a solution. records.restore brings one back.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "preview",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only a few fields of each."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ solution_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.replace",
+      "shortPath": "records.replace",
+      "description": "Replace a record. Every field you leave out is cleared. records.update keeps them. Automations of the workspace can run, and assigning someone can notify them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.replaceMany",
+      "shortPath": "records.replaceMany",
+      "description": "Replace up to 25 records. Every field you leave out is cleared in each of them. Compare the IDs in the reply with yours: SmartSuite skips unknown ones without an error. Automations of the workspace can run, and assigning someone can notify them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ items: Record<string, JsonValue>[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.restore",
+      "shortPath": "records.restore",
+      "description": "Bring a deleted record back. SmartSuite adds \"(Restored)\" to its title.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.update",
+      "shortPath": "records.update",
+      "description": "Change a record. Fields you leave out stay. A list you send, such as people, links or choices, is sent as the whole value: SmartSuite does not say that it adds to the stored one. Automations of the workspace can run, and assigning someone can notify them.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "smartsuite.api.records.updateMany",
+      "shortPath": "records.updateMany",
+      "description": "Change up to 25 records. Fields you leave out stay. A list you send, such as people, links or choices, is sent as the whole value: SmartSuite does not say that it adds to the stored one. IDs that do not exist are skipped without an error, so compare the IDs in the reply. Automations of the workspace can run, and assigning someone can notify them.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ items: Record<string, JsonValue>[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "smartsuite.api.solutions.copyToWorkspace",
+      "shortPath": "solutions.copyToWorkspace",
+      "description": "Copy a solution to another workspace, where other people can see it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ solution_id: string, name: string, copy_records: boolean, copy_comments: boolean, to_workspace: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "smartsuite.api.solutions.create",
+      "shortPath": "solutions.create",
+      "description": "Create an empty solution.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, logo_icon?: string, logo_color?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "records_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_access",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.solutions.duplicate",
+      "shortPath": "solutions.duplicate",
+      "description": "Copy a solution within the workspace. The reply is empty: find the copy with solutions.list. SmartSuite does not say whether its automations are copied switched on, so check them there.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ solution_id: string, name: string, copy_records: boolean, copy_comments: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "smartsuite.api.solutions.get",
+      "shortPath": "solutions.get",
+      "description": "Read one solution with its permissions and counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "solutionId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "records_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_access",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.solutions.isNameFree",
+      "shortPath": "solutions.isNameFree",
+      "description": "Check whether a solution name is still free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_unique",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.solutions.list",
+      "shortPath": "solutions.list",
+      "description": "List the solutions of the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these properties, such as id and name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, permissions?: Record<string, JsonValue> | null, records_count?: number | null, last_access?: string | null }[]"
+      }
+    },
+    {
+      "path": "smartsuite.api.tables.create",
+      "shortPath": "tables.create",
+      "description": "Create a table in a solution, with at least one field.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, solution: string, structure: { slug: string, label: string, field_type: string, icon?: string, params?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "solution",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "structure",
+            "optional": true,
+            "type": "{ slug: string, label?: string | null, field_type?: string | null, params?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "primary_field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.tables.get",
+      "shortPath": "tables.get",
+      "description": "Read a table with its fields. Records use the slug of each field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "solution",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "structure",
+            "optional": true,
+            "type": "{ slug: string, label?: string | null, field_type?: string | null, params?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "primary_field",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.tables.list",
+      "shortPath": "tables.list",
+      "description": "List the tables of the workspace or of one solution, with their fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "solution",
+            "optional": true,
+            "type": "string",
+            "description": "The solution ID."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these properties, such as id, name and solution."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, solution?: string | null, structure?: { slug: string, label?: string | null, field_type?: string | null, params?: Record<string, JsonValue> | null }[] | null, primary_field?: string | null, permissions?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "smartsuite.api.teams.create",
+      "shortPath": "teams.create",
+      "description": "Create a team. Its members get the access that solutions give the team.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, owners: string[], members: string[], color: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "smartsuite.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List the teams of the workspace with their members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip: add up the pages you have read."
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ filter?: { operator: and | or, fields: { field: string, comparison: string, value?: JsonValue }[] } | {}, sort?: { field: string, direction: asc | desc }[] }",
+            "description": "Defaults to {}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.views.create",
+      "shortPath": "views.create",
+      "description": "Create a view of a table. is_private keeps it to yourself.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ application: string, solution: string, label: string, view_mode: string, description?: string, autosave?: boolean, is_locked?: boolean, order?: number, map_state?: Record<string, JsonValue>, state?: Record<string, JsonValue>, is_private?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.views.createShared",
+      "shortPath": "views.createShared",
+      "description": "Create a view of a table and share it by a public link without a password. Set a password in SmartSuite itself, so it is not kept with the approval.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ application: string, solution: string, label: string, view_mode: string, description?: string, autosave?: boolean, is_locked?: boolean, order?: number, map_state?: Record<string, JsonValue>, state?: Record<string, JsonValue>, sharing_enabled: true, sharing_allow_copy?: boolean, sharing_allow_export?: boolean, sharing_allow_open_record?: boolean, sharing_allow_all_fields?: boolean, sharing_show_toolbar?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.views.listRecords",
+      "shortPath": "views.listRecords",
+      "description": "Read the records that a view shows, with its filter and sort.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The table ID."
+          },
+          {
+            "key": "report",
+            "optional": false,
+            "type": "string",
+            "description": "The view ID. It is in the address of the view."
+          },
+          {
+            "key": "with_empty_values",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "related_records",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "total_records_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Collect record changes of a solution, and ping an address of yours. If this waits for approval, the whole address is stored with the request. The ping only says that something changed: read it with webhooks.listEvents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ webhook: { locator: { solution_id: string }, kinds: (RECORD_CREATED | RECORD_UPDATED | RECORD_DELETED)[], filter: { solution: {} } | { applications: { application_ids: string[] } } | { application: { application_id: string, field_ids: string[] } }, notification_status?: { enabled: { url: string } } | { disabled: {} } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ webhook_id: string, locator?: Record<string, JsonValue> | null, filter?: Record<string, JsonValue> | null, kinds?: string[] | null, notification_status?: Record<string, JsonValue> | null, system_status?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook with all events it collected.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ webhook_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "smartsuite.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Read one webhook with its state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ webhook_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ webhook_id: string, locator?: Record<string, JsonValue> | null, filter?: Record<string, JsonValue> | null, kinds?: string[] | null, notification_status?: Record<string, JsonValue> | null, system_status?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the webhooks of a solution. SmartSuite does not sign them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ solution_id: string, page_size?: string, page_token?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": true,
+            "type": "{ webhook_id: string, locator?: Record<string, JsonValue> | null, filter?: Record<string, JsonValue> | null, kinds?: string[] | null, notification_status?: Record<string, JsonValue> | null, system_status?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.webhooks.listEvents",
+      "shortPath": "webhooks.listEvents",
+      "description": "Read the record changes a webhook collected, with new and old values. Read them once every 7 days, or SmartSuite switches the webhook off and later deletes it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ webhook_id: string, page_size?: string, page_token?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ event_id: string, kind?: string | null, event_at?: string | null, record_event_data?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smartsuite.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change a webhook. Send it whole, with its address: SmartSuite refuses a part, and replies show only the host of the address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ webhook: { webhook_id: string, locator: { solution_id: string }, kinds: (RECORD_CREATED | RECORD_UPDATED | RECORD_DELETED)[], filter: { solution: {} } | { applications: { application_ids: string[] } } | { application: { application_id: string, field_ids: string[] } }, notification_status?: { enabled: { url: string } } | { disabled: {} } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ webhook_id: string, locator?: Record<string, JsonValue> | null, filter?: Record<string, JsonValue> | null, kinds?: string[] | null, notification_status?: Record<string, JsonValue> | null, system_status?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

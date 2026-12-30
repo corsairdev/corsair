@@ -1,0 +1,1221 @@
+{
+  "id": "datacite",
+  "displayName": "DataCite",
+  "description": "Search DataCite records, trace DOI history and repository prefixes, reserve drafts, update metadata and register or publish DOIs.",
+  "npmPackageName": "@corsair-dev/datacite",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 21,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "repository_id",
+        "password"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Repository API key"
+      },
+      "repository_id": {
+        "label": "Repository ID",
+        "example": "EXAMPLE.REPO"
+      },
+      "password": {
+        "label": "Repository password"
+      }
+    },
+    "instead_of_key": ["repository_id", "password"],
+    "check": {
+      "op": "account.check"
+    }
+  },
+  "api": [
+    {
+      "path": "datacite.api.account.check",
+      "shortPath": "account.check",
+      "description": "Check production repository credentials through the authenticated MDS API. Discard the DOI list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.clients.get",
+      "shortPath": "clients.get",
+      "description": "Read one repository and its public relationships.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: clients, attributes: { name: string, symbol?: string | null, created?: string | null, updated?: string | null, website?: string | null, rorId?: string | null, description?: string | null, software?: string | null, clientType?: string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.clients.search",
+      "shortPath": "clients.search",
+      "description": "Search repositories by name, provider, creation year or software.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page number. The first 10,000 records are available by page number."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page, normally 25. Set to zero for totals."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "year",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevance | name | -name | created | -created"
+          },
+          {
+            "key": "providerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "software",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: clients, attributes: { name: string, symbol?: string | null, created?: string | null, updated?: string | null, website?: string | null, rorId?: string | null, description?: string | null, software?: string | null, clientType?: string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number | string, totalPages?: number | string | null, page?: number | string | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.activities",
+      "shortPath": "dois.activities",
+      "description": "Inspect the public change history of a DOI, including changes to its URL and metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": false,
+            "type": "string",
+            "description": "Bare DataCite DOI including the registered prefix."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page number. The first 10,000 records are available by page number."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page, normally 25. Set to zero for totals."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: activities, attributes: { prov:wasGeneratedBy?: string | null, prov:generatedAtTime: string, prov:wasDerivedFrom: string, prov:wasAttributedTo?: string | null, action: create | update | delete, version: number | string, changes?: Record<string, JsonValue[]> | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number | string, totalPages?: number | string | null, page?: number | string | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.create",
+      "shortPath": "dois.create",
+      "description": "Permanently register a new DOI with complete metadata. The publish event also makes its metadata public.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": true,
+            "type": "string",
+            "description": "Full DOI. Omit when supplying a prefix."
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string",
+            "description": "Repository prefix for automatic suffix generation."
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "register | publish"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ contentUrl?: string[], language?: string, version?: string, sizes?: string[], formats?: string[], contributors?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, lang?: string, nameIdentifiers?: { nameIdentifier: string, nameIdentifierScheme: string, schemeUri?: string }[], affiliation?: (string | { name: string, affiliationIdentifier?: string, affiliationIdentifierScheme?: string, schemeUri?: string })[], contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other }[], subjects?: { subject: string, subjectScheme?: string, classificationCode?: string, valueUri?: string, schemeUri?: string, lang?: string }[], dates?: { date: string, dateInformation?: string | null, dateType: Accepted | Available | Copyrighted | Collected | Coverage | Created | Issued | Submitted | Updated | Valid | Withdrawn | Other }[], alternateIdentifiers?: { alternateIdentifier: string, alternateIdentifierType: string }[], relatedIdentifiers?: { relatedIdentifier: string, relatedIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id, relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other, resourceTypeGeneral?: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other | null, relatedMetadataScheme?: string, schemeUri?: string, schemeType?: string | null, relationTypeInformation?: string }[], relatedItems?: { relatedItemType: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other, relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other, relatedItemIdentifier?: { relatedItemIdentifier: string, relatedItemIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id, relatedMetadataScheme?: string, schemeURI?: string, schemeType?: string }, relationTypeInformation?: string, creators?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string }[], contributors?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other }[], titles?: { title: string, lang?: string, titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other }[], publisher?: string, publicationYear?: number | string, volume?: string, issue?: string, number?: string, numberType?: Article | Chapter | Report | Other, firstPage?: string, lastPage?: string, edition?: string }[], rightsList?: { rights: string, rightsUri?: string, rightsIdentifier?: string, rightsIdentifierScheme?: string, schemeUri?: string, lang?: string }[], descriptions?: { description: string, lang?: string, descriptionType: Abstract | Methods | SeriesInformation | TableOfContents | TechnicalInfo | Other }[], geoLocations?: { geoLocationPlace?: string, geoLocationPoint?: { pointLatitude: number, pointLongitude: number }, geoLocationBox?: { westBoundLongitude: number, eastBoundLongitude: number, southBoundLatitude: number, northBoundLatitude: number }, geoLocationPolygon?: { polygonPoint: { pointLatitude: number, pointLongitude: number }, inPolygonPoint?: { pointLatitude: number, pointLongitude: number } }[] }[], fundingReferences?: { funderName: string, funderIdentifier?: string, funderIdentifierType?: Crossref Funder ID | GRID | ISNI | ROR | Other, schemeUri?: string, awardNumber?: string, awardUri?: string, awardTitle?: string }[], creators: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, lang?: string, nameIdentifiers?: { nameIdentifier: string, nameIdentifierScheme: string, schemeUri?: string }[], affiliation?: (string | { name: string, affiliationIdentifier?: string, affiliationIdentifierScheme?: string, schemeUri?: string })[] }[], titles: { title: string, lang?: string, titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other }[], publisher: string | { name: string, lang?: string, publisherIdentifier?: string, publisherIdentifierScheme?: string, schemeUri?: string }, publicationYear: number | string, types: { resourceTypeGeneral: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other, resourceType?: string }, url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: dois, attributes: { doi: string, prefix?: string | null, suffix?: string | null, url?: string | null, publicationYear?: number | string | null, state: draft | registered | findable, publisher?: string | { name?: string | null, publisherIdentifier?: string | null } | null, creators?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, contributors?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, titles?: { title: string, lang?: string | null, titleType?: string | null }[] | null, subjects?: { subject?: string | null, subjectScheme?: string | null }[] | null, descriptions?: { description?: string | null, descriptionType?: string | null }[] | null, types?: { resourceTypeGeneral?: string | null, resourceType?: string | null, bibtex?: string | null, citeproc?: string | null } | null, rightsList?: { rights?: string | null, rightsUri?: string | null }[] | null, relatedIdentifiers?: { relatedIdentifier?: string | null, relatedIdentifierType?: string | null, relationType?: string | null }[] | null, dates?: { date?: string | null, dateType?: string | null }[] | null, created?: string | null, updated?: string | null, registered?: string | null, published?: string | null, version?: string | null, language?: string | null, citationCount?: number | string | null, viewCount?: number | string | null, downloadCount?: number | string | null, referenceCount?: number | string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.createDraft",
+      "shortPath": "dois.createDraft",
+      "description": "Reserve a draft DOI without registering it. Supply either a full DOI or an assigned prefix for a random suffix.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": true,
+            "type": "string",
+            "description": "Full DOI. Omit when supplying a prefix."
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string",
+            "description": "Repository prefix for automatic suffix generation."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ contentUrl?: string[], language?: string, version?: string, sizes?: string[], formats?: string[], contributors?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, lang?: string, nameIdentifiers?: { nameIdentifier: string, nameIdentifierScheme: string, schemeUri?: string }[], affiliation?: (string | { name: string, affiliationIdentifier?: string, affiliationIdentifierScheme?: string, schemeUri?: string })[], contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other }[], subjects?: { subject: string, subjectScheme?: string, classificationCode?: string, valueUri?: string, schemeUri?: string, lang?: string }[], dates?: { date: string, dateInformation?: string | null, dateType: Accepted | Available | Copyrighted | Collected | Coverage | Created | Issued | Submitted | Updated | Valid | Withdrawn | Other }[], alternateIdentifiers?: { alternateIdentifier: string, alternateIdentifierType: string }[], relatedIdentifiers?: { relatedIdentifier: string, relatedIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id, relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other, resourceTypeGeneral?: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other | null, relatedMetadataScheme?: string, schemeUri?: string, schemeType?: string | null, relationTypeInformation?: string }[], relatedItems?: { relatedItemType: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other, relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other, relatedItemIdentifier?: { relatedItemIdentifier: string, relatedItemIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id, relatedMetadataScheme?: string, schemeURI?: string, schemeType?: string }, relationTypeInformation?: string, creators?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string }[], contributors?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other }[], titles?: { title: string, lang?: string, titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other }[], publisher?: string, publicationYear?: number | string, volume?: string, issue?: string, number?: string, numberType?: Article | Chapter | Report | Other, firstPage?: string, lastPage?: string, edition?: string }[], rightsList?: { rights: string, rightsUri?: string, rightsIdentifier?: string, rightsIdentifierScheme?: string, schemeUri?: string, lang?: string }[], descriptions?: { description: string, lang?: string, descriptionType: Abstract | Methods | SeriesInformation | TableOfContents | TechnicalInfo | Other }[], geoLocations?: { geoLocationPlace?: string, geoLocationPoint?: { pointLatitude: number, pointLongitude: number }, geoLocationBox?: { westBoundLongitude: number, eastBoundLongitude: number, southBoundLatitude: number, northBoundLatitude: number }, geoLocationPolygon?: { polygonPoint: { pointLatitude: number, pointLongitude: number }, inPolygonPoint?: { pointLatitude: number, pointLongitude: number } }[] }[], fundingReferences?: { funderName: string, funderIdentifier?: string, funderIdentifierType?: Crossref Funder ID | GRID | ISNI | ROR | Other, schemeUri?: string, awardNumber?: string, awardUri?: string, awardTitle?: string }[], creators?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, lang?: string, nameIdentifiers?: { nameIdentifier: string, nameIdentifierScheme: string, schemeUri?: string }[], affiliation?: (string | { name: string, affiliationIdentifier?: string, affiliationIdentifierScheme?: string, schemeUri?: string })[] }[], titles?: { title: string, lang?: string, titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other }[], publisher?: string | { name: string, lang?: string, publisherIdentifier?: string, publisherIdentifierScheme?: string, schemeUri?: string }, publicationYear?: number | string, types?: { resourceTypeGeneral: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other, resourceType?: string }, url?: string }",
+            "description": "Supply only the fields to replace. Each array replaces that entire property."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: dois, attributes: { doi: string, prefix?: string | null, suffix?: string | null, url?: string | null, publicationYear?: number | string | null, state: draft | registered | findable, publisher?: string | { name?: string | null, publisherIdentifier?: string | null } | null, creators?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, contributors?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, titles?: { title: string, lang?: string | null, titleType?: string | null }[] | null, subjects?: { subject?: string | null, subjectScheme?: string | null }[] | null, descriptions?: { description?: string | null, descriptionType?: string | null }[] | null, types?: { resourceTypeGeneral?: string | null, resourceType?: string | null, bibtex?: string | null, citeproc?: string | null } | null, rightsList?: { rights?: string | null, rightsUri?: string | null }[] | null, relatedIdentifiers?: { relatedIdentifier?: string | null, relatedIdentifierType?: string | null, relationType?: string | null }[] | null, dates?: { date?: string | null, dateType?: string | null }[] | null, created?: string | null, updated?: string | null, registered?: string | null, published?: string | null, version?: string | null, language?: string | null, citationCount?: number | string | null, viewCount?: number | string | null, downloadCount?: number | string | null, referenceCount?: number | string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.deleteDraft",
+      "shortPath": "dois.deleteDraft",
+      "description": "Permanently delete a draft record. DataCite refuses to delete registered or findable DOIs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": false,
+            "type": "string",
+            "description": "Bare DataCite DOI including the registered prefix."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.get",
+      "shortPath": "dois.get",
+      "description": "Read a findable DOI, its creators, resource type, related identifiers, rights and usage counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": false,
+            "type": "string",
+            "description": "Bare DataCite DOI including the registered prefix."
+          },
+          {
+            "key": "publisher",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return structured publisher metadata when available."
+          },
+          {
+            "key": "affiliation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include affiliation identifiers."
+          },
+          {
+            "key": "enriched",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: dois, attributes: { doi: string, prefix?: string | null, suffix?: string | null, url?: string | null, publicationYear?: number | string | null, state?: string | null, publisher?: string | { name?: string | null, publisherIdentifier?: string | null } | null, creators?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, contributors?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, titles?: { title: string, lang?: string | null, titleType?: string | null }[] | null, subjects?: { subject?: string | null, subjectScheme?: string | null }[] | null, descriptions?: { description?: string | null, descriptionType?: string | null }[] | null, types?: { resourceTypeGeneral?: string | null, resourceType?: string | null, bibtex?: string | null, citeproc?: string | null } | null, rightsList?: { rights?: string | null, rightsUri?: string | null }[] | null, relatedIdentifiers?: { relatedIdentifier?: string | null, relatedIdentifierType?: string | null, relationType?: string | null }[] | null, dates?: { date?: string | null, dateType?: string | null }[] | null, created?: string | null, updated?: string | null, registered?: string | null, published?: string | null, version?: string | null, language?: string | null, citationCount?: number | string | null, viewCount?: number | string | null, downloadCount?: number | string | null, referenceCount?: number | string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.getMember",
+      "shortPath": "dois.getMember",
+      "description": "Read a DOI using repository credentials, including drafts and registered records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": false,
+            "type": "string",
+            "description": "Bare DataCite DOI including the registered prefix."
+          },
+          {
+            "key": "publisher",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return structured publisher metadata when available."
+          },
+          {
+            "key": "affiliation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include affiliation identifiers."
+          },
+          {
+            "key": "enriched",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: dois, attributes: { doi: string, prefix?: string | null, suffix?: string | null, url?: string | null, publicationYear?: number | string | null, state: draft | registered | findable, publisher?: string | { name?: string | null, publisherIdentifier?: string | null } | null, creators?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, contributors?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, titles?: { title: string, lang?: string | null, titleType?: string | null }[] | null, subjects?: { subject?: string | null, subjectScheme?: string | null }[] | null, descriptions?: { description?: string | null, descriptionType?: string | null }[] | null, types?: { resourceTypeGeneral?: string | null, resourceType?: string | null, bibtex?: string | null, citeproc?: string | null } | null, rightsList?: { rights?: string | null, rightsUri?: string | null }[] | null, relatedIdentifiers?: { relatedIdentifier?: string | null, relatedIdentifierType?: string | null, relationType?: string | null }[] | null, dates?: { date?: string | null, dateType?: string | null }[] | null, created?: string | null, updated?: string | null, registered?: string | null, published?: string | null, version?: string | null, language?: string | null, citationCount?: number | string | null, viewCount?: number | string | null, downloadCount?: number | string | null, referenceCount?: number | string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.hide",
+      "shortPath": "dois.hide",
+      "description": "Hide a findable DOI from public discovery. Its registered name continues to resolve.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": false,
+            "type": "string",
+            "description": "Bare DataCite DOI including the registered prefix."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: dois, attributes: { doi: string, prefix?: string | null, suffix?: string | null, url?: string | null, publicationYear?: number | string | null, state: draft | registered | findable, publisher?: string | { name?: string | null, publisherIdentifier?: string | null } | null, creators?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, contributors?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, titles?: { title: string, lang?: string | null, titleType?: string | null }[] | null, subjects?: { subject?: string | null, subjectScheme?: string | null }[] | null, descriptions?: { description?: string | null, descriptionType?: string | null }[] | null, types?: { resourceTypeGeneral?: string | null, resourceType?: string | null, bibtex?: string | null, citeproc?: string | null } | null, rightsList?: { rights?: string | null, rightsUri?: string | null }[] | null, relatedIdentifiers?: { relatedIdentifier?: string | null, relatedIdentifierType?: string | null, relationType?: string | null }[] | null, dates?: { date?: string | null, dateType?: string | null }[] | null, created?: string | null, updated?: string | null, registered?: string | null, published?: string | null, version?: string | null, language?: string | null, citationCount?: number | string | null, viewCount?: number | string | null, downloadCount?: number | string | null, referenceCount?: number | string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.publish",
+      "shortPath": "dois.publish",
+      "description": "Make a draft or registered DOI publicly findable, including a previously hidden DOI. Registration is permanent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": false,
+            "type": "string",
+            "description": "Bare DataCite DOI including the registered prefix."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ contentUrl?: string[], language?: string, version?: string, sizes?: string[], formats?: string[], contributors?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, lang?: string, nameIdentifiers?: { nameIdentifier: string, nameIdentifierScheme: string, schemeUri?: string }[], affiliation?: (string | { name: string, affiliationIdentifier?: string, affiliationIdentifierScheme?: string, schemeUri?: string })[], contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other }[], subjects?: { subject: string, subjectScheme?: string, classificationCode?: string, valueUri?: string, schemeUri?: string, lang?: string }[], dates?: { date: string, dateInformation?: string | null, dateType: Accepted | Available | Copyrighted | Collected | Coverage | Created | Issued | Submitted | Updated | Valid | Withdrawn | Other }[], alternateIdentifiers?: { alternateIdentifier: string, alternateIdentifierType: string }[], relatedIdentifiers?: { relatedIdentifier: string, relatedIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id, relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other, resourceTypeGeneral?: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other | null, relatedMetadataScheme?: string, schemeUri?: string, schemeType?: string | null, relationTypeInformation?: string }[], relatedItems?: { relatedItemType: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other, relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other, relatedItemIdentifier?: { relatedItemIdentifier: string, relatedItemIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id, relatedMetadataScheme?: string, schemeURI?: string, schemeType?: string }, relationTypeInformation?: string, creators?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string }[], contributors?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other }[], titles?: { title: string, lang?: string, titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other }[], publisher?: string, publicationYear?: number | string, volume?: string, issue?: string, number?: string, numberType?: Article | Chapter | Report | Other, firstPage?: string, lastPage?: string, edition?: string }[], rightsList?: { rights: string, rightsUri?: string, rightsIdentifier?: string, rightsIdentifierScheme?: string, schemeUri?: string, lang?: string }[], descriptions?: { description: string, lang?: string, descriptionType: Abstract | Methods | SeriesInformation | TableOfContents | TechnicalInfo | Other }[], geoLocations?: { geoLocationPlace?: string, geoLocationPoint?: { pointLatitude: number, pointLongitude: number }, geoLocationBox?: { westBoundLongitude: number, eastBoundLongitude: number, southBoundLatitude: number, northBoundLatitude: number }, geoLocationPolygon?: { polygonPoint: { pointLatitude: number, pointLongitude: number }, inPolygonPoint?: { pointLatitude: number, pointLongitude: number } }[] }[], fundingReferences?: { funderName: string, funderIdentifier?: string, funderIdentifierType?: Crossref Funder ID | GRID | ISNI | ROR | Other, schemeUri?: string, awardNumber?: string, awardUri?: string, awardTitle?: string }[], creators?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, lang?: string, nameIdentifiers?: { nameIdentifier: string, nameIdentifierScheme: string, schemeUri?: string }[], affiliation?: (string | { name: string, affiliationIdentifier?: string, affiliationIdentifierScheme?: string, schemeUri?: string })[] }[], titles?: { title: string, lang?: string, titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other }[], publisher?: string | { name: string, lang?: string, publisherIdentifier?: string, publisherIdentifierScheme?: string, schemeUri?: string }, publicationYear?: number | string, types?: { resourceTypeGeneral: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other, resourceType?: string }, url?: string }",
+            "description": "Supply only the fields to replace. Each array replaces that entire property."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: dois, attributes: { doi: string, prefix?: string | null, suffix?: string | null, url?: string | null, publicationYear?: number | string | null, state: draft | registered | findable, publisher?: string | { name?: string | null, publisherIdentifier?: string | null } | null, creators?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, contributors?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, titles?: { title: string, lang?: string | null, titleType?: string | null }[] | null, subjects?: { subject?: string | null, subjectScheme?: string | null }[] | null, descriptions?: { description?: string | null, descriptionType?: string | null }[] | null, types?: { resourceTypeGeneral?: string | null, resourceType?: string | null, bibtex?: string | null, citeproc?: string | null } | null, rightsList?: { rights?: string | null, rightsUri?: string | null }[] | null, relatedIdentifiers?: { relatedIdentifier?: string | null, relatedIdentifierType?: string | null, relationType?: string | null }[] | null, dates?: { date?: string | null, dateType?: string | null }[] | null, created?: string | null, updated?: string | null, registered?: string | null, published?: string | null, version?: string | null, language?: string | null, citationCount?: number | string | null, viewCount?: number | string | null, downloadCount?: number | string | null, referenceCount?: number | string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.register",
+      "shortPath": "dois.register",
+      "description": "Permanently register a draft DOI without making the metadata findable. DataCite can create a missing DOI.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": false,
+            "type": "string",
+            "description": "Bare DataCite DOI including the registered prefix."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ contentUrl?: string[], language?: string, version?: string, sizes?: string[], formats?: string[], contributors?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, lang?: string, nameIdentifiers?: { nameIdentifier: string, nameIdentifierScheme: string, schemeUri?: string }[], affiliation?: (string | { name: string, affiliationIdentifier?: string, affiliationIdentifierScheme?: string, schemeUri?: string })[], contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other }[], subjects?: { subject: string, subjectScheme?: string, classificationCode?: string, valueUri?: string, schemeUri?: string, lang?: string }[], dates?: { date: string, dateInformation?: string | null, dateType: Accepted | Available | Copyrighted | Collected | Coverage | Created | Issued | Submitted | Updated | Valid | Withdrawn | Other }[], alternateIdentifiers?: { alternateIdentifier: string, alternateIdentifierType: string }[], relatedIdentifiers?: { relatedIdentifier: string, relatedIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id, relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other, resourceTypeGeneral?: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other | null, relatedMetadataScheme?: string, schemeUri?: string, schemeType?: string | null, relationTypeInformation?: string }[], relatedItems?: { relatedItemType: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other, relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other, relatedItemIdentifier?: { relatedItemIdentifier: string, relatedItemIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id, relatedMetadataScheme?: string, schemeURI?: string, schemeType?: string }, relationTypeInformation?: string, creators?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string }[], contributors?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other }[], titles?: { title: string, lang?: string, titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other }[], publisher?: string, publicationYear?: number | string, volume?: string, issue?: string, number?: string, numberType?: Article | Chapter | Report | Other, firstPage?: string, lastPage?: string, edition?: string }[], rightsList?: { rights: string, rightsUri?: string, rightsIdentifier?: string, rightsIdentifierScheme?: string, schemeUri?: string, lang?: string }[], descriptions?: { description: string, lang?: string, descriptionType: Abstract | Methods | SeriesInformation | TableOfContents | TechnicalInfo | Other }[], geoLocations?: { geoLocationPlace?: string, geoLocationPoint?: { pointLatitude: number, pointLongitude: number }, geoLocationBox?: { westBoundLongitude: number, eastBoundLongitude: number, southBoundLatitude: number, northBoundLatitude: number }, geoLocationPolygon?: { polygonPoint: { pointLatitude: number, pointLongitude: number }, inPolygonPoint?: { pointLatitude: number, pointLongitude: number } }[] }[], fundingReferences?: { funderName: string, funderIdentifier?: string, funderIdentifierType?: Crossref Funder ID | GRID | ISNI | ROR | Other, schemeUri?: string, awardNumber?: string, awardUri?: string, awardTitle?: string }[], creators?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, lang?: string, nameIdentifiers?: { nameIdentifier: string, nameIdentifierScheme: string, schemeUri?: string }[], affiliation?: (string | { name: string, affiliationIdentifier?: string, affiliationIdentifierScheme?: string, schemeUri?: string })[] }[], titles?: { title: string, lang?: string, titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other }[], publisher?: string | { name: string, lang?: string, publisherIdentifier?: string, publisherIdentifierScheme?: string, schemeUri?: string }, publicationYear?: number | string, types?: { resourceTypeGeneral: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other, resourceType?: string }, url?: string }",
+            "description": "Supply only the fields to replace. Each array replaces that entire property."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: dois, attributes: { doi: string, prefix?: string | null, suffix?: string | null, url?: string | null, publicationYear?: number | string | null, state: draft | registered | findable, publisher?: string | { name?: string | null, publisherIdentifier?: string | null } | null, creators?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, contributors?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, titles?: { title: string, lang?: string | null, titleType?: string | null }[] | null, subjects?: { subject?: string | null, subjectScheme?: string | null }[] | null, descriptions?: { description?: string | null, descriptionType?: string | null }[] | null, types?: { resourceTypeGeneral?: string | null, resourceType?: string | null, bibtex?: string | null, citeproc?: string | null } | null, rightsList?: { rights?: string | null, rightsUri?: string | null }[] | null, relatedIdentifiers?: { relatedIdentifier?: string | null, relatedIdentifierType?: string | null, relationType?: string | null }[] | null, dates?: { date?: string | null, dateType?: string | null }[] | null, created?: string | null, updated?: string | null, registered?: string | null, published?: string | null, version?: string | null, language?: string | null, citationCount?: number | string | null, viewCount?: number | string | null, downloadCount?: number | string | null, referenceCount?: number | string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.search",
+      "shortPath": "dois.search",
+      "description": "Search published records with field expressions, resource types, dates, repositories or citation and usage thresholds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page number. The first 10,000 records are available by page number."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page, normally 25. Set to zero for totals."
+          },
+          {
+            "key": "publisher",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return structured publisher metadata when available."
+          },
+          {
+            "key": "affiliation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include affiliation identifiers."
+          },
+          {
+            "key": "enriched",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Free text or a DataCite field expression, such as titles.title:climate."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Use 1 to begin cursor paging. Omit page and sort. A cursor cannot be combined with size 0 (totals only). Read page[cursor] from links.next for later pages."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevance | name | -name | created | -created | updated | -updated | published | -published | view-count | -view-count | download-count | -download-count | citation-count | -citation-count"
+          },
+          {
+            "key": "providerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "clientId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "registered",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resourceTypeId",
+            "optional": true,
+            "type": "string",
+            "description": "General resource type such as dataset or software."
+          },
+          {
+            "key": "resourceType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "funderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "affiliationId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string",
+            "description": "ORCID iD of a creator."
+          },
+          {
+            "key": "minCitations",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minReferences",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minViews",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minDownloads",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: dois, attributes: { doi: string, prefix?: string | null, suffix?: string | null, url?: string | null, publicationYear?: number | string | null, state?: string | null, publisher?: string | { name?: string | null, publisherIdentifier?: string | null } | null, creators?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, contributors?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, titles?: { title: string, lang?: string | null, titleType?: string | null }[] | null, subjects?: { subject?: string | null, subjectScheme?: string | null }[] | null, descriptions?: { description?: string | null, descriptionType?: string | null }[] | null, types?: { resourceTypeGeneral?: string | null, resourceType?: string | null, bibtex?: string | null, citeproc?: string | null } | null, rightsList?: { rights?: string | null, rightsUri?: string | null }[] | null, relatedIdentifiers?: { relatedIdentifier?: string | null, relatedIdentifierType?: string | null, relationType?: string | null }[] | null, dates?: { date?: string | null, dateType?: string | null }[] | null, created?: string | null, updated?: string | null, registered?: string | null, published?: string | null, version?: string | null, language?: string | null, citationCount?: number | string | null, viewCount?: number | string | null, downloadCount?: number | string | null, referenceCount?: number | string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number | string, totalPages?: number | string | null, page?: number | string | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.searchMember",
+      "shortPath": "dois.searchMember",
+      "description": "Search the Member API with a DOI state filter. Use clientId to restrict results to a repository.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page number. The first 10,000 records are available by page number."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page, normally 25. Set to zero for totals."
+          },
+          {
+            "key": "publisher",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return structured publisher metadata when available."
+          },
+          {
+            "key": "affiliation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include affiliation identifiers."
+          },
+          {
+            "key": "enriched",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Free text or a DataCite field expression, such as titles.title:climate."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Use 1 to begin cursor paging. Omit page and sort. A cursor cannot be combined with size 0 (totals only). Read page[cursor] from links.next for later pages."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevance | name | -name | created | -created | updated | -updated | published | -published | view-count | -view-count | download-count | -download-count | citation-count | -citation-count"
+          },
+          {
+            "key": "providerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "clientId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "registered",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resourceTypeId",
+            "optional": true,
+            "type": "string",
+            "description": "General resource type such as dataset or software."
+          },
+          {
+            "key": "resourceType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "funderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "affiliationId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string",
+            "description": "ORCID iD of a creator."
+          },
+          {
+            "key": "minCitations",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minReferences",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minViews",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minDownloads",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "draft | registered | findable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: dois, attributes: { doi: string, prefix?: string | null, suffix?: string | null, url?: string | null, publicationYear?: number | string | null, state: draft | registered | findable, publisher?: string | { name?: string | null, publisherIdentifier?: string | null } | null, creators?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, contributors?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, titles?: { title: string, lang?: string | null, titleType?: string | null }[] | null, subjects?: { subject?: string | null, subjectScheme?: string | null }[] | null, descriptions?: { description?: string | null, descriptionType?: string | null }[] | null, types?: { resourceTypeGeneral?: string | null, resourceType?: string | null, bibtex?: string | null, citeproc?: string | null } | null, rightsList?: { rights?: string | null, rightsUri?: string | null }[] | null, relatedIdentifiers?: { relatedIdentifier?: string | null, relatedIdentifierType?: string | null, relationType?: string | null }[] | null, dates?: { date?: string | null, dateType?: string | null }[] | null, created?: string | null, updated?: string | null, registered?: string | null, published?: string | null, version?: string | null, language?: string | null, citationCount?: number | string | null, viewCount?: number | string | null, downloadCount?: number | string | null, referenceCount?: number | string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number | string, totalPages?: number | string | null, page?: number | string | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.dois.update",
+      "shortPath": "dois.update",
+      "description": "Replace selected DOI metadata properties or its landing page. A missing DOI may be created as a draft.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": false,
+            "type": "string",
+            "description": "Bare DataCite DOI including the registered prefix."
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ contentUrl?: string[], language?: string, version?: string, sizes?: string[], formats?: string[], contributors?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, lang?: string, nameIdentifiers?: { nameIdentifier: string, nameIdentifierScheme: string, schemeUri?: string }[], affiliation?: (string | { name: string, affiliationIdentifier?: string, affiliationIdentifierScheme?: string, schemeUri?: string })[], contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other }[], subjects?: { subject: string, subjectScheme?: string, classificationCode?: string, valueUri?: string, schemeUri?: string, lang?: string }[], dates?: { date: string, dateInformation?: string | null, dateType: Accepted | Available | Copyrighted | Collected | Coverage | Created | Issued | Submitted | Updated | Valid | Withdrawn | Other }[], alternateIdentifiers?: { alternateIdentifier: string, alternateIdentifierType: string }[], relatedIdentifiers?: { relatedIdentifier: string, relatedIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id, relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other, resourceTypeGeneral?: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other | null, relatedMetadataScheme?: string, schemeUri?: string, schemeType?: string | null, relationTypeInformation?: string }[], relatedItems?: { relatedItemType: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other, relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other, relatedItemIdentifier?: { relatedItemIdentifier: string, relatedItemIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id, relatedMetadataScheme?: string, schemeURI?: string, schemeType?: string }, relationTypeInformation?: string, creators?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string }[], contributors?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other }[], titles?: { title: string, lang?: string, titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other }[], publisher?: string, publicationYear?: number | string, volume?: string, issue?: string, number?: string, numberType?: Article | Chapter | Report | Other, firstPage?: string, lastPage?: string, edition?: string }[], rightsList?: { rights: string, rightsUri?: string, rightsIdentifier?: string, rightsIdentifierScheme?: string, schemeUri?: string, lang?: string }[], descriptions?: { description: string, lang?: string, descriptionType: Abstract | Methods | SeriesInformation | TableOfContents | TechnicalInfo | Other }[], geoLocations?: { geoLocationPlace?: string, geoLocationPoint?: { pointLatitude: number, pointLongitude: number }, geoLocationBox?: { westBoundLongitude: number, eastBoundLongitude: number, southBoundLatitude: number, northBoundLatitude: number }, geoLocationPolygon?: { polygonPoint: { pointLatitude: number, pointLongitude: number }, inPolygonPoint?: { pointLatitude: number, pointLongitude: number } }[] }[], fundingReferences?: { funderName: string, funderIdentifier?: string, funderIdentifierType?: Crossref Funder ID | GRID | ISNI | ROR | Other, schemeUri?: string, awardNumber?: string, awardUri?: string, awardTitle?: string }[], creators?: { name: string, nameType?: Personal | Organizational, givenName?: string, familyName?: string, lang?: string, nameIdentifiers?: { nameIdentifier: string, nameIdentifierScheme: string, schemeUri?: string }[], affiliation?: (string | { name: string, affiliationIdentifier?: string, affiliationIdentifierScheme?: string, schemeUri?: string })[] }[], titles?: { title: string, lang?: string, titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other }[], publisher?: string | { name: string, lang?: string, publisherIdentifier?: string, publisherIdentifierScheme?: string, schemeUri?: string }, publicationYear?: number | string, types?: { resourceTypeGeneral: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other, resourceType?: string }, url?: string }",
+            "description": "Supply only the fields to replace. Each array replaces that entire property."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: dois, attributes: { doi: string, prefix?: string | null, suffix?: string | null, url?: string | null, publicationYear?: number | string | null, state: draft | registered | findable, publisher?: string | { name?: string | null, publisherIdentifier?: string | null } | null, creators?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, contributors?: { name?: string | null, givenName?: string | null, familyName?: string | null, nameType?: string | null, nameIdentifiers?: { nameIdentifier?: string | null, nameIdentifierScheme?: string | null, schemeUri?: string | null }[] | null, affiliation?: (string | { name?: string | null, affiliationIdentifier?: string | null })[] | null }[] | null, titles?: { title: string, lang?: string | null, titleType?: string | null }[] | null, subjects?: { subject?: string | null, subjectScheme?: string | null }[] | null, descriptions?: { description?: string | null, descriptionType?: string | null }[] | null, types?: { resourceTypeGeneral?: string | null, resourceType?: string | null, bibtex?: string | null, citeproc?: string | null } | null, rightsList?: { rights?: string | null, rightsUri?: string | null }[] | null, relatedIdentifiers?: { relatedIdentifier?: string | null, relatedIdentifierType?: string | null, relationType?: string | null }[] | null, dates?: { date?: string | null, dateType?: string | null }[] | null, created?: string | null, updated?: string | null, registered?: string | null, published?: string | null, version?: string | null, language?: string | null, citationCount?: number | string | null, viewCount?: number | string | null, downloadCount?: number | string | null, referenceCount?: number | string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.prefixes.clients",
+      "shortPath": "prefixes.clients",
+      "description": "Find prefix assignments for a repository or identify linked repositories by prefix.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page number. The first 10,000 records are available by page number."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page, normally 25. Set to zero for totals."
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "clientId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: client-prefixes, attributes: { created?: string | null, updated?: string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number | string, totalPages?: number | string | null, page?: number | string | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.prefixes.get",
+      "shortPath": "prefixes.get",
+      "description": "Read one DOI prefix and its public relationships.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prefix",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: prefixes, attributes: { prefix?: string | null, created?: string | null, updated?: string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.prefixes.list",
+      "shortPath": "prefixes.list",
+      "description": "List DOI prefixes by creation year and repository assignment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page number. The first 10,000 records are available by page number."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page, normally 25. Set to zero for totals."
+          },
+          {
+            "key": "year",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "with-repository | without-repository | unassigned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: prefixes, attributes: { prefix?: string | null, created?: string | null, updated?: string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number | string, totalPages?: number | string | null, page?: number | string | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.prefixes.providers",
+      "shortPath": "prefixes.providers",
+      "description": "Find prefix assignments for a member or consortium or identify linked members by prefix.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page number. The first 10,000 records are available by page number."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page, normally 25. Set to zero for totals."
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "providerId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: provider-prefixes, attributes: { created?: string | null, updated?: string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number | string, totalPages?: number | string | null, page?: number | string | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.providers.get",
+      "shortPath": "providers.get",
+      "description": "Read one member or consortium and its public relationships.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: providers, attributes: { name: string, symbol?: string | null, created?: string | null, updated?: string | null, website?: string | null, rorId?: string | null, region?: string | null, country?: string | null, memberType?: string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datacite.api.providers.search",
+      "shortPath": "providers.search",
+      "description": "Search member organizations by name, consortium or creation year.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page number. The first 10,000 records are available by page number."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page, normally 25. Set to zero for totals."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "year",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevance | name | -name | created | -created"
+          },
+          {
+            "key": "consortiumId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: providers, attributes: { name: string, symbol?: string | null, created?: string | null, updated?: string | null, website?: string | null, rorId?: string | null, region?: string | null, country?: string | null, memberType?: string | null }, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ total: number | string, totalPages?: number | string | null, page?: number | string | null }"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ self?: string | null, next?: string | null, related?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,222 @@
+---
+title: "SurveySparrow API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "SurveySparrow API reference for Audit Logs: 5 `surveysparrow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SurveySparrow API reference](/plugins/surveysparrow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`auditLogs.get`
+
+Get one audit log entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.auditLogs.get({ id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of audit log |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## list
+
+`auditLogs.list`
+
+List who changed what in the account. Filter by event or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.auditLogs.list({ event_type: 'SURVEY_CREATED', start_date: '2026-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `SURVEY_CREATED \| SURVEY_EDITED \| SURVEY_DELETED \| THEME_ADDED \| THEME_EDITED \| THEME_DELETED \| USER_CREATED \| USER_DELETED \| USER_EDITED \| CONTACT_CREATED \| CONTACT_UPDATED \| CONTACT_DELETED \| CONTACT_PROPERTY_CREATED \| CONTACT_PROPERTY_EDITED \| CONTACT_PROPERTY_DELETED \| WORKSPACE_CREATED \| WORKSPACE_DELETED \| WORKSPACE_EDITED \| SYNC_DEVICES \| SURVEY_RESPONSE_IMPORT \| SURVEY_RESPONSE_DELETION \| SURVEY_CLOSED \| SURVEY_RESTORED \| SURVEY_OWNERSHIP_TRANSFER \| FOLDER_USER_ACCESS_GRANT \| FOLDER_USER_ACCESS_REMOVE \| FOLDER_TEAM_ACCESS_GRANT \| FOLDER_TEAM_ACCESS_REMOVE \| SURVEY_MOVED \| SURVEY_PASSWORD_CREATED \| SURVEY_PASSWORD_DELETED \| SURVEY_PASSWORD_EDITED \| QUESTION_CATALOG_CREATED \| QUESTION_CATALOG_DELETED \| LOGIN \| LOGOUT \| TICKET_TEMPLATE_CREATED \| TICKET_TEMPLATE_UPDATED \| TICKET_TEMPLATE_DELETED \| SANDBOX_SURVEY_CLONED_TO_SANDBOX \| SANDBOX_SURVEY_CLONED_TO_MAIN \| SANDBOX_BULK_CLONE_TO_SANDBOX \| SANDBOX_ACCOUNT_CREATED \| SANDBOX_USERS_ADDED \| SANDBOX_SURVEY_SYNCED \| SANDBOX_CLONE_WITHIN_SANDBOX \| SANDBOX_BULK_CLONE_WITHIN_SANDBOX \| SANDBOX_SURVEY_CLONED_IMPORT \| SANDBOX_BULK_CLONED_IMPORT \| SANDBOX_MIGRATE_FROM_LABS \| FIREWALL_RULE_CREATED \| FIREWALL_RULE_UPDATED \| FIREWALL_RULE_DELETED \| CUSTOM_RESPONSE_RATE_SWITCHED \| CUSTOM_METRIC_CREATED \| CUSTOM_METRIC_UPDATED \| CUSTOM_METRIC_DELETED \| SURVEY_FOLDER_MOVED \| PRIMARY_ID_CONTACT_CREATED \| PRIMARY_ID_CONTACT_UPDATED \| PRIMARY_ID_CONTACT_MIGRATION_STARTED \| PRIMARY_ID_CONTACT_RESOLUTION_SUBMITTED \| PRIMARY_ID_CONTACT_MIGRATION_REVERTED \| PRIMARY_ID_CONTACT_BACKUP_INITIATED \| TARGET_ADDED \| TARGET_EDITED \| TARGET_DELETED` | No | type of audit logs |
+| `page` | `number` | No | The page number to start searching audit logs. Default page number is 1 |
+| `limit` | `number` | No | The maximum number of audit logs response per page. Defaults is 100 if not provided. Maximum allowed value is 500. |
+| `start_date` | `string \| string` | No | Start date of data range |
+| `end_date` | `string \| string` | No | End date of data range |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_next_page` | `boolean` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  event?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptions
+
+`auditLogs.listSubscriptions`
+
+List the addresses that audit events are sent to. Header values are masked.
+
+**Risk:** `read`
+
+```ts
+await corsair.surveysparrow.api.auditLogs.listSubscriptions({ limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `SURVEY_CREATED \| SURVEY_EDITED \| SURVEY_DELETED \| THEME_ADDED \| THEME_EDITED \| THEME_DELETED \| USER_CREATED \| USER_DELETED \| USER_EDITED \| CONTACT_CREATED \| CONTACT_UPDATED \| CONTACT_DELETED \| CONTACT_PROPERTY_CREATED \| CONTACT_PROPERTY_EDITED \| CONTACT_PROPERTY_DELETED \| WORKSPACE_CREATED \| WORKSPACE_DELETED \| WORKSPACE_EDITED \| SYNC_DEVICES \| SURVEY_RESPONSE_IMPORT \| SURVEY_RESPONSE_DELETION \| SURVEY_CLOSED \| SURVEY_RESTORED \| SURVEY_OWNERSHIP_TRANSFER \| FOLDER_USER_ACCESS_GRANT \| FOLDER_USER_ACCESS_REMOVE \| FOLDER_TEAM_ACCESS_GRANT \| FOLDER_TEAM_ACCESS_REMOVE \| SURVEY_MOVED \| SURVEY_PASSWORD_CREATED \| SURVEY_PASSWORD_DELETED \| SURVEY_PASSWORD_EDITED \| QUESTION_CATALOG_CREATED \| QUESTION_CATALOG_DELETED \| LOGIN \| LOGOUT \| TICKET_TEMPLATE_CREATED \| TICKET_TEMPLATE_UPDATED \| TICKET_TEMPLATE_DELETED \| SANDBOX_SURVEY_CLONED_TO_SANDBOX \| SANDBOX_SURVEY_CLONED_TO_MAIN \| SANDBOX_BULK_CLONE_TO_SANDBOX \| SANDBOX_ACCOUNT_CREATED \| SANDBOX_USERS_ADDED \| SANDBOX_SURVEY_SYNCED \| SANDBOX_CLONE_WITHIN_SANDBOX \| SANDBOX_BULK_CLONE_WITHIN_SANDBOX \| SANDBOX_SURVEY_CLONED_IMPORT \| SANDBOX_BULK_CLONED_IMPORT \| SANDBOX_MIGRATE_FROM_LABS \| FIREWALL_RULE_CREATED \| FIREWALL_RULE_UPDATED \| FIREWALL_RULE_DELETED \| CUSTOM_RESPONSE_RATE_SWITCHED \| CUSTOM_METRIC_CREATED \| CUSTOM_METRIC_UPDATED \| CUSTOM_METRIC_DELETED \| SURVEY_FOLDER_MOVED \| PRIMARY_ID_CONTACT_CREATED \| PRIMARY_ID_CONTACT_UPDATED \| PRIMARY_ID_CONTACT_MIGRATION_STARTED \| PRIMARY_ID_CONTACT_RESOLUTION_SUBMITTED \| PRIMARY_ID_CONTACT_MIGRATION_REVERTED \| PRIMARY_ID_CONTACT_BACKUP_INITIATED \| TARGET_ADDED \| TARGET_EDITED \| TARGET_DELETED` | No | Type of the event |
+| `page` | `number` | No | The page number to start searching audit log event. Default page number is 1 |
+| `limit` | `number` | No | The maximum number of audit log event response per page. Defaults is 50 if not provided. Maximum allowed value is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  event?: string | null,
+  url?: string | null,
+  http_method?: string | null,
+  headers?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribe
+
+`auditLogs.subscribe`
+
+Send audit events of the account to an address from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.auditLogs.subscribe({
+	body: {
+		events: [{ name: 'SURVEY_CREATED' }],
+		http_method: 'POST',
+		url: 'https://example.com/audit',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  events: {
+    name: SURVEY_CREATED | SURVEY_EDITED | SURVEY_DELETED | THEME_ADDED | THEME_EDITED | THEME_DELETED | USER_CREATED | USER_DELETED | USER_EDITED | CONTACT_CREATED | CONTACT_UPDATED | CONTACT_DELETED | CONTACT_PROPERTY_CREATED | CONTACT_PROPERTY_EDITED | CONTACT_PROPERTY_DELETED | WORKSPACE_CREATED | WORKSPACE_DELETED | WORKSPACE_EDITED | SYNC_DEVICES | SURVEY_RESPONSE_IMPORT | SURVEY_RESPONSE_DELETION | SURVEY_CLOSED | SURVEY_RESTORED | SURVEY_OWNERSHIP_TRANSFER | FOLDER_USER_ACCESS_GRANT | FOLDER_USER_ACCESS_REMOVE | FOLDER_TEAM_ACCESS_GRANT | FOLDER_TEAM_ACCESS_REMOVE | SURVEY_MOVED | SURVEY_PASSWORD_CREATED | SURVEY_PASSWORD_DELETED | SURVEY_PASSWORD_EDITED | QUESTION_CATALOG_CREATED | QUESTION_CATALOG_DELETED | LOGIN | LOGOUT | TICKET_TEMPLATE_CREATED | TICKET_TEMPLATE_UPDATED | TICKET_TEMPLATE_DELETED | SANDBOX_SURVEY_CLONED_TO_SANDBOX | SANDBOX_SURVEY_CLONED_TO_MAIN | SANDBOX_BULK_CLONE_TO_SANDBOX | SANDBOX_ACCOUNT_CREATED | SANDBOX_USERS_ADDED | SANDBOX_SURVEY_SYNCED | SANDBOX_CLONE_WITHIN_SANDBOX | SANDBOX_BULK_CLONE_WITHIN_SANDBOX | SANDBOX_SURVEY_CLONED_IMPORT | SANDBOX_BULK_CLONED_IMPORT | SANDBOX_MIGRATE_FROM_LABS | FIREWALL_RULE_CREATED | FIREWALL_RULE_UPDATED | FIREWALL_RULE_DELETED | CUSTOM_RESPONSE_RATE_SWITCHED | CUSTOM_METRIC_CREATED | CUSTOM_METRIC_UPDATED | CUSTOM_METRIC_DELETED | SURVEY_FOLDER_MOVED | PRIMARY_ID_CONTACT_CREATED | PRIMARY_ID_CONTACT_UPDATED | PRIMARY_ID_CONTACT_MIGRATION_STARTED | PRIMARY_ID_CONTACT_RESOLUTION_SUBMITTED | PRIMARY_ID_CONTACT_MIGRATION_REVERTED | PRIMARY_ID_CONTACT_BACKUP_INITIATED | TARGET_ADDED | TARGET_EDITED | TARGET_DELETED
+  }[],
+  http_method: GET | PUT | POST | DELETE,
+  url: string,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  event?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsubscribe
+
+`auditLogs.unsubscribe`
+
+Stop sending an audit event to its address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveysparrow.api.auditLogs.unsubscribe({ id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of event to be deleted |
+
+
+
+**Output:** `null`
+
+
+---
+

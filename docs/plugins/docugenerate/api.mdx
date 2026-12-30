@@ -1,0 +1,674 @@
+---
+title: "DocuGenerate API reference"
+sidebarTitle: "API"
+description: "API reference for the DocuGenerate plugin in Corsair: every `docugenerate.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Documents
+
+### delete
+
+`documents.delete`
+
+Permanently delete a stored generated document by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docugenerate.api.documents.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the document. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### generate
+
+`documents.generate`
+
+Generate a document from a template and either inline `data` (JSON) or a spreadsheet `file`; a `file` is sent as multipart automatically. By default DocuGenerate stores the document and the result is its metadata. Set `return_binary: true` to get the file itself as base64 without storing it in DocuGenerate; files up to 50 MiB come back inline, and a host that keeps files may return a `fileId` instead. If no file comes back, the result carries `fileUnavailable`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docugenerate.api.documents.generate({
+	template_id: 'sample-template',
+	data: { Name: 'Example Company' },
+	output_format: '.pdf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | ID of the template to use for generating the document. |
+| `data` | `object[] \| object` | No | Data that will be used to generate documents based on the template.&lt;br&gt;The expected format is an array of JSON objects or a single JSON object.&lt;br&gt;A document will be generated for each object by replacing the tags from the template with the object's values.&lt;br&gt;Either the `data` or `file` parameter may be provided in the request. |
+| `file` | `string \| object \| custom` | No | Data file in the `.xlsx`, `.xls`, `.ods`, `.csv` or `.tsv` format.&lt;br&gt;A document will be generated for each row in the file by replacing the tags from the template with the row's values.&lt;br&gt;Either the `data` or `file` parameter may be provided in the request. |
+| `sheet` | `string` | No | If a spreadsheet `file` is uploaded, this parameter represents the name of the sheet to be used to extract the data from.&lt;br&gt;If the `sheet` value is not specified, then the first sheet in the spreadsheet will be used. |
+| `name` | `string` | No | The document’s name. If not provided, it will be initialized with the template’s name.&lt;br&gt;This is a logical name for identifying the document and is different from the `output_name` which specifies the filename of the generated document. |
+| `output_name` | `string` | No | The filename without extension of the generated document. If not provided, it will be initialized based on the document’s name.&lt;br&gt;For example, if `output_name`=`invoice` and `output_format`=`.pdf` then the filename of the generated document will be `invoice.pdf`. |
+| `output_format` | `.docx \| .doc \| .odt \| .txt \| .html \| .png \| .pdf \| .pdf/a-1b \| .pdf/a-2b \| .pdf/a-3b` | No | Output format of the generated document. If no format is specified, then the default format is `.docx`.&lt;br&gt;The supported formats are `.docx`, `.doc`, `.odt`, `.txt`, `.html`, `.png`, `.pdf`, `.pdf/a-1b`, `.pdf/a-2b` and `.pdf/a-3b`.&lt;br&gt;If the format is `.png`, then only the first page is exported. This is useful for generating document thumbnails for example.&lt;br&gt;The `.pdf/a-1b`, `.pdf/a-2b` and `.pdf/a-3b` formats allow selecting the PDF/A version for archival purposes. |
+| `output_quality` | `number` | No | Specifies the quality of the generated document if `output_format` is `.pdf` (or a PDF/A version) or `.png`. A higher value results in higher quality and file size.&lt;br&gt;The lower the value, the less good is the image compression quality and the bigger is the file size. The minimum value is `1`.&lt;br&gt;The higher the value, the better is the image compression quality and the smaller is the file size. The maximum value is `100`, which is also the default. |
+| `single_file` | `boolean` | No | If the flag is `true`, then all the generated documents will be combined in a single file with the `output_format` format.&lt;br&gt;If the flag is `false`, then for each data item a separate document will be generated with the `output_format` format and the all the files will be included in a `.zip` archive.&lt;br&gt;The flag is ignored if there is only one data item, so to generate a `.zip` archive multiple data items are required. By default, the flag value is `true`. |
+| `page_break` | `boolean` | No | Flag indicating whether to add a page break in the document after each data row. The default value is `true`.&lt;br&gt;The flag only applies if `single_file` is `true`. |
+| `merge_with` | `string \| string[]` | No | PDF file(s) to be merged at the end of the generated document, specified as a URL or a Base64-encoded data URI, or an array of such values.&lt;br&gt;If any document specified by a URL is not found or is not a PDF file, then that file will be ignored.&lt;br&gt;If the flag `single_file` is `false`, then the PDF file(s) are merged at the end of each generated document.&lt;br&gt;If multiple files are provided, they will be merged in the order they appear in the array.&lt;br&gt;This parameter is only applicable if `output_format` is `.pdf` (or a PDF/A version). |
+| `attach` | `string \| string[]` | No | File(s) to be attached to the generated document, specified as a URL or a Base64-encoded data URI, or an array of such values.&lt;br&gt;If a URL is provided, the filename will be automatically determined from the URL.&lt;br&gt;If a data URI is used, the filename can be specified with the `name` property in the URI (e.g., `data:text/xml;name=invoice.xml;base64,...`).&lt;br&gt;If no filename is specified in the data URI, the file will be named `attachment` with an extension matching the MIME type (e.g., `attachment.xml` for `text/xml`).&lt;br&gt;If the flag `single_file` is `false`, then the file(s) are attached to each generated document.&lt;br&gt;If multiple files are provided, they will be attached in the order they appear in the array.&lt;br&gt;This parameter is only applicable if `output_format` is `.pdf` (or a PDF/A version). |
+| `return_binary` | `boolean` | No | Return the generated file as base64 and avoid storing it in DocuGenerate. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[] | {
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
+  response?: any
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  id?: string | null,
+  template_id?: string | null,
+  created?: number | null,
+  name?: string | null,
+  data_length?: number | null,
+  filename?: string | null,
+  format?: string | null,
+  document_uri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`documents.get`
+
+Fetch a generated document’s metadata by ID. Use download to retrieve the document bytes.
+
+**Risk:** `read`
+
+```ts
+await corsair.docugenerate.api.documents.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the document. |
+| `download` | `boolean` | No | Return the stored source file as base64. The download flag stays in Corsair. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed | not_returned
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  id?: string | null,
+  template_id?: string | null,
+  created?: number | null,
+  name?: string | null,
+  data_length?: number | null,
+  filename?: string | null,
+  format?: string | null,
+  document_uri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`documents.list`
+
+List all documents generated from the template `template_id`. The `template_id` should be provided as a query parameter. Results are ordered by the `created` time in descending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.docugenerate.api.documents.list({ template_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | ID of the template that was used to generate the documents. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed | not_returned
+} | {
+  id?: string | null,
+  template_id?: string | null,
+  created?: number | null,
+  name?: string | null,
+  data_length?: number | null,
+  filename?: string | null,
+  format?: string | null,
+  document_uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`documents.update`
+
+Rename a generated document by ID without regenerating the file.
+
+**Risk:** `write`
+
+```ts
+await corsair.docugenerate.api.documents.update({ id: 'doc_8f2k1x9q', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the document. |
+| `name` | `string` | Yes | The document’s name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
+  response?: any
+} | {
+  id?: string | null,
+  template_id?: string | null,
+  created?: number | null,
+  name?: string | null,
+  data_length?: number | null,
+  filename?: string | null,
+  format?: string | null,
+  document_uri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Templates
+
+### create
+
+`templates.create`
+
+Create a template from a `.docx`, `.doc`, `.odt`, `.rtf`, `.txt` or `.sql` file. Make sure to use the `multipart/form-data` content type when making the request. This is required for submitting the binary `file` containing the template.
+
+**Risk:** `write`
+
+```ts
+await corsair.docugenerate.api.templates.create({
+	file: { base64: 'SGVsbG8gW05hbWVdIQo=', filename: 'template.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | Template file in the `.docx`, `.doc`, `.odt`, `.rtf`, `.txt` or `.sql` format. |
+| `name` | `string` | No | The template’s name. If not provided, it will be initialized with the name of the uploaded template file. |
+| `delimiters` | `object` | No | Delimiters used to detect the tags. If not provided, they will be determined automatically.&lt;br&gt;For example, if the tags defined in the template are `[Name]`, `[Address]`, etc., then the left delimiter is `[` and the right delimiter is `]`. |
+| `folder` | `string[]` | No | The template folder, defined as an ordered array of folder names from root to leaf.&lt;br&gt;Any folders in the path that don't exist will be created automatically. If not provided, the template will be created without a folder.&lt;br&gt;For example, if the folder is `['Legal', 'Contracts']`, the template will be placed in the `Legal` &gt; `Contracts` folder. |
+| `region` | `us \| eu \| uk \| au` | No | The physical location where the template and its generated documents are stored.&lt;br&gt;This value is optional. If omitted, the account's default region will be used.&lt;br&gt;Possible values are `us` (United States), `eu` (European Union), `uk` (United Kingdom), and `au` (Australia). |
+| `enhanced_syntax` | `boolean` | No | Flag to determine if nested properties of objects and logical & mathematical operators can be used for this template. The default value is `false`.&lt;br&gt;Enabling this flag make it possible to use tags like `[item.name]` in the template, where `item` is an object containing the `name` property. |
+| `versioning_enabled` | `boolean` | No | Flag to enable template file versioning, preserving previous versions when a new file is uploaded.&lt;br&gt;The default value is `true` if the versioning feature is available, otherwise the default value is `false`.&lt;br&gt;The template versioning feature is available only with the Premium and Business plans. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="delimiters full type">
+
+```text
+{
+  left?: string,
+  right?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
+  response?: any
+} | {
+  id?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  name?: string | null,
+  page_count?: number | null,
+  delimiters?: {
+    left?: string | null,
+    right?: string | null
+  } | null,
+  tags?: {
+    valid?: (string | {
+    })[] | null,
+    invalid?: string[] | null
+  } | null,
+  filename?: string | null,
+  format?: string | null,
+  region?: string | null,
+  template_uri?: string | null,
+  preview_uri?: string | null,
+  image_uri?: string | null,
+  enhanced_syntax?: boolean | null,
+  versioning_enabled?: boolean | null,
+  folder?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`templates.delete`
+
+Permanently delete the saved template and stop using it to generate documents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docugenerate.api.templates.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`templates.get`
+
+Fetch the template definition and its tags by ID. Use download to retrieve the source template.
+
+**Risk:** `read`
+
+```ts
+await corsair.docugenerate.api.templates.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the template. |
+| `download` | `boolean` | No | Return the stored source file as base64. The download flag stays in Corsair. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed | not_returned
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  id?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  name?: string | null,
+  page_count?: number | null,
+  delimiters?: {
+    left?: string | null,
+    right?: string | null
+  } | null,
+  tags?: {
+    valid?: (string | {
+    })[] | null,
+    invalid?: string[] | null
+  } | null,
+  filename?: string | null,
+  format?: string | null,
+  region?: string | null,
+  template_uri?: string | null,
+  preview_uri?: string | null,
+  image_uri?: string | null,
+  enhanced_syntax?: boolean | null,
+  versioning_enabled?: boolean | null,
+  folder?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`templates.list`
+
+List all templates, ordered by the `created` time in descending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.docugenerate.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `string[]` | No | Filter templates by folder, defined as an ordered array of folder names from root to leaf.&lt;br&gt;For example, `?folder=Legal&folder=Contracts` returns templates from the `Legal > Contracts` folder. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed | not_returned
+} | {
+  id?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  name?: string | null,
+  page_count?: number | null,
+  delimiters?: {
+    left?: string | null,
+    right?: string | null
+  } | null,
+  tags?: {
+    valid?: (string | {
+    })[] | null,
+    invalid?: string[] | null
+  } | null,
+  filename?: string | null,
+  format?: string | null,
+  region?: string | null,
+  template_uri?: string | null,
+  preview_uri?: string | null,
+  image_uri?: string | null,
+  enhanced_syntax?: boolean | null,
+  versioning_enabled?: boolean | null,
+  folder?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`templates.update`
+
+Change template settings or replace the uploaded source file by ID. Replacing delimiters rereads the template tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.docugenerate.api.templates.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the template. |
+| `file` | `string \| object \| custom` | No | Template file in the `.docx`, `.doc`, `.odt`, `.rtf`, `.txt` or `.sql` format.&lt;br&gt;If provided, the new template will be processed and will replace the current template.&lt;br&gt;Unless specified explicitely, the current template delimiters will be used for processing. |
+| `name` | `string` | No | The template’s name. If provided, it will be override the current name of the template. |
+| `delimiters` | `object` | No | Delimiters used to detect the tags. If provided, the template will be re-processed to determine the tags based on the new delimiters. |
+| `folder` | `string[]` | No | The template folder, defined as an ordered array of folder names from root to leaf.&lt;br&gt;Any folders in the path that don't exist will be created automatically.&lt;br&gt;Pass an empty array `[]` to move the template out of any folder. |
+| `region` | `us \| eu \| uk \| au` | No | The physical location where the template and its generated documents are stored.&lt;br&gt;If the specified region is different from the current template's region, the template will be moved to the new region.&lt;br&gt;Documents generated after the change will be stored in the new region, while existing documents will remain unaffected.&lt;br&gt;Possible values are `us` (United States), `eu` (European Union), `uk` (United Kingdom), and `au` (Australia). |
+| `enhanced_syntax` | `boolean` | No | Flag to determine if nested properties of objects and logical & mathematical operators can be used for this template.&lt;br&gt;Enabling this flag make it possible to use tags like `[item.name]` in the template, where `item` is an object containing the `name` property. |
+| `versioning_enabled` | `boolean` | No | Flag to enable template file versioning, preserving previous versions when a new file is uploaded.&lt;br&gt;The template versioning feature is available only with the Premium and Business plans. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="delimiters full type">
+
+```text
+{
+  left?: string,
+  right?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  fileUnavailable?: over_limit | transfer_failed | not_returned,
+  response?: any
+} | {
+  id?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  name?: string | null,
+  page_count?: number | null,
+  delimiters?: {
+    left?: string | null,
+    right?: string | null
+  } | null,
+  tags?: {
+    valid?: (string | {
+    })[] | null,
+    invalid?: string[] | null
+  } | null,
+  filename?: string | null,
+  format?: string | null,
+  region?: string | null,
+  template_uri?: string | null,
+  preview_uri?: string | null,
+  image_uri?: string | null,
+  enhanced_syntax?: boolean | null,
+  versioning_enabled?: boolean | null,
+  folder?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

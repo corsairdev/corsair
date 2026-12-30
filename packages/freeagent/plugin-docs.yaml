@@ -1,7 +1,7 @@
 displayName: FreeAgent
 description: Manage FreeAgent company accounting, contacts, invoices, estimates, expenses, banking, tax, payroll, users, and time records through the OAuth 2.0 REST API.
 domain: freeagent.com
-recommendedAuth: oauth_2
+recommendedAuth: managed
 examples:
   read:
     path: contacts.list
@@ -1123,17 +1123,12 @@ apiNotes:
     alternate multipart file-upload mode is not exposed. FreeAgent can answer
     200 before the transactions appear, so check them with bankTransactions.list
     for the same bank account before treating the import as done.
-overviewNote: >-
-  Connect a FreeAgent OAuth 2.0 app (client ID and secret from dev.freeagent.com).
-  Access tokens last an hour and refresh automatically. Pass sandbox: true to use
-  api.sandbox.freeagent.com for both OAuth and the API. Route coverage and all
-  unresolved or excluded contracts are listed in the package README; coverage
-  remains partial and is not a claim of full API coverage. Three published paths
-  are typos that answer 404 on the sandbox, so the plugin uses the working ones:
-  tasks delete (DELETE /v2/tasks/:id, not /v2/users/:id), price list item delete
-  and bank transaction delete (plural paths). Timeslips batch-create is withheld
-  because its response is undocumented. The Bills and Expenses docs omit Monthly
-  from their recurring enums, so their input schemas enforce only those published
-  values and do not claim Monthly support. The separate Recurring Invoices resource
-  documents Monthly. The Accountancy Practice API requires practice-enabled OAuth
-  and X-Subdomain client scoping and is excluded.
+overviewNote: |
+  There are two ways to sign in to FreeAgent. If Hub doesn't offer managed sign-in yet, use your own app.
+
+  - **Managed** (`authType: 'managed'`) opens Corsair's app through Hub. Approve access to your company in production. Hub handles token refresh.
+  - **Your own app** (`authType: 'oauth_2'`, the default) uses the client ID and secret from dev.freeagent.com. Set `sandbox: true` to use the sandbox for both sign-in and API calls.
+
+  FreeAgent grants the approving user's permissions. Access tokens last one hour.
+
+  Route coverage and all unresolved or excluded contracts are listed in the package README; coverage remains partial and is not a claim of full API coverage. Three published paths are typos that answer 404 on the sandbox, so the plugin uses the working ones: tasks delete (DELETE /v2/tasks/:id, not /v2/users/:id), price list item delete and bank transaction delete (plural paths). Timeslips batch-create is withheld because its response is undocumented. The Bills and Expenses docs omit Monthly from their recurring enums, so their input schemas enforce only those published values and do not claim Monthly support. The separate Recurring Invoices resource documents Monthly. The Accountancy Practice API requires practice-enabled OAuth and X-Subdomain client scoping and is excluded.

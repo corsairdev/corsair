@@ -26,9 +26,10 @@ export function BlogCodeBlock({
 	}, [code]);
 
 	return (
-		<figure className="my-6 overflow-hidden rounded-lg border border-[#1c1c1c1a] bg-[#fafafa]">
-			<div className="flex items-center justify-between gap-3 border-b border-[#1c1c1c14] px-4 py-2">
-				<figcaption className="min-w-0 truncate font-[family-name:var(--landing-font-mono)] text-xs text-[#1c1c1c99]">
+		// Code sits on the departure board, as on the app and client pages.
+		<figure className="my-7 overflow-hidden rounded-md bg-[var(--board)] text-[var(--flap-ink)]">
+			<div className="flex items-center justify-between gap-3 border-b border-[color-mix(in_srgb,var(--flap-ink)_14%,transparent)] px-4 py-2">
+				<figcaption className="!m-0 min-w-0 truncate font-[family-name:var(--font-code)] text-[12.5px] text-[color-mix(in_srgb,var(--flap-ink)_70%,transparent)]">
 					{filename || language}
 				</figcaption>
 				<button
@@ -36,7 +37,7 @@ export function BlogCodeBlock({
 					onClick={() => {
 						void copy();
 					}}
-					className="inline-flex shrink-0 items-center gap-1 rounded-sm px-1.5 py-1 text-xs text-[#1c1c1c99] transition-colors hover:bg-[#1c1c1c0d] hover:text-[#1c1c1c]"
+					className="inline-flex shrink-0 items-center gap-1.5 rounded-sm px-2 py-1 text-[12.5px] text-[color-mix(in_srgb,var(--flap-ink)_75%,transparent)] transition-colors hover:text-[var(--flap-ink)]"
 					aria-label={
 						status === 'copied'
 							? 'Copied'
@@ -46,7 +47,7 @@ export function BlogCodeBlock({
 					}
 				>
 					{status === 'copied' ? (
-						<Check className="size-3.5 text-[#4a38f5]" weight="bold" />
+						<Check className="size-3.5" weight="bold" />
 					) : (
 						<Copy className="size-3.5" />
 					)}
@@ -57,8 +58,11 @@ export function BlogCodeBlock({
 							: 'Copy'}
 				</button>
 			</div>
-			<pre className="overflow-x-auto px-4 py-3 font-[family-name:var(--landing-font-mono)] text-[13px] leading-relaxed text-[#1c1c1c]">
-				<code>{code}</code>
+			<pre
+				translate="no"
+				className="!m-0 overflow-x-auto px-4 py-3.5 font-[family-name:var(--font-code)] text-[13.5px] leading-relaxed text-[var(--flap-ink)]"
+			>
+				<code translate="no">{code}</code>
 			</pre>
 		</figure>
 	);

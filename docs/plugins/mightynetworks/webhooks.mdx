@@ -1,0 +1,136 @@
+---
+title: "Mighty Networks webhooks"
+sidebarTitle: "Webhooks"
+description: "Mighty Networks incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Mighty Networks plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/mightynetworks/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `abuseReports`
+  - [`created`](/plugins/mightynetworks/webhooks/abuse-reports#created) (`abuseReports.created`)
+- `articles`
+  - [`created`](/plugins/mightynetworks/webhooks/articles#created) (`articles.created`)
+  - [`updated`](/plugins/mightynetworks/webhooks/articles#updated) (`articles.updated`)
+- `comments`
+  - [`created`](/plugins/mightynetworks/webhooks/comments#created) (`comments.created`)
+- `courses`
+  - [`completed`](/plugins/mightynetworks/webhooks/courses#completed) (`courses.completed`)
+  - [`lessonCompleted`](/plugins/mightynetworks/webhooks/courses#lesson-completed) (`courses.lessonCompleted`)
+  - [`progressUpdated`](/plugins/mightynetworks/webhooks/courses#progress-updated) (`courses.progressUpdated`)
+  - [`started`](/plugins/mightynetworks/webhooks/courses#started) (`courses.started`)
+- `events`
+  - [`canceled`](/plugins/mightynetworks/webhooks/events#canceled) (`events.canceled`)
+  - [`created`](/plugins/mightynetworks/webhooks/events#created) (`events.created`)
+  - [`instanceCanceled`](/plugins/mightynetworks/webhooks/events#instance-canceled) (`events.instanceCanceled`)
+  - [`updated`](/plugins/mightynetworks/webhooks/events#updated) (`events.updated`)
+- `gifts`
+  - [`leaderboardUpdated`](/plugins/mightynetworks/webhooks/gifts#leaderboard-updated) (`gifts.leaderboardUpdated`)
+- `invites`
+  - [`requested`](/plugins/mightynetworks/webhooks/invites#requested) (`invites.requested`)
+- `memberBadges`
+  - [`added`](/plugins/mightynetworks/webhooks/member-badges#added) (`memberBadges.added`)
+  - [`removed`](/plugins/mightynetworks/webhooks/member-badges#removed) (`memberBadges.removed`)
+- `members`
+  - [`ambassadorLeveledUp`](/plugins/mightynetworks/webhooks/members#ambassador-leveled-up) (`members.ambassadorLeveledUp`)
+  - [`joined`](/plugins/mightynetworks/webhooks/members#joined) (`members.joined`)
+  - [`joinRequested`](/plugins/mightynetworks/webhooks/members#join-requested) (`members.joinRequested`)
+  - [`left`](/plugins/mightynetworks/webhooks/members#left) (`members.left`)
+  - [`returned`](/plugins/mightynetworks/webhooks/members#returned) (`members.returned`)
+  - [`updated`](/plugins/mightynetworks/webhooks/members#updated) (`members.updated`)
+- `memberTags`
+  - [`added`](/plugins/mightynetworks/webhooks/member-tags#added) (`memberTags.added`)
+  - [`removed`](/plugins/mightynetworks/webhooks/member-tags#removed) (`memberTags.removed`)
+- `planMembers`
+  - [`removed`](/plugins/mightynetworks/webhooks/plan-members#removed) (`planMembers.removed`)
+- `polls`
+  - [`hotColdCreated`](/plugins/mightynetworks/webhooks/polls#hot-cold-created) (`polls.hotColdCreated`)
+  - [`hotColdUpdated`](/plugins/mightynetworks/webhooks/polls#hot-cold-updated) (`polls.hotColdUpdated`)
+  - [`multipleChoiceCreated`](/plugins/mightynetworks/webhooks/polls#multiple-choice-created) (`polls.multipleChoiceCreated`)
+  - [`multipleChoiceUpdated`](/plugins/mightynetworks/webhooks/polls#multiple-choice-updated) (`polls.multipleChoiceUpdated`)
+  - [`percentageCreated`](/plugins/mightynetworks/webhooks/polls#percentage-created) (`polls.percentageCreated`)
+  - [`percentageUpdated`](/plugins/mightynetworks/webhooks/polls#percentage-updated) (`polls.percentageUpdated`)
+- `posts`
+  - [`created`](/plugins/mightynetworks/webhooks/posts#created) (`posts.created`)
+  - [`updated`](/plugins/mightynetworks/webhooks/posts#updated) (`posts.updated`)
+- `profileAnswers`
+  - [`created`](/plugins/mightynetworks/webhooks/profile-answers#created) (`profileAnswers.created`)
+  - [`removed`](/plugins/mightynetworks/webhooks/profile-answers#removed) (`profileAnswers.removed`)
+  - [`updated`](/plugins/mightynetworks/webhooks/profile-answers#updated) (`profileAnswers.updated`)
+- `purchases`
+  - [`created`](/plugins/mightynetworks/webhooks/purchases#created) (`purchases.created`)
+  - [`requested`](/plugins/mightynetworks/webhooks/purchases#requested) (`purchases.requested`)
+- `questions`
+  - [`created`](/plugins/mightynetworks/webhooks/questions#created) (`questions.created`)
+  - [`updated`](/plugins/mightynetworks/webhooks/questions#updated) (`questions.updated`)
+- `reactions`
+  - [`created`](/plugins/mightynetworks/webhooks/reactions#created) (`reactions.created`)
+  - [`deleted`](/plugins/mightynetworks/webhooks/reactions#deleted) (`reactions.deleted`)
+- `rsvps`
+  - [`created`](/plugins/mightynetworks/webhooks/rsvps#created) (`rsvps.created`)
+  - [`deleted`](/plugins/mightynetworks/webhooks/rsvps#deleted) (`rsvps.deleted`)
+  - [`updated`](/plugins/mightynetworks/webhooks/rsvps#updated) (`rsvps.updated`)
+- `subscriptions`
+  - [`canceled`](/plugins/mightynetworks/webhooks/subscriptions#canceled) (`subscriptions.canceled`)
+  - [`planChanged`](/plugins/mightynetworks/webhooks/subscriptions#plan-changed) (`subscriptions.planChanged`)
+  - [`renewed`](/plugins/mightynetworks/webhooks/subscriptions#renewed) (`subscriptions.renewed`)
+  - [`switched`](/plugins/mightynetworks/webhooks/subscriptions#switched) (`subscriptions.switched`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Mighty Networks has 49 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Abuse Reports | 1 | [Abuse Reports](/plugins/mightynetworks/webhooks/abuse-reports) |
+| Articles | 2 | [Articles](/plugins/mightynetworks/webhooks/articles) |
+| Comments | 1 | [Comments](/plugins/mightynetworks/webhooks/comments) |
+| Courses | 4 | [Courses](/plugins/mightynetworks/webhooks/courses) |
+| Events | 4 | [Events](/plugins/mightynetworks/webhooks/events) |
+| Gifts | 1 | [Gifts](/plugins/mightynetworks/webhooks/gifts) |
+| Invites | 1 | [Invites](/plugins/mightynetworks/webhooks/invites) |
+| Member Badges | 2 | [Member Badges](/plugins/mightynetworks/webhooks/member-badges) |
+| Members | 6 | [Members](/plugins/mightynetworks/webhooks/members) |
+| Member Tags | 2 | [Member Tags](/plugins/mightynetworks/webhooks/member-tags) |
+| Plan Members | 1 | [Plan Members](/plugins/mightynetworks/webhooks/plan-members) |
+| Polls | 6 | [Polls](/plugins/mightynetworks/webhooks/polls) |
+| Posts | 2 | [Posts](/plugins/mightynetworks/webhooks/posts) |
+| Profile Answers | 3 | [Profile Answers](/plugins/mightynetworks/webhooks/profile-answers) |
+| Purchases | 2 | [Purchases](/plugins/mightynetworks/webhooks/purchases) |
+| Questions | 2 | [Questions](/plugins/mightynetworks/webhooks/questions) |
+| Reactions | 2 | [Reactions](/plugins/mightynetworks/webhooks/reactions) |
+| Rsvps | 3 | [Rsvps](/plugins/mightynetworks/webhooks/rsvps) |
+| Subscriptions | 4 | [Subscriptions](/plugins/mightynetworks/webhooks/subscriptions) |

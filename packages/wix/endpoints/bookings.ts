@@ -9,7 +9,6 @@ export const bulkDeleteServicesByFilter = defineOp(
 export const deleteAddOnGroup = defineOp('deleteBookingsAddOnGroup');
 export const queryExtendedBookings = defineOp('queryExtendedBookings');
 export const countExtendedBookings = defineOp('countExtendedBookings');
-export const listSessions = defineOp('listBookingsSessions');
 export const updateStaffMemberTagsByFilter = defineOp(
 	'updateStaffMemberTagsByFilter',
 );
@@ -22,6 +21,5 @@ export const BookingsEndpoints = {
 	deleteAddOnGroup,
 	queryExtendedBookings,
 	countExtendedBookings,
-	listSessions,
 	updateStaffMemberTagsByFilter,
 } as const;

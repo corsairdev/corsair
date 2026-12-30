@@ -1,0 +1,971 @@
+---
+title: "Reverse Contact API: Tasks"
+sidebarTitle: "Tasks"
+description: "Reverse Contact API reference for Tasks: 6 `reversecontact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Reverse Contact API reference](/plugins/reversecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`tasks.cancel`
+
+Stops a task an API key or an AI assistant started; a task a person started is stopped in the dashboard (403 TASK_STARTED_BY_A_PERSON). Items already in flight may finish and settle; items not started are never charged and read skipped. Final: idempotent on a cancelled task; a task that already ended answers 409 TASK_NOT_CANCELLABLE. Credits: 0. Free. Items that had not started are never charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reversecontact.api.tasks.cancel({ taskId: '0195be44-1a0d-718a-967b-042c9d17ffd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  id?: string | null,
+  type?: string | null,
+  entity?: string | null,
+  status?: string | null,
+  source?: string | null | null,
+  taskName?: string | null,
+  listId?: string | null | null,
+  progress?: {
+    total?: number | null,
+    processed?: number | null,
+    succeeded?: number | null,
+    failed?: number | null,
+    skipped?: number | null,
+    remaining?: number | null
+  } | null,
+  credits?: {
+    estimated?: number | null,
+    used?: number | null | null
+  } | null,
+  estimatedSecondsRemaining?: number | null | null,
+  error?: {
+    code?: string | null
+  } | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  resultsExpiredAt?: string | null | null,
+  links?: {
+    self?: string | null,
+    results?: string | null | null,
+    operation?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadResults
+
+`tasks.downloadResults`
+
+The results of an enrich_persons task, one per item, in the order sent, streamed. format=csv (default) is the file the dashboard downloads: your columns come first (linkedinUrl, email, firstName, lastName, companyDomain, companyName, externalId), then rc_status and rc_message (what happened, with the credits it cost), the finder columns the task asked for (rc_email, rc_phone and their status), and the rc_ person columns (only rc_linkedin_url when the task did not ask for the profile). format=ndjson (JSON Lines) gives one TaskResultLine per line: the same outcome, typed, with the person in the /v2/enrich/persons shape. The file exists once the task is completed or cancelled, when links.results is set: before, 409 TASK_RESULTS_NOT_READY. A task stored before NDJSON existed has its CSV only: 409 TASK_RESULTS_FORMAT_UNAVAILABLE. Once the file retention period has passed since the task ended, the results are deleted: then 410 TASK_RESULTS_EXPIRED, and resultsExpiredAt on the task says when. A cancelled task still finishes the items it had started: each reads running until it ends, within the hour, and the file downloaded after that gives its outcome. Credits: 0 (free). Free, also at a zero balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.tasks.downloadResults({ taskId: '0195be44-1a0d-718a-967b-042c9d17ffd7', format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task id |
+| `format` | `csv \| ndjson` | No | csv (default) or ndjson (one JSON object per line, JSON Lines) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Reads one task. With wait=N (0 to 20), the request is held while the task is queued or running and answers as soon as it settles or pauses; it may also answer earlier with the task still running. While the task moves, the response carries Retry-After: 2; read it again no sooner than that. Credits: 0 (free). Does not increment per-minute rate limit counters. Free, also at a zero balance, and never counted against the rate limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.tasks.get({ taskId: '0195be44-1a0d-718a-967b-042c9d17ffd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task id |
+| `wait` | `number` | No | Long-poll: seconds to hold the request while the task still moves (0 to 20). Absent or 0 answers immediately. Out of range or not an integer: 422 VALIDATION_ERROR. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  id?: string | null,
+  type?: string | null,
+  entity?: string | null,
+  status?: string | null,
+  source?: string | null | null,
+  taskName?: string | null,
+  listId?: string | null | null,
+  progress?: {
+    total?: number | null,
+    processed?: number | null,
+    succeeded?: number | null,
+    failed?: number | null,
+    skipped?: number | null,
+    remaining?: number | null
+  } | null,
+  credits?: {
+    estimated?: number | null,
+    used?: number | null | null
+  } | null,
+  estimatedSecondsRemaining?: number | null | null,
+  error?: {
+    code?: string | null
+  } | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  resultsExpiredAt?: string | null | null,
+  links?: {
+    self?: string | null,
+    results?: string | null | null,
+    operation?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Every background task of the workspace the key may read, newest first, whoever started it: Bulk enrich tasks, List imports and enrichments, Search exports. Pass nextCursor back as cursor for the next page. Credits: 0. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | Only these types, comma-separated (enrich_persons, list_import, list_enrich, list_search_import, search_export) |
+| `status` | `string` | No | Only these statuses, comma-separated (queued, running, paused, completed, cancelled, failed) |
+| `listId` | `string` | No | Only the tasks of this List |
+| `perPage` | `number` | No | Tasks per page (1-100, default 50) |
+| `cursor` | `string` | No | Opaque cursor: the nextCursor of the previous page, sent with the same filters. A malformed cursor, or one sent with other filters, is refused with 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  items?: {
+    id?: string | null,
+    type?: string | null,
+    entity?: string | null,
+    status?: string | null,
+    source?: string | null | null,
+    taskName?: string | null,
+    listId?: string | null | null,
+    progress?: {
+      total?: number | null,
+      processed?: number | null,
+      succeeded?: number | null,
+      failed?: number | null,
+      skipped?: number | null,
+      remaining?: number | null
+    } | null,
+    credits?: {
+      estimated?: number | null,
+      used?: number | null | null
+    } | null,
+    estimatedSecondsRemaining?: number | null | null,
+    error?: {
+      code?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    startedAt?: string | null | null,
+    completedAt?: string | null | null,
+    resultsExpiredAt?: string | null | null,
+    links?: {
+      self?: string | null,
+      results?: string | null | null,
+      operation?: string | null | null
+    } | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRows
+
+`tasks.listRows`
+
+The results of an enrich_persons task in the order sent, one TaskResultLine per item, as in the NDJSON file, readable from the start of the run. While the task runs, a page stops at the first item not finished: items is empty, with Retry-After, while the next one runs, and a cursor never skips an item. A cancelled task still finishes the items it had started, within the hour: a page waits for them the same way. Pass nextCursor back as cursor; it is null once nothing more will come. A page can hold fewer items than limit (at most 100, 2 MB of JSON). A cursor keeps working once the task settles. A task stored before reading by page existed: 409 TASK_RESULTS_FORMAT_UNAVAILABLE, its CSV stays available at /v2/tasks/&#123;taskId&#125;/results. Results deleted at the end of the file retention period: 410 TASK_RESULTS_EXPIRED. Too many pages read at once: 429 TASK_ROWS_BUSY, retry after Retry-After. Credits: 0 (free). Free, also at a zero balance. Each page counts toward the rate limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.tasks.listRows({ taskId: '0195be44-1a0d-718a-967b-042c9d17ffd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task id |
+| `cursor` | `string` | No | nextCursor of the previous page. Absent: the first item. A cursor of another task: 400 TASK_INVALID_INPUT. |
+| `limit` | `number` | No | Items per page, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  items?: {
+    row?: number | null,
+    input?: Record<string, string> | null,
+    status?: string | null,
+    message?: string | null,
+    creditsConsumed?: number | null,
+    source?: string | null | null,
+    person?: {
+      id?: string | null,
+      publicId?: string | null,
+      memberId?: string | null,
+      linkedinUrl?: string | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      headline?: string | null | null,
+      summary?: string | null | null,
+      pronoun?: string | null | null,
+      isOpenToWork?: boolean | null,
+      hasPremium?: boolean | null,
+      hasVerificationBadge?: boolean | null,
+      isInRemembrance?: boolean | null,
+      photoUrl?: string | null | null,
+      backgroundUrl?: string | null | null,
+      creationDate?: string | null | null,
+      followersCount?: number | null | null,
+      connectionsCount?: number | null | null,
+      location?: {
+        city?: string | null | null,
+        state?: string | null | null,
+        country?: string | null | null,
+        countryCode?: string | null | null,
+        rawLocation?: string | null | null
+      } | null | null,
+      currentPosition?: {
+        title?: string | null | null,
+        description?: string | null | null,
+        contractType?: string | null | null,
+        companyId?: string | null | null,
+        companyName?: string | null | null,
+        companyLinkedinId?: string | null | null,
+        companyUrl?: string | null | null,
+        companyLocation?: string | null | null,
+        companyLogoUrl?: string | null | null,
+        startEndDate?: {
+          start?: string | null | null,
+          end?: string | null | null
+        } | null | null
+      } | null | null,
+      experience?: {
+        title?: string | null | null,
+        description?: string | null | null,
+        contractType?: string | null | null,
+        companyId?: string | null | null,
+        companyName?: string | null | null,
+        companyLinkedinId?: string | null | null,
+        companyUrl?: string | null | null,
+        companyLocation?: string | null | null,
+        companyLogoUrl?: string | null | null,
+        startEndDate?: {
+          start?: string | null | null,
+          end?: string | null | null
+        } | null | null
+      }[] | null,
+      education?: {
+        degreeName?: string | null | null,
+        fieldOfStudy?: string | null | null,
+        description?: string | null | null,
+        grade?: string | null | null,
+        schoolName?: string | null | null,
+        schoolUrl?: string | null | null,
+        schoolLogoUrl?: string | null | null,
+        startEndDate?: {
+          start?: string | null | null,
+          end?: string | null | null
+        } | null | null
+      }[] | null,
+      skills?: string[] | null,
+      languages?: {
+        language?: string | null | null,
+        proficiency?: string | null | null
+      }[] | null,
+      certifications?: {
+        name?: string | null | null,
+        organizationName?: string | null | null,
+        organizationUrl?: string | null | null,
+        issuedDate?: string | null | null
+      }[] | null,
+      recommendations?: {
+        caption?: string | null | null,
+        description?: string | null | null,
+        authorFullname?: string | null | null,
+        authorUrl?: string | null | null
+      }[] | null,
+      testScores?: {
+        testTitle?: string | null | null,
+        score?: string | null | null,
+        date?: string | null | null
+      }[] | null,
+      currentPositionTitle?: string | null | null,
+      currentCompanyId?: string | null | null,
+      currentCompanyName?: string | null | null,
+      currentCompanyLinkedinId?: string | null | null,
+      updateDate?: string | null | null
+    } | {
+      id?: string | null,
+      publicId?: string | null,
+      linkedinUrl?: string | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      headline?: string | null | null,
+      currentPositionTitle?: string | null | null,
+      currentCompanyId?: string | null | null,
+      currentCompanyName?: string | null | null,
+      currentCompanyLinkedinId?: string | null | null,
+      updateDate?: string | null | null,
+      location?: {
+        city?: string | null | null,
+        state?: string | null | null,
+        country?: string | null | null,
+        countryCode?: string | null | null,
+        rawLocation?: string | null | null
+      } | null | null
+    } | null | null,
+    isFullProfile?: boolean | null,
+    linkedinUrl?: string | null,
+    contactEmail?: {
+      status?: string | null | null,
+      value?: string | null | null,
+      personalValue?: string | null | null
+    } | null,
+    contactPhone?: {
+      status?: string | null | null,
+      value?: string | null | null,
+      type?: string | null | null
+    } | null,
+    check?: {
+      exists?: boolean | null | null,
+      lastUpdate?: string | null | null,
+      experienceCount?: number | null | null,
+      skillCount?: number | null | null,
+      schoolCount?: number | null | null
+    } | null
+  }[] | null,
+  nextCursor?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startEnrichment
+
+`tasks.startEnrichment`
+
+Enriches up to 25,000 people in one call. Each item is what /v2/enrich/persons (email, or name with a company) or /v2/fetch/persons (LinkedIn URL) takes, priced like it. The credits of every item are reserved at once, up to the balance (items past it read insufficient_credits and cost nothing), and given back for what is not found. Duplicates of an earlier item are enriched once and cost nothing. Answers 202 at once with the task: follow it at links.self (wait=N holds the request until it settles), or pass webhookUrl to receive one POST when it settles; once it is completed or cancelled, links.results gives the results CSV, one row per item in the order sent. families adds the contact finders (contact_email, contact_phone) and needs their permission; emailType chooses the kind of email. families ["check"] runs the free /v2/fetch/persons/check on each item that has a LinkedIn URL instead: is the profile in the database, when was it last updated, how much of it is there. It runs alone (not with another family, not with live or liveIfOlderThanDays), costs what the unit check costs: nothing on a paid plan, 1 credit per profile found on the Free plan. Items without a LinkedIn URL read skipped. liveIfOlderThanDays, a live mode of its own that needs no live: true, decides per LinkedIn URL item: a profile our database updated less than that many days ago is returned from the database at the /v2/fetch/persons price (1 credit, 0 within the daily cached allowance of a paid plan), any other (older, undated or not in the database) is scraped live (3 credits). The date compared is the lastUpdate of /v2/fetch/persons/check, so a free check task (families: ["check"]) shows beforehand which items would go live. Every URL item is reserved at the live price and the difference is given back when the task settles. The results add an rc_source column (cache or live, source in NDJSON), and rc_update_date gives the date of every profile. Items with an email or a name are not affected. A field the body or an item does not define is refused with 422 UNKNOWN_FIELD (the field, the one it most likely stands for, the accepted fields), never ignored: the task would otherwise run without it. An API key with credit limits must hold the whole reservation: a task that would take it over its daily, monthly or total limit is refused with KEY_CREDIT_LIMIT_REACHED before anything is reserved, and a started task counts against the key what it reserved, then only what it spent once it settles. The open tasks of a workspace (queued, running or paused, Bulk Import files of the app included) hold at most 50,000 items in all, in at most 50 tasks: two full tasks side by side. Past either limit the request is refused with 429 BULK_TASK_LIMIT_REACHED before anything is reserved (error.details: limit, openTasks, openItems, maxOpenTasks, maxOpenItems, items, retryAfter): send it again once a task has settled, or cancel one. Tasks open at once share the per-minute limit, so they do not finish sooner than one after the other. Following a task, cancelling it and downloading its results stay open at a zero balance. Credits: the unit price of each item, as /v2/enrich/persons, /v2/fetch/persons and /v2/contact/*. The request itself is free. Free to send. Each item costs what its unit call costs (1 credit for a profile from a Social URL in saved data, 3 read live, 5 from an email or a name, 10 for a professional email, 100 for a phone number), reserved when the task is created and refunded for what is not found.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reversecontact.api.tasks.startEnrichment({
+	items: [{ email: 'ada@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional. A key you choose (1 to 255 printable ASCII characters, a UUID for example) that makes the request safe to retry. For 24 hours, a request with the same key and the same body returns the first response with Idempotent-Replayed: true, without starting another lookup or debiting credits. |
+| `items` | `object[]` | Yes | — |
+| `families` | `(profile \| contact_email \| contact_phone \| check)[]` | No | What to look up for each item (default: profile). check runs alone: the free database check of each LinkedIn URL item |
+| `emailType` | `professional \| personal \| any` | No | With contact_email: the kind of email to look for |
+| `live` | `boolean` | No | Scrape LinkedIn URL items live instead of reading saved data (default false) |
+| `liveIfOlderThanDays` | `number` | No | Scrape a LinkedIn URL item live only when our database holds no profile updated less than this many days ago, else return the stored profile at 1 credit. Implies live, so live: true is not needed (422 VALIDATION_ERROR with live: false or with families ["check"]) |
+| `taskName` | `string` | No | A name for the task history (default: Sent via API) |
+| `webhookUrl` | `string` | No | Public HTTPS URL that receives one POST when the task settles: &#123; event: task.updated, taskId, type, status, pollUrl, resultsUrl, occurredAt &#125;. It carries no results. A failed POST (timeout, network error, 408, 429, 5xx) is retried for about 3 hours, so the same event can arrive twice: key it on taskId and status. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  linkedinUrl?: string,
+  email?: string,
+  firstName?: string,
+  lastName?: string,
+  companyDomain?: string,
+  companyName?: string,
+  externalId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  task?: {
+    id?: string | null,
+    type?: string | null,
+    entity?: string | null,
+    status?: string | null,
+    source?: string | null | null,
+    taskName?: string | null,
+    listId?: string | null | null,
+    progress?: {
+      total?: number | null,
+      processed?: number | null,
+      succeeded?: number | null,
+      failed?: number | null,
+      skipped?: number | null,
+      remaining?: number | null
+    } | null,
+    credits?: {
+      estimated?: number | null,
+      used?: number | null | null
+    } | null,
+    estimatedSecondsRemaining?: number | null | null,
+    error?: {
+      code?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    startedAt?: string | null | null,
+    completedAt?: string | null | null,
+    resultsExpiredAt?: string | null | null,
+    links?: {
+      self?: string | null,
+      results?: string | null | null,
+      operation?: string | null | null
+    } | null
+  } | null,
+  duplicateCount?: number | null,
+  creditsEstimated?: number | null,
+  notRunForCredits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

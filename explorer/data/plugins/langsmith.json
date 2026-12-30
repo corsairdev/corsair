@@ -1,0 +1,1834 @@
+{
+  "id": "langsmith",
+  "displayName": "LangSmith",
+  "description": "Inspect tracing projects and runs, manage evaluation datasets and feedback, and browse annotation queues.",
+  "npmPackageName": "@corsair-dev/langsmith",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 25,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "workspace_id",
+        "region"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true
+      },
+      "workspace_id": {
+        "optional": true
+      },
+      "region": {
+        "optional": true
+      }
+    },
+    "check": {
+      "op": "datasets.list"
+    }
+  },
+  "api": [
+    {
+      "path": "langsmith.api.annotationQueues.get",
+      "shortPath": "annotationQueues.get",
+      "description": "Get annotation queue settings",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queue_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenant_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "queue_type",
+            "optional": false,
+            "type": "single | pairwise"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_runs",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rubric_keys",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "default_dataset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "num_reviewers_per_item",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.annotationQueues.list",
+      "shortPath": "annotationQueues.list",
+      "description": "Find annotation queues and their sizes",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name_contains",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_by_desc",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "dataset_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "queue_type",
+            "optional": true,
+            "type": "single | pairwise"
+          },
+          {
+            "key": "assigned_to_me",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, tenant_id: string, queue_type: single | pairwise, description?: string | null, total_runs?: number | string | null, rubric_keys?: string[] | null, default_dataset?: string | null, num_reviewers_per_item?: number | null }[]"
+      }
+    },
+    {
+      "path": "langsmith.api.datasets.create",
+      "shortPath": "datasets.create",
+      "description": "Create an evaluation dataset",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data_type",
+            "optional": true,
+            "type": "kv | llm | chat"
+          },
+          {
+            "key": "inputs_schema_definition",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "outputs_schema_definition",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenant_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data_type",
+            "optional": true,
+            "type": "kv | llm | chat | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "example_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "session_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.datasets.diff",
+      "shortPath": "datasets.diff",
+      "description": "Compare example membership between versions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to_version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "examples_modified",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "examples_added",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "examples_removed",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.datasets.get",
+      "shortPath": "datasets.get",
+      "description": "Inspect a dataset",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenant_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data_type",
+            "optional": true,
+            "type": "kv | llm | chat | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "example_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "session_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.datasets.getVersion",
+      "shortPath": "datasets.getVersion",
+      "description": "Look up a dataset version by tag or timestamp",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "as_of",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "as_of",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.datasets.list",
+      "shortPath": "datasets.list",
+      "description": "List datasets by name or data type",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name_contains",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_by_desc",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "data_type",
+            "optional": true,
+            "type": "(kv | llm | chat)[]"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "tag_value_id",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, tenant_id: string, description?: string | null, data_type?: kv | llm | chat | null, created_at?: string | null, modified_at?: string | null, example_count?: number | string | null, session_count?: number | string | null, metadata?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "langsmith.api.datasets.splits",
+      "shortPath": "datasets.splits",
+      "description": "List dataset split names",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "as_of",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "langsmith.api.datasets.update",
+      "shortPath": "datasets.update",
+      "description": "Edit a dataset name, description or metadata",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenant_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data_type",
+            "optional": true,
+            "type": "kv | llm | chat | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "example_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "session_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.datasets.versions",
+      "shortPath": "datasets.versions",
+      "description": "Search version history for a dataset",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "example",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ as_of: string, tags?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "langsmith.api.examples.count",
+      "shortPath": "examples.count",
+      "description": "Count examples matching the given filters",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "splits",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "as_of",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "full_text_contains",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "langsmith.api.examples.create",
+      "shortPath": "examples.create",
+      "description": "Add inputs and reference outputs to a dataset",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "inputs",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "outputs",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "split",
+            "optional": true,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inputs",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "outputs",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source_run_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.examples.get",
+      "shortPath": "examples.get",
+      "description": "Read one dataset example",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "example_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "as_of",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inputs",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "outputs",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source_run_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.examples.list",
+      "shortPath": "examples.list",
+      "description": "List examples by dataset, split and filter",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "splits",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "as_of",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "full_text_contains",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, dataset_id: string, name?: string | null, inputs: Record<string, JsonValue>, outputs?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, modified_at?: string | null, source_run_id?: string | null }[]"
+      }
+    },
+    {
+      "path": "langsmith.api.feedback.create",
+      "shortPath": "feedback.create",
+      "description": "Record feedback without extending trace retention",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "run_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | boolean | string | Record<string, JsonValue> | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "run_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | boolean | string | Record<string, JsonValue> | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.feedback.get",
+      "shortPath": "feedback.get",
+      "description": "Read a feedback score and comment",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedback_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "run_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | boolean | string | Record<string, JsonValue> | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.feedback.list",
+      "shortPath": "feedback.list",
+      "description": "List feedback by run, session or key",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "session",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "has_score",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "has_comment",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "min_created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "max_created_at",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, key: string, session_id?: string | null, run_id?: string | null, trace_id?: string | null, created_at?: string | null, modified_at?: string | null, score?: number | boolean | null, value?: number | boolean | string | Record<string, JsonValue> | null, comment?: string | null }[]"
+      }
+    },
+    {
+      "path": "langsmith.api.feedback.update",
+      "shortPath": "feedback.update",
+      "description": "Revise a feedback score, value or comment",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedback_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | boolean | string | Record<string, JsonValue> | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "run_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | boolean | string | Record<string, JsonValue> | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create a tracing project",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "default_dataset_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenant_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "PROJECT | EXPERIMENT | AGENT"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reference_dataset_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_dataset_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "run_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_tokens",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "error_rate",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "latency_p50",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "latency_p99",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_cost",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_run_start_time",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete a project including associated traces and feedback",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get tracing project details and optional statistics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include_stats",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "stats_start_time",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenant_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "PROJECT | EXPERIMENT | AGENT"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reference_dataset_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_dataset_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "run_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_tokens",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "error_rate",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "latency_p50",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "latency_p99",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_cost",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_run_start_time",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects and experiments with optional statistics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name_contains",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(PROJECT | EXPERIMENT | AGENT)[]"
+          },
+          {
+            "key": "reference_dataset_id",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "include_stats",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, name: string, tenant_id: string, type: PROJECT | EXPERIMENT | AGENT, start_time: string, end_time?: string | null, description?: string | null, reference_dataset_id?: string | null, default_dataset_id?: string | null, run_count?: number | string | null, total_tokens?: number | string | null, error_rate?: number | string | null, latency_p50?: number | string | null, latency_p99?: number | string | null, total_cost?: number | string | null, last_run_start_time?: string | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Rename or describe a tracing project",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tenant_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "PROJECT | EXPERIMENT | AGENT"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reference_dataset_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_dataset_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "run_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_tokens",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "error_rate",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "latency_p50",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "latency_p99",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_cost",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_run_start_time",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.runs.get",
+      "shortPath": "runs.get",
+      "description": "Get selected run fields in a project",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "selects",
+            "optional": true,
+            "type": "(ID | NAME | STATUS | RUN_TYPE | START_TIME | END_TIME | PROJECT_ID | TRACE_ID | LATENCY_SECONDS | TOTAL_TOKENS | TOTAL_COST | INPUTS | OUTPUTS | IS_ROOT | TAGS)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "run_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latency_seconds",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_tokens",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_cost",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_root",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "outputs",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langsmith.api.runs.query",
+      "shortPath": "runs.query",
+      "description": "Query a page of runs with selected fields",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "reference_dataset_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "run_type",
+            "optional": true,
+            "type": "TOOL | CHAIN | LLM | RETRIEVER | EMBEDDING | PROMPT | PARSER"
+          },
+          {
+            "key": "has_error",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_root",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "trace_filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tree_filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "min_start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "max_start_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "selects",
+            "optional": true,
+            "type": "(ID | NAME | STATUS | RUN_TYPE | START_TIME | END_TIME | PROJECT_ID | TRACE_ID | LATENCY_SECONDS | TOTAL_TOKENS | TOTAL_COST | INPUTS | OUTPUTS | IS_ROOT | TAGS)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, project_id?: string | null, trace_id?: string | null, name?: string | null, status?: string | null, run_type?: string | null, start_time?: string | null, end_time?: string | null, latency_seconds?: number | string | null, total_tokens?: number | string | null, total_cost?: number | string | null, is_root?: boolean | null, tags?: string[] | null, inputs?: Record<string, JsonValue> | null, outputs?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,357 @@
+---
+title: "IT Glue API: Contacts"
+sidebarTitle: "Contacts"
+description: "IT Glue API reference for Contacts: 5 `itglue.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [IT Glue API reference](/plugins/itglue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Creates a contact under the organization specified in the organization_id parameter. Returns the created object if successful.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.itglue.api.contacts.create({
+	data: {
+		type: 'contacts',
+		attributes: { 'organization-id': 2, 'first-name': 'Jackie', 'last-name': 'Tilds' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: contacts,
+  attributes: {
+    organization-id: number,
+    contact-type-id?: number | null,
+    location-id?: number | null,
+    first-name?: string | null,
+    last-name?: string | null,
+    title?: string | null,
+    important?: boolean | 0 | 1 | null,
+    notes?: string | null,
+    restricted?: boolean | 0 | 1 | null
+  },
+  contact-emails?: {
+    value: string,
+    label-name: string,
+    primary?: boolean
+  }[],
+  contact-phones?: {
+    value: string,
+    label-name: string,
+    extension?: string,
+    primary?: boolean,
+    label-type?: phone | fax
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`contacts.deleteMany`
+
+Deletes one or more specified contacts. Returns the deleted contacts and a 200 status code if successful. Select up to 100 records by explicit ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.itglue.api.contacts.deleteMany({
+	ids: [2, 10],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }[],
+  links?: {
+    first?: string | null,
+    prev?: string | null,
+    next?: string | null,
+    last?: string | null
+  } | null,
+  meta?: {
+    total-count?: number | null,
+    total-pages?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contacts.get`
+
+Returns the details of an existing contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.itglue.api.contacts.get({ id: 72 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `include` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contacts.list`
+
+Returns a list of contacts across the account. Use filter[organization_id] to select one organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.itglue.api.contacts.list({ 'page[number]': 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter[id]` | `number` | No | — |
+| `filter[first_name]` | `string` | No | — |
+| `filter[last_name]` | `string` | No | — |
+| `filter[title]` | `string` | No | — |
+| `filter[contact_type_id]` | `number` | No | — |
+| `filter[important]` | `boolean \| 0 \| 1` | No | — |
+| `filter[primary_email]` | `string` | No | — |
+| `filter[organization_id]` | `number` | No | — |
+| `filter[psa_id]` | `string` | No | — |
+| `filter[psa_integration_type]` | `manage \| autotask \| tigerpaw \| kaseya-bms \| pulseway-psa \| vorex` | No | — |
+| `sort` | `string` | No | — |
+| `page[number]` | `number` | No | — |
+| `page[size]` | `number` | No | — |
+| `include` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }[],
+  links?: {
+    first?: string | null,
+    prev?: string | null,
+    next?: string | null,
+    last?: string | null
+  } | null,
+  meta?: {
+    total-count?: number | null,
+    total-pages?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Updates the details of an existing contact. Returns 422 Bad Request error if trying to update an externally synced record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.itglue.api.contacts.update({
+	id: 72,
+	data: {
+		type: 'contacts',
+		attributes: { 'location-id': 795 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: contacts,
+  attributes: {
+    organization-id?: number,
+    contact-type-id?: number | null,
+    location-id?: number | null,
+    first-name?: string | null,
+    last-name?: string | null,
+    title?: string | null,
+    important?: boolean | 0 | 1 | null,
+    notes?: string | null,
+    restricted?: boolean | 0 | 1 | null
+  },
+  contact-emails?: {
+    value: string,
+    label-name: string,
+    primary?: boolean
+  }[],
+  contact-phones?: {
+    value: string,
+    label-name: string,
+    extension?: string,
+    primary?: boolean,
+    label-type?: phone | fax
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

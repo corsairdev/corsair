@@ -1,0 +1,329 @@
+---
+title: "Lofty API: Sales Agents"
+sidebarTitle: "Sales Agents"
+description: "Lofty API reference for Sales Agents: 6 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignLeads
+
+`salesAgents.assignLeads`
+
+Hands leads to a Lofty AI Sales Agent, which starts contacting them. Each lead takes one slot of your capacity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.salesAgents.assignLeads({
+	body: {
+		leadIds: [563172647619608, 563172647619609],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leadIds: (string | number)[],
+  salesAgent?: personal | team
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeededLeads` | `object[] \| null` | No | — |
+| `failedLeads` | `object[] \| null` | No | — |
+| `remainingQuota` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="succeededLeads full type">
+
+```text
+{
+  leadId?: number | string | null,
+  alreadyWorking?: boolean | null,
+  salesAgentType?: string | null,
+  ownerUserId?: number | string | null,
+  ownerName?: string | null,
+  assistantName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failedLeads full type">
+
+```text
+{
+  leadId?: number | string | null,
+  reason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="remainingQuota full type">
+
+```text
+{
+  salesAgentType?: string | null,
+  ownerUserId?: number | string | null,
+  ownerName?: string | null,
+  assistantName?: string | null,
+  remainingQuota?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForLead
+
+`salesAgents.getForLead`
+
+Tells whether a Sales Agent is working the lead (workingStatus working, stopped or not_working) and which one. A stopped lead names the Sales Agent that last worked it. A lead no Sales Agent works or worked answers not_working with every Sales Agent field null.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.salesAgents.getForLead({ leadId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | Lead ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workingStatus` | `string \| null` | No | — |
+| `workingStartedAt` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `ownerUserId` | `number \| string \| null` | No | — |
+| `ownerName` | `string \| null` | No | — |
+| `salesAgentType` | `string \| null` | No | — |
+| `assistantName` | `string \| null` | No | — |
+| `assistantHeadUrl` | `string \| null` | No | — |
+| `virtualNumber` | `string \| null` | No | — |
+| `virtualNumberCountry` | `string \| null` | No | — |
+| `planType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `hasQuotaSeat` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getQuota
+
+`salesAgents.getQuota`
+
+Lead capacity of each Sales Agent you may use. Capacity is concurrent: one lead takes one slot however many messages it gets, on any channel. When the Sales Agent is full it stops taking new leads and keeps working the ones it has.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.salesAgents.getQuota({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotas` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotas full type">
+
+```text
+{
+  totalQuota?: number | string | null,
+  usedQuota?: number | string | null,
+  remainingQuota?: number | string | null,
+  salesAgentType?: string | null,
+  ownerUserId?: number | string | null,
+  ownerName?: string | null,
+  assistantName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`salesAgents.list`
+
+Lists every Sales Agent you may use: their own (salesAgentType personal) and the team Sales Agent they borrow from the team owner (team). A team owner's own Sales Agent is the team Sales Agent. Returns an empty array when you has no usable Sales Agent. Includes the four channel switches.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.salesAgents.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesAgents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="salesAgents full type">
+
+```text
+{
+  id?: number | string | null,
+  assistantName?: string | null,
+  assistantHeadUrl?: string | null,
+  virtualNumber?: string | null,
+  virtualNumberCountry?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  ownerUserId?: number | string | null,
+  ownerName?: string | null,
+  salesAgentType?: string | null,
+  salesAgentIdentity?: string | null,
+  planType?: string | null,
+  websiteChannel?: boolean | null,
+  textChannel?: boolean | null,
+  emailChannel?: boolean | null,
+  callChannel?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkingLeads
+
+`salesAgents.listWorkingLeads`
+
+Lists the leads a Sales Agent is working now, among the leads you can see. Each lead names the Sales Agent working it and when it started its latest follow-up (workingStartedAt).
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.salesAgents.listWorkingLeads({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | Page size, 1 to 100; offset + limit must not exceed 10000 |
+| `offset` | `string` | No | Start index of the responded leads, 0 or more; offset + limit must not exceed 10000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workingLeads` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workingLeads full type">
+
+```text
+{
+  leadId?: number | string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  workingStartedAt?: string | null,
+  salesAgentType?: string | null,
+  ownerUserId?: number | string | null,
+  ownerName?: string | null,
+  assistantName?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  total?: number | string | null,
+  count?: number | string | null,
+  offset?: number | string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopLead
+
+`salesAgents.stopLead`
+
+Stops the AI Sales Agent from following up with a lead. Assigning the lead again takes a new slot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.salesAgents.stopLead({ leadId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | Lead ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+

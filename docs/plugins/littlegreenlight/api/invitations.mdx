@@ -1,0 +1,682 @@
+---
+title: "Little Green Light API: Invitations"
+sidebarTitle: "Invitations"
+description: "Little Green Light API reference for Invitations: 6 `littlegreenlight.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Little Green Light API reference](/plugins/littlegreenlight/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invitations.create`
+
+Put a constituent, or a guest of one, on the list of an event. The invitation is a record of RSVP and attendance: an email or letter is sent from a mailing in Little Green Light.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.invitations.create({ event_id: 1069, constituent_id: '959480', notes: 'Event note' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | Id of the event, from events.list. |
+| `constituent_id` | `string \| number` | No | Constituent it belongs to: an id from constituents.search. |
+| `parent_invitation_id` | `string \| number` | No | Id from invitations.listForEvent. |
+| `notes` | `string` | No | Notes. |
+| `rsvp` | `1 \| 2 \| 3 \| 4 \| 1 \| 2 \| 3 \| 4` | No | 1 yes, 2 no, 3 maybe, 4 unknown. |
+| `attended` | `number \| string` | No | Whether they came, as a number. invitations.get shows the values in use. |
+| `assigned_to` | `number` | No | Team member this is assigned to: an id from teamMembers.list. |
+| `attendee_names` | `string` | No | Names of the people who come. |
+| `guest_first_name` | `string` | No | First name of the guest. |
+| `guest_last_name` | `string` | No | Last name of the guest. |
+| `is_a_guest` | `boolean` | No | true for a guest of someone on the list. Give parent_invitation_id too. |
+| `attendances` | `object[]` | No | The days they came. |
+| `custom_fields` | `object[]` | No | Custom fields with their values. Values you give are added, unless remove_previous_values is true. |
+| `custom_attrs` | `object[]` | No | Custom attributes with their values. |
+
+<AccordionGroup>
+<Accordion title="attendances full type">
+
+```text
+{
+  date: string,
+  notes?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string,
+  key?: string,
+  remove_previous_values?: boolean,
+  values: (
+    {
+      id: string | number
+    } | {
+      name: string
+    }
+  )[],
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  key?: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `guest_name` | `string \| number \| null` | No | — |
+| `is_a_guest` | `boolean \| number \| string \| null` | No | — |
+| `parent_invitation_id` | `string \| number \| null` | No | — |
+| `parent_invitation_guest_name` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `rsvp` | `number \| string \| null` | No | — |
+| `attended` | `number \| string \| null` | No | — |
+| `raised` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `donated` | `boolean \| number \| string \| null` | No | — |
+| `assigned_to` | `number \| string \| null` | No | — |
+| `additional_guests` | `number \| string \| null` | No | — |
+| `attendees` | `number \| string \| null` | No | — |
+| `attendee_names` | `string \| number \| null` | No | — |
+| `attend_count` | `number \| string \| null` | No | — |
+| `attendances` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `custom_attrs` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendances full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | number | null,
+  notes?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  values?: {
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  id?: string | number | null,
+  classification?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  ordinal?: number | string | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invitations.delete`
+
+Take a constituent or guest off the list of an event for good, with their RSVP and attendance.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.littlegreenlight.api.invitations.delete({ id: 168397 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `success` | Yes | — |
+
+
+
+---
+
+## get
+
+`invitations.get`
+
+Get one event invitation with RSVP, attendance and guests.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.invitations.get({ id: 168397 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `guest_name` | `string \| number \| null` | No | — |
+| `is_a_guest` | `boolean \| number \| string \| null` | No | — |
+| `parent_invitation_id` | `string \| number \| null` | No | — |
+| `parent_invitation_guest_name` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `rsvp` | `number \| string \| null` | No | — |
+| `attended` | `number \| string \| null` | No | — |
+| `raised` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `donated` | `boolean \| number \| string \| null` | No | — |
+| `assigned_to` | `number \| string \| null` | No | — |
+| `additional_guests` | `number \| string \| null` | No | — |
+| `attendees` | `number \| string \| null` | No | — |
+| `attendee_names` | `string \| number \| null` | No | — |
+| `attend_count` | `number \| string \| null` | No | — |
+| `attendances` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `custom_attrs` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendances full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | number | null,
+  notes?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  values?: {
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  id?: string | number | null,
+  classification?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  ordinal?: number | string | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForConstituent
+
+`invitations.listForConstituent`
+
+List the events one constituent is on the list of.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.invitations.listForConstituent({ constituent_id: 959480 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `constituent_id` | `string \| number` | Yes | Id of the constituent, from constituents.search. |
+| `limit` | `number` | No | How many to give. Left out, it is 25. |
+| `offset` | `number` | No | How many to skip: next_item of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_item` | `number \| string \| null` | No | — |
+| `next_link` | `string \| number \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  guest_name?: string | number | null,
+  is_a_guest?: boolean | number | string | null,
+  parent_invitation_id?: string | number | null,
+  parent_invitation_guest_name?: string | number | null,
+  event_id?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  rsvp?: number | string | null,
+  attended?: number | string | null,
+  raised?: number | string | null,
+  status?: string | number | null,
+  donated?: boolean | number | string | null,
+  assigned_to?: number | string | null,
+  additional_guests?: number | string | null,
+  attendees?: number | string | null,
+  attendee_names?: string | number | null,
+  attend_count?: number | string | null,
+  attendances?: {
+    id?: string | number | null,
+    date?: string | number | null,
+    notes?: string | number | null
+  }[] | null,
+  custom_fields?: {
+    id?: string | number | null,
+    item_type?: string | number | null,
+    name?: string | number | null,
+    key?: string | number | null,
+    facet_type?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    editable?: boolean | number | string | null,
+    values?: {
+      category_id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      short_code?: string | number | null,
+      ordinal?: number | string | null,
+      removable?: boolean | number | string | null,
+      can_change?: boolean | number | string | null,
+      can_select?: boolean | number | string | null
+    }[] | null
+  }[] | null,
+  custom_attrs?: {
+    id?: string | number | null,
+    classification?: string | number | null,
+    name?: string | number | null,
+    key?: string | number | null,
+    ordinal?: number | string | null,
+    value?: string | number | null
+  }[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEvent
+
+`invitations.listForEvent`
+
+List who is on the list of an event, with RSVP and attendance.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.invitations.listForEvent({ event_id: 1069 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | Id of the event, from events.list. |
+| `limit` | `number` | No | How many to give. Left out, it is 25. |
+| `offset` | `number` | No | How many to skip: next_item of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_item` | `number \| string \| null` | No | — |
+| `next_link` | `string \| number \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  guest_name?: string | number | null,
+  is_a_guest?: boolean | number | string | null,
+  parent_invitation_id?: string | number | null,
+  parent_invitation_guest_name?: string | number | null,
+  event_id?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  rsvp?: number | string | null,
+  attended?: number | string | null,
+  raised?: number | string | null,
+  status?: string | number | null,
+  donated?: boolean | number | string | null,
+  assigned_to?: number | string | null,
+  additional_guests?: number | string | null,
+  attendees?: number | string | null,
+  attendee_names?: string | number | null,
+  attend_count?: number | string | null,
+  attendances?: {
+    id?: string | number | null,
+    date?: string | number | null,
+    notes?: string | number | null
+  }[] | null,
+  custom_fields?: {
+    id?: string | number | null,
+    item_type?: string | number | null,
+    name?: string | number | null,
+    key?: string | number | null,
+    facet_type?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    editable?: boolean | number | string | null,
+    values?: {
+      category_id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      short_code?: string | number | null,
+      ordinal?: number | string | null,
+      removable?: boolean | number | string | null,
+      can_change?: boolean | number | string | null,
+      can_select?: boolean | number | string | null
+    }[] | null
+  }[] | null,
+  custom_attrs?: {
+    id?: string | number | null,
+    classification?: string | number | null,
+    name?: string | number | null,
+    key?: string | number | null,
+    ordinal?: number | string | null,
+    value?: string | number | null
+  }[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invitations.update`
+
+Change an event invitation, such as the RSVP or attendance. What you leave out stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.invitations.update({
+	id: 168397,
+	rsvp: '2',
+	attendances: [{ date: '2023-07-01', notes: 'attended' }, { date: '2023-08-01', notes: 'attended' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `constituent_id` | `string \| number` | No | Constituent it belongs to: an id from constituents.search. |
+| `parent_invitation_id` | `string \| number` | No | Id from invitations.listForEvent. |
+| `notes` | `string` | No | Notes. |
+| `rsvp` | `1 \| 2 \| 3 \| 4 \| 1 \| 2 \| 3 \| 4` | No | 1 yes, 2 no, 3 maybe, 4 unknown. |
+| `attended` | `number \| string` | No | Whether they came, as a number. invitations.get shows the values in use. |
+| `assigned_to` | `number` | No | Team member this is assigned to: an id from teamMembers.list. |
+| `attendee_names` | `string` | No | Names of the people who come. |
+| `guest_first_name` | `string` | No | First name of the guest. |
+| `guest_last_name` | `string` | No | Last name of the guest. |
+| `is_a_guest` | `boolean` | No | true for a guest of someone on the list. Give parent_invitation_id too. |
+| `attendances` | `object[]` | No | The days they came. |
+| `custom_fields` | `object[]` | No | Custom fields with their values. Values you give are added, unless remove_previous_values is true. |
+| `custom_attrs` | `object[]` | No | Custom attributes with their values. |
+
+<AccordionGroup>
+<Accordion title="attendances full type">
+
+```text
+{
+  date: string,
+  notes?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string,
+  key?: string,
+  remove_previous_values?: boolean,
+  values: (
+    {
+      id: string | number
+    } | {
+      name: string
+    }
+  )[],
+  id?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  key?: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `guest_name` | `string \| number \| null` | No | — |
+| `is_a_guest` | `boolean \| number \| string \| null` | No | — |
+| `parent_invitation_id` | `string \| number \| null` | No | — |
+| `parent_invitation_guest_name` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `rsvp` | `number \| string \| null` | No | — |
+| `attended` | `number \| string \| null` | No | — |
+| `raised` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `donated` | `boolean \| number \| string \| null` | No | — |
+| `assigned_to` | `number \| string \| null` | No | — |
+| `additional_guests` | `number \| string \| null` | No | — |
+| `attendees` | `number \| string \| null` | No | — |
+| `attendee_names` | `string \| number \| null` | No | — |
+| `attend_count` | `number \| string \| null` | No | — |
+| `attendances` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `custom_attrs` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendances full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | number | null,
+  notes?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  values?: {
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  id?: string | number | null,
+  classification?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  ordinal?: number | string | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

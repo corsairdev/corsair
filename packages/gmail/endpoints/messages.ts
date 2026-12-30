@@ -3,6 +3,7 @@ import { ApiError, toFileOutput } from 'corsair/http';
 import { makeAuthenticatedGmailRequest } from '../client';
 import type { GmailBoundEndpoints, GmailEndpoints } from '../index';
 import type { Message, MessagePart } from '../types';
+import { loggedMessage, messageRequest } from './compose';
 import type { GmailEndpointOutputs } from './types';
 import { buildGmailQuery } from './types';
 
@@ -144,7 +145,7 @@ export const get: GmailEndpoints['messagesGet'] = async (ctx, input) => {
 			const body = extractBody(result);
 			const from = extractFrom(result);
 			const to = extractTo(result);
-			await ctx.db.messages.upsertByEntityId(result.id, {
+			const row = {
 				...result,
 				subject,
 				body,
@@ -152,7 +153,33 @@ export const get: GmailEndpoints['messagesGet'] = async (ctx, input) => {
 				to,
 				id: result.id,
 				createdAt: new Date(),
-			});
+			};
+			// A response with no body (metadata/minimal/raw) must not erase the
+			// stored one: merge only the fields it does carry into the stored row.
+			const stored =
+				body === undefined
+					? await ctx.db.messages.findByEntityId(result.id)
+					: null;
+			await ctx.db.messages.upsertByEntityId(
+				result.id,
+				stored
+					? {
+							...stored.data,
+							...Object.fromEntries(
+								Object.entries({
+									labelIds: result.labelIds,
+									snippet: result.snippet,
+									historyId: result.historyId,
+									internalDate: result.internalDate,
+									sizeEstimate: result.sizeEstimate,
+									subject,
+									from,
+									to,
+								}).filter(([, v]) => v !== undefined),
+							),
+						}
+					: row,
+			);
 		} catch (error) {
 			console.warn('Failed to save message to database:', error);
 		}
@@ -168,14 +195,12 @@ export const get: GmailEndpoints['messagesGet'] = async (ctx, input) => {
 };
 
 export const send: GmailEndpoints['messagesSend'] = async (ctx, input) => {
+	const { userId, ...message } = input;
 	const result = await makeAuthenticatedGmailRequest<
 		GmailEndpointOutputs['messagesSend']
-	>(`/users/${input.userId || 'me'}/messages/send`, ctx, {
+	>(`/users/${userId || 'me'}/messages/send`, ctx, {
 		method: 'POST',
-		body: {
-			raw: input.raw,
-			threadId: input.threadId,
-		},
+		...(await messageRequest(message, (m) => m, { recipient: true })),
 	});
 
 	if (result.id) {
@@ -186,7 +211,7 @@ export const send: GmailEndpoints['messagesSend'] = async (ctx, input) => {
 	await logEventFromContext(
 		ctx,
 		'gmail.messages.send',
-		{ ...input },
+		{ userId, ...loggedMessage(message) },
 		'completed',
 	);
 	return result;

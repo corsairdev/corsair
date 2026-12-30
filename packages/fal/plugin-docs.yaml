@@ -2,6 +2,18 @@
 displayName: fal
 description: Generative media platform with hundreds of image, video, audio and 3D models; queue or run models, follow requests, look up models and prices, track usage and upload input files.
 domain: fal.ai
+connect:
+  key_help:
+    url: https://fal.ai/dashboard/keys
+    label: "Create a key in fal"
+    steps: "Choose Create Key with the API preset and paste it here. Pick FULL instead if your agent should also read usage and billing. fal shows the key once."
+  fields:
+    # Only matches an incoming webhook to this account.
+    user_id: { optional: true }
+  # Any key can list models. Usage needs a key with billing access, so a key for running models could not be checked.
+  check:
+    op: models.search
+    args: { limit: 1 }
 overviewNote: |
   Every model on fal takes its own input fields. Look them up with `models.search({ endpointIds: ['<endpoint id>'], includeOpenApi: true })`, then pass them as `input`.
 
@@ -62,4 +74,4 @@ apiExamples:
   account.billing:
     call: "{}"
   files.upload:
-    call: "{ contentBase64: '<base64 bytes>', contentType: 'image/png', fileName: 'reference.png' }"
+    call: "{ file: 'https://example.com/reference.png' }"

@@ -1,0 +1,879 @@
+---
+title: "Kraken API: Account"
+sidebarTitle: "Account"
+description: "Kraken API reference for Account: 15 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAccountBalance
+
+`account.getAccountBalance`
+
+Retrieve all cash balances, net of pending withdrawals.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getAccountBalance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+| `assetVersion` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: Record<string, string>,
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getClosedOrders
+
+`account.getClosedOrders`
+
+Retrieve information about orders that have been closed (filled or cancelled).
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getClosedOrders({
+	trades: true,
+	cl_ord_id: '9cc788d8-9c00-4b25-94d3-26d93603948d',
+	start: 1695728276,
+	end: 1695828276,
+	closetime: 'open',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `trades` | `boolean` | No | — |
+| `userref` | `number` | No | — |
+| `cl_ord_id` | `string \| number` | No | — |
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+| `ofs` | `number` | No | — |
+| `with_cursor` | `boolean` | No | — |
+| `cursor` | `string` | No | — |
+| `closetime` | `open \| close \| both` | No | — |
+| `consolidate_taker` | `boolean` | No | — |
+| `without_count` | `boolean` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    closed?: Record<string, JsonValue> | null,
+    count?: string | number | null,
+    cursor?: {
+      next?: string | null
+    } | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCreditLines
+
+`account.getCreditLines`
+
+Retrieve all credit line details for VIPs with this functionality.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getCreditLines({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    asset_details?: Record<string, {
+      balance?: JsonValue | null,
+      hold_trade?: JsonValue | null,
+      credit?: JsonValue | null,
+      credit_used?: JsonValue | null,
+      collateral_value?: JsonValue | null,
+      rollover_fees?: JsonValue | null,
+      reserve_fees?: JsonValue | null
+    }> | null,
+    limits_monitor?: {
+      total_credit_usd?: string | null,
+      total_credit_used_usd?: string | null,
+      total_collateral_value_usd?: string | null,
+      equity_usd?: string | null,
+      ongoing_balance?: string | null,
+      debt_to_equity?: string | null
+    } | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getExtendedBalance
+
+`account.getExtendedBalance`
+
+Retrieve all extended account balances, including credits and held amounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getExtendedBalance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: Record<string, {
+    balance?: string | null,
+    credit?: string | null,
+    credit_used?: string | null,
+    hold_trade?: string | null
+  }>,
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLedgers
+
+`account.getLedgers`
+
+Retrieve information about ledger entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getLedgers({ type: 'trade', start: 1695728276, end: 1695828276 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `asset` | `string \| object[]` | No | — |
+| `aclass` | `string` | No | — |
+| `type` | `string` | No | — |
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+| `ofs` | `number` | No | — |
+| `with_cursor` | `boolean` | No | — |
+| `cursor` | `string` | No | — |
+| `without_count` | `boolean` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+| `refids` | `object[]` | No | — |
+| `quote` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+string | {
+  asset: string,
+  aclass: currency | forex | equity | equity_pair | nft | derivatives | tokenized_asset | futures_contract
+}[]
+```
+</Accordion>
+
+<Accordion title="refids full type">
+
+```text
+{
+  type: trade | flexline,
+  id: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="quote full type">
+
+```text
+{
+  asset: string,
+  aclass: currency
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    ledger?: Record<string, JsonValue> | null,
+    count?: string | number | null,
+    cursor?: {
+      next?: string | null
+    } | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLedgersInfo
+
+`account.getLedgersInfo`
+
+Retrieve information about specific ledger entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getLedgersInfo({ id: 'LUI2RA-CJFLB-EN5I4P, L2QE42-IGSZ3-WEVTLK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `trades` | `boolean` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: Record<string, {
+    amount_token?: string | number | null,
+    refid?: string | number | null,
+    time?: string | number | null,
+    type?: string | null,
+    subtype?: string | null,
+    aclass?: string | null,
+    asset?: string | null,
+    amount?: string | number | null,
+    fee?: string | null,
+    balance?: string | null
+  }>,
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOpenOrders
+
+`account.getOpenOrders`
+
+Retrieve information about currently open orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getOpenOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `trades` | `boolean` | No | — |
+| `userref` | `number` | No | — |
+| `cl_ord_id` | `string \| number` | No | — |
+| `aclass` | `string` | No | — |
+| `consolidate_taker` | `boolean` | No | — |
+| `with_cursor` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    open?: Record<string, JsonValue> | null,
+    cursor?: {
+      next?: string | null
+    } | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOpenPositions
+
+`account.getOpenPositions`
+
+Get information about open margin positions.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getOpenPositions({ docalcs: false, consolidation: 'market', txid: 'STMH53C-C54CG-4SO42I, ST4USDQ-ZQBMB-FGET2G' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `txid` | `string \| number` | No | — |
+| `docalcs` | `boolean` | No | — |
+| `consolidation` | `market` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: Record<string, JsonValue> | JsonValue[],
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOrderAmends
+
+`account.getOrderAmends`
+
+Retrieves an audit trail of amend transactions on the specified order.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getOrderAmends({ order_id: 'OVITN3-BFK3H-63K37C' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `order_id` | `string \| number` | Yes | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    count?: string | number | null,
+    amends?: JsonValue[] | null
+  }
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOrdersInfo
+
+`account.getOrdersInfo`
+
+Retrieve information about specific orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getOrdersInfo({ txid: 'OHYO67-6LP66-HMQ437' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `trades` | `boolean` | No | — |
+| `userref` | `number` | No | — |
+| `txid` | `string \| number` | Yes | — |
+| `cl_ord_id` | `string \| number` | No | — |
+| `consolidate_taker` | `boolean` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: Record<string, JsonValue>,
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTradeBalance
+
+`account.getTradeBalance`
+
+Retrieve a summary of collateral balances, margin position valuations, equity and margin level.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getTradeBalance({ asset: 'ZUSD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `asset` | `string` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    eb?: string | null,
+    tb?: string | null,
+    m?: string | null,
+    n?: string | null,
+    c?: string | null,
+    v?: string | null,
+    e?: string | null,
+    mf?: string | null,
+    mfo?: string | null,
+    ml?: string | null,
+    uv?: string | null,
+    cl?: string | null,
+    upl?: string | null,
+    lmr?: string | null,
+    lml?: string | null,
+    lmr_by_product?: {
+      spot_margin?: string | null,
+      credit_line?: string | null,
+      flexline?: string | null,
+      derivatives?: string | null
+    } | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTradeHistory
+
+`account.getTradeHistory`
+
+Retrieve information about trades/fills.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getTradeHistory({
+	type: 'all',
+	trades: false,
+	consolidate_taker: true,
+	pair: 'BTC/USD',
+	limit: 75,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `type` | `all \| any position \| closed position \| closing position \| no position` | No | — |
+| `trades` | `boolean` | No | — |
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+| `ofs` | `number` | No | — |
+| `without_count` | `boolean` | No | — |
+| `consolidate_taker` | `boolean` | No | — |
+| `ledgers` | `boolean` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+| `aclass` | `forex \| equity_pair \| futures_contract \| synthetic_pair \| external_pair` | No | — |
+| `pair` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `with_cursor` | `boolean` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    count?: string | number | null,
+    trades?: Record<string, JsonValue> | null,
+    cursor?: {
+      next?: string | null
+    } | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTradesInfo
+
+`account.getTradesInfo`
+
+Retrieve information about specific trades/fills.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getTradesInfo({ txid: 'T12345-ABC12-D34567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `txid` | `string \| number` | Yes | — |
+| `trades` | `boolean` | No | — |
+| `ledgers` | `boolean` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: Record<string, {
+    ordertxid?: string | number | null,
+    postxid?: string | number | null,
+    pair?: string | null,
+    time?: string | number | null,
+    type?: string | null,
+    ordertype?: string | null,
+    price?: string | number | null,
+    cost?: string | null,
+    fee?: string | null,
+    vol?: string | null,
+    margin?: string | null,
+    leverage?: string | null,
+    misc?: string | null,
+    ledgers?: JsonValue[] | null,
+    trade_id?: string | number | null,
+    maker?: boolean | null,
+    aclass?: string | null,
+    ext_exec_id?: string | number | null,
+    tradeordertype?: string | null,
+    posstatus?: string | null,
+    cprice?: string | number | null,
+    ccost?: string | null,
+    cfee?: string | null,
+    cvol?: string | null,
+    cmargin?: string | null,
+    net?: string | null,
+    trades?: JsonValue[] | null
+  }>,
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTradeVolume
+
+`account.getTradeVolume`
+
+Returns 30 day USD trading volume and resulting fee schedule for any asset pair(s) provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.getTradeVolume({
+	pair: [{ asset: 'BTC/USD', aclass: 'forex' }, { asset: 'PF_XBTUSD', aclass: 'derivatives' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pair` | `string \| object[]` | No | — |
+| `fee-info` | `string \| boolean \| number` | No | — |
+| `fee_schedule` | `boolean` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+
+<AccordionGroup>
+<Accordion title="pair full type">
+
+```text
+string | {
+  asset: string,
+  aclass: currency | forex | equity | equity_pair | nft | derivatives | tokenized_asset | futures_contract
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    currency?: string | null,
+    asset_class?: string | null,
+    volume?: string | number | null,
+    inputs?: {
+      domain_spot_volume_30d?: string | number | null,
+      domain_futures_volume_30d?: string | number | null,
+      domain_assets_on_platform?: string | null
+    } | null,
+    fees?: Record<string, JsonValue> | null,
+    fees_maker?: Record<string, JsonValue> | null,
+    volume_subaccounts?: {
+      iiban?: JsonValue | null,
+      volume?: JsonValue | null
+    }[] | null,
+    schedules?: {
+      pair?: JsonValue | null,
+      class?: JsonValue | null,
+      tiers?: JsonValue | null
+    }[] | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWalletAccounts
+
+`account.listWalletAccounts`
+
+Retrieve the wallet accounts associated with the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.account.listWalletAccounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    accounts?: {
+      account_id?: JsonValue | null,
+      flags?: JsonValue | null,
+      status?: JsonValue | null,
+      type?: JsonValue | null,
+      name?: JsonValue | null
+    }[] | null,
+    cursor?: {
+      next?: string | null
+    } | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

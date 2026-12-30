@@ -1300,7 +1300,8 @@ const capsuleCrmEndpointMeta = {
 	},
 	'attachments.upload': {
 		riskLevel: 'write',
-		description: 'Upload an attachment and receive a token',
+		description:
+			'Upload an attachment (file: a public URL, or {base64} for a small one; up to 25 MB) and receive a token',
 	},
 	'activityTypes.list': {
 		riskLevel: 'read',

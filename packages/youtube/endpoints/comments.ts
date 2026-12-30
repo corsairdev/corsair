@@ -1,6 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeYoutubeRequest } from '../client';
 import type { YoutubeEndpoints } from '../index';
+import { refusal } from './refusal';
 import type { YoutubeEndpointOutputs } from './types';
 
 export const list: YoutubeEndpoints['commentsList'] = async (ctx, input) => {
@@ -286,22 +287,10 @@ export const del: YoutubeEndpoints['commentsDelete'] = async (ctx, input) => {
 	return { deleted: true, comment_id: input.id, http_status: 204 };
 };
 
-export const markSpam: YoutubeEndpoints['commentsMarkSpam'] = async (
-	ctx,
-	input,
-) => {
-	await makeYoutubeRequest<void>('/comments/markAsSpam', ctx.key, {
-		method: 'POST',
-		query: { id: input.id },
-	});
-
-	await logEventFromContext(
-		ctx,
-		'youtube.comments.markSpam',
-		{ id: input.id },
-		'completed',
+export const markSpam: YoutubeEndpoints['commentsMarkSpam'] = async () => {
+	throw refusal(
+		'YouTube no longer lets apps mark a comment as spam. Use comments.setModerationStatus with rejected to hide it.',
 	);
-	return { success: true, comment_ids: [input.id], http_status: 204 };
 };
 
 export const setModerationStatus: YoutubeEndpoints['commentsSetModerationStatus'] =

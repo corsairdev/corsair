@@ -11,7 +11,7 @@ export const create: ResendEndpoints['domainsCreate'] = async (ctx, input) => {
 
 	const response = await makeResendRequest<
 		ResendEndpointOutputs['domainsCreate']
-	>('domains', ctx.key, {
+	>('domains', ctx, {
 		method: 'POST',
 		body,
 	});
@@ -75,7 +75,7 @@ export const get: ResendEndpoints['domainsGet'] = async (ctx, input) => {
 export const list: ResendEndpoints['domainsList'] = async (ctx, input) => {
 	const query: Record<string, string | number | undefined> = {};
 	if (input?.limit) query.limit = input.limit;
-	if (input?.cursor) query.cursor = input.cursor;
+	if (input?.cursor) query.after = input.cursor;
 
 	const response = await makeResendRequest<
 		ResendEndpointOutputs['domainsList']
@@ -125,7 +125,7 @@ export const deleteDomain: ResendEndpoints['domainsDelete'] = async (
 ) => {
 	const response = await makeResendRequest<
 		ResendEndpointOutputs['domainsDelete']
-	>(`domains/${input.id}`, ctx.key, {
+	>(`domains/${input.id}`, ctx, {
 		method: 'DELETE',
 	});
 
@@ -149,8 +149,9 @@ export const deleteDomain: ResendEndpoints['domainsDelete'] = async (
 export const verify: ResendEndpoints['domainsVerify'] = async (ctx, input) => {
 	const response = await makeResendRequest<
 		ResendEndpointOutputs['domainsVerify']
-	>(`domains/${input.id}/verify`, ctx.key, {
+	>(`domains/${input.id}/verify`, ctx, {
 		method: 'POST',
+		...(input.scope ? { body: { scope: input.scope } } : {}),
 	});
 
 	if (response.id) {

@@ -1,0 +1,250 @@
+---
+title: "Qonto API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Qonto API reference for Webhook Subscriptions: 5 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Send events of the company to an address of yours. The reply shows the secret that signs them, this once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.webhookSubscriptions.create({
+	body: {
+		callback_url: 'https://example.com/qonto',
+		types: ['v1/client-invoices'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  callback_url: string,
+  types: (v1/transactions | v1/accounts | v1/organizations | v1/memberships | v1/consent-revocations | v1/cards | v1/payment-links | v1/payment-links-connections | v1/beneficiaries | v1/client-invoices | v1/sepa-direct-debit-mandates | v1/sepa-direct-debit-collections | v1/terminal-payments | v1/clients | v1/products | v1/transfers | v1/recurring-transfers)[],
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `membership_id` | `number \| string \| null` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `types` | `string[]` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Delete a webhook. Its events stop at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.webhookSubscriptions.delete({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Read one webhook. Only the host of its address shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.webhookSubscriptions.get({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `membership_id` | `number \| string \| null` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `types` | `string[]` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+List the webhooks. Only the host of each address shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.webhookSubscriptions.list({ per_page: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Number of items to return per page (1-100). The default is 100. |
+| `page` | `number` | No | Page number to return. The default is 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  membership_id?: number | string | null,
+  callback_url?: string | null,
+  types?: string[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`webhookSubscriptions.replace`
+
+Replace the address and the events of a webhook. Events you leave out stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.webhookSubscriptions.replace({
+	id: 'a1b2c3',
+	body: {
+		callback_url: 'https://example.com/qonto',
+		types: ['v1/client-invoices'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  callback_url: string,
+  types: (v1/transactions | v1/accounts | v1/organizations | v1/memberships | v1/consent-revocations | v1/cards | v1/payment-links | v1/payment-links-connections | v1/beneficiaries | v1/client-invoices | v1/sepa-direct-debit-mandates | v1/sepa-direct-debit-collections | v1/terminal-payments | v1/clients | v1/products | v1/transfers | v1/recurring-transfers)[],
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `membership_id` | `number \| string \| null` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `types` | `string[]` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

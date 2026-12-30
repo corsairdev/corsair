@@ -1,0 +1,258 @@
+---
+title: "Plivo API: Verification"
+sidebarTitle: "Verification"
+description: "Plivo API reference for Verification: 4 `plivo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plivo API reference](/plugins/plivo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`verification.create`
+
+Create a Session
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plivo.api.verification.create({
+	body: { recipient: 'recipient_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recipient: string,
+  app_uuid?: string,
+  channel?: string,
+  url?: string,
+  method?: string,
+  locale?: string,
+  brand_name?: string,
+  app_hash?: string,
+  code_length?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_id` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `session_uuid` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`verification.get`
+
+Retrieve a Session
+
+**Risk:** `read`
+
+```ts
+await corsair.plivo.api.verification.get({ session_uuid: 'session_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_id` | `string` | Yes | — |
+| `session_uuid` | `string \| null` | No | — |
+| `app_uuid` | `string \| null` | No | — |
+| `recipient` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `attempt_details` | `object[] \| null` | No | — |
+| `charges` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attempt_details full type">
+
+```text
+{
+  channel?: string | null,
+  attempt_uuid?: string | null,
+  status?: string | null,
+  time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="charges full type">
+
+```text
+{
+  total_charge?: string | null,
+  validation_charge?: string | null,
+  attempt_charges?: {
+    attempt_uuid?: string | null,
+    channel?: string | null,
+    charge?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`verification.list`
+
+List All Sessions
+
+**Risk:** `read`
+
+```ts
+await corsair.plivo.api.verification.list({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_uuid` | `string` | No | — |
+| `status` | `string` | No | — |
+| `recipient` | `string` | No | — |
+| `subaccount` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `session_time` | `string` | No | — |
+| `brand_name` | `string` | No | — |
+| `app_hash` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_id` | `string` | No | — |
+| `meta` | `object` | No | — |
+| `sessions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  limit?: number,
+  offset?: number,
+  total_count?: number,
+  next?: string | null,
+  previous?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  count?: number,
+  attempt_details?: Record<string, JsonValue>[],
+  charges?: Record<string, JsonValue>,
+  session_uuid?: string | null,
+  app_uuid?: string | null,
+  alias?: string | null,
+  recipient?: string | null,
+  destination_country_iso2?: string | null,
+  destination_network?: string | null,
+  requestor_ip?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  locale?: string | null,
+  otp_attempts?: Record<string, JsonValue> | null,
+  charge?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`verification.validate`
+
+Validate a Session
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plivo.api.verification.validate({
+	session_uuid: 'session_uuid_1',
+	body: { otp: 'otp_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  otp: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_id` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---

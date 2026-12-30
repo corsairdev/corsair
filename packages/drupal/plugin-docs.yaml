@@ -1,0 +1,86 @@
+displayName: Drupal
+domain: drupal.org
+description: "Read and publish Drupal content, manage relationships and upload files with Drupal core JSON:API."
+category: docs
+readmeAuthLine: "Use a dedicated Drupal account with HTTP Basic Authentication or a confidential Simple OAuth consumer on your site."
+recommendedAuth: api_key
+connect:
+  fields:
+    server_url: {required: true, label: Drupal home URL including any installation path, example: https://cms.example.org}
+    username: {required: true, label: Drupal username, placeholder: editor}
+    api_key: {required: true, label: Drupal password, placeholder: "••••••••"}
+  check: {op: site.discover, args: {}}
+overviewNote: |
+  For a moderated bundle pass moderationState as draft for creation or published for publication. To take a page offline, nodes.unpublish looks for an unpublished default revision state in the bundle workflow. If settings are private or there are multiple choices, supply the machine name in moderationState. Use archived in Editorial. Draft leaves the public revision online. Unmoderated sites use status and require administer nodes or the Drupal 11 administer node published status permission. Check livePublished on the result. True means the page is still published. Null means the default revision could not be verified. Check the site before retrying. The PATCH response is in receipt. Drupal may reject updates to an entity with a pending draft.
+
+  Configure Simple OAuth directly in the SDK with drupal({ authType: 'oauth_2', serverUrl: 'https://cms.example.org' }). Site-specific sign-in through Hub is unconfirmed. Use Basic for Hub setup.
+
+  Enable [JSON:API](https://www.drupal.org/docs/core-modules-and-themes/core-modules/jsonapi-module) and HTTP Basic Authentication. Use a dedicated user with access content and only the permissions needed for your bundles. Enable write operations in JSON:API settings before editing. Connect checks the authenticated me link. Use your site's trusted base URL or paste a user, node, admin or JSON:API page. Bare hosts use HTTPS. HTTP is limited to loopback. Redirects are refused.
+
+  For [Simple OAuth](https://www.drupal.org/project/simple_oauth), register a confidential consumer on that site with the exact callback, authorization code, PKCE S256 and refresh grants. Configure serverUrl and scopes on the plugin. Save the same site in server_url with the account, plus its OAuth tokens. Scopes are site-defined. Map a read scope to access content and add bundle create, edit or delete permissions only when needed. Grant upload and field access separately. No global Drupal sign-in exists.
+
+  Discover resource types first. Use node--article for articles, taxonomy_term--tags for tags, media--image for images or the site's own entity--bundle. Supply the resource UUID from data.id, never the numeric node id. Pass JSON:API relationship identifiers with type and id. Pass filter conditions as nested objects. Follow links.next offsets even after short pages. Use resourceVersion for node and media revisions. Only sites running JSON:API Multilingual support langCode and includeFallback. On core sites follow site language negotiation.
+
+  Drafts use status false unless moderationState is set. General mutations can publish or replace live content. Deleting a resource removes all its translations. Upload up to 100 MiB per file or the lower site limit. The API returns file metadata and a UUID. Drupal core has no signed webhook contract.
+examples:
+  read:
+    path: resources.list
+    title: Find published articles
+    args: {type: node--article, filter: {status: true}, limit: 10}
+apiExamples:
+  site.discover:
+    args: {}
+  resources.list:
+    args: {"type":"node--article","limit":10,"offset":0,"filter":{"status":true}}
+  resources.get:
+    args: {"type":"node--article","id":"faba301b-bdf5-4658-abc1-e173b815984f"}
+  resources.create:
+    args: {"type":"node--article","attributes":{"title":"My custom title","body":{"value":"Custom value","format":"plain_text"}}}
+  resources.update:
+    args: {"type":"node--article","id":"faba301b-bdf5-4658-abc1-e173b815984f","attributes":{"title":"Updated title"}}
+  resources.delete:
+    args: {"type":"node--article","id":"faba301b-bdf5-4658-abc1-e173b815984f"}
+  nodes.list:
+    args: {"bundle":"article","limit":10}
+  nodes.get:
+    args: {"bundle":"article","id":"faba301b-bdf5-4658-abc1-e173b815984f"}
+  terms.list:
+    args: {"bundle":"tags","limit":10}
+  terms.get:
+    args: {"bundle":"tags","id":"faba301b-bdf5-4658-abc1-e173b815984f"}
+  media.list:
+    args: {"bundle":"image","limit":10}
+  media.get:
+    args: {"bundle":"image","id":"faba301b-bdf5-4658-abc1-e173b815984f"}
+  comments.list:
+    args: {"bundle":"comment","limit":10}
+  comments.get:
+    args: {"bundle":"comment","id":"faba301b-bdf5-4658-abc1-e173b815984f"}
+  users.list:
+    args: {"limit":10}
+  users.get:
+    args: {"id":"faba301b-bdf5-4658-abc1-e173b815984f"}
+  files.list:
+    args: {"limit":10}
+  files.get:
+    args: {"id":"faba301b-bdf5-4658-abc1-e173b815984f"}
+  nodes.createDraft:
+    args: {"bundle":"article","title":"My custom title","body":{"value":"Custom value","format":"plain_text"}}
+  nodes.publish:
+    args: {"bundle":"article","id":"faba301b-bdf5-4658-abc1-e173b815984f"}
+  nodes.unpublish:
+    args: {"bundle":"article","moderationState":"archived","id":"faba301b-bdf5-4658-abc1-e173b815984f"}
+  relationships.get:
+    args: {"type":"node--article","id":"faba301b-bdf5-4658-abc1-e173b815984f","field":"field_tags"}
+  relationships.related:
+    args: {"type":"node--article","id":"faba301b-bdf5-4658-abc1-e173b815984f","field":"field_tags"}
+  relationships.add:
+    args: {"type":"node--article","id":"faba301b-bdf5-4658-abc1-e173b815984f","field":"field_tags","data":[{"type":"taxonomy_term--tags","id":"fa7358f7-3b86-47aa-81ef-2c320a17c465"}]}
+  relationships.replace:
+    args: {"type":"node--article","id":"faba301b-bdf5-4658-abc1-e173b815984f","field":"field_tags","data":[{"type":"taxonomy_term--tags","id":"fa7358f7-3b86-47aa-81ef-2c320a17c465"}]}
+  relationships.remove:
+    args: {"type":"node--article","id":"faba301b-bdf5-4658-abc1-e173b815984f","field":"field_tags","data":[{"type":"taxonomy_term--tags","id":"fa7358f7-3b86-47aa-81ef-2c320a17c465"}]}
+  files.upload:
+    args: {"type":"node--article","field":"field_image","file":{"url":"https://example.org/photo.jpg","filename":"photo.jpg"}}
+  files.uploadToEntity:
+    args: {"type":"node--article","id":"faba301b-bdf5-4658-abc1-e173b815984f","field":"field_image","file":{"url":"https://example.org/photo.jpg","filename":"photo.jpg"}}

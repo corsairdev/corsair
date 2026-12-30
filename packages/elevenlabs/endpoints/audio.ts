@@ -5,6 +5,7 @@ import {
 	elevenLabsJson,
 	logQuietly,
 	pathId,
+	speechResultOptions,
 	TIMEOUTS_MS,
 	toBinaryResult,
 } from '../client';
@@ -37,6 +38,7 @@ export const generateSound: ElevenLabsEndpoints['soundEffectsGenerate'] =
 					},
 					timeoutMs: TIMEOUTS_MS.shortGeneration,
 				}),
+				{ name: 'sound-effect' },
 			),
 		);
 		await logQuietly(ctx, 'elevenlabs.soundEffects.generate', {
@@ -68,6 +70,7 @@ export const composeMusic: ElevenLabsEndpoints['musicCompose'] = async (
 				},
 				timeoutMs: TIMEOUTS_MS.longGeneration,
 			}),
+			{ name: 'music' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.music.compose', {
@@ -108,7 +111,7 @@ export const separateStems: ElevenLabsEndpoints['musicSeparateStems'] = async (
 	const input =
 		ElevenLabsEndpointInputSchemas.musicSeparateStems.parse(rawInput);
 	const form = new FormData();
-	appendFile(form, 'file', input);
+	await appendFile(form, 'file', input);
 	appendFields(form, { stem_variation_id: input.stemVariationId });
 	const response = ElevenLabsEndpointOutputSchemas.musicSeparateStems.parse(
 		toBinaryResult(
@@ -118,6 +121,7 @@ export const separateStems: ElevenLabsEndpoints['musicSeparateStems'] = async (
 				form,
 				timeoutMs: TIMEOUTS_MS.longGeneration,
 			}),
+			{ name: 'stems' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.music.separateStems', {
@@ -134,7 +138,7 @@ export const isolate: ElevenLabsEndpoints['audioIsolationIsolate'] = async (
 	const input =
 		ElevenLabsEndpointInputSchemas.audioIsolationIsolate.parse(rawInput);
 	const form = new FormData();
-	appendFile(form, 'audio', input);
+	await appendFile(form, 'audio', input);
 	appendFields(form, { file_format: input.fileFormat });
 	const response = ElevenLabsEndpointOutputSchemas.audioIsolationIsolate.parse(
 		toBinaryResult(
@@ -143,6 +147,7 @@ export const isolate: ElevenLabsEndpoints['audioIsolationIsolate'] = async (
 				form,
 				timeoutMs: TIMEOUTS_MS.longGeneration,
 			}),
+			{ name: 'isolated-audio' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.audioIsolation.isolate', {
@@ -158,8 +163,9 @@ export const changeVoice: ElevenLabsEndpoints['voiceChangerConvert'] = async (
 ) => {
 	const input =
 		ElevenLabsEndpointInputSchemas.voiceChangerConvert.parse(rawInput);
+	const resultOptions = speechResultOptions(ctx, 'voiceChanger.convert', input);
 	const form = new FormData();
-	appendFile(form, 'audio', input);
+	await appendFile(form, 'audio', input);
 	appendFields(form, {
 		model_id: input.modelId,
 		voice_settings: input.voiceSettings,
@@ -182,7 +188,7 @@ export const changeVoice: ElevenLabsEndpoints['voiceChangerConvert'] = async (
 					timeoutMs: TIMEOUTS_MS.longGeneration,
 				},
 			),
-			input,
+			{ ...resultOptions, name: 'voice-changer' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.voiceChanger.convert', {

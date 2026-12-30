@@ -39,12 +39,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --filter . --filter "./packages/**" --filter "./adapters/**"
 
-      - name: Restore turbo cache
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo
-          key: turbo-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-
+      # No turbo cache here, on purpose: what this job builds goes to npm, so
+      # it builds from source. pr-checks.yml's cache is written by jobs that
+      # run every package's tests and dependencies without secrets; restoring
+      # it would let anything that ran there choose what gets published.
 
       - name: Publish changed packages
         run: node scripts/publish-changed.mjs

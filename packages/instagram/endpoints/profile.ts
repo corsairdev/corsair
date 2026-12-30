@@ -1,7 +1,124 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedInstagramRequest } from '../client';
+import { z } from 'zod';
+import {
+	InstagramAPIError,
+	makeAuthenticatedInstagramRequest,
+} from '../client';
 import type { InstagramEndpoints } from '../index';
 import type { InstagramEndpointOutputs } from './types';
+import { InstagramEndpointInputSchemas } from './types';
+
+const PagingSchema = z
+	.object({
+		cursors: z.object({ after: z.string().optional() }).optional(),
+		next: z.string().optional(),
+	})
+	.optional();
+const SharedAccountsSchema = z.object({
+	data: z.array(z.object({ id: z.string(), username: z.string().optional() })),
+	paging: PagingSchema,
+});
+const LinkedPagesSchema = z.object({
+	data: z.array(
+		z.object({
+			id: z.string(),
+			name: z.string().optional(),
+			instagram_business_account: z
+				.object({ id: z.string(), username: z.string().optional() })
+				.optional(),
+		}),
+	),
+	paging: PagingSchema,
+});
+
+/** Graph's code for a field or edge this kind of token doesn't have. */
+const NO_SUCH_FIELD = 100;
+/** Marks a cursor from the linked Pages, so the next page asks the same list. */
+const PAGES_CURSOR = 'pages:';
+
+// Graph sends a cursor on the last page too; only `next` says there is more.
+const nextCursor = (paging: z.infer<typeof PagingSchema>) =>
+	paging?.next ? paging.cursors?.after : undefined;
+
+export const listAccounts: InstagramEndpoints['ListAccounts'] = async (
+	ctx,
+	input,
+) => {
+	const { limit, after } =
+		InstagramEndpointInputSchemas.ListAccounts.parse(input);
+
+	// Only a Unified Login's token lists its accounts here. Facebook Login's
+	// gets an empty list, and names them through the Pages they are linked to.
+	const sharedAccounts = async () => {
+		try {
+			return SharedAccountsSchema.parse(
+				await makeAuthenticatedInstagramRequest(
+					'/me/assigned_instagram_accounts',
+					ctx,
+					{ method: 'GET', query: { fields: 'id,username', limit, after } },
+				),
+			);
+		} catch (error) {
+			if (
+				!after &&
+				error instanceof InstagramAPIError &&
+				error.code === NO_SUCH_FIELD
+			) {
+				return null;
+			}
+			throw error;
+		}
+	};
+	const linkedPages = async () =>
+		LinkedPagesSchema.parse(
+			await makeAuthenticatedInstagramRequest('/me/accounts', ctx, {
+				method: 'GET',
+				query: {
+					fields: 'id,name,instagram_business_account{id,username}',
+					limit,
+					after: after?.slice(PAGES_CURSOR.length),
+				},
+			}),
+		);
+
+	const shared = after?.startsWith(PAGES_CURSOR)
+		? null
+		: await sharedAccounts();
+	let result: InstagramEndpointOutputs['ListAccounts'];
+	if (shared && (after || shared.data.length)) {
+		result = {
+			data: shared.data.map(({ id, username }) => ({ ig_id: id, username })),
+			next_cursor: nextCursor(shared.paging),
+		};
+	} else {
+		const pages = await linkedPages();
+		const next = nextCursor(pages.paging);
+		result = {
+			data: pages.data.flatMap(({ id, name, instagram_business_account }) =>
+				instagram_business_account
+					? [
+							{
+								ig_id: instagram_business_account.id,
+								username: instagram_business_account.username,
+								page_id: id,
+								page_name: name,
+							},
+						]
+					: [],
+			),
+			next_cursor: next && `${PAGES_CURSOR}${next}`,
+		};
+	}
+
+	await logEventFromContext(
+		ctx,
+		'instagram.profile.listAccounts',
+		{ ...input },
+		'completed',
+	);
+
+	return result;
+};
 
 export const get: InstagramEndpoints['GetInstagramUser'] = async (
 	ctx,

@@ -1,0 +1,169 @@
+---
+title: "Healthchecks.io plugin"
+sidebarTitle: "Overview"
+description: "Monitor scheduled jobs, report job runs, inspect ping logs and status changes, and manage checks and notification assignments."
+---
+
+Use **Healthchecks.io** through Corsair: one client, typed API calls.
+
+Create a project API key in **Settings → API Access** at [Healthchecks.io](https://healthchecks.io/). Use the read-only key for checks, status changes and badges. Use the read-write key for changes, integration lists, ping history or reporting a job run. The connect form checks either key by listing its checks. A project ping key is a different credential.
+
+The [Management API v3](https://healthchecks.io/docs/api/) returns a unique_key for a read-only connection and a UUID for a read-write connection. A check UUID authorizes pings. `checks.list`, `checks.get`, `checks.update`, `checks.pause` and `checks.resume` omit it from their results. Treat `checks.create` as destructive because it can match an existing check and return its private ping identifier. Only grant access to callers trusted to report job runs. Use the read-only unique key for lookups or store the UUID securely when creating a check. For an existing check, authorized operators can obtain its UUID from the Healthchecks dashboard. For scheduled checks set schedule and tz. For interval checks set timeout in seconds. Both use grace in seconds. To filter by several tags pass an array in tag.
+
+Set `targetAccountId` on every write to the selected Corsair account row ID (`corsair_accounts.id`). A standalone client with a local key and no database uses `default`. Database-backed writes require a stored key on that account. The plugin verifies the selected account and its current key before contacting Healthchecks.
+
+Before connecting a second Healthchecks project for the same tenant, set `multiAccount: true` alongside `multiTenancy: true` in `createCorsair`. Give each project its own account row. Replacing the key on an existing row can redirect an approved operation to another project. Before switching projects, stop new requests, cancel outstanding approvals and wait for active operations to finish.
+
+Choose the account on the server from the projects the caller may use. Pass the same ID to `withTenant` and `targetAccountId`. For an explicitly selected project, retry the approved request on that same scoped client. Avoid automatic execution for multi-project approvals because it can select the tenant default. If execution has already failed, request fresh approval.
+
+To modify an existing check or send a ping, use `healthchecksCheckRef` locally with the check UUID from creation or the dashboard. Pass the resulting `checkRef` in the operation arguments. This reference identifies a check within a connected project and cannot be used as a ping URL. The SDK lists the project’s checks with its read-write key and requires exactly one match before dispatch. These operations therefore include a management API read.
+
+```ts
+import { healthchecksCheckRef } from '@corsair-dev/healthchecks';
+
+// Configure createCorsair with multiTenancy: true and multiAccount: true first.
+const accountId = 'acme-monitoring';
+const monitors = corsair.withTenant('acme', { accounts: { healthchecks: accountId } }).healthchecks;
+const checkRef = healthchecksCheckRef(process.env.HEALTHCHECKS_CHECK_UUID!);
+await monitors.api.pings.success({ targetAccountId: accountId, checkRef });
+```
+
+Approval records can include diagnostic text, and hosted review may send arguments to Hub. Never put a UUID or other secret in the diagnostic body or run ID. Use a new run ID for each job. Check the monitor’s history before resubmitting an interrupted operation.
+
+Use `pings.start` and `pings.success` with the same run ID (`rid`) to measure duration. The [Pinging API](https://healthchecks.io/docs/http_api/) accepts up to five pings a minute for each check. The SDK sends the signal without the management key. Signals can trigger real alerts. Slug URLs with a separate ping key and automatic provisioning are outside this connection.
+
+To attach notifications, use integrations.list and pass comma-separated IDs in channels. An asterisk selects all integrations. Healthchecks.io custom webhooks are configured in its dashboard and have no standard signed delivery format.
+
+Use `checks.list` to verify project credentials. The public service status endpoint only reports platform availability. When Hub is configured, `service.status` first verifies the key with a separate `checks.list` request.
+
+**What you get:**
+
+- 18 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/healthchecks better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/healthchecks better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/healthchecks better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/healthchecks better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { healthchecks } from '@corsair-dev/healthchecks';
+
+export const corsair = createCorsair({
+	plugins: [
+		healthchecks({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Healthchecks.io credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+healthchecks({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'healthchecks',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find production backup checks**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.healthchecks.api.checks.list({
+	tag: ['production', 'backup'],
+});
+```
+
+
+**Monitor an hourly job**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.healthchecks.api.checks.create({
+	targetAccountId: 'acme-monitoring',
+	name: 'Hourly backup',
+	slug: 'hourly-backup',
+	timeout: 3600,
+	grace: 600,
+});
+```
+
+
+See the full list on the [API](/plugins/healthchecks/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/healthchecks/api">
+    Every `healthchecks.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

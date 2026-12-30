@@ -1,0 +1,608 @@
+---
+title: "Cvent API: Orders"
+sidebarTitle: "Orders"
+description: "Cvent API reference for Orders: 6 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`orders.get`
+
+Get one order.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.orders.get({ orderId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | Unique ID of an Order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `event` | `object \| null` | No | — |
+| `attendee` | `object \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `cancelled` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `invoiceNumber` | `string \| number \| null` | No | — |
+| `amountOrdered` | `number \| string \| null` | No | — |
+| `amountPaid` | `number \| string \| null` | No | — |
+| `amountDue` | `number \| string \| null` | No | — |
+| `discounts` | `object[] \| null` | No | — |
+| `paymentMethod` | `string \| number \| null` | No | — |
+| `referenceNumber` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attendee full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  type?: string | number | null,
+  value?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List the orders of the whole account.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as event.id eq '7e8a9c45-2f1b-4d3e-9a67-8b5c4f2e1a90'. Fields: id, attendee.id, event.id, type, created, lastModified. |
+| `deleted` | `boolean` | No | When true, includes soft-deleted records in the response. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  number?: string | number | null,
+  cancelled?: boolean | number | string | null,
+  type?: string | number | null,
+  invoiceNumber?: string | number | null,
+  amountOrdered?: number | string | null,
+  amountPaid?: number | string | null,
+  amountDue?: number | string | null,
+  discounts?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    type?: string | number | null,
+    value?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  paymentMethod?: string | number | null,
+  referenceNumber?: string | number | null,
+  deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEvent
+
+`orders.listForEvent`
+
+List the orders of an event with what is owed and paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.orders.listForEvent({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Unique ID of an Event. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as attendee.id eq '78b3d72a-1851-46f4-a837-5f8613f4db83' AND (type eq 'Online Charge' OR type eq 'Online Refund'). Fields: id, attendee.id, event.id, type, created, lastModified. |
+| `deleted` | `boolean` | No | When true, includes soft-deleted records in the response. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  number?: string | number | null,
+  cancelled?: boolean | number | string | null,
+  type?: string | number | null,
+  invoiceNumber?: string | number | null,
+  amountOrdered?: number | string | null,
+  amountPaid?: number | string | null,
+  amountDue?: number | string | null,
+  discounts?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    type?: string | number | null,
+    value?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  paymentMethod?: string | number | null,
+  referenceNumber?: string | number | null,
+  deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`orders.listItems`
+
+List what is in one order.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.orders.listItems({ orderId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string \| number` | Yes | Unique ID of an Order. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as id eq 'f82ea335-3844-47bf-92f6-4e00d60f7800' AND (created lt '2025-08-19T20:43:13.000Z' OR created gt '2023-08-19T20:43:13.000Z'). Fields: id, product.id, product.type, created, lastModified. |
+| `deleted` | `boolean` | No | When true, includes soft-deleted records in the response. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  order?: {
+    id?: string | number | null,
+    type?: string | number | null
+  } | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  guest?: boolean | number | string | null,
+  guestDetail?: {
+    id?: string | number | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    type?: string | number | null
+  } | null,
+  active?: boolean | number | string | null,
+  name?: string | number | null,
+  price?: number | string | null,
+  fee?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  amountOrdered?: number | string | null,
+  amountPaid?: number | string | null,
+  amountDue?: number | string | null,
+  productPriceTierAmount?: number | string | null,
+  tiered?: boolean | number | string | null,
+  generalLedgerItems?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    description?: string | number | null,
+    allocationPercentage?: number | string | null,
+    allocation?: {
+      type?: string | number | null,
+      value?: number | string | null
+    } | null
+  }[] | null,
+  discounts?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    type?: string | number | null,
+    value?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItemsForEvent
+
+`orders.listItemsForEvent`
+
+List what was ordered in an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.orders.listItemsForEvent({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Unique ID of an Event. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as attendee.id eq '78b3d72a-1851-46f4-a837-5f8613f4db83' AND (product.id eq '65322e75-076f-4070-a6e6-3315c581728d' OR product.id eq 'e1874067-a5ed-4111-ac8a-63de9aa18929'). Fields: id, attendee.id, event.id, order.id, product.id, product.type, created, lastModified. |
+| `deleted` | `boolean` | No | When true, includes soft-deleted records in the response. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  order?: {
+    id?: string | number | null,
+    type?: string | number | null
+  } | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  guest?: boolean | number | string | null,
+  guestDetail?: {
+    id?: string | number | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    type?: string | number | null
+  } | null,
+  active?: boolean | number | string | null,
+  name?: string | number | null,
+  price?: number | string | null,
+  fee?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  amountOrdered?: number | string | null,
+  amountPaid?: number | string | null,
+  amountDue?: number | string | null,
+  productPriceTierAmount?: number | string | null,
+  tiered?: boolean | number | string | null,
+  generalLedgerItems?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    description?: string | number | null,
+    allocationPercentage?: number | string | null,
+    allocation?: {
+      type?: string | number | null,
+      value?: number | string | null
+    } | null
+  }[] | null,
+  discounts?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    type?: string | number | null,
+    value?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateQuantityItem
+
+`orders.updateQuantityItem`
+
+Change how many of a quantity item an attendee has ordered. It changes what they owe. sendEmail decides whether they are told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.orders.updateQuantityItem({
+	quantityItemId: 'b17250c6-9064-40bd-a3d0-7f62845bd377',
+	attendee: { id: '9463c74e-18c6-401a-a710-ae0f485bf059' },
+	updatedQuantity: 5,
+	sendEmail: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quantityItemId` | `string \| number` | Yes | Unique ID of a quantity item. |
+| `attendee` | `object` | Yes | The reference to the attendee. Contains only the ID of the attendee. |
+| `updatedQuantity` | `number` | Yes | The new number. |
+| `sendEmail` | `boolean` | Yes | true to email the attendee, false to keep quiet. |
+
+<AccordionGroup>
+<Accordion title="attendee full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `attendee` | `object \| null` | No | — |
+| `updatedQuantity` | `number \| string \| null` | No | — |
+| `sendEmail` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendee full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,319 @@
+---
+title: "Airwallex API: Borrower"
+sidebarTitle: "Borrower"
+description: "Airwallex API reference for Borrower: 4 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBorrower
+
+`borrower.createBorrower`
+
+Create a Borrower
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.borrower.createBorrower({
+	lender_id: 'sample',
+	body: { account_id: 'sample', borrower_type: 'CREDIT', request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lender_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account_id: string,
+  borrower_type: CREDIT,
+  credit?: {
+    borrower_settings: {
+      activation_status?: ACTIVE | INACTIVE,
+      credit_limits?: {
+        currency?: string,
+        limit?: number
+      }[]
+    }
+  },
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | — |
+| `balances` | `object[] \| null` | No | — |
+| `borrower_type` | `CREDIT \| null` | No | — |
+| `credit` | `object \| null` | No | — |
+| `id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="balances full type">
+
+```text
+{
+  available_amount?: number | null,
+  available_credit?: number | null,
+  currency?: string | null,
+  reserved_amount?: number | null,
+  utilized_credit?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="credit full type">
+
+```text
+{
+  borrower_settings?: {
+    activation_status?: ACTIVE | INACTIVE | null,
+    credit_limits?: {
+      currency?: string | null,
+      limit?: number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBorrower
+
+`borrower.listBorrower`
+
+List all Borrowers for This Lender
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.borrower.listBorrower({ lender_id: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activation_statuses` | `string[]` | No | — |
+| `borrower_account_ids` | `string[]` | No | — |
+| `lender_id` | `string` | Yes | — |
+| `page_num` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasMore` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  account_id?: string | null,
+  balances?: {
+    available_amount?: number | null,
+    available_credit?: number | null,
+    currency?: string | null,
+    reserved_amount?: number | null,
+    utilized_credit?: number | null
+  }[] | null,
+  borrower_type?: CREDIT | null,
+  credit?: {
+    borrower_settings?: {
+      activation_status?: ACTIVE | INACTIVE | null,
+      credit_limits?: {
+        currency?: string | null,
+        limit?: number | null
+      }[] | null
+    } | null
+  } | null,
+  id: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveBorrower
+
+`borrower.retrieveBorrower`
+
+List all Borrower Details
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.borrower.retrieveBorrower({ borrower_id: 'sample', lender_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `borrower_id` | `string` | Yes | — |
+| `lender_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | — |
+| `balances` | `object[] \| null` | No | — |
+| `borrower_type` | `CREDIT \| null` | No | — |
+| `credit` | `object \| null` | No | — |
+| `id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="balances full type">
+
+```text
+{
+  available_amount?: number | null,
+  available_credit?: number | null,
+  currency?: string | null,
+  reserved_amount?: number | null,
+  utilized_credit?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="credit full type">
+
+```text
+{
+  borrower_settings?: {
+    activation_status?: ACTIVE | INACTIVE | null,
+    credit_limits?: {
+      currency?: string | null,
+      limit?: number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBorrower
+
+`borrower.updateBorrower`
+
+Update Borrower Settings
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.borrower.updateBorrower({
+	borrower_id: 'sample',
+	lender_id: 'sample',
+	body: { request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `borrower_id` | `string` | Yes | — |
+| `lender_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  credit?: {
+    borrower_settings: {
+      activation_status?: ACTIVE | INACTIVE,
+      credit_limits?: {
+        currency?: string,
+        limit?: number
+      }[]
+    }
+  },
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | — |
+| `balances` | `object[] \| null` | No | — |
+| `borrower_type` | `CREDIT \| null` | No | — |
+| `credit` | `object \| null` | No | — |
+| `id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="balances full type">
+
+```text
+{
+  available_amount?: number | null,
+  available_credit?: number | null,
+  currency?: string | null,
+  reserved_amount?: number | null,
+  utilized_credit?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="credit full type">
+
+```text
+{
+  borrower_settings?: {
+    activation_status?: ACTIVE | INACTIVE | null,
+    credit_limits?: {
+      currency?: string | null,
+      limit?: number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

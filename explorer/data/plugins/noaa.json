@@ -1,0 +1,843 @@
+{
+  "id": "noaa",
+  "displayName": "NOAA Climate Data Online",
+  "description": "Find NOAA Climate Data Online datasets, stations and locations and retrieve historical weather observations.",
+  "npmPackageName": "@corsair-dev/noaa",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "datasets.list"
+    }
+  },
+  "api": [
+    {
+      "path": "noaa.api.dataCategories.get",
+      "shortPath": "dataCategories.get",
+      "description": "Look up one data category by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mindate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maxdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datacoverage",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.dataCategories.list",
+      "shortPath": "dataCategories.list",
+      "description": "Find data categories available for a dataset, station or location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortfield",
+            "optional": true,
+            "type": "id | name | mindate | maxdate | datacoverage"
+          },
+          {
+            "key": "sortorder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "startdate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enddate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "datasetid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "locationid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "stationid",
+            "optional": true,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, name: string, mindate?: string | null, maxdate?: string | null, datacoverage?: number | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ resultset: { limit: number, offset: number, count: number } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.datasets.get",
+      "shortPath": "datasets.get",
+      "description": "Look up one climate dataset by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mindate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maxdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datacoverage",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.datasets.list",
+      "shortPath": "datasets.list",
+      "description": "Find climate datasets with matching measurements, dates or locations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortfield",
+            "optional": true,
+            "type": "id | name | mindate | maxdate | datacoverage"
+          },
+          {
+            "key": "sortorder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "startdate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enddate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "datatypeid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "locationid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "stationid",
+            "optional": true,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, name: string, mindate?: string | null, maxdate?: string | null, datacoverage?: number | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ resultset: { limit: number, offset: number, count: number } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.dataTypes.get",
+      "shortPath": "dataTypes.get",
+      "description": "Look up one observation type by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mindate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maxdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datacoverage",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.dataTypes.list",
+      "shortPath": "dataTypes.list",
+      "description": "List the measurement codes supported by a dataset or station.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortfield",
+            "optional": true,
+            "type": "id | name | mindate | maxdate | datacoverage"
+          },
+          {
+            "key": "sortorder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "startdate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enddate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "datasetid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "locationid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "stationid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "datacategoryid",
+            "optional": true,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, name: string, mindate?: string | null, maxdate?: string | null, datacoverage?: number | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ resultset: { limit: number, offset: number, count: number } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.locationCategories.get",
+      "shortPath": "locationCategories.get",
+      "description": "Look up one location category by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mindate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maxdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datacoverage",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.locationCategories.list",
+      "shortPath": "locationCategories.list",
+      "description": "List geographic groupings available in a dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortfield",
+            "optional": true,
+            "type": "id | name | mindate | maxdate | datacoverage"
+          },
+          {
+            "key": "sortorder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "startdate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enddate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "datasetid",
+            "optional": true,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, name: string, mindate?: string | null, maxdate?: string | null, datacoverage?: number | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ resultset: { limit: number, offset: number, count: number } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.locations.get",
+      "shortPath": "locations.get",
+      "description": "Look up one geographic location by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mindate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maxdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datacoverage",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "Find location IDs by category, dates or dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortfield",
+            "optional": true,
+            "type": "id | name | mindate | maxdate | datacoverage"
+          },
+          {
+            "key": "sortorder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "startdate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enddate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "datasetid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "locationcategoryid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "datacategoryid",
+            "optional": true,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, name: string, mindate?: string | null, maxdate?: string | null, datacoverage?: number | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ resultset: { limit: number, offset: number, count: number } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.observations.list",
+      "shortPath": "observations.list",
+      "description": "Read observations for a dataset and date range, optionally filtered by location, station or measurement code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortfield",
+            "optional": true,
+            "type": "id | name | mindate | maxdate | datacoverage"
+          },
+          {
+            "key": "sortorder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "datasetid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stationid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "locationid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "datatypeid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "startdate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "enddate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "metric | standard"
+          },
+          {
+            "key": "includemetadata",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ date: string, datatype: string, station: string, value: number, attributes?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ resultset: { limit: number, offset: number, count: number } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.stations.get",
+      "shortPath": "stations.get",
+      "description": "Look up one observation station by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mindate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maxdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datacoverage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "elevation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "elevationUnit",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "noaa.api.stations.list",
+      "shortPath": "stations.list",
+      "description": "Find stations by dataset, location or extent in south, west, north, east order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortfield",
+            "optional": true,
+            "type": "id | name | mindate | maxdate | datacoverage"
+          },
+          {
+            "key": "sortorder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "startdate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enddate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "datasetid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "locationid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "datacategoryid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "datatypeid",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "extent",
+            "optional": true,
+            "type": "[number, number, number, number]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, name: string, mindate?: string | null, maxdate?: string | null, datacoverage?: number | null, latitude?: number | null, longitude?: number | null, elevation?: number | null, elevationUnit?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ resultset: { limit: number, offset: number, count: number } } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

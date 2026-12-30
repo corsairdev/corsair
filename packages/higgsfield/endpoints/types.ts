@@ -1,3 +1,4 @@
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import { isValidRequestId, normalizeModelPath } from '../client';
 
@@ -281,7 +282,7 @@ export const UPLOAD_CONTENT_TYPES = [
 	'video/mp4',
 ] as const;
 
-const UploadContentTypeSchema = z.enum(UPLOAD_CONTENT_TYPES);
+export const UploadContentTypeSchema = z.enum(UPLOAD_CONTENT_TYPES);
 
 const FilesCreateUploadUrlInputSchema = z.object({
 	contentType: UploadContentTypeSchema.describe(
@@ -315,13 +316,19 @@ export type FilesCreateUploadUrlResponse = z.infer<
 >;
 
 const FilesUploadInputSchema = z.object({
+	file: FileInputSchema.optional().describe(
+		'The file, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or contentBase64.',
+	),
 	contentBase64: z
 		.string()
 		.min(1)
+		.optional()
 		.describe(
-			'The file’s bytes, base64 encoded (a data: URL prefix is fine). Up to 100 MB.',
+			'The file’s bytes, base64 encoded (a data: URL prefix is fine), in place of file. Up to 100 MB. Needs contentType.',
 		),
-	contentType: UploadContentTypeSchema.describe('The file’s type.'),
+	contentType: UploadContentTypeSchema.optional().describe(
+		'The file’s type. With file, defaults to the file’s own type.',
+	),
 });
 
 export type FilesUploadInput = z.infer<typeof FilesUploadInputSchema>;

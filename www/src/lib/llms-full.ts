@@ -11,7 +11,7 @@ export const MAX_BYTES = 1_500_000;
 type Span = { _type?: string; text?: string; marks?: string[] };
 type MarkDef = { _key?: string; _type?: string; href?: string };
 
-/** The Portable Text shapes the post schema allows (www/sanity/schemaTypes/post.ts). */
+/** The Portable Text shapes a post's body holds (blog-blocks.ts). */
 export type PortableBlock = {
 	_type?: string;
 	style?: string;
@@ -24,8 +24,11 @@ export type PortableBlock = {
 	language?: string;
 	filename?: string;
 	// image
+	src?: string;
 	alt?: string;
 	caption?: string;
+	// table
+	rows?: PortableBlock[][];
 };
 
 export type LlmsFullPost = {
@@ -60,12 +63,16 @@ function longestBacktickRun(text: string): number {
 
 /**
  * Escapes what markdown would read as syntax in ordinary text: `<tenantId>` as
- * a tag, `*` and edge `_` as emphasis, a backtick as code. Underscores inside a
+ * a tag, `&lt;` as `<`, `*` and edge `_` as emphasis, a backtick as code. Underscores inside a
  * word (`channel_id`) and lone brackets are literal already and stay readable.
+ * A backslash at the end counts too: a line break or a closing mark follows it.
  */
 function escapeText(text: string): string {
 	return text
-		.replace(/\\(?=[!-/:-@[-`{-~])|[*`]|<(?=[A-Za-z/!?])/g, '\\$&')
+		.replace(
+			/\\(?=[!-/:-@[-`{-~\n]|$)|[*`]|<(?=[A-Za-z/!?])|&(?=#?\w+;)/g,
+			'\\$&',
+		)
 		.replace(/(?<![\p{L}\p{N}_])_|_(?![\p{L}\p{N}_])/gu, '\\_')
 		.replace(/\](?=[([:])/g, '\\]');
 }
@@ -137,6 +144,20 @@ function spansToMarkdown(
 		.join('');
 }
 
+function tableToMarkdown([header = [], ...rows]: PortableBlock[][]): string {
+	const line = (cells: string[]) => `| ${cells.join(' | ')} |`;
+	const text = (cell: PortableBlock) =>
+		spansToMarkdown(cell.children ?? [], cell.markDefs ?? []).replace(
+			/\|/g,
+			'\\|',
+		);
+	return [
+		line(header.map(text)),
+		line(header.map(() => '---')),
+		...rows.map((row) => line(row.map(text))),
+	].join('\n');
+}
+
 const HEADINGS: Record<string, string> = {
 	h1: '#',
 	h2: '##',
@@ -144,8 +165,15 @@ const HEADINGS: Record<string, string> = {
 	h4: '####',
 };
 
-/** Portable Text to markdown, for the block types the post schema allows. */
-export function portableTextToMarkdown(blocks: PortableBlock[]): string {
+/**
+ * Portable Text to markdown, for the block types a post holds.
+ * `forEditing` keeps what a reader doesn't need and an editor does: a code
+ * block's file name and line breaks. blocksFromMarkdown reads that back.
+ */
+export function portableTextToMarkdown(
+	blocks: PortableBlock[],
+	{ forEditing = false } = {},
+): string {
 	const out: string[] = [];
 	let numbers: number[] = [];
 	// markerWidths[i]: columns a list marker at depth i + 1 takes. A nested item
@@ -162,13 +190,26 @@ export function portableTextToMarkdown(blocks: PortableBlock[]): string {
 
 		if (block._type === 'codeBlock') {
 			if (!block.code) continue;
+			if (forEditing) {
+				const title = block.filename ? ` title="${block.filename}"` : '';
+				out.push(codeFence(block.code, `${block.language ?? ''}${title}`));
+				continue;
+			}
 			const title = block.filename ? `${block.filename}:\n\n` : '';
 			out.push(title + codeFence(block.code, block.language ?? ''));
 			continue;
 		}
 		if (block._type === 'image') {
-			const text = block.caption || block.alt;
-			if (text) out.push(`[Image: ${text}]`);
+			if (!block.src) continue;
+			const src = forEditing ? block.src : new URL(block.src, SITE).href;
+			const quoted = block.caption?.replace(/["\\]/g, '\\$&');
+			const caption = quoted ? ` "${quoted}"` : '';
+			const alt = block.alt?.replace(/[[\]\\*_`<]|&(?=#?\w+;)/g, '\\$&') ?? '';
+			out.push(`![${alt}](${src}${caption})`);
+			continue;
+		}
+		if (block._type === 'table') {
+			if (block.rows?.length) out.push(tableToMarkdown(block.rows));
 			continue;
 		}
 		if (block._type !== 'block') continue;
@@ -189,11 +230,19 @@ export function portableTextToMarkdown(blocks: PortableBlock[]): string {
 			continue;
 		}
 
-		const text = spansToMarkdown(
+		const line = spansToMarkdown(
 			block.children ?? [],
 			block.markDefs ?? [],
 		).trim();
-		if (!text) continue;
+		if (!line) continue;
+		// A backslash at the end of a line keeps the break; a plain one is a space.
+		// "[ ]" at the start of a list item would read as a checkbox.
+		const text = forEditing
+			? line
+					.split('\n')
+					.join('\\\n')
+					.replace(/^\[(?=[ xX]\](?!\())/, '\\[')
+			: line;
 
 		if (block.listItem) {
 			const depth = Math.max(1, block.level ?? 1);
@@ -209,16 +258,16 @@ export function portableTextToMarkdown(blocks: PortableBlock[]): string {
 			}
 			markerWidths[depth - 1] = bullet.length + 1;
 			// Consecutive list items stay in one list: no blank line between them.
-			const line = `${indent}${bullet} ${text}`;
-			if (inList) out[out.length - 1] += `\n${line}`;
-			else out.push(line);
+			const item = `${indent}${bullet} ${forEditing ? escapeLineStarts(text) : text}`;
+			if (inList) out[out.length - 1] += `\n${item}`;
+			else out.push(item);
 			inList = true;
 			continue;
 		}
 
 		const heading = HEADINGS[block.style ?? ''];
 		// A soft line break would end a heading early or drop out of a quote.
-		if (heading) out.push(`${heading} ${text.replace(/\s*\n\s*/g, ' ')}`);
+		if (heading) out.push(`${heading} ${line.replace(/\s*\n\s*/g, ' ')}`);
 		else if (block.style === 'blockquote')
 			out.push(`> ${escapeLineStarts(text).replace(/\n/g, '\n> ')}`);
 		else out.push(escapeLineStarts(text));

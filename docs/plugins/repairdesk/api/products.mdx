@@ -1,0 +1,973 @@
+---
+title: "RepairDesk API: Products"
+sidebarTitle: "Products"
+description: "RepairDesk API reference for Products: 16 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adjustStock
+
+`products.adjustStock`
+
+Adjust the stock and cost of a product in this store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.products.adjustStock({
+	product_id: 25,
+	type: 1,
+	quantity: 5,
+	in_stock: 12,
+	cost_price: 60,
+	created_on: '2027-06-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `serialIds` | `(string \| number)[]` | No | — |
+| `type` | `number` | Yes | 1 increase, 2 decrease, 3 revaluation. |
+| `quantity` | `number` | Yes | — |
+| `in_stock` | `number` | Yes | — |
+| `cost_price` | `number` | Yes | — |
+| `notes` | `string \| null` | No | — |
+| `created_on` | `string` | Yes | — |
+| `source` | `string` | No | — |
+| `adj_order_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  in_stock?: number | string | null,
+  cost_price?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`products.create`
+
+Add a product to the stock.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.products.create({ name: 'iPhone 15 screen', cost_price: 60, price: 120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `item_type` | `string` | No | — |
+| `manufacturer` | `number` | No | — |
+| `device` | `string` | No | — |
+| `in_stock` | `number` | No | — |
+| `cost_price` | `number \| string` | No | — |
+| `price` | `number \| string` | No | — |
+| `tax_class` | `number` | No | — |
+| `tax_inclusive` | `number` | No | — |
+| `sku` | `string` | No | — |
+| `supplier` | `number` | No | — |
+| `upc_code` | `string` | No | — |
+| `valuation_method` | `number` | No | — |
+| `is_serialize` | `number` | No | — |
+| `reorder_level` | `string` | No | — |
+| `stock_warning` | `string` | No | — |
+| `minimum_price` | `number \| string` | No | — |
+| `description` | `string` | No | Short description. |
+| `notes` | `string` | No | Long description or rich text. This is the product Long Description in RepairDesk. |
+| `condition` | `string` | No | Optional. Product condition. Must match an id or name from GET /inventory/additionalinfo (e.g. "New", "Used"). |
+| `physical_location` | `string` | No | The physical location or bin, by its name in inventory.getOptions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null,
+  price?: string | number | null,
+  gst?: string | number | null,
+  in_stock?: string | number | null,
+  warranty?: string | number | null,
+  warranty_timeframe?: number | string | null,
+  supplier?: string | number | null,
+  description?: string | number | null,
+  notes?: string | number | null,
+  condition?: string | number | null,
+  physical_location?: string | number | null,
+  symbol_total?: string | number | null,
+  tax_class?: {
+    tax_class?: string | number | null,
+    id?: string | number | null,
+    tax_percent?: string | number | null,
+    tax_inclusive?: number | string | null
+  } | null,
+  reorder_level?: string | number | null,
+  stock_warning?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product from this store, or with all_stores from every store. products.restore brings back those of this store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.products.delete({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `all_stores` | `0 \| 1` | No | 1 deletes the product from every store, not just this one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get one product.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.products.get({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_no?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: number | string | null,
+  sku?: string | number | null,
+  barcode?: string | number | null,
+  condition?: string | number | null,
+  category_id?: string | number | null,
+  manufacturer_id?: string | number | null,
+  device_id?: string | number | null,
+  device_ids?: (string | number)[] | null,
+  supplier_id?: string | number | null,
+  color?: string | number | null,
+  size?: string | number | null,
+  network?: string | number | null,
+  warranty?: string | number | null,
+  warranty_timeframe?: number | string | null,
+  image?: string | number | null,
+  has_variants?: boolean | number | string | null,
+  parent_id?: string | number | null,
+  on_pos?: boolean | number | string | null,
+  created_on?: string | number | null,
+  modified_on?: string | number | null,
+  stock?: {
+    in_stock?: number | string | null,
+    stock_warning?: number | string | null,
+    reorder_level?: number | string | null,
+    cost_price?: string | number | null,
+    retail_price?: string | number | null,
+    sale_price?: string | number | null,
+    online_price?: string | number | null,
+    minimum_price?: string | number | null,
+    tax_class?: number | string | null,
+    tax_class_2?: number | string | null,
+    tax_inclusive?: boolean | number | string | null,
+    valuation_method?: number | string | null,
+    manage_inventory?: boolean | number | string | null,
+    is_serialized?: boolean | number | string | null,
+    device_location?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`products.getHistory`
+
+List the changes of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.products.getHistory({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action?: string | number | null,
+  field?: string | number | null,
+  description?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStock
+
+`products.getStock`
+
+Get the stock of a product in this store.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.products.getStock({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  in_stock?: number | string | null,
+  cost_price?: string | number | null,
+  retail_price?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStockInStores
+
+`products.getStockInStores`
+
+Get the stock of a product in every store.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.products.getStockInStores({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  store_name?: string | number | null,
+  in_stock?: number | string | null,
+  stock_warning?: number | string | null,
+  reorder_level?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotals
+
+`products.getTotals`
+
+Get the totals of the products that match a filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.products.getTotals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | No | Matches name, item number, SKU or serial. |
+| `item_no` | `string` | No | Partial match on the item number. |
+| `name` | `string` | No | Partial match on the name. |
+| `sku` | `string` | No | Partial match on the SKU. |
+| `serial` | `string` | No | Partial match on a serial. |
+| `manufacturer` | `number[]` | No | Manufacturer IDs: manufacturer[]=1&manufacturer[]=2. |
+| `device` | `number[]` | No | Device IDs: device[]=1&device[]=2. |
+| `hide_out_of_stock` | `0 \| 1` | No | 1 hides products out of stock. |
+| `has_variants` | `0 \| 1` | No | 1 lists only products with variants. |
+| `deleted` | `0 \| 1` | No | 1 lists the products deleted from this store instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  retail_value?: number | string | null,
+  cost_value?: number | string | null,
+  in_purchase_orders?: number | string | null,
+  low_stock_items?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getValuation
+
+`products.getValuation`
+
+Get the valuation cost of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.products.getValuation({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cost_price?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List or filter products.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `name \| item_no \| sku \| in_stock \| cost_price \| retail_price \| stock_warning \| reorder_level` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `keyword` | `string` | No | Matches name, item number, SKU or serial. |
+| `item_no` | `string` | No | Partial match on the item number. |
+| `name` | `string` | No | Partial match on the name. |
+| `sku` | `string` | No | Partial match on the SKU. |
+| `serial` | `string` | No | Partial match on a serial. |
+| `manufacturer` | `number[]` | No | Manufacturer IDs: manufacturer[]=1&manufacturer[]=2. |
+| `device` | `number[]` | No | Device IDs: device[]=1&device[]=2. |
+| `hide_out_of_stock` | `0 \| 1` | No | 1 hides products out of stock. |
+| `has_variants` | `0 \| 1` | No | 1 lists only products with variants. |
+| `deleted` | `0 \| 1` | No | 1 lists the products deleted from this store instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    item_no?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    sku?: string | number | null,
+    barcode?: string | number | null,
+    condition?: string | number | null,
+    category_path?: string | number | null,
+    manufacturer_id?: string | number | null,
+    manufacturer_name?: string | number | null,
+    device_name?: string | number | null,
+    supplier_id?: string | number | null,
+    supplier_name?: string | number | null,
+    image?: string | number | null,
+    has_variants?: boolean | number | string | null,
+    is_low_stock?: boolean | number | string | null,
+    in_purchase_orders?: number | string | null,
+    serial_count?: number | string | null,
+    in_stock?: number | string | null,
+    stock_warning?: number | string | null,
+    reorder_level?: number | string | null,
+    cost_price?: string | number | null,
+    retail_price?: string | number | null,
+    sale_price?: string | number | null,
+    online_price?: string | number | null,
+    minimum_price?: string | number | null,
+    tax_inclusive?: boolean | number | string | null,
+    manage_inventory?: boolean | number | string | null,
+    is_serialized?: boolean | number | string | null,
+    valuation_method?: number | string | null,
+    device_location?: string | number | null,
+    deleted_at?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImages
+
+`products.listImages`
+
+List the images of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.products.listImages({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  default_image?: string | number | null,
+  default_image_thumbnail?: string | number | null,
+  images?: {
+    id?: string | number | null,
+    file_name?: string | number | null,
+    url?: string | number | null,
+    thumbnail_url?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSupplierSkus
+
+`products.listSupplierSkus`
+
+List the supplier SKUs of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.products.listSupplierSkus({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sku?: string | number | null,
+  supplier_id?: string | number | null,
+  supplier_name?: string | number | null,
+  in_stock?: number | string | null,
+  cost_price?: string | number | null,
+  retail_price?: string | number | null,
+  sale_price?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`products.restore`
+
+Restore deleted products of this store.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.products.restore({
+	ids: [4711],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`products.search`
+
+Search products by name, SKU or device.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.products.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_group_id` | `string \| number` | No | — |
+| `device_id` | `string \| number` | No | — |
+| `term` | `string` | No | — |
+| `prod_types` | `string` | No | — |
+| `is_part` | `number` | No | — |
+| `sortDevice` | `number` | No | — |
+| `onlyMatchSku` | `number` | No | — |
+| `hideOutOfStock` | `number` | No | — |
+| `product_id` | `string \| number` | No | — |
+| `isBaseProduct` | `number` | No | — |
+| `hideSerialized` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_no?: string | number | null,
+  name?: string | number | null,
+  type?: number | string | null,
+  type_name?: string | number | null,
+  sku?: string | number | null,
+  in_stock?: number | string | null,
+  cost_price?: string | number | null,
+  retail_price?: string | number | null,
+  sale_price?: string | number | null,
+  price?: string | number | null,
+  has_variants?: boolean | number | string | null,
+  is_serialized?: boolean | number | string | null,
+  serial_count?: number | string | null,
+  sku_count?: number | string | null,
+  device_name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setField
+
+`products.setField`
+
+Change one field of a product, such as its name, SKU or a price. model inventory is for the product, inv_idx for its stock and prices in this store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.products.setField({
+	product_id: 25,
+	model: 'inventory',
+	field: 'name',
+	value: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `model` | `inventory \| inv_idx` | Yes | — |
+| `field` | `name \| description \| upc \| upc_code \| condition \| warranty \| warranty_timeframe \| taxable \| notes \| on_pos \| on_widget \| on_customer_portal \| is_barcode \| delivery_time \| sort \| flag_note \| vendor_sku \| location \| is_pinned \| type \| manufacturer \| vendor \| stock_warning \| reorder_level \| retail_price \| retail_margin \| cost_price \| sale_price \| refurb_cost \| online_price \| minimum_price \| is_tax \| tax_inclusive \| commission_percentage \| commission_amount \| is_line_commission \| manage_inventory \| device_location \| mark_as_upsell \| average_job_time` | Yes | — |
+| `value` | `string \| number \| null` | Yes | null clears stock_warning or reorder_level (no trigger). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_no?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: number | string | null,
+  sku?: string | number | null,
+  barcode?: string | number | null,
+  condition?: string | number | null,
+  category_id?: string | number | null,
+  manufacturer_id?: string | number | null,
+  device_id?: string | number | null,
+  device_ids?: (string | number)[] | null,
+  supplier_id?: string | number | null,
+  color?: string | number | null,
+  size?: string | number | null,
+  network?: string | number | null,
+  warranty?: string | number | null,
+  warranty_timeframe?: number | string | null,
+  image?: string | number | null,
+  has_variants?: boolean | number | string | null,
+  parent_id?: string | number | null,
+  on_pos?: boolean | number | string | null,
+  created_on?: string | number | null,
+  modified_on?: string | number | null,
+  stock?: {
+    in_stock?: number | string | null,
+    stock_warning?: number | string | null,
+    reorder_level?: number | string | null,
+    cost_price?: string | number | null,
+    retail_price?: string | number | null,
+    sale_price?: string | number | null,
+    online_price?: string | number | null,
+    minimum_price?: string | number | null,
+    tax_class?: number | string | null,
+    tax_class_2?: number | string | null,
+    tax_inclusive?: boolean | number | string | null,
+    valuation_method?: number | string | null,
+    manage_inventory?: boolean | number | string | null,
+    is_serialized?: boolean | number | string | null,
+    device_location?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadImages
+
+`products.uploadImages`
+
+Add images to a product: JPEG, PNG or GIF, up to 15 MB each.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.products.uploadImages({
+	inventory_id: 12345,
+	images: [{ base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'screen.png', contentType: 'image/png' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventory_id` | `string \| number` | Yes | The id of the product. |
+| `images` | `object[]` | Yes | The images, up to 15 MB each. |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+

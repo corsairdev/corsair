@@ -66,14 +66,17 @@ import {
 	pullRequestReviewThreadUnresolved,
 } from './pull-request-reviews';
 import {
+	pullRequestAssigned,
 	pullRequestClosed,
 	pullRequestConvertedToDraft,
+	pullRequestEdited,
 	pullRequestLabeled,
 	pullRequestOpened,
 	pullRequestReadyForReview,
 	pullRequestReopened,
 	pullRequestReviewRequested,
 	pullRequestSynchronize,
+	pullRequestUnassigned,
 	pullRequestUnlabeled,
 } from './pull-requests';
 import { push } from './push';
@@ -131,6 +134,9 @@ export const PullRequestWebhooks = {
 	reviewRequested: pullRequestReviewRequested,
 	readyForReview: pullRequestReadyForReview,
 	convertedToDraft: pullRequestConvertedToDraft,
+	edited: pullRequestEdited,
+	assigned: pullRequestAssigned,
+	unassigned: pullRequestUnassigned,
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

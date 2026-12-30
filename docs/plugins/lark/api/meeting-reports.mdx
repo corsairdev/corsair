@@ -1,0 +1,434 @@
+---
+title: "Lark API: Meeting Reports"
+sidebarTitle: "Meeting Reports"
+description: "Lark API reference for Meeting Reports: 6 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDaily
+
+`meetingReports.getDaily`
+
+Obtain meeting reports. Obtains an organizations' daily meeting usage reports for a period of time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:report:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingReports.getDaily({ start_time: '1608888867', end_time: '1608888966' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | Start time (unix time in sec) |
+| `end_time` | `string` | Yes | End time (unix time in sec) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_report` | `object \| null` | No | Meeting reports |
+
+<AccordionGroup>
+<Accordion title="meeting_report full type">
+
+```text
+{
+  total_meeting_count?: string | null,
+  total_meeting_duration?: string | null,
+  total_participant_count?: string | null,
+  daily_report?: {
+    date?: string | null,
+    meeting_count?: string | null,
+    meeting_duration?: string | null,
+    participant_count?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopUsers
+
+`meetingReports.getTopUsers`
+
+Get top user list. Obtains the list of top users who use the Meetings feature most in an organization for a period of time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:report:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingReports.getTopUsers({
+	start_time: '1608888867',
+	end_time: '1608889966',
+	limit: 10,
+	order_by: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | Start time (unix time in sec) |
+| `end_time` | `string` | Yes | End time (unix time in sec) |
+| `limit` | `number` | Yes | Number of users to be obtained |
+| `order_by` | `1 \| 2` | Yes | Sorting criteria (descending) Values: `1`: Number of meetings; `2`: Meeting duration |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top_user_report` | `object[] \| null` | No | Top user list |
+
+<AccordionGroup>
+<Accordion title="top_user_report full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  user_type?: number | null,
+  meeting_count?: string | null,
+  meeting_duration?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMeetings
+
+`meetingReports.listMeetings`
+
+Get meeting details. Scopes (any one): `vc:room:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingReports.listMeetings({ start_time: '1655276858', end_time: '1655276858' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | Start time (unix time, in sec) |
+| `end_time` | `string` | Yes | End time (unix time, in sec) |
+| `meeting_no` | `string` | No | Filter by 9-digit meeting number (at most one filter) |
+| `user_id` | `string` | No | Filter by participating Lark users (at most one filter) |
+| `room_id` | `string` | No | Filter by Participating Rooms (at most one filter) |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_list` | `object[] \| null` | No | Meeting list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="meeting_list full type">
+
+```text
+{
+  meeting_id?: string | null,
+  meeting_topic?: string | null,
+  organizer?: string | null,
+  department?: string | null,
+  user_id?: string | null,
+  employee_id?: string | null,
+  email?: string | null,
+  mobile?: string | null,
+  meeting_start_time?: string | null,
+  meeting_end_time?: string | null,
+  meeting_duration?: string | null,
+  number_of_participants?: string | null,
+  audio?: boolean | null,
+  video?: boolean | null,
+  sharing?: boolean | null,
+  recording?: boolean | null,
+  telephone?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParticipantQuality
+
+`meetingReports.listParticipantQuality`
+
+Get participant meeting quality data. Scopes (any one): `vc:room:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingReports.listParticipantQuality({
+	meeting_start_time: '1655276858',
+	meeting_end_time: '1655276858',
+	meeting_no: '123456789',
+	join_time: '1655276858',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_start_time` | `string` | Yes | Meeting start time(need to be accurate to the minute,unix time,unit second) |
+| `meeting_end_time` | `string` | Yes | Meeting end time |
+| `meeting_no` | `string` | Yes | Meeting number |
+| `join_time` | `string` | Yes | Time of joining the meeting |
+| `user_id` | `string` | No | User ID |
+| `room_id` | `string` | No | Room ID |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participant_quality_list` | `object[] \| null` | No | Participant quality list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="participant_quality_list full type">
+
+```text
+{
+  network?: {
+    time?: string | null,
+    network_delay?: string | null,
+    bitrate_received?: string | null,
+    packet_loss_avg_received?: string | null,
+    packet_loss_max_received?: string | null,
+    bitrate_sent?: string | null,
+    packet_loss_avg_sent?: string | null,
+    packet_loss_max_sent?: string | null
+  } | null,
+  audio?: {
+    time?: string | null,
+    mic_input_volume?: string | null,
+    speaker_volume?: string | null,
+    bitrate_received?: string | null,
+    latency_received?: string | null,
+    jitter_received?: string | null,
+    bitrate_sent?: string | null,
+    latency_sent?: string | null,
+    jitter_sent?: string | null
+  } | null,
+  video?: {
+    time?: string | null,
+    bitrate_received?: string | null,
+    latency_received?: string | null,
+    jitter_received?: string | null,
+    maximum_resolution_received?: string | null,
+    framerate_received?: string | null,
+    bitrate_sent?: string | null,
+    latency_sent?: string | null,
+    jitter_sent?: string | null,
+    maximum_resolution_sent?: string | null,
+    framerate_sent?: string | null
+  } | null,
+  screen_sharing?: {
+    time?: string | null,
+    bitrate_received?: string | null,
+    latency_received?: string | null,
+    jitter_received?: string | null,
+    maximum_resolution_received?: string | null,
+    framerate_received?: string | null,
+    bitrate_sent?: string | null,
+    latency_sent?: string | null,
+    jitter_sent?: string | null,
+    maximum_resolution_sent?: string | null,
+    framerate_sent?: string | null
+  } | null,
+  cpu_usage?: {
+    time?: string | null,
+    client_avg_cpu_usage?: string | null,
+    client_max_cpu_usage?: string | null,
+    system_avg_cpu_usage?: string | null,
+    system_max_cpu_usage?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParticipants
+
+`meetingReports.listParticipants`
+
+Get participant details. Scopes (any one): `vc:room:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingReports.listParticipants({ meeting_start_time: '1655276858', meeting_end_time: '1655276858', meeting_no: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_start_time` | `string` | Yes | Meeting start time(need to be accurate to the minute,unix time,unit second) |
+| `meeting_end_time` | `string` | Yes | Meeting end time |
+| `meeting_no` | `string` | Yes | Meeting number |
+| `user_id` | `string` | No | User ID |
+| `room_id` | `string` | No | Room ID |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participants` | `object[] \| null` | No | List of participants |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  participant_name?: string | null,
+  department?: string | null,
+  user_id?: string | null,
+  employee_id?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  device?: string | null,
+  app_version?: string | null,
+  public_ip?: string | null,
+  internal_ip?: string | null,
+  use_rtc_proxy?: boolean | null,
+  location?: string | null,
+  network_type?: string | null,
+  protocol?: string | null,
+  microphone?: string | null,
+  speaker?: string | null,
+  camera?: string | null,
+  audio?: boolean | null,
+  video?: boolean | null,
+  sharing?: boolean | null,
+  join_time?: string | null,
+  leave_time?: string | null,
+  time_in_meeting?: string | null,
+  leave_reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoomReservations
+
+`meetingReports.listRoomReservations`
+
+Get meeting room reservation data. Scopes (any one): `vc:room:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingReports.listRoomReservations({
+	room_level_id: 'omb_57c9cc7d9a81e27e54c8fabfd02759e7',
+	start_time: '1655276858',
+	end_time: '1655276858',
+	room_ids: ['omm_2191283823'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_level_id` | `string` | Yes | Room level ID. |
+| `need_topic` | `boolean` | No | Whether the response returns meeting topic. |
+| `start_time` | `string` | Yes | Start time |
+| `end_time` | `string` | Yes | End time |
+| `room_ids` | `string[]` | Yes | List of meeting room IDs |
+| `is_exclude` | `boolean` | No | Whether exclude the list of meeting room IDs |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_reservation_list` | `object[] \| null` | No | Meeting room reservation list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="room_reservation_list full type">
+
+```text
+{
+  room_id?: string | null,
+  room_name?: string | null,
+  event_title?: string | null,
+  reserver?: string | null,
+  department_of_reserver?: string | null,
+  guests_number?: string | null,
+  accepted_number?: string | null,
+  event_start_time?: string | null,
+  event_end_time?: string | null,
+  event_duration?: string | null,
+  reservation_status?: string | null,
+  check_in_device?: string | null,
+  room_check_in_status?: string | null,
+  check_in_time?: string | null,
+  is_release_early?: string | null,
+  releasing_person?: string | null,
+  releasing_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

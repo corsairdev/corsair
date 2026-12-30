@@ -40,6 +40,7 @@ export function PermissionTiersVisual() {
 					>
 						<div className="flex items-center gap-2">
 							<code
+								translate="no"
 								className={`font-[family-name:var(--landing-font-mono)] text-[11px] font-medium ${
 									item.highlight ? 'text-[#4a38f5]' : 'text-[#1c1c1c]'
 								}`}

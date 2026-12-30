@@ -1,0 +1,258 @@
+{
+  "id": "getdpd",
+  "displayName": "DPD",
+  "description": "Read DPD storefronts, customers, purchases, and subscriber status with the official API.",
+  "npmPackageName": "@corsair-dev/getdpd",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Username and password",
+        "example": "ada@example.com:0a1b2c3d"
+      }
+    },
+    "check": {
+      "op": "account.ping"
+    }
+  },
+  "api": [
+    {
+      "path": "getdpd.api.account.ping",
+      "shortPath": "account.ping",
+      "description": "Check that the DPD API accepts the credentials",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "getdpd.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "List DPD customers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customers",
+            "optional": false,
+            "type": "{ id?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "getdpd.api.notifications.verify",
+      "shortPath": "notifications.verify",
+      "description": "Verify a DPD purchase notification",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ key: string, value: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "VERIFIED | INVALID"
+          }
+        ]
+      }
+    },
+    {
+      "path": "getdpd.api.purchases.list",
+      "shortPath": "purchases.list",
+      "description": "List DPD purchases",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purchases",
+            "optional": false,
+            "type": "{ id?: string, status?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "getdpd.api.storefronts.get",
+      "shortPath": "storefronts.get",
+      "description": "Get a DPD storefront",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storefront_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storefronts",
+            "optional": false,
+            "type": "{ id?: string, name?: string, type?: string, currency?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "getdpd.api.storefronts.list",
+      "shortPath": "storefronts.list",
+      "description": "List DPD storefronts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storefronts",
+            "optional": false,
+            "type": "{ id?: string, name?: string, type?: string, currency?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "getdpd.api.subscribers.list",
+      "shortPath": "subscribers.list",
+      "description": "List subscribers on a storefront",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storefront_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string, status?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "getdpd.api.subscribers.verify",
+      "shortPath": "subscribers.verify",
+      "description": "Read a subscriber status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storefront_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subscriber_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "NEW | TRIAL | ACTIVE | CANCELED | CLOSED | PAST_DUE"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

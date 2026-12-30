@@ -1,0 +1,298 @@
+---
+title: "Filtrat API: Linkedin"
+sidebarTitle: "Linkedin"
+description: "Filtrat API reference for Linkedin: 6 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCompany
+
+`linkedin.getCompany`
+
+A company's LinkedIn page by slug, numeric id or URL. Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.linkedin.getCompany({ identifier: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `account_id` | `string \| null` | No | Connected LinkedIn account to use (`GET /linkedin/accounts`). Default: the connected account with the most of today's allowance left (your default account on a tie). |
+| `identifier` | `string` | Yes | The company: a LinkedIn or Sales Navigator company URL, its page slug (e.g. `acme`) or its numeric LinkedIn id. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getProfile
+
+`linkedin.getProfile`
+
+A person's LinkedIn profile: name, headline, current and past positions. Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.linkedin.getProfile({ identifier: 'jane-doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `account_id` | `string \| null` | No | Connected LinkedIn account to use (`GET /linkedin/accounts`). Default: the connected account with the most of today's allowance left (your default account on a tie). |
+| `identifier` | `string` | Yes | The person: a LinkedIn profile URL, a Sales Navigator lead URL, the profile's public id (e.g. `jane-doe`) or LinkedIn's id for them (`provider_id`). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getUsage
+
+`linkedin.getUsage`
+
+How much of each connected account's daily LinkedIn allowance is used.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.linkedin.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | The connected account reported (`GET /linkedin/accounts`). |
+| `account_name` | `string \| null` | No | The account's LinkedIn name. |
+| `today` | `object \| null` | No | — |
+| `this_week` | `object \| null` | No | — |
+| `this_month` | `object \| null` | No | — |
+| `by_type_today` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="today full type">
+
+```text
+{
+  count?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="this_week full type">
+
+```text
+{
+  count?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="this_month full type">
+
+```text
+{
+  count?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="by_type_today full type">
+
+```text
+{
+  search?: number | null,
+  profile?: number | null,
+  post?: number | null,
+  reaction?: number | null,
+  comment?: number | null,
+  event_watcher?: number | null,
+  post_watcher?: number | null,
+  group_watcher?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccounts
+
+`linkedin.listAccounts`
+
+The LinkedIn and Sales Navigator accounts you connected in the app. Searches and captures take one of their ids as `account_id` / `linkedin_account_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.linkedin.listAccounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listEventAttendees
+
+`linkedin.listEventAttendees`
+
+The people attending an event. Rate limit: 5 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.linkedin.listEventAttendees({ event_url: 'https://www.linkedin.com/events/7317810804974686208/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `account_id` | `string \| null` | No | Connected LinkedIn account ID. Uses the default account when omitted. |
+| `event_url` | `string` | Yes | Full LinkedIn event URL, e.g. https://www.linkedin.com/events/1234567890/ |
+| `cursor` | `string \| null` | No | Opaque pagination cursor returned in the previous response. Pass it to fetch the next page of attendees. Omit on the first request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `string \| null` | No | Event title |
+| `event_id` | `string \| null` | No | LinkedIn event identifier |
+| `organizer_name` | `string \| null` | No | Name of the event organizer |
+| `organizer_url` | `string \| null` | No | LinkedIn URL of the event organizer |
+| `attendee_count` | `number \| null` | No | Total number of attendees reported by LinkedIn |
+| `lifecycle_state` | `string \| null` | No | Event lifecycle state, e.g. 'CREATED' |
+| `people` | `object[] \| null` | No | List of people associated with the event in this page |
+| `total_attendees_fetched` | `number \| null` | No | Number of attendees fetched in this response |
+| `total_commenters` | `number \| null` | No | Number of commenters found on the event post |
+| `total_reactors` | `number \| null` | No | Number of reactors found on the event post |
+| `linkedin_account_id` | `string \| null \| null` | No | Connected account used for this fetch (needed to start a capture job) |
+| `cursor` | `string \| null \| null` | No | Opaque pagination cursor. Pass this value as 'cursor' in the next request to fetch more attendees. Null when all attendees have been fetched. |
+| `has_more` | `boolean \| null` | No | True when more attendees are available beyond this page |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  headline?: string | null,
+  title?: string | null,
+  company_name?: string | null,
+  company_website?: string | null,
+  location?: string | null,
+  linkedin_url?: string | null,
+  avatar_url?: string | null,
+  source?: string | null,
+  comment_text?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPostEngagers
+
+`linkedin.listPostEngagers`
+
+The people who liked, commented on or reposted a post. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.linkedin.listPostEngagers({ post_url: 'https://www.linkedin.com/feed/update/urn:li:activity:7317810804974686208/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `account_id` | `string \| null` | No | Connected LinkedIn account to use (`GET /linkedin/accounts`). Default: the connected account with the most of today's allowance left (your default account on a tie). |
+| `post_url` | `string` | Yes | Link to the LinkedIn post (short `lnkd.in` links work too). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[] \| null` | No | The people who reacted to or commented on the post (companies left out), each listed once. |
+| `total_reactions` | `number \| null` | No | Reactions read on the post. |
+| `total_comments` | `number \| null` | No | Comments and replies read on the post. |
+| `post_id` | `string \| null` | No | LinkedIn's id for the post. |
+| `linkedin_account_id` | `string \| null \| null` | No | The connected account used. |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  headline?: string | null,
+  title?: string | null,
+  company_name?: string | null,
+  provider_id?: string | null,
+  avatar_url?: string | null | null,
+  linkedin_url?: string | null | null,
+  source?: string | null,
+  reaction_type?: string | null | null,
+  comments?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

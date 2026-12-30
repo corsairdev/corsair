@@ -1,6 +1,10 @@
 import { logEventFromContext } from 'corsair/core';
 import type { BrightDataEndpoints } from '..';
-import { makeBrightDataRequest, requireBrightDataKey } from '../client';
+import {
+	makeBrightDataRequest,
+	requireBrightDataKey,
+	zoneFor,
+} from '../client';
 import { BrightDataEndpointOutputSchemas } from './types';
 
 function serpUrl(engine: string, q: string): string {
@@ -18,13 +22,14 @@ export const serpSearch: BrightDataEndpoints['serpSearch'] = async (
 ) => {
 	const engine = input.search_engine ?? 'google';
 	const url = serpUrl(engine, input.q_keywords);
+	const zone = zoneFor(ctx, 'serp', input.zone);
 	const response = await makeBrightDataRequest<unknown>(
 		'/request',
 		requireBrightDataKey(ctx.key),
 		{
 			method: 'POST',
 			body: {
-				zone: input.zone,
+				zone,
 				url,
 				format: input.format ?? 'json',
 				method: input.method ?? 'GET',
@@ -37,7 +42,7 @@ export const serpSearch: BrightDataEndpoints['serpSearch'] = async (
 	await logEventFromContext(
 		ctx,
 		'brightdata.serp_search',
-		{ zone: input.zone, search_engine: engine },
+		{ zone, search_engine: engine },
 		'completed',
 	);
 	return parsed;

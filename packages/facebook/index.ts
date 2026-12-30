@@ -611,7 +611,6 @@ export function facebook<const T extends FacebookPluginOptions>(
 				'pages_manage_engagement',
 				'pages_messaging',
 				'pages_read_user_content',
-				'publish_video',
 				'business_management',
 				'read_insights',
 			],

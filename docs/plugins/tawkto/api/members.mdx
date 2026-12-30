@@ -1,0 +1,424 @@
+---
+title: "tawk.to API: Members"
+sidebarTitle: "Members"
+description: "tawk.to API reference for Members: 10 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disable
+
+`members.disable`
+
+Turn off a member's access to a property. You cannot change your own access, or that of a member with an active subscription. Set successor to hand over their work.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.members.disable({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	agentId: '503b20eec73eae740f000007',
+	successor: { type: 'agent', id: 'a1b2c3d4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property from which to disable member access |
+| `agentId` | `string` | Yes | ID of agent whom to disable from property |
+| `successor` | `object` | No | Successor assignee of disabled property member (optional) |
+
+<AccordionGroup>
+<Accordion title="successor full type">
+
+```text
+{
+  type: agent | department,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## enable
+
+`members.enable`
+
+Turn on a member's access to a property. You cannot change your own access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.members.enable({ propertyId: '59071d1915a96b0c8ab35b74', agentId: '503b20eec73eae740f000007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property of which the agent is a member of |
+| `agentId` | `string` | Yes | ID of agent for which to modify access |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## invite
+
+`members.invite`
+
+Invite someone to a property by email. tawk.to sends the invitation. Read warnings in the reply: the invite can exist already or its email can fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.members.invite({ propertyId: '59071d1915a96b0c8ab35b74', email: 'user@example.com', role: 'agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `email` | `string` | Yes | Email of the agent being invited |
+| `role` | `agent \| admin` | Yes | Role of the invited agent in property |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `warnings` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+List the members of a property with their role.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.members.list({ propertyId: '59071d1915a96b0c8ab35b74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Id of property |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvites
+
+`members.listInvites`
+
+List the invites to a property that nobody has accepted yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.members.listInvites({ propertyId: '59071d1915a96b0c8ab35b74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property for which to get invites |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  propertyId?: string | null,
+  role?: string | null,
+  email?: string | null,
+  invitedBy?: string | null,
+  createdOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`members.remove`
+
+Remove a member from a property and hand their work to a successor. Fails for a member with an active subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.members.remove({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	agentId: '503b20eec73eae740f000007',
+	successor: { type: 'agent', id: 'a1b2c3d4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property from which to remove agent access |
+| `agentId` | `string` | Yes | ID of agent whom to remove from property |
+| `successor` | `object` | Yes | Who takes over. Use unknown only when you remove yourself. |
+
+<AccordionGroup>
+<Accordion title="successor full type">
+
+```text
+{
+  type: agent | department,
+  id: string
+} | {
+  type: unknown
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## revokeInvite
+
+`members.revokeInvite`
+
+Revoke an invite to a property.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.members.revokeInvite({ propertyId: '59071d1915a96b0c8ab35b74', inviteId: '59073b0531fa683acd5a18d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property for which to remove the invite |
+| `inviteId` | `string` | Yes | ID of invite to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `found` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAccess
+
+`members.updateAccess`
+
+Set a member's role and whether their access to a property is on. You cannot change your own access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.members.updateAccess({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	agentId: '503b20eec73eae740f000007',
+	role: 'agent',
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property of which the agent is a member of |
+| `agentId` | `string` | Yes | ID of agent for which to edit access |
+| `role` | `agent \| admin` | Yes | Role of the agent in property |
+| `enabled` | `boolean` | Yes | Whether the agent's access to the property is enabled |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateInvite
+
+`members.updateInvite`
+
+Change the role someone gets once they accept an invite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.members.updateInvite({ propertyId: '59071d1915a96b0c8ab35b74', inviteId: '59073b0531fa683acd5a18d', role: 'agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property for which to remove the invite |
+| `inviteId` | `string` | Yes | ID of invite to remove |
+| `role` | `agent \| admin` | Yes | Role of the invited agent in property |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `found` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateRole
+
+`members.updateRole`
+
+Change a member's role in a property. You cannot change your own role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.members.updateRole({ propertyId: '59071d1915a96b0c8ab35b74', agentId: '503b20eec73eae740f000007', role: 'agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property of which the agent is a member of |
+| `agentId` | `string` | Yes | ID of agent for which to modify permissions |
+| `role` | `agent \| admin` | Yes | Role of the agent in property |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

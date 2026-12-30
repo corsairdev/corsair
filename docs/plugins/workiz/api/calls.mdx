@@ -1,0 +1,185 @@
+---
+title: "Workiz API: Calls"
+sidebarTitle: "Calls"
+description: "Workiz API reference for Calls: 2 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`calls.get`
+
+Retrieves a single Call by its ID, including its AI insights, transcript, caller locations, and a temporary link to download the recording. The recording link expires after 15 minutes; request the call again to get a new one.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.calls.get({ id: 'CAL-5e2a9c7b1d4f8e36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The call ID (prefix CAL-). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `callMaskingNumber` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `hasRecording` | `boolean \| null` | No | — |
+| `flowName` | `string \| null` | No | — |
+| `adGroupId` | `number \| string \| null` | No | — |
+| `clientId` | `number \| string \| null` | No | — |
+| `clientName` | `string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `leadId` | `number \| string \| null` | No | — |
+| `answeredByUserId` | `number \| string \| null` | No | — |
+| `answeredByUserName` | `string \| null` | No | — |
+| `calledByUserId` | `number \| string \| null` | No | — |
+| `calledByUserName` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `insights` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `transcript` | `string \| null` | No | — |
+| `voicemailTranscription` | `string \| null` | No | — |
+| `recordingUrl` | `string \| null` | No | — |
+| `recordingUrlExpiresAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="insights full type">
+
+```text
+{
+  sentiment?: string | null,
+  intent?: string | null,
+  dispatcherScore?: number | string | null,
+  objection?: string | null,
+  pricingDiscussed?: boolean | null,
+  booked?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calls.list`
+
+Retrieves a paginated list of Calls, newest first by default. When no date filter is provided, results default to the last 30 days. Pass dateProperty, dateOperator, and date together to override this default. Dates are in the account timezone.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.calls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `field` | `createdAt \| duration` | No | The field to sort results by. |
+| `order` | `ASC \| DESC` | No | The sort direction. |
+| `direction` | `(inbound \| outgoing)[]` | No | Filter by call direction. |
+| `status` | `answered \| missed \| voicemail \| active \| geniusAnswering` | No | Filter by call outcome, with the same meaning as the Calls page status filter. |
+| `userId` | `(string \| number)[]` | No | Filter by the user who answered or placed the ID (prefix USR-). |
+| `clientId` | `(string \| number)[]` | No | Filter by client ID (prefix CL-). |
+| `jobId` | `(string \| number)[]` | No | Filter by linked job ID (prefix JOB-). |
+| `leadId` | `(string \| number)[]` | No | Filter by linked lead ID (prefix LD-). |
+| `adGroupId` | `(string \| number)[]` | No | Filter by ad group ID (prefix AG-). |
+| `tags` | `string[]` | No | Filter by tag ID (prefix TAG-). |
+| `sentiment` | `(great \| positive \| neutral \| negative)[]` | No | Filter by the AI sentiment of the call. |
+| `intent` | `(booking \| callbackRequest \| existingBooking \| spam \| other)[]` | No | Filter by the AI detected intent of the caller. |
+| `durationOperator` | `under \| over` | No | Comparison for the duration filter. |
+| `duration` | `number` | No | The call duration boundary in seconds, used with durationOperator. |
+| `dateProperty` | `created` | No | The call date field to apply the date filter to. |
+| `dateOperator` | `prev \| next \| between` | No | Comparison operator for the date filter. |
+| `date` | `string` | No | Date value(s) for the filter, in the account timezone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `dateRange` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  direction?: string | null,
+  from?: string | null,
+  to?: string | null,
+  callMaskingNumber?: string | null,
+  duration?: number | string | null,
+  status?: string | null,
+  hasRecording?: boolean | null,
+  flowName?: string | null,
+  adGroupId?: number | string | null,
+  clientId?: number | string | null,
+  clientName?: string | null,
+  jobId?: number | string | null,
+  leadId?: number | string | null,
+  answeredByUserId?: number | string | null,
+  answeredByUserName?: string | null,
+  calledByUserId?: number | string | null,
+  calledByUserName?: string | null,
+  tags?: string[] | null,
+  insights?: {
+    sentiment?: string | null,
+    intent?: string | null,
+    dispatcherScore?: number | string | null,
+    objection?: string | null,
+    pricingDiscussed?: boolean | null,
+    booked?: boolean | null
+  } | null,
+  updatedAt?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="dateRange full type">
+
+```text
+{
+  dateProperty?: string | null,
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

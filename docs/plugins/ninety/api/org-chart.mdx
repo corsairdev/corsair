@@ -1,0 +1,177 @@
+---
+title: "Ninety API: Org Chart"
+sidebarTitle: "Org Chart"
+description: "Ninety API reference for Org Chart: 3 `ninety.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninety API reference](/plugins/ninety/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`orgChart.get`
+
+Read the Org Chart (Accountability Chart) of the company: every seat, what it is accountable for and who holds it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.orgChart.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seatIds` | `(string \| number)[]` | No | Scopes the chart to these Seats plus each one's ancestor chain, instead of every Seat on the chart. Each named Seat's responsibilities carry full detail (id and description); an ancestor pulled in only for tree structure keeps the trimmed summary shape. Omit to list every Seat with the summary shape. An id not on the chart fails the call rather than being silently dropped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chartId` | `string \| number \| null` | No | — |
+| `seats` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="seats full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  parentSeatId?: string | number | null,
+  visionary?: boolean | number | string | null,
+  integrator?: boolean | number | string | null,
+  isAssistant?: boolean | number | string | null,
+  responsibilities?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null
+  }[] | null,
+  holders?: {
+    userId?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    primaryEmail?: string | number | null,
+    active?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHolders
+
+`orgChart.listHolders`
+
+List who holds which seat on all charts. A seat that is missing here is vacant. Owners and Admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.orgChart.listHolders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chartId` | `string \| number` | No | Only the holders of Seats on this chart. Omit for every chart in the company. A chartId that is not a live chart in your company returns an empty page. |
+| `pageIndex` | `number` | No | Which page to return, counting from 0. Left out, Ninety uses 0. |
+| `pageSize` | `number` | No | How many Seat holders to return per page. Left out, Ninety uses 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  seatId?: string | number | null,
+  chartId?: string | number | null,
+  userId?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  isPrimaryHolder?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSeats
+
+`orgChart.listSeats`
+
+List the seats of all charts, personal and shared ones too, without their holders. Owners and Admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.orgChart.listSeats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chartId` | `string \| number` | No | Only the Seats on this chart. Omit for the Seats on every chart in the company. A chartId that is not a live chart in your company returns an empty page. |
+| `pageIndex` | `number` | No | Which page to return, counting from 0. Left out, Ninety uses 0. |
+| `pageSize` | `number` | No | How many Seats to return per page. Left out, Ninety uses 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  chartId?: string | number | null,
+  chartTitle?: string | number | null,
+  isPrimaryChart?: boolean | number | string | null,
+  name?: string | number | null,
+  parentSeatId?: string | number | null,
+  ordinal?: number | string | null,
+  visionary?: boolean | number | string | null,
+  integrator?: boolean | number | string | null,
+  isAssistant?: boolean | number | string | null,
+  responsibilities?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

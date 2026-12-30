@@ -1,0 +1,568 @@
+---
+title: "Porkbun API: Ans"
+sidebarTitle: "Ans"
+description: "Porkbun API reference for Ans: 10 `porkbun.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## advance
+
+`ans.advance`
+
+One validation round: publishes the DNS records the registry wants now (challenge, then discovery records: SVCB or `_ans` TXT, plus `_ans-badge`; no TLSA, which is the operator's choice under the ANS specs) and asks it to check them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.ans.advance({
+	agentId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `agentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `agentStatus` | `string \| null` | No | — |
+| `dnsResults` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dnsResults full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## check
+
+`ans.check`
+
+The independent check anyone can run, from public data only: discovery records, a transparency log we trust (only logs on Porkbun's allowlist count, ANS-6 section 4.2), the entry and its Merkle inclusion proof, the log's signed checkpoint, the certificate the host serves, and DANE.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.ans.check({ agentId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `verdict` | `string \| null` | No | — |
+| `proofs` | `object \| null` | No | — |
+| `log` | `object \| null` | No | — |
+| `checks` | `object[] \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `dnssecOffer` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="proofs full type">
+
+```text
+{
+  identity?: string | null,
+  liveness?: string | null,
+  possession?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="log full type">
+
+```text
+{
+  host?: string | null,
+  registry?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checks full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableDnssec
+
+`ans.enableDnssec`
+
+Signs the agent domain's zone and publishes the DS record at the registry in one step, so callers can authenticate the agent's DNS records and the registry records that they were DNSSEC-validated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.ans.enableDnssec({
+	agentId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `agentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`ans.get`
+
+One agent, with status refreshed from the registry.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.ans.get({ agentId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `agent` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  agentId?: string | number | null,
+  ansName?: string | null,
+  host?: string | null,
+  version?: string | null,
+  status?: string | null,
+  certExpires?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ans.list`
+
+Every agent registered from this account, newest first: agentId, ansName, host, version, status (in each agent: `PENDING_VALIDATION`, `PENDING_DNS`, `ACTIVE`, `REVOKED`, or `LEGACY` for a retired test registry) and certificate expiry.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.ans.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `agents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCertificates
+
+`ans.listCertificates`
+
+Get an agent's identity certificates (including the certificate itself).
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.ans.listCertificates({ agentId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `agentId` | `string \| number \| null` | No | — |
+| `ansName` | `string \| null` | No | — |
+| `identityRootUrl` | `string \| null` | No | — |
+| `identityCertificates` | `object[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identityCertificates full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## register
+
+`ans.register`
+
+Register an AI agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.ans.register({
+	body: { endpointUrl: 'https://example.org/agent', identityCsrPEM: '-----BEGIN CERTIFICATE REQUEST-----\n<replace with your base64 CSR>\n-----END CERTIFICATE REQUEST-----' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  endpointUrl: string,
+  identityCsrPEM: string,
+  version?: string,
+  protocol?: MCP | A2A | HTTP-API,
+  displayName?: string,
+  description?: string,
+  capabilities?: (string | {
+    name?: string,
+    tags?: JsonValue
+  })[] | string,
+  metaDataUrl?: string,
+  transports?: string[] | string,
+  agentHost?: string,
+  serverCertificatePEM?: string,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `agentStatus` | `string \| null` | No | — |
+| `agentId` | `string \| number \| null` | No | — |
+| `ansName` | `string \| null` | No | — |
+| `dnsResults` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dnsResults full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`ans.revoke`
+
+Revoke an AI agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.ans.revoke({
+	agentId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { confirm: 'revoke' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `agentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: CESSATION_OF_OPERATION | KEY_COMPROMISE | AFFILIATION_CHANGED | SUPERSEDED | PRIVILEGE_WITHDRAWN,
+  comments?: string,
+  dryRun?: boolean,
+  confirm: revoke
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `agentStatus` | `string \| null` | No | — |
+| `manualDnsCleanup` | `string[] \| null` | No | — |
+| `alreadyRevoked` | `boolean \| null` | No | — |
+
+
+
+---
+
+## rotateIdentity
+
+`ans.rotateIdentity`
+
+Re-issue an agent's identity certificate against a new key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.ans.rotateIdentity({
+	agentId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { identityCsrPEM: '-----BEGIN CERTIFICATE REQUEST-----\n<replace with your base64 CSR>\n-----END CERTIFICATE REQUEST-----' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `agentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  identityCsrPEM: string,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `agentId` | `string \| number \| null` | No | — |
+| `ansName` | `string \| null` | No | — |
+| `csrStatus` | `string \| null` | No | — |
+| `identityCertificates` | `object[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identityCertificates full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`ans.search`
+
+Search every active agent registered with Porkbun's ANS registry (the same index as https://porkbun.com/agents and https://find.ans.porkbun.com).
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.ans.search({
+	body: { query: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: string,
+  tags?: string[],
+  capabilities?: string[],
+  pageSize?: number,
+  pageToken?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `results` | `object[] \| null` | No | — |
+| `pageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

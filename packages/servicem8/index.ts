@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { z } from 'zod';
 import { endpoints } from './endpoints';
 import { EndpointInputSchemas, EndpointOutputSchemas } from './endpoints/types';
@@ -18,7 +19,7 @@ import { errorHandlers } from './error-handlers';
 import { ServiceM8Schema } from './schema';
 
 export type ServiceM8PluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalServiceM8Plugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -149,6 +150,7 @@ const serviceM8EndpointMeta = {
 export const serviceM8AuthConfig = {
 	api_key: { account: [] as const },
 	oauth_2: { account: [] as const },
+	managed: { account: [] as const },
 } as const satisfies PluginAuthConfig;
 const defaultAuthType = 'api_key' as const;
 export type BaseServiceM8Plugin<T extends ServiceM8PluginOptions> =
@@ -219,8 +221,15 @@ export function servicem8(
 		},
 		keyBuilder: async (ctx: ServiceM8KeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key;
+			// A Hub-managed connection uses Hub's token, never a leftover key.
+			if (
+				options.key?.trim() &&
+				(ctx.authType ?? options.authType) !== 'managed'
+			)
+				return options.key;
 			if (!ctx.keys) throw new AuthMissingError('servicem8', options.authType);
+			if (ctx.authType === 'managed')
+				return resolveManagedAccessToken(ctx, 'servicem8');
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'servicem8',

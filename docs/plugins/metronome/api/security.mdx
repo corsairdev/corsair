@@ -1,0 +1,111 @@
+---
+title: "Metronome API: Security"
+sidebarTitle: "Security"
+description: "Metronome API reference for Security: 2 `metronome.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metronome API reference](/plugins/metronome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAuditLogsV1
+
+`security.getAuditLogsV1`
+
+Get audit logs
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.security.getAuditLogsV1({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `next_page` | `string` | No | — |
+| `starting_on` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `sort` | `date_asc \| date_desc` | No | — |
+| `resource_id` | `string` | No | — |
+| `resource_type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  timestamp: string,
+  actor?: {
+    id: string,
+    name: string
+  } | null,
+  request: {
+    id: string,
+    ip?: string | null,
+    user_agent?: string | null
+  },
+  resource_type?: string | null,
+  resource_id?: string | null,
+  action?: string | null,
+  status?: success | failure | pending | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServicesV1
+
+`security.getServicesV1`
+
+Get services
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.security.getServicesV1({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  name: string,
+  usage: makes_connections_from | accepts_connections_at,
+  ips: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,529 @@
+---
+title: "Lumos API: Knowledge"
+sidebarTitle: "Knowledge"
+description: "Lumos API reference for Knowledge: 9 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createKnowledgeContext
+
+`knowledge.createKnowledgeContext`
+
+Create a new knowledge entry in your organization. Send as `multipart/form-data`. The `file` field is optional — omit it to create an entry without an attachment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.knowledge.createKnowledgeContext({ title: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the knowledge entry. Must be unique in your organization. |
+| `content` | `string \| null` | No | Body text (markdown supported). Omit when providing a file attachment instead. |
+| `generic_tags` | `string[]` | No | Freeform tag strings to attach. |
+| `product_scopes` | `(appstore \| access-reviews \| albus-chat \| global \| albus-deep-research \| identity-intelligence \| role-mining)[]` | No | Products that can consume this entry. |
+| `file` | `string \| object \| custom \| null` | No | Optional file attachment. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  title?: string | null,
+  content?: string | null | null,
+  file_url?: string | null | null,
+  generic_tags?: string[] | null,
+  application_tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  product_scopes?: string[] | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSkill
+
+`knowledge.createSkill`
+
+Create a skill in your organization from its files. `SKILL.md` carries its instructions and is required; `custom-instructions.md` and any other path, such as `references/setup.md`, are optional. The title is stored as a slug and must not match another skill in your organization or a Lumos-provided one: a clash returns 409 `skill.already_exists`. The response is the skill as `GET /v1/knowledge/skills/{title}` returns it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.knowledge.createSkill({
+	title: '85786053-5d8f-4caf-afc4-97f02f1532d3',
+	files: [{ path: '85786053-5d8f-4caf-afc4-97f02f1532d3', content: '85786053-5d8f-4caf-afc4-97f02f1532d3' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title for the skill, unique in your organization. It is stored as a slug, so `Vendor Onboarding` becomes `vendor-onboarding`; the response carries the stored title. |
+| `files` | `object[]` | Yes | The skill's files. Exactly one must be `SKILL.md`, which may open with YAML frontmatter whose `description` becomes the skill's summary. Paths must be unique. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  path: string,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  is_default?: boolean | null,
+  is_enabled?: boolean | null,
+  updated_at?: string | null | null,
+  files?: {
+    path?: string | null,
+    content?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteKnowledgeContext
+
+`knowledge.deleteKnowledgeContext`
+
+Delete a knowledge entry. It no longer appears in list results, and you can't restore it through the API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.knowledge.deleteKnowledgeContext({ knowledge_context_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_context_id` | `string` | Yes | The knowledge entry's ID, which `GET /v1/knowledge/context` returns as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getKnowledgeContext
+
+`knowledge.getKnowledgeContext`
+
+Get one knowledge entry by ID, with its content, tags, product scopes, and the URL of any attached file. A deleted entry, or an ID that matches no entry in your organization, returns 404 `knowledge.not_found`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.knowledge.getKnowledgeContext({ knowledge_context_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_context_id` | `string` | Yes | The knowledge entry's ID, which `GET /v1/knowledge/context` returns as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | UUID of the knowledge entry. |
+| `title` | `string \| null` | No | Title of the knowledge entry. |
+| `content` | `string \| null \| null` | No | Body text of the knowledge entry (markdown supported). |
+| `file_url` | `string \| null \| null` | No | URL of the attached file, if any. |
+| `generic_tags` | `string[] \| null` | No | Freeform tag strings attached to the entry. |
+| `application_tags` | `object[] \| null` | No | Application tags attached to the entry. |
+| `product_scopes` | `string[] \| null` | No | Products that can consume this knowledge entry. |
+| `created_at` | `string \| null \| null` | No | ISO 8601 creation timestamp. |
+| `updated_at` | `string \| null \| null` | No | ISO 8601 last-updated timestamp. |
+
+<AccordionGroup>
+<Accordion title="application_tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSkill
+
+`knowledge.getSkill`
+
+Get one skill by title, with every file it carries. A disabled skill is still returned, with `is_enabled` false. A title that matches no skill in your organization returns 404 `skill.not_found`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.knowledge.getSkill({ title: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | The skill's title, which `GET /v1/knowledge/skills` returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Opaque UUID of the skill. It never changes, including when the skill is renamed or your organization customizes a Lumos-provided skill. Pass it to `PUT /v1/knowledge/skills/{skill_id}/files/{path}`. |
+| `title` | `string \| null` | No | Slug-style title, unique in your organization, e.g. `app-setup`. Pass it to `GET /v1/knowledge/skills/{title}`. Your own skills can be renamed and a freed title reused, so store `id` rather than the title. |
+| `description` | `string \| null \| null` | No | Short summary of what the skill does, or null when it has none. |
+| `is_default` | `boolean \| null` | No | True for a skill Lumos provides to every organization, false for your own. |
+| `is_enabled` | `boolean \| null` | No | False when your organization has switched the skill off. Don't run it. |
+| `updated_at` | `string \| null \| null` | No | ISO 8601 last-updated timestamp, or null when unknown. |
+| `files` | `object[] \| null` | No | The skill's files: its instructions in `SKILL.md` plus any references. A Lumos-provided skill whose instructions stay internal returns a summary of what it does in place of its instructions. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  path?: string | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKnowledgeContext
+
+`knowledge.listKnowledgeContext`
+
+List knowledge entries in your organization with optional filters and cursor pagination. Pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.knowledge.listKnowledgeContext({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title_search` | `string \| null` | No | Case-insensitive substring match against knowledge entry titles. |
+| `product_scopes` | `(appstore \| access-reviews \| albus-chat \| global \| albus-deep-research \| identity-intelligence \| role-mining)[] \| null` | No | Filter to entries tagged with any of these product scopes. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 25 are clamped to 25 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `knowledge_context` | `object[] \| null` | No | Knowledge entries on this page. |
+
+<AccordionGroup>
+<Accordion title="knowledge_context full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  content?: string | null | null,
+  file_url?: string | null | null,
+  generic_tags?: string[] | null,
+  application_tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  product_scopes?: string[] | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSkills
+
+`knowledge.listSkills`
+
+List the skills available to your organization, including Lumos-provided defaults, with each skill's files unless `include_files=false`. Narrow the list with `filters`, a JSON array of `{field, operator, values}`: `title` (`CONTAINS`, `EQ`), `is_enabled` and `is_default` (`EQ` with `true` or `false`), for example `[{"field":"is_default","operator":"EQ","values":["false"]}]`. `title_search`, `enabled_state` and `is_default` are shorthands for the same filters; every filter given applies. Pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.knowledge.listSkills({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string \| null` | No | JSON array of `{field, operator, values}` predicates, AND'ed together. Fields: `title`, `is_enabled`, `is_default`. |
+| `title_search` | `string \| null` | No | Shorthand for a `title` `CONTAINS` filter; case-insensitive. |
+| `enabled_state` | `enabled \| disabled \| any` | No | Shorthand for an `is_enabled` filter. `any` (the default) adds none. |
+| `is_default` | `boolean \| null` | No | Shorthand for an `is_default` filter. |
+| `include_files` | `boolean` | No | Return each skill's files. Send `false` for titles and summaries only. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 25 are clamped to 25 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `skills` | `object[] \| null` | No | Skills on this page. |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  is_default?: boolean | null,
+  is_enabled?: boolean | null,
+  updated_at?: string | null | null,
+  files?: {
+    path?: string | null,
+    content?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putSkillFile
+
+`knowledge.putSkillFile`
+
+Write one file of a skill, creating it or replacing its content. `SKILL.md` replaces the instructions; a frontmatter `name` in it renames the skill, so read `title` from the response. A `name` that matches another skill in your organization or a Lumos-provided one returns 409 `skill.already_exists`. `custom-instructions.md` replaces your organization's additions. Any other path adds or replaces a reference file. A Lumos-provided skill takes no reference files and returns 400 `skill.invalid_input`. An id that matches no skill in your organization returns 404 `skill.not_found`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.knowledge.putSkillFile({ skill_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', path: '85786053-5d8f-4caf-afc4-97f02f1532d3', content: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | The skill's `id`, which every skill read and write returns. |
+| `path` | `string` | Yes | Path of the file within the skill, e.g. `references/setup.md`. |
+| `content` | `string` | Yes | Full text of the file; replaces any existing file at this path. For `SKILL.md`, a frontmatter `name` renames the skill and `description` replaces its summary. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  is_default?: boolean | null,
+  is_enabled?: boolean | null,
+  updated_at?: string | null | null,
+  files?: {
+    path?: string | null,
+    content?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateKnowledgeContext
+
+`knowledge.updateKnowledgeContext`
+
+Patch an existing knowledge entry. Only supplied (non-empty) fields are updated. Tag and scope lists replace existing values entirely — they do not append. Send as `multipart/form-data`. To replace the attached file, include a `file` field. To remove the existing file without uploading a new one, set `clear_attachment=true`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.knowledge.updateKnowledgeContext({ knowledge_context_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_context_id` | `string` | Yes | The knowledge entry's ID, which `GET /v1/knowledge/context` returns as `id`. |
+| `title` | `string \| null` | No | New title. Omit to leave unchanged. |
+| `content` | `string \| null` | No | New content body. Omit to leave unchanged. |
+| `generic_tags` | `string[]` | No | Replacement tag list — replaces all existing tags. Omit to leave unchanged. |
+| `product_scopes` | `(appstore \| access-reviews \| albus-chat \| global \| albus-deep-research \| identity-intelligence \| role-mining)[]` | No | Replacement product scope list — replaces all existing scopes. Omit to leave unchanged. |
+| `clear_attachment` | `boolean` | No | When true, removes the existing file attachment without uploading a new one. |
+| `file` | `string \| object \| custom \| null` | No | Replacement file attachment. Omit to leave existing file unchanged. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  title?: string | null,
+  content?: string | null | null,
+  file_url?: string | null | null,
+  generic_tags?: string[] | null,
+  application_tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  product_scopes?: string[] | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

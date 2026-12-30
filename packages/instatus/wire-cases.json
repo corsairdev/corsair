@@ -1,0 +1,256 @@
+{
+  "pages.list": {
+    "input": {
+      "page": 1,
+      "per_page": 5
+    },
+    "method": "GET",
+    "path": "/v2/pages?page=1&per_page=5",
+    "reply": [
+      {
+        "id": "p1",
+        "name": "Service",
+        "status": "UP",
+        "subdomain": "service"
+      }
+    ],
+    "risk": "read"
+  },
+  "components.list": {
+    "input": {
+      "pageId": "p1",
+      "page": 1,
+      "per_page": 5
+    },
+    "method": "GET",
+    "path": "/v2/p1/components?page=1&per_page=5",
+    "reply": [
+      {
+        "id": "c1",
+        "name": "Web",
+        "status": "OPERATIONAL",
+        "order": 123456
+      }
+    ],
+    "risk": "read"
+  },
+  "components.get": {
+    "input": {
+      "pageId": "p1",
+      "componentId": "c1"
+    },
+    "method": "GET",
+    "path": "/v2/p1/components/c1",
+    "reply": {
+      "id": "c1",
+      "name": "Web",
+      "status": "OPERATIONAL",
+      "order": 123456
+    },
+    "risk": "read"
+  },
+  "maintenances.list": {
+    "input": {
+      "pageId": "p1",
+      "page": 1,
+      "per_page": 5
+    },
+    "method": "GET",
+    "path": "/v2/p1/maintenances?page=1&per_page=5",
+    "reply": [
+      {
+        "id": "m1",
+        "name": "Upgrade",
+        "start": "2026-09-12T03:38:47.998Z",
+        "status": "INPROGRESS",
+        "duration": 30
+      }
+    ],
+    "risk": "read"
+  },
+  "maintenances.get": {
+    "input": {
+      "pageId": "p1",
+      "maintenanceId": "m1"
+    },
+    "method": "GET",
+    "path": "/v1/p1/maintenances/m1",
+    "reply": {
+      "id": "m1",
+      "name": "Upgrade",
+      "start": "2026-09-12T03:38:47.998Z",
+      "status": "INPROGRESS",
+      "duration": 30
+    },
+    "risk": "read"
+  },
+  "incidents.list": {
+    "input": {
+      "pageId": "p1",
+      "page": 1,
+      "per_page": 5
+    },
+    "method": "GET",
+    "path": "/v1/p1/incidents?page=1&per_page=5",
+    "reply": [
+      {
+        "id": "i1",
+        "name": "Delay",
+        "status": "INVESTIGATING",
+        "started": "2026-09-12T03:38:47.998Z"
+      }
+    ],
+    "risk": "read"
+  },
+  "incidents.get": {
+    "input": {
+      "pageId": "p1",
+      "incidentId": "i1"
+    },
+    "method": "GET",
+    "path": "/v1/p1/incidents/i1",
+    "reply": {
+      "id": "i1",
+      "name": "Delay",
+      "status": "INVESTIGATING",
+      "started": "2026-09-12T03:38:47.998Z"
+    },
+    "risk": "read"
+  },
+  "pages.uptime": {
+    "input": {
+      "pageId": "p1"
+    },
+    "method": "GET",
+    "path": "/v2/p1/uptime",
+    "reply": {
+      "start": "2026-09-12T03:38:47.998Z",
+      "end": "2026-09-13T00:00:00.000Z",
+      "uptime": 99,
+      "components": []
+    },
+    "risk": "read"
+  },
+  "incidents.create": {
+    "input": {
+      "pageId": "p1",
+      "message": "Investigating delays",
+      "status": "INVESTIGATING",
+      "started": "2026-09-12T03:38:47.998Z",
+      "notify": false,
+      "components": ["c1"],
+      "name": "Delay",
+      "shouldPublish": false
+    },
+    "method": "POST",
+    "path": "/v1/p1/incidents",
+    "reply": {
+      "id": "i1",
+      "name": "Delay",
+      "status": "INVESTIGATING",
+      "started": "2026-09-12T03:38:47.998Z"
+    },
+    "risk": "destructive",
+    "body": {
+      "message": "Investigating delays",
+      "status": "INVESTIGATING",
+      "started": "2026-09-12T03:38:47.998Z",
+      "notify": false,
+      "components": ["c1"],
+      "name": "Delay",
+      "shouldPublish": false
+    }
+  },
+  "updates.get": {
+    "input": {
+      "pageId": "p1",
+      "incidentId": "i1",
+      "updateId": "u1"
+    },
+    "method": "GET",
+    "path": "/v1/p1/incidents/i1/incident-updates/u1",
+    "reply": {
+      "id": "u1",
+      "message": "Investigating delays",
+      "status": "INVESTIGATING"
+    },
+    "risk": "read"
+  },
+  "updates.create": {
+    "input": {
+      "pageId": "p1",
+      "incidentId": "i1",
+      "message": "Investigating delays",
+      "status": "INVESTIGATING",
+      "started": "2026-09-12T03:38:47.998Z",
+      "notify": false,
+      "components": ["c1"],
+      "statuses": [{ "id": "c1", "status": "DEGRADEDPERFORMANCE" }]
+    },
+    "method": "POST",
+    "path": "/v1/p1/incidents/i1/incident-updates",
+    "reply": {
+      "id": "u1",
+      "message": "Investigating delays",
+      "status": "INVESTIGATING"
+    },
+    "risk": "destructive",
+    "body": {
+      "message": "Investigating delays",
+      "status": "INVESTIGATING",
+      "started": "2026-09-12T03:38:47.998Z",
+      "notify": false,
+      "components": ["c1"],
+      "statuses": [{ "id": "c1", "status": "DEGRADEDPERFORMANCE" }]
+    }
+  },
+  "updates.delete": {
+    "input": {
+      "pageId": "p1",
+      "updateId": "u1",
+      "incidentId": "i1"
+    },
+    "method": "DELETE",
+    "path": "/v1/p1/incidents/i1/incident-updates/u1",
+    "reply": {
+      "id": "u1"
+    },
+    "risk": "destructive"
+  },
+  "incidents.delete": {
+    "input": {
+      "pageId": "p1",
+      "incidentId": "i1"
+    },
+    "method": "DELETE",
+    "path": "/v1/p1/incidents/i1",
+    "reply": {
+      "id": "i1"
+    },
+    "risk": "destructive"
+  },
+  "maintenances.delete": {
+    "input": {
+      "pageId": "p1",
+      "maintenanceId": "m1"
+    },
+    "method": "DELETE",
+    "path": "/v1/p1/maintenances/m1",
+    "reply": {
+      "id": "m1"
+    },
+    "risk": "destructive"
+  },
+  "components.delete": {
+    "input": {
+      "pageId": "p1",
+      "componentId": "c1"
+    },
+    "method": "DELETE",
+    "path": "/v1/p1/components/c1",
+    "reply": {
+      "id": "c1"
+    },
+    "risk": "destructive"
+  }
+}

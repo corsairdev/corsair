@@ -273,7 +273,7 @@ const falEndpointMeta = {
 	'files.upload': {
 		riskLevel: 'write',
 		description:
-			'Upload a file to fal storage and get a public URL to pass as a model input',
+			'Upload a file (file: a public URL, or base64 for a small one; up to 90 MB) to fal storage and get a public URL to pass as a model input',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof falEndpointsNested>;
 

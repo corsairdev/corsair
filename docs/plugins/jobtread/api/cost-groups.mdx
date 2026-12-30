@@ -1,0 +1,757 @@
+---
+title: "JobTread API: Cost Groups"
+sidebarTitle: "Cost Groups"
+description: "JobTread API reference for Cost Groups: 6 `jobtread.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JobTread API reference](/plugins/jobtread/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`costGroups.create`
+
+Creates a cost group in the catalog, a job budget or a document.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.costGroups.create({ name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `files` | `object[]` | No | — |
+| `isSelected` | `boolean` | No | — |
+| `isSimpleSelection` | `boolean` | No | — |
+| `lineItems` | `object[]` | No | — |
+| `maxSelectionsAllowed` | `number \| null` | No | — |
+| `minSelectionsRequired` | `number \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `quantity` | `number \| null` | No | — |
+| `quantityFormula` | `string \| null` | No | — |
+| `showChildCosts` | `boolean` | No | — |
+| `showChildDeltas` | `boolean` | No | — |
+| `showChildren` | `boolean` | No | — |
+| `showDescription` | `boolean` | No | — |
+| `unitId` | `string \| null` | No | A JobTread id |
+| `documentId` | `string \| null` | No | A JobTread id |
+| `jobId` | `string \| null` | No | A JobTread id |
+| `organizationId` | `string \| null` | No | A JobTread id |
+| `parentCostGroupId` | `string \| null` | No | A JobTread id |
+| `positionAfter` | `object \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    name: string,
+    uploadRequestId: string
+  } | {
+    _type?: commentFile | file | lineItemFile,
+    annotatedUploadRequestId?: string | null,
+    id: string,
+    name?: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+(
+  {
+    _type: costGroup,
+    description?: string | null,
+    files?: JsonValue[],
+    id: string,
+    isSelected?: boolean,
+    lineItems?: JsonValue[],
+    maxSelectionsAllowed?: number | null,
+    minSelectionsRequired?: number | null,
+    name?: string,
+    quantity?: number | null,
+    quantityFormula?: string | null,
+    showChildCosts?: boolean,
+    showChildDeltas?: boolean,
+    showChildren?: boolean,
+    showDescription?: boolean,
+    unitId?: string | null
+  } | {
+    _type: costItem,
+    allowanceType?: cost | costAndFee | price | null,
+    costCodeId?: string,
+    costTypeId?: string,
+    customFieldValues?: Record<string, JsonValue>,
+    description?: string | null,
+    files?: JsonValue[],
+    globalId?: string | null,
+    hasFinalActualCost?: boolean,
+    id: string,
+    isEditable?: boolean,
+    isSelected?: boolean,
+    isSpecification?: boolean,
+    isTaxable?: boolean,
+    jobArea?: string | null,
+    jobCostItemId?: string,
+    name?: string,
+    organizationCostItemId?: string | null,
+    quantity?: number | null,
+    quantityFormula?: string | null,
+    requireSpecificationApproval?: boolean,
+    showDescription?: boolean,
+    showQuantity?: boolean,
+    sourceCostItemId?: string | null,
+    unitCost?: number | null,
+    unitCostFormula?: string | null,
+    unitId?: string | null,
+    unitPrice?: number | null,
+    unitPriceFormula?: string | null
+  } | {
+    _type: costGroup,
+    description?: string | null,
+    files?: JsonValue[],
+    isSelected?: boolean,
+    isSimpleSelection?: boolean,
+    lineItems: JsonValue[],
+    maxSelectionsAllowed?: number | null,
+    minSelectionsRequired?: number | null,
+    name: string,
+    quantity?: number | null,
+    quantityFormula?: string | null,
+    showChildCosts?: boolean,
+    showChildDeltas?: boolean,
+    showChildren?: boolean,
+    showDescription?: boolean,
+    unitId?: string | null
+  } | {
+    _type: costItem,
+    allowanceType?: cost | costAndFee | price | null,
+    costCodeId?: string | null,
+    costTypeId?: string | null,
+    customFieldValues?: Record<string, JsonValue> | null,
+    description?: string | null,
+    files?: JsonValue[],
+    globalId?: string | null,
+    hasFinalActualCost?: boolean,
+    isEditable?: boolean,
+    isSelected?: boolean,
+    isSpecification?: boolean,
+    isTaxable?: boolean,
+    jobArea?: string | null,
+    jobCostItemId?: string | null,
+    name: string,
+    organizationCostItemId?: string | null,
+    quantity?: number | null,
+    quantityFormula?: string | null,
+    requireSpecificationApproval?: boolean,
+    showDescription?: boolean,
+    showQuantity?: boolean,
+    sourceCostItemId?: string | null,
+    unitCost?: number | null,
+    unitCostFormula?: string | null,
+    unitId?: string | null,
+    unitPrice?: number | null,
+    unitPriceFormula?: string | null
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="positionAfter full type">
+
+```text
+{
+  type: costGroup | costItem,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `unit` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unit full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`costGroups.delete`
+
+Deletes a cost group. This cannot be undone here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.costGroups.delete({ id: '22NSid9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`costGroups.get`
+
+Returns a cost group by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.costGroups.get({ id: '22NSrec5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `unit` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unit full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`costGroups.list`
+
+Lists cost groups of an organization, a job or a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.costGroups.list({ organizationId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | A JobTread id |
+| `jobId` | `string` | No | A JobTread id |
+| `documentId` | `string` | No | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  quantity?: number | string | null,
+  position?: string | null,
+  job?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  document?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  unit?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceItems
+
+`costGroups.replaceItems`
+
+Replaces every line of a cost group. Lines you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.costGroups.replaceItems({
+	id: '22NSid9q',
+	lineItems: [{
+		_type: 'costGroup',
+		id: '22NSid9q',
+		lineItems: [],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `lineItems` | `object[]` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+(
+  {
+    _type: costGroup,
+    description?: string | null,
+    files?: JsonValue[],
+    id: string,
+    isSelected?: boolean,
+    lineItems: JsonValue[],
+    maxSelectionsAllowed?: number | null,
+    minSelectionsRequired?: number | null,
+    name?: string,
+    quantity?: number | null,
+    quantityFormula?: string | null,
+    showChildCosts?: boolean,
+    showChildDeltas?: boolean,
+    showChildren?: boolean,
+    showDescription?: boolean,
+    unitId?: string | null
+  } | {
+    _type: costItem,
+    allowanceType?: cost | costAndFee | price | null,
+    costCodeId?: string,
+    costTypeId?: string,
+    customFieldValues?: Record<string, JsonValue>,
+    description?: string | null,
+    files?: JsonValue[],
+    globalId?: string | null,
+    hasFinalActualCost?: boolean,
+    id: string,
+    isEditable?: boolean,
+    isSelected?: boolean,
+    isSpecification?: boolean,
+    isTaxable?: boolean,
+    jobArea?: string | null,
+    jobCostItemId?: string,
+    name?: string,
+    organizationCostItemId?: string | null,
+    quantity?: number | null,
+    quantityFormula?: string | null,
+    requireSpecificationApproval?: boolean,
+    showDescription?: boolean,
+    showQuantity?: boolean,
+    sourceCostItemId?: string | null,
+    unitCost?: number | null,
+    unitCostFormula?: string | null,
+    unitId?: string | null,
+    unitPrice?: number | null,
+    unitPriceFormula?: string | null
+  } | {
+    _type: costGroup,
+    description?: string | null,
+    files?: JsonValue[],
+    isSelected?: boolean,
+    isSimpleSelection?: boolean,
+    lineItems?: JsonValue[],
+    maxSelectionsAllowed?: number | null,
+    minSelectionsRequired?: number | null,
+    name: string,
+    quantity?: number | null,
+    quantityFormula?: string | null,
+    showChildCosts?: boolean,
+    showChildDeltas?: boolean,
+    showChildren?: boolean,
+    showDescription?: boolean,
+    unitId?: string | null
+  } | {
+    _type: costItem,
+    allowanceType?: cost | costAndFee | price | null,
+    costCodeId?: string | null,
+    costTypeId?: string | null,
+    customFieldValues?: Record<string, JsonValue> | null,
+    description?: string | null,
+    files?: JsonValue[],
+    globalId?: string | null,
+    hasFinalActualCost?: boolean,
+    isEditable?: boolean,
+    isSelected?: boolean,
+    isSpecification?: boolean,
+    isTaxable?: boolean,
+    jobArea?: string | null,
+    jobCostItemId?: string | null,
+    name: string,
+    organizationCostItemId?: string | null,
+    quantity?: number | null,
+    quantityFormula?: string | null,
+    requireSpecificationApproval?: boolean,
+    showDescription?: boolean,
+    showQuantity?: boolean,
+    sourceCostItemId?: string | null,
+    unitCost?: number | null,
+    unitCostFormula?: string | null,
+    unitId?: string | null,
+    unitPrice?: number | null,
+    unitPriceFormula?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `unit` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unit full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`costGroups.update`
+
+Updates a cost group. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.costGroups.update({ id: '22NSid9q', name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `files` | `object[]` | No | — |
+| `id` | `string` | Yes | A JobTread id |
+| `isSelected` | `boolean` | No | — |
+| `maxSelectionsAllowed` | `number \| null` | No | — |
+| `minSelectionsRequired` | `number \| null` | No | — |
+| `name` | `string` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `quantityFormula` | `string \| null` | No | — |
+| `showChildCosts` | `boolean` | No | — |
+| `showChildDeltas` | `boolean` | No | — |
+| `showChildren` | `boolean` | No | — |
+| `showDescription` | `boolean` | No | — |
+| `unitId` | `string \| null` | No | A JobTread id |
+| `parentCostGroupId` | `string \| null` | No | A JobTread id |
+| `positionAfter` | `object \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    name: string,
+    uploadRequestId: string
+  } | {
+    _type?: commentFile | file | lineItemFile,
+    annotatedUploadRequestId?: string | null,
+    id: string,
+    name?: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="positionAfter full type">
+
+```text
+{
+  type: costGroup | costItem,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `unit` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unit full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

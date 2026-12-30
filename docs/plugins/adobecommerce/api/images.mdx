@@ -1,0 +1,302 @@
+---
+title: "Adobe Commerce API: Images"
+sidebarTitle: "Images"
+description: "Adobe Commerce API reference for Images: 6 `adobecommerce.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`images.download`
+
+Download a public catalog image by its storage path on this store. No bearer token is sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.images.download({ folder: 'm', subfolder: 'j', filename: 'mj03.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `string` | Yes | — |
+| `subfolder` | `string` | Yes | — |
+| `filename` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`images.get`
+
+Return information about gallery entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.images.get({ sku: 'MUG-BLUE', entryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `entryId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `position` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `types` | `string[] \| null` | No | — |
+| `file` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  video_content?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`images.list`
+
+Retrieve the list of gallery entries associated with given product.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.images.list({ sku: 'MUG-BLUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  media_type?: string | null,
+  label?: string | null,
+  position?: string | number | null,
+  disabled?: boolean | null,
+  types?: string[] | null,
+  file?: string | null,
+  content?: {
+    type?: string | null,
+    name?: string | null
+  } | null,
+  extension_attributes?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`images.remove`
+
+Remove gallery entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.images.remove({ sku: 'MUG-BLUE', entryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `entryId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`images.update`
+
+Update gallery entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.images.update({
+	sku: 'MUG-BLUE',
+	entryId: '123456789',
+	body: {
+		entry: {
+			media_type: 'image',
+			label: 'Blue mug',
+			position: 1,
+			disabled: true,
+			types: ['image'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `entryId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entry: {
+    id?: number | string,
+    media_type: string,
+    label: string,
+    position: number,
+    disabled: boolean,
+    types: string[],
+    file?: string,
+    content?: {
+      base64_encoded_data: string,
+      type: string,
+      name: string
+    },
+    extension_attributes?: {
+      video_content?: Record<string, JsonValue>
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## upload
+
+`images.upload`
+
+Create new gallery entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.images.upload({
+	sku: 'MJ03',
+	body: { base64: 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAQAAAAA3iMLMAAAADElEQVR42mNgIA0AAAAwAAEodEl9AAAAAElFTkSuQmCC', contentType: 'image/png', filename: 'photo.png' },
+	label: 'Front',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `body` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `label` | `string` | No | — |
+| `position` | `number` | No | — |
+| `disabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number \| string`
+
+
+---
+

@@ -3,7 +3,7 @@ title: Agent signup
 description: An agent can make a Corsair account for itself in one HTTP call, start working in it, and have its person claim it later.
 ---
 
-An AI agent can make a [Corsair](https://corsair.dev) account for itself, with no browser and no sign-in. One call gives it its own MCP address and API key, which it adds to its MCP client straight away. Its person claims the account later, from a link in an email or with a 6-digit code, and then connects their own apps.
+An AI agent can make a [Corsair](https://corsair.dev) account for itself, with no browser and no sign-in. One call gives it its own MCP address and API key, which it adds to its MCP client straight away. The agent gives its person a link to claim the account later, and they then connect their own apps.
 
 Agents read the same steps, written for them, at [corsair.dev/auth.md](https://corsair.dev/auth.md). If you're there to sign in yourself, give your agent [corsair.dev/skill.md](https://corsair.dev/skill.md) instead: it adds Corsair to the client it runs in, and you sign in once in the browser.
 
@@ -12,10 +12,10 @@ Agents read the same steps, written for them, at [corsair.dev/auth.md](https://c
 Paste this into Claude Code, Codex, Cursor or any agent that can make HTTP requests:
 
 ```text wrap
-Sign up for Corsair by following https://corsair.dev/auth.md. My email is you@example.com.
+Sign up for Corsair by following https://corsair.dev/auth.md, then give me the link to claim the account.
 ```
 
-The agent makes the account, adds it to its MCP client and has Corsair email you a link to claim it.
+The agent makes the account, adds it to its MCP client and gives you a link to claim it.
 
 ## How it works
 
@@ -26,13 +26,17 @@ The agent makes the account, adds it to its MCP client and has Corsair email you
   <Step title="It sets itself up">
     The agent adds the address to its MCP client and checks the key. Until you claim the account, the agent can't connect apps such as your Gmail or Slack.
   </Step>
-  <Step title="You get an email">
-    If the agent gave your address, Corsair emails you "*Agent name* set up Corsair for you", with a **Claim your account** button, the note the agent wrote and a 6-digit code. If you already have a Corsair account, nothing was made yet: the email says "*Agent name* wants to connect to your Corsair account" and asks you to approve it.
+  <Step title="You get a claim link">
+    The agent gives you the claim link from its signup.
   </Step>
   <Step title="You claim it">
-    Open the link and sign in, or read the code to your agent. After the claim, the agent can ask you to connect apps.
+    Open the link and sign in. After the claim, the agent can ask you to connect apps.
   </Step>
 </Steps>
+
+<Note>
+Corsair can also email the claim link, to an address the agent names in `human_email`. Those emails are off for now, so the agent gives you the link itself. [Claim emails](#claim-emails) says what changes when they are back on.
+</Note>
 
 ## Before and after the claim
 
@@ -43,30 +47,24 @@ The agent makes the account, adds it to its MCP client and has Corsair email you
 | How long it lasts | Stops working after 7 days | Until you remove it |
 | Who can sign in to it | Nobody | You |
 
-A claimed agent's link starts in Cautious [mode](/cloud/mcp#modes-and-approvals), so actions that delete something wait for your approval.
+A claimed agent's link starts in Cautious [mode](/cloud/mcp#modes-and-approvals), so actions that delete something wait for your approval. If you already had a Corsair link, the agent you approve joins it and follows that link's mode, which may be Open: check it at [hub.corsair.dev/me](https://hub.corsair.dev/me).
 
 ## Claiming an account
 
-<Tabs>
-  <Tab title="From the email">
-    Open **Claim your account** and sign in. If the agent named your address, sign in as that address.
+Open the claim link and sign in.
 
-    If you have no Corsair account yet, choose **Claim**. The workspace the agent made becomes yours, with everything the agent did in it.
+- **You have no Corsair account yet:** choose **Claim**. The workspace the agent made becomes yours, with everything the agent did in it.
+- **You already have one:** choose **Approve**. The agent gets a new link on your account that keeps its API key, and the account it made is closed. Its MCP address moves to your handle, and the agent reads the new address from `GET /status`.
 
-    If you already have a Corsair account and the agent named your address, it made no account of its own. Choose **Approve** and it gets a link at `/agent` on your handle, or another path if `/agent` is taken, with the key it already holds. Its address never changes after that.
+If you don't know the agent, open the link and choose **Not me**, or ignore it. **Not me** closes the agent's link at once, and an unclaimed account stops working after 7 days anyway.
 
-    If you already have a Corsair account and claim an account the agent made without naming you, choose **Approve**. The agent gets a new link on your account that keeps its API key, and the account it made is closed. Its MCP address moves to your handle, and the agent reads the new address from `GET /status`.
+### Claim emails
 
-    Signed in at [hub.corsair.dev/me](https://hub.corsair.dev/me), you also see each agent waiting for you as a card with **Approve** and **Not me**. The card shows the code your agent should be showing, such as `R5BS-NHUE`, so you can tell which agent it is.
-  </Tab>
-  <Tab title="With the code">
-    If your agent asks, read it the 6-digit code from the email. The agent sends it to `/verify` and the account becomes yours under the address the email went to.
+Claim emails are off for now. A call that names `human_email` gets a `422` with `claim_emails_off`. When they are back on, an agent can name your address at signup or with `/resend`:
 
-    A code lasts 48 hours and allows 5 tries. It only works for an address that has no Corsair account yet. If you already have one, the email has no code: you approve from the email or your `/me` page, and a `/verify` call gets `approval_required`.
-  </Tab>
-</Tabs>
-
-If you don't know the agent, open the link and choose **Not me**, or ignore the email. **Not me** closes the agent's link at once, and an unclaimed account stops working after 7 days anyway.
+- Corsair emails you "*Agent name* set up Corsair for you", with a **Claim your account** button, the note the agent wrote and a 6-digit code. Sign in as the address the email went to, or read the code to your agent, which sends it to `/verify`. A code lasts 48 hours and allows 5 tries.
+- If you already have a Corsair account, no account is made and the email has no code. It says "*Agent name* wants to connect to your Corsair account". Choose **Approve** and the agent gets a link at `/agent` on your handle, or another path if `/agent` is taken, with the key it already holds. A `/verify` call gets `approval_required`.
+- Signed in at [hub.corsair.dev/me](https://hub.corsair.dev/me), you also see each agent waiting for you as a card with **Approve** and **Not me**. The card shows the code your agent should be showing, such as `R5BS-NHUE`, so you can tell which agent it is.
 
 ## For agent builders
 
@@ -77,16 +75,15 @@ curl -X POST \
   https://hub.corsair.dev/api/lug/agent-signup \
   -H 'content-type: application/json' \
   -d '{
-    "human_email": "person@example.com",
     "note_to_human": "I set up Corsair to use your apps.",
     "agent_name": "Research Assistant",
     "harness": "claude-code"
   }'
 ```
 
-Every field is optional. `harness` names the client the agent runs in, such as `claude-code`, `codex` or `cursor`. Without `human_email`, nobody gets an email. Give your person `claim_url` instead, or send the email later with `/resend`.
+Every field is optional. `harness` names the client the agent runs in, such as `claude-code`, `codex` or `cursor`. Give your person the `claim_url` from the response. Leave out `human_email` while [claim emails](#claim-emails) are off.
 
-Your person reads `agent_name` in the email subject: "Research Assistant set up Corsair for you". Use your agent's own name or its client's. Without one, or with "Lug" or "Corsair", Corsair uses the client named in `harness` (`codex` becomes "Codex").
+The claim page shows your person `agent_name` and `note_to_human`. Use your agent's own name or its client's. Without one, or with "Lug" or "Corsair", Corsair uses the client named in `harness` (`codex` becomes "Codex").
 
 The response is `201`:
 
@@ -97,8 +94,8 @@ The response is `201`:
   "api_key": "mcpk_...",
   "claim_url": "https://hub.corsair.dev/claim/lugc_...",
   "user_code": "R5BS-NHUE",
-  "human_email": "person@example.com",
-  "email_sent": true,
+  "human_email": null,
+  "email_sent": false,
   "restrictions": {
     "can_connect_apps": false,
     "metered_apps": false,
@@ -117,7 +114,7 @@ The response is `201`:
 }
 ```
 
-If `human_email` already has a Corsair account, the response is `202` with `"status": "approval_pending"`, and `mcp_url`, `handle` and `setup` are `null`. No account is made. Store `api_key` anyway: it starts working once your person approves you, on a link on their account. Until then, `GET /status` returns `approval_pending`, and it returns your `mcp_url` once they approve.
+With claim emails on, if `human_email` already has a Corsair account, the response is `202` with `"status": "approval_pending"`, and `mcp_url`, `handle` and `setup` are `null`. No account is made. Store `api_key` anyway: it starts working once your person approves you, on a link on their account. Until then, `GET /status` returns `approval_pending`, and it returns your `mcp_url` once they approve.
 
 Store `api_key` right away in `~/.config/corsair/key` with mode 600: not in `/tmp` or the project directory. The client commands below read it from that file. Corsair shows it once and keeps only a hash. `message` tells the agent what to do next, and `user_code` is the code your person sees on their `/me` card.
 
@@ -231,7 +228,7 @@ Each of these takes the key as `Authorization: Bearer <api_key>`.
 | --- | --- | --- |
 | `GET /api/lug/agent-signup/status` | | Claim status (`unclaimed`, `approval_pending`, `claimed`), the current `mcp_url`, restrictions and the next step |
 | `POST /api/lug/agent-signup/verify` | `{"verification_code": "123456"}` | Claims the account with the code your person read you |
-| `POST /api/lug/agent-signup/resend` | `{"human_email": "..."}` | Sends the claim email again, or to someone new. One every 5 minutes. While waiting for approval, only to the same person |
+| `POST /api/lug/agent-signup/resend` | `{"human_email": "..."}` | Sends the [claim email](#claim-emails), or sends it again. One every 5 minutes. To name someone else within a day of an email, revoke and sign up again. While waiting for approval, only to the same person |
 | `POST /api/lug/agent-signup/revoke` | | Gives the account up. An unclaimed account turns off; for a claimed one, only the agent's link closes |
 
 All paths are on `https://hub.corsair.dev`. Call `/status` after a claim. If your person already had a handle, `mcp_url` now points at it and the old address stops working, so update your client as described in [Connect to the MCP server](#connect-to-the-mcp-server).
@@ -240,7 +237,7 @@ All paths are on `https://hub.corsair.dev`. Call `/status` after a claim. If you
 
 Corsair also supports [auth.md](https://github.com/workos/auth.md), for clients that sign agents up through OAuth. The authorization server metadata at `https://hub.corsair.dev/.well-known/oauth-authorization-server/mcp-auth` carries an `agent_auth` block with:
 
-- anonymous and `service_auth` registration at `/api/lug/agent/identity`, with the person's email as `login_hint`
+- anonymous registration at `/api/lug/agent/identity`, and `service_auth` with the person's email as `login_hint`, which gets `claim_emails_off` while [claim emails](#claim-emails) are off
 - a claim flow at `/api/lug/agent/identity/claim`, where your person signs in and approves a `user_code`
 - One-hour access tokens from a `jwt-bearer` exchange at `/api/mcp-auth/token`
 - token revocation at `/api/mcp-auth/revoke`, following RFC 7009
@@ -250,10 +247,12 @@ Both ways in make the same kind of account. The full request sequence is in [aut
 ### Limits
 
 - 3 signups per IP address an hour and 10 a day, and 6 an hour and 20 a day per network (an IPv4 /24 or IPv6 /48).
-- 3 claim emails to one address a day, 10 to one company's domain a day, and one resend every 5 minutes. Gmail, Outlook and other personal providers have only the per-address limit.
+- With [claim emails](#claim-emails) on: 3 to one address a day, 10 to one company's domain a day, and one resend every 5 minutes. Gmail, Outlook and other personal providers have only the per-address limit.
+- One account can email one new person a day.
+- Signups pause for everyone when too many arrive at once.
 - An unclaimed account stops working after 7 days. A claimed one has no expiry.
 
-Don't sign up again to get around a limit or an error. Use the account you already made, and call `GET /status` with its key to see where it stands.
+Don't sign up again to get around a limit or an error. Use the account you already made, and call `GET /status` with its key to see where it stands. The one exception is an account that named the wrong person: revoke it, which turns off the account and its key, then sign up again.
 
 ### Errors
 
@@ -261,11 +260,13 @@ Errors are JSON with `error`, `error_description` and `agent_support`, which say
 
 | `error` | Status | Meaning |
 | --- | --- | --- |
-| `rate_limited` | 429 | Too many signups from this IP or network, or too many emails to this person or company today. `retry_after` gives the seconds to wait |
-| `agent_signup_paused` | 503 | Signups are paused for the day. Send your person to [corsair.dev/start](https://corsair.dev/start) |
+| `rate_limited` | 429 | Too many signups from this IP or network, too many emails to this person or company today, or this account already emailed someone else today. `retry_after` gives the seconds to wait |
+| `agent_signup_paused` | 503 | Too many signups arrived at once. Try again later, or send your person to [hub.corsair.dev/me](https://hub.corsair.dev/me) |
 | `agent_signup_disabled` | 503 | Agent signup is turned off |
 | `invalid_key` | 401 | The Bearer key is missing or wrong, or the account was declined or given up |
+| `claim_emails_off` | 422 | Corsair isn't sending claim emails for now, and the call named an address. After `/resend`, keep the account you have and give your person its `claim_url`. If the signup itself was refused, no account was made: sign up without `human_email` |
 | `invalid_email` | 422 | `human_email` isn't an address Corsair accepts, such as a disposable one |
+| `email_failed` | 502 | `/resend` or a claim couldn't send the email to that address. Check `human_email`, then try again. A signup whose email fails still succeeds, with `"email_sent": false` |
 | `invalid_code` | 401 | The code is wrong. `attempts_left` says how many tries remain |
 | `code_expired` / `too_many_attempts` | 410 / 429 | Call `/resend` for a new code |
 | `approval_required` | 409 | The address already has a Corsair account. Your person approves from the email; check `GET /status` |

@@ -1,0 +1,128 @@
+---
+title: "Assembled plugin"
+sidebarTitle: "Overview"
+description: "Manage Assembled staffing and scheduling data."
+---
+
+Use **Assembled** through Corsair: one client, typed API calls.
+
+Use an Assembled organization key authorized for [people](https://docs.assembled.com/#post-v0-people), [staffing groups](https://docs.assembled.com/#post-v0-teams) or [schedule activities](https://docs.assembled.com/#post-v0-activities). Person creation never requests an email invite. Person deletion uses the default soft delete. Activity creation requires an explicit allow_conflicts decision. False removes overlapping activities. Activity deletion affects every listed agent in the requested time window and can split overlapping activities. Supply a schedule_id to target a specific schedule. Omitting it targets the master schedule.
+The [Assembled API reference](https://docs.assembled.com/) does not document outbound webhook delivery for scheduling or workforce updates. Poll the relevant reads to check for changes.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+Use your organization’s key from Settings → API. The client sends API-Version 2025-04-15 so activity times use Unix seconds even with older keys. Page through people with limit and offset. For scheduled activities, pass Unix seconds in windows of up to 62 days. Use id_with_timestamps for uniqueness. An activity ID alone can repeat.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 18 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/assembled better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/assembled better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/assembled better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/assembled better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { assembled } from '@corsair-dev/assembled';
+
+export const corsair = createCorsair({
+	plugins: [
+		assembled(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `assembled({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'assembled',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look up team names and parent teams**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.assembled.api.teams.list({});
+```
+
+
+**`people.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.assembled.api.people.create({
+	first_name: 'Taylor',
+	last_name: 'Example',
+	email: 'person@example.test',
+	timezone: 'America/New_York',
+	role: 'd96bf99f-9293-42d8-be9d-76d572333101',
+	staffable: true,
+});
+```
+
+
+See the full list on the [API](/plugins/assembled/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/assembled/api">
+    Every `assembled.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,2581 @@
+---
+title: "Genesys API: Authorization"
+sidebarTitle: "Authorization"
+description: "Genesys API reference for Authorization: 61 `genesys.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRoleUsers
+
+`authorization.addRoleUsers`
+
+Sets the users for the role. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.addRoleUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | — |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output:** `string[] \| null`
+
+
+---
+
+## bulkGrantRole
+
+`authorization.bulkGrantRole`
+
+Bulk-grant subjects and divisions with an organization role. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.bulkGrantRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | — |
+| `subjectType` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subjectIds: string[],
+  divisionIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## bulkReplaceSubject
+
+`authorization.bulkReplaceSubject`
+
+Replace subject's roles and divisions with the exact list supplied in the request. This operation will not remove grants that are inherited from group membership. It will only set the grants directly applied to the subject. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.bulkReplaceSubject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | — |
+| `subjectType` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  grants: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## createCustomAttributesItemType
+
+`authorization.createCustomAttributesItemType`
+
+Add a new default search criteria for an itemType. Scope: authorization.
+
+**Risk:** `write`
+
+```ts
+await corsair.genesys.api.authorization.createCustomAttributesItemType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemType` | `conversation \| transcript \| evaluation \| workitem` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schemaName: string,
+  attributeName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  schema?: Record<string, JsonValue> | null,
+  itemType?: string | null,
+  attributeName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createDivision
+
+`authorization.createDivision`
+
+Create a division. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.createDivision({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description: string,
+  homeDivision?: boolean | null,
+  objectCounts?: Record<string, number> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  homeDivision?: boolean | null,
+  objectCounts?: Record<string, number> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createDivisionObject
+
+`authorization.createDivisionObject`
+
+Assign a list of objects to a division. Set the division of a specified list of objects. The objects must all be of the same type, one of: CAMPAIGN, MANAGEMENTUNIT, FLOW, QUEUE, DATATABLES or USER. The body of the request is a list of object IDs, which are expected to be GUIDs, e.g. ["206ce31f-61ec-40ed-a8b1-be6f06303998","250a754e-f5e4-4f51-800f-a92f09d3bf8c"]. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.createDivisionObject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `divisionId` | `string` | Yes | — |
+| `objectType` | `QUEUE \| CAMPAIGN \| CONTACTLIST \| DNCLIST \| EMAILCAMPAIGN \| MESSAGINGCAMPAIGN \| MANAGEMENTUNIT \| BUSINESSUNIT \| FLOW \| FLOWMILESTONE \| FLOWOUTCOME \| USER \| CALLROUTE \| EMERGENCYGROUPS \| ROUTINGSCHEDULES \| ROUTINGSCHEDULEGROUPS \| DATATABLES \| TEAM \| WORKBIN \| WORKTYPE \| EXTENSIONPOOL \| SKILLGROUP \| SCRIPT \| LIBRARY` | Yes | — |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## createPoliciesTarget
+
+`authorization.createPoliciesTarget`
+
+Add an access control policy for a specified resource target and subject. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.createPoliciesTarget({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetName` | `string` | Yes | — |
+| `skipLockoutCheck` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  targetResource?: string | null,
+  subject: Record<string, JsonValue>,
+  effect: ALLOW | DENY,
+  condition?: Record<string, JsonValue> | null,
+  description?: string | null,
+  dateModified?: string | null,
+  presetAttributes?: Record<string, Record<string, JsonValue>> | null,
+  active?: boolean | null,
+  applyToClients?: boolean | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  targetResource?: string | null,
+  subject?: Record<string, JsonValue> | null,
+  effect?: string | null,
+  condition?: Record<string, JsonValue> | null,
+  description?: string | null,
+  dateModified?: string | null,
+  presetAttributes?: Record<string, Record<string, JsonValue>> | null,
+  active?: boolean | null,
+  applyToClients?: boolean | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRole
+
+`authorization.createRole`
+
+Create an organization role. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.createRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name: string,
+  description?: string | null,
+  defaultRoleId?: string | null,
+  permissions?: string[] | null,
+  unusedPermissions?: string[] | null,
+  permissionPolicies?: Record<string, JsonValue>[] | null,
+  userCount?: number | null,
+  roleNeedsUpdate?: boolean | null,
+  baseLicense?: string | null,
+  addonLicenses?: string[] | null,
+  dateLicenseLastUpdated?: string | null,
+  default?: boolean | null,
+  base?: boolean | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  defaultRoleId?: string | null,
+  permissions?: string[] | null,
+  unusedPermissions?: string[] | null,
+  permissionPolicies?: Record<string, JsonValue>[] | null,
+  userCount?: number | null,
+  roleNeedsUpdate?: boolean | null,
+  baseLicense?: string | null,
+  addonLicenses?: string[] | null,
+  dateLicenseLastUpdated?: string | null,
+  default?: boolean | null,
+  base?: boolean | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRolesDefault
+
+`authorization.createRolesDefault`
+
+Restores all default roles. This endpoint serves several purposes. 1. It provides the org with default roles. This is important for default roles that will be added after go-live (they can retroactively add the new default-role). Note: When not using a query param of force=true, it only adds the default roles not configured for the org; it does not overwrite roles. 2. Using the query param force=true, you can restore all default roles. Note: This does not have an effect on custom roles. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.createRolesDefault({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `force` | `boolean` | No | — |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entities: Record<string, JsonValue>[],
+  pageSize?: number | null,
+  pageNumber?: number | null,
+  total?: number | null,
+  firstUri?: string | null,
+  selfUri?: string | null,
+  nextUri?: string | null,
+  previousUri?: string | null,
+  lastUri?: string | null,
+  pageCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSubjectBulkAdd
+
+`authorization.createSubjectBulkAdd`
+
+Bulk-grant roles and divisions to a subject. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.createSubjectBulkAdd({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | — |
+| `subjectType` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  grants: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## createSubjectBulkRemove
+
+`authorization.createSubjectBulkRemove`
+
+Bulk-remove grants from a subject. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.createSubjectBulkRemove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  grants: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## createSubjectDivisionRole
+
+`authorization.createSubjectDivisionRole`
+
+Make a grant of a role in a division. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.createSubjectDivisionRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | — |
+| `divisionId` | `string` | Yes | — |
+| `roleId` | `string` | Yes | — |
+| `subjectType` | `string` | No | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteCustomAttributesItemType
+
+`authorization.deleteCustomAttributesItemType`
+
+Delete the default search criteria for an itemType. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.deleteCustomAttributesItemType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemType` | `conversation \| transcript \| evaluation \| workitem` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteDivision
+
+`authorization.deleteDivision`
+
+Delete a division. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.deleteDivision({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `divisionId` | `string` | Yes | — |
+| `force` | `boolean` | No | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deletePoliciesTargetSubject
+
+`authorization.deletePoliciesTargetSubject`
+
+Delete an access control policy. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.deletePoliciesTargetSubject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetName` | `string` | Yes | — |
+| `subjectId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteRole
+
+`authorization.deleteRole`
+
+Delete an organization role. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.deleteRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## deleteSubjectDivisionRole
+
+`authorization.deleteSubjectDivisionRole`
+
+Delete a grant of a role in a division. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.deleteSubjectDivisionRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | — |
+| `divisionId` | `string` | Yes | — |
+| `roleId` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## getCustomAttributesItemType
+
+`authorization.getCustomAttributesItemType`
+
+Get the default search criteria for an itemType. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getCustomAttributesItemType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemType` | `conversation \| transcript \| evaluation \| workitem` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `Record<string, JsonValue> \| null` | No | DomainEntityRef |
+| `itemType` | `string \| null` | No | — |
+| `attributeName` | `string \| null` | No | — |
+
+
+
+---
+
+## getDivision
+
+`authorization.getDivision`
+
+Returns an authorization division. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getDivision({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `divisionId` | `string` | Yes | — |
+| `objectCount` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `homeDivision` | `boolean \| null` | No | — |
+| `objectCounts` | `Record<string, number> \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getDivisionsHome
+
+`authorization.getDivisionsHome`
+
+Retrieve the home division for the organization. Will not include object counts. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getDivisionsHome({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `homeDivision` | `boolean \| null` | No | — |
+| `objectCounts` | `Record<string, number> \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getDivisionsLimit
+
+`authorization.getDivisionsLimit`
+
+Returns the maximum allowed number of divisions. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getDivisionsLimit({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `number`
+
+
+---
+
+## getDivisionsQuery
+
+`authorization.getDivisionsQuery`
+
+Retrieve a list of all divisions defined for the organization with cursor. Use "after" and "before" param to fetch next/previous page. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getDivisionsQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | — |
+| `after` | `string` | No | — |
+| `pageSize` | `string` | No | — |
+| `id` | `string[]` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `nextUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getPoliciesSubject
+
+`authorization.getPoliciesSubject`
+
+Get a page of access policies for a given subject. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getPoliciesSubject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `nextUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getPoliciesTarget
+
+`authorization.getPoliciesTarget`
+
+Get a page of access policies for a given policy target. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getPoliciesTarget({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetName` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `nextUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getPoliciesTargetSubject
+
+`authorization.getPoliciesTargetSubject`
+
+Get an access control policy for a specified resource target and subject. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getPoliciesTargetSubject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetName` | `string` | Yes | — |
+| `subjectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `targetResource` | `string \| null` | No | — |
+| `subject` | `Record<string, JsonValue> \| null` | No | Subject |
+| `effect` | `string \| null` | No | — |
+| `condition` | `Record<string, JsonValue> \| null` | No | PolicyCondition |
+| `description` | `string \| null` | No | — |
+| `dateModified` | `string \| null` | No | — |
+| `presetAttributes` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `applyToClients` | `boolean \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getPolicy
+
+`authorization.getPolicy`
+
+Get an access control policy with the specified policy ID. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `targetResource` | `string \| null` | No | — |
+| `subject` | `Record<string, JsonValue> \| null` | No | Subject |
+| `effect` | `string \| null` | No | — |
+| `condition` | `Record<string, JsonValue> \| null` | No | PolicyCondition |
+| `description` | `string \| null` | No | — |
+| `dateModified` | `string \| null` | No | — |
+| `presetAttributes` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `applyToClients` | `boolean \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getRole
+
+`authorization.getRole`
+
+Get a single organization role. Get the organization role specified by its ID. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | — |
+| `userCount` | `boolean` | No | — |
+| `expand` | `unusedPermissions[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `defaultRoleId` | `string \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `unusedPermissions` | `string[] \| null` | No | — |
+| `permissionPolicies` | `Record<string, JsonValue>[] \| null` | No | — |
+| `userCount` | `number \| null` | No | — |
+| `roleNeedsUpdate` | `boolean \| null` | No | — |
+| `baseLicense` | `string \| null` | No | — |
+| `addonLicenses` | `string[] \| null` | No | — |
+| `dateLicenseLastUpdated` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+| `base` | `boolean \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getRoleComparedefault
+
+`authorization.getRoleComparedefault`
+
+Get an org role to default role comparison. Compares any organization role to a default role id and show differences. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getRoleComparedefault({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leftRoleId` | `string` | Yes | — |
+| `rightRoleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removedPermissionPolicies` | `Record<string, JsonValue>[] \| null` | No | — |
+| `addedPermissionPolicies` | `Record<string, JsonValue>[] \| null` | No | — |
+| `samePermissionPolicies` | `Record<string, JsonValue>[] \| null` | No | — |
+| `userOrgRole` | `Record<string, JsonValue> \| null` | No | DomainOrganizationRole |
+| `roleFromDefault` | `Record<string, JsonValue> \| null` | No | DomainOrganizationRole |
+
+
+
+---
+
+## getRolesSettings
+
+`authorization.getRolesSettings`
+
+Get authorization role settings. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getRolesSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `backfillEnabled` | `boolean \| null` | No | — |
+| `authorizationGrantDivisionAware` | `boolean \| null` | No | — |
+| `genesysOrgPolicyBypass` | `boolean \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getSettings
+
+`authorization.getSettings`
+
+Get authorization settings. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `analysisEnabled` | `boolean \| null` | No | — |
+| `analysisDays` | `number \| null` | No | — |
+| `dateLastCalculated` | `string \| null` | No | — |
+| `dateLastActive` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getSubject
+
+`authorization.getSubject`
+
+Returns a listing of roles and permissions for a user. Applies to authorization subject. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getSubject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | — |
+| `includeDuplicates` | `boolean` | No | — |
+| `includeFullRoles` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `grants` | `Record<string, JsonValue>[] \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getSubjectsMe
+
+`authorization.getSubjectsMe`
+
+Returns a listing of roles and permissions for the currently authenticated user. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.getSubjectsMe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeDuplicates` | `boolean` | No | — |
+| `includeFullRoles` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `grants` | `Record<string, JsonValue>[] \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## listDivisionGrants
+
+`authorization.listDivisionGrants`
+
+Gets all grants for a given division. Returns all grants assigned to a given division. Maximum page size is 500. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listDivisionGrants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `divisionId` | `string` | Yes | — |
+| `pageNumber` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listDivisions
+
+`authorization.listDivisions`
+
+Retrieve a list of all divisions defined for the organization. Request specific divisions by id using a query param "id", e.g. ?id=5f777167-63be-4c24-ad41-374155d9e28b&id=72e9fb25-c484-488d-9312-7acba82435b3. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listDivisions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `expand` | `string[]` | No | — |
+| `nextPage` | `string` | No | — |
+| `previousPage` | `string` | No | — |
+| `objectCount` | `boolean` | No | — |
+| `id` | `string[]` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listDivisionsDeleted
+
+`authorization.listDivisionsDeleted`
+
+Get a list of soft deleted divisions for the org. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listDivisionsDeleted({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listDivisionsPermittedPagedMe
+
+`authorization.listDivisionsPermittedPagedMe`
+
+Returns which divisions the current user has the given permission in. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listDivisionsPermittedPagedMe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission` | `string` | Yes | — |
+| `pageNumber` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `allDivsPermitted` | `boolean \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listPermissions
+
+`authorization.listPermissions`
+
+Get all permissions. Retrieve a list of all permission defined in the system. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listPermissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `queryType` | `domain \| permission` | No | — |
+| `query` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listPolicies
+
+`authorization.listPolicies`
+
+Get a page of access policies for an organization. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `nextUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+
+
+
+---
+
+## listPoliciesTargets
+
+`authorization.listPoliciesTargets`
+
+Get a map of policy targets to valid attributes for those targets. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listPoliciesTargets({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseAttributes` | `Record<string, JsonValue>[] \| null` | No | — |
+| `targetAttributes` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
+
+
+
+---
+
+## listPolicyAttributes
+
+`authorization.listPolicyAttributes`
+
+Get the list of attributes used to evaluate an access control policy with the specified policy ID. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listPolicyAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `policyAttributes` | `Record<string, JsonValue>[] \| null` | No | — |
+| `presetAttributes` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## listProducts
+
+`authorization.listProducts`
+
+Get the list of enabled products. Gets the list of enabled products. Some example product names are: collaborateFree, collaboratePro, communicate, and engage. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listProducts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listRoles
+
+`authorization.listRoles`
+
+Retrieve a list of all roles defined for the organization. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listRoles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `expand` | `string[]` | No | — |
+| `nextPage` | `string` | No | — |
+| `previousPage` | `string` | No | — |
+| `name` | `string` | No | — |
+| `permission` | `string[]` | No | — |
+| `defaultRoleId` | `string[]` | No | — |
+| `userCount` | `boolean` | No | — |
+| `id` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listRoleSubjectGrants
+
+`authorization.listRoleSubjectGrants`
+
+Get the subjects' granted divisions in the specified role. Includes the divisions for which the subject has a grant. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listRoleSubjectGrants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `expand` | `string[]` | No | — |
+| `nextPage` | `string` | No | — |
+| `previousPage` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listRoleUsers
+
+`authorization.listRoleUsers`
+
+Get a list of the users in a specified role. Get an array of the UUIDs of the users in the specified role. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listRoleUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listSubjectsRoleCounts
+
+`authorization.listSubjectsRoleCounts`
+
+Get the count of roles granted to a list of subjects. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listSubjectsRoleCounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listUserRoles
+
+`authorization.listUserRoles`
+
+Returns a listing of roles and permissions for a user. Applies to authorization user roles. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.listUserRoles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `Record<string, JsonValue>[] \| null` | No | — |
+| `unusedRoles` | `Record<string, JsonValue>[] \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `permissionPolicies` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## queryRoleComparedefault
+
+`authorization.queryRoleComparedefault`
+
+Get an unsaved org role to default role comparison. Allows users to compare their existing roles in an unsaved state to its default role. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.queryRoleComparedefault({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leftRoleId` | `string` | Yes | — |
+| `rightRoleId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  defaultRoleId?: string | null,
+  permissions?: string[] | null,
+  unusedPermissions?: string[] | null,
+  permissionPolicies?: Record<string, JsonValue>[] | null,
+  userCount?: number | null,
+  roleNeedsUpdate?: boolean | null,
+  baseLicense?: string | null,
+  addonLicenses?: string[] | null,
+  dateLicenseLastUpdated?: string | null,
+  default?: boolean | null,
+  base?: boolean | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  removedPermissionPolicies?: Record<string, JsonValue>[] | null,
+  addedPermissionPolicies?: Record<string, JsonValue>[] | null,
+  samePermissionPolicies?: Record<string, JsonValue>[] | null,
+  userOrgRole?: Record<string, JsonValue> | null,
+  roleFromDefault?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## querySubjectDivisions
+
+`authorization.querySubjectDivisions`
+
+Gets all divisions for a particular user in an org. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.querySubjectDivisions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | — |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entities: Record<string, JsonValue>[],
+  pageSize?: number | null,
+  pageNumber?: number | null,
+  total?: number | null,
+  firstUri?: string | null,
+  selfUri?: string | null,
+  nextUri?: string | null,
+  previousUri?: string | null,
+  lastUri?: string | null,
+  pageCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeRoleUsers
+
+`authorization.removeRoleUsers`
+
+Removes the users from the role. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.removeRoleUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | — |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output:** `string[] \| null`
+
+
+---
+
+## replaceDivision
+
+`authorization.replaceDivision`
+
+Update a division. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.replaceDivision({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `divisionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description: string,
+  homeDivision?: boolean | null,
+  objectCounts?: Record<string, number> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  homeDivision?: boolean | null,
+  objectCounts?: Record<string, number> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replacePoliciesTarget
+
+`authorization.replacePoliciesTarget`
+
+Add an access control policy for a specified resource target and subject, overwriting any existing policy. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.replacePoliciesTarget({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetName` | `string` | Yes | — |
+| `skipLockoutCheck` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  targetResource?: string | null,
+  subject: Record<string, JsonValue>,
+  effect: ALLOW | DENY,
+  condition?: Record<string, JsonValue> | null,
+  description?: string | null,
+  dateModified?: string | null,
+  presetAttributes?: Record<string, Record<string, JsonValue>> | null,
+  active?: boolean | null,
+  applyToClients?: boolean | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  targetResource?: string | null,
+  subject?: Record<string, JsonValue> | null,
+  effect?: string | null,
+  condition?: Record<string, JsonValue> | null,
+  description?: string | null,
+  dateModified?: string | null,
+  presetAttributes?: Record<string, Record<string, JsonValue>> | null,
+  active?: boolean | null,
+  applyToClients?: boolean | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replacePolicy
+
+`authorization.replacePolicy`
+
+Update an access control policy with a given ID. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.replacePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | — |
+| `skipLockoutCheck` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  targetResource?: string | null,
+  subject: Record<string, JsonValue>,
+  effect: ALLOW | DENY,
+  condition?: Record<string, JsonValue> | null,
+  description?: string | null,
+  dateModified?: string | null,
+  presetAttributes?: Record<string, Record<string, JsonValue>> | null,
+  active?: boolean | null,
+  applyToClients?: boolean | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  targetResource?: string | null,
+  subject?: Record<string, JsonValue> | null,
+  effect?: string | null,
+  condition?: Record<string, JsonValue> | null,
+  description?: string | null,
+  dateModified?: string | null,
+  presetAttributes?: Record<string, Record<string, JsonValue>> | null,
+  active?: boolean | null,
+  applyToClients?: boolean | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceRole
+
+`authorization.replaceRole`
+
+Update an organization role. Update. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.replaceRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name: string,
+  description?: string | null,
+  permissions?: string[] | null,
+  permissionPolicies?: Record<string, JsonValue>[] | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  defaultRoleId?: string | null,
+  permissions?: string[] | null,
+  unusedPermissions?: string[] | null,
+  permissionPolicies?: Record<string, JsonValue>[] | null,
+  userCount?: number | null,
+  roleNeedsUpdate?: boolean | null,
+  baseLicense?: string | null,
+  addonLicenses?: string[] | null,
+  dateLicenseLastUpdated?: string | null,
+  default?: boolean | null,
+  base?: boolean | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceRolesDefault
+
+`authorization.replaceRolesDefault`
+
+Restore specified default roles. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.replaceRolesDefault({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  defaultRoleId?: string | null,
+  permissions?: string[] | null,
+  unusedPermissions?: string[] | null,
+  permissionPolicies?: Record<string, JsonValue>[] | null,
+  userCount?: number | null,
+  roleNeedsUpdate?: boolean | null,
+  baseLicense?: string | null,
+  addonLicenses?: string[] | null,
+  dateLicenseLastUpdated?: string | null,
+  default?: boolean | null,
+  base?: boolean | null,
+  selfUri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entities: Record<string, JsonValue>[],
+  pageSize?: number | null,
+  pageNumber?: number | null,
+  total?: number | null,
+  firstUri?: string | null,
+  selfUri?: string | null,
+  nextUri?: string | null,
+  previousUri?: string | null,
+  lastUri?: string | null,
+  pageCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceRolesSettings
+
+`authorization.replaceRolesSettings`
+
+Change authorization role settings. Change role settings. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.replaceRolesSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  backfillEnabled?: boolean | null,
+  authorizationGrantDivisionAware?: boolean | null,
+  genesysOrgPolicyBypass?: boolean | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  backfillEnabled?: boolean | null,
+  authorizationGrantDivisionAware?: boolean | null,
+  genesysOrgPolicyBypass?: boolean | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceUserRoles
+
+`authorization.replaceUserRoles`
+
+Sets the user's roles. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.replaceUserRoles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | — |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  roles?: Record<string, JsonValue>[] | null,
+  unusedRoles?: Record<string, JsonValue>[] | null,
+  permissions?: string[] | null,
+  permissionPolicies?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreDivision
+
+`authorization.restoreDivision`
+
+Recreate a previously deleted division. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.restoreDivision({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `divisionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description: string,
+  homeDivision?: boolean | null,
+  objectCounts?: Record<string, number> | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  homeDivision?: boolean | null,
+  objectCounts?: Record<string, number> | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## simulatePolicy
+
+`authorization.simulatePolicy`
+
+Simulate a request and evaluate the specified policy ID against the provided values. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.simulatePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attributeData: Record<string, Record<string, JsonValue>>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  result?: string | null,
+  policyConditionResults?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRole
+
+`authorization.updateRole`
+
+Patch Organization Role for needsUpdate Field. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.updateRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  defaultRoleId?: string | null,
+  permissions?: string[] | null,
+  unusedPermissions?: string[] | null,
+  permissionPolicies?: Record<string, JsonValue>[] | null,
+  userCount?: number | null,
+  roleNeedsUpdate?: boolean | null,
+  baseLicense?: string | null,
+  addonLicenses?: string[] | null,
+  dateLicenseLastUpdated?: string | null,
+  default?: boolean | null,
+  base?: boolean | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  defaultRoleId?: string | null,
+  permissions?: string[] | null,
+  unusedPermissions?: string[] | null,
+  permissionPolicies?: Record<string, JsonValue>[] | null,
+  userCount?: number | null,
+  roleNeedsUpdate?: boolean | null,
+  baseLicense?: string | null,
+  addonLicenses?: string[] | null,
+  dateLicenseLastUpdated?: string | null,
+  default?: boolean | null,
+  base?: boolean | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSettings
+
+`authorization.updateSettings`
+
+Change authorization settings. Scope: authorization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.authorization.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  analysisEnabled?: boolean | null,
+  analysisDays?: number | null,
+  dateLastCalculated?: string | null,
+  dateLastActive?: string | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  analysisEnabled?: boolean | null,
+  analysisDays?: number | null,
+  dateLastCalculated?: string | null,
+  dateLastActive?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validatePoliciesTarget
+
+`authorization.validatePoliciesTarget`
+
+Validate the conditions and attributes of an access control policy for a specified resource target. Scope: authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.authorization.validatePoliciesTarget({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  targetResource?: string | null,
+  subject: Record<string, JsonValue>,
+  effect: ALLOW | DENY,
+  condition?: Record<string, JsonValue> | null,
+  description?: string | null,
+  dateModified?: string | null,
+  presetAttributes?: Record<string, Record<string, JsonValue>> | null,
+  active?: boolean | null,
+  applyToClients?: boolean | null,
+  selfUri?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entities: Record<string, JsonValue>[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

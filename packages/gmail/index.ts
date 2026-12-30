@@ -320,7 +320,8 @@ const gmailEndpointMeta = {
 	},
 	'messages.send': {
 		riskLevel: 'write',
-		description: 'Send an email to one or more recipients',
+		description:
+			'Send an email: to, subject and text or html, with files in attachments. To reply, add the threadId and inReplyTo',
 	},
 	'messages.modify': {
 		riskLevel: 'write',
@@ -363,10 +364,15 @@ const gmailEndpointMeta = {
 			'Returns only draft id and message id/threadId. Use drafts.get to read subject and body',
 	},
 	'drafts.get': { riskLevel: 'read', description: 'Get a specific draft' },
-	'drafts.create': { riskLevel: 'write', description: 'Create a new draft' },
+	'drafts.create': {
+		riskLevel: 'write',
+		description:
+			'Create a draft. Its message takes to, subject, text or html, and attachments, as messages.send does',
+	},
 	'drafts.update': {
 		riskLevel: 'write',
-		description: 'Update an existing draft',
+		description:
+			'Replace a draft with a new message: pass the whole of it, attachments included',
 	},
 	'drafts.delete': {
 		riskLevel: 'destructive',

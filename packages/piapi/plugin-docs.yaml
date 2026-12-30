@@ -1,0 +1,32 @@
+displayName: PiAPI
+domain: piapi.ai
+category: ai
+description: Run PiAPI's unified image, audio, and video generation tasks.
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.get
+overviewNote: |
+  Store api_key on the connection or pass key to piapi() for the default tenant. The client uses X-API-Key. Use the model and task type from PiAPI's model reference and supply the fields documented for that combination in input.
+
+  Submit with tasks.create and poll tasks.get for output. Generation uses credits and is marked destructive for clients that enforce operation permissions. Task results can expire under the model's storage policy. Retrieve signed download URLs from tasks.get after receiving a completion notification.
+
+  To request notifications, store webhook_endpoint, webhook_account_id and webhook_signature on the account. A standalone default tenant can set webhookEndpoint, webhookAccountId and webhookSecret. Set notify on the task. The plugin adds the account routing value and the stored secret to the configured callback. Self-hosted processWebhook handles pending, processing, completed and failed tasks. Hub delivery needs a PiAPI verifier.
+examples:
+  read:
+    path: tasks.get
+    title: Read generation progress
+    args: {"task_id":"56ea8da3-8507-4118-9f1e-111111111111"}
+  write:
+    path: tasks.create
+    title: Generate an image with Flux
+    args: {"model":"Qubico/flux1-dev","task_type":"txt2img","input":{"prompt":"a little cat","width":1024,"height":1024}}
+apiExamples:
+  account.get:
+    args: {}
+  tasks.create:
+    args: {"model":"Qubico/flux1-dev","task_type":"txt2img","input":{"prompt":"a little cat","width":1024,"height":1024}}
+  tasks.get:
+    args: {"task_id":"56ea8da3-8507-4118-9f1e-111111111111"}
+  tasks.listActive:
+    args: {}

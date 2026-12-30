@@ -1,0 +1,563 @@
+---
+title: "tawk.to API: Knowledge Base"
+sidebarTitle: "Knowledge Base"
+description: "tawk.to API reference for Knowledge Base: 11 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDomainCandidate
+
+`knowledgeBase.addDomainCandidate`
+
+Ask to use a custom domain for the knowledge base.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.addDomainCandidate({ propertyId: '59071d1915a96b0c8ab35b74', domain: 'help.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `domain` | `string` | Yes | domain candidate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fqdn?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkDomain
+
+`knowledgeBase.checkDomain`
+
+Check whether a custom domain is free to use.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.checkDomain({ domain: 'help.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain name to check availability for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  available: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkSubdomain
+
+`knowledgeBase.checkSubdomain`
+
+Check whether a tawk.to subdomain is free to use.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.checkSubdomain({ subdomain: 'acme-help' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | The subdomain name to check availability for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  available: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`knowledgeBase.create`
+
+Create the knowledge base of a property on a public subdomain. Set published to false to keep it offline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.create({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	language: 'en',
+	title: 'Opening hours',
+	description: 'Answers to common questions',
+	subdomain: 'acme-help',
+	widgetId: '1dkfs0q8e',
+	published: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `language` | `string` | Yes | Language code. |
+| `title` | `string` | Yes | The title for the knowledge base. |
+| `description` | `string` | No | A short description for the knowledge base. |
+| `subdomain` | `string` | Yes | The subdomain for the knowledge base. |
+| `widgetId` | `string` | No | ID of widget. |
+| `published` | `boolean` | No | Flag whether to publish the knowledge base publicly. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getSettings
+
+`knowledgeBase.getSettings`
+
+Read the settings of a knowledge base. Name the settings to return in fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.getSettings({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	fields: ['sites'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `fields` | `(sites \| locked \| published \| whitelabel \| domain \| subdomain \| socialLinks \| colors \| font \| homepageLayout \| logo \| favicon \| headerBanner \| socialMediaBanner \| feedback \| ticketFormEnabled \| googleAnalyticsId \| createdAt \| updatedAt)[]` | No | If specified, the items that will be provided in the array are the fields to be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  settings: {
+    sites?: {
+      id?: string | null,
+      language?: string | null,
+      primary?: boolean | null,
+      enabled?: boolean | null
+    }[] | null,
+    locked?: boolean | null,
+    published?: boolean | null,
+    whitelabel?: {
+      expiry?: string | null,
+      enabled?: boolean | null
+    } | null,
+    domain?: string | null,
+    subdomain?: string | null,
+    domainCandidate?: {
+      fqdn?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      failed?: boolean | null,
+      reason?: string | null
+    } | null,
+    secureDomain?: boolean | null,
+    socialLinks?: {
+      linkedin?: string | null,
+      facebook?: string | null,
+      instagram?: string | null,
+      twitter?: string | null
+    } | null,
+    colors?: {
+      primary?: string | null,
+      highlight?: string | null,
+      headingText?: string | null,
+      categoryText?: string | null
+    } | null,
+    font?: string | null,
+    homepageLayout?: string | null,
+    logo?: {
+      type?: string | null,
+      content?: string | null
+    } | null,
+    favicon?: {
+      type?: string | null,
+      content?: string | null
+    } | null,
+    headerBanner?: {
+      type?: string | null,
+      content?: string | null
+    } | null,
+    socialMediaBanner?: {
+      type?: string | null,
+      content?: string | null
+    } | null,
+    feedback?: {
+      style?: string | null,
+      enabled?: boolean | null
+    } | null,
+    ticketFormEnabled?: boolean | null,
+    googleAnalyticsId?: string | null,
+    kbUrl?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFonts
+
+`knowledgeBase.listFonts`
+
+List the fonts a knowledge base can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.listFonts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  displayName?: string | null,
+  code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLanguages
+
+`knowledgeBase.listLanguages`
+
+List the languages a knowledge base can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.listLanguages({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  displayName?: string | null,
+  code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDomain
+
+`knowledgeBase.removeDomain`
+
+Remove the custom domain of a knowledge base. Links to it stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.removeDomain({ propertyId: '59071d1915a96b0c8ab35b74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeDomainCandidate
+
+`knowledgeBase.removeDomainCandidate`
+
+Drop the custom domain that is waiting for approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.removeDomainCandidate({ propertyId: '59071d1915a96b0c8ab35b74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateSettings
+
+`knowledgeBase.updateSettings`
+
+Change a knowledge base: whether it is published, its look, links and ticket form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.updateSettings({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	settings: {
+		published: true,
+		socialLinks: {
+			linkedin: 'https://linkedin.com/example',
+			facebook: 'https://facebook.com/example',
+			instagram: 'https://instagram.com/example',
+			twitter: 'https://twitter.com/example',
+		},
+		colors: {
+			primary: '#336699',
+			highlight: '#ffcc00',
+			headingText: '#222222',
+			categoryText: '#444444',
+		},
+		font: 'Roboto',
+		homepageLayout: 'card',
+		logo: { type: 'file', content: 'uploads/logo.png' },
+		favicon: { type: 'file', content: 'uploads/favicon.png' },
+		headerBanner: { type: 'file', content: 'uploads/headerBanner.png' },
+		socialMediaBanner: { type: 'file', content: 'uploads/socialMediaBanner.png' },
+		feedback: { style: 'thumbs', enabled: true },
+		ticketFormEnabled: true,
+		googleAnalyticsId: 'G-ABC123',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  published?: boolean,
+  socialLinks?: {
+    linkedin?: string,
+    facebook?: string,
+    instagram?: string,
+    twitter?: string
+  },
+  colors?: {
+    primary?: string,
+    highlight?: string,
+    headingText?: string,
+    categoryText?: string
+  },
+  font?: string,
+  homepageLayout?: card | list,
+  logo?: {
+    type: file,
+    content: string
+  } | null,
+  favicon?: {
+    type?: file,
+    content?: string
+  } | null,
+  headerBanner?: {
+    type: file | url | predefined,
+    content: string
+  } | null,
+  socialMediaBanner?: {
+    type?: file,
+    content?: string
+  } | null,
+  feedback?: {
+    style: thumbs | emoji1 | emoji2 | yesno,
+    enabled: boolean
+  },
+  ticketFormEnabled?: boolean,
+  googleAnalyticsId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateSubdomain
+
+`knowledgeBase.updateSubdomain`
+
+Change the public subdomain of a knowledge base. Old links stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.knowledgeBase.updateSubdomain({ propertyId: '59071d1915a96b0c8ab35b74', subdomain: 'acme-help' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `subdomain` | `string` | Yes | Subdomain to be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

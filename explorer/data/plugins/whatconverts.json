@@ -1,0 +1,2172 @@
+{
+  "id": "whatconverts",
+  "displayName": "WhatConverts",
+  "description": "Find and qualify leads, manage accounts and profiles, and inspect users, roles and tracking in WhatConverts.",
+  "npmPackageName": "@corsair-dev/whatconverts",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 24,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "api_secret"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API token",
+        "required": true
+      },
+      "api_secret": {
+        "label": "API secret",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "leads.list",
+      "args": {
+        "leads_per_page": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "whatconverts.api.accounts.create",
+      "shortPath": "accounts.create",
+      "description": "Create a tracking account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "create_profile",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "account_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profiles",
+            "optional": true,
+            "type": "{ profile_id: number | string, profile_name?: string | null, date_created?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.accounts.delete",
+      "shortPath": "accounts.delete",
+      "description": "Permanently delete the account and all of its tracking numbers, leads and settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Read details for one account by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id: number | string, account_name?: string | null, date_created?: string | null, profiles?: { profile_id: number | string, profile_name?: string | null, date_created?: string | null }[] | null } | { page_number?: number | string | null, total_pages?: number | string | null, accounts_per_page?: number | string | null, total_accounts?: number | string | null, accounts: { account_id: number | string, account_name?: string | null, date_created?: string | null, profiles?: { profile_id: number | string, profile_name?: string | null, date_created?: string | null }[] | null }[] }"
+      }
+    },
+    {
+      "path": "whatconverts.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "List accounts visible to this master account key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "accounts_per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accounts_per_page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_accounts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accounts",
+            "optional": false,
+            "type": "{ account_id: number | string, account_name?: string | null, date_created?: string | null, profiles?: { profile_id: number | string, profile_name?: string | null, date_created?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.accounts.update",
+      "shortPath": "accounts.update",
+      "description": "Rename the selected account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "account_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "account_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profiles",
+            "optional": true,
+            "type": "{ profile_id: number | string, profile_name?: string | null, date_created?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.forms.delete",
+      "shortPath": "forms.delete",
+      "description": "Stop tracking this web form.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List tracked web forms by account or profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "forms_per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "forms_per_page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_forms",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "forms",
+            "optional": false,
+            "type": "{ account_id?: number | string | null, profile_id?: number | string | null, profile?: string | null, form_id: number | string, form_name?: string | null, attribute_type?: string | null, attribute_type_value?: string | null, submit_attribute_type?: string | null, submit_attribute_type_value?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.leads.create",
+      "shortPath": "leads.create",
+      "description": "Record an authorized lead. Select whether to send a notification and supply the profile ID for an agency key.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quotable",
+            "optional": true,
+            "type": "yes | no | pending | not_set"
+          },
+          {
+            "key": "quote_value",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sales_value",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lead_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "additional_fields",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>"
+          },
+          {
+            "key": "lead_source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lead_medium",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lead_campaign",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lead_content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lead_keyword",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lead_type",
+            "optional": false,
+            "type": "appointment | chat | email | event | other | phone_call | text_message | transaction | web_form"
+          },
+          {
+            "key": "send_notification",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email_address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gclid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "msclkid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fbclid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fbpid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "landing_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "operating_system",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "browser",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "device_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "device_make",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "form_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tracking_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "destination_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "caller_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "caller_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "call_duration_seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "zip",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "answer_status",
+            "optional": true,
+            "type": "Answered | No Answer | Busy"
+          },
+          {
+            "key": "line_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "call_transcription",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "voicemail_transcription",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_action",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transaction_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transaction_tax",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "transaction_shipping",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sender_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email_subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email_message",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_medium",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_campaign",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_keyword",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gclid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "msclkid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fbclid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "lead_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quotable",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quote_value",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "sales_value",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "spotted_keywords",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lead_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spam",
+            "optional": true,
+            "type": "boolean | 0 | 1 | 0 | 1 | null"
+          },
+          {
+            "key": "duplicate",
+            "optional": true,
+            "type": "boolean | 0 | 1 | 0 | 1 | null"
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_company_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_email_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_phone_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "operating_system",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "browser",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "device_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "device_make",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "destination_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "caller_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "caller_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "call_duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "call_duration_seconds",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zip",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "answer_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "call_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "line_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "call_transcription",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "voicemail_transcription",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chat_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transaction_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction_tax",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction_shipping",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "sender_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email_subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_analysis",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          },
+          {
+            "key": "additional_fields",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          },
+          {
+            "key": "field_mappings",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          },
+          {
+            "key": "customer_journey",
+            "optional": true,
+            "type": "{ lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, type?: string | null, date_created?: string | null, lead_id?: number | string | null, lead_type?: string | null, page_views?: { order?: number | string | null }[] | null }[] | Record<string, { lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, type?: string | null, date_created?: string | null, lead_id?: number | string | null, lead_type?: string | null, page_views?: { order?: number | string | null }[] | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.leads.get",
+      "shortPath": "leads.get",
+      "description": "Read one lead and optionally include the customer journey on an Elite plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "customer_journey",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: number | string | null, profile_id?: number | string | null, profile?: string | null, lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, lead_id: number | string, lead_type?: string | null, lead_status?: string | null, date_created?: string | null, quotable?: string | null, quote_value?: number | string | null, sales_value?: number | string | null, spotted_keywords?: string | null, lead_score?: number | string | null, lead_state?: string | null, spam?: boolean | 0 | 1 | 0 | 1 | null, duplicate?: boolean | 0 | 1 | 0 | 1 | null, ip_address?: string | null, notes?: string | null, contact_name?: string | null, contact_company_name?: string | null, contact_email_address?: string | null, contact_phone_number?: number | string | null, email_address?: string | null, phone_number?: number | string | null, user_id?: number | string | null, operating_system?: string | null, browser?: string | null, device_type?: string | null, device_make?: string | null, phone_name?: string | null, tracking_number?: number | string | null, destination_number?: number | string | null, caller_number?: number | string | null, caller_name?: string | null, call_duration?: string | null, call_duration_seconds?: number | string | null, city?: string | null, state?: string | null, zip?: number | string | null, country?: string | null, answer_status?: string | null, call_status?: string | null, line_type?: string | null, call_transcription?: string | null, voicemail_transcription?: string | null, message?: string | null, chat_status?: string | null, event_category?: string | null, event_action?: string | null, event_label?: string | null, transaction_id?: number | string | null, transaction_tax?: number | string | null, transaction_shipping?: number | string | null, sender_name?: string | null, email_subject?: string | null, email_message?: string | null, last_updated?: string | null, lead_analysis?: Record<string, any> | any[] | null, additional_fields?: Record<string, any> | any[] | null, field_mappings?: Record<string, any> | any[] | null, custom_fields?: Record<string, any> | any[] | null, customer_journey?: { lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, type?: string | null, date_created?: string | null, lead_id?: number | string | null, lead_type?: string | null, page_views?: { order?: number | string | null }[] | null }[] | Record<string, { lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, type?: string | null, date_created?: string | null, lead_id?: number | string | null, lead_type?: string | null, page_views?: { order?: number | string | null }[] | null }> | null } | { page_number?: number | string | null, total_pages?: number | string | null, leads_per_page?: number | string | null, total_leads?: number | string | null, leads: { account_id?: number | string | null, profile_id?: number | string | null, profile?: string | null, lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, lead_id: number | string, lead_type?: string | null, lead_status?: string | null, date_created?: string | null, quotable?: string | null, quote_value?: number | string | null, sales_value?: number | string | null, spotted_keywords?: string | null, lead_score?: number | string | null, lead_state?: string | null, spam?: boolean | 0 | 1 | 0 | 1 | null, duplicate?: boolean | 0 | 1 | 0 | 1 | null, ip_address?: string | null, notes?: string | null, contact_name?: string | null, contact_company_name?: string | null, contact_email_address?: string | null, contact_phone_number?: number | string | null, email_address?: string | null, phone_number?: number | string | null, user_id?: number | string | null, operating_system?: string | null, browser?: string | null, device_type?: string | null, device_make?: string | null, phone_name?: string | null, tracking_number?: number | string | null, destination_number?: number | string | null, caller_number?: number | string | null, caller_name?: string | null, call_duration?: string | null, call_duration_seconds?: number | string | null, city?: string | null, state?: string | null, zip?: number | string | null, country?: string | null, answer_status?: string | null, call_status?: string | null, line_type?: string | null, call_transcription?: string | null, voicemail_transcription?: string | null, message?: string | null, chat_status?: string | null, event_category?: string | null, event_action?: string | null, event_label?: string | null, transaction_id?: number | string | null, transaction_tax?: number | string | null, transaction_shipping?: number | string | null, sender_name?: string | null, email_subject?: string | null, email_message?: string | null, last_updated?: string | null, lead_analysis?: Record<string, any> | any[] | null, additional_fields?: Record<string, any> | any[] | null, field_mappings?: Record<string, any> | any[] | null, custom_fields?: Record<string, any> | any[] | null, customer_journey?: { lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, type?: string | null, date_created?: string | null, lead_id?: number | string | null, lead_type?: string | null, page_views?: { order?: number | string | null }[] | null }[] | Record<string, { lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, type?: string | null, date_created?: string | null, lead_id?: number | string | null, lead_type?: string | null, page_views?: { order?: number | string | null }[] | null }> | null }[] }"
+      }
+    },
+    {
+      "path": "whatconverts.api.leads.list",
+      "shortPath": "leads.list",
+      "description": "Search leads by creation date, contact, attribution, value, type or status. The default start date is today in UTC.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "lead_source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lead_medium",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lead_campaign",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lead_content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lead_keyword",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "leads_per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lead_type",
+            "optional": true,
+            "type": "appointment | chat | email | event | other | phone_call | text_message | transaction | web_form"
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "repeat | unique"
+          },
+          {
+            "key": "quotable",
+            "optional": true,
+            "type": "yes | no | pending | not_set"
+          },
+          {
+            "key": "quote_value",
+            "optional": true,
+            "type": "has_value | no_value"
+          },
+          {
+            "key": "sales_value",
+            "optional": true,
+            "type": "has_value | no_value"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email_address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "spam",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "duplicate",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "customer_journey",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "leads_per_page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_leads",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "leads",
+            "optional": false,
+            "type": "{ account_id?: number | string | null, profile_id?: number | string | null, profile?: string | null, lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, lead_id: number | string, lead_type?: string | null, lead_status?: string | null, date_created?: string | null, quotable?: string | null, quote_value?: number | string | null, sales_value?: number | string | null, spotted_keywords?: string | null, lead_score?: number | string | null, lead_state?: string | null, spam?: boolean | 0 | 1 | 0 | 1 | null, duplicate?: boolean | 0 | 1 | 0 | 1 | null, ip_address?: string | null, notes?: string | null, contact_name?: string | null, contact_company_name?: string | null, contact_email_address?: string | null, contact_phone_number?: number | string | null, email_address?: string | null, phone_number?: number | string | null, user_id?: number | string | null, operating_system?: string | null, browser?: string | null, device_type?: string | null, device_make?: string | null, phone_name?: string | null, tracking_number?: number | string | null, destination_number?: number | string | null, caller_number?: number | string | null, caller_name?: string | null, call_duration?: string | null, call_duration_seconds?: number | string | null, city?: string | null, state?: string | null, zip?: number | string | null, country?: string | null, answer_status?: string | null, call_status?: string | null, line_type?: string | null, call_transcription?: string | null, voicemail_transcription?: string | null, message?: string | null, chat_status?: string | null, event_category?: string | null, event_action?: string | null, event_label?: string | null, transaction_id?: number | string | null, transaction_tax?: number | string | null, transaction_shipping?: number | string | null, sender_name?: string | null, email_subject?: string | null, email_message?: string | null, last_updated?: string | null, lead_analysis?: Record<string, any> | any[] | null, additional_fields?: Record<string, any> | any[] | null, field_mappings?: Record<string, any> | any[] | null, custom_fields?: Record<string, any> | any[] | null, customer_journey?: { lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, type?: string | null, date_created?: string | null, lead_id?: number | string | null, lead_type?: string | null, page_views?: { order?: number | string | null }[] | null }[] | Record<string, { lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, type?: string | null, date_created?: string | null, lead_id?: number | string | null, lead_type?: string | null, page_views?: { order?: number | string | null }[] | null }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.leads.update",
+      "shortPath": "leads.update",
+      "description": "Update qualification, quote and sales values, page URL or custom fields.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "quotable",
+            "optional": true,
+            "type": "yes | no | pending | not_set"
+          },
+          {
+            "key": "quote_value",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sales_value",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lead_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "additional_fields",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_medium",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_campaign",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_keyword",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gclid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "msclkid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fbclid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "lead_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quotable",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quote_value",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "sales_value",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "spotted_keywords",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lead_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spam",
+            "optional": true,
+            "type": "boolean | 0 | 1 | 0 | 1 | null"
+          },
+          {
+            "key": "duplicate",
+            "optional": true,
+            "type": "boolean | 0 | 1 | 0 | 1 | null"
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_company_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_email_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_phone_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "operating_system",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "browser",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "device_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "device_make",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "destination_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "caller_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "caller_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "call_duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "call_duration_seconds",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zip",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "answer_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "call_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "line_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "call_transcription",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "voicemail_transcription",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chat_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transaction_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction_tax",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transaction_shipping",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "sender_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email_subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead_analysis",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          },
+          {
+            "key": "additional_fields",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          },
+          {
+            "key": "field_mappings",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          },
+          {
+            "key": "customer_journey",
+            "optional": true,
+            "type": "{ lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, type?: string | null, date_created?: string | null, lead_id?: number | string | null, lead_type?: string | null, page_views?: { order?: number | string | null }[] | null }[] | Record<string, { lead_source?: string | null, lead_medium?: string | null, lead_campaign?: string | null, lead_content?: string | null, lead_keyword?: string | null, gclid?: string | null, msclkid?: string | null, fbclid?: string | null, type?: string | null, date_created?: string | null, lead_id?: number | string | null, lead_type?: string | null, page_views?: { order?: number | string | null }[] | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.numbers.delete",
+      "shortPath": "numbers.delete",
+      "description": "Stop tracking this phone number.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_number_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_number_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.numbers.list",
+      "shortPath": "numbers.list",
+      "description": "List tracked phone numbers by account or profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "numbers_per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "numbers_per_page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_numbers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "numbers",
+            "optional": false,
+            "type": "{ account_id?: number | string | null, profile_id?: number | string | null, profile?: string | null, phone_number_id: number | string, phone_name?: string | null, tracking_number?: number | string | null, tracking_number_iso_country?: string | null, destination_number?: number | string | null, destination_number_iso_country?: string | null, swap_number?: number | string | null, call_flow?: number | string | null, trigger?: string | null, source?: string | null, medium?: string | null, last_used?: string | null, call_recording?: boolean | 0 | 1 | 0 | 1 | null, voice?: boolean | 0 | 1 | 0 | 1 | null, messaging?: boolean | 0 | 1 | 0 | 1 | null, pending_activation?: boolean | 0 | 1 | 0 | 1 | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.profiles.create",
+      "shortPath": "profiles.create",
+      "description": "Create a tracking profile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "profile_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "profile_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.profiles.delete",
+      "shortPath": "profiles.delete",
+      "description": "Permanently delete the profile and all of its tracking numbers, leads and settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.profiles.get",
+      "shortPath": "profiles.get",
+      "description": "Read details for one profile by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ profile_id: number | string, profile_name?: string | null, date_created?: string | null } | { page_number?: number | string | null, total_pages?: number | string | null, profiles_per_page?: number | string | null, total_profiles?: number | string | null, profiles: { profile_id: number | string, profile_name?: string | null, date_created?: string | null }[] }"
+      }
+    },
+    {
+      "path": "whatconverts.api.profiles.list",
+      "shortPath": "profiles.list",
+      "description": "List profiles within an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "profiles_per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "profiles_per_page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_profiles",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "profiles",
+            "optional": false,
+            "type": "{ profile_id: number | string, profile_name?: string | null, date_created?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.profiles.update",
+      "shortPath": "profiles.update",
+      "description": "Rename the selected profile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "profile_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "profile_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Read details for one role by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ role_id: number | string, role_name?: string | null, role_type?: string | null, lead_notifications?: boolean | 0 | 1 | 0 | 1 | null, permissions?: Record<string, string | boolean> | null } | { page_number?: number | string | null, total_pages?: number | string | null, roles_per_page?: number | string | null, total_roles?: number | string | null, roles: { role_id: number | string, role_name?: string | null, role_type?: string | null, lead_notifications?: boolean | 0 | 1 | 0 | 1 | null, permissions?: Record<string, string | boolean> | null }[] } | { page_number?: number | string | null, total_pages?: number | string | null, roles_per_page?: number | string | null, total_roles?: number | string | null, users: { role_id: number | string, role_name?: string | null, role_type?: string | null, lead_notifications?: boolean | 0 | 1 | 0 | 1 | null, permissions?: Record<string, string | boolean> | null }[] }"
+      }
+    },
+    {
+      "path": "whatconverts.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List roles visible to this master account key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role_type",
+            "optional": true,
+            "type": "master_account | account | master_account_role | account_role"
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "roles_per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roles_per_page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_roles",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "{ role_id: number | string, role_name?: string | null, role_type?: string | null, lead_notifications?: boolean | 0 | 1 | 0 | 1 | null, permissions?: Record<string, string | boolean> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.users.create",
+      "shortPath": "users.create",
+      "description": "Invite a user and configure account access and notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_type",
+            "optional": false,
+            "type": "master_account_user | account_user"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "new_account_notifications",
+            "optional": true,
+            "type": "{ chats?: boolean, emails?: boolean, events?: boolean, other?: boolean, phone_calls?: boolean, text_messages?: boolean, transactions?: boolean, web_forms?: boolean, reports?: boolean }"
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "{ account_id: number, chats?: boolean, emails?: boolean, events?: boolean, other?: boolean, phone_calls?: boolean, text_messages?: boolean, transactions?: boolean, web_forms?: boolean, reports?: boolean, role_id?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pending_activation",
+            "optional": true,
+            "type": "boolean | 0 | 1 | 0 | 1 | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "new_account_notifications",
+            "optional": true,
+            "type": "Record<string, boolean | 0 | 1 | 0 | 1 | null> | null"
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "{ account_id: number | string, account_name?: string | null, role_id?: number | string | null, role_name?: string | null, notifications?: { chats?: boolean | 0 | 1 | 0 | 1 | null, emails?: boolean | 0 | 1 | 0 | 1 | null, events?: boolean | 0 | 1 | 0 | 1 | null, other?: boolean | 0 | 1 | 0 | 1 | null, phone_calls?: boolean | 0 | 1 | 0 | 1 | null, text_messages?: boolean | 0 | 1 | 0 | 1 | null, transactions?: boolean | 0 | 1 | 0 | 1 | null, web_forms?: boolean | 0 | 1 | 0 | 1 | null, reports?: boolean | 0 | 1 | 0 | 1 | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.users.get",
+      "shortPath": "users.get",
+      "description": "Read details for one user by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ user_id: number | string, email?: string | null, user_type?: string | null, pending_activation?: boolean | 0 | 1 | 0 | 1 | null, date_created?: string | null, role_name?: string | null, role_id?: number | string | null, new_account_notifications?: Record<string, boolean | 0 | 1 | 0 | 1 | null> | null, accounts?: { account_id: number | string, account_name?: string | null, role_id?: number | string | null, role_name?: string | null, notifications?: { chats?: boolean | 0 | 1 | 0 | 1 | null, emails?: boolean | 0 | 1 | 0 | 1 | null, events?: boolean | 0 | 1 | 0 | 1 | null, other?: boolean | 0 | 1 | 0 | 1 | null, phone_calls?: boolean | 0 | 1 | 0 | 1 | null, text_messages?: boolean | 0 | 1 | 0 | 1 | null, transactions?: boolean | 0 | 1 | 0 | 1 | null, web_forms?: boolean | 0 | 1 | 0 | 1 | null, reports?: boolean | 0 | 1 | 0 | 1 | null } | null }[] | null } | { page_number?: number | string | null, total_pages?: number | string | null, users_per_page?: number | string | null, total_users?: number | string | null, users: { user_id: number | string, email?: string | null, user_type?: string | null, pending_activation?: boolean | 0 | 1 | 0 | 1 | null, date_created?: string | null, role_name?: string | null, role_id?: number | string | null, new_account_notifications?: Record<string, boolean | 0 | 1 | 0 | 1 | null> | null, accounts?: { account_id: number | string, account_name?: string | null, role_id?: number | string | null, role_name?: string | null, notifications?: { chats?: boolean | 0 | 1 | 0 | 1 | null, emails?: boolean | 0 | 1 | 0 | 1 | null, events?: boolean | 0 | 1 | 0 | 1 | null, other?: boolean | 0 | 1 | 0 | 1 | null, phone_calls?: boolean | 0 | 1 | 0 | 1 | null, text_messages?: boolean | 0 | 1 | 0 | 1 | null, transactions?: boolean | 0 | 1 | 0 | 1 | null, web_forms?: boolean | 0 | 1 | 0 | 1 | null, reports?: boolean | 0 | 1 | 0 | 1 | null } | null }[] | null }[] }"
+      }
+    },
+    {
+      "path": "whatconverts.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users visible to this master account key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_type",
+            "optional": true,
+            "type": "master_account | account | master_account_user | account_user"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "users_per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "users_per_page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_users",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ user_id: number | string, email?: string | null, user_type?: string | null, pending_activation?: boolean | 0 | 1 | 0 | 1 | null, date_created?: string | null, role_name?: string | null, role_id?: number | string | null, new_account_notifications?: Record<string, boolean | 0 | 1 | 0 | 1 | null> | null, accounts?: { account_id: number | string, account_name?: string | null, role_id?: number | string | null, role_name?: string | null, notifications?: { chats?: boolean | 0 | 1 | 0 | 1 | null, emails?: boolean | 0 | 1 | 0 | 1 | null, events?: boolean | 0 | 1 | 0 | 1 | null, other?: boolean | 0 | 1 | 0 | 1 | null, phone_calls?: boolean | 0 | 1 | 0 | 1 | null, text_messages?: boolean | 0 | 1 | 0 | 1 | null, transactions?: boolean | 0 | 1 | 0 | 1 | null, web_forms?: boolean | 0 | 1 | 0 | 1 | null, reports?: boolean | 0 | 1 | 0 | 1 | null } | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whatconverts.api.users.update",
+      "shortPath": "users.update",
+      "description": "Change roles, access or notification settings. A false account role removes access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "role_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "new_account_notifications",
+            "optional": true,
+            "type": "{ chats?: boolean, emails?: boolean, events?: boolean, other?: boolean, phone_calls?: boolean, text_messages?: boolean, transactions?: boolean, web_forms?: boolean, reports?: boolean }"
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "{ account_id: number, chats?: boolean, emails?: boolean, events?: boolean, other?: boolean, phone_calls?: boolean, text_messages?: boolean, transactions?: boolean, web_forms?: boolean, reports?: boolean, role_id?: number | false }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pending_activation",
+            "optional": true,
+            "type": "boolean | 0 | 1 | 0 | 1 | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "new_account_notifications",
+            "optional": true,
+            "type": "Record<string, boolean | 0 | 1 | 0 | 1 | null> | null"
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "{ account_id: number | string, account_name?: string | null, role_id?: number | string | null, role_name?: string | null, notifications?: { chats?: boolean | 0 | 1 | 0 | 1 | null, emails?: boolean | 0 | 1 | 0 | 1 | null, events?: boolean | 0 | 1 | 0 | 1 | null, other?: boolean | 0 | 1 | 0 | 1 | null, phone_calls?: boolean | 0 | 1 | 0 | 1 | null, text_messages?: boolean | 0 | 1 | 0 | 1 | null, transactions?: boolean | 0 | 1 | 0 | 1 | null, web_forms?: boolean | 0 | 1 | 0 | 1 | null, reports?: boolean | 0 | 1 | 0 | 1 | null } | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

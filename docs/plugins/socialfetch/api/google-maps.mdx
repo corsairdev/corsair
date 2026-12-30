@@ -1,0 +1,229 @@
+---
+title: "Social Fetch API: Google Maps"
+sidebarTitle: "Google Maps"
+description: "Social Fetch API reference for Google Maps: 2 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBusiness
+
+`googleMaps.getBusiness`
+
+Get a Google Maps business listing with its hours, attributes, and the reviews and photos the listing shows. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleMaps.getBusiness({ business: 'ChIJCar0f49ZwokR6ozLV-dHNTE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business` | `string` | Yes | The business: its Google Maps link (`https://www.google.com/maps/place/…`), place id (`ChIJCar0f49ZwokR6ozLV-dHNTE`), CID (`3545819340560108778`) or feature id (`featureId` in search results). |
+| `country` | `string` | No | Country to search from, as a two-letter country code (`US`, `GB`, `DE`). Default `US`. |
+| `language` | `string` | No | Language of the answer as a language code (`en`, `en-GB`, `de`). Default `en`. Categories, opening hours and attributes follow it; reviews stay in the language they were written in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  business?: {
+    featureId?: string | null,
+    placeId?: string | null,
+    cid?: string | null,
+    name?: string | null,
+    mapsUrl?: string | null,
+    categories?: string[] | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    address?: string | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null,
+    phone?: string | null,
+    website?: string | null,
+    addressParts?: {
+      street?: string | null,
+      neighborhood?: string | null,
+      city?: string | null,
+      postalCode?: string | null,
+      region?: string | null,
+      countryCode?: string | null
+    } | null,
+    phoneInternational?: string | null,
+    summary?: string | null,
+    description?: string | null,
+    timezone?: string | null,
+    openingHours?: {
+      day?: string | null,
+      date?: string | null,
+      hours?: string[] | null
+    }[] | null,
+    attributes?: {
+      group?: string | null,
+      name?: string | null,
+      available?: boolean | null
+    }[] | null,
+    ratingDistribution?: {
+      one?: number | null,
+      two?: number | null,
+      three?: number | null,
+      four?: number | null,
+      five?: number | null
+    } | null,
+    listingReviews?: {
+      id?: string | null,
+      rating?: number | null,
+      text?: string | null,
+      language?: string | null,
+      publishedAt?: string | null,
+      publishedAtText?: string | null,
+      url?: string | null,
+      author?: {
+        name?: string | null,
+        profileUrl?: string | null,
+        photoUrl?: string | null,
+        reviewCount?: number | null,
+        photoCount?: number | null,
+        isLocalGuide?: boolean | null
+      } | null,
+      photos?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      }[] | null,
+      ownerReply?: {
+        text?: string | null,
+        publishedAt?: string | null,
+        publishedAtText?: string | null
+      } | null
+    }[] | null,
+    listingPhotos?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      id?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBusinesses
+
+`googleMaps.searchBusinesses`
+
+Search Google Maps for businesses by keyword, optionally near a location. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleMaps.searchBusinesses({ query: 'coffee shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to search for, as you would type it into Google Maps: a kind of business (`coffee shop`) or a business's name (`Katz's Delicatessen`), up to 200 characters. |
+| `location` | `string` | No | Where to search, e.g. `Seattle` or `Shoreditch, London`. Without it, Google searches around the `country` it answers from. |
+| `country` | `string` | No | Country to search from, as a two-letter country code (`US`, `GB`, `DE`). Default `US`. |
+| `language` | `string` | No | Language of the answer as a language code (`en`, `en-GB`, `de`). Default `en`. Categories, opening hours and attributes follow it; reviews stay in the language they were written in. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same query, location, country and language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  query?: string | null,
+  location?: string | null,
+  businesses?: {
+    featureId?: string | null,
+    placeId?: string | null,
+    cid?: string | null,
+    name?: string | null,
+    mapsUrl?: string | null,
+    categories?: string[] | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    address?: string | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null,
+    phone?: string | null,
+    website?: string | null,
+    summary?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,88 @@
+displayName: Manychat
+domain: manychat.com
+description: "Find and update subscribers, manage tags and custom fields, inspect automations and send flows or messages."
+category: chat
+readmeAuthLine: "Store the Manychat API token for each connected account."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: "Manychat API token" }
+  check:
+    op: page.getInfo
+overviewNote: |
+  Generate an API token in the Manychat page settings on a plan with API access. Each token targets one page. Send the exact subscriber ID and flow namespace for that page. Always check opt-in and messaging window rules before sending a message.
+
+  When creating a subscriber, supply at least one channel. Set has_opt_in_email for email or has_opt_in_sms for an SMS number. Provide the consent phrase when enabling SMS. The client checks the success envelope even on HTTP 200. This package has no inbound webhook receiver.
+
+  Use `type: 'array'` for a [custom user field](https://help.manychat.com/en/articles/17742004-custom-user-fields-array-type) that stores a list. Bot fields support text, numbers, dates, datetimes and booleans.
+
+  See the [Manychat API reference](https://api.manychat.com/swagger/).
+
+examples:
+  read:
+    path: page.getInfo
+    args: {}
+  write:
+    path: page.createTag
+    args: {"body":{"name":"example"}}
+apiExamples:
+  page.getInfo:
+    args: {}
+  page.createTag:
+    args: {"body":{"name":"example"}}
+  page.getTags:
+    args: {}
+  page.removeTag:
+    args: {"body":{"tag_id":1}}
+  page.removeTagByName:
+    args: {"body":{"tag_name":"example"}}
+  page.createCustomField:
+    args: {"body":{"caption":"example","type":"text"}}
+  page.getGrowthTools:
+    args: {}
+  page.getFlows:
+    args: {}
+  page.getCustomFields:
+    args: {}
+  page.getOtnTopics:
+    args: {}
+  page.getBotFields:
+    args: {}
+  page.createBotField:
+    args: {"body":{"name":"example","type":"text"}}
+  page.setBotField:
+    args: {"body":{"field_id":1,"field_value":"example"}}
+  page.setBotFieldByName:
+    args: {"body":{"field_name":"example","field_value":"example"}}
+  page.setBotFields:
+    args: {"body":{"fields":[{"field_id":1,"field_value":12},{"field_name":"plan","field_value":"free"}]}}
+  sending.sendContent:
+    args: {"body":{"subscriber_id":1,"data":{"version":"v2","content":{"messages":[{"type":"text","text":"Hello"}]}}}}
+  sending.sendFlow:
+    args: {"body":{"subscriber_id":1,"flow_ns":"example"}}
+  subscriber.getInfo:
+    args: {"subscriber_id":1}
+  subscriber.findByName:
+    args: {"name":"example"}
+  subscriber.findByCustomField:
+    args: {"field_id":1,"field_value":"example"}
+  subscriber.findBySystemField:
+    args: {"email":"customer@example.org"}
+  subscriber.addTag:
+    args: {"body":{"subscriber_id":1,"tag_id":1}}
+  subscriber.addTagByName:
+    args: {"body":{"subscriber_id":1,"tag_name":"example"}}
+  subscriber.removeTag:
+    args: {"body":{"subscriber_id":1,"tag_id":1}}
+  subscriber.removeTagByName:
+    args: {"body":{"subscriber_id":1,"tag_name":"example"}}
+  subscriber.setCustomField:
+    args: {"body":{"subscriber_id":1,"field_id":1,"field_value":"example"}}
+  subscriber.setCustomFields:
+    args: {"body":{"subscriber_id":1,"fields":[{"field_id":1,"field_value":12},{"field_name":"plan","field_value":"free"}]}}
+  subscriber.setCustomFieldByName:
+    args: {"body":{"subscriber_id":1,"field_name":"example","field_value":"example"}}
+  subscriber.createSubscriber:
+    args: {"body":{"email":"person@example.com","has_opt_in_email":false}}
+  subscriber.updateSubscriber:
+    args: {"body":{"subscriber_id":1}}

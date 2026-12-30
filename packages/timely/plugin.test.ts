@@ -812,7 +812,7 @@ describe('auth', () => {
 
 	it('is OAuth 2.0 only, with Timely’s documented authorize and token URLs', () => {
 		expect(plugin.options?.authType).toBe('oauth_2');
-		expect(Object.keys(timelyAuthConfig)).toEqual(['oauth_2']);
+		expect(Object.keys(timelyAuthConfig)).toEqual(['oauth_2', 'managed']);
 		expect(timelyAuthConfig.oauth_2.account).toEqual(['account_id']);
 		expect(plugin.oauthConfig).toEqual({
 			providerName: 'Timely',
@@ -916,9 +916,12 @@ describe('auth', () => {
 	});
 
 	it('uses timely({ key }) when given', async () => {
-		const { ctx } = keyCtx({});
 		await expect(
-			buildKey(timely({ key: 'direct' }), ctx, 'endpoint'),
+			buildKey(
+				timely({ key: 'direct' }),
+				{ tenantId: 'default' } as TimelyKeyBuilderContext,
+				'endpoint',
+			),
 		).resolves.toBe('direct');
 	});
 

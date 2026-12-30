@@ -1,0 +1,73 @@
+displayName: Lulu
+description: "Price, check, order and track printed books with the Lulu Print API."
+category: commerce
+domain: lulu.com
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id: {required: true, label: Client key, placeholder: Copy the client key from the API Keys page}
+    api_key: {required: true, label: Client secret, placeholder: Copy the client secret from the same page}
+    environment: {optional: true, label: Environment, placeholder: Leave empty and Corsair finds it, example: sandbox}
+  check: {op: webhooks.list, args: {}}
+overviewNote: |
+  Open [API Keys](https://developers.lulu.com/user-profile/api-keys) in the Lulu developer portal and copy the client key and client secret. An ordinary lulu.com account works there. To try things without printing anything, make a separate account in the [sandbox](https://developers.sandbox.lulu.com/) and use its key and secret. Corsair finds out which of the two a key belongs to. To fix it yourself, store `production` or `sandbox` in `environment`.
+
+  To order a book, check the PDFs with files.validateInterior and files.validateCover, price it with printJobs.calculateCost, then call printJobs.create. Lulu downloads the PDFs itself, so it needs links that anyone can open. In Corsair Cloud you can pass the fileId of an uploaded file instead.
+
+  printJobs.create orders real books. If the Lulu account has a card on file, Lulu charges it once production_delay is over, 60 minutes unless you set it. Until then printJobs.cancel still works. Without a card, the job stays UNPAID until someone pays in the developer portal. In the SDK, set `permissions: { mode: 'cautious' }` on the plugin so that an order waits for approval. Lulu checks the files and the shipping level after it accepts the order, so read printJobs.getStatus a few seconds later. If the call fails without a clear answer, look for the order in printJobs.list before you order again. Give each order an external_id and search for all of it.
+
+  Lists return 100 rows a page. Pass page to get the next ones while next is not empty. A book format is a pod_package_id such as 0600X0900.BW.STD.PB.060UW444.MXX. The [price calculator](https://developers.lulu.com/price-calculator) builds one for you.
+
+  Lulu reports every status change of a print job through a webhook. It has no separate signing secret and signs with the client secret, so when Corsair Hub sets the webhook up, Hub keeps the client secret to check each delivery. webhookHooks get the job and line item IDs, the status and the tracking ID. Read the address and costs with printJobs.get. Deduplicate by job ID, status name and changed time.
+examples:
+  read:
+    path: printJobs.list
+    title: List the books being printed
+    args: {"status": "IN_PRODUCTION"}
+  write:
+    path: printJobs.cancel
+    title: Cancel a print job before printing starts
+    args: {"id": 42776}
+apiExamples:
+  printJobs.list:
+    args: {"page": 2, "page_size": 10, "status": "SHIPPED", "order_id": "1234", "exclude_line_items": true, "search": "demo", "ordering": "-id"}
+  printJobs.get:
+    args: {"id": 1}
+  printJobs.getStatus:
+    args: {"id": "42776"}
+  printJobs.getCosts:
+    args: {"id": 1}
+  printJobs.getStatistics:
+    args: {"created_after": "2017-11-09"}
+  printJobs.calculateCost:
+    args: {"line_items": [{"page_count": 32, "pod_package_id": "0600X0900.BW.STD.PB.060UW444.MXX", "quantity": 20}, {"page_count": 324, "pod_package_id": "0425X0687.BW.STD.PB.060UW444.GXX", "quantity": 200}], "shipping_address": {"city": "Lübeck", "country_code": "DE", "postcode": "23552", "state_code": null, "street1": "Holstenstr. 40", "phone_number": "844-212-0689"}, "shipping_option": "EXPRESS"}
+  printJobs.create:
+    args: {"contact_email": "test@test.com", "external_id": "demo-time", "line_items": [{"external_id": "item-reference-1", "printable_normalization": {"cover": {"source_url": "https://www.dropbox.com/s/7bv6mg2tj0h3l0r/lulu_trade_perfect_template.pdf?dl=1&raw=1"}, "interior": {"source_url": "https://www.dropbox.com/s/r20orb8umqjzav9/lulu_trade_interior_template-32.pdf?dl=1&raw=1"}, "pod_package_id": "0600X0900.BW.STD.PB.060UW444.MXX"}, "quantity": 30, "title": "My Book"}], "production_delay": 120, "shipping_address": {"city": "Lübeck", "country_code": "GB", "name": "Hans Dampf", "phone_number": "844-212-0689", "postcode": "PO1 3AX", "state_code": "", "street1": "Holstenstr. 48"}, "shipping_level": "MAIL"}
+  printJobs.cancel:
+    args: {"id": 1}
+  shipping.listOptions:
+    args: {"currency": "USD", "line_items": [{"page_count": 32, "pod_package_id": "0600X0900.BW.STD.PB.060UW444.MXX", "quantity": 1}, {"page_count": 324, "pod_package_id": "0850X1100.FC.STD.PB.060UW444.MXX", "quantity": 2}], "shipping_address": {"city": "Washington", "country": "US", "postcode": "20540", "state": "DC", "street1": "101 Independence Ave SE"}}
+  files.validateInterior:
+    args: {"source_url": "https://www.dropbox.com/sh/p3zh22vzsaegiri/AACOUn3LFKsITDzylh13bQpsa/161025/thesis2.pdf?dl=1"}
+  files.getInteriorValidation:
+    args: {"id": 1}
+  files.validateCover:
+    args: {"source_url": "https://www.dropbox.com/sh/p3zh22vzsaegiri/AADP367j0bTWlt8fCu-_tm2ia/161025/139056_cover.pdf?dl=1", "pod_package_id": "0600X0900.BW.STD.PB.060UW444.MXX", "interior_page_count": 210}
+  files.getCoverValidation:
+    args: {"id": 1}
+  files.calculateCoverDimensions:
+    args: {"pod_package_id": "0600X0900.BW.STD.PB.060UW444.MXX", "interior_page_count": 210}
+  webhooks.list:
+    args: {}
+  webhooks.get:
+    args: {"id": "f370d09b-912a-4667-9890-ed9bd0c32166"}
+  webhooks.create:
+    args: {"topics": ["PRINT_JOB_STATUS_CHANGED"], "url": "https://www.webhooks-consumer.com/"}
+  webhooks.update:
+    args: {"id": "f370d09b-912a-4667-9890-ed9bd0c32166", "url": "https://www.webhooks-consumer.com/updated/"}
+  webhooks.delete:
+    args: {"id": "f370d09b-912a-4667-9890-ed9bd0c32166"}
+  webhooks.sendTest:
+    args: {"id": "f370d09b-912a-4667-9890-ed9bd0c32166", "topic": "PRINT_JOB_STATUS_CHANGED"}
+  webhooks.listSubmissions:
+    args: {"is_success": false, "webhook_id": "f370d09b-912a-4667-9890-ed9bd0c32166"}

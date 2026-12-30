@@ -1,0 +1,93 @@
+---
+title: "Guesty webhooks"
+sidebarTitle: "Webhooks"
+description: "Guesty incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Guesty plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/guesty/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `calendars`
+  - [`updated`](/plugins/guesty/webhooks/calendars#updated) (`calendars.updated`)
+- `guests`
+  - [`created`](/plugins/guesty/webhooks/guests#created) (`guests.created`)
+  - [`deleted`](/plugins/guesty/webhooks/guests#deleted) (`guests.deleted`)
+  - [`updated`](/plugins/guesty/webhooks/guests#updated) (`guests.updated`)
+- `listings`
+  - [`created`](/plugins/guesty/webhooks/listings#created) (`listings.created`)
+  - [`deleted`](/plugins/guesty/webhooks/listings#deleted) (`listings.deleted`)
+  - [`updated`](/plugins/guesty/webhooks/listings#updated) (`listings.updated`)
+- `messages`
+  - [`received`](/plugins/guesty/webhooks/messages#received) (`messages.received`)
+  - [`sent`](/plugins/guesty/webhooks/messages#sent) (`messages.sent`)
+- `payments`
+  - [`authenticationFailed`](/plugins/guesty/webhooks/payments#authentication-failed) (`payments.authenticationFailed`)
+  - [`authenticationRequired`](/plugins/guesty/webhooks/payments#authentication-required) (`payments.authenticationRequired`)
+  - [`authorizationHoldFailed`](/plugins/guesty/webhooks/payments#authorization-hold-failed) (`payments.authorizationHoldFailed`)
+  - [`bookingComCardInvalid`](/plugins/guesty/webhooks/payments#booking-com-card-invalid) (`payments.bookingComCardInvalid`)
+  - [`bookingComSecondCardInvalid`](/plugins/guesty/webhooks/payments#booking-com-second-card-invalid) (`payments.bookingComSecondCardInvalid`)
+  - [`disputed`](/plugins/guesty/webhooks/payments#disputed) (`payments.disputed`)
+  - [`failed`](/plugins/guesty/webhooks/payments#failed) (`payments.failed`)
+  - [`methodInvalid`](/plugins/guesty/webhooks/payments#method-invalid) (`payments.methodInvalid`)
+  - [`methodReceived`](/plugins/guesty/webhooks/payments#method-received) (`payments.methodReceived`)
+  - [`overcharged`](/plugins/guesty/webhooks/payments#overcharged) (`payments.overcharged`)
+  - [`overchargeExpected`](/plugins/guesty/webhooks/payments#overcharge-expected) (`payments.overchargeExpected`)
+  - [`overdue`](/plugins/guesty/webhooks/payments#overdue) (`payments.overdue`)
+  - [`received`](/plugins/guesty/webhooks/payments#received) (`payments.received`)
+  - [`refunded`](/plugins/guesty/webhooks/payments#refunded) (`payments.refunded`)
+  - [`refundFailed`](/plugins/guesty/webhooks/payments#refund-failed) (`payments.refundFailed`)
+- `reservations`
+  - [`created`](/plugins/guesty/webhooks/reservations#created) (`reservations.created`)
+  - [`paymentsUpdated`](/plugins/guesty/webhooks/reservations#payments-updated) (`reservations.paymentsUpdated`)
+  - [`updated`](/plugins/guesty/webhooks/reservations#updated) (`reservations.updated`)
+- `tasks`
+  - [`created`](/plugins/guesty/webhooks/tasks#created) (`tasks.created`)
+  - [`deleted`](/plugins/guesty/webhooks/tasks#deleted) (`tasks.deleted`)
+  - [`updated`](/plugins/guesty/webhooks/tasks#updated) (`tasks.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Guesty has 30 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Calendars | 1 | [Calendars](/plugins/guesty/webhooks/calendars) |
+| Guests | 3 | [Guests](/plugins/guesty/webhooks/guests) |
+| Listings | 3 | [Listings](/plugins/guesty/webhooks/listings) |
+| Messages | 2 | [Messages](/plugins/guesty/webhooks/messages) |
+| Payments | 15 | [Payments](/plugins/guesty/webhooks/payments) |
+| Reservations | 3 | [Reservations](/plugins/guesty/webhooks/reservations) |
+| Tasks | 3 | [Tasks](/plugins/guesty/webhooks/tasks) |

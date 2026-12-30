@@ -1,0 +1,259 @@
+---
+title: "Codemagic API reference"
+sidebarTitle: "API"
+description: "API reference for the Codemagic plugin in Corsair: every `codemagic.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Codemagic has 108 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Analytics
+
+Reference: [Analytics](/plugins/codemagic/api/analytics)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`analytics.getBuildDurationPercentiles`](/plugins/codemagic/api/analytics#getbuilddurationpercentiles) | `read` | Returns build duration percentiles for a team (25th, 50th and 75th unless percentile lists others). |
+| [`analytics.getBuilds`](/plugins/codemagic/api/analytics#getbuilds) | `read` | Returns a team's build counts over time. |
+| [`analytics.getBuildsByStatus`](/plugins/codemagic/api/analytics#getbuildsbystatus) | `read` | Returns how many of a team's builds finished, failed, were canceled or timed out. |
+| [`analytics.getBuildsByStatusOverTime`](/plugins/codemagic/api/analytics#getbuildsbystatusovertime) | `read` | Returns a team's build counts per status over time. |
+| [`analytics.getQueuedTimePercentiles`](/plugins/codemagic/api/analytics#getqueuedtimepercentiles) | `read` | Returns percentiles of how long a team's builds waited in the queue (25th, 50th and 75th unless percentile lists others). |
+| [`analytics.getSummary`](/plugins/codemagic/api/analytics#getsummary) | `read` | Returns a team's build usage summary: build count, total build duration and how many apps were built. |
+
+## Apps
+
+Reference: [Apps](/plugins/codemagic/api/apps)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`apps.add`](/plugins/codemagic/api/apps#add) | `write` | Adds a Git repository to Codemagic as an app, from its SSH or HTTPS clone URL (repositoryUrl); teamId adds it to a team you administer. |
+| [`apps.addPrivate`](/plugins/codemagic/api/apps#addprivate) | `destructive` | Adds a private Git repository as an app with an SSH key: repositoryUrl, sshKey.data (the base64-encoded private key file) and… |
+| [`apps.get`](/plugins/codemagic/api/apps#get) | `read` | Returns an app: name, team, repository, where its settings come from (codemagic.yaml or the Workflow Editor), project type, last build id… |
+| [`apps.list`](/plugins/codemagic/api/apps#list) | `read` | Lists the apps you can reach, filtered by name; pages with page and page_size (up to 100). |
+| [`apps.listForTeam`](/plugins/codemagic/api/apps#listforteam) | `read` | Lists a team's apps, filtered by app id or name; pages with page and page_size (up to 100). |
+| [`apps.listWorkflows`](/plugins/codemagic/api/apps#listworkflows) | `read` | Lists an app's workflows. |
+
+## Artifacts
+
+Reference: [Artifacts](/plugins/codemagic/api/artifacts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`artifacts.createPublicUrl`](/plugins/codemagic/api/artifacts#createpublicurl) | `destructive` | Creates a public download URL for a build artifact that works without a token until expiresAt (UNIX seconds, in the future: for an hour… |
+| [`artifacts.download`](/plugins/codemagic/api/artifacts#download) | `read` | Downloads a build artifact (an .ipa, .apk, .aab, log archive, ...). |
+
+## Audit Log
+
+Reference: [Audit Log](/plugins/codemagic/api/audit-log)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`auditLog.deleteConnector`](/plugins/codemagic/api/audit-log#deleteconnector) | `destructive` · irreversible | Turns off the team's Audit Log Connector and deletes its settings, including the AWS credentials it wrote with. |
+| [`auditLog.download`](/plugins/codemagic/api/audit-log#download) | `read` | Downloads the team's audit log as CSV: who did what, and when, in the team. |
+| [`auditLog.getConnector`](/plugins/codemagic/api/audit-log#getconnector) | `read` | Returns the team's Audit Log Connector settings: whether it is on, the AWS S3 bucket and access key id it writes to (never the secret key)… |
+| [`auditLog.updateConnector`](/plugins/codemagic/api/audit-log#updateconnector) | `destructive` | Sets the team's Audit Log Connector: Codemagic writes the audit log to the AWS S3 bucket with the AWS access key id and secret key given. |
+
+## Billing
+
+Reference: [Billing](/plugins/codemagic/api/billing)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`billing.cards.list`](/plugins/codemagic/api/billing#cards-list) | `read` | Lists the cards saved for a team's billing: owner, brand, last four digits and expiry (never the full number); pages with cursor and… |
+| [`billing.customer.get`](/plugins/codemagic/api/billing#customer-get) | `read` | Returns the team's billing customer record with its default payment method. |
+| [`billing.customer.setDefaultPaymentMethod`](/plugins/codemagic/api/billing#customer-setdefaultpaymentmethod) | `destructive` | Sets the card the team's billing customer is charged to by default (type card and the card's provider_id from billing.cards.list). |
+| [`billing.invoices.list`](/plugins/codemagic/api/billing#invoices-list) | `read` | Lists a team's invoices, newest first; pages with cursor and page_size. |
+| [`billing.previewInvoice`](/plugins/codemagic/api/billing#previewinvoice) | `read` | Previews the invoice for chosen line items. |
+| [`billing.subscriptions.applyPromotionCode`](/plugins/codemagic/api/billing#subscriptions-applypromotioncode) | `destructive` | Applies a promotion code to a team's subscription, which changes what the team pays. |
+| [`billing.subscriptions.cancel`](/plugins/codemagic/api/billing#subscriptions-cancel) | `destructive` · irreversible | Cancels a team's subscription (202); the team falls back to the free allowance when the paid period ends. |
+| [`billing.subscriptions.create`](/plugins/codemagic/api/billing#subscriptions-create) | `destructive` | Creates a paid subscription for a team. |
+| [`billing.subscriptions.get`](/plugins/codemagic/api/billing#subscriptions-get) | `destructive` | Returns a team's subscription: pricing model, status, category, trial end, its items and, while the first payment waits on a 3-D Secure… |
+| [`billing.subscriptions.getInvoicePreview`](/plugins/codemagic/api/billing#subscriptions-getinvoicepreview) | `read` | Previews the next invoice of a team's subscription: line items, subtotal, taxes, discounts, total and billing period. |
+| [`billing.subscriptions.list`](/plugins/codemagic/api/billing#subscriptions-list) | `read` | Lists a team's subscriptions: pricing model, status, category and trial end. |
+| [`billing.subscriptions.listInvoices`](/plugins/codemagic/api/billing#subscriptions-listinvoices) | `read` | Lists the invoices of a team's subscription, newest first; pages with cursor and page_size. |
+| [`billing.subscriptions.setDefaultPaymentMethod`](/plugins/codemagic/api/billing#subscriptions-setdefaultpaymentmethod) | `destructive` | Sets the card a team's subscription is charged to (type card and the card's provider_id from billing.cards.list). |
+| [`billing.updateFeatures`](/plugins/codemagic/api/billing#updatefeatures) | `destructive` | Changes the paid features of a team's subscription, which changes what the team pays. |
+
+## Builds
+
+Reference: [Builds](/plugins/codemagic/api/builds)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`builds.cancel`](/plugins/codemagic/api/builds#cancel) | `destructive` | Cancels a running build and releases its machine; the build's work so far is lost. |
+| [`builds.get`](/plugins/codemagic/api/builds#get) | `read` | Returns a build: status, app, workflow, branch or tag, commit, start and finish times, and its artifacts: name, size, type, version and… |
+| [`builds.getRemoteAccess`](/plugins/codemagic/api/builds#getremoteaccess) | `destructive` | Returns how to reach a running build's machine: an SSH script URL and VNC host, port, user name and password. |
+| [`builds.list`](/plugins/codemagic/api/builds#list) | `read` | Lists a team's builds, newest first, filtered by app, status, workflow, branch, tag or label; pages with cursor. |
+| [`builds.listActions`](/plugins/codemagic/api/builds#listactions) | `read` | Lists the steps of a build in order: name, type, script, status, start and finish times, and whether the step has test results; pages with… |
+| [`builds.start`](/plugins/codemagic/api/builds#start) | `destructive` | Starts a build of an app: workflow_id (a codemagic.yaml workflow key or a Workflow Editor workflow id) and exactly one of branch or tag… |
+
+## Build Schedules
+
+Reference: [Build Schedules](/plugins/codemagic/api/build-schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`buildSchedules.create`](/plugins/codemagic/api/build-schedules#create) | `destructive` | Creates a schedule that starts builds of a workflow on a branch at set times. |
+| [`buildSchedules.delete`](/plugins/codemagic/api/build-schedules#delete) | `destructive` · irreversible | Deletes a build schedule of an app; builds it already started keep running. |
+| [`buildSchedules.list`](/plugins/codemagic/api/build-schedules#list) | `read` | Lists an app's build schedules. |
+| [`buildSchedules.update`](/plugins/codemagic/api/build-schedules#update) | `destructive` | Replaces a build schedule's workflow, branch and times. |
+
+## Caches
+
+Reference: [Caches](/plugins/codemagic/api/caches)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`caches.delete`](/plugins/codemagic/api/caches#delete) | `destructive` · irreversible | Deletes one build cache of an app (asynchronously, 202). |
+| [`caches.deleteAll`](/plugins/codemagic/api/caches#deleteall) | `destructive` · irreversible | Deletes every build cache of an app. |
+| [`caches.list`](/plugins/codemagic/api/caches#list) | `read` | Lists an app's build caches: id, workflow, size in bytes and when each was last used. |
+
+## Code Push
+
+Reference: [Code Push](/plugins/codemagic/api/code-push)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`codePush.accessKeys.create`](/plugins/codemagic/api/code-push#accesskeys-create) | `destructive` | Creates a CodePush access key for a team. |
+| [`codePush.accessKeys.delete`](/plugins/codemagic/api/code-push#accesskeys-delete) | `destructive` · irreversible | Deletes a CodePush access key; tools that publish updates with it stop working. |
+| [`codePush.accessKeys.list`](/plugins/codemagic/api/code-push#accesskeys-list) | `read` | Lists a team's CodePush access keys: name, creator, creation and expiry. |
+| [`codePush.deploymentKeys.list`](/plugins/codemagic/api/code-push#deploymentkeys-list) | `destructive` | Lists a CodePush project's deployment keys. |
+| [`codePush.deployments.getUsage`](/plugins/codemagic/api/code-push#deployments-getusage) | `read` | Returns a CodePush deployment's usage over time for one metric: download_count, deployment_succeeded_count or deployment_failed_count. |
+| [`codePush.getAccount`](/plugins/codemagic/api/code-push#getaccount) | `read` | Returns whether CodePush (over-the-air updates for React Native apps) is set up for you, and the team it runs under. |
+| [`codePush.getUsage`](/plugins/codemagic/api/code-push#getusage) | `read` | Returns a team's CodePush usage over time with a summary. |
+| [`codePush.projects.list`](/plugins/codemagic/api/code-push#projects-list) | `read` | Lists a team's CodePush projects with their deployment channels and last update; pages with page and page_size. |
+| [`codePush.releases.list`](/plugins/codemagic/api/code-push#releases-list) | `read` | Lists the releases of a CodePush deployment, newest first: version, app version, release time, status and summary; pages with page and… |
+
+## Dashboards
+
+Reference: [Dashboards](/plugins/codemagic/api/dashboards)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dashboards.get`](/plugins/codemagic/api/dashboards#get) | `read` | Returns a shared build dashboard by its uuid. |
+| [`dashboards.listBuilds`](/plugins/codemagic/api/dashboards#listbuilds) | `read` | Lists the builds shown on a shared build dashboard; pages with cursor. |
+| [`dashboards.rename`](/plugins/codemagic/api/dashboards#rename) | `write` | Renames a build dashboard; its shared link stays the same. |
+
+## External Recipients
+
+Reference: [External Recipients](/plugins/codemagic/api/external-recipients)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`externalRecipients.add`](/plugins/codemagic/api/external-recipients#add) | `destructive` | Registers email addresses outside the team as build notification recipients. |
+| [`externalRecipients.list`](/plugins/codemagic/api/external-recipients#list) | `read` | Lists the email addresses outside the team that get its build notifications; pages with page and page_size. |
+| [`externalRecipients.remove`](/plugins/codemagic/api/external-recipients#remove) | `destructive` · irreversible | Removes the recipient from this team. |
+
+## Invitations
+
+Reference: [Invitations](/plugins/codemagic/api/invitations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invitations.create`](/plugins/codemagic/api/invitations#create) | `destructive` | Invites a person to a team by email with a role; Codemagic emails them an invitation link. |
+| [`invitations.getByCode`](/plugins/codemagic/api/invitations#getbycode) | `read` | Returns a team invitation from the code in its invitation link (team name, role, inviter). |
+| [`invitations.list`](/plugins/codemagic/api/invitations#list) | `read` | Lists a team's pending invitations: email, roles, status, creation and expiry, filtered by role, scope or app; pages with page and… |
+| [`invitations.revoke`](/plugins/codemagic/api/invitations#revoke) | `destructive` · irreversible | Revokes a pending team invitation; its link stops working. |
+
+## Members
+
+Reference: [Members](/plugins/codemagic/api/members)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`members.list`](/plugins/codemagic/api/members#list) | `read` | Lists a team's members: role, team roles, app grants, email, name and join date, filtered by user id, role, scope (team or app) or app… |
+| [`members.remove`](/plugins/codemagic/api/members#remove) | `destructive` · irreversible | Removes a member from a team; they lose access to its apps and builds. |
+| [`members.update`](/plugins/codemagic/api/members#update) | `destructive` | Changes a member's team role or the apps they can reach (role, or roles with app grants). |
+
+## Meta
+
+Reference: [Meta](/plugins/codemagic/api/meta)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`meta.get`](/plugins/codemagic/api/meta#get) | `read` | Returns meta information about Codemagic, including a list of public IP addresses in use. |
+| [`meta.getShorebird`](/plugins/codemagic/api/meta#getshorebird) | `read` | Returns the Flutter versions Codemagic's Shorebird integration supports and the Shorebird version it uses. |
+
+## Previews
+
+Reference: [Previews](/plugins/codemagic/api/previews)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`previews.get`](/plugins/codemagic/api/previews#get) | `destructive` | Returns an app preview: platform, app, build, artifact, creation, expiry, once stopped when it was deleted, and the streaming_public_key… |
+| [`previews.getShared`](/plugins/codemagic/api/previews#getshared) | `read` | Returns a shared app preview by the shared_preview_id previews.share returns. |
+| [`previews.list`](/plugins/codemagic/api/previews#list) | `destructive` | Lists a team's app previews: platform, app, build, artifact, creation and expiry, and the streaming_public_key that opens a running… |
+| [`previews.share`](/plugins/codemagic/api/previews#share) | `destructive` | Shares an app preview: the answer has shared_preview_id, which previews.getShared takes. |
+| [`previews.start`](/plugins/codemagic/api/previews#start) | `destructive` | Starts an app preview of a build: the app runs on a cloud simulator or emulator you can open in a browser. |
+| [`previews.stop`](/plugins/codemagic/api/previews#stop) | `destructive` · irreversible | Stops an app preview and releases its simulator or emulator; shared links to it stop working. |
+
+## Teams
+
+Reference: [Teams](/plugins/codemagic/api/teams)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teams.get`](/plugins/codemagic/api/teams#get) | `read` | Returns a team: id, name, icon, creation time and whether it is a personal account. |
+| [`teams.getAllowedEmailDomains`](/plugins/codemagic/api/teams#getallowedemaildomains) | `read` | Returns the email domains the team's build notifications may be sent to. |
+| [`teams.list`](/plugins/codemagic/api/teams#list) | `read` | Lists the teams you belong to, your personal account included (personal: true tells it apart). |
+| [`teams.listRoles`](/plugins/codemagic/api/teams#listroles) | `read` | Every role that can be held in the team, most privileged first, with the permissions it grants. |
+| [`teams.transferOwnership`](/plugins/codemagic/api/teams#transferownership) | `destructive` | Transfers ownership of a team to another member. |
+| [`teams.updateAllowedEmailDomains`](/plugins/codemagic/api/teams#updateallowedemaildomains) | `destructive` | Replaces the email domains build notifications may be sent to. |
+
+## Tester Groups
+
+Reference: [Tester Groups](/plugins/codemagic/api/tester-groups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`testerGroups.contacts.delete`](/plugins/codemagic/api/tester-groups#contacts-delete) | `destructive` · irreversible | Removes a contact from a tester group; builds published to the group stop notifying them. |
+| [`testerGroups.contacts.import`](/plugins/codemagic/api/tester-groups#contacts-import) | `destructive` | Adds tester contacts (emails) to a tester group in bulk. |
+| [`testerGroups.contacts.list`](/plugins/codemagic/api/tester-groups#contacts-list) | `read` | Lists a tester group's contacts: email, status, when added and when confirmed; pages with page and page_size. |
+| [`testerGroups.create`](/plugins/codemagic/api/tester-groups#create) | `write` | Creates a tester group for an app, by name. |
+| [`testerGroups.delete`](/plugins/codemagic/api/tester-groups#delete) | `destructive` · irreversible | Deletes a tester group and its contact list. |
+| [`testerGroups.get`](/plugins/codemagic/api/tester-groups#get) | `read` | Returns a tester group: id, name and creation time. |
+| [`testerGroups.list`](/plugins/codemagic/api/tester-groups#list) | `read` | Lists an app's tester groups (the groups its builds can be published to for testing); pages with page and page_size. |
+| [`testerGroups.update`](/plugins/codemagic/api/tester-groups#update) | `write` | Renames a tester group; its contacts stay. |
+
+## User
+
+Reference: [User](/plugins/codemagic/api/user)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`user.get`](/plugins/codemagic/api/user#get) | `read` | Returns the user the API token belongs to: id, email, name and avatar URL. |
+| [`user.getPreferences`](/plugins/codemagic/api/user#getpreferences) | `read` | Returns your Codemagic UI preferences: theme, selected team, whether navigation is expanded, onboarding flow and pinned apps per team. |
+| [`user.getTeamPermissions`](/plugins/codemagic/api/user#getteampermissions) | `read` | With an OAuth access token, the permissions the token may use. |
+| [`user.listNotifications`](/plugins/codemagic/api/user#listnotifications) | `read` | Lists your Codemagic notifications: category, text and the link each points to; pages with page and page_size. |
+| [`user.revokeApiKey`](/plugins/codemagic/api/user#revokeapikey) | `destructive` · irreversible | Revokes your Codemagic API token: the token this plugin uses stops working at once. |
+| [`user.updatePreferences`](/plugins/codemagic/api/user#updatepreferences) | `write` | Changes your Codemagic UI preferences (theme, selected team, expanded navigation, onboarding flow, pinned apps); fields left out keep their… |
+| [`user.updateProfile`](/plugins/codemagic/api/user#updateprofile) | `write` | Updates your Codemagic profile (name and other profile fields). |
+
+## Variable Groups
+
+Reference: [Variable Groups](/plugins/codemagic/api/variable-groups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`variableGroups.createForApp`](/plugins/codemagic/api/variable-groups#createforapp) | `write` | Creates an environment variable group for an app, by name. |
+| [`variableGroups.createForTeam`](/plugins/codemagic/api/variable-groups#createforteam) | `write` | Creates a team environment variable group, by name, with advanced security settings that limit which apps may use it. |
+| [`variableGroups.delete`](/plugins/codemagic/api/variable-groups#delete) | `destructive` · irreversible | Deletes a variable group and every variable in it. |
+| [`variableGroups.get`](/plugins/codemagic/api/variable-groups#get) | `read` | Returns a variable group: id, name and, for a team's group, its advanced security settings (whether they are on and which apps may use the… |
+| [`variableGroups.listForApp`](/plugins/codemagic/api/variable-groups#listforapp) | `read` | Lists an app's environment variable groups (codemagic.yaml imports them by name); pages with page and page_size. |
+| [`variableGroups.listForTeam`](/plugins/codemagic/api/variable-groups#listforteam) | `read` | Lists a team's environment variable groups (shared by its apps); pages with page and page_size. |
+| [`variableGroups.update`](/plugins/codemagic/api/variable-groups#update) | `destructive` | Renames a variable group or changes a team group's advanced security settings (whether they are on and which apps may read its variables… |
+
+## Variables
+
+Reference: [Variables](/plugins/codemagic/api/variables)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`variables.delete`](/plugins/codemagic/api/variables#delete) | `destructive` · irreversible | Deletes a variable from a group; builds that import the group stop getting it. |
+| [`variables.get`](/plugins/codemagic/api/variables#get) | `read` | Returns one variable of a group. |
+| [`variables.import`](/plugins/codemagic/api/variables#import) | `destructive` | Adds variables to a group in bulk (name, value, secure). |
+| [`variables.list`](/plugins/codemagic/api/variables#list) | `read` | Lists the variables of a group, filtered by search. |
+| [`variables.update`](/plugins/codemagic/api/variables#update) | `destructive` | Changes a variable's name, value or secure flag. |

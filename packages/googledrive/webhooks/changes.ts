@@ -25,6 +25,7 @@ const FILE_FIELDS = [
 	'description',
 	'fileExtension',
 	'originalFilename',
+	'owners(displayName,emailAddress)',
 ].join(',');
 
 type ChangeCursorKeys = {
@@ -377,7 +378,11 @@ export const driveChanged: GoogleDriveWebhooks['driveChanged'] = {
 				if (isFolder) {
 					if (ctx.db?.folders && file.id) {
 						try {
+							// the mask omits fields the row already holds, so lay the fetch over it
+							const prior = (await ctx.db.folders.findByEntityId(file.id))
+								?.data;
 							const entity = await ctx.db.folders.upsertByEntityId(file.id, {
+								...prior,
 								...file,
 								id: file.id,
 								filePath,
@@ -394,8 +399,9 @@ export const driveChanged: GoogleDriveWebhooks['driveChanged'] = {
 						}
 					}
 
+					// owners are stored, but kept out of the event log
 					folders.push({
-						folder: file,
+						folder: { ...file, owners: undefined },
 						filePath,
 						change,
 						changeType,
@@ -405,7 +411,9 @@ export const driveChanged: GoogleDriveWebhooks['driveChanged'] = {
 
 					if (ctx.db?.files && file.id) {
 						try {
+							const prior = (await ctx.db.files.findByEntityId(file.id))?.data;
 							const entity = await ctx.db.files.upsertByEntityId(file.id, {
+								...prior,
 								...file,
 								id: file.id,
 								filePath,
@@ -424,7 +432,7 @@ export const driveChanged: GoogleDriveWebhooks['driveChanged'] = {
 					}
 
 					files.push({
-						file,
+						file: { ...file, owners: undefined },
 						filePath,
 						change,
 						changeType,

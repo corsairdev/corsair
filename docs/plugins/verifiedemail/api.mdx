@@ -1,0 +1,488 @@
+---
+title: "VerifiedEmail API reference"
+sidebarTitle: "API"
+description: "API reference for VerifiedEmail: every `verifiedemail.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### entitlements
+
+`account.entitlements`
+
+Check standard verification credits and automatic verification allowances.
+
+**Risk:** `read`
+
+```ts
+await corsair.verifiedemail.api.account.entitlements({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlements` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entitlements full type">
+
+```text
+{
+  payAsYouGo: {
+    credits: number,
+    needed?: number | null
+  },
+  autoVerify?: {
+    credits: number,
+    needed?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Downloads
+
+### get
+
+`downloads.get`
+
+Read one download and its processing status.
+
+**Risk:** `read`
+
+```ts
+await corsair.verifiedemail.api.downloads.get({ id: 'd2220f77bbd94e2caa54f165641029ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="download full type">
+
+```text
+{
+  id: string,
+  listId?: string | null,
+  include?: string[] | null,
+  status: string,
+  dateAdded?: string | null,
+  dateReady?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`downloads.list`
+
+Page through downloads with offset, a limit of 1 to 10 and sorting.
+
+**Risk:** `read`
+
+```ts
+await corsair.verifiedemail.api.downloads.list({
+	offset: 0,
+	limit: 10,
+	sortField: 'dateAdded',
+	sortOrder: 'desc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sortField` | `string` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloads` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloads full type">
+
+```text
+{
+  id: string,
+  listId?: string | null,
+  include?: string[] | null,
+  status: string,
+  dateAdded?: string | null,
+  dateReady?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  count?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  sortField?: string | null,
+  sortOrder?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Emails
+
+### verify
+
+`emails.verify`
+
+Verify one address using account credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.verifiedemail.api.emails.verify({ email: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verifications` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="verifications full type">
+
+```text
+{
+  email: string,
+  score?: number | null,
+  result: string,
+  role?: string | null,
+  alias?: string | null,
+  canonical?: string | null,
+  isGhost?: boolean | null,
+  isMX?: boolean | null,
+  isSubdomain?: boolean | null,
+  isCatchAll?: boolean | null,
+  isFree?: boolean | null,
+  isDisposable?: boolean | null,
+  isGovernment?: boolean | null,
+  isAcademic?: boolean | null,
+  isMilitary?: boolean | null,
+  isGoogleWorkspace?: boolean | null,
+  isOutlook365?: boolean | null,
+  dateAdded?: string | null,
+  dateLastVerified?: string | null,
+  dateLastValid?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  listId?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verifyBatch
+
+`emails.verifyBatch`
+
+Verify two to ten addresses in one request. Uses credits per address and requires approval in the default cautious mode.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.verifiedemail.api.emails.verifyBatch({
+	email: ['test@example.com', 'user@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verifications` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="verifications full type">
+
+```text
+{
+  email: string,
+  score?: number | null,
+  result: string,
+  role?: string | null,
+  alias?: string | null,
+  canonical?: string | null,
+  isGhost?: boolean | null,
+  isMX?: boolean | null,
+  isSubdomain?: boolean | null,
+  isCatchAll?: boolean | null,
+  isFree?: boolean | null,
+  isDisposable?: boolean | null,
+  isGovernment?: boolean | null,
+  isAcademic?: boolean | null,
+  isMilitary?: boolean | null,
+  isGoogleWorkspace?: boolean | null,
+  isOutlook365?: boolean | null,
+  dateAdded?: string | null,
+  dateLastVerified?: string | null,
+  dateLastValid?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  listId?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Lists
+
+### get
+
+`lists.get`
+
+Read one list and its processing status.
+
+**Risk:** `read`
+
+```ts
+await corsair.verifiedemail.api.lists.get({ id: 'd2220f77bbd94e2caa54f165641029ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  status: string,
+  isAutoRefill?: boolean | null,
+  score?: number | null,
+  type?: string | null,
+  autoVerify?: string | null,
+  records?: {
+    isOverlapping?: boolean | null,
+    total?: number | null,
+    duplicate?: number | null,
+    malformed?: number | null,
+    billable?: number | null,
+    pending?: number | null,
+    unknown?: number | null,
+    nonexistent?: number | null,
+    inactive?: number | null,
+    full?: number | null,
+    ghosts?: number | null,
+    failed?: number | null,
+    undeliverable?: number | null,
+    deliverable?: number | null,
+    free?: number | null,
+    government?: number | null,
+    academic?: number | null,
+    military?: number | null,
+    disposable?: number | null,
+    catchall?: number | null,
+    role?: number | null,
+    googleworkspace?: number | null,
+    outlook365?: number | null
+  } | null,
+  dateAdded?: string | null,
+  dateLastVerified?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`lists.list`
+
+Page through lists with offset, a limit of 1 to 10 and sorting.
+
+**Risk:** `read`
+
+```ts
+await corsair.verifiedemail.api.lists.list({
+	offset: 0,
+	limit: 10,
+	sortField: 'dateAdded',
+	sortOrder: 'desc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sortField` | `string` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  status: string,
+  isAutoRefill?: boolean | null,
+  score?: number | null,
+  type?: string | null,
+  autoVerify?: string | null,
+  records?: {
+    isOverlapping?: boolean | null,
+    total?: number | null,
+    duplicate?: number | null,
+    malformed?: number | null,
+    billable?: number | null,
+    pending?: number | null,
+    unknown?: number | null,
+    nonexistent?: number | null,
+    inactive?: number | null,
+    full?: number | null,
+    ghosts?: number | null,
+    failed?: number | null,
+    undeliverable?: number | null,
+    deliverable?: number | null,
+    free?: number | null,
+    government?: number | null,
+    academic?: number | null,
+    military?: number | null,
+    disposable?: number | null,
+    catchall?: number | null,
+    role?: number | null,
+    googleworkspace?: number | null,
+    outlook365?: number | null
+  } | null,
+  dateAdded?: string | null,
+  dateLastVerified?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  count?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  sortField?: string | null,
+  sortOrder?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

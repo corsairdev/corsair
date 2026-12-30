@@ -1,0 +1,438 @@
+---
+title: "Nylas API: Activity"
+sidebarTitle: "Activity"
+description: "Nylas API reference for Activity: 6 `nylas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nylas API reference](/plugins/nylas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMessageSendEvents
+
+`activity.getMessageSendEvents`
+
+Return a message's delivery status
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.activity.getMessageSendEvents({ message_id: 'message_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: {
+    message_id?: string,
+    thread_id?: string,
+    grant_id?: string,
+    application_id?: string,
+    from?: string,
+    sending_domain?: string,
+    subject?: string,
+    sent_at?: number,
+    last_event_at?: number
+  },
+  recipients?: {
+    recipient?: string,
+    recipient_domain?: string,
+    current_status?: accepted | delivered | bounced | complaint | rejected,
+    bounce_class?: hard | soft | undetermined,
+    events?: {
+      id?: string,
+      event_type?: accepted | delivered | bounced | complaint | rejected,
+      timestamp?: number,
+      bounce_class?: hard | soft | undetermined,
+      reason?: string,
+      detail?: {
+        smtp_response?: string,
+        processing_time_ms?: number,
+        reporting_mta?: string,
+        remote_mta_ip?: string,
+        bounce_type?: string,
+        bounce_subtype?: string,
+        status?: string,
+        action?: string,
+        diagnostic_code?: string,
+        feedback_type?: string,
+        complaint_subtype?: string
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessageTrackingEvents
+
+`activity.getMessageTrackingEvents`
+
+Return a message's opens and clicks
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.activity.getMessageTrackingEvents({ message_id: 'message_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message_id?: string,
+  thread_id?: string,
+  grant_id?: string,
+  from?: string,
+  sending_domain?: string,
+  label?: string,
+  tracking?: {
+    opens?: boolean,
+    links?: boolean
+  },
+  opens?: {
+    total?: number,
+    first_at?: number | null,
+    last_at?: number | null
+  },
+  clicks?: {
+    total?: number,
+    first_at?: number | null,
+    last_at?: number | null,
+    links?: {
+      link_index?: number,
+      url?: string,
+      clicks?: number
+    }[]
+  },
+  events?: {
+    id?: string,
+    event_type?: opened | link_clicked,
+    timestamp?: number,
+    is_first?: boolean,
+    url?: string,
+    link_index?: number,
+    ip?: string,
+    user_agent?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSendEvent
+
+`activity.getSendEvent`
+
+Return a send event
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.activity.getSendEvent({ event_id: 'event_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  event_type?: accepted | delivered | bounced | complaint | rejected,
+  bounce_class?: hard | soft | undetermined,
+  timestamp?: number,
+  application_id?: string,
+  grant_id?: string,
+  message_id?: string,
+  thread_id?: string,
+  from?: string,
+  sending_domain?: string,
+  recipient?: string,
+  recipient_domain?: string,
+  subject?: string,
+  reason?: string,
+  detail?: {
+    smtp_response?: string,
+    processing_time_ms?: number,
+    reporting_mta?: string,
+    remote_mta_ip?: string,
+    bounce_type?: string,
+    bounce_subtype?: string,
+    status?: string,
+    action?: string,
+    diagnostic_code?: string,
+    feedback_type?: string,
+    complaint_subtype?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrackingEvent
+
+`activity.getTrackingEvent`
+
+Return a tracking event
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.activity.getTrackingEvent({ event_id: 'event_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  event_type?: opened | link_clicked,
+  timestamp?: number,
+  application_id?: string,
+  grant_id?: string,
+  message_id?: string,
+  thread_id?: string,
+  from?: string,
+  sending_domain?: string,
+  label?: string,
+  is_first?: boolean,
+  url?: string,
+  link_index?: number,
+  ip?: string,
+  user_agent?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSendEvents
+
+`activity.listSendEvents`
+
+List send events
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.activity.listSendEvents({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `(accepted \| delivered \| bounced \| complaint \| rejected)[]` | No | — |
+| `bounce_class` | `hard \| soft \| undetermined` | No | — |
+| `recipient` | `string` | No | — |
+| `recipient_domain` | `string` | No | — |
+| `sending_domain` | `string` | No | — |
+| `from` | `string` | No | — |
+| `grant_id` | `string` | No | — |
+| `message_id` | `string` | No | — |
+| `thread_id` | `string` | No | — |
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+| `order` | `desc \| asc` | No | — |
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  event_type?: accepted | delivered | bounced | complaint | rejected,
+  bounce_class?: hard | soft | undetermined,
+  timestamp?: number,
+  application_id?: string,
+  grant_id?: string,
+  message_id?: string,
+  thread_id?: string,
+  from?: string,
+  sending_domain?: string,
+  recipient?: string,
+  recipient_domain?: string,
+  subject?: string,
+  reason?: string,
+  detail?: {
+    smtp_response?: string,
+    processing_time_ms?: number,
+    reporting_mta?: string,
+    remote_mta_ip?: string,
+    bounce_type?: string,
+    bounce_subtype?: string,
+    status?: string,
+    action?: string,
+    diagnostic_code?: string,
+    feedback_type?: string,
+    complaint_subtype?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrackingEvents
+
+`activity.listTrackingEvents`
+
+List tracking events
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.activity.listTrackingEvents({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `(opened \| link_clicked)[]` | No | — |
+| `label` | `string` | No | — |
+| `sending_domain` | `string` | No | — |
+| `from` | `string` | No | — |
+| `grant_id` | `string` | No | — |
+| `message_id` | `string` | No | — |
+| `thread_id` | `string` | No | — |
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+| `order` | `desc \| asc` | No | — |
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  event_type?: opened | link_clicked,
+  timestamp?: number,
+  application_id?: string,
+  grant_id?: string,
+  message_id?: string,
+  thread_id?: string,
+  from?: string,
+  sending_domain?: string,
+  label?: string,
+  is_first?: boolean,
+  url?: string,
+  link_index?: number,
+  ip?: string,
+  user_agent?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

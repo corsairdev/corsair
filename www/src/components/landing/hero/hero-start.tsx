@@ -30,11 +30,11 @@ function AgentPanel() {
 
 	return (
 		<div className="text-left">
-			<p className="text-[13px] font-medium text-[#1c1c1c99]">
+			<p className="text-[13px] font-medium text-muted-foreground">
 				Give this to your agent
 			</p>
-			<div className="mt-2 flex min-w-0 items-stretch overflow-hidden rounded-lg border border-[#1c1c1c]/15 bg-[#fafafa]">
-				<code className="min-w-0 flex-1 break-words px-4 py-3.5 font-[family-name:var(--landing-font-mono)] text-[14px] leading-snug text-[#1c1c1c] sm:text-[15px]">
+			<div className="mt-2 flex min-w-0 items-stretch overflow-hidden rounded-lg border border-foreground/15 bg-muted/50">
+				<code className="min-w-0 flex-1 break-words px-4 py-3.5 font-[family-name:var(--font-code)] text-[14px] leading-snug text-foreground sm:text-[15px]">
 					{AGENT_SETUP_PROMPT}
 				</code>
 				<button
@@ -43,7 +43,7 @@ function AgentPanel() {
 						void copy();
 					}}
 					aria-label={copied ? 'Copied' : 'Copy the setup prompt'}
-					className="flex shrink-0 items-center gap-1.5 border-l border-[#1c1c1c]/10 bg-white px-4 text-[14px] font-medium text-[#1c1c1c] transition-colors hover:text-[#4a38f5] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#4a38f5]"
+					className="flex shrink-0 items-center gap-1.5 border-l border-foreground/10 bg-card px-4 text-[14px] font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
 				>
 					{copied ? (
 						<Check size={16} weight="bold" aria-hidden />
@@ -53,13 +53,13 @@ function AgentPanel() {
 					<span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
 				</button>
 			</div>
-			<p className="mt-2 min-h-[1.25rem] text-[13px] text-[#1c1c1c66]">
+			<p className="mt-2 min-h-[1.25rem] text-[13px] text-foreground/40">
 				Paste it into Claude Code, Codex, Cursor or any agent that can read a
 				link. It adds Corsair to itself, and you sign in once in your browser.
 			</p>
 			<a
 				href={SKILL_URL}
-				className="mt-3 inline-flex items-center gap-1 text-[14px] font-medium text-[#4a38f5] no-underline hover:underline"
+				className="mt-3 inline-flex items-center gap-1 text-[14px] font-medium text-primary no-underline hover:underline"
 			>
 				Read skill.md
 				<ArrowUpRight size={14} weight="bold" aria-hidden />
@@ -91,7 +91,7 @@ export function HeroStart() {
 				role="tablist"
 				aria-label="Get started"
 				onKeyDown={onKeyDown}
-				className="mx-auto inline-flex rounded-full border border-[#1c1c1c]/10 bg-white p-1 shadow-[0_2px_8px_rgba(28,28,28,0.04)]"
+				className="mx-auto inline-flex rounded-full border border-foreground/10 bg-card p-1 shadow-[0_2px_8px_rgba(28,28,28,0.04)]"
 			>
 				{TABS.map((t) => (
 					<button
@@ -107,10 +107,10 @@ export function HeroStart() {
 						tabIndex={tab === t.id ? 0 : -1}
 						onClick={() => setTab(t.id)}
 						className={cn(
-							'rounded-full px-4 py-1.5 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]',
+							'rounded-full px-4 py-1.5 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
 							tab === t.id
-								? 'bg-[#1c1c1c] text-white'
-								: 'text-[#1c1c1c99] hover:text-[#1c1c1c]',
+								? 'bg-foreground text-background'
+								: 'text-muted-foreground hover:text-foreground',
 						)}
 					>
 						{t.label}
@@ -118,7 +118,7 @@ export function HeroStart() {
 				))}
 			</div>
 
-			<div className="mt-4 rounded-xl border border-[#1c1c1c]/10 bg-white px-5 py-5 shadow-[0_8px_32px_rgba(28,28,28,0.06)] sm:px-6">
+			<div className="mt-4 rounded-xl border border-foreground/10 bg-card px-5 py-5 shadow-[0_8px_32px_rgba(28,28,28,0.06)] sm:px-6">
 				{TABS.map((t) => (
 					<div
 						key={t.id}

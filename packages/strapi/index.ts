@@ -1,0 +1,114 @@
+import type {
+	BindEndpoints,
+	CorsairErrorHandler,
+	CorsairPlugin,
+	CorsairPluginContext,
+	KeyBuilderContext,
+	PickAuth,
+	PluginAuthConfig,
+	PluginPermissionsConfig,
+	RequiredPluginEndpointMeta,
+} from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
+import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
+
+import { errorHandlers } from './error-handlers';
+import { StrapiSchema } from './schema';
+export const strapiAuthConfig = {
+	api_key: { account: ['base_url'] as const },
+} as const satisfies PluginAuthConfig;
+
+export type StrapiPluginOptions = {
+	authType?: PickAuth<'api_key'>;
+	/** Strapi API key. A stored account key takes precedence. */
+	key?: string;
+	baseUrl?: string;
+	hooks?: StrapiPlugin<StrapiPluginOptions>['hooks'];
+
+	errorHandlers?: CorsairErrorHandler;
+	permissions?: PluginPermissionsConfig<typeof endpoints>;
+};
+
+export type StrapiContext = CorsairPluginContext<
+	typeof StrapiSchema,
+	StrapiPluginOptions,
+	undefined,
+	typeof strapiAuthConfig
+>;
+export type StrapiBoundEndpoints = BindEndpoints<typeof endpoints>;
+export type StrapiPlugin<T extends StrapiPluginOptions> = CorsairPlugin<
+	'strapi',
+	typeof StrapiSchema,
+	typeof endpoints,
+	{},
+	T,
+	'api_key',
+	typeof strapiAuthConfig
+>;
+
+export { endpointSchemas as strapiEndpointSchemas };
+export {
+	strapiEndpointInputSchemas,
+	strapiEndpointOutputSchemas,
+} from './endpoints/types';
+
+async function storedValue(
+	get: () => Promise<string | null | undefined> | undefined,
+) {
+	try {
+		return await get();
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	}
+}
+
+export function strapi<const T extends StrapiPluginOptions>(
+	incoming: StrapiPluginOptions & T = {} as StrapiPluginOptions & T,
+): StrapiPlugin<T> {
+	const options = { ...incoming, authType: 'api_key' as const };
+	const { DEFAULT, ...specific } = errorHandlers;
+	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
+	return {
+		id: 'strapi',
+		authConfig: strapiAuthConfig,
+		schema: StrapiSchema,
+		options,
+		hooks: options.hooks,
+		endpoints,
+		webhooks: {},
+		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
+			typeof endpoints
+		>,
+		endpointSchemas,
+		errorHandlers: {
+			...caller,
+			...Object.fromEntries(
+				Object.entries(specific).filter(
+					([name]) => !Object.hasOwn(caller, name),
+				),
+			),
+			DEFAULT: callerDefault ?? DEFAULT,
+		},
+		keyBuilder: async (
+			ctx: KeyBuilderContext<StrapiPluginOptions, typeof strapiAuthConfig>,
+			source,
+		) => {
+			const fallback =
+				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+			if (source !== 'endpoint') return '';
+
+			const key =
+				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
+				(fallback ? options.key : undefined);
+			if (!key || /[^\x21-\x7e]/.test(key))
+				throw new AuthMissingError('strapi', 'api_key');
+			const baseUrl =
+				(await storedValue(() => ctx.keys?.get_base_url?.())) ??
+				(fallback ? options.baseUrl : undefined);
+			if (!baseUrl) throw new AuthMissingError('strapi', 'base_url');
+			return JSON.stringify({ key, baseUrl });
+		},
+	};
+}

@@ -63,12 +63,6 @@ export const TWITTER_OPERATION_IDS = [
 	'calls.get',
 	'calls.join',
 	'calls.leave',
-	'calls.scheduled.cancel',
-	'calls.scheduled.create',
-	'calls.scheduled.get',
-	'calls.scheduled.list',
-	'calls.scheduled.respond',
-	'calls.scheduled.update',
 	'chat.conversations.addKeys',
 	'chat.conversations.archive',
 	'chat.conversations.delete',
@@ -174,9 +168,6 @@ export const TWITTER_OPERATION_IDS = [
 	'posts.counts.recent',
 	'posts.create',
 	'posts.delete',
-	'posts.drafts.create',
-	'posts.drafts.delete',
-	'posts.drafts.list',
 	'posts.get',
 	'posts.getMany',
 	'posts.hideReply',
@@ -206,7 +197,6 @@ export const TWITTER_OPERATION_IDS = [
 	'spaces.listPosts',
 	'spaces.search',
 	'trends.byWoeid',
-	'trends.locations',
 	'trends.personalized',
 	'usage.credits',
 	'usage.get',
@@ -217,7 +207,6 @@ export const TWITTER_OPERATION_IDS = [
 	'users.blocking.unblock',
 	'users.bookmarks.create',
 	'users.bookmarks.delete',
-	'users.bookmarks.folders.create',
 	'users.bookmarks.folders.list',
 	'users.bookmarks.folders.listPosts',
 	'users.bookmarks.list',
@@ -880,88 +869,6 @@ export type TwitterCreateMediaSubtitlesSubtitlesInput = {
 	id?: string;
 	/** BCP47 language code of the subtitle track. */
 	language_code?: string;
-};
-
-export type TwitterCreatePostDraftClipInput = {
-	/** Second of the video at which the clip ends. A clip is 5 to 60 seconds long and at most 30% of the video. */
-	end_seconds: number;
-	/** The ID of the Post whose video is clipped. The Post must have exactly one video, longer than 2 minutes. */
-	post_id: string;
-	/** Second of the video at which the clip starts. */
-	start_seconds: number;
-};
-
-export type TwitterCreatePostDraftEditOptionsInput = {
-	/** The ID of the Post being edited. */
-	previous_post_id: string;
-};
-
-export type TwitterCreatePostDraftGeoInput = {
-	/** Place ID for geo tagging. */
-	place_id: string;
-};
-
-export type TwitterCreatePostDraftMediaInput = {
-	/** Call-to-action button rendered on the media entity. */
-	call_to_actions?: TwitterCreatePostDraftMediaCallToActionsInput;
-	/** Description for the media, rendered on the Post card for video and Amplify content. */
-	description?: string;
-	/** When true, the media's asset URLs do not expire and external syndicated playback is allowed. */
-	embeddable?: boolean;
-	/** Media IDs to attach to the Post, in the order given. */
-	media_ids: Array<string>;
-	/** Media id whose asset is used as the preview image. */
-	preview_media_id?: string;
-	/** User IDs tagged in the media. */
-	tagged_user_ids?: Array<string>;
-	/** Title for the media, rendered on the Post card for video and Amplify content. */
-	title?: string;
-};
-
-export type TwitterCreatePostDraftMediaCallToActionsInput = {
-	/** App Install CTA. At least one store id should be provided. */
-	app_install?: TwitterCreatePostDraftMediaCallToActionsAppInstallInput;
-	/** Visit Site CTA. */
-	visit_site?: TwitterCreatePostDraftMediaCallToActionsVisitSiteInput;
-	/** Watch Now CTA. */
-	watch_now?: TwitterCreatePostDraftMediaCallToActionsWatchNowInput;
-};
-
-export type TwitterCreatePostDraftMediaCallToActionsAppInstallInput = {
-	/** Apple App Store iPhone app id. */
-	app_store_id?: string;
-	/** Apple App Store iPad app id. */
-	ipad_app_store_id?: string;
-	/** Google Play Store app id. */
-	play_store_id?: string;
-};
-
-export type TwitterCreatePostDraftMediaCallToActionsVisitSiteInput = {
-	/** HTTPS URL the CTA links to. */
-	url: string;
-};
-
-export type TwitterCreatePostDraftMediaCallToActionsWatchNowInput = {
-	/** HTTPS URL the CTA links to. */
-	url: string;
-};
-
-export type TwitterCreatePostDraftPollInput = {
-	/** Duration of the poll in minutes. */
-	duration_minutes: number;
-	/** Poll options (2-4 choices, 1-25 characters each). */
-	options: Array<string>;
-	/** Who can reply to the poll Tweet. Accepted for compatibility; it carries no backend argument and is dropped before the mutation is issued (see `translate_body`). */
-	reply_settings?: 'following' | 'mentionedUsers' | 'subscribers' | 'verified';
-};
-
-export type TwitterCreatePostDraftReplyInput = {
-	/** If true, reply metadata is automatically populated. Accepted for compatibility; it carries no backend argument and is dropped before the mutation is issued (see `translate_body`). */
-	auto_populate_reply_metadata?: boolean;
-	/** User IDs to exclude from the reply thread. */
-	exclude_reply_user_ids?: Array<string>;
-	/** The ID of the tweet being replied to. */
-	in_reply_to_tweet_id: string;
 };
 
 export type TwitterCreatePostsClipInput = {
@@ -2131,16 +2038,6 @@ export type TwitterCall = {
 	viewer_may_join?: boolean | null;
 };
 
-export type TwitterCancelScheduledCallResponse = {
-	data?: TwitterCancelScheduledCallResponseData | null;
-	errors?: Array<TwitterProblem> | null;
-};
-
-export type TwitterCancelScheduledCallResponseData = {
-	/** Whether the occurrences are cancelled. */
-	cancelled?: boolean | null;
-};
-
 export type TwitterChatConversation = {
 	admin_ids?: Array<string> | null;
 	admin_settings?: TwitterChatConversationAdminSettings | null;
@@ -2644,18 +2541,6 @@ export type TwitterCreateMediaSubtitlesResponseData = {
 	media_category?: string | null;
 };
 
-export type TwitterCreatePostDraftResponse = {
-	data?: TwitterCreatePostDraftResponseData | null;
-	errors?: Array<TwitterProblem> | null;
-};
-
-export type TwitterCreatePostDraftResponseData = {
-	/** Unique identifier of the saved draft. */
-	id?: string | null;
-	/** The text of the saved draft. */
-	text?: string | null;
-};
-
 export type TwitterCreatePostsResponse = {
 	data?: TwitterCreatePostsResponseData | null;
 	errors?: Array<TwitterProblem> | null;
@@ -2855,18 +2740,6 @@ export type TwitterCreateUserSourceResponseDataSourceVideoService = {
 	original_name?: string | null;
 	/** Numeric value. */
 	value?: number | null;
-};
-
-export type TwitterCreateUsersBookmarkFolderResponse = {
-	data?: TwitterCreateUsersBookmarkFolderResponseData | null;
-	errors?: Array<TwitterProblem> | null;
-};
-
-export type TwitterCreateUsersBookmarkFolderResponseData = {
-	/** Unique identifier of the created Bookmark folder. */
-	id?: string | null;
-	/** The name of the created Bookmark folder. */
-	name?: string | null;
 };
 
 export type TwitterCreateUsersBookmarkResponse =
@@ -3132,16 +3005,6 @@ export type TwitterDeleteMediaSubtitlesResponse = {
 
 export type TwitterDeleteMediaSubtitlesResponseData = {
 	/** Indicates whether the subtitles were deleted. */
-	deleted?: boolean | null;
-};
-
-export type TwitterDeletePostDraftResponse = {
-	data?: TwitterDeletePostDraftResponseData | null;
-	errors?: Array<TwitterProblem> | null;
-};
-
-export type TwitterDeletePostDraftResponseData = {
-	/** Whether the draft is gone from the user's drafts. */
 	deleted?: boolean | null;
 };
 
@@ -4247,72 +4110,6 @@ export type TwitterGetNewsResponse = {
 	errors?: Array<TwitterProblem> | null;
 };
 
-export type TwitterGetPostDraftsResponse = {
-	data?: Array<TwitterGetPostDraftsResponseData> | null;
-	errors?: Array<TwitterProblem> | null;
-	meta?: {
-		/** Pagination token for the next page of results. */
-		next_token?: string | null;
-		/** Number of items in the data array. */
-		result_count?: number | null;
-	} | null;
-};
-
-export type TwitterGetPostDraftsResponseData = {
-	/** When the draft was saved (RFC 3339). */
-	created_at?: string | null;
-	/** Unique identifier of the draft. */
-	id?: string | null;
-	/** Whether the draft discloses AI-generated media. */
-	made_with_ai?: boolean | null;
-	/** Media attached to the Post. */
-	media?: TwitterGetPostDraftsResponseDataMedia | null;
-	/** Whether the draft discloses a paid partnership. */
-	paid_partnership?: boolean | null;
-	/** The ID of the Post this Post quotes. */
-	quote_tweet_id?: string | null;
-	/** Present when the draft is a reply. */
-	reply?: TwitterGetPostDraftsResponseDataReply | null;
-	/** The text of the draft. Empty for a draft that only has media. */
-	text?: string | null;
-	/** For a draft that is a thread, the Posts after the first one, in order. Each replies to the Post before it. */
-	thread?: Array<TwitterGetPostDraftsResponseDataThread> | null;
-	/** Parts of the draft that the other fields do not carry. Present only when the draft holds more than is listed. */
-	unsupported_content?: Array<string> | null;
-	/** When the draft last changed (RFC 3339). */
-	updated_at?: string | null;
-};
-
-export type TwitterGetPostDraftsResponseDataMedia = {
-	/** Media IDs attached to the Post, in order. */
-	media_ids?: Array<string> | null;
-	/** IDs of the users tagged in any of the media. */
-	tagged_user_ids?: Array<string> | null;
-};
-
-export type TwitterGetPostDraftsResponseDataReply = {
-	/** IDs of the users the reply does not mention. */
-	exclude_reply_user_ids?: Array<string> | null;
-	/** The ID of the Post the draft replies to. */
-	in_reply_to_tweet_id?: string | null;
-};
-
-export type TwitterGetPostDraftsResponseDataThread = {
-	/** Media attached to the Post. */
-	media?: TwitterGetPostDraftsResponseDataThreadMedia | null;
-	/** The ID of the Post this Post quotes. */
-	quote_tweet_id?: string | null;
-	/** The text of the Post. Empty when it only has media. */
-	text?: string | null;
-};
-
-export type TwitterGetPostDraftsResponseDataThreadMedia = {
-	/** Media IDs attached to the Post, in order. */
-	media_ids?: Array<string> | null;
-	/** IDs of the users tagged in any of the media. */
-	tagged_user_ids?: Array<string> | null;
-};
-
 export type TwitterGetPostsAnalyticsResponse = {
 	data?: Array<TwitterAnalytics> | null;
 	errors?: Array<TwitterProblem> | null;
@@ -4521,12 +4318,6 @@ export type TwitterGetScheduledBroadcastResponseData = {
 	title?: string | null;
 };
 
-export type TwitterGetScheduledCallResponse = {
-	data?: TwitterScheduledCall | null;
-	errors?: Array<TwitterProblem> | null;
-	includes?: TwitterExpansions | null;
-};
-
 export type TwitterGetSourceResponse = {
 	data?: TwitterGetSourceResponseData | null;
 	errors?: Array<TwitterProblem> | null;
@@ -4617,11 +4408,6 @@ export type TwitterGetTrendsByWoeidResponse = {
 	meta?: {
 		location?: Record<string, TwitterJsonValue> | null;
 	} | null;
-};
-
-export type TwitterGetTrendsLocationsResponse = {
-	data?: Array<TwitterTrendLocation> | null;
-	errors?: Array<TwitterProblem> | null;
 };
 
 export type TwitterGetTrendsPersonalizedTrendsResponse = {
@@ -5347,16 +5133,6 @@ export type TwitterListScheduledBroadcastsResponseData = {
 	thumbnail_media_id?: string | null;
 	/** Broadcast title / status text. */
 	title?: string | null;
-};
-
-export type TwitterListScheduledCallsResponse = {
-	data?: Array<TwitterScheduledCall> | null;
-	errors?: Array<TwitterProblem> | null;
-	includes?: TwitterExpansions | null;
-	meta?: {
-		/** Number of items in the data array. */
-		result_count?: number | null;
-	} | null;
 };
 
 export type TwitterListSourcesResponse = {
@@ -6412,16 +6188,6 @@ export type TwitterResourceUnavailableProblem = {
 	type?: string | null;
 };
 
-export type TwitterRespondToScheduledCallResponse = {
-	data?: TwitterRespondToScheduledCallResponseData | null;
-	errors?: Array<TwitterProblem> | null;
-};
-
-export type TwitterRespondToScheduledCallResponseData = {
-	/** The answer now on the invitation. */
-	response?: string | null;
-};
-
 export type TwitterRevokeBotTokenResponse = {
 	data?: TwitterRevokeBotTokenResponseData | null;
 	errors?: Array<TwitterProblem> | null;
@@ -6451,87 +6217,6 @@ export type TwitterRotateBotTokenResponseData = {
 	/** The bot's X handle (screen name). May be absent for an org-only bot. */
 	username?: string | null;
 };
-
-export type TwitterScheduleCallResponse = {
-	data?: TwitterScheduleCallResponseData | null;
-	errors?: Array<TwitterProblem> | null;
-};
-
-export type TwitterScheduleCallResponseData = {
-	/** Where the call lives: x (X Calls), or outlook for a Microsoft Outlook calendar the user linked to X, whose calls are changed there. */
-	calendar?: string | null;
-	/** The X call people join; also its join secret. */
-	call_id?: string | null;
-	/** What the call is about. */
-	description?: string | null;
-	/** End of this occurrence (RFC 3339). */
-	end_time?: string | null;
-	/** Unique identifier of the scheduled call: what PUT, DELETE and rsvp take. Calls on linked calendars have none. */
-	id?: string | null;
-	/** Everyone invited, except the organizer. Not set for linked calendars. */
-	invitees?: Array<TwitterScheduleCallResponseDataInvitees> | null;
-	/** Link people open to join the call on X. */
-	join_url?: string | null;
-	/** For a recurring call, this occurrence's original start (RFC 3339): pass it as occurrence_start_time to change, cancel or answer just this occurrence. */
-	occurrence_start_time?: string | null;
-	/** X user id of the call's organizer. */
-	organizer_id?: string | null;
-	/** RFC 5545 RRULE the call repeats by, such as FREQ=WEEKLY;BYDAY=MO. */
-	recurrence?: string | null;
-	/** Start of this occurrence (RFC 3339). */
-	start_time?: string | null;
-	/** scheduled, or cancelled for a cancelled occurrence. */
-	status?: string | null;
-	/** IANA time zone the recurrence follows. */
-	time_zone?: string | null;
-	/** Title of the call. */
-	title?: string | null;
-};
-
-export type TwitterScheduleCallResponseDataInvitees = {
-	/** X user id of the invitee. */
-	id?: string | null;
-	/** accepted, declined, tentative, or none for no answer yet. */
-	response?: string | null;
-};
-
-export type TwitterScheduledCall = {
-	/** Where the call lives: x (X Calls), or outlook for a Microsoft Outlook calendar the user linked to X, whose calls are changed there. */
-	calendar?: string | null;
-	/** The X call people join; also its join secret. */
-	call_id?: string | null;
-	/** What the call is about. */
-	description?: string | null;
-	/** End of this occurrence (RFC 3339). */
-	end_time?: string | null;
-	/** Unique identifier of the scheduled call: what PUT, DELETE and rsvp take. Calls on linked calendars have none. */
-	id?: string | null;
-	invitees?: TwitterScheduledCallInvitees | null;
-	/** Link people open to join the call on X. */
-	join_url?: string | null;
-	/** For a recurring call, this occurrence's original start (RFC 3339): pass it as occurrence_start_time to change, cancel or answer just this occurrence. */
-	occurrence_start_time?: string | null;
-	/** X user id of the call's organizer. */
-	organizer_id?: string | null;
-	/** RFC 5545 RRULE the call repeats by, such as FREQ=WEEKLY;BYDAY=MO. */
-	recurrence?: string | null;
-	/** Start of this occurrence (RFC 3339). */
-	start_time?: string | null;
-	/** scheduled, or cancelled for a cancelled occurrence. */
-	status?: string | null;
-	/** IANA time zone the recurrence follows. */
-	time_zone?: string | null;
-	/** Title of the call. */
-	title?: string | null;
-};
-
-/** Everyone invited, except the organizer. Not set for linked calendars. */
-export type TwitterScheduledCallInvitees = Array<{
-	/** X user id of the invitee. */
-	id?: string | null;
-	/** accepted, declined, tentative, or none for no answer yet. */
-	response?: string | null;
-}>;
 
 export type TwitterSearchCommunitiesResponse = {
 	data?: Array<TwitterCommunity> | null;
@@ -6705,21 +6390,6 @@ export type TwitterTopic = {
 export type TwitterTrend = {
 	trend_name?: string | null;
 	tweet_count?: number | null;
-};
-
-export type TwitterTrendLocation = {
-	/** The country the location is in. Omitted for a location that is not in one country, such as Worldwide. */
-	country?: string | null;
-	/** The two-letter code of the location's country, such as `US`. Omitted when `country` is. */
-	country_code?: string | null;
-	/** The location's name. */
-	name?: string | null;
-	/** The WOEID of the location that contains this one, such as a town's country. Omitted for a location with no parent. */
-	parent_id?: number | null;
-	/** The kind of place: `town`, `country`, or `supername` (Worldwide). Omitted for a location whose kind is not known. */
-	place_type?: string | null;
-	/** The location's WOEID. Pass it to `GET /2/trends/by/woeid/{woeid}`. */
-	woeid?: number | null;
 };
 
 export type TwitterUnarchiveChatConversationResponse = {
@@ -7088,16 +6758,6 @@ export type TwitterUpdateScheduledBroadcastResponseData = {
 	thumbnail_media_id?: string | null;
 	/** Broadcast title / status text. */
 	title?: string | null;
-};
-
-export type TwitterUpdateScheduledCallResponse = {
-	data?: TwitterUpdateScheduledCallResponseData | null;
-	errors?: Array<TwitterProblem> | null;
-};
-
-export type TwitterUpdateScheduledCallResponseData = {
-	/** Whether the scheduled call was changed. */
-	updated?: boolean | null;
 };
 
 export type TwitterUpdateSourceResponse = {
@@ -8193,194 +7853,6 @@ export type TwitterOperationInputs = {
 	};
 	'calls.leave': {
 		id: string;
-	};
-	'calls.scheduled.cancel': {
-		id: string;
-		/** Which occurrences: all (the default without occurrence_start_time), this (the default with it), or this_and_following. */
-		scope?: 'all' | 'this' | 'this_and_following';
-		/** Start of the occurrence that scope this or this_and_following refers to (RFC 3339). */
-		occurrence_start_time?: string;
-		/** Whether invitees get an email about it. Defaults to true. */
-		notify_invitees?: boolean;
-	};
-	'calls.scheduled.create': {
-		/** What the call is about. */
-		description?: string;
-		/** How long the call lasts, in minutes. Defaults to 30; at most 31 days. */
-		duration_minutes?: number;
-		/** X user ids of the people to invite. */
-		invitee_ids?: Array<string>;
-		/** Whether invitees get an email about the call. Defaults to true. */
-		notify_invitees?: boolean;
-		/** RFC 5545 RRULE to repeat the call by, such as FREQ=WEEKLY;BYDAY=MO; the RRULE: prefix is optional. */
-		recurrence?: string;
-		/** When the call starts (RFC 3339); not in the past. */
-		start_time: string;
-		/** IANA time zone the recurrence follows, such as America/Los_Angeles. */
-		time_zone?: string;
-		/** Title invitees see. */
-		title?: string;
-	};
-	'calls.scheduled.get': {
-		id: string;
-		/** A comma separated list of ScheduledCall fields to display. */
-		'scheduled_call.fields'?: Array<
-			| 'calendar'
-			| 'call_id'
-			| 'description'
-			| 'end_time'
-			| 'id'
-			| 'join_url'
-			| 'occurrence_start_time'
-			| 'recurrence'
-			| 'start_time'
-			| 'status'
-			| 'time_zone'
-			| 'title'
-		>;
-		/** A comma separated list of fields to expand. */
-		expansions?: Array<'call_id' | 'invitees' | 'organizer_id'>;
-		/** A comma separated list of Call fields to display. */
-		'call.fields'?: Array<
-			| 'conversation_id'
-			| 'created_at'
-			| 'id'
-			| 'join_policy'
-			| 'join_url'
-			| 'participant_count'
-			| 'title'
-			| 'viewer_may_join'
-		>;
-		/** A comma separated list of User fields to display. */
-		'user.fields'?: Array<
-			| 'active_follower_count'
-			| 'confirmed_email'
-			| 'connection_status'
-			| 'created_at'
-			| 'description'
-			| 'entities'
-			| 'id'
-			| 'is_identity_verified'
-			| 'location'
-			| 'name'
-			| 'org_only'
-			| 'parody'
-			| 'profile_banner_url'
-			| 'profile_image_url'
-			| 'protected'
-			| 'public_metrics'
-			| 'receives_your_chat'
-			| 'receives_your_dm'
-			| 'subscriber_count'
-			| 'subscribes_to_you'
-			| 'subscription'
-			| 'subscription_type'
-			| 'url'
-			| 'username'
-			| 'verified'
-			| 'verified_followers_count'
-			| 'verified_type'
-			| 'withheld'
-		>;
-	};
-	'calls.scheduled.list': {
-		/** Calls still running at this time or starting after it (RFC 3339). Defaults to now. */
-		start_time?: string;
-		/** Calls starting before this time (RFC 3339). Defaults to 24 hours after start_time. */
-		end_time?: string;
-		/** The most calls to return. Defaults to 20. */
-		max_results?: number;
-		/** A comma separated list of ScheduledCall fields to display. */
-		'scheduled_call.fields'?: Array<
-			| 'calendar'
-			| 'call_id'
-			| 'description'
-			| 'end_time'
-			| 'id'
-			| 'join_url'
-			| 'occurrence_start_time'
-			| 'recurrence'
-			| 'start_time'
-			| 'status'
-			| 'time_zone'
-			| 'title'
-		>;
-		/** A comma separated list of fields to expand. */
-		expansions?: Array<'call_id' | 'invitees' | 'organizer_id'>;
-		/** A comma separated list of Call fields to display. */
-		'call.fields'?: Array<
-			| 'conversation_id'
-			| 'created_at'
-			| 'id'
-			| 'join_policy'
-			| 'join_url'
-			| 'participant_count'
-			| 'title'
-			| 'viewer_may_join'
-		>;
-		/** A comma separated list of User fields to display. */
-		'user.fields'?: Array<
-			| 'active_follower_count'
-			| 'confirmed_email'
-			| 'connection_status'
-			| 'created_at'
-			| 'description'
-			| 'entities'
-			| 'id'
-			| 'is_identity_verified'
-			| 'location'
-			| 'name'
-			| 'org_only'
-			| 'parody'
-			| 'profile_banner_url'
-			| 'profile_image_url'
-			| 'protected'
-			| 'public_metrics'
-			| 'receives_your_chat'
-			| 'receives_your_dm'
-			| 'subscriber_count'
-			| 'subscribes_to_you'
-			| 'subscription'
-			| 'subscription_type'
-			| 'url'
-			| 'username'
-			| 'verified'
-			| 'verified_followers_count'
-			| 'verified_type'
-			| 'withheld'
-		>;
-	};
-	'calls.scheduled.respond': {
-		id: string;
-		/** Start of the occurrence that scope this or this_and_following refers to (RFC 3339). */
-		occurrence_start_time?: string;
-		/** The answer to the invitation. */
-		response: 'accepted' | 'declined' | 'tentative';
-		/** Which occurrences of a recurring call: all (the default without occurrence_start_time), this (the default with it), or this_and_following. */
-		scope?: 'all' | 'this' | 'this_and_following';
-	};
-	'calls.scheduled.update': {
-		id: string;
-		/** What the call is about. */
-		description?: string;
-		/** How long the call lasts, in minutes. */
-		duration_minutes?: number;
-		/** Everyone to invite: replaces the invite list. At most 25 of them may be people not invited yet. */
-		invitee_ids?: Array<string>;
-		/** Whether invitees get an email about the change. Defaults to true. */
-		notify_invitees?: boolean;
-		/** Start of the occurrence that scope this or this_and_following refers to (RFC 3339). */
-		occurrence_start_time?: string;
-		/** RFC 5545 RRULE to repeat the call by, such as FREQ=WEEKLY;BYDAY=MO. */
-		recurrence?: string;
-		/** Which occurrences of a recurring call: all (the default without occurrence_start_time), this (the default with it), or this_and_following. */
-		scope?: 'all' | 'this' | 'this_and_following';
-		/** When the call (or the chosen occurrence) starts now (RFC 3339). */
-		start_time?: string;
-		/** IANA time zone the recurrence follows. */
-		time_zone?: string;
-		/** Title invitees see. */
-		title?: string;
 	};
 	'chat.conversations.addKeys': {
 		id: string;
@@ -10489,56 +9961,6 @@ export type TwitterOperationInputs = {
 	'posts.delete': {
 		id: TwitterPostIdInput;
 	};
-	'posts.drafts.create': {
-		/** Card URI parameter. */
-		card_uri?: string;
-		/** Clip of another Post's video to share. Cannot be combined with media, a poll, a card, a quoted Post or a direct message deep link. */
-		clip?: TwitterCreatePostDraftClipInput;
-		/** Community to post the tweet to. */
-		community_id?: string;
-		/** Direct message deep link. */
-		direct_message_deep_link?: string;
-		/** Edit an existing tweet rather than creating a new one. */
-		edit_options?: TwitterCreatePostDraftEditOptionsInput;
-		/** Restrict tweet to super followers. */
-		for_super_followers_only?: boolean;
-		/** Geo location for the tweet. */
-		geo?: TwitterCreatePostDraftGeoInput;
-		/** Disclose that the tweet contains AI-generated media. */
-		made_with_ai?: boolean;
-		/** Media attachments. */
-		media?: TwitterCreatePostDraftMediaInput;
-		/** If true, the tweet is not shown in the public timeline. */
-		nullcast?: boolean;
-		/** Disclose that the tweet is a paid partnership. */
-		paid_partnership?: boolean;
-		/** Poll configuration. */
-		poll?: TwitterCreatePostDraftPollInput;
-		/** Tweet ID to quote. */
-		quote_tweet_id?: string;
-		/** Tweet reply configuration. */
-		reply?: TwitterCreatePostDraftReplyInput;
-		/** Who can reply to this tweet. */
-		reply_settings?:
-			| 'following'
-			| 'mentionedUsers'
-			| 'subscribers'
-			| 'verified';
-		/** Share an exclusive (super-follower) tweet with all followers. */
-		share_with_followers?: boolean;
-		/** Text of the Post. Required unless media is provided. At most 280 characters unless the account has X Premium. */
-		text?: string;
-	};
-	'posts.drafts.delete': {
-		/** The ID of the draft to delete. */
-		id: string;
-	};
-	'posts.drafts.list': {
-		/** The maximum number of drafts to return. */
-		max_results?: number;
-		/** The meta.next_token of the previous page. */
-		pagination_token?: string;
-	};
 	'posts.get': {
 		id: TwitterPostIdInput;
 		/** A comma separated list of Post fields to display. */
@@ -11899,12 +11321,6 @@ export type TwitterOperationInputs = {
 		/** A comma separated list of Trend fields to display. */
 		'trend.fields'?: Array<'trend_name' | 'tweet_count'>;
 	};
-	'trends.locations': {
-		/** A comma separated list of TrendLocation fields to display. */
-		'trend_location.fields'?: Array<
-			'country' | 'country_code' | 'name' | 'parent_id' | 'place_type' | 'woeid'
-		>;
-	};
 	'trends.personalized': {
 		/** A comma separated list of PersonalizedTrend fields to display. */
 		'personalized_trend.fields'?: Array<
@@ -12098,12 +11514,6 @@ export type TwitterOperationInputs = {
 		/** The authenticated user's numeric ID, not `me`: the `id` from Get My User (`GET /2/users/me`). */
 		id: TwitterUserIdInput;
 		tweet_id: TwitterPostIdInput;
-	};
-	'users.bookmarks.folders.create': {
-		/** The authenticated user's numeric ID, not `me`: the `id` from Get My User (`GET /2/users/me`). */
-		id: TwitterUserIdInput;
-		/** Name of the Bookmark folder (1-25 characters). */
-		name: string;
 	};
 	'users.bookmarks.folders.list': {
 		/** The authenticated user's numeric ID, not `me`: the `id` from Get My User (`GET /2/users/me`). */
@@ -14065,12 +13475,6 @@ export type TwitterOperationOutputs = {
 	'calls.get': TwitterGetCallResponse;
 	'calls.join': TwitterJoinCallResponse;
 	'calls.leave': TwitterLeaveCallResponse;
-	'calls.scheduled.cancel': TwitterCancelScheduledCallResponse;
-	'calls.scheduled.create': TwitterScheduleCallResponse;
-	'calls.scheduled.get': TwitterGetScheduledCallResponse;
-	'calls.scheduled.list': TwitterListScheduledCallsResponse;
-	'calls.scheduled.respond': TwitterRespondToScheduledCallResponse;
-	'calls.scheduled.update': TwitterUpdateScheduledCallResponse;
 	'chat.conversations.addKeys': TwitterAddConversationKeysResponse;
 	'chat.conversations.archive': TwitterArchiveChatConversationResponse;
 	'chat.conversations.delete': TwitterDeleteChatConversationResponse;
@@ -14176,9 +13580,6 @@ export type TwitterOperationOutputs = {
 	'posts.counts.recent': TwitterGetPostsCountsRecentResponse;
 	'posts.create': TwitterCreatePostsResponse;
 	'posts.delete': TwitterDeletePostsResponse;
-	'posts.drafts.create': TwitterCreatePostDraftResponse;
-	'posts.drafts.delete': TwitterDeletePostDraftResponse;
-	'posts.drafts.list': TwitterGetPostDraftsResponse;
 	'posts.get': TwitterGetPostsByIdResponse;
 	'posts.getMany': TwitterGetPostsByIdsResponse;
 	'posts.hideReply': TwitterHidePostsReplyResponse;
@@ -14208,7 +13609,6 @@ export type TwitterOperationOutputs = {
 	'spaces.listPosts': TwitterGetSpacesPostsResponse;
 	'spaces.search': TwitterSearchSpacesResponse;
 	'trends.byWoeid': TwitterGetTrendsByWoeidResponse;
-	'trends.locations': TwitterGetTrendsLocationsResponse;
 	'trends.personalized': TwitterGetTrendsPersonalizedTrendsResponse;
 	'usage.credits': TwitterGetUsageCreditsResponse;
 	'usage.get': TwitterGetUsageResponse;
@@ -14219,7 +13619,6 @@ export type TwitterOperationOutputs = {
 	'users.blocking.unblock': TwitterUsersIdUnblockResponse;
 	'users.bookmarks.create': TwitterCreateUsersBookmarkResponse;
 	'users.bookmarks.delete': TwitterDeleteUsersBookmarkResponse;
-	'users.bookmarks.folders.create': TwitterCreateUsersBookmarkFolderResponse;
 	'users.bookmarks.folders.list': TwitterGetUsersBookmarkFoldersResponse;
 	'users.bookmarks.folders.listPosts': TwitterGetUsersBookmarksByFolderIdResponse;
 	'users.bookmarks.list': TwitterGetUsersBookmarksResponse;

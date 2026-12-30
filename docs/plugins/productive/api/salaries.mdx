@@ -1,0 +1,458 @@
+---
+title: "Productive API: Salaries"
+sidebarTitle: "Salaries"
+description: "Productive API reference for Salaries: 5 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`salaries.create`
+
+Add the salary and working hours of a person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.salaries.create({
+	body: {
+		cost: 350000,
+		currency: 'EUR',
+		salary_type_id: 1,
+		working_hours: [8, 8, 8, 8, 8, 0, 0, 8, 8, 8, 8, 8, 0, 0],
+		person_id: '12',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alternating_hours?: boolean,
+  cost: number,
+  currency: string,
+  ended_on?: string | null,
+  note?: string,
+  overhead?: boolean,
+  salary_type_id: 1 | 2 | 3 | 4 | 5,
+  started_on?: string,
+  working_hours: number[],
+  holiday_calendar_id?: string | number | null,
+  person_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    alternating_hours?: boolean | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    default_salary?: boolean | null | null,
+    ended_on?: string | null | null,
+    exchange_date?: string | null | null,
+    exchange_rate?: string | null | null,
+    hourly_rate?: number | string | null,
+    hourly_rate_default?: number | string | null,
+    hourly_rate_normalized?: number | string | null,
+    note?: string | null | null,
+    overhead?: boolean | null | null,
+    salary_type_id?: string | number | null,
+    started_on?: string | null,
+    working_hours?: (number | string | null)[] | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`salaries.get`
+
+Get a salary.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.salaries.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string[]` | No | Linked records to return in full: organization, person, holiday_calendar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    alternating_hours?: boolean | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    default_salary?: boolean | null | null,
+    ended_on?: string | null | null,
+    exchange_date?: string | null | null,
+    exchange_rate?: string | null | null,
+    hourly_rate?: number | string | null,
+    hourly_rate_default?: number | string | null,
+    hourly_rate_normalized?: number | string | null,
+    note?: string | null | null,
+    overhead?: boolean | null | null,
+    salary_type_id?: string | number | null,
+    started_on?: string | null,
+    working_hours?: (number | string | null)[] | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`salaries.list`
+
+List salaries and working hours of people.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.salaries.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: ended_on, id, started_on, after, before, person_id. |
+| `sort` | `string` | No | Field to sort by, with - in front for descending. |
+| `include` | `string[]` | No | Linked records to return in full: organization, person, holiday_calendar. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    alternating_hours?: boolean | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    default_salary?: boolean | null | null,
+    ended_on?: string | null | null,
+    exchange_date?: string | null | null,
+    exchange_rate?: string | null | null,
+    hourly_rate?: number | string | null,
+    hourly_rate_default?: number | string | null,
+    hourly_rate_normalized?: number | string | null,
+    note?: string | null | null,
+    overhead?: boolean | null | null,
+    salary_type_id?: string | number | null,
+    started_on?: string | null,
+    working_hours?: (number | string | null)[] | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`salaries.remove`
+
+Delete a salary.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.salaries.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`salaries.update`
+
+Change the salary or working hours of a person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.salaries.update({
+	id: '120',
+	body: { alternating_hours: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alternating_hours?: boolean,
+  cost?: number,
+  currency?: string,
+  ended_on?: string | null,
+  note?: string,
+  overhead?: boolean,
+  salary_type_id?: 1 | 2 | 3 | 4 | 5,
+  started_on?: string,
+  working_hours?: number[],
+  holiday_calendar_id?: string | number | null,
+  person_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    alternating_hours?: boolean | null,
+    cost?: number | string | null,
+    cost_default?: number | string | null,
+    cost_normalized?: number | string | null,
+    currency?: string | null | null,
+    currency_default?: string | null | null,
+    currency_normalized?: string | null | null,
+    default_salary?: boolean | null | null,
+    ended_on?: string | null | null,
+    exchange_date?: string | null | null,
+    exchange_rate?: string | null | null,
+    hourly_rate?: number | string | null,
+    hourly_rate_default?: number | string | null,
+    hourly_rate_normalized?: number | string | null,
+    note?: string | null | null,
+    overhead?: boolean | null | null,
+    salary_type_id?: string | number | null,
+    started_on?: string | null,
+    working_hours?: (number | string | null)[] | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

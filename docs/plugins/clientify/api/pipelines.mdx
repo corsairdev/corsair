@@ -1,0 +1,552 @@
+---
+title: "Clientify API: Pipelines"
+sidebarTitle: "Pipelines"
+description: "Clientify API reference for Pipelines: 9 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pipelines.create`
+
+Create a pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.pipelines.create({
+	body: { name: 'Renewals' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `user_company` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `stages` | `object[]` | Yes | — |
+| `is_default` | `boolean \| null` | No | — |
+| `user_default` | `boolean \| null` | No | — |
+| `who_can_view` | `number \| string \| null` | No | — |
+| `authorized_users` | `string[] \| null` | No | — |
+| `authorized_roles` | `string[] \| null` | No | — |
+| `authorized_workgroup` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  url?: string | null,
+  id?: number | string | null,
+  pipeline?: string | null,
+  pipeline_desc?: string | null,
+  name?: string | null,
+  position?: number | string | null,
+  probability?: number | string | null,
+  pipeline_id?: number | string | null,
+  stage_required_fields?: {
+    id?: number | string | null,
+    field_name?: string | null,
+    custom_field_detail?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createStage
+
+`pipelines.createStage`
+
+Add a stage to a pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.pipelines.createStage({
+	body: { pipeline: 'https://api-plus.clientify.com/v2/deals/pipelines/3/', name: 'Negotiation', position: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pipeline: string,
+  name: string,
+  position?: number,
+  probability?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `pipeline` | `string \| null` | No | — |
+| `pipeline_desc` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `probability` | `number \| string \| null` | No | — |
+| `pipeline_id` | `number \| string \| null` | No | — |
+| `stage_required_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stage_required_fields full type">
+
+```text
+{
+  id?: number | string | null,
+  field_name?: string | null,
+  custom_field_detail?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pipelines.delete`
+
+Delete a pipeline. Clientify does not say what happens to its deals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.pipelines.delete({ pipeline_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `number \| string` | Yes | A unique integer value identifying this deal pipeline. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteStage
+
+`pipelines.deleteStage`
+
+Delete a stage of a pipeline. In the app Clientify asks which stage its deals go to. The API has no field for that and does not say what happens to them, so move the deals with deals.move first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.pipelines.deleteStage({ stage_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stage_id` | `number \| string` | Yes | A unique integer value identifying this deal pipeline stage. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`pipelines.get`
+
+Read one pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.pipelines.get({ pipeline_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `number \| string` | Yes | A unique integer value identifying this deal pipeline. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `user_company` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `stages` | `object[] \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `user_default` | `boolean \| null` | No | — |
+| `who_can_view` | `number \| string \| null` | No | — |
+| `authorized_users` | `string[] \| null` | No | — |
+| `authorized_roles` | `string[] \| null` | No | — |
+| `authorized_workgroup` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  url?: string | null,
+  id?: number | string | null,
+  pipeline?: string | null,
+  pipeline_desc?: string | null,
+  name?: string | null,
+  position?: number | string | null,
+  probability?: number | string | null,
+  pipeline_id?: number | string | null,
+  stage_required_fields?: {
+    id?: number | string | null,
+    field_name?: string | null,
+    custom_field_detail?: JsonValue | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pipelines.list`
+
+List the pipelines.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.pipelines.list({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string | null,
+  id?: number | string | null,
+  user_company?: JsonValue | null,
+  name?: string | null,
+  stages?: {
+    url?: string | null,
+    id?: number | string | null,
+    pipeline?: string | null,
+    pipeline_desc?: string | null,
+    name?: string | null,
+    position?: number | string | null,
+    probability?: number | string | null,
+    pipeline_id?: number | string | null,
+    stage_required_fields?: {
+      id?: number | string | null,
+      field_name?: string | null,
+      custom_field_detail?: JsonValue | null
+    }[] | null
+  }[] | null,
+  is_default?: boolean | null,
+  user_default?: boolean | null,
+  who_can_view?: number | string | null,
+  authorized_users?: string[] | null,
+  authorized_roles?: string[] | null,
+  authorized_workgroup?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStages
+
+`pipelines.listStages`
+
+List the stages of the pipelines, with their chance of winning.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.pipelines.listStages({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `pipeline_id` | `number \| string` | No | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string | null,
+  id?: number | string | null,
+  pipeline?: string | null,
+  pipeline_desc?: string | null,
+  name?: string | null,
+  position?: number | string | null,
+  probability?: number | string | null,
+  pipeline_id?: number | string | null,
+  stage_required_fields?: {
+    id?: number | string | null,
+    field_name?: string | null,
+    custom_field_detail?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pipelines.update`
+
+Rename a pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.pipelines.update({
+	pipeline_id: 101,
+	body: { name: 'Renewals 2027' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `number \| string` | Yes | A unique integer value identifying this deal pipeline. |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `user_company` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `stages` | `object[]` | Yes | — |
+| `is_default` | `boolean \| null` | No | — |
+| `user_default` | `boolean \| null` | No | — |
+| `who_can_view` | `number \| string \| null` | No | — |
+| `authorized_users` | `string[] \| null` | No | — |
+| `authorized_roles` | `string[] \| null` | No | — |
+| `authorized_workgroup` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  url?: string | null,
+  id?: number | string | null,
+  pipeline?: string | null,
+  pipeline_desc?: string | null,
+  name?: string | null,
+  position?: number | string | null,
+  probability?: number | string | null,
+  pipeline_id?: number | string | null,
+  stage_required_fields?: {
+    id?: number | string | null,
+    field_name?: string | null,
+    custom_field_detail?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStage
+
+`pipelines.updateStage`
+
+Change the name, order or chance of winning of a stage.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.pipelines.updateStage({
+	stage_id: 101,
+	body: { name: 'Final offer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stage_id` | `number \| string` | Yes | A unique integer value identifying this deal pipeline stage. |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  position?: number,
+  probability?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `pipeline` | `string \| null` | No | — |
+| `pipeline_desc` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `probability` | `number \| string \| null` | No | — |
+| `pipeline_id` | `number \| string \| null` | No | — |
+| `stage_required_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stage_required_fields full type">
+
+```text
+{
+  id?: number | string | null,
+  field_name?: string | null,
+  custom_field_detail?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

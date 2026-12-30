@@ -1,0 +1,906 @@
+---
+title: "Dribbble API reference"
+sidebarTitle: "API"
+description: "API reference for the Dribbble plugin in Corsair: every `dribbble.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Attachments
+
+### create
+
+`attachments.create`
+
+Attach a file up to 10 MiB to a shot. Dribbble processes the attachment asynchronously.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dribbble.api.attachments.create({ shot: 471756, file: 'https://cdn.dribbble.com/users/1/screenshots/471756/sasquatch.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shot` | `number` | Yes | — |
+| `file` | `string \| object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    location?: string | null,
+    shotId?: number | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`attachments.delete`
+
+Delete an attachment from a shot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dribbble.api.attachments.delete({ shot: 471756, id: 206165 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shot` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    location?: string | null,
+    shotId?: number | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### create
+
+`jobs.create`
+
+Create a Dribbble job with a partner token. Setting active publishes the listing immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dribbble.api.jobs.create({
+	organization_name: 'Dribbble',
+	title: 'Product Designer',
+	location: 'Anywhere',
+	link_to_apply: 'https://dribbble.com/jobs',
+	description: '<p>Design the next portfolio experience.</p>',
+	active: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_name` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `location` | `string` | Yes | — |
+| `link_to_apply` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `active` | `boolean` | No | — |
+| `team` | `string \| number \| null` | No | — |
+| `category` | `Graphic Designer \| UI/UX Designer \| Mobile Designer \| Web Designer \| Product Designer \| Creative Director \| Art Director \| Interaction Designer \| Motion Designer \| Illustrator \| Animator \| Brand Designer \| Mobile Developer \| Front-end Developer \| Other \| null` | No | — |
+| `role_type` | `full-time \| part-time \| freelance \| contract \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `instagram` | `string \| null` | No | — |
+| `facebook` | `string \| null` | No | — |
+| `onsite_or_remote` | `boolean` | No | — |
+| `onsite_only` | `boolean` | No | — |
+| `remote_only` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    title?: string | null,
+    active?: boolean | null,
+    url?: string | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`jobs.get`
+
+Get one job listing. This endpoint requires a Dribbble partner token.
+
+**Risk:** `read`
+
+```ts
+await corsair.dribbble.api.jobs.get({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    title?: string | null,
+    active?: boolean | null,
+    url?: string | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`jobs.update`
+
+Edit a partner job listing. Changing active can publish or remove it from search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dribbble.api.jobs.update({
+	id: 3,
+	link_to_apply: 'https://dribbble.com/jobs',
+	description: '<p>Design the next portfolio experience.</p>',
+	active: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `organization_name` | `string` | No | — |
+| `title` | `string` | No | — |
+| `location` | `string` | No | — |
+| `link_to_apply` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `active` | `boolean` | No | — |
+| `team` | `string \| number \| null` | No | — |
+| `category` | `Graphic Designer \| UI/UX Designer \| Mobile Designer \| Web Designer \| Product Designer \| Creative Director \| Art Director \| Interaction Designer \| Motion Designer \| Illustrator \| Animator \| Brand Designer \| Mobile Developer \| Front-end Developer \| Other \| null` | No | — |
+| `role_type` | `full-time \| part-time \| freelance \| contract \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `instagram` | `string \| null` | No | — |
+| `facebook` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    title?: string | null,
+    active?: boolean | null,
+    url?: string | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Projects
+
+### create
+
+`projects.create`
+
+Create a portfolio project.
+
+**Risk:** `write`
+
+```ts
+await corsair.dribbble.api.projects.create({ name: 'Web Standards Sherpa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    shots_count?: number | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`projects.delete`
+
+Delete a portfolio project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dribbble.api.projects.delete({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    shots_count?: number | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`projects.list`
+
+Page through the authenticated user’s projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.dribbble.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    shots_count?: number | null
+  }[],
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`projects.update`
+
+Update a project’s name or description.
+
+**Risk:** `write`
+
+```ts
+await corsair.dribbble.api.projects.update({ id: 3, name: 'Web Standards Sherpa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    shots_count?: number | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Shots
+
+### create
+
+`shots.create`
+
+Upload and publish a shot, or schedule its publication. Use a GIF, JPG, or PNG at 400 by 300 or 800 by 600 pixels, up to 8 MiB. Poll shots.get with the returned shotId after the upload is accepted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dribbble.api.shots.create({
+	image: 'https://cdn.dribbble.com/users/1/screenshots/471756/sasquatch.png',
+	title: 'Sasquatch',
+	tags: ['sasquatch'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string \| object` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `low_profile` | `boolean` | No | — |
+| `scheduled_for` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `team_id` | `number` | No | — |
+| `rebound_source_id` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    location?: string | null,
+    shotId?: number | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`shots.delete`
+
+Permanently delete a shot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dribbble.api.shots.delete({ id: 471756 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    title?: string | null,
+    description?: string | null,
+    images?: Record<string, string | null> | null,
+    attachments?: {
+      id?: number | null,
+      url?: string | null
+    }[] | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`shots.get`
+
+Fetch a shot owned by the currently authenticated user, including its attachments and publishing details.
+
+**Risk:** `read`
+
+```ts
+await corsair.dribbble.api.shots.get({ id: 471756 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    title?: string | null,
+    description?: string | null,
+    images?: Record<string, string | null> | null,
+    attachments?: {
+      id?: number | null,
+      url?: string | null
+    }[] | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`shots.list`
+
+Page through the authenticated user’s shots.
+
+**Risk:** `read`
+
+```ts
+await corsair.dribbble.api.shots.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    title?: string | null,
+    description?: string | null,
+    images?: Record<string, string | null> | null,
+    attachments?: {
+      id?: number | null,
+      url?: string | null
+    }[] | null
+  }[],
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`shots.update`
+
+Edit a shot. Sending tags replaces the existing tag set. Send an empty team_id to remove the team association.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dribbble.api.shots.update({
+	id: 471756,
+	title: 'Sasquatch',
+	tags: ['sasquatch'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `low_profile` | `boolean` | No | — |
+| `scheduled_for` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `team_id` | `number \| ""` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    title?: string | null,
+    description?: string | null,
+    images?: Record<string, string | null> | null,
+    attachments?: {
+      id?: number | null,
+      url?: string | null
+    }[] | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### getCurrent
+
+`users.getCurrent`
+
+Read the currently authenticated user, their teams, and whether they can publish shots.
+
+**Risk:** `read`
+
+```ts
+await corsair.dribbble.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | null,
+    name?: string | null,
+    login?: string | null,
+    can_upload_shot?: boolean | null
+  },
+  pagination?: {
+    nextPage?: number,
+    previousPage?: number
+  }
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

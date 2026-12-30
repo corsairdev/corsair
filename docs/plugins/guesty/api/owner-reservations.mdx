@@ -1,0 +1,158 @@
+---
+title: "Guesty API: Owner Reservations"
+sidebarTitle: "Owner Reservations"
+description: "Guesty API reference for Owner Reservations: 1 `guesty.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createConfirmed
+
+`ownerReservations.createConfirmed`
+
+Book a confirmed stay for an owner. It blocks the dates at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.ownerReservations.createConfirmed({
+	body: {
+		checkInDateLocalized: '2021-01-01',
+		checkOutDateLocalized: '2021-01-02',
+		listingId: '5f92cbf10cf217478ba93561',
+		source: 'owner',
+		creationInfo: {
+			owner: { _id: '5f92cbf10cf217478ba93532' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  checkInDateLocalized: string,
+  checkOutDateLocalized: string,
+  listingId: number | string,
+  guestId?: number | string,
+  guest?: {
+    firstName: string,
+    lastName: string,
+    phones: string[],
+    email: string,
+    address?: {
+      street?: string,
+      zipCode?: string,
+      city?: string,
+      state?: string,
+      country?: string,
+      countryCode?: string
+    },
+    preferredLanguage?: string
+  },
+  numberOfGuests?: {
+    numberOfChildren?: number,
+    numberOfInfants?: number,
+    numberOfPets?: number,
+    numberOfAdults?: number
+  },
+  source: owner | owner-guest,
+  guestsCount?: number,
+  notes?: {
+    other?: string,
+    cleaning?: string,
+    guest?: string,
+    specialRequests?: string,
+    keyCode?: string,
+    doneBy?: string
+  },
+  creationInfo: {
+    owner: {
+      _id: number | string,
+      fullName?: string,
+      email?: string,
+      phone?: string,
+      locale?: string
+    }
+  },
+  bookingDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `quoteId` | `number \| string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `guestId` | `number \| string \| null` | No | — |
+| `numberOfGuests` | `object \| null` | No | — |
+| `creationTime` | `string \| null` | No | — |
+| `bookingDate` | `string \| null` | No | — |
+| `reservedExpiresAt` | `string \| null` | No | — |
+| `checkInDate` | `string \| null` | No | — |
+| `checkOutDate` | `string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `unitId` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `guestsCount` | `number \| string \| null` | No | — |
+| `guests` | `object[] \| null` | No | — |
+| `creationInfo` | `JsonValue \| null` | No | — |
+| `propertyLock` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="numberOfGuests full type">
+
+```text
+{
+  numberOfChildren?: number | string | null,
+  numberOfInfants?: number | string | null,
+  numberOfPets?: number | string | null,
+  numberOfAdults?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guests full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  assignedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="propertyLock full type">
+
+```text
+{
+  locked?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

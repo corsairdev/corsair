@@ -1,6 +1,7 @@
 import type { CorsairDatabase } from '../../db/kysely/database';
 import type { HubConfig } from '../../hub';
 import type { ManagedPricingFailedWhen } from '../../hub/contracts/managed-pricing-api';
+import { noteManagedCharge } from '../../hub/managed-charges';
 import type { ManagedPricingCall } from '../../hub/managed-pricing-auth';
 import {
 	answeredFailed,
@@ -24,6 +25,7 @@ import { throwAuthMissingEndpointError } from '../auth/auth-missing-message';
 import { AuthMissingError } from '../auth/errors/auth-missing';
 import { CorsairKekMissingError } from '../auth/errors/kek-missing';
 import { ReconnectRequiredError } from '../auth/errors/reconnect-required';
+import { withCallAccounts } from '../call-accounts';
 import type { EndpointManualConfig } from '../config/manual-connect';
 import { recordConnectRequestBestEffort } from '../connect-request/store';
 import type { CorsairErrorHandler } from '../errors';
@@ -32,6 +34,7 @@ import type { AccountNames } from '../permissions';
 import {
 	accountMode,
 	activeMode,
+	approvalTokenIsDelivered,
 	assertReadonlyAllowed,
 	enforcePermission,
 	evaluatePermission,
@@ -41,6 +44,7 @@ import {
 	stricterMode,
 	stricterPolicy,
 	strictestMode,
+	takeHeldCall,
 } from '../permissions';
 import { PermissionRequiredError } from '../permissions/errors/permission-required';
 import type {
@@ -64,6 +68,21 @@ function managedPricingCacheFor(pluginId: string): object {
 		managedPricingCacheByPlugin.set(pluginId, cache);
 	}
 	return cache;
+}
+
+// Auth errors raiseAuthError has already handled. Each binding has its own
+// authErrorRaised flag, so a nested call into the same plugin (an after hook,
+// or one endpoint calling another) would mint a second connect link and
+// report the connection unverified again. If that second session request
+// failed, the caller would get connectUrl: null instead of the inner link.
+// The set is shared by every binding. Both the error that came in and the
+// one raiseAuthError throws are recorded.
+const handledAuthErrors = new WeakSet<object>();
+
+function markHandledAuthError(error: unknown): void {
+	if (typeof error === 'object' && error !== null) {
+		handledAuthErrors.add(error);
+	}
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -177,7 +196,7 @@ export function bindEndpointsRecursively({
 
 			const operationPath = [...currentPath, key].join('.');
 
-			const boundFn = async (args: unknown = {}) => {
+			const runCall = async (args: unknown = {}) => {
 				const endpointMetaEntry = endpointMeta?.[operationPath];
 
 				// Who the call is for, looked up only when some mode is set per account.
@@ -207,7 +226,15 @@ export function bindEndpointsRecursively({
 				}
 
 				// ── Permission guard ────────────────────────────────────────────────────────────────
-				let onPermissionComplete: (() => Promise<void>) | undefined;
+				// The approval this call runs on, if any. Every way the call can end
+				// below completes or settles it. One left out would not reopen the
+				// approval: the record stays taken, and a later call asks again.
+				let approval = takeHeldCall({
+					pluginId,
+					endpointPath: operationPath,
+					tenantId: tenantId ?? 'default',
+					args,
+				});
 				// A mode only tightens, so a caller naming one cannot relax what the
 				// server configured.
 				const callerMode = activeMode(pluginId, names);
@@ -240,7 +267,7 @@ export function bindEndpointsRecursively({
 					const {
 						result: permResult,
 						reason: permReason,
-						onComplete,
+						claim,
 						token: permToken,
 						id: permId,
 						expiresAt: permExpiresAt,
@@ -258,6 +285,12 @@ export function bindEndpointsRecursively({
 							: undefined,
 						tenantId,
 						approvalMode: permissionsOptions?.mode,
+						approvalHeld: approval !== undefined,
+						logToken: !approvalTokenIsDelivered({
+							permissionsOptions,
+							manual: manualConfig,
+							hub: hubConfig,
+						}),
 					});
 					if (permResult === 'blocked') {
 						let msg: string;
@@ -270,6 +303,8 @@ export function bindEndpointsRecursively({
 								: `Action '${operationPath}' is blocked by the permission policy. Update the corsair config to allow it.`;
 						} else if (permReason === 'timeout') {
 							msg = `Action '${operationPath}' timed out waiting for approval.`;
+						} else if (permReason === 'used') {
+							msg = `Action '${operationPath}' was approved once, and an identical call is already using that approval. Check that call's result before asking to run it again.`;
 						} else if (permToken && permId) {
 							msg = await resolveAsyncApprovalMessage({
 								permissionsOptions,
@@ -297,12 +332,13 @@ export function bindEndpointsRecursively({
 						const errReason =
 							permReason === 'denied' ||
 							permReason === 'policy' ||
-							permReason === 'timeout'
+							permReason === 'timeout' ||
+							permReason === 'used'
 								? permReason
 								: 'pending';
 						throw new PermissionRequiredError(msg, errReason);
 					}
-					onPermissionComplete = onComplete;
+					approval ??= claim;
 				}
 
 				const call = async (
@@ -313,6 +349,8 @@ export function bindEndpointsRecursively({
 					try {
 						return await value(callCtx, callArgs);
 					} catch (error) {
+						// Reading twice does no harm, so a read that failed may run again.
+						if (endpointMetaEntry?.riskLevel !== 'read') approval?.threw(error);
 						if (error instanceof Error) {
 							const retryStrategy = await handleCorsairError(
 								error,
@@ -493,6 +531,31 @@ export function bindEndpointsRecursively({
 				// is reported as an unverified connection, and its connect link is
 				// recorded for the connect dialog. Anything else is rethrown as is.
 				// unknown: err is a caught value, from a keyBuilder or a refresh.
+				// Set once raiseAuthError has handled an auth failure in this call. A
+				// failed _refreshAuth, from core's 401 retry or called by the endpoint
+				// itself, already went through it, and the error it threw then reaches
+				// the endpoint catch below. Handling it again would report the
+				// connection a second time and mint another connect link. A nested
+				// call has its own flag; handledAuthErrors covers that.
+				let authErrorRaised = false;
+				// An AuthMissingError from another plugin's endpoint, called by this
+				// one or its hooks, was already handled by that plugin's binding.
+				const isOwnAuthError = (error: AuthMissingError): boolean =>
+					error.pluginId === pluginId;
+				// An endpoint may catch the enriched refresh error and throw a new
+				// AuthMissingError for this plugin. The flag already stops a second
+				// enrich in this binding. The new object is not in the set, so an
+				// enclosing binding would mint another link. Record it, and still
+				// rethrow it unchanged.
+				const markRethrownAuthError = (error: unknown): void => {
+					if (
+						authErrorRaised &&
+						error instanceof AuthMissingError &&
+						isOwnAuthError(error)
+					) {
+						markHandledAuthError(error);
+					}
+				};
 				const raiseAuthError = async (err: unknown): Promise<never> => {
 					// Hub already minted a scoped connect link and put it on the typed
 					// error — report the connection unverified and rethrow it intact.
@@ -515,9 +578,15 @@ export function bindEndpointsRecursively({
 							encryptDataAtRest,
 							kek: encryptDataAtRest ? kek : undefined,
 						});
+						markHandledAuthError(err);
 						throw err;
 					}
 					if (err instanceof AuthMissingError) {
+						authErrorRaised = true;
+						// The catch below sees whatever this throws, which is a new
+						// object. Record the original too, so either one is skipped
+						// by a nested binding of this plugin.
+						markHandledAuthError(err);
 						if (plugin && hubConfig) {
 							reportPluginConnectionStatusFromBinding({
 								hub: hubConfig,
@@ -532,7 +601,7 @@ export function bindEndpointsRecursively({
 						// A caller that can't show a link gets none: minting one would only
 						// use up the environment's hourly links on Hub.
 						if (connectLinks === false) {
-							throw new AuthMissingError(
+							const replacement = new AuthMissingError(
 								err.pluginId,
 								err.authType,
 								err.message,
@@ -542,6 +611,8 @@ export function bindEndpointsRecursively({
 									reason: err.reason,
 								},
 							);
+							markHandledAuthError(replacement);
+							throw replacement;
 						}
 						// throwAuthMissingEndpointError mints the scoped link and rethrows
 						// the enriched error; capture that link for the connect dialog.
@@ -558,6 +629,7 @@ export function bindEndpointsRecursively({
 								multiTenancy,
 							});
 						} catch (enriched) {
+							markHandledAuthError(enriched);
 							if (enriched instanceof AuthMissingError) {
 								await recordConnectRequestBestEffort(database, {
 									tenantId: enriched.tenantId ?? tenantId,
@@ -570,6 +642,7 @@ export function bindEndpointsRecursively({
 							throw enriched;
 						}
 					}
+					markHandledAuthError(err);
 					throw err;
 				};
 				try {
@@ -607,12 +680,23 @@ export function bindEndpointsRecursively({
 						}
 						key = resolved.apiKey;
 						meteredCall = resolved.call;
+						// Charged now: Corsair Cloud's runtime keeps the key, so a call its
+						// script's time limit cuts off can be given back exactly. A job's
+						// status read and a call scoped to a job take no charge of their own
+						// (the job's start holds it), so there is none to tell of.
+						if (
+							managedJob?.role !== 'status' &&
+							managedJob?.role !== 'scoped'
+						) {
+							noteManagedCharge(resolved.call);
+						}
 						usagePath = resolved.usagePath;
 						failedWhen = resolved.failedWhen;
 					} else if (keyBuilder) {
 						key = await keyBuilder(endpointCtx, 'endpoint');
 					}
 				} catch (err) {
+					await approval?.settle();
 					await raiseAuthError(err);
 				}
 
@@ -671,11 +755,25 @@ export function bindEndpointsRecursively({
 					// caller gets an error, so the call is refunded like any other.
 					try {
 						res = await callWithAuthRetry({ ...endpointCtx, key }, args);
+						approval?.spend();
 						readAnswer(res);
 						await reportJob(args, res);
-						await onPermissionComplete?.();
+						await approval?.complete();
 					} catch (error) {
+						await approval?.settle();
 						await reportIfCharged(error);
+						// The endpoint found the stored credentials missing or revoked after
+						// the call: mint a connect link and mark the connection unverified,
+						// as the keyBuilder path does.
+						markRethrownAuthError(error);
+						if (
+							!authErrorRaised &&
+							error instanceof AuthMissingError &&
+							isOwnAuthError(error) &&
+							!handledAuthErrors.has(error)
+						) {
+							await raiseAuthError(error);
+						}
 						throw error;
 					}
 					await saveResult(args, res);
@@ -707,6 +805,7 @@ export function bindEndpointsRecursively({
 								passToAfter: undefined,
 							};
 					if (beforeResult.continue === false) {
+						await approval?.settle();
 						// Charged for a call the hook then stopped: nothing ran.
 						await reportIfCharged(new Error('Stopped by a before hook'));
 						return;
@@ -729,6 +828,7 @@ export function bindEndpointsRecursively({
 					}
 					sentArgs = beforeResult.args;
 					res = await callWithAuthRetry(beforeResult.ctx, beforeResult.args);
+					approval?.spend();
 					readAnswer(res);
 					await reportJob(beforeResult.args, res);
 					await endpointHooks.after?.(
@@ -736,9 +836,22 @@ export function bindEndpointsRecursively({
 						res,
 						beforeResult.passToAfter,
 					);
-					await onPermissionComplete?.();
+					await approval?.complete();
 				} catch (error) {
+					await approval?.settle();
 					await reportIfCharged(error);
+					// The endpoint found the stored credentials missing or revoked after
+					// the call: mint a connect link and mark the connection unverified,
+					// as the keyBuilder path does.
+					markRethrownAuthError(error);
+					if (
+						!authErrorRaised &&
+						error instanceof AuthMissingError &&
+						isOwnAuthError(error) &&
+						!handledAuthErrors.has(error)
+					) {
+						await raiseAuthError(error);
+					}
 					throw error;
 				}
 				await saveResult(sentArgs, res);
@@ -756,6 +869,12 @@ export function bindEndpointsRecursively({
 				}
 				return res;
 			};
+			// One call, one account: its key and its stored data resolve together.
+			// Only a call that changes something may go to a default account.
+			const useDefault =
+				(endpointMeta?.[operationPath]?.riskLevel ?? 'write') !== 'read';
+			const boundFn = (args: unknown = {}) =>
+				withCallAccounts(() => runCall(args), { useDefault });
 
 			tree[key] = boundFn;
 		} else if (value && typeof value === 'object') {

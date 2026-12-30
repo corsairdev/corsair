@@ -1,0 +1,1835 @@
+{
+  "source": "https://api.savvycal.com/v1/spec",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "events.cancel",
+      "method": "POST",
+      "path": "/v1/events/{event_id}/cancel",
+      "tag": "Events",
+      "summary": "Cancel event",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Event ID or UUID",
+            "x-corsair-in": "path"
+          },
+          "cancel_reason": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["event_id"]
+      },
+      "output": {
+        "$ref": "SingleEventResponse"
+      }
+    },
+    {
+      "id": "events.create",
+      "method": "POST",
+      "path": "/v1/links/{link_id}/events",
+      "tag": "Events",
+      "summary": "Create event",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "display_name": {
+            "description": "The scheduler's full name. Required unless the scheduling link asks for first and last name separately.",
+            "type": "string"
+          },
+          "email": {
+            "description": "The scheduler's email address.",
+            "format": "email",
+            "type": "string"
+          },
+          "end_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fields": {
+            "description": "The scheduler's answers to the scheduling link's custom fields. Get the fields from the [Get a scheduling link](/developers/v1/api/get-scheduling-link) endpoint. Answer `short_text`, `long_text`, `url`, and `hidden` fields with `value`. Answer `checkboxes`, `radios`, and `select` fields with `options`, picked from the field's `options`. To select one option, you can instead put that option's exact text in `value`.",
+            "items": {
+              "properties": {
+                "id": {
+                  "description": "The field ID, as returned by the scheduling link.",
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "options": {
+                  "description": "The selected options for a `checkboxes`, `radios`, or `select` field. Pass one option for `radios` and `select`.",
+                  "items": {
+                    "$ref": "FieldOption"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "enum": [
+                    "short_text",
+                    "long_text",
+                    "checkboxes",
+                    "radios",
+                    "select",
+                    "url",
+                    "hidden"
+                  ],
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The answer for a `short_text`, `long_text`, `url`, or `hidden` field. For a `checkboxes`, `radios`, or `select` field sent without `options`, the exact text of the one option to select.",
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": ["id", "type", "label"],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "first_name": {
+            "description": "The scheduler's first name. Required when the scheduling link asks for first and last name separately. Ignored on other links.",
+            "type": "string"
+          },
+          "last_name": {
+            "description": "The scheduler's last name. Required when the scheduling link asks for first and last name separately. Ignored on other links.",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "phone_number": {
+            "description": "The scheduler's phone number, formatted like `+15555555555` (optional unless \"Always gather phone number\" is enabled in the scheduling link settings).",
+            "nullable": true,
+            "type": "string"
+          },
+          "start_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "time_zone": {
+            "description": "The scheduler's local Olson time zone.",
+            "type": "string"
+          }
+        },
+        "required": ["link_id", "email", "start_at", "end_at", "time_zone"]
+      },
+      "output": {
+        "$ref": "SingleEventResponse"
+      }
+    },
+    {
+      "id": "events.get",
+      "method": "GET",
+      "path": "/v1/events/{event_id}",
+      "tag": "Events",
+      "summary": "Get event",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Event ID or UUID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["event_id"]
+      },
+      "output": {
+        "$ref": "SingleEventResponse"
+      }
+    },
+    {
+      "id": "events.list",
+      "method": "GET",
+      "path": "/v1/events",
+      "tag": "Events",
+      "summary": "List events",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Returns the entries after this cursor, from `metadata.after` in a previous response.",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Returns the entries before this cursor, from `metadata.before` in a previous response.",
+            "x-corsair-in": "query"
+          },
+          "state": {
+            "enum": [
+              "all",
+              "any",
+              "confirmed",
+              "canceled",
+              "awaiting_reschedule",
+              "awaiting_checkout",
+              "checkout_expired",
+              "awaiting_approval",
+              "declined",
+              "tentative"
+            ],
+            "type": "string",
+            "description": "`tentative` matches `awaiting_checkout`, `awaiting_approval`, and `awaiting_reschedule` events. `canceled` matches `canceled` and `declined` events. `all` and `any` match every state. Defaults to `awaiting_approval` when the current user has events awaiting their approval, and `confirmed` otherwise.",
+            "x-corsair-in": "query"
+          },
+          "period": {
+            "default": "upcoming",
+            "enum": ["past", "upcoming", "fixed", "all"],
+            "type": "string",
+            "description": "`fixed` matches events that overlap the dates from `from` through `until`, and applies no time filter unless both are given.",
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "format": "date",
+            "type": "string",
+            "description": "The first date of the range, from the start of the day in `time_zone` (when `period` is `fixed`).",
+            "x-corsair-in": "query"
+          },
+          "until": {
+            "format": "date",
+            "type": "string",
+            "description": "The last date of the range, through the end of the day in `time_zone` (when `period` is `fixed`).",
+            "x-corsair-in": "query"
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "The IANA time zone ID for the `from` and `until` dates. Defaults to the current user's time zone, which also applies when the ID is unknown.",
+            "x-corsair-in": "query"
+          },
+          "q": {
+            "type": "string",
+            "description": "Search text. Matches the event summary, description, link name and description, and attendee names and emails.",
+            "x-corsair-in": "query"
+          },
+          "direction": {
+            "default": "asc",
+            "enum": ["asc", "desc"],
+            "type": "string",
+            "description": "Sort direction by start time.",
+            "x-corsair-in": "query"
+          },
+          "attendance": {
+            "default": "attending",
+            "enum": ["attending", "any"],
+            "type": "string",
+            "description": "`attending` matches events the current user attends. `any` matches every event the user can access.",
+            "x-corsair-in": "query"
+          },
+          "link": {
+            "default": "any",
+            "type": "string",
+            "description": "A link ID, or `any` for every link.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "EventListResponse"
+      }
+    },
+    {
+      "id": "links.create",
+      "method": "POST",
+      "path": "/v1/links",
+      "tag": "Scheduling Links",
+      "summary": "Create personal scheduling link",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "description": "The short description visible on the scheduling link.",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "private_name": {
+            "description": "The private name of the link (not visible to schedulers).",
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "description": "The URL slug for the link. Letters, numbers, and dashes only, and unique within the scope. A random slug is generated when omitted.",
+            "type": "string"
+          },
+          "type": {
+            "default": "recurring",
+            "description": "Either `recurring` for Multi-Use links, or `single` for Single-Use links.",
+            "enum": ["recurring", "single"],
+            "type": "string"
+          }
+        },
+        "required": ["name"]
+      },
+      "output": {
+        "$ref": "SingleLinkResponse"
+      }
+    },
+    {
+      "id": "links.createInScope",
+      "method": "POST",
+      "path": "/v1/scopes/{scope_slug}/links",
+      "tag": "Scheduling Links",
+      "summary": "Create a scheduling link",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "scope_slug": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A scope slug, such as `acme-inc`, or `personal` for the current user's personal scope",
+            "x-corsair-in": "path"
+          },
+          "description": {
+            "description": "The short description visible on the scheduling link.",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "private_name": {
+            "description": "The private name of the link (not visible to schedulers).",
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "description": "The URL slug for the link. Letters, numbers, and dashes only, and unique within the scope. A random slug is generated when omitted.",
+            "type": "string"
+          },
+          "type": {
+            "default": "recurring",
+            "description": "Either `recurring` for Multi-Use links, or `single` for Single-Use links.",
+            "enum": ["recurring", "single"],
+            "type": "string"
+          }
+        },
+        "required": ["scope_slug", "name"]
+      },
+      "output": {
+        "$ref": "SingleLinkResponse"
+      }
+    },
+    {
+      "id": "links.delete",
+      "method": "DELETE",
+      "path": "/v1/links/{link_id}",
+      "tag": "Scheduling Links",
+      "summary": "Delete a scheduling link",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["link_id"]
+      },
+      "output": {
+        "$ref": "SingleLinkResponse"
+      }
+    },
+    {
+      "id": "links.duplicate",
+      "method": "POST",
+      "path": "/v1/links/{link_id}/duplicate",
+      "tag": "Scheduling Links",
+      "summary": "Duplicate a scheduling link",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["link_id"]
+      },
+      "output": {
+        "$ref": "SingleLinkResponse"
+      }
+    },
+    {
+      "id": "links.get",
+      "method": "GET",
+      "path": "/v1/links/{link_id}",
+      "tag": "Scheduling Links",
+      "summary": "Get a scheduling link",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["link_id"]
+      },
+      "output": {
+        "$ref": "SingleLinkResponse"
+      }
+    },
+    {
+      "id": "links.list",
+      "method": "GET",
+      "path": "/v1/links",
+      "tag": "Scheduling Links",
+      "summary": "List scheduling links",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Returns the entries after this cursor, from `metadata.after` in a previous response.",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Returns the entries before this cursor, from `metadata.before` in a previous response.",
+            "x-corsair-in": "query"
+          },
+          "state": {
+            "enum": ["active", "pending", "disabled", "archived"],
+            "type": "string",
+            "description": "Without a state, returns `active`, `pending`, and `disabled` links.",
+            "x-corsair-in": "query"
+          },
+          "scope": {
+            "default": "any",
+            "type": "string",
+            "description": "A scope ID, or `any` for every scope. A value that isn't the ID of an active scope returns a `400`.",
+            "x-corsair-in": "query"
+          },
+          "q": {
+            "type": "string",
+            "description": "Search text. Each word must match the link's name, private name, description, slug, or scope slug.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "LinkListResponse"
+      }
+    },
+    {
+      "id": "links.toggle",
+      "method": "POST",
+      "path": "/v1/links/{link_id}/toggle",
+      "tag": "Scheduling Links",
+      "summary": "Toggle link state",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["link_id"]
+      },
+      "output": {
+        "$ref": "SingleLinkResponse"
+      }
+    },
+    {
+      "id": "links.update",
+      "method": "PATCH",
+      "path": "/v1/links/{link_id}",
+      "tag": "Scheduling Links",
+      "summary": "Update a scheduling link",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "description": {
+            "description": "The short description visible on the scheduling link.",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "private_name": {
+            "description": "The private name of the link (not visible to schedulers).",
+            "nullable": true,
+            "type": "string"
+          },
+          "slug": {
+            "description": "The URL slug for the link. Letters, numbers, and dashes only, and unique within the scope.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Either `recurring` for Multi-Use links, or `single` for Single-Use links. Group links can't be `single`.",
+            "enum": ["recurring", "single"],
+            "type": "string"
+          }
+        },
+        "required": ["link_id"]
+      },
+      "output": {
+        "$ref": "SingleLinkResponse"
+      }
+    },
+    {
+      "id": "slots.list",
+      "method": "GET",
+      "path": "/v1/links/{link_id}/slots",
+      "tag": "Scheduling Links",
+      "summary": "Get available time slots",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "from": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Defaults to the current time.",
+            "x-corsair-in": "query"
+          },
+          "until": {
+            "format": "date-time",
+            "type": "string",
+            "description": "At most 31 days after `from`. Defaults to 7 days after `from`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["link_id"]
+      },
+      "output": {
+        "$ref": "LinkSlotListResponse"
+      }
+    },
+    {
+      "id": "timeZones.get",
+      "method": "GET",
+      "path": "/v1/time_zones/{time_zone}",
+      "tag": "Time Zones",
+      "summary": "Get time zone",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "time_zone": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The IANA time zone ID, such as `America/Chicago`. Send the slashes as-is, not URL-encoded as `%2F`.",
+            "x-corsair-in": "path"
+          },
+          "instant": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The moment to describe the time zone at. Defaults to the current time.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["time_zone"]
+      },
+      "output": {
+        "$ref": "SingleTimeZoneResponse"
+      }
+    },
+    {
+      "id": "timeZones.list",
+      "method": "GET",
+      "path": "/v1/time_zones",
+      "tag": "Time Zones",
+      "summary": "List time zones",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "instant": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The moment to describe the time zones at. Defaults to the current time.",
+            "x-corsair-in": "query"
+          },
+          "include_legacy": {
+            "type": "boolean",
+            "description": "Include legacy time zones, such as `EST`. Only `true` includes them.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "TimeZoneListResponse"
+      }
+    },
+    {
+      "id": "users.me",
+      "method": "GET",
+      "path": "/v1/me",
+      "tag": "Current User",
+      "summary": "Get current user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "User"
+      }
+    },
+    {
+      "id": "webhookSubscriptions.create",
+      "method": "POST",
+      "path": "/v1/webhooks",
+      "tag": "Webhooks",
+      "summary": "Create webhook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "SingleWebhookResponse"
+      }
+    },
+    {
+      "id": "webhookSubscriptions.delete",
+      "method": "DELETE",
+      "path": "/v1/webhooks/{webhook_id}",
+      "tag": "Webhooks",
+      "summary": "Delete webhook",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhook_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["webhook_id"]
+      },
+      "output": {
+        "$ref": "SingleWebhookResponse"
+      }
+    },
+    {
+      "id": "webhookSubscriptions.get",
+      "method": "GET",
+      "path": "/v1/webhooks/{webhook_id}",
+      "tag": "Webhooks",
+      "summary": "Get webhook",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhook_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["webhook_id"]
+      },
+      "output": {
+        "$ref": "SingleWebhookResponse"
+      }
+    },
+    {
+      "id": "webhookSubscriptions.list",
+      "method": "GET",
+      "path": "/v1/webhooks",
+      "tag": "Webhooks",
+      "summary": "List webhooks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Returns the entries after this cursor, from `metadata.after` in a previous response.",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Returns the entries before this cursor, from `metadata.before` in a previous response.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "WebhookListResponse"
+      }
+    },
+    {
+      "id": "workflowRules.list",
+      "method": "GET",
+      "path": "/v1/workflows/{workflow_id}/rules",
+      "tag": "Workflows",
+      "summary": "List workflow rules",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflow_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["workflow_id"]
+      },
+      "output": {
+        "$ref": "WorkflowRuleListResponse"
+      }
+    },
+    {
+      "id": "workflows.list",
+      "method": "GET",
+      "path": "/v1/workflows",
+      "tag": "Workflows",
+      "summary": "List workflows",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "Returns the entries after this cursor, from `metadata.after` in a previous response.",
+            "x-corsair-in": "query"
+          },
+          "before": {
+            "type": "string",
+            "description": "Returns the entries before this cursor, from `metadata.before` in a previous response.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "WorkflowListResponse"
+      }
+    }
+  ],
+  "definitions": {
+    "Event": {
+      "properties": {
+        "canceled_at": {
+          "format": "date-time",
+          "nullable": true,
+          "type": "string"
+        },
+        "rescheduled_at": {
+          "format": "date-time",
+          "nullable": true,
+          "type": "string"
+        },
+        "location_settings": {
+          "description": "Each entry has a `type` and that type's settings.",
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": ["type"],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "description_settings": {
+          "description": "Which details the calendar event description includes",
+          "properties": {
+            "include_attendees": {
+              "type": "boolean"
+            },
+            "include_fields": {
+              "type": "boolean"
+            },
+            "include_link_name": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "include_link_name",
+            "include_attendees",
+            "include_fields"
+          ],
+          "type": "object"
+        },
+        "location": {
+          "description": "The location on the calendar event: the event's location, or else the conferencing join URL or instructions.",
+          "nullable": true,
+          "type": "string"
+        },
+        "buffer_before": {
+          "description": "Buffer before the event, in minutes",
+          "type": "integer"
+        },
+        "additional_info": {
+          "nullable": true,
+          "type": "string"
+        },
+        "duration": {
+          "description": "Duration in minutes",
+          "type": "integer"
+        },
+        "uuid": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "reschedule_reason": {
+          "nullable": true,
+          "type": "string"
+        },
+        "conferencing": {
+          "properties": {
+            "instructions": {
+              "nullable": true,
+              "type": "string"
+            },
+            "join_url": {
+              "nullable": true,
+              "type": "string"
+            },
+            "meeting_id": {
+              "nullable": true,
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": ["type"],
+          "type": "object"
+        },
+        "link": {
+          "allOf": [
+            {
+              "$ref": "LinkPreview"
+            }
+          ],
+          "nullable": true,
+          "type": "object"
+        },
+        "poll": {
+          "allOf": [
+            {
+              "$ref": "PollPreview"
+            }
+          ],
+          "nullable": true,
+          "type": "object"
+        },
+        "summary": {
+          "description": "Event title",
+          "type": "string"
+        },
+        "original_end_at": {
+          "description": "Original end time (if rescheduled)",
+          "format": "date-time",
+          "nullable": true,
+          "type": "string"
+        },
+        "description": {
+          "description": "The scheduling link's description at the time of booking, as HTML. Empty when there is no description.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "cancel_reason": {
+          "nullable": true,
+          "type": "string"
+        },
+        "organizer": {
+          "allOf": [
+            {
+              "$ref": "EventAttendee"
+            }
+          ],
+          "type": "object"
+        },
+        "is_group_session": {
+          "description": "Whether this is a group session. `null` on some older events.",
+          "nullable": true,
+          "type": "boolean"
+        },
+        "original_start_at": {
+          "description": "Original start time (if rescheduled)",
+          "format": "date-time",
+          "nullable": true,
+          "type": "string"
+        },
+        "start_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "url": {
+          "description": "Public URL for the event",
+          "format": "uri",
+          "type": "string"
+        },
+        "payment": {
+          "allOf": [
+            {
+              "$ref": "Payment"
+            }
+          ],
+          "nullable": true,
+          "type": "object"
+        },
+        "maximum_group_size": {
+          "description": "Maximum number of attendees for group session. `null` for events booked from a poll.",
+          "nullable": true,
+          "type": "integer"
+        },
+        "end_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "confirmed",
+            "canceled",
+            "awaiting_reschedule",
+            "awaiting_checkout",
+            "checkout_expired",
+            "awaiting_approval",
+            "declined",
+            "tentative"
+          ],
+          "type": "string"
+        },
+        "attendees": {
+          "items": {
+            "allOf": [
+              {
+                "$ref": "EventAttendee"
+              }
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "scheduler": {
+          "allOf": [
+            {
+              "$ref": "EventAttendee"
+            }
+          ],
+          "description": "The person who booked the event. `null` for group sessions and events booked from a poll.",
+          "nullable": true,
+          "type": "object"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "ScopePreview"
+            }
+          ],
+          "nullable": true,
+          "type": "object"
+        },
+        "buffer_after": {
+          "description": "Buffer after the event, in minutes",
+          "type": "integer"
+        },
+        "metadata": {
+          "description": "The custom `metadata` sent when the event was created.",
+          "type": "object"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "uuid",
+        "state",
+        "summary",
+        "description_settings",
+        "conferencing",
+        "created_at",
+        "start_at",
+        "end_at",
+        "duration",
+        "organizer",
+        "attendees",
+        "metadata",
+        "url",
+        "buffer_before",
+        "buffer_after",
+        "is_group_session",
+        "maximum_group_size"
+      ],
+      "type": "object"
+    },
+    "EventAttendee": {
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "fields": {
+          "description": "The attendee's answers to the scheduling link's custom fields",
+          "items": {
+            "$ref": "EventField"
+          },
+          "type": "array"
+        },
+        "first_name": {
+          "description": "The first name entered on a scheduling link that asks for first and last name separately. Otherwise, the first word of `display_name`.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "is_organizer": {
+          "type": "boolean"
+        },
+        "last_name": {
+          "description": "The last name entered on a scheduling link that asks for first and last name separately. Otherwise, the rest of `display_name`, which is empty when `display_name` is one word.",
+          "type": "string"
+        },
+        "marketing_opt_in": {
+          "type": "boolean"
+        },
+        "phone_number": {
+          "nullable": true,
+          "type": "string"
+        },
+        "response_status": {
+          "enum": ["accepted", "tentative", "needs_action", "declined"],
+          "type": "string"
+        },
+        "time_zone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "display_name",
+        "first_name",
+        "last_name",
+        "time_zone",
+        "response_status",
+        "is_organizer",
+        "fields",
+        "marketing_opt_in"
+      ],
+      "type": "object"
+    },
+    "EventField": {
+      "description": "An attendee's answer to a scheduling link's custom field",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "options": {
+          "description": "The selected options for a `checkboxes`, `radios`, or `select` field. Empty for other field types.",
+          "items": {
+            "$ref": "FieldOption"
+          },
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "short_text",
+            "long_text",
+            "checkboxes",
+            "radios",
+            "select",
+            "url",
+            "hidden"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "description": "The answer as text. For a `checkboxes` field, the selected option values joined by newlines. `null` when the field has no answer.",
+          "nullable": true,
+          "type": "string"
+        }
+      },
+      "required": ["id", "type", "label", "value", "options"],
+      "type": "object"
+    },
+    "EventListResponse": {
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "Event"
+          },
+          "type": "array"
+        },
+        "metadata": {
+          "$ref": "PaginationMeta"
+        }
+      },
+      "required": ["entries", "metadata"],
+      "type": "object"
+    },
+    "FieldOption": {
+      "description": "A choice for a `checkboxes`, `radios`, or `select` field",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "value"],
+      "type": "object"
+    },
+    "Link": {
+      "properties": {
+        "default_duration": {
+          "description": "Default duration in minutes",
+          "type": "integer"
+        },
+        "description": {
+          "description": "Link description, as HTML. Empty when the link has no description.",
+          "type": "string"
+        },
+        "durations": {
+          "description": "Durations in minutes",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "allOf": [
+              {
+                "$ref": "LinkField"
+              }
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "increment": {
+          "description": "Minutes between slot start times",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Public link name",
+          "type": "string"
+        },
+        "private_name": {
+          "description": "Private link name. `null` when the current user can't edit the link or the link has no private name.",
+          "nullable": true,
+          "type": "string"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "ScopePreview"
+            }
+          ],
+          "type": "object"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "state": {
+          "enum": ["active", "pending", "disabled", "archived", "deleted"],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "slug",
+        "name",
+        "durations",
+        "default_duration",
+        "increment",
+        "fields"
+      ],
+      "type": "object"
+    },
+    "LinkField": {
+      "description": "A custom field for a scheduling link",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "is_required": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "options": {
+          "description": "The choices for a `checkboxes`, `radios`, or `select` field. Empty for other field types.",
+          "items": {
+            "$ref": "FieldOption"
+          },
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "short_text",
+            "long_text",
+            "checkboxes",
+            "radios",
+            "select",
+            "url",
+            "hidden"
+          ],
+          "type": "string"
+        }
+      },
+      "required": ["id", "label", "type", "is_required", "options"],
+      "type": "object"
+    },
+    "LinkListResponse": {
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "Link"
+          },
+          "type": "array"
+        },
+        "metadata": {
+          "$ref": "PaginationMeta"
+        }
+      },
+      "required": ["entries", "metadata"],
+      "type": "object"
+    },
+    "LinkPreview": {
+      "properties": {
+        "description": {
+          "description": "Link description, as HTML. Empty when the link has no description.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "private_name": {
+          "description": "Private link name. `null` when the current user can't edit the link or the link has no private name.",
+          "nullable": true,
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "name", "slug", "private_name", "description"],
+      "type": "object"
+    },
+    "LinkSlot": {
+      "properties": {
+        "duration": {
+          "description": "Duration in minutes",
+          "type": "integer"
+        },
+        "end_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "rank": {
+          "description": "Availability rank. `1` is the organizer's most preferred.",
+          "type": "integer"
+        },
+        "start_at": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": ["start_at", "end_at", "duration", "rank"],
+      "type": "object"
+    },
+    "LinkSlotListResponse": {
+      "items": {
+        "$ref": "LinkSlot"
+      },
+      "type": "array"
+    },
+    "PaginationMeta": {
+      "properties": {
+        "after": {
+          "description": "Pass as `after` to get the next page. `null` on the last page.",
+          "nullable": true,
+          "type": "string"
+        },
+        "before": {
+          "description": "Pass as `before` to get the previous page. `null` on the first page.",
+          "nullable": true,
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        }
+      },
+      "required": ["limit"],
+      "type": "object"
+    },
+    "Payment": {
+      "properties": {
+        "amount_total": {
+          "description": "Total amount charged (in cents)",
+          "nullable": true,
+          "type": "integer"
+        },
+        "state": {
+          "enum": ["awaiting_checkout", "paid"],
+          "type": "string"
+        },
+        "url": {
+          "description": "A link to the Stripe dashboard page for the payment (only available after checkout is completed)",
+          "format": "uri",
+          "nullable": true,
+          "type": "string"
+        }
+      },
+      "required": ["state", "url", "amount_total"],
+      "type": "object"
+    },
+    "PollPreview": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "name", "slug"],
+      "type": "object"
+    },
+    "ScopePreview": {
+      "description": "Preview of a scope/team",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "name", "slug"],
+      "type": "object"
+    },
+    "SingleEventResponse": {
+      "allOf": [
+        {
+          "$ref": "Event"
+        }
+      ]
+    },
+    "SingleLinkResponse": {
+      "allOf": [
+        {
+          "$ref": "Link"
+        }
+      ]
+    },
+    "SingleTimeZoneResponse": {
+      "allOf": [
+        {
+          "$ref": "TimeZone"
+        }
+      ]
+    },
+    "SingleWebhookResponse": {
+      "allOf": [
+        {
+          "$ref": "Webhook"
+        }
+      ]
+    },
+    "TimeZone": {
+      "description": "Time zone information with localized names and DST details.",
+      "properties": {
+        "abbreviation": {
+          "description": "Time zone abbreviation (e.g., 'CST', 'CDT').",
+          "type": "string"
+        },
+        "aliases": {
+          "description": "Other IDs for the zone, such as `US/Central`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "canonical": {
+          "description": "Whether this is the canonical time zone identifier in the IANA database.",
+          "type": "boolean"
+        },
+        "dst": {
+          "description": "Whether daylight saving time is in effect at `instant`.",
+          "type": "boolean"
+        },
+        "formatted_offset": {
+          "description": "Human-readable offset (e.g., '-06:00').",
+          "type": "string"
+        },
+        "generic_long_name": {
+          "description": "The generic name of the time zone's metazone (absent of any daylight saving time modifiers). For example, the generic name for US Central Time is Central Time, whereas the non-generic is either Central Daylight Time or Central Standard Time, depending on the time of year.",
+          "type": "string"
+        },
+        "golden": {
+          "description": "Whether the time zone is considered a [golden zone](https://unicode.org/reports/tr35/tr35-dates.html#Using_Time_Zone_Names) in the CLDR database.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "The IANA (Olson) time zone ID, such as `America/Chicago`.",
+          "type": "string"
+        },
+        "legacy": {
+          "description": "Whether the time zone is a \"legacy\" zone that does not conform to the standard Olson identifier format.",
+          "type": "boolean"
+        },
+        "long_name": {
+          "description": "The most specific name for the time zone's metazone, which may include daylight saving time modifiers at the specified instant. For example, the long name for US Central Time is either \"Central Daylight Time\" or \"Central Standard Time\", depending on the time of year.",
+          "type": "string"
+        },
+        "metazone": {
+          "description": "A metazone is a collection of time zones that share the same behavior and same name during some period. Each metazone represents a geographic region and is useful for determining commonly-used names for time zones. For example, the metazone for U.S. Central Time is `America_Central` and has the following long and short identifiers defined in the Unicode CLDR repository: ```javascript { \"name\": \"America_Central\", \"long\": { \"current\": \"Central Standard Time\", \"daylight\": \"Central Daylight Time\", \"generic\": \"Central Time\", \"standard\": \"Central Standard Time\" }, \"short\": { \"current\": \"CST\", \"daylight\": \"CDT\", \"generic\": \"CT\", \"standard\": \"CST\" }, \"territories\": [\"001\"] } ``` Some facts to note about metazones: - There are 126 metazones. - There are 93 metazones that map to a single time zone. - There are 34 metazones that map to multiple time zones. For example, the `America_Central` metazone includes 24 distinct time zones. - Every metazone has one [golden zone](https://unicode.org/reports/tr35/tr35-dates.html#Using_Time_Zone_Names), which \"exemplifies\" the metazone (and is tagged with territory `\"001\"`). - There are 64 canonical time zones not associated with a metazone.",
+          "nullable": true,
+          "properties": {
+            "exemplar_city": {
+              "description": "The exemplar city designated for the metazone, if applicable (e.g. Chicago).",
+              "nullable": true,
+              "type": "string"
+            },
+            "long": {
+              "description": "A collection of generic and DST-specific \"long\" names (some or all might be `null`).",
+              "nullable": true,
+              "properties": {
+                "current": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "daylight": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "generic": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "standard": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "name": {
+              "description": "The identifier for the metazone (e.g. America_Central).",
+              "type": "string"
+            },
+            "short": {
+              "description": "A collection of generic and DST-specific \"short\" names (some or all might be `null`).",
+              "nullable": true,
+              "properties": {
+                "current": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "daylight": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "generic": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "standard": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "territories": {
+              "description": "Territory codes that use this metazone.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "offset": {
+          "description": "Seconds offset from UTC at `instant`, including any daylight saving time shift.",
+          "type": "integer"
+        },
+        "offset_std": {
+          "description": "Seconds of daylight saving time shift at `instant`. Zero in standard time.",
+          "type": "integer"
+        },
+        "offset_utc": {
+          "description": "Seconds offset from UTC in standard time.",
+          "type": "integer"
+        },
+        "period": {
+          "description": "The boundaries of the current zone period (e.g. either standard time or daylight saving time).",
+          "properties": {
+            "from": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            },
+            "until": {
+              "format": "date-time",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "windows_zone": {
+          "description": "Windows zones are names derived from the Microsoft Windows time zone mapping file (see [windowsZones.xml](https://github.com/unicode-org/cldr/blob/4667907abd60081c29f0b110623efc4ec545d844/common/supplemental/windowsZones.xml) in the CLDR repository). We use the zone names from this file as a fallback for `long_name` and `generic_long_name` fields when there does not exist a metazone name.",
+          "nullable": true,
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "abbreviation",
+        "aliases",
+        "canonical",
+        "dst",
+        "formatted_offset",
+        "generic_long_name",
+        "golden",
+        "id",
+        "legacy",
+        "long_name",
+        "offset",
+        "offset_utc",
+        "offset_std",
+        "period",
+        "windows_zone"
+      ],
+      "type": "object"
+    },
+    "TimeZoneListResponse": {
+      "items": {
+        "$ref": "TimeZone"
+      },
+      "type": "array"
+    },
+    "User": {
+      "properties": {
+        "avatar_url": {
+          "format": "uri",
+          "nullable": true,
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "email": {
+          "format": "email",
+          "type": "string"
+        },
+        "first_day_of_week": {
+          "description": "`0` is Sunday and `1` is Monday.",
+          "enum": [0, 1],
+          "type": "integer"
+        },
+        "first_name": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_name": {
+          "type": "string"
+        },
+        "plan": {
+          "enum": ["free", "basic", "premium"],
+          "type": "string"
+        },
+        "time_format": {
+          "enum": ["12hr", "24hr"],
+          "type": "string"
+        },
+        "time_zone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "first_name",
+        "last_name",
+        "display_name",
+        "time_zone",
+        "time_format",
+        "first_day_of_week",
+        "plan"
+      ],
+      "type": "object"
+    },
+    "Webhook": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": ["active", "disabled", "deleted"],
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "state", "url", "version", "created_at"],
+      "type": "object"
+    },
+    "WebhookListResponse": {
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "Webhook"
+          },
+          "type": "array"
+        },
+        "metadata": {
+          "$ref": "PaginationMeta"
+        }
+      },
+      "required": ["entries", "metadata"],
+      "type": "object"
+    },
+    "Workflow": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "state": {
+          "enum": ["draft", "active", "paused"],
+          "type": "string"
+        }
+      },
+      "required": ["id", "name", "state", "created_at"],
+      "type": "object"
+    },
+    "WorkflowAction": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "properties": {
+          "additionalProperties": true,
+          "description": "Settings for the action's `type`",
+          "type": "object"
+        },
+        "type": {
+          "enum": ["send_custom_email", "trigger_automation"],
+          "type": "string"
+        }
+      },
+      "required": ["id", "type", "properties", "created_at"],
+      "type": "object"
+    },
+    "WorkflowListResponse": {
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "Workflow"
+          },
+          "type": "array"
+        },
+        "metadata": {
+          "$ref": "PaginationMeta"
+        }
+      },
+      "required": ["entries", "metadata"],
+      "type": "object"
+    },
+    "WorkflowRule": {
+      "description": "A rule that triggers workflow actions based on events",
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "WorkflowAction"
+          },
+          "type": "array"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "trigger_offset_amount": {
+          "description": "How long before or after the trigger the actions run, in `trigger_offset_unit`",
+          "type": "integer"
+        },
+        "trigger_offset_direction": {
+          "enum": ["before", "after"],
+          "type": "string"
+        },
+        "trigger_offset_unit": {
+          "enum": ["minutes", "hours", "days"],
+          "type": "string"
+        },
+        "trigger_type": {
+          "enum": ["event_created", "event_started", "event_ended"],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "trigger_type",
+        "trigger_offset_amount",
+        "trigger_offset_unit",
+        "trigger_offset_direction",
+        "created_at",
+        "actions"
+      ],
+      "type": "object"
+    },
+    "WorkflowRuleListResponse": {
+      "items": {
+        "$ref": "WorkflowRule"
+      },
+      "type": "array"
+    }
+  }
+}

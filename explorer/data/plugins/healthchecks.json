@@ -1,0 +1,1513 @@
+{
+  "id": "healthchecks",
+  "displayName": "Healthchecks.io",
+  "description": "Monitor scheduled jobs, report job runs, inspect ping logs and status changes, and manage checks and notification assignments.",
+  "npmPackageName": "@corsair-dev/healthchecks",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 18,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "checks.list"
+    }
+  },
+  "api": [
+    {
+      "path": "healthchecks.api.badges.list",
+      "shortPath": "badges.list",
+      "description": "Get two-state and three-state badge URLs for each tag and the entire project",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "badges",
+            "optional": false,
+            "type": "Record<string, { svg: string, svg3: string, json: string, json3: string, shields: string, shields3: string }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.checks.create",
+      "shortPath": "checks.create",
+      "description": "Create or update a matching check and return its private ping identifier",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "desc",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "grace",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "manual_resume",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "methods",
+            "optional": true,
+            "type": "\"\" | POST"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_kw",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "success_kw",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failure_kw",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_subject",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_body",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_http_body",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_default_fail",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unique",
+            "optional": true,
+            "type": "(name | slug | tags | timeout | grace)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "desc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "grace",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "n_pings",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "new | up | down | grace | paused"
+          },
+          {
+            "key": "started",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "last_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "next_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "manual_resume",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "methods",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "success_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "failure_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter_subject",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_http_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_default_fail",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "badge_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.checks.delete",
+      "shortPath": "checks.delete",
+      "description": "Permanently delete a check and its history",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "checkRef",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "desc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "grace",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "n_pings",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "new | up | down | grace | paused"
+          },
+          {
+            "key": "started",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "last_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "next_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "manual_resume",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "methods",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "success_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "failure_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter_subject",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_http_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_default_fail",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "badge_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.checks.get",
+      "shortPath": "checks.get",
+      "description": "Get a check by UUID or read-only unique key",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "desc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "grace",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "n_pings",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "new | up | down | grace | paused"
+          },
+          {
+            "key": "started",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "last_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "next_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "manual_resume",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "methods",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "success_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "failure_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter_subject",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_http_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_default_fail",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "badge_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.checks.list",
+      "shortPath": "checks.list",
+      "description": "List checks, optionally filtering by slug or multiple tags",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checks",
+            "optional": false,
+            "type": "{ name: string, slug: string, tags: string, desc: string, grace: number, n_pings: number, status: new | up | down | grace | paused, started: boolean, last_ping: string | null, next_ping: string | null, manual_resume: boolean, methods: string, start_kw: string, success_kw: string, failure_kw: string, filter_subject: boolean, filter_body: boolean, filter_http_body: boolean, filter_default_fail: boolean, badge_url?: string | null, unique_key?: string, channels?: string, timeout?: number, schedule?: string, tz?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.checks.pause",
+      "shortPath": "checks.pause",
+      "description": "Pause monitoring and alerts for a check",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "checkRef",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "desc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "grace",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "n_pings",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "new | up | down | grace | paused"
+          },
+          {
+            "key": "started",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "last_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "next_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "manual_resume",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "methods",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "success_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "failure_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter_subject",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_http_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_default_fail",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "badge_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.checks.resume",
+      "shortPath": "checks.resume",
+      "description": "Restart a paused check in the new state",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "checkRef",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "desc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "grace",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "n_pings",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "new | up | down | grace | paused"
+          },
+          {
+            "key": "started",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "last_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "next_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "manual_resume",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "methods",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "success_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "failure_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter_subject",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_http_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_default_fail",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "badge_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.checks.update",
+      "shortPath": "checks.update",
+      "description": "Change a check’s schedule, notifications or ping rules",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "desc",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "grace",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "manual_resume",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "methods",
+            "optional": true,
+            "type": "\"\" | POST"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_kw",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "success_kw",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failure_kw",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_subject",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_body",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_http_body",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_default_fail",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "checkRef",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "desc",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "grace",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "n_pings",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "new | up | down | grace | paused"
+          },
+          {
+            "key": "started",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "last_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "next_ping",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "manual_resume",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "methods",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "success_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "failure_kw",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter_subject",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_http_body",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filter_default_fail",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "badge_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tz",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.flips.list",
+      "shortPath": "flips.list",
+      "description": "List up and down transitions by age or Unix time range",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flips",
+            "optional": false,
+            "type": "{ timestamp: string, up: 0 | 1 }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.integrations.list",
+      "shortPath": "integrations.list",
+      "description": "List notification channels that can be assigned to checks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channels",
+            "optional": false,
+            "type": "{ id: string, name: string, kind: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.pings.exit",
+      "shortPath": "pings.exit",
+      "description": "Report a script exit code from 0 to 255",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "checkRef",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exitStatus",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "OK"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.pings.failure",
+      "shortPath": "pings.failure",
+      "description": "Report a failed run, which can notify subscribers",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "checkRef",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "OK"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.pings.getBody",
+      "shortPath": "pings.getBody",
+      "description": "Read the verbatim diagnostic text recorded for a ping",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "n",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "healthchecks.api.pings.list",
+      "shortPath": "pings.list",
+      "description": "List recent pings, newest first",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pings",
+            "optional": false,
+            "type": "{ type: string, date: string, n: number, scheme: string, remote_addr?: string | null, method?: string | null, ua?: string | null, rid?: string | null, duration?: number | null, body_url?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.pings.log",
+      "shortPath": "pings.log",
+      "description": "Append a diagnostic log entry without changing check status",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "checkRef",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "OK"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.pings.start",
+      "shortPath": "pings.start",
+      "description": "Report the start of a job run",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "checkRef",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "OK"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.pings.success",
+      "shortPath": "pings.success",
+      "description": "Report successful completion of a job",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "checkRef",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "OK"
+          }
+        ]
+      }
+    },
+    {
+      "path": "healthchecks.api.service.status",
+      "shortPath": "service.status",
+      "description": "Check Healthchecks.io database connectivity",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "OK"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

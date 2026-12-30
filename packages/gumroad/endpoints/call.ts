@@ -6,7 +6,11 @@ import type {
 	GumroadMethod,
 	GumroadQuery,
 } from '../client';
-import { errorFromEnvelope, makeGumroadRequest } from '../client';
+import {
+	errorFromEnvelope,
+	GumroadAPIError,
+	makeGumroadRequest,
+} from '../client';
 import type {
 	GumroadEndpointInputs,
 	GumroadEndpointOutputs,
@@ -49,14 +53,31 @@ export async function call<K extends GumroadOperation>(
 	const form = options.toForm ? options.toForm(parsed) : undefined;
 	const json = options.toJson ? options.toJson(parsed) : undefined;
 	const baseUrl = options.baseUrl ? options.baseUrl(parsed) : undefined;
-	const raw = await makeGumroadRequest(path, ctx.key, {
-		method: options.method ?? 'GET',
-		query,
-		form,
-		json,
-		baseUrl,
-	});
+	const send = (token: string) =>
+		makeGumroadRequest(path, token, {
+			method: options.method ?? 'GET',
+			query,
+			form,
+			json,
+			baseUrl,
+		});
 
+	// Core retries reads. For writes, only replay the single HTTP request
+	// Gumroad refused after a previous refresh invalidated the access token.
+	const raw = await send(ctx.key).catch(async (error) => {
+		const refresh = (
+			ctx as GumroadContext & { _refreshAuth?: () => Promise<string> }
+		)._refreshAuth;
+		if (
+			!options.method ||
+			options.method === 'GET' ||
+			!(error instanceof GumroadAPIError) ||
+			error.status !== 401 ||
+			!refresh
+		)
+			throw error;
+		return send(await refresh());
+	});
 	const envelopeError = errorFromEnvelope(raw);
 	if (envelopeError) throw envelopeError;
 

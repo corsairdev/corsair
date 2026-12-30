@@ -1,0 +1,382 @@
+---
+title: "Cartesia API reference"
+sidebarTitle: "API"
+description: "API reference for the Cartesia plugin in Corsair: every `cartesia.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accents
+
+### list
+
+`accents.list`
+
+List voice accents and locales.
+
+**Risk:** `read`
+
+```ts
+await corsair.cartesia.api.accents.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accents full type">
+
+```text
+{
+  id: string,
+  language: string,
+  locale: string,
+  name: string,
+  is_localizable: boolean,
+  is_locale_default: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Dictionaries
+
+### get
+
+`dictionaries.get`
+
+Get pronunciation rules by dictionary ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.cartesia.api.dictionaries.get({ id: 'dict_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `pinned` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  text: string,
+  pronunciation?: string,
+  alias?: string,
+  case_sensitive?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`dictionaries.list`
+
+List pronunciation dictionaries.
+
+**Risk:** `read`
+
+```ts
+await corsair.cartesia.api.dictionaries.list({ limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  items: {
+    text: string,
+    pronunciation?: string,
+    alias?: string,
+    case_sensitive?: boolean
+  }[],
+  pinned?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Models
+
+### list
+
+`models.list`
+
+List available models by capability.
+
+**Risk:** `read`
+
+```ts
+await corsair.cartesia.api.models.list({ capability: 'tts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capability` | `tts \| stt` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  capability: tts | stt,
+  modes?: string[],
+  supported_languages?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Speech
+
+### generate
+
+`speech.generate`
+
+Spend credits to synthesize up to 5,000 characters as MP3 or WAV.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cartesia.api.speech.generate({
+	model_id: 'sonic-3',
+	transcript: 'Welcome aboard.',
+	voice: { mode: 'id', id: '694f9389-aac1-45b6-b726-9d9369183238' },
+	output_format: { container: 'mp3', sample_rate: 44100, bit_rate: 128000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `transcript` | `string` | Yes | — |
+| `voice` | `string \| object` | Yes | — |
+| `language` | `string` | No | — |
+| `locale` | `string` | No | — |
+| `pronunciation_dict_id` | `string` | No | — |
+| `save` | `boolean` | No | — |
+| `normalization` | `string` | No | — |
+| `generation_config` | `object` | No | — |
+| `output_format` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="voice full type">
+
+```text
+string | {
+  mode?: id,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="generation_config full type">
+
+```text
+{
+  emotion?: string,
+  speed?: number,
+  volume?: number
+}
+```
+</Accordion>
+
+<Accordion title="output_format full type">
+
+```text
+{
+  container: mp3,
+  sample_rate: 8000 | 16000 | 22050 | 24000 | 44100 | 48000,
+  bit_rate: 32000 | 64000 | 96000 | 128000 | 192000
+} | {
+  container: wav,
+  sample_rate: 8000 | 16000 | 22050 | 24000 | 44100 | 48000,
+  encoding: pcm_s16le | pcm_f32le | pcm_mulaw | pcm_alaw
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audioBase64` | `string` | Yes | — |
+
+
+
+---
+
+## Voices
+
+### get
+
+`voices.get`
+
+Get a voice by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.cartesia.api.voices.get({ id: '694f9389-aac1-45b6-b726-9d9369183238' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `gender` | `string \| null` | No | — |
+| `accent` | `string \| null` | No | — |
+| `is_owner` | `boolean` | No | — |
+| `status` | `string` | No | — |
+| `access` | `string` | No | — |
+| `tagline` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`voices.list`
+
+Search voices with cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.cartesia.api.voices.list({ limit: 5, is_owner: false, q: 'Sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `gender` | `masculine \| feminine \| gender_neutral` | No | — |
+| `is_owner` | `boolean` | No | — |
+| `include_archived` | `boolean` | No | — |
+| `q` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  language: string,
+  description?: string,
+  gender?: string | null,
+  accent?: string | null,
+  is_owner?: boolean,
+  status?: string,
+  access?: string,
+  tagline?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

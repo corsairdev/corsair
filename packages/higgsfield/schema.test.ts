@@ -90,14 +90,15 @@ describe('input schemas', () => {
 		},
 	);
 
-	it('files.upload takes base64 and an allowed type', () => {
+	it('files.upload takes a file by link, or base64 and an allowed type', () => {
 		const upload = HiggsfieldEndpointInputSchemas.filesUpload;
 		expect(
 			upload.safeParse({ contentBase64: 'YWJj', contentType: 'image/png' })
 				.success,
 		).toBe(true);
-		expect(upload.safeParse({}).success).toBe(false);
-		expect(upload.safeParse({ contentBase64: 'YWJj' }).success).toBe(false);
+		expect(
+			upload.safeParse({ file: 'https://example.com/a.png' }).success,
+		).toBe(true);
 		expect(
 			upload.safeParse({ contentBase64: '', contentType: 'image/png' }).success,
 		).toBe(false);

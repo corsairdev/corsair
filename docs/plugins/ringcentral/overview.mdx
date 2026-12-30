@@ -1,0 +1,178 @@
+---
+title: "RingCentral plugin"
+sidebarTitle: "Overview"
+description: "Send SMS and fax, place and control calls, read call logs, voicemail and recordings, post in RingCentral team chats, and manage video meetings, webinars, users and phone system settings (463 operations)."
+---
+
+Use **RingCentral** through Corsair: one client, typed API calls, and incoming webhooks.
+
+RingCentral apps are created in the RingCentral Developer Console (developers.ringcentral.com). The plugin supports both of its server-side sign-ins:
+
+- **JWT credential** (`api_key`, the default): create a private app with the "JWT auth flow", generate a JWT credential for the user under **Credentials**, and store the JWT as `api_key` with the app's `client_id` and `client_secret`. The plugin exchanges the JWT for an access token at `https://platform.ringcentral.com/restapi/oauth/token` (HTTP Basic with the client id and secret) and keeps it until a minute before it expires (`expires_in`, about an hour). An `api_key` stored without `client_id` and `client_secret` is taken as an access token and sent as is.
+- **OAuth 2.0** (`oauth_2`): an app with the "3-legged OAuth flow"; users sign in on RingCentral's page and the plugin refreshes the token (an hour) with the refresh token (a week, renewed on every refresh).
+
+Either way the token can do what the app's **App permissions** allow and what the user's role permits. Each operation's description names the app permission it needs (`App permission: ReadMessages`) and its rate limit group.
+
+Most routes take `accountId` and `extensionId` in the path: pass `~` for the account and user the token belongs to. RingCentral retired its developer sandbox on January 1, 2025, so every call goes to production (`https://platform.ringcentral.com`; recordings and attachments download from `https://media.ringcentral.com`).
+
+Rate limits are per user and app, in groups (Light 50, Medium 40, Heavy 10 and Auth 5 requests per 60 seconds). Above the limit RingCentral answers 429 (`CMN-301`) and blocks the group for 60 seconds. Every request during that penalty restarts it, so the plugin retries a 429 up to three times after the `Retry-After` seconds, or after 60 seconds when RingCentral sends none (its guide: "retried in 30 seconds or later"), and gives up at once when `Retry-After` is over 60 seconds. A 5xx is retried twice for reads only; writes are never retried, since an SMS or fax may already have gone out. A write RingCentral answered with a 2xx is never reported as failed: when its answer is not the documented one (another shape, text, an HTML page), the call returns `{ landed: true, note, answer }`, with the fields listed below removed from `answer`. An empty 2xx (204, or 200 with no body) returns `{ success: true }` on any route. A write RingCentral answered with a 2xx is never reported as failed: when its answer is not the documented one (another shape, text, an HTML page), the call returns `{ landed: true, note, answer }`, with the fields listed below removed from `answer`. An empty 2xx (204, or 200 with no body) returns `{ success: true }` on any route. A write RingCentral answered with a 2xx is never reported as failed: when its answer is not the documented one (another shape, text, an HTML page), the call returns `{ landed: true, note, answer }`, with the fields listed below removed from `answer`. An empty 2xx (204, or 200 with no body) returns `{ success: true }` on any route.
+
+Calls that reach people need approval: SMS, MMS, fax, RingOut and call control, team messaging posts and note edits, invitations, emails, greetings callers hear, starting or ending a webinar session, and changes to call routing, emergency addresses, roles, recording settings and meeting or webinar access (passwords, guests, recording access). Deletes of messages, call logs and recordings can't be undone.
+
+Answers (reads, and a write's unexpected answer) leave out what works as a key: meeting and webinar passwords, host PINs and codes, video bridge join links (they carry the password), personal webinar join and cancel links, encrypted video recording links and shared-recording links, incoming-webhook post links, PubNub keys and voice call tokens.
+
+Webhooks: create a subscription with `subscriptions.create` (`deliveryMode.transportType: "WebHook"`, the Corsair webhook URL as `address`, and a `verificationToken`). RingCentral first sends a `Validation-Token` header, which the plugin echoes back as a response header; after that every notification carries the token as `Verification-Token`. Store the same token as `webhook_signature` on the account. The `webhookSecret` option covers the default tenant only, so every named tenant stores its own `webhook_signature`; with several subscriptions, store their tokens one per line (each is compared whole, spaces included). Notifications go to the account whose `owner_id` (the extension that owns the subscription, returned with every token) matches the notification's `ownerId`; one that matches no account goes to the tenant the webhook URL names (`?tenantId=`), else the default tenant, where core runs every delivery it can't match. Subscriptions expire (`expiresIn`, at most 10 years for webhooks); renew them with `subscriptions.renew`. This works with `processWebhook` (self-hosted); delivery through Corsair Hub needs Hub to echo `Validation-Token` and verify `Verification-Token`, which Hub doesn't do yet.
+
+**What you get:**
+
+- 463 typed API operations
+- 8 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ringcentral better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ringcentral better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ringcentral better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ringcentral better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ringcentral } from '@corsair-dev/ringcentral';
+
+export const corsair = createCorsair({
+	plugins: [
+		ringcentral(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the RingCentral API key before the first call: `pnpm corsair setup --plugin=ringcentral --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+ringcentral()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your RingCentral OAuth app.
+
+```ts
+ringcentral({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ringcentral',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the newest SMS messages**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ringcentral.api.messages.list({
+	accountId: '~',
+	extensionId: '~',
+	messageType: ['SMS'],
+	perPage: 20,
+});
+```
+
+
+**Send an SMS**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ringcentral.api.sms.send({
+	accountId: '~',
+	extensionId: '~',
+	from: { phoneNumber: '+16505550100' },
+	to: [{ phoneNumber: '+14155550123' }],
+	text: 'Your appointment is confirmed for 3 PM.',
+});
+```
+
+
+See the full list on the [API](/plugins/ringcentral/api) page.
+
+## Webhooks
+
+This plugin registers **8** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/ringcentral/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ringcentral/api">
+    Every `ringcentral.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/ringcentral/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

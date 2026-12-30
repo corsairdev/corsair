@@ -140,7 +140,7 @@ pnpm add @corsair-dev/boat
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: API key, OAuth 2.0, Managed OAuth (default API key). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

@@ -9,6 +9,13 @@ import type {
 	PermissionMode,
 	PermissionPolicy,
 } from '../plugins';
+import type { ApprovalClaim } from './claim';
+import {
+	CLAIM_ABANDONED_MS,
+	claimApproval,
+	retireApproval,
+	takeApproval,
+} from './claim';
 import { PermissionRequiredError } from './errors/permission-required';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -18,15 +25,24 @@ import { PermissionRequiredError } from './errors/permission-required';
 /** Per-account modes: plugin id → account (its id, ref or label) → mode. */
 export type AccountModes = Record<string, Record<string, PermissionMode>>;
 
-/** A caller's mode: one for every call, or a default with modes per account. */
+export type PluginModes = Record<string, PermissionMode>;
+
+/**
+ * A caller's mode: one for every call, or a default with modes per plugin and
+ * per account.
+ */
 export type ModeScope =
 	| PermissionMode
-	| { mode?: PermissionMode; accounts?: AccountModes };
+	| { mode?: PermissionMode; plugins?: PluginModes; accounts?: AccountModes };
 
 /** The names an account answers to, any of which a mode can be keyed by. */
 export type AccountNames = { id: string; ref?: string; label?: string };
 
-type ScopeEntry = { mode?: PermissionMode; accounts?: AccountModes };
+type ScopeEntry = {
+	mode?: PermissionMode;
+	plugins?: PluginModes;
+	accounts?: AccountModes;
+};
 
 /**
  * The modes the caller set for the current call, outermost first. Applies to
@@ -102,20 +118,30 @@ export function strictestMode(
 	);
 }
 
-// Without the account, the strictest mode any of its accounts could get.
+function own<T>(
+	map: Record<string, T> | undefined,
+	key: string,
+): T | undefined {
+	return map && Object.hasOwn(map, key) ? map[key] : undefined;
+}
+
+// A plugin's mode stands in for the default on its calls, and an account's
+// own mode stands in for its plugin's. Without the account, the strictest
+// mode any of its accounts could get.
 function entryMode(
 	entry: ScopeEntry,
 	plugin: string | undefined,
 	names: AccountNames | undefined,
 ): PermissionMode | undefined {
-	if (names && plugin) {
-		return accountMode(entry.accounts?.[plugin], names) ?? entry.mode;
+	if (plugin) {
+		const base = own(entry.plugins, plugin) ?? entry.mode;
+		const accounts = own(entry.accounts, plugin);
+		if (names) return accountMode(accounts, names) ?? base;
+		return strictestMode(accounts, base);
 	}
-	const maps = plugin
-		? [entry.accounts?.[plugin]]
-		: Object.values(entry.accounts ?? {});
-	return maps
-		.flatMap((m) => Object.values(m ?? {}))
+	return Object.values(entry.accounts ?? {})
+		.flatMap((m) => Object.values(m))
+		.concat(Object.values(entry.plugins ?? {}))
 		.reduce<PermissionMode | undefined>(stricterMode, entry.mode);
 }
 
@@ -319,10 +345,11 @@ export type CorsairPermissionsNamespace = {
 	 */
 	find_by_token(token: string): Promise<CorsairPermission | undefined>;
 	/**
-	 * Marks the permission as 'executing'. Call this when executePermission picks up
-	 * an approved record and is about to run the endpoint.
+	 * Takes an approved record for the call about to run, marking it 'executing'.
+	 * Returns false when the record is not 'approved' or has expired, which
+	 * includes another call having taken it first: don't run the endpoint then.
 	 */
-	set_executing(id: string): Promise<void>;
+	set_executing(id: string): Promise<boolean>;
 	/**
 	 * Marks the permission as 'completed'. Call this after the endpoint has finished
 	 * executing successfully.
@@ -355,12 +382,8 @@ export function buildPermissionsNamespace(
 				.executeTakeFirst();
 		},
 		async set_executing(id: string) {
-			if (!db) return;
-			await db.db
-				.updateTable('corsair_permissions')
-				.set({ status: 'executing', updated_at: new Date() })
-				.where('id', '=', id)
-				.execute();
+			if (!db) return false;
+			return takeApproval(db, id);
 		},
 		async set_completed(id: string) {
 			if (!db) return;
@@ -391,6 +414,8 @@ export type EnforcePermissionOptions = {
 	timeoutMs?: number;
 	/** Tenant ID for multi-tenant instances. Stored on the record so executePermission can scope correctly. Defaults to 'default'. */
 	tenantId?: string;
+	/** executePermission has already taken the approval for this call. */
+	approvalHeld?: boolean;
 	/**
 	 * Controls whether the call blocks until the user approves or denies.
 	 * - `'synchronous'`  → polls the DB every 500 ms; returns 'allow' on approval, 'blocked' on denial/timeout.
@@ -402,12 +427,17 @@ export type EnforcePermissionOptions = {
 		| 'synchronous'
 		| 'asynchronous'
 		| (() => 'synchronous' | 'asynchronous');
+	/** Prints the approval token to the console. Set only when no approval link or message carries it. */
+	logToken?: boolean;
 };
 
 export type EnforcePermissionResult = {
 	result: 'allow' | 'blocked';
-	/** Why the call was blocked. Only present when result === 'blocked'. */
-	reason?: 'denied' | 'policy' | 'timeout' | 'pending';
+	/**
+	 * Why the call was blocked. Only present when result === 'blocked'.
+	 * `'used'`: the approval exists, and another identical call has it.
+	 */
+	reason?: 'denied' | 'policy' | 'timeout' | 'pending' | 'used';
 	/** Permission record ID. Present when a pending approval record exists. */
 	id?: string;
 	/** Permission token (the value embedded in review URLs). Present when a pending approval record exists. */
@@ -415,12 +445,27 @@ export type EnforcePermissionResult = {
 	/** ISO8601 expiry for pending approval records. Present when token is present. */
 	expiresAt?: string;
 	/**
-	 * Called by the endpoint binding layer after the endpoint executes successfully.
-	 * Marks the permission record as 'completed' (single-use approval consumed).
-	 * Only present when an 'approved' record was found and the call is allowed through.
+	 * The approval this call runs on, already taken so no other call can use it.
+	 * The endpoint binding layer completes or settles it. Only present when an
+	 * 'approved' record was found and the call is allowed through.
 	 */
-	onComplete?: () => Promise<void>;
+	claim?: ApprovalClaim;
 };
+
+/** Lets the call through on this approval, unless another call has taken it. */
+async function allowOnApproval(
+	db: CorsairDatabase,
+	permissionId: string,
+	expiresAt: string,
+): Promise<EnforcePermissionResult> {
+	if (expiresAt <= new Date().toISOString()) {
+		return { result: 'blocked', reason: 'timeout' };
+	}
+	const claim = await claimApproval(db, permissionId);
+	return claim
+		? { result: 'allow', claim }
+		: { result: 'blocked', reason: 'used' };
+}
 
 /**
  * Polls a corsair_permissions row every 500 ms until it reaches a terminal state or the
@@ -436,23 +481,19 @@ async function pollUntilResolved(
 	while (Date.now() < deadline) {
 		const record = await db.db
 			.selectFrom('corsair_permissions')
-			.select(['id', 'status'])
+			.select(['id', 'status', 'expires_at'])
 			.where('id', '=', permissionId)
 			.executeTakeFirst();
 
 		if (!record) return { result: 'blocked', reason: 'pending' };
 
 		if (record.status === 'approved') {
-			return {
-				result: 'allow',
-				onComplete: async () => {
-					await db.db
-						.updateTable('corsair_permissions')
-						.set({ status: 'completed', updated_at: new Date() })
-						.where('id', '=', permissionId)
-						.execute();
-				},
-			};
+			return allowOnApproval(db, permissionId, record.expires_at);
+		}
+
+		// An identical call, or executePermission, got to the approval first.
+		if (record.status === 'executing' || record.status === 'completed') {
+			return { result: 'blocked', reason: 'used' };
 		}
 
 		if (record.status === 'denied') {
@@ -476,8 +517,9 @@ async function pollUntilResolved(
  * - `'deny'`             → blocked by policy mode; no DB record created
  * - `'require_approval'` → checks for an existing matching permission record first:
  *     - `pending`  (not expired) → already waiting for approval, returns 'blocked'
- *     - `approved` (not expired) → approved and ready; returns 'allow' + onComplete callback
- *                                  that marks the record 'completed' after the endpoint runs
+ *     - `approved` (not expired) → takes the record (now 'executing') and returns 'allow' with
+ *                                  its claim; a caller that finds it already taken is 'blocked'
+ *     - `executing`              → another call is running on it, returns 'blocked'
  *     - otherwise               → creates a new 'pending' record, returns 'blocked'
  *
  * Falls back to deny if no database is configured.
@@ -489,6 +531,9 @@ export async function enforcePermission(
 ): Promise<EnforcePermissionResult> {
 	const policy = evaluatePermission(opts.riskLevel, opts.mode, opts.override);
 	if (policy === 'allow') return { result: 'allow' };
+	if (policy === 'require_approval' && opts.approvalHeld) {
+		return { result: 'allow' };
+	}
 
 	const irreversibleNote = opts.meta?.irreversible ? ' (irreversible)' : '';
 	const description = opts.meta?.description
@@ -504,11 +549,21 @@ export async function enforcePermission(
 		return { result: 'blocked', reason: 'policy' };
 	}
 
+	const approvalMode =
+		typeof opts.approvalMode === 'function'
+			? opts.approvalMode()
+			: opts.approvalMode;
+	// A synchronous call waits here, before any link or message is made.
+	const logToken = opts.logToken || approvalMode === 'synchronous';
+	const howToDecide = logToken
+		? 'Use the token to approve or deny this request.'
+		: 'Use the approval link, or look the request up by its permission ID.';
 	const argsJson = JSON.stringify(opts.args);
 	const now = new Date().toISOString();
 	const tenantId = opts.tenantId ?? 'default';
 
-	// Check for an existing, non-expired permission record for this plugin + endpoint + args + tenant
+	// Check for an existing, non-expired permission record for this plugin + endpoint + args + tenant.
+	// A running call counts past its expiry: expiry bounds the wait for a decision, not the call.
 	const existing = await opts.db.db
 		.selectFrom('corsair_permissions')
 		.selectAll()
@@ -516,33 +571,32 @@ export async function enforcePermission(
 		.where('endpoint', '=', opts.endpointPath)
 		.where('args', '=', argsJson)
 		.where('tenant_id', '=', tenantId)
-		.where('expires_at', '>', now)
+		.where((eb) =>
+			eb.or([eb('expires_at', '>', now), eb('status', '=', 'executing')]),
+		)
 		.where('status', 'in', ['pending', 'approved', 'executing'])
 		.orderBy('created_at', 'desc')
 		.limit(1)
 		.executeTakeFirst();
 
-	if (existing) {
+	// A call that died holding its approval would block identical ones for good.
+	// After a while they ask for a new approval, and the old one is closed first.
+	const abandoned =
+		existing?.status === 'executing' &&
+		Date.now() - new Date(existing.updated_at).getTime() >= CLAIM_ABANDONED_MS;
+	if (abandoned && !(await retireApproval(opts.db, existing.id))) {
+		// That call ended just now, or another has the approval. Either way its
+		// result comes first, and asking again decides on what it left.
+		return { result: 'blocked', reason: 'used' };
+	}
+
+	if (existing && !abandoned) {
 		if (existing.status === 'approved') {
-			// Single-use: let the call through; onComplete will mark it 'completed'
-			const db = opts.db;
-			const permissionId = existing.id;
-			return {
-				result: 'allow',
-				onComplete: async () => {
-					await db.db
-						.updateTable('corsair_permissions')
-						.set({ status: 'completed', updated_at: new Date() })
-						.where('id', '=', permissionId)
-						.execute();
-				},
-			};
+			return allowOnApproval(opts.db, existing.id, existing.expires_at);
 		}
 
 		if (existing.status === 'executing') {
-			// executePermission is actively running this — let the endpoint body proceed.
-			// Completion is handled by executePermission itself, not via onComplete here.
-			return { result: 'allow' };
+			return { result: 'blocked', reason: 'used' };
 		}
 
 		// status === 'pending': already waiting for approval, don't create a duplicate
@@ -550,13 +604,9 @@ export async function enforcePermission(
 			`[corsair/${opts.pluginId}] '${opts.endpointPath}' blocked — approval already pending.`,
 			`\n  Action: ${description}`,
 			`\n  Permission ID: ${existing.id}`,
-			`\n  Use the token to approve or deny this request.`,
+			`\n  ${howToDecide}`,
 		);
-		const resolvedMode =
-			typeof opts.approvalMode === 'function'
-				? opts.approvalMode()
-				: opts.approvalMode;
-		if (resolvedMode === 'synchronous') {
+		if (approvalMode === 'synchronous') {
 			return pollUntilResolved(
 				opts.db,
 				existing.id,
@@ -608,16 +658,12 @@ export async function enforcePermission(
 		`[corsair/${opts.pluginId}] '${opts.endpointPath}' blocked — approval required.`,
 		`\n  Action: ${description}`,
 		`\n  Permission ID:    ${id}`,
-		`\n  Permission token: ${token}`,
+		...(logToken ? [`\n  Permission token: ${token}`] : []),
 		`\n  Expires at:       ${expiresAt}`,
-		`\n  Use the token to approve or deny this request.`,
+		`\n  ${howToDecide}`,
 	);
 
-	const resolvedMode =
-		typeof opts.approvalMode === 'function'
-			? opts.approvalMode()
-			: opts.approvalMode;
-	if (resolvedMode === 'synchronous') {
+	if (approvalMode === 'synchronous') {
 		return pollUntilResolved(opts.db, id, timeoutMs);
 	}
 
@@ -636,6 +682,7 @@ export type {
 } from './approval-message';
 export {
 	APPROVAL_SETUP_HINT,
+	approvalTokenIsDelivered,
 	buildManualApprovalUrl,
 	enrichPermissionWithApprovalUrl,
 	formatDefaultApprovalMessage,
@@ -643,4 +690,6 @@ export {
 	resolveAsyncApprovalMessage,
 	usesManualApprovalConfig,
 } from './approval-message';
+export type { ApprovalClaim, HeldCall } from './claim';
+export { runHeldCall, takeHeldCall } from './claim';
 export { PermissionRequiredError } from './errors/permission-required';

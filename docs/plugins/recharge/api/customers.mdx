@@ -1,0 +1,593 @@
+---
+title: "Recharge API: Customers"
+sidebarTitle: "Customers"
+description: "Recharge API reference for Customers: 9 `recharge.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Recharge API reference](/plugins/recharge/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Create a customer
+
+**Risk:** `write`
+
+```ts
+await corsair.recharge.api.customers.create({
+	body: { email: 'person@example.com', first_name: 'sample', last_name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  analytics_data?: {
+    utm_params?: {
+      utm_data_source?: string,
+      utm_source?: string,
+      utm_medium?: string,
+      utm_campaign?: string,
+      utm_term?: string,
+      utm_content?: string,
+      utm_timestamp?: string
+    }[]
+  },
+  custom_event_attributes?: {
+    key?: string,
+    value?: string
+  }[],
+  email: string,
+  external_customer_id?: {
+    ecommerce?: string
+  },
+  first_name: string,
+  last_name: string,
+  phone?: string,
+  tax_exempt?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: number,
+  apply_credit_to_next_checkout_charge?: boolean | null,
+  backup_payment_methods_enabled?: JsonValue | null,
+  can_add_payment_method?: boolean | null,
+  created_at?: string | null,
+  email?: string | null,
+  first_charge_processed_at?: string | null,
+  first_name?: string | null,
+  has_payment_method_in_dunning?: boolean | null,
+  has_valid_payment_method?: boolean | null,
+  hash?: string | null,
+  last_name?: string | null,
+  payment_method_fallback_on_failure_disabled?: boolean | null,
+  phone?: JsonValue | null,
+  recharge_lifetime_value_total_amount_store_default_currency?: JsonValue | null,
+  subscriptions_active_count?: number | null,
+  subscriptions_total_count?: number | null,
+  subscription_related_charge_streak?: number | null,
+  tax_exempt?: boolean | null,
+  total_processed_charge_count?: number | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditSummary
+
+`customers.creditSummary`
+
+Retrieve a customer's credit summary
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.customers.creditSummary({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `credit_details` | No | — |
+| `presentment_currency_code` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_summary` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_summary full type">
+
+```text
+{
+  customer_id: number,
+  total_available_balance?: string | null,
+  currency_code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.customers.delete({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## deliverySchedule
+
+`customers.deliverySchedule`
+
+Retrieve a customer delivery schedule
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.customers.deliverySchedule({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `delivery_count_future` | `number` | No | — |
+| `future_interval` | `number` | No | — |
+| `date_max` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliverySchedule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deliverySchedule full type">
+
+```text
+{
+  customer: {
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Retrieve a customer
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.customers.get({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `addresses \| announcements \| gift_purchases \| memberships \| metafields \| payment_methods \| punch_card_progress \| referral_info \| subscriptions` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: number,
+  apply_credit_to_next_checkout_charge?: boolean | null,
+  backup_payment_methods_enabled?: JsonValue | null,
+  can_add_payment_method?: boolean | null,
+  created_at?: string | null,
+  email?: string | null,
+  first_charge_processed_at?: string | null,
+  first_name?: string | null,
+  has_payment_method_in_dunning?: boolean | null,
+  has_valid_payment_method?: boolean | null,
+  hash?: string | null,
+  last_name?: string | null,
+  payment_method_fallback_on_failure_disabled?: boolean | null,
+  phone?: string | null,
+  recharge_lifetime_value_total_amount_store_default_currency?: JsonValue | null,
+  subscriptions_active_count?: number | null,
+  subscriptions_total_count?: number | null,
+  subscription_related_charge_streak?: number | null,
+  tax_exempt?: boolean | null,
+  total_processed_charge_count?: number | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List customers
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.customers.list({ limit: 'sample', page: 'sample', cursor: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `created_at_max` | `string` | No | — |
+| `created_at_min` | `string` | No | — |
+| `hash` | `string` | No | — |
+| `ids` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `page` | `string` | No | — |
+| `external_customer_id` | `string` | No | — |
+| `updated_at_max` | `string` | No | — |
+| `updated_at_min` | `string` | No | — |
+| `include` | `addresses \| announcements \| gift_purchases \| memberships \| metafields \| payment_methods \| punch_card_progress \| referral_info \| subscriptions` | No | — |
+| `phone` | `string` | No | — |
+| `sort_by` | `id-asc \| id-desc \| updated_at-asc \| updated_at-desc \| created_at-asc \| created_at-desc` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+| `customers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notificationPreferencesGet
+
+`customers.notificationPreferencesGet`
+
+Retrieve a customer's notification preferences
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.customers.notificationPreferencesGet({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification_preferences` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notification_preferences full type">
+
+```text
+{
+  email: {
+    transactional: {
+      status: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notificationPreferencesUpdate
+
+`customers.notificationPreferencesUpdate`
+
+Update a customer's notification preferences
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.customers.notificationPreferencesUpdate({
+	id: 'sample 42',
+	body: {
+		email: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: {
+    transactional?: {
+      status?: accepted | declined,
+      last_opt_in_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page,
+      last_opt_out_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page
+    },
+    promotional?: {
+      status?: accepted | declined,
+      last_opt_in_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page,
+      last_opt_out_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page
+    },
+    replenishment?: {
+      status?: accepted | declined,
+      last_opt_in_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page,
+      last_opt_out_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page
+    }
+  },
+  sms?: {
+    transactional?: {
+      status?: accepted | declined,
+      last_opt_in_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page,
+      last_opt_out_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page
+    },
+    promotional?: {
+      status?: accepted | declined,
+      last_opt_in_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page,
+      last_opt_out_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page
+    },
+    replenishment?: {
+      status?: accepted | declined,
+      last_opt_in_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page,
+      last_opt_out_source?: api | bulk_update | concierge | customer_portal | customer_sms | merchant_portal | recharge_checkout | rechargesms_app | sci_cart | script | shopify_checkout | sms_reminder | store_opt_in_widget | subscription_checkout_extension | thank_you_page
+    }
+  },
+  email_address?: string,
+  phone_number?: string,
+  source_details?: Record<string, JsonValue>,
+  attestation_provided?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification_preferences` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notification_preferences full type">
+
+```text
+{
+  email: {
+    transactional: {
+      status: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update a customer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.customers.update({
+	id: 'sample 42',
+	body: {
+		analytics_data: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  analytics_data?: {
+    utm_params?: {
+      utm_data_source?: string,
+      utm_source?: string,
+      utm_medium?: string,
+      utm_campaign?: string,
+      utm_term?: string,
+      utm_content?: string,
+      utm_timestamp?: string
+    }[]
+  },
+  apply_credit_to_next_checkout_charge?: boolean,
+  apply_credit_to_next_recurring_charge?: boolean,
+  apply_credit_to_next_recurring_charge_channel?: merchant_portal | customer_portal | checkout | cancellation_prevention | winbacks | api,
+  backup_payment_methods_enabled?: boolean,
+  custom_event_attributes?: {
+    key?: string,
+    value?: string
+  }[],
+  email?: string,
+  external_customer_id?: {
+    ecommerce?: string
+  },
+  first_name?: string,
+  last_name?: string,
+  payment_method_fallback_on_failure_disabled?: boolean,
+  phone?: string,
+  tax_exempt?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: number,
+  apply_credit_to_next_checkout_charge?: boolean | null,
+  backup_payment_methods_enabled?: JsonValue | null,
+  can_add_payment_method?: boolean | null,
+  created_at?: string | null,
+  email?: string | null,
+  first_charge_processed_at?: string | null,
+  first_name?: string | null,
+  has_payment_method_in_dunning?: boolean | null,
+  has_valid_payment_method?: boolean | null,
+  hash?: string | null,
+  last_name?: string | null,
+  payment_method_fallback_on_failure_disabled?: boolean | null,
+  phone?: string | null,
+  recharge_lifetime_value_total_amount_store_default_currency?: JsonValue | null,
+  subscriptions_active_count?: number | null,
+  subscriptions_total_count?: number | null,
+  tax_exempt?: boolean | null,
+  total_processed_charge_count?: number | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

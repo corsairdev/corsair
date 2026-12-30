@@ -1,0 +1,1268 @@
+---
+title: "Gravity Forms API reference"
+sidebarTitle: "API"
+description: "API reference for Gravity Forms: every `gravityforms.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Entries
+
+### create
+
+`entries.create`
+
+Insert an entry directly without processing a form submission
+
+**Risk:** `write`
+
+```ts
+await corsair.gravityforms.api.entries.create({
+	formId: 31,
+	data: { 1: 'Workshop' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _method?: never,
+  rest_route?: never,
+  _wpnonce?: never,
+  date_created?: string | null,
+  date_updated?: string | null,
+  created_by?: string | number | null,
+  status?: string | null,
+  is_read?: boolean | string | number | null,
+  is_starred?: boolean | string | number | null,
+  payment_status?: string | null,
+  payment_amount?: string | number | null,
+  currency?: string | null,
+  id?: never,
+  form_id?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_created` | `string \| null` | No | — |
+| `date_updated` | `string \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| string \| number \| null` | No | — |
+| `is_starred` | `boolean \| string \| number \| null` | No | — |
+| `payment_status` | `string \| null` | No | — |
+| `payment_amount` | `string \| number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`entries.delete`
+
+Trash an entry or permanently delete it with force
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gravityforms.api.entries.delete({ entryId: 159, force: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryId` | `number \| string` | Yes | — |
+| `force` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deleted: true,
+  previous: {
+    date_created?: string | null,
+    date_updated?: string | null,
+    created_by?: string | number | null,
+    status?: string | null,
+    is_read?: boolean | string | number | null,
+    is_starred?: boolean | string | number | null,
+    payment_status?: string | null,
+    payment_amount?: string | number | null,
+    currency?: string | null,
+    id: number | string,
+    form_id: number | string
+  }
+} | {
+  date_created?: string | null,
+  date_updated?: string | null,
+  created_by?: string | number | null,
+  status?: string | null,
+  is_read?: boolean | string | number | null,
+  is_starred?: boolean | string | number | null,
+  payment_status?: string | null,
+  payment_amount?: string | number | null,
+  currency?: string | null,
+  id: number | string,
+  form_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`entries.get`
+
+Read an entry or selected fields, optionally including field labels
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.entries.get({ entryId: 159 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryId` | `number \| string` | Yes | — |
+| `fields` | `string[]` | No | — |
+| `labels` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_created` | `string \| null` | No | — |
+| `date_updated` | `string \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| string \| number \| null` | No | — |
+| `is_starred` | `boolean \| string \| number \| null` | No | — |
+| `payment_status` | `string \| null` | No | — |
+| `payment_amount` | `string \| number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `id` | `number \| string` | No | — |
+| `form_id` | `number \| string` | No | — |
+
+
+
+---
+
+### list
+
+`entries.list`
+
+Search entries across forms with filters, projections, sorting and paging
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.entries.list({
+	formIds: [31, 32],
+	paging: { page_size: 10, current_page: 1 },
+	search: { status: 'active' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | — |
+| `labels` | `boolean` | No | — |
+| `include` | `(number \| string)[]` | No | — |
+| `search` | `object` | No | — |
+| `sorting` | `object` | No | — |
+| `paging` | `object` | No | — |
+| `formIds` | `(number \| string)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  status?: active | spam | trash,
+  start_date?: string,
+  end_date?: string,
+  mode?: any | all,
+  field_filters?: {
+    key: string | number,
+    value: string | number | (string | number)[],
+    operator?: string,
+    is_numeric?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sorting full type">
+
+```text
+{
+  key?: string | number,
+  direction?: ASC | DESC | RAND,
+  is_numeric?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  page_size?: number,
+  current_page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `string \| number` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  date_created?: string | null,
+  date_updated?: string | null,
+  created_by?: string | number | null,
+  status?: string | null,
+  is_read?: boolean | string | number | null,
+  is_starred?: boolean | string | number | null,
+  payment_status?: string | null,
+  payment_amount?: string | number | null,
+  currency?: string | null,
+  id?: number | string,
+  form_id?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForForm
+
+`entries.listForForm`
+
+Search entries for one form with filters, projections, sorting and paging
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.entries.listForForm({
+	formId: 31,
+	fields: ['1.3', 'date_created'],
+	paging: { page_size: 5, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | — |
+| `labels` | `boolean` | No | — |
+| `include` | `(number \| string)[]` | No | — |
+| `search` | `object` | No | — |
+| `sorting` | `object` | No | — |
+| `paging` | `object` | No | — |
+| `formId` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  status?: active | spam | trash,
+  start_date?: string,
+  end_date?: string,
+  mode?: any | all,
+  field_filters?: {
+    key: string | number,
+    value: string | number | (string | number)[],
+    operator?: string,
+    is_numeric?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sorting full type">
+
+```text
+{
+  key?: string | number,
+  direction?: ASC | DESC | RAND,
+  is_numeric?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  page_size?: number,
+  current_page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `string \| number` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  date_created?: string | null,
+  date_updated?: string | null,
+  created_by?: string | number | null,
+  status?: string | null,
+  is_read?: boolean | string | number | null,
+  is_starred?: boolean | string | number | null,
+  payment_status?: string | null,
+  payment_amount?: string | number | null,
+  currency?: string | null,
+  id?: number | string,
+  form_id?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`entries.replace`
+
+Replace a complete entry. Missing values are cleared
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gravityforms.api.entries.replace({
+	entryId: 159,
+	data: { 1: 'Training', form_id: 31 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryId` | `number \| string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _method?: never,
+  rest_route?: never,
+  _wpnonce?: never,
+  date_created?: string | null,
+  date_updated?: string | null,
+  created_by?: string | number | null,
+  status?: string | null,
+  is_read?: boolean | string | number | null,
+  is_starred?: boolean | string | number | null,
+  payment_status?: string | null,
+  payment_amount?: string | number | null,
+  currency?: string | null,
+  id?: number | string,
+  form_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_created` | `string \| null` | No | — |
+| `date_updated` | `string \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| string \| number \| null` | No | — |
+| `is_starred` | `boolean \| string \| number \| null` | No | — |
+| `payment_status` | `string \| null` | No | — |
+| `payment_amount` | `string \| number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string` | Yes | — |
+
+
+
+---
+
+### sendNotifications
+
+`entries.sendNotifications`
+
+Send notifications for a saved entry, defaulting to the form submission event
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gravityforms.api.entries.sendNotifications({
+	entryId: 159,
+	event: 'form_submission',
+	notificationIds: ['64f23a145de7b'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryId` | `number \| string` | Yes | — |
+| `event` | `string` | No | — |
+| `notificationIds` | `string[]` | No | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## Feeds
+
+### delete
+
+`feeds.delete`
+
+Permanently remove a feed from a form
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gravityforms.api.feeds.delete({ feedId: 39 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `previous` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="previous full type">
+
+```text
+{
+  id: number | string,
+  form_id: string | number,
+  addon_slug: string,
+  is_active?: boolean | string | number | null,
+  feed_order?: string | number | null,
+  meta?: {
+    feedName?: string | null
+  } | any[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`feeds.get`
+
+Read one feed summary without exposing add-on credentials or webhook settings
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.feeds.get({ feedId: 39 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `form_id` | `string \| number` | Yes | — |
+| `addon_slug` | `string` | Yes | — |
+| `is_active` | `boolean \| string \| number \| null` | No | — |
+| `feed_order` | `string \| number \| null` | No | — |
+| `meta` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  feedName?: string | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`feeds.list`
+
+List accessible add-on feed summaries by ID or add-on slug
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.feeds.list({ addon: 'gravityformsmailchimp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(number \| string)[]` | No | — |
+| `addon` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  form_id: string | number,
+  addon_slug: string,
+  is_active?: boolean | string | number | null,
+  feed_order?: string | number | null,
+  meta?: {
+    feedName?: string | null
+  } | any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForForm
+
+`feeds.listForForm`
+
+List add-on feed summaries for one form
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.feeds.listForForm({
+	formId: 31,
+	include: [39],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(number \| string)[]` | No | — |
+| `addon` | `string` | No | — |
+| `formId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  form_id: string | number,
+  addon_slug: string,
+  is_active?: boolean | string | number | null,
+  feed_order?: string | number | null,
+  meta?: {
+    feedName?: string | null
+  } | any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`feeds.update`
+
+Change feed processing order or enable or disable processing for future submissions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gravityforms.api.feeds.update({ feedId: 39, is_active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `number \| string` | Yes | — |
+| `is_active` | `boolean` | No | — |
+| `feed_order` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `form_id` | `string \| number` | Yes | — |
+| `addon_slug` | `string` | Yes | — |
+| `is_active` | `boolean \| string \| number \| null` | No | — |
+| `feed_order` | `string \| number \| null` | No | — |
+| `meta` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  feedName?: string | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Forms
+
+### create
+
+`forms.create`
+
+Create a form with a title, fields and optional form settings
+
+**Risk:** `write`
+
+```ts
+await corsair.gravityforms.api.forms.create({
+	form: {
+		title: 'Inquiry',
+		fields: [{ type: 'text', id: 1, label: 'Company' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  _method?: never,
+  rest_route?: never,
+  _wpnonce?: never,
+  id?: never,
+  title: string,
+  description?: string | null,
+  fields: {
+    id: number | string,
+    type: string,
+    label?: string,
+    isRequired?: boolean | string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `entries` | `string \| number \| null` | No | — |
+| `is_active` | `boolean \| string \| number \| null` | No | — |
+| `is_trash` | `boolean \| string \| number \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  label?: string | null,
+  isRequired?: boolean | string | number | null,
+  adminLabel?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`forms.delete`
+
+Trash a form or permanently delete it and its entries with force
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gravityforms.api.forms.delete({ formId: 31, force: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `force` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deleted: true,
+  previous: {
+    id: number | string,
+    title: string,
+    entries?: string | number | null,
+    is_active?: boolean | string | number | null,
+    is_trash?: boolean | string | number | null,
+    fields: {
+      id: string | number,
+      type: string,
+      label?: string | null,
+      isRequired?: boolean | string | number | null,
+      adminLabel?: string | null
+    }[],
+    description?: string | null,
+    version?: string | null
+  }
+} | {
+  id: number | string,
+  title: string,
+  entries?: string | number | null,
+  is_active?: boolean | string | number | null,
+  is_trash?: boolean | string | number | null,
+  fields: {
+    id: string | number,
+    type: string,
+    label?: string | null,
+    isRequired?: boolean | string | number | null,
+    adminLabel?: string | null
+  }[],
+  description?: string | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### fieldFilters
+
+`forms.fieldFilters`
+
+Get the available search filters for a form, optionally using admin labels
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.forms.fieldFilters({ formId: 31, adminLabels: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `adminLabels` | `boolean` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | number | null,
+  text?: string | null,
+  operators?: string[] | null
+}[] | Record<string, {
+  key?: string | number | null,
+  text?: string | null,
+  operators?: string[] | null
+} | {
+  key?: string | number | null,
+  text?: string | null,
+  operators?: string[] | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`forms.get`
+
+Get a full form definition by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.forms.get({ formId: 31 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `entries` | `string \| number \| null` | No | — |
+| `is_active` | `boolean \| string \| number \| null` | No | — |
+| `is_trash` | `boolean \| string \| number \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  label?: string | null,
+  isRequired?: boolean | string | number | null,
+  adminLabel?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`forms.list`
+
+List form summaries or include complete definitions by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.forms.list({
+	include: [31, 32],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(number \| string)[]` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id: number | string,
+  title: string,
+  entries?: string | number | null,
+  is_active?: boolean | string | number | null,
+  is_trash?: boolean | string | number | null,
+  fields?: {
+    id: string | number,
+    type: string,
+    label?: string | null,
+    isRequired?: boolean | string | number | null,
+    adminLabel?: string | null
+  }[] | null
+}> | {
+  id: number | string,
+  title: string,
+  entries?: string | number | null,
+  is_active?: boolean | string | number | null,
+  is_trash?: boolean | string | number | null,
+  fields?: {
+    id: string | number,
+    type: string,
+    label?: string | null,
+    isRequired?: boolean | string | number | null,
+    adminLabel?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### replace
+
+`forms.replace`
+
+Replace an entire form definition. Omitted settings may be cleared
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gravityforms.api.forms.replace({
+	formId: 31,
+	form: {
+		title: 'Inquiry',
+		fields: [{ type: 'text', id: 1, label: 'Company' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `form` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="form full type">
+
+```text
+{
+  _method?: never,
+  rest_route?: never,
+  _wpnonce?: never,
+  id?: number | string,
+  title: string,
+  description?: string | null,
+  fields: {
+    id: number | string,
+    type: string,
+    label?: string,
+    isRequired?: boolean | string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `entries` | `string \| number \| null` | No | — |
+| `is_active` | `boolean \| string \| number \| null` | No | — |
+| `is_trash` | `boolean \| string \| number \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  label?: string | null,
+  isRequired?: boolean | string | number | null,
+  adminLabel?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### results
+
+`forms.results`
+
+Read aggregate field and choice counts for a poll, quiz or survey
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.forms.results({
+	formId: 31,
+	search: { status: 'active' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `search` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  status?: active | spam | trash,
+  start_date?: string,
+  end_date?: string,
+  mode?: any | all,
+  field_filters?: {
+    key: string | number,
+    value: string | number | (string | number)[],
+    operator?: string,
+    is_numeric?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_count` | `string \| number` | Yes | — |
+| `field_data` | `Record<string, any> \| any[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `timestamp` | `string \| number \| null` | No | — |
+| `labels` | `Record<string, any> \| any[] \| null` | No | — |
+
+
+
+---
+
+## Submissions
+
+### submit
+
+`submissions.submit`
+
+Submit a form with validation, notifications and add-on processing
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gravityforms.api.submissions.submit({
+	formId: 31,
+	inputs: { input_1: 'Workshop' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `inputs` | `Record<string, JsonValue>` | Yes | — |
+| `field_values` | `Record<string, JsonValue>` | No | — |
+| `source_page` | `number` | No | — |
+| `target_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_valid` | `boolean` | Yes | — |
+| `validation_messages` | `Record<string, any> \| any[] \| null` | No | — |
+| `page_number` | `string \| number \| null` | No | — |
+| `source_page_number` | `string \| number \| null` | No | — |
+| `confirmation_message` | `string \| null` | No | — |
+| `confirmation_redirect` | `string \| null` | No | — |
+| `confirmation_type` | `string \| null` | No | — |
+| `is_spam` | `boolean \| null` | No | — |
+| `entry_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### validate
+
+`submissions.validate`
+
+Validate JSON input values without creating an entry
+
+**Risk:** `read`
+
+```ts
+await corsair.gravityforms.api.submissions.validate({
+	formId: 31,
+	inputs: { input_1: 'Workshop' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+| `inputs` | `Record<string, JsonValue>` | Yes | — |
+| `field_values` | `Record<string, JsonValue>` | No | — |
+| `source_page` | `number` | No | — |
+| `target_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_valid` | `boolean` | Yes | — |
+| `validation_messages` | `Record<string, any> \| any[] \| null` | No | — |
+| `page_number` | `string \| number \| null` | No | — |
+| `source_page_number` | `string \| number \| null` | No | — |
+| `confirmation_message` | `string \| null` | No | — |
+| `confirmation_redirect` | `string \| null` | No | — |
+| `confirmation_type` | `string \| null` | No | — |
+| `is_spam` | `boolean \| null` | No | — |
+| `entry_id` | `string \| number \| null` | No | — |
+
+
+
+---

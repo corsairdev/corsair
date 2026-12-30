@@ -101,6 +101,7 @@ export type InstagramBoundWebhooks = BindWebhooks<
 >;
 
 export type InstagramEndpoints = {
+	ListAccounts: InstagramEndpoint<'ListAccounts'>;
 	GetInstagramUser: InstagramEndpoint<'GetInstagramUser'>;
 	GetInstagramMediaList: InstagramEndpoint<'GetInstagramMediaList'>;
 	GetInstagramMedia: InstagramEndpoint<'GetInstagramMedia'>;
@@ -141,6 +142,7 @@ export type InstagramEndpoints = {
 
 export const InstagramEndpointsNested = {
 	profile: {
+		listAccounts: ProfileEndpoints.listAccounts,
 		get: ProfileEndpoints.get,
 		insights: ProfileEndpoints.insights,
 		contentPublishingLimit: ProfileEndpoints.contentPublishingLimit,
@@ -215,6 +217,10 @@ export type InstagramBoundEndpoints = BindEndpoints<
 >;
 
 export const InstagramEndpointSchemas = {
+	'profile.listAccounts': {
+		input: InstagramEndpointInputSchemas.ListAccounts,
+		output: InstagramEndpointOutputSchemas.ListAccounts,
+	},
 	'profile.get': {
 		input: InstagramEndpointInputSchemas.GetInstagramUser,
 		output: InstagramEndpointOutputSchemas.GetInstagramUser,
@@ -362,6 +368,11 @@ export const InstagramEndpointSchemas = {
 };
 
 const instagramEndpointMeta = {
+	'profile.listAccounts': {
+		riskLevel: 'read',
+		description:
+			'list the connected instagram accounts with the ids other operations need. call it first.',
+	},
 	'profile.get': {
 		riskLevel: 'read',
 		description: 'read the user instagram profile.',
@@ -536,6 +547,13 @@ export type InstagramPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 	key?: string;
 	credentials?: InstagramCredentials;
+	/**
+	 * Your Meta app's login configuration (API setup with Unified login), for
+	 * signing in with Instagram and no Facebook Page. Meta apps made since
+	 * October 2026 need one. Without it the app signs in with scopes, through
+	 * Facebook Login.
+	 */
+	configurationId?: string;
 	/** Verify token configured in the Meta app dashboard for webhook URL verification. */
 	webhookVerifyToken?: string;
 	hooks?: InternalInstagramPlugin['hooks'];
@@ -557,6 +575,18 @@ export type InstagramKeyBuilderContext = KeyBuilderContext<
 >;
 
 const defaultAuthType = 'oauth_2' as const;
+
+const facebookLoginScopes = [
+	'pages_show_list',
+	'pages_manage_metadata',
+	'pages_messaging',
+	'pages_read_engagement',
+	'instagram_basic',
+	'instagram_manage_comments',
+	'instagram_manage_messages',
+	'instagram_content_publish',
+	'instagram_manage_insights',
+];
 
 export type BaseInstagramPlugin<T extends InstagramPluginOptions> =
 	CorsairPlugin<
@@ -602,17 +632,17 @@ export function instagram<const T extends InstagramPluginOptions>(
 			providerName: 'Facebook',
 			authUrl: 'https://www.facebook.com/v25.0/dialog/oauth',
 			tokenUrl: 'https://graph.facebook.com/v25.0/oauth/access_token',
-			scopes: [
-				'pages_show_list',
-				'pages_manage_metadata',
-				'pages_messaging',
-				'pages_read_engagement',
-				'instagram_basic',
-				'instagram_manage_comments',
-				'instagram_manage_messages',
-				'instagram_content_publish',
-				'instagram_manage_insights',
-			],
+			...(options.configurationId
+				? {
+						// The configuration holds the permissions.
+						scopes: [],
+						authParams: {
+							config_id: options.configurationId,
+							override_default_response_type: 'true',
+							prompt: 'login',
+						},
+					}
+				: { scopes: facebookLoginScopes }),
 		},
 
 		hooks: options.hooks,
@@ -659,10 +689,24 @@ export function instagram<const T extends InstagramPluginOptions>(
 				throw new AuthMissingError('instagram', 'oauth_2');
 			}
 
+			// A configuration's system-user token keeps the lifetime set in the
+			// configuration, "never" by default, and has nothing to exchange.
+			if (options.configurationId && !expiresAt) return accessToken;
+
+			// An own Meta app connected through Corsair Hub keeps its secret in
+			// Hub, which swaps the sign-in token for a 60-day one there. Meta has
+			// no refresh token, so the token is used as issued, and an expired one
+			// asks for a new sign-in. Only self-hosted setups, which hold both
+			// credentials, exchange the token here.
 			if (!clientId || !clientSecret) {
-				throw new Error(
-					'[auth-missing:instagram:client_credentials]: Instagram client credentials are missing',
-				);
+				const expiry = expiresAt ? Number(expiresAt) : Number.NaN;
+				if (
+					Number.isFinite(expiry) &&
+					expiry <= Math.floor(Date.now() / 1000)
+				) {
+					throw new AuthMissingError('instagram', 'oauth_2');
+				}
+				return accessToken;
 			}
 
 			let result: Awaited<ReturnType<typeof getValidFacebookAccessToken>>;
@@ -674,6 +718,12 @@ export function instagram<const T extends InstagramPluginOptions>(
 					appSecret: clientSecret,
 				});
 			} catch (error) {
+				// Meta may refuse to exchange a configuration's own token. It works
+				// until it expires, and only a new sign-in replaces it then.
+				if (options.configurationId) {
+					if (Number(expiresAt) > Date.now() / 1000) return accessToken;
+					throw new AuthMissingError('instagram', 'oauth_2');
+				}
 				throw new Error(
 					`[corsair:instagram] Failed to obtain valid access token: ${error instanceof Error ? error.message : String(error)}`,
 				);

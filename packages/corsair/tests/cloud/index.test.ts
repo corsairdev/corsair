@@ -246,6 +246,36 @@ describe('createCorsair with a ck_cloud_ key', () => {
 		expect(url).toContain('tenantId=acme');
 	});
 
+	it('manage.accounts.update posts to the instance in cloud mode', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(JSON.stringify({ ok: true, account: { id: 'a' } }), {
+				status: 200,
+			}),
+		);
+		const corsair = createCorsair({
+			plugins: [slack()],
+			multiTenancy: true,
+			hub: {
+				projectApiKey: 'ck_cloud_x',
+				baseUrl: 'https://vm/p/api/corsair',
+			},
+		});
+		await corsair.manage.accounts.update({
+			tenantId: 'acme',
+			plugin: 'slack',
+			account: 'a',
+			name: 'work',
+		});
+		const [url, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
+		expect(url).toBe('https://vm/p/api/corsair/accounts/update');
+		expect(JSON.parse(String((init as RequestInit).body))).toEqual({
+			tenantId: 'acme',
+			plugin: 'slack',
+			account: 'a',
+			name: 'work',
+		});
+	});
+
 	it('throws a deferred error for keys and permissions in cloud mode', () => {
 		const corsair = createCorsair({
 			plugins: [slack()],

@@ -1,0 +1,297 @@
+---
+title: "Vanta API: Vulnerabilities"
+sidebarTitle: "Vulnerabilities"
+description: "Vanta API reference for Vulnerabilities: 4 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deactivateVulnerabilities
+
+`vulnerabilities.deactivateVulnerabilities`
+
+Deactivate monitoring for select vulnerabilities.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.vulnerabilities.deactivateVulnerabilities({
+	body: {
+		updates: [{ id: 'example', deactivateReason: 'example', shouldReactivateWhenFixable: true }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  updates: {
+    id: string,
+    deactivateUntilDate?: string,
+    deactivateReason: string,
+    shouldReactivateWhenFixable: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    id: string,
+    status: string
+  } | {
+    id: string,
+    status: string,
+    message: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`vulnerabilities.get`
+
+Gets a vulnerability by an ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vulnerabilities.get({ vulnerabilityId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vulnerabilityId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `integrationId` | `string` | Yes | — |
+| `packageIdentifier` | `string \| null` | Yes | — |
+| `vulnerabilityType` | `string` | Yes | — |
+| `targetId` | `string` | Yes | — |
+| `firstDetectedDate` | `string` | Yes | — |
+| `sourceDetectedDate` | `string \| null` | Yes | — |
+| `lastDetectedDate` | `string \| null` | Yes | — |
+| `severity` | `string` | Yes | — |
+| `cvssSeverityScore` | `number \| string \| null` | Yes | — |
+| `scannerScore` | `number \| string \| null` | Yes | — |
+| `isFixable` | `boolean` | Yes | — |
+| `remediateByDate` | `string \| null` | Yes | — |
+| `relatedVulns` | `string[]` | Yes | — |
+| `relatedUrls` | `string[]` | Yes | — |
+| `externalURL` | `string` | Yes | — |
+| `scanSource` | `string \| null` | No | — |
+| `deactivateMetadata` | `object \| null` | Yes | — |
+| `fixedVersion` | `string \| null` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deactivateMetadata full type">
+
+```text
+{
+  isVulnDeactivatedIndefinitely: boolean,
+  deactivatedUntilDate: string | null,
+  deactivationReason: string,
+  deactivatedOnDate: string,
+  deactivatedBy: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vulnerabilities.list`
+
+List all vulnerabilities based on selected filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vulnerabilities.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `isDeactivated` | `boolean` | No | — |
+| `externalVulnerabilityId` | `string` | No | — |
+| `isFixAvailable` | `boolean` | No | — |
+| `packageIdentifier` | `string` | No | — |
+| `slaDeadlineAfterDate` | `string` | No | — |
+| `slaDeadlineBeforeDate` | `string` | No | — |
+| `severity` | `CRITICAL \| HIGH \| LOW \| MEDIUM` | No | — |
+| `integrationId` | `string` | No | — |
+| `includeVulnerabilitiesWithoutSlas` | `boolean` | No | — |
+| `vulnerableAssetId` | `string` | No | — |
+| `q` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    name: string,
+    description: string,
+    integrationId: string,
+    packageIdentifier: string | null,
+    vulnerabilityType: string,
+    targetId: string,
+    firstDetectedDate: string,
+    sourceDetectedDate: string | null,
+    lastDetectedDate: string | null,
+    severity: string,
+    cvssSeverityScore: number | string | null,
+    scannerScore: number | string | null,
+    isFixable: boolean,
+    remediateByDate: string | null,
+    relatedVulns: string[],
+    relatedUrls: string[],
+    externalURL: string,
+    deactivateMetadata: {
+      isVulnDeactivatedIndefinitely: boolean,
+      deactivatedUntilDate: string | null,
+      deactivationReason: string,
+      deactivatedOnDate: string,
+      deactivatedBy: string
+    } | null,
+    fixedVersion: string | null,
+    externalId: string | null
+  }[],
+  pageInfo: {
+    endCursor?: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivateVulnerabilities
+
+`vulnerabilities.reactivateVulnerabilities`
+
+Reactivate vulnerabilities and resume Vanta monitoring.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.vulnerabilities.reactivateVulnerabilities({
+	body: {
+		updates: [{ id: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  updates: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    id: string,
+    status: string
+  } | {
+    id: string,
+    status: string,
+    message: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

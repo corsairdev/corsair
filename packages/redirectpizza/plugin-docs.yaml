@@ -1,0 +1,91 @@
+displayName: redirect.pizza
+description: "Manage redirects, DNS settings, forwarding addresses and team access. Inspect traffic and test redirect chains."
+category: web
+domain: redirect.pizza
+recommendedAuth: api_key
+connect:
+  check:
+    op: team.get
+overviewNote: |
+  Create a scoped token under More → API/MCP. The [API guide](https://redirect.pizza/support/api) lists scopes for redirects, email forwarding, domains, analytics, team settings and users. Limit tag access where possible.
+  List endpoints accept page and per_page. For raw traffic and mail logs, pass meta.next_cursor back as cursor. Use JSON for QR codes. The [API reference](https://redirect.pizza/docs) does not list webhook subscriptions.
+  Importing rows updates existing sources. DNS configuration and forwarding changes affect live traffic. Review them before running.
+  Store each API key on its account. The key option only applies when the SDK confirms the default tenant has no explicit account. Use readonly mode to block changes. For a held operation, share the confirmation URL with an approver and wait for a decision before continuing.
+examples:
+  read:
+    path: redirects.list
+    args: {"page": 1, "per_page": 10}
+  write:
+    path: redirects.create
+    args: {"sources": ["old.example.org"], "destination": "https://example.org", "redirect_type": "permanent"}
+apiExamples:
+  redirects.list:
+    args: {"page": 1, "per_page": 10}
+  redirects.create:
+    args: {"sources": ["old.example.org"], "destination": "https://example.org", "redirect_type": "permanent"}
+  redirects.importRows:
+    args: {"rows": [{"source": "old.example.org", "destination": "https://example.org", "redirect_type": "permanent"}]}
+  redirects.getImport:
+    args: {"id": 42}
+  redirects.get:
+    args: {"id": 42}
+  redirects.update:
+    args: {"id": 42, "sources": ["old.example.org"], "destination": "https://example.org", "redirect_type": "permanent"}
+  redirects.delete:
+    args: {"id": 42}
+  redirects.pause:
+    args: {"id": 42}
+  redirects.resume:
+    args: {"id": 42}
+  redirects.pauseSource:
+    args: {"redirect_id": 42, "source_id": 15}
+  redirects.resumeSource:
+    args: {"redirect_id": 42, "source_id": 15}
+  emailForwards.list:
+    args: {"page": 2}
+  emailForwards.create:
+    args: {"alias": "orders", "domain": "example.org", "destination": "team@example.org"}
+  emailForwards.get:
+    args: {"id": 42}
+  emailForwards.update:
+    args: {"id": 42, "destination": "team@example.org"}
+  emailForwards.delete:
+    args: {"id": 42}
+  emailForwards.logs:
+    args: {"cursor": "sample", "per_page": 10}
+  analytics.hits:
+    args: {"start": "2026-01-01", "end": "2026-02-01"}
+  analytics.timeSeries:
+    args: {"query": "redirect:42"}
+  analytics.dimensions:
+    args: {"dimension": "countries", "page": 1}
+  analytics.raw:
+    args: {"cursor": "sample"}
+  domains.list:
+    args: {"query": "example.org"}
+  domains.get:
+    args: {"id": 42}
+  domains.update:
+    args: {"id": 42, "hsts": {"status": "enabled"}}
+  domains.delete:
+    args: {"id": 42}
+  domains.checkDns:
+    args: {"id": 42}
+  domains.configureDns:
+    args: {"id": 42}
+  team.get:
+    args: {}
+  team.update:
+    args: {"summary_frequency": "weekly"}
+  tools.test:
+    args: {"url": "https://example.org"}
+  tools.qr:
+    args: {"url": "https://example.org", "format": "json"}
+  users.list:
+    args: {"page": 1}
+  users.invite:
+    args: {"email": "team@example.org", "role": "member"}
+  users.update:
+    args: {"id": 42, "role": "readonly", "access_type": "all"}
+  users.delete:
+    args: {"id": 42}

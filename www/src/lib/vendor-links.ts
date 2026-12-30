@@ -120,11 +120,13 @@ const FOLLOWED_VENDOR_LINKS = new Set(['boxd']);
 let manifestDomains: Record<string, string> | null = null;
 let catalogDocsUrls: Record<string, string> | null = null;
 
-function readExplorerData(file: string): unknown {
+// Each caller spells out its file's whole path. The build packs into the
+// integration page's function whatever files its reads can name; a file name
+// held in a variable named all of explorer/data, per-plugin schemas included,
+// which took the function past Vercel's 250 MB limit on 12-08.
+function readJson(path: string): unknown {
 	try {
-		return JSON.parse(
-			readFileSync(join(process.cwd(), '..', 'explorer', 'data', file), 'utf8'),
-		);
+		return JSON.parse(readFileSync(path, 'utf8'));
 	} catch {
 		return null;
 	}
@@ -132,7 +134,9 @@ function readExplorerData(file: string): unknown {
 
 function iconManifestDomains(): Record<string, string> {
 	if (!manifestDomains) {
-		const manifest = readExplorerData('icon-manifest.json') as {
+		const manifest = readJson(
+			join(process.cwd(), '..', 'explorer', 'data', 'icon-manifest.json'),
+		) as {
 			domains?: Record<string, string>;
 		} | null;
 		manifestDomains = manifest?.domains ?? {};
@@ -143,7 +147,9 @@ function iconManifestDomains(): Record<string, string> {
 /** `docsUrl` per plugin from the catalog (plugin-docs.yaml, else scripts/plugin-docs-urls.ts). */
 function docsUrlsFromCatalog(): Record<string, string> {
 	if (!catalogDocsUrls) {
-		const catalog = readExplorerData('catalog.json') as {
+		const catalog = readJson(
+			join(process.cwd(), '..', 'explorer', 'data', 'catalog.json'),
+		) as {
 			plugins?: Array<{ id?: unknown; docsUrl?: unknown }>;
 		} | null;
 		catalogDocsUrls = {};

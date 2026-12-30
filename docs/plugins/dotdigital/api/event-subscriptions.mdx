@@ -1,0 +1,399 @@
+---
+title: "Dotdigital API: Event Subscriptions"
+sidebarTitle: "Event Subscriptions"
+description: "Dotdigital API reference for Event Subscriptions: 5 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`eventSubscriptions.create`
+
+Create an event export subscription. It can send alerts to any email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.eventSubscriptions.create({
+	name: 'Campaign events',
+	status: 'active',
+	subscribedEventTypes: [{ eventType: 'message.sent' }, {
+		eventType: 'message.status',
+		filters: [{ field: '$.channel', matchPattern: 'sms' }, { field: '$.status', matchPattern: 'failed' }],
+	}],
+	alertsConfiguration: { alertChannels: 'emailAndInApp', email: 'alerts@emailsim.io' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Descriptive name for the subscription. |
+| `status` | `active \| inactive` | Yes | The subscription status. |
+| `subscribedEventTypes` | `object[]` | Yes | The event types this subscription collects. |
+| `alertsConfiguration` | `object` | Yes | Alert options to use if we detect issues with the subscription. |
+
+<AccordionGroup>
+<Accordion title="subscribedEventTypes full type">
+
+```text
+{
+  eventType: string,
+  filters?: {
+    field: string,
+    matchPattern: string,
+    caseSensitive?: boolean
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="alertsConfiguration full type">
+
+```text
+{
+  alertChannels: none
+} | {
+  alertChannels: inApp
+} | {
+  alertChannels: email,
+  email: string
+} | {
+  alertChannels: emailAndInApp,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `subscribedEventTypes` | `object[] \| null` | No | — |
+| `alertsConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribedEventTypes full type">
+
+```text
+{
+  eventType?: string | number | boolean | null,
+  filters?: {
+    field?: string | number | boolean | null,
+    matchPattern?: string | number | boolean | null,
+    caseSensitive?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="alertsConfiguration full type">
+
+```text
+{
+  alertChannels?: string | number | boolean | null
+} | {
+  alertChannels?: string | number | boolean | null,
+  email?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`eventSubscriptions.delete`
+
+Delete an event export subscription with its waiting events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.eventSubscriptions.delete({ subscriptionId: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | The events subscription id you want to interact with. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`eventSubscriptions.get`
+
+Get an event export subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.eventSubscriptions.get({ subscriptionId: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | The events subscription id you want to interact with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `subscribedEventTypes` | `object[] \| null` | No | — |
+| `alertsConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribedEventTypes full type">
+
+```text
+{
+  eventType?: string | number | boolean | null,
+  filters?: {
+    field?: string | number | boolean | null,
+    matchPattern?: string | number | boolean | null,
+    caseSensitive?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="alertsConfiguration full type">
+
+```text
+{
+  alertChannels?: string | number | boolean | null
+} | {
+  alertChannels?: string | number | boolean | null,
+  email?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`eventSubscriptions.list`
+
+List event export subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.eventSubscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of records to return in the results, note it could be fewer. |
+| `marker` | `string` | No | The marker in the next link of the last reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  prev?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  next?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_items full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | number | boolean | null,
+  updated?: string | number | boolean | null,
+  name?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  subscribedEventTypes?: {
+    eventType?: string | number | boolean | null,
+    filters?: {
+      field?: string | number | boolean | null,
+      matchPattern?: string | number | boolean | null,
+      caseSensitive?: boolean | number | string | null
+    }[] | null
+  }[] | null,
+  alertsConfiguration?: {
+    alertChannels?: string | number | boolean | null
+  } | {
+    alertChannels?: string | number | boolean | null,
+    email?: string | number | boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`eventSubscriptions.update`
+
+Change an event export subscription, including who gets its alerts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.eventSubscriptions.update({
+	subscriptionId: 1234,
+	name: 'Campaign events',
+	status: 'inactive',
+	subscribedEventTypes: [{ eventType: 'message.sent' }, {
+		eventType: 'message.status',
+		filters: [{ field: '$.channel', matchPattern: 'sms' }],
+	}],
+	alertsConfiguration: { alertChannels: 'none' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | The events subscription id you want to interact with. |
+| `name` | `string` | Yes | Descriptive name for the subscription. |
+| `status` | `active \| inactive` | Yes | The subscription status. |
+| `subscribedEventTypes` | `object[]` | Yes | The event types this subscription collects. |
+| `alertsConfiguration` | `object` | Yes | Alert options to use if we detect issues with the subscription. |
+
+<AccordionGroup>
+<Accordion title="subscribedEventTypes full type">
+
+```text
+{
+  eventType: string,
+  filters?: {
+    field: string,
+    matchPattern: string,
+    caseSensitive?: boolean
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="alertsConfiguration full type">
+
+```text
+{
+  alertChannels: none
+} | {
+  alertChannels: inApp
+} | {
+  alertChannels: email,
+  email: string
+} | {
+  alertChannels: emailAndInApp,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `subscribedEventTypes` | `object[] \| null` | No | — |
+| `alertsConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribedEventTypes full type">
+
+```text
+{
+  eventType?: string | number | boolean | null,
+  filters?: {
+    field?: string | number | boolean | null,
+    matchPattern?: string | number | boolean | null,
+    caseSensitive?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="alertsConfiguration full type">
+
+```text
+{
+  alertChannels?: string | number | boolean | null
+} | {
+  alertChannels?: string | number | boolean | null,
+  email?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

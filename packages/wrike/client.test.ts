@@ -188,6 +188,7 @@ describe('the regional hosts', () => {
 		expect(WRIKE_HOSTS.www).toBe('https://www.wrike.com');
 		expect(WRIKE_HOSTS.eu).toBe('https://app-eu.wrike.com');
 		expect(WRIKE_HOSTS.us2).toBe('https://app-us2.wrike.com');
+		expect(WRIKE_HOSTS.ap).toBe('https://app-ap.wrike.com');
 	});
 
 	it('exposes the www v4 base', () => {

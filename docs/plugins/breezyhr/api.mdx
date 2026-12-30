@@ -1,0 +1,162 @@
+---
+title: "Breezy HR API reference"
+sidebarTitle: "API"
+description: "API reference for the Breezy HR plugin in Corsair: every `breezyhr.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Breezy HR has 67 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Account
+
+Reference: [Account](/plugins/breezyhr/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.get`](/plugins/breezyhr/api/account#get) | `read` | Returns the profile of the currently authenticated user. |
+| [`account.getDetails`](/plugins/breezyhr/api/account#getdetails) | `read` | Returns a snapshot of every company the authenticated user belongs to, keyed by each company's `friendly_id`. |
+
+## Candidates
+
+Reference: [Candidates](/plugins/breezyhr/api/candidates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`candidates.addNote`](/plugins/breezyhr/api/candidates#addnote) | `destructive` | Adds an internal note to the candidate's activity stream and returns the created stream activity, including the note body and the… |
+| [`candidates.create`](/plugins/breezyhr/api/candidates#create) | `destructive` | Creates a candidate on the specified position and returns the created candidate record. |
+| [`candidates.createByResume`](/plugins/breezyhr/api/candidates#createbyresume) | `destructive` | Uploads a resume file, parses it, and creates a new candidate on the given position from the extracted data (name, contact info, work… |
+| [`candidates.createDocument`](/plugins/breezyhr/api/candidates#createdocument) | `write` | Uploads a file and attaches it to the candidate as a document, returning the created document record. |
+| [`candidates.createScorecard`](/plugins/breezyhr/api/candidates#createscorecard) | `write` | Records a scorecard rating for the candidate on the specified position, attributed to the authenticated API user. |
+| [`candidates.deleteAssessment`](/plugins/breezyhr/api/candidates#deleteassessment) | `destructive` · irreversible | Deletes an assessment by Breezy `_id`. |
+| [`candidates.get`](/plugins/breezyhr/api/candidates#get) | `read` | Retrieves a single candidate by ID, scoped to the given company and position, and returns the full candidate profile (contact info, source… |
+| [`candidates.getAssessments`](/plugins/breezyhr/api/candidates#getassessments) | `read` | Returns the candidate's assessment results from integrated pre-employment testing providers (currently HackerRank, Criteria Corp, and… |
+| [`candidates.getBackgroundChecks`](/plugins/breezyhr/api/candidates#getbackgroundchecks) | `read` | Returns the list of background check results requested for the candidate on this position. |
+| [`candidates.getConversation`](/plugins/breezyhr/api/candidates#getconversation) | `read` | Returns the candidate's message and activity thread — messages sent to or from the candidate (including messages posted by external users)… |
+| [`candidates.getCustomFields`](/plugins/breezyhr/api/candidates#getcustomfields) | `read` | Returns the custom field values recorded for a candidate on the specified position, as an array of custom field objects. |
+| [`candidates.getDocuments`](/plugins/breezyhr/api/candidates#getdocuments) | `read` | Returns the files stored for the candidate on this position — resumes and other documents uploaded by the candidate or added by recruiters… |
+| [`candidates.getMany`](/plugins/breezyhr/api/candidates#getmany) | `read` | Reads up to 50 candidates on a position in one request, each with any of their questionnaires, documents, scorecards, conversation, custom… |
+| [`candidates.getMeta`](/plugins/breezyhr/api/candidates#getmeta) | `read` | Returns a single aggregated bundle of activity and content for a candidate on a given position: tasks, notes (notepad and team notepad)… |
+| [`candidates.getQuestionnaires`](/plugins/breezyhr/api/candidates#getquestionnaires) | `read` | Returns the questionnaires sent to this candidate for the given position, including each questionnaire's sections and questions along with… |
+| [`candidates.getResume`](/plugins/breezyhr/api/candidates#getresume) | `read` | Downloads the candidate's resume file, streamed directly from storage as a binary response (not JSON), with a `Content-Disposition… |
+| [`candidates.getStream`](/plugins/breezyhr/api/candidates#getstream) | `read` | Returns the candidate's activity stream on the position — a chronological array of `StreamActivity` events (e.g. |
+| [`candidates.list`](/plugins/breezyhr/api/candidates#list) | `read` | Returns the candidates on a given position within a company, as an array of candidate summaries (id, name, contact info, stage, source… |
+| [`candidates.move`](/plugins/breezyhr/api/candidates#move) | `destructive` | Moves a candidate to a target position and pipeline stage, and returns the updated candidate. |
+| [`candidates.query`](/plugins/breezyhr/api/candidates#query) | `read` | Free-text search across every candidate in the company, served by the same search index that powers in-app candidate search. |
+| [`candidates.requestScorecards`](/plugins/breezyhr/api/candidates#requestscorecards) | `destructive` | Asks position team members to submit a scorecard for the candidate, as Request Scorecards does in Breezy: each one gets a scorecard task… |
+| [`candidates.search`](/plugins/breezyhr/api/candidates#search) | `read` | Finds candidates in the company whose email address matches `email_address`, searching company-wide across all positions rather than within… |
+| [`candidates.sendMessage`](/plugins/breezyhr/api/candidates#sendmessage) | `destructive` | Sends a message to the candidate within their conversation for this position, delivering it directly to the candidate (e.g. |
+| [`candidates.sendQuestionnaire`](/plugins/breezyhr/api/candidates#sendquestionnaire) | `destructive` | Sends an existing questionnaire template to the candidate, attaching it to the candidate's record on the given position and returning the… |
+| [`candidates.setStage`](/plugins/breezyhr/api/candidates#setstage) | `destructive` | Moves the candidate to a different stage in the position's pipeline, identified by `stage_id`. |
+| [`candidates.setStageMany`](/plugins/breezyhr/api/candidates#setstagemany) | `destructive` | Moves up to 50 candidates on a position to one pipeline stage in one request, and reports what happened to each one. |
+| [`candidates.submitQuestionnaire`](/plugins/breezyhr/api/candidates#submitquestionnaire) | `destructive` | Submits a candidate's answers to a questionnaire that was sent to them, validates them against the questionnaire's questions, and marks the… |
+| [`candidates.update`](/plugins/breezyhr/api/candidates#update) | `write` | Updates editable profile fields on an existing candidate within a position, and returns the full updated candidate object. |
+| [`candidates.updateCustomAttribute`](/plugins/breezyhr/api/candidates#updatecustomattribute) | `write` | Sets a custom attribute on a candidate and returns the updated candidate object. |
+| [`candidates.updateCustomField`](/plugins/breezyhr/api/candidates#updatecustomfield) | `write` | Updates the value of one custom field on a candidate, identified by the company-level custom field ID, and returns the candidate's complete… |
+| [`candidates.updateEducation`](/plugins/breezyhr/api/candidates#updateeducation) | `write` | Adds a new education entry to the candidate's profile and returns the updated Candidate object. |
+| [`candidates.updateWorkHistory`](/plugins/breezyhr/api/candidates#updateworkhistory) | `write` | Appends a new entry to the candidate's work history and returns the full updated [Candidate](#schema/candidate) object. |
+| [`candidates.uploadResume`](/plugins/breezyhr/api/candidates#uploadresume) | `write` | Uploads a resume file and attaches it to the specified candidate, replacing any resume currently on file. |
+| [`candidates.upsertAssessment`](/plugins/breezyhr/api/candidates#upsertassessment) | `write` | Upserts an assessment keyed on `(provider_type, external_id)` for the candidate-position. |
+
+## Categories
+
+Reference: [Categories](/plugins/breezyhr/api/categories)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`categories.list`](/plugins/breezyhr/api/categories#list) | `read` | Returns the list of position category definitions available to the company, each with an `id` and `name`. |
+
+## Companies
+
+Reference: [Companies](/plugins/breezyhr/api/companies)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`companies.get`](/plugins/breezyhr/api/companies#get) | `read` | Retrieves the company identified by `companyId` and returns its public profile: `_id`, `name`, `friendly_id`, `member_count`, `initial`… |
+| [`companies.getCustomAttributes`](/plugins/breezyhr/api/companies#getcustomattributes) | `read` | Returns the custom attribute definitions configured for the company, filtered by entity `type` (`candidate` or `position`). |
+| [`companies.getCustomFields`](/plugins/breezyhr/api/companies#getcustomfields) | `read` | Returns the company's custom field definitions for the given `type` (`candidate` or `position`) — the field metadata (name, data type… |
+| [`companies.list`](/plugins/breezyhr/api/companies#list) | `read` | Returns the companies the authenticated user belongs to, as an array of company summary objects (`_id`, `name`, `friendly_id`… |
+
+## Departments
+
+Reference: [Departments](/plugins/breezyhr/api/departments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`departments.list`](/plugins/breezyhr/api/departments#list) | `read` | Returns the list of department definitions configured for the company, each with an `id` and `name`. |
+
+## Pipelines
+
+Reference: [Pipelines](/plugins/breezyhr/api/pipelines)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`pipelines.get`](/plugins/breezyhr/api/pipelines#get) | `read` | Returns the ordered list of stages that make up the specified pipeline, as an array of stage objects (e.g. |
+| [`pipelines.list`](/plugins/breezyhr/api/pipelines#list) | `read` | Returns the company's configured hiring pipelines as a JSON object keyed by pipeline name (e.g. |
+
+## Positions
+
+Reference: [Positions](/plugins/breezyhr/api/positions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`positions.create`](/plugins/breezyhr/api/positions#create) | `write` | Creates a new position (job requisition) for the company and returns the newly created position object. |
+| [`positions.get`](/plugins/breezyhr/api/positions#get) | `read` | Retrieves a single position by ID, returning its full details (name, type, state, location, department, description, application form… |
+| [`positions.getCustomFields`](/plugins/breezyhr/api/positions#getcustomfields) | `read` | Returns the custom fields configured on the specified position as an array of field objects (`_id`, `name`, `type`, `data_type`, `value`… |
+| [`positions.getStream`](/plugins/breezyhr/api/positions#getstream) | `read` | Returns the position's activity stream: a list of state-change events recorded against the position (e.g. |
+| [`positions.getSummary`](/plugins/breezyhr/api/positions#getsummary) | `read` | Returns counts for the position's unarchived candidates in one call: candidates per stage, the top 5 sources, how many applied in the last… |
+| [`positions.getTeam`](/plugins/breezyhr/api/positions#getteam) | `read` | Returns the list of team members assigned to the specified position, including each member's user profile and the role(s) (e.g. |
+| [`positions.list`](/plugins/breezyhr/api/positions#list) | `read` | Returns the positions belonging to the specified company. |
+| [`positions.setState`](/plugins/breezyhr/api/positions#setstate) | `destructive` | Updates the state (lifecycle status) of a position, moving it between `published`, `draft`, `archived`, and `closed`. |
+| [`positions.update`](/plugins/breezyhr/api/positions#update) | `write` | Updates an existing position and returns the full updated position object. |
+| [`positions.updateCustomField`](/plugins/breezyhr/api/positions#updatecustomfield) | `write` | Sets the value of a single custom field on a position, identified by its custom field ID. |
+
+## Questionnaires
+
+Reference: [Questionnaires](/plugins/breezyhr/api/questionnaires)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`questionnaires.get`](/plugins/breezyhr/api/questionnaires#get) | `read` | Retrieves a single questionnaire belonging to the company by its ID, including its sections and questions (each with its text, type… |
+| [`questionnaires.list`](/plugins/breezyhr/api/questionnaires#list) | `read` | Returns the list of questionnaires configured for the company. |
+
+## Reports
+
+Reference: [Reports](/plugins/breezyhr/api/reports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`reports.get`](/plugins/breezyhr/api/reports#get) | `read` | Returns one of Breezy's reports with the same numbers the Reports page shows, for the whole company or one position. |
+
+## Tasks
+
+Reference: [Tasks](/plugins/breezyhr/api/tasks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tasks.list`](/plugins/breezyhr/api/tasks#list) | `read` | Lists tasks, open ones by default. |
+
+## Templates
+
+Reference: [Templates](/plugins/breezyhr/api/templates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`templates.get`](/plugins/breezyhr/api/templates#get) | `read` | Retrieves a single saved message template for the company by its `templateId`, returning the template's `_id`, `name`, and `body`. |
+| [`templates.list`](/plugins/breezyhr/api/templates#list) | `read` | Returns the list of message templates configured for the company, each item including its `_id`, `name`, and `body`. |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/breezyhr/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/breezyhr/api/webhooks#create) | `write` | Creates a new webhook endpoint for the company and subscribes it to the specified event types, so matching events are delivered to the… |
+| [`webhooks.delete`](/plugins/breezyhr/api/webhooks#delete) | `destructive` · irreversible | Permanently deletes the specified webhook endpoint so it stops receiving any further event deliveries. |
+| [`webhooks.get`](/plugins/breezyhr/api/webhooks#get) | `read` | Retrieves a single webhook endpoint's configuration and delivery stats by its ID. |
+| [`webhooks.list`](/plugins/breezyhr/api/webhooks#list) | `read` | Lists the webhook endpoints configured for the company, along with quota usage. |
+| [`webhooks.pause`](/plugins/breezyhr/api/webhooks#pause) | `write` | Pauses a webhook endpoint, stopping event deliveries to it, and returns the updated webhook endpoint object. |
+| [`webhooks.resume`](/plugins/breezyhr/api/webhooks#resume) | `write` | Resumes a paused (or auto-disabled) webhook endpoint, setting it back to active and re-enabling event delivery. |
+| [`webhooks.update`](/plugins/breezyhr/api/webhooks#update) | `write` | Updates an existing webhook endpoint and returns the updated resource. |

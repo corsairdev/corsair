@@ -132,12 +132,14 @@ const deleteCustom = {
 	input: deleteCustomInput,
 	output: ResultSchema,
 	handler: operation(deleteCustomInput, ResultSchema, async (ctx, args) => {
-		if (auth(ctx) !== 'oauth_2')
+		// Corsair's OAuth app (managed) is OAuth too; only an API key is refused.
+		const authType = auth(ctx);
+		if (authType === 'api_key')
 			throw new ServiceM8Error('Custom fields require OAuth authentication');
 		return (
 			await serviceM8Request(
 				ctx.key,
-				'oauth_2',
+				authType,
 				'DELETE',
 				'/custom_fields_1.0',
 				{},

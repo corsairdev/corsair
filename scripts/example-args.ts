@@ -64,3 +64,39 @@ export function formatExampleArgs(
 
 	return formatObject(args, 0);
 }
+
+// Each plugin supplies different argument names and value types in its YAML.
+type ExampleArgs = Record<string, unknown>;
+
+// YAML may contain shorthand arguments, a wrapper, or malformed data.
+export function normalizeApiExampleEntry(raw: unknown): {
+	args?: ExampleArgs;
+	call?: string;
+} {
+	if (raw === null || raw === undefined) return {};
+	if (typeof raw !== 'object' || Array.isArray(raw)) return {};
+	// The object check above lets us inspect named fields without assuming their types.
+	const o = raw as ExampleArgs;
+	if (typeof o.call === 'string' && o.call.trim()) {
+		return { call: o.call.trim() };
+	}
+	if (o.args && typeof o.args === 'object' && !Array.isArray(o.args)) {
+		// The wrapped arguments are also a non-array YAML object.
+		return { args: o.args as ExampleArgs };
+	}
+	if ('call' in o || 'args' in o) {
+		return { args: {} };
+	}
+	return { args: o };
+}
+
+// An explicit overview, including empty args, takes precedence over the YAML entry.
+export function formatApiEndpointCallArgs(
+	raw: ExampleArgs | undefined,
+	overviewArgs?: ExampleArgs,
+): string {
+	if (overviewArgs !== undefined) return formatExampleArgs(overviewArgs);
+	const { args, call } = normalizeApiExampleEntry(raw);
+	if (call) return call;
+	return formatExampleArgs(args);
+}

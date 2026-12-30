@@ -14,7 +14,7 @@ description: "API reference for the Gmail plugin in Corsair: every `gmail.api.*`
 
 `drafts.create`
 
-Create a new draft
+Create a draft. Its message takes to, subject, text or html, and attachments, as messages.send does
 
 **Risk:** `write`
 
@@ -27,14 +27,31 @@ await corsair.gmail.api.drafts.create({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `userId` | `string` | No | — |
-| `draft` | `object` | No | Draft payload. message.raw must be a base64url-encoded RFC 2822 email, not plain text. |
+| `draft` | `object` | No | The draft. Its message takes the same fields as messages.send: to, subject, text or html, attachments. |
 
 <AccordionGroup>
 <Accordion title="draft full type">
 
-```ts
+```text
 {
   message?: {
+    to?: string | string[],
+    cc?: string | string[],
+    bcc?: string | string[],
+    from?: string,
+    subject?: string,
+    text?: string,
+    html?: string,
+    attachments?: (string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    })[],
+    inReplyTo?: string,
     raw?: string,
     threadId?: string
   }
@@ -55,7 +72,7 @@ await corsair.gmail.api.drafts.create({});
 <AccordionGroup>
 <Accordion title="message full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -161,7 +178,7 @@ await corsair.gmail.api.drafts.get({});
 <AccordionGroup>
 <Accordion title="message full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -243,7 +260,7 @@ await corsair.gmail.api.drafts.list({});
 <AccordionGroup>
 <Accordion title="drafts full type">
 
-```ts
+```text
 {
   id?: string,
   message?: {
@@ -312,13 +329,30 @@ await corsair.gmail.api.drafts.send({});
 |------|------|----------|-------------|
 | `userId` | `string` | No | — |
 | `id` | `string` | No | — |
-| `message` | `object` | No | Optional message body when sending without a draft id. raw must be base64url-encoded RFC 2822, not plain text. |
+| `message` | `object` | No | The message, when sending without a draft id. Same fields as messages.send. |
 
 <AccordionGroup>
 <Accordion title="message full type">
 
-```ts
+```text
 {
+  to?: string | string[],
+  cc?: string | string[],
+  bcc?: string | string[],
+  from?: string,
+  subject?: string,
+  text?: string,
+  html?: string,
+  attachments?: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  })[],
+  inReplyTo?: string,
   raw?: string,
   threadId?: string
 }
@@ -345,7 +379,7 @@ await corsair.gmail.api.drafts.send({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -387,7 +421,7 @@ await corsair.gmail.api.drafts.send({});
 
 `drafts.update`
 
-Update an existing draft
+Replace a draft with a new message: pass the whole of it, attachments included
 
 **Risk:** `write`
 
@@ -401,14 +435,31 @@ await corsair.gmail.api.drafts.update({});
 |------|------|----------|-------------|
 | `userId` | `string` | No | — |
 | `id` | `string` | Yes | — |
-| `draft` | `object` | No | Updated draft payload. message.raw must be a base64url-encoded RFC 2822 email, not plain text. |
+| `draft` | `object` | No | The draft as it should be now: the whole message, since it replaces the old one, attachments included. Same fields as messages.send. |
 
 <AccordionGroup>
 <Accordion title="draft full type">
 
-```ts
+```text
 {
   message?: {
+    to?: string | string[],
+    cc?: string | string[],
+    bcc?: string | string[],
+    from?: string,
+    subject?: string,
+    text?: string,
+    html?: string,
+    attachments?: (string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    })[],
+    inReplyTo?: string,
     raw?: string,
     threadId?: string
   }
@@ -429,7 +480,7 @@ await corsair.gmail.api.drafts.update({});
 <AccordionGroup>
 <Accordion title="message full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -501,7 +552,7 @@ await corsair.gmail.api.labels.create({});
 <AccordionGroup>
 <Accordion title="label full type">
 
-```ts
+```text
 {
   name?: string,
   messageListVisibility?: show | hide,
@@ -535,7 +586,7 @@ await corsair.gmail.api.labels.create({});
 <AccordionGroup>
 <Accordion title="color full type">
 
-```ts
+```text
 {
   textColor?: string,
   backgroundColor?: string
@@ -613,7 +664,7 @@ await corsair.gmail.api.labels.get({});
 <AccordionGroup>
 <Accordion title="color full type">
 
-```ts
+```text
 {
   textColor?: string,
   backgroundColor?: string
@@ -655,7 +706,7 @@ await corsair.gmail.api.labels.list({});
 <AccordionGroup>
 <Accordion title="labels full type">
 
-```ts
+```text
 {
   id?: string,
   name?: string,
@@ -702,7 +753,7 @@ await corsair.gmail.api.labels.update({});
 <AccordionGroup>
 <Accordion title="label full type">
 
-```ts
+```text
 {
   name?: string,
   messageListVisibility?: show | hide,
@@ -736,7 +787,7 @@ await corsair.gmail.api.labels.update({});
 <AccordionGroup>
 <Accordion title="color full type">
 
-```ts
+```text
 {
   textColor?: string,
   backgroundColor?: string
@@ -819,7 +870,7 @@ await corsair.gmail.api.messages.get({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -890,7 +941,9 @@ await corsair.gmail.api.messages.getAttachment({});
 | `byteLength` | `number` | Yes | Size of the file in bytes. |
 | `filename` | `string` | No | The file name, when known. |
 | `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -950,7 +1003,7 @@ await corsair.gmail.api.messages.list({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -1038,7 +1091,7 @@ await corsair.gmail.api.messages.modify({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -1080,7 +1133,7 @@ await corsair.gmail.api.messages.modify({});
 
 `messages.send`
 
-Send an email to one or more recipients
+Send an email: to, subject and text or html, with files in attachments. To reply, add the threadId and inReplyTo
 
 **Risk:** `write`
 
@@ -1092,9 +1145,35 @@ await corsair.gmail.api.messages.send({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `to` | `string \| string[]` | No | Who it goes to: "ada@example.com" or "Ada &lt;ada@example.com&gt;", or a list. |
+| `cc` | `string \| string[]` | No | Copied: "ada@example.com" or "Ada &lt;ada@example.com&gt;", or a list. |
+| `bcc` | `string \| string[]` | No | Copied without the others seeing: "ada@example.com" or "Ada &lt;ada@example.com&gt;", or a list. |
+| `from` | `string` | No | Only to send as an alias set up in Gmail; defaults to the account itself. |
+| `subject` | `string` | No | — |
+| `text` | `string` | No | The body as plain text. |
+| `html` | `string` | No | The body as HTML. With text as well, the reader sees one. |
+| `attachments` | `object[]` | No | Files to attach, 25 MB in all. |
+| `inReplyTo` | `string` | No | For a reply: the Message-ID header of the email it answers, like &lt;abc@mail.example.com&gt;. Also pass that email's threadId and its subject. |
+| `raw` | `string` | No | Instead of the fields above, the whole email. Base64url-encoded RFC 2822 email — do NOT pass plain email text. Build the MIME message (From, To, Subject, Content-Type headers, blank line, body; lines separated by \\r\\n), then base64url-encode: standard base64, replace + with -, / with _, remove trailing =. |
+| `threadId` | `string` | No | The conversation this belongs to, for a reply. |
 | `userId` | `string` | No | — |
-| `raw` | `string` | Yes | Base64url-encoded RFC 2822 email — do NOT pass plain email text. Build the MIME message (From, To, Subject, Content-Type headers, blank line, body; lines separated by \\r\\n), then base64url-encode: standard base64, replace + with -, / with _, remove trailing =. |
-| `threadId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1115,7 +1194,7 @@ await corsair.gmail.api.messages.send({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -1191,7 +1270,7 @@ await corsair.gmail.api.messages.trash({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -1267,7 +1346,7 @@ await corsair.gmail.api.messages.untrash({});
 <AccordionGroup>
 <Accordion title="payload full type">
 
-```ts
+```text
 {
   partId?: string,
   mimeType?: string,
@@ -1342,7 +1421,7 @@ await corsair.gmail.api.threads.get({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -1426,7 +1505,7 @@ await corsair.gmail.api.threads.list({});
 <AccordionGroup>
 <Accordion title="threads full type">
 
-```ts
+```text
 {
   id?: string,
   snippet?: string,
@@ -1514,7 +1593,7 @@ await corsair.gmail.api.threads.modify({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -1595,7 +1674,7 @@ await corsair.gmail.api.threads.trash({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,
@@ -1676,7 +1755,7 @@ await corsair.gmail.api.threads.untrash({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   id?: string,
   threadId?: string,

@@ -1,0 +1,57 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Zoho Forms's API reference;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Zoho Forms
+domain: zoho.com
+description: "Access Zoho Forms metadata, submissions, saved reports, and attachments (11 operations)."
+recommendedAuth: oauth_2
+overviewNote: |
+  Set `region` for OAuth consent outside the US. Calls and refresh use the
+  account's stored Zoho API domain when available. File upload and download use
+  separate Zoho hosts for that same data center.
+
+  For listing and search, use the operation's page and limit inputs and the
+  `has_more` flag in the response. To add an attachment to a new record, call
+  `files.upload` first, then add its returned path to the record's file field.
+  Use `files.download` to retrieve an existing record's attachment.
+
+  To receive a submission webhook, configure a form's Webhooks integration to
+  send JSON. Select the form fields to include under Payload Parameters. Add
+  `X-Corsair-Zoho-Forms-Secret` as a custom header and use the same secret in the
+  receiving account's `webhook_signature` key. Use a separate secret for every
+  tenant. The `webhookSecret` option is for single-account clients. Add the form ID as the
+  `X-Corsair-Zoho-Forms-Id` custom header and register that ID on the receiving
+  account with `setWebhookTenantLink` and link type `form_id`.
+  [Zoho Forms webhook setup](https://help.zoho.com/portal/en/kb/forms/integrations/webhooks/articles/webhook-configuration)
+examples:
+  read:
+    path: forms.list
+    title: List forms
+    args: {"page": 1, "limit": 25}
+  write:
+    path: records.create
+    title: Submit a form record
+    args: {"formId": "4000000012001", "data": {"Feedback": "Simple and clear"}}
+apiExamples:
+  files.download:
+    args: {"formId": "4000000012001", "fileReference": {"path": "/Example/Attachment/sample.txt", "x-field_id": "4000000012004", "x-record_id": "4000000012003"}}
+  files.upload:
+    args: {"uploadId": "upl12345", "formId": "4000000012001", "fieldId": "4000000012004", "filename": "example.txt", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  forms.get:
+    args: {"formId": "4000000012001"}
+  forms.list:
+    args: {"page": 1, "limit": 25}
+  records.create:
+    args: {"formId": "4000000012001", "data": {"Feedback": "Simple and clear"}}
+  records.get:
+    args: {"formId": "4000000012001", "recordId": "4000000012003"}
+  records.list:
+    args: {"formId": "4000000012001"}
+  records.search:
+    args: {"formId": "4000000012001"}
+  reports.list:
+    args: {"formId": "4000000012001"}
+  reports.listRecords:
+    args: {"formId": "4000000012001", "reportId": "4000000012002"}
+  reports.searchRecords:
+    args: {"formId": "4000000012001", "reportId": "4000000012002"}

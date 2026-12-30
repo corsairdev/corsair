@@ -1,0 +1,388 @@
+displayName: Plug&Pay
+domain: plugandpay.com
+category: commerce
+description: Look up Plug&Pay orders, subscriptions and customers. Refund or cancel them, and manage products, prices, checkouts, promotions and rules.
+readmeAuthLine: Create an access token under **Settings > Developers** in Plug&Pay.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Access token
+  check:
+    op: taxRates.list
+overviewNote: |-
+  1. In Plug&Pay, open **[Settings > Developers](https://admin.plugandpay.com/settings#developers)** and create an access token.
+  2. Paste it here. The token doesn't expire, and it can do everything the API offers.
+
+  Lists return 25 records unless you set `limit`. Raise `page` until `meta.last_page`. Orders and subscriptions come back short. Name what else you need in `include`, for example `billing,items,payment`.
+
+  Amounts are text such as `"121.00"`. Send either `amount` (without tax) or `amount_with_tax`, never both. Prices set on a checkout win over the product's own prices.
+
+  Texts on products and checkouts, comments, tags and copies of products don't ask for approval. Prices, orders, payments, subscriptions, promotions and anything that opens or closes a checkout do.
+
+  **Webhooks.** Corsair can add the rules for you, one per event. To do it by hand, open **Settings > Rules > Add rule**, choose a trigger and **Webhook V2**, and enter the URL from Corsair. Then copy the webhook key from **Settings > Developers** and save it as the webhook secret. A webhook only names the order or subscription, so read it with `orders.get` or `subscriptions.get`.
+
+  [API reference](https://docs.plugandpay.nl/)
+examples:
+  read:
+    path: orders.list
+    title: Find unpaid orders
+    args:
+      payment_status: open
+      include: billing,items
+      limit: 10
+  write:
+    path: orders.addComment
+    title: Leave a note on an order
+    args:
+      id: 1234
+      value: Customer called about the invoice
+apiExamples:
+  products.list:
+    args:
+      q: planner
+      include: pricing
+      limit: 10
+  products.create:
+    args:
+      title: Autumn planner
+      public_title: Autumn planner
+      sku: PLAN-27
+  products.get:
+    args:
+      id: '1024'
+  products.update:
+    args:
+      id: 1234
+      stock:
+        is_enabled: true
+        value: 50
+  products.editDetails:
+    args:
+      id: 1234
+      title: Autumn planner 2027
+  products.delete:
+    args:
+      id: '1024'
+  products.copy:
+    args:
+      id: '1024'
+  productPrices.list:
+    args:
+      product_id: '1024'
+  productPrices.create:
+    args:
+      product_id: 1234
+      regular:
+        amount_with_tax: '121.00'
+  productPrices.get:
+    args:
+      product_id: '1024'
+      price_id: '1024'
+  productPrices.update:
+    args:
+      product_id: 1234
+      price_id: 9
+      regular:
+        amount: '90.00'
+  productPrices.delete:
+    args:
+      product_id: '1024'
+      price_id: '1024'
+  orders.list:
+    args:
+      payment_status: open
+      has_tax: true
+      limit: 10
+  orders.create:
+    args:
+      billing:
+        address:
+          country: NL
+        contact:
+          email: anouk.aksoy@example.net
+          firstname: Anouk
+          lastname: Aksoy
+      items:
+      - product_id: 1234
+        quantity: 1
+      payment:
+        type: manual
+  orders.get:
+    args:
+      id: 1234
+      include: billing,items,payment
+  orders.update:
+    args:
+      id: 1234
+      debtor_status: paused
+  orders.setTags:
+    args:
+      id: 1234
+      tags:
+      - vip
+  orders.delete:
+    args:
+      id: '1024'
+  orders.getPayment:
+    args:
+      id: '1024'
+  orders.setPaymentStatus:
+    args:
+      id: 1234
+      status: paid
+  orders.refund:
+    args:
+      id: '1024'
+  orders.listComments:
+    args:
+      id: '1024'
+  orders.addComment:
+    args:
+      id: 1234
+      value: Customer called
+  rules.create:
+    args:
+      name: Order webhook
+      driver: webhooks_v2
+      action_type: call_webhook_v2
+      action_data:
+        hook_url: https://example.org/hook
+        api_key: a-long-key
+      trigger_type: order_created
+      condition_data:
+        product_id:
+        - 1234
+  rules.get:
+    args:
+      id: '1024'
+  rules.update:
+    args:
+      id: 45
+      name: Orders
+  rules.delete:
+    args:
+      id: '1024'
+  promotions.create:
+    args:
+      name: Autumn
+      type: percentage
+      value: 20
+      code:
+        code: AUTUMN20
+  promotions.get:
+    args:
+      id: '1024'
+  promotions.update:
+    args:
+      id: 7
+      max_uses: 100
+  promotions.delete:
+    args:
+      id: '1024'
+  subscriptions.create:
+    args:
+      mode: live
+      product:
+        id: 1234
+      billing:
+        address:
+          country: NL
+        contact:
+          email: anouk.aksoy@example.net
+          firstname: Anouk
+          lastname: Aksoy
+        schedule:
+          interval: monthly
+          next_at: '2027-01-31'
+  subscriptions.get:
+    args:
+      id: '1024'
+  subscriptions.update:
+    args:
+      id: 88
+      tags:
+      - vip
+  subscriptions.delete:
+    args:
+      id: '1024'
+  subscriptions.cancel:
+    args:
+      id: 88
+      termination_at: '2027-01-31'
+      cancellation_reason_id: 99
+      cancellation_reason: Moving abroad
+  subscriptions.resume:
+    args:
+      id: '1024'
+  subscriptions.moveBillingDate:
+    args:
+      id: 1024
+      next_billing_date: '2027-12-01'
+  subscriptions.listComments:
+    args:
+      id: '1024'
+  subscriptions.addComment:
+    args:
+      id: 88
+      value: Called
+  checkouts.create:
+    args:
+      name: Autumn
+      product:
+        id: 1234
+  checkouts.get:
+    args:
+      id: '1024'
+  checkouts.update:
+    args:
+      id: 55
+      is_active: false
+  checkouts.delete:
+    args:
+      id: '1024'
+  checkoutPrices.list:
+    args:
+      checkout_id: '1024'
+  checkoutPrices.create:
+    args:
+      checkout_id: 55
+      regular:
+        amount: '100.00'
+      interval: monthly
+  checkouts.copy:
+    args:
+      checkout_id: '1024'
+  checkouts.restore:
+    args:
+      checkout_id: '1024'
+  checkoutPrices.get:
+    args:
+      checkout_id: '1024'
+      price_id: '1024'
+  checkoutPrices.update:
+    args:
+      checkout_id: 55
+      price_id: 9
+      regular:
+        amount: '90.00'
+  checkoutPrices.delete:
+    args:
+      checkout_id: '1024'
+      price_id: '1024'
+  checkoutPrices.listStates:
+    args:
+      checkout_id: '1024'
+  checkoutContent.getCountdown:
+    args:
+      id: '1024'
+  checkoutContent.setCountdown:
+    args:
+      id: 55
+      type: evergreen
+      enabled: true
+      hours: 2
+      action: nothing
+  checkoutContent.getValueStack:
+    args:
+      id: '1024'
+  checkoutContent.setValueStack:
+    args:
+      id: 55
+      stack:
+      - label: Planner
+        amount: 49
+      - label: Stickers
+        amount: 9
+      - label: Workbook
+        amount: 19
+      - label: Call
+        amount: 99
+      - label: Community
+        amount: 29
+  checkoutContent.listMedia:
+    args:
+      id: '1024'
+  checkoutContent.linkMedia:
+    args:
+      id: 55
+      media_ids:
+      - media_id: 4
+        relation_type: header
+  checkoutContent.unlinkMedia:
+    args:
+      id: '1024'
+      mediaIdentifier: example
+  checkoutContent.setPaymentButtonText:
+    args:
+      id: 1024
+      use_microcopy: true
+      microcopy_style: example
+      microcopies:
+      - description: Pay safely with iDEAL
+  checkoutPrices.getStrategy:
+    args:
+      id: '1024'
+  checkoutPrices.deleteStrategy:
+    args:
+      id: '1024'
+  checkoutContent.applyTheme:
+    args:
+      checkout_id: 1
+      theme_id: 1
+  checkoutContent.getHeader:
+    args:
+      id: '1024'
+  checkoutContent.setHeader:
+    args:
+      id: 55
+      title: Autumn planner
+  checkoutContent.getSellingPoints:
+    args:
+      id: '1024'
+  checkoutContent.setSellingPoints:
+    args:
+      id: 55
+      title: Why
+      points:
+      - Printed in the Netherlands
+  checkoutContent.getVideos:
+    args:
+      id: '1024'
+  checkoutContent.setVideo:
+    args:
+      id: 55
+      video_url: https://example.org/video
+  checkoutContent.getButton:
+    args:
+      id: '1024'
+  checkoutContent.setButton:
+    args:
+      id: 55
+      button:
+        text: Order now
+  checkoutContent.listTestimonials:
+    args:
+      id: '1024'
+  checkoutContent.saveTestimonial:
+    args:
+      id: 55
+      name: Anouk
+      text: Lovely
+  orderBumps.list:
+    args:
+      id: '1024'
+  orderBumps.update:
+    args:
+      id: 55
+      bump_id: 3
+      title: Add stickers
+  orderBumps.create:
+    args:
+      id: 55
+      product_id: 99
+      title: Add stickers
+  checkoutContent.listMediaRelationTypes:
+    args:
+      id: 55

@@ -1,0 +1,312 @@
+---
+title: "Bloomerang API: Notes"
+sidebarTitle: "Notes"
+description: "Bloomerang API reference for Notes: 5 `bloomerang.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bloomerang API reference](/plugins/bloomerang/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Creates a note
+
+**Risk:** `write`
+
+```ts
+await corsair.bloomerang.api.notes.create({
+	body: { AccountId: 12, Date: '2026-12-15', Note: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AccountId: number | string,
+  Date: string,
+  Note: string,
+  CustomValues?: {
+    FieldId?: number | string | null,
+    Value?: string | null,
+    ValueId?: number | string | null,
+    ValueIds?: (number | string)[] | null
+  }[] | null,
+  Attachments?: {
+    Guid?: string | null,
+    Name?: string | null,
+    Extension?: string | null,
+    Url?: string | null,
+    Id?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `AttachmentIds` | `JsonValue[] \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `Note` | `number \| string \| boolean \| null` | No | — |
+| `CustomValues` | `JsonValue[] \| null` | No | — |
+| `AuditTrail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AuditTrail full type">
+
+```text
+{
+  CreatedDate?: JsonValue | null,
+  CreatedName?: JsonValue | null,
+  LastModifiedDate?: JsonValue | null,
+  LastModifiedName?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Gets a note by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.bloomerang.api.notes.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `AttachmentIds` | `JsonValue[] \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `Note` | `number \| string \| boolean \| null` | No | — |
+| `CustomValues` | `JsonValue[] \| null` | No | — |
+| `AuditTrail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AuditTrail full type">
+
+```text
+{
+  CreatedDate?: JsonValue | null,
+  CreatedName?: JsonValue | null,
+  LastModifiedDate?: JsonValue | null,
+  LastModifiedName?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+Gets a list of notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.bloomerang.api.notes.list({
+	skip: 0,
+	take: 10,
+	constituent: [11, 12],
+	id: ['11', '12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+| `constituent` | `number[]` | No | — |
+| `id` | `(number \| string)[]` | No | — |
+| `orderBy` | `string` | No | — |
+| `orderDirection` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Results` | `object[]` | Yes | — |
+| `Total` | `number \| string \| null` | No | — |
+| `TotalFiltered` | `number \| string \| null` | No | — |
+| `Start` | `number \| string \| null` | No | — |
+| `ResultCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  Id?: number | string | null,
+  AttachmentIds?: JsonValue[] | null,
+  AccountId?: number | string | null,
+  Date?: string | null,
+  Note?: string | null,
+  CustomValues?: JsonValue[] | null,
+  AuditTrail?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`notes.remove`
+
+Deletes a note
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bloomerang.api.notes.remove({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Type` | `number \| string \| boolean \| null` | No | — |
+| `Deleted` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Updates a note
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bloomerang.api.notes.update({
+	id: 12,
+	body: { AccountId: 12, Date: '2026-12-15' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AccountId?: number | string | null,
+  Date?: string | null,
+  Note?: string | null,
+  CustomValues?: {
+    FieldId?: number | string | null,
+    Value?: string | null,
+    ValueId?: number | string | null,
+    ValueIds?: (number | string)[] | null
+  }[] | null,
+  Attachments?: {
+    Guid?: string | null,
+    Name?: string | null,
+    Extension?: string | null,
+    Url?: string | null,
+    Id?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `AttachmentIds` | `JsonValue[] \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `Note` | `number \| string \| boolean \| null` | No | — |
+| `CustomValues` | `JsonValue[] \| null` | No | — |
+| `AuditTrail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AuditTrail full type">
+
+```text
+{
+  CreatedDate?: JsonValue | null,
+  CreatedName?: JsonValue | null,
+  LastModifiedDate?: JsonValue | null,
+  LastModifiedName?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

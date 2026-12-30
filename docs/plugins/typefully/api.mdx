@@ -1,0 +1,2116 @@
+---
+title: "Typefully API reference"
+sidebarTitle: "API"
+description: "API reference for the Typefully plugin in Corsair: every `typefully.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Comments
+
+### add
+
+`comments.add`
+
+Adds a comment to an existing comment thread on a draft and returns the whole thread. Needs WRITE access to the social set.
+
+**Risk:** `write`
+
+```ts
+await corsair.typefully.api.comments.add({
+	social_set_id: 67890,
+	draft_id: 12345,
+	comment_thread_id: '95efa21e-2996-5d04-85f6-756fc47ecacc',
+	text: 'Spring products are available now.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `comment_thread_id` | `string` | Yes | — |
+| `text` | `string` | Yes | Plain-text comment body. The server derives the stored rich_text from this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the comment thread. |
+| `draft_id` | `number \| null` | No | Identifier of the draft this comment thread belongs to. |
+| `platform` | `string \| null` | No | Platform the comment thread is anchored on. |
+| `status` | `string \| null` | No | Resolution status of the comment thread. |
+| `selected_text` | `string \| null \| null` | No | The text the comment thread was originally anchored to. Captured when the thread was created and not re-derived afterwards, so it may not match the current post text if the post has been edited. Null for threads that were created against a whole post rather than a specific span. |
+| `comments` | `object[] \| null` | No | Comments in the thread, ordered by `created_at`. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  text?: string | null,
+  created_at?: string | null,
+  user?: {
+    id?: number | null,
+    name?: string | null,
+    profile_image_url?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createThread
+
+`comments.createThread`
+
+Create a new comment thread on a draft. A comment thread is the anchored discussion container; comments are the messages inside the thread. For post platforms (`x`, `linkedin`, `mastodon`, `threads`, `bluesky`, `substack`), provide `post_index` and anchor to a substring of that post's visible text using `selected_text`. Use `occurrence` to disambiguate when the same substring appears more than once; omit it to anchor on the first match.
+
+**Risk:** `write`
+
+```ts
+await corsair.typefully.api.comments.createThread({
+	social_set_id: 67890,
+	draft_id: 12345,
+	platform: 'x',
+	post_index: 0,
+	selected_text: 'new feature',
+	text: 'Can we add the launch date here?',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `post_index` | `number \| number \| null` | No | — |
+| `platform` | `x \| linkedin \| mastodon \| threads \| bluesky \| substack \| null \| x_article` | No | — |
+| `selected_text` | `string \| string` | Yes | — |
+| `occurrence` | `number \| number` | No | — |
+| `text` | `string` | Yes | Plain-text comment body. The server derives the stored rich_text from this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the comment thread. |
+| `draft_id` | `number \| null` | No | Identifier of the draft this comment thread belongs to. |
+| `platform` | `string \| null` | No | Platform the comment thread is anchored on. |
+| `status` | `string \| null` | No | Resolution status of the comment thread. |
+| `selected_text` | `string \| null \| null` | No | The text the comment thread was originally anchored to. Captured when the thread was created and not re-derived afterwards, so it may not match the current post text if the post has been edited. Null for threads that were created against a whole post rather than a specific span. |
+| `comments` | `object[] \| null` | No | Comments in the thread, ordered by `created_at`. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  text?: string | null,
+  created_at?: string | null,
+  user?: {
+    id?: number | null,
+    name?: string | null,
+    profile_image_url?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`comments.delete`
+
+Deletes a comment from a comment thread. If `comment_id` identifies the *root* (oldest) comment, the entire thread is deleted and the corresponding comment markers are removed from the text. Required permission: Authorship of the comment or WRITE access on the social set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.typefully.api.comments.delete({
+	social_set_id: 67890,
+	draft_id: 12345,
+	comment_thread_id: '95efa21e-2996-5d04-85f6-756fc47ecacc',
+	comment_id: '34631127-5537-563e-b24d-851e6ef20afe',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `comment_thread_id` | `string` | Yes | — |
+| `comment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Typefully accepted the call; it answered with no body. |
+
+
+
+---
+
+### deleteThread
+
+`comments.deleteThread`
+
+Deletes a comment thread with all its comments and removes its markers from the draft's text. Needs authorship of the thread or WRITE access to the social set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.typefully.api.comments.deleteThread({ social_set_id: 67890, draft_id: 12345, comment_thread_id: '95efa21e-2996-5d04-85f6-756fc47ecacc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `comment_thread_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Typefully accepted the call; it answered with no body. |
+
+
+
+---
+
+### listThreads
+
+`comments.listThreads`
+
+Retrieve comment threads attached to a draft, ordered by creation time. Each thread includes the original `selected_text` snapshot and the full ordered list of comments. By default this endpoint returns only unresolved threads (`status=unresolved`). Use `status=resolved` to list resolved threads or `status=all` to list both unresolved and resolved threads.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.comments.listThreads({ social_set_id: 67890, draft_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `platform` | `x \| linkedin \| mastodon \| threads \| bluesky \| substack \| x_article \| null` | No | Optional platform filter. |
+| `status` | `unresolved \| resolved \| all` | No | Resolution filter. Defaults to `unresolved`, so resolved threads are omitted unless you request `resolved` or `all`. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Comment threads in the current page. |
+| `count` | `number \| null` | No | Total number of comment threads available. |
+| `limit` | `number \| null` | No | Items per page used for this request. |
+| `offset` | `number \| null` | No | Current offset value. |
+| `next` | `string \| null \| null` | No | URL for the next page (null on last page). |
+| `previous` | `string \| null \| null` | No | URL for the previous page (null on first page). |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  draft_id?: number | null,
+  platform?: string | null,
+  status?: string | null,
+  selected_text?: string | null | null,
+  comments?: {
+    id?: string | null,
+    text?: string | null,
+    created_at?: string | null,
+    user?: {
+      id?: number | null,
+      name?: string | null,
+      profile_image_url?: string | null | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resolveThread
+
+`comments.resolveThread`
+
+Resolves a comment thread on a draft and removes its markers from the draft's text. Needs authorship of the thread or WRITE access to the social set.
+
+**Risk:** `write`
+
+```ts
+await corsair.typefully.api.comments.resolveThread({ social_set_id: 67890, draft_id: 12345, comment_thread_id: '95efa21e-2996-5d04-85f6-756fc47ecacc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `comment_thread_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the comment thread. |
+| `draft_id` | `number \| null` | No | Identifier of the draft this comment thread belongs to. |
+| `platform` | `string \| null` | No | Platform the comment thread is anchored on. |
+| `status` | `string \| null` | No | Resolution status of the comment thread. |
+| `selected_text` | `string \| null \| null` | No | The text the comment thread was originally anchored to. Captured when the thread was created and not re-derived afterwards, so it may not match the current post text if the post has been edited. Null for threads that were created against a whole post rather than a specific span. |
+| `comments` | `object[] \| null` | No | Comments in the thread, ordered by `created_at`. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  text?: string | null,
+  created_at?: string | null,
+  user?: {
+    id?: number | null,
+    name?: string | null,
+    profile_image_url?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`comments.update`
+
+Changes the plain text of one of your comments and returns the whole thread. Only the comment's author can edit it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.typefully.api.comments.update({
+	social_set_id: 67890,
+	draft_id: 12345,
+	comment_thread_id: '95efa21e-2996-5d04-85f6-756fc47ecacc',
+	comment_id: '34631127-5537-563e-b24d-851e6ef20afe',
+	text: 'Spring products are available now.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `comment_thread_id` | `string` | Yes | — |
+| `comment_id` | `string` | Yes | — |
+| `text` | `string` | Yes | Plain-text comment body. The server derives the stored rich_text from this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the comment thread. |
+| `draft_id` | `number \| null` | No | Identifier of the draft this comment thread belongs to. |
+| `platform` | `string \| null` | No | Platform the comment thread is anchored on. |
+| `status` | `string \| null` | No | Resolution status of the comment thread. |
+| `selected_text` | `string \| null \| null` | No | The text the comment thread was originally anchored to. Captured when the thread was created and not re-derived afterwards, so it may not match the current post text if the post has been edited. Null for threads that were created against a whole post rather than a specific span. |
+| `comments` | `object[] \| null` | No | Comments in the thread, ordered by `created_at`. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  text?: string | null,
+  created_at?: string | null,
+  user?: {
+    id?: number | null,
+    name?: string | null,
+    profile_image_url?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Drafts
+
+### create
+
+`drafts.create`
+
+Creates a draft for one or more platforms (X, LinkedIn, Mastodon, Threads, Bluesky, Substack Notes, or an X Article on its own). Without `publish_at` or `plan_at` it stays a draft; `plan_at` dates it without publishing; `publish_at` schedules it or, with "now", publishes it at once. `share: true` makes a public share URL. The account's Auto-Retweet, Auto-Plug and Natural Posting Time settings apply. Scheduling and publishing need PUBLISH access.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.typefully.api.drafts.create({
+	social_set_id: 67890,
+	draft_title: 'Product Launch Announcement',
+	platforms: {
+		x: {
+			enabled: true,
+			posts: [{ text: 'Just shipped a new feature!' }, { text: 'Here is how it works.' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `platforms` | `object` | Yes | Schema for all platform configurations |
+| `draft_title` | `string \| null` | No | Draft title, for internal organization only; not posted to social media. |
+| `scratchpad_text` | `string \| null` | No | Plain text scratchpad notes for the draft. Formatting is stripped. |
+| `tags` | `string[]` | No | Tag slugs (not names). Tags must already exist in the social set - list them via /tags. |
+| `share` | `boolean` | No | Whether to generate a public share URL for this draft. When true, anyone with the URL can view the draft content. |
+| `publish_at` | `string \| now \| next-free-slot \| null` | No | When to publish: "now" (immediate), "next-free-slot" (next available posting slot), or a future ISO 8601 datetime with timezone. Omit to save as a draft. Mutually exclusive with `plan_at`. "now" is asynchronous: the response returns `publish_state`="in_progress" while `status` stays "draft" and published URLs are null - success, not failure; poll GET /drafts/&#123;id&#125; until `publish_state`="finished", then read `status` and the published URLs. |
+| `plan_at` | `string \| next-free-slot \| null` | No | When to plan the draft. A planned draft is dated but inert: it shows on the queue and calendar at its date but never auto-publishes until confirmed by later setting `publish_at`. Accepts "next-free-slot" or a future ISO 8601 datetime with timezone ("now" is not valid). Mutually exclusive with `publish_at`. Omit to save as a plain draft. |
+
+<AccordionGroup>
+<Accordion title="platforms full type">
+
+```text
+{
+  x?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null,
+      subscribers_only?: boolean,
+      reply_settings?: following | mentionedUsers | subscribers | verified | null,
+      paid_partnership?: boolean,
+      made_with_ai?: boolean
+    }[],
+    settings?: {
+      reply_to_url?: string | null,
+      community_id?: string | null,
+      share_with_followers?: boolean | null
+    } | null
+  } | null,
+  linkedin?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      linkedin_reshare_target?: string | null
+    }[],
+    settings?: {
+      first_comment?: string | null
+    } | null
+  } | null,
+  mastodon?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  threads?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  bluesky?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  substack?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  x_article?: {
+    content_markdown?: string | null,
+    cover_media_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier for the draft |
+| `social_set_id` | `number \| null` | No | ID of the social set (account) this draft belongs to |
+| `draft_id` | `number \| null` | No | Deprecated: Use 'id' instead. Unique identifier for the draft. |
+| `status` | `string \| null` | No | Current status of the draft. 'draft' = saved but not scheduled. 'scheduled' = queued to auto-publish at its scheduled_date. 'planned' = dated but inert: it has a scheduled_date but will NOT auto-publish until confirmed (by setting publish_at). A planned draft whose scheduled_date has passed is NOT overdue and NOT a failure - it simply hasn't been confirmed; replan it or confirm it. 'publishing' = a publish is in flight (transient). 'published' = successfully posted. 'error' = publishing failed. This reflects the stored draft lifecycle; it does not flip to 'publishing' while an immediate publish is in flight - use `publish_state` to track that. |
+| `publish_state` | `string \| null \| null` | No | Async publish-progress signal, separate from `status`. null = no publish initiated; 'in_progress' = at least one platform is currently being posted; 'finished' = publishing has completed for all platforms. 'finished' means the job is done, not that it succeeded - read `status` and the per-platform published URLs (x_published_url, etc.) for the outcome. After publish_at="now", poll GET /drafts/&#123;id&#125; until publish_state is 'finished'. |
+| `created_at` | `string \| null` | No | Timestamp when the draft was created (ISO 8601 format in UTC) |
+| `updated_at` | `string \| null \| null` | No | Timestamp when the draft was last edited (ISO 8601 format in UTC). Null if never edited. |
+| `scheduled_date` | `string \| null \| null` | No | Timestamp when the draft is scheduled to publish - or, for planned drafts, the inert planned date (ISO 8601 in UTC). Null if the draft has no date. |
+| `published_at` | `string \| null \| null` | No | Timestamp when the draft was published on any enabled platform (ISO 8601 format in UTC). Null if not yet published. |
+| `draft_title` | `string \| null \| null` | No | Human-readable title for the draft. This is for internal organization only and is not posted to social media. |
+| `tags` | `string[] \| null` | No | List of tag slugs (not names) associated with this draft. Use the /tags endpoint to get available tags with their slugs. |
+| `preview` | `string \| null` | No | Text preview of the draft, smart-trimmed with a 100-character limit |
+| `share_url` | `string \| null \| null` | No | Public share URL for the draft. Null if the draft is not publicly shared. |
+| `private_url` | `string \| null` | No | Private URL for accessing the draft in Typefully. Can be shared with team members without requiring public sharing. |
+| `platforms` | `object \| null` | No | Schema for platform configurations in responses (no validation limits) |
+| `x_published_url` | `string \| null \| null` | No | URL of the published post on X (Twitter). Null if not published to X or URL not available. |
+| `linkedin_published_url` | `string \| null \| null` | No | URL of the published post on LinkedIn. Null if not published to LinkedIn or URL not available. |
+| `mastodon_published_url` | `string \| null \| null` | No | URL of the published post on Mastodon. Null if not published to Mastodon or URL not available. |
+| `threads_published_url` | `string \| null \| null` | No | URL of the published post on Threads. Null if not published to Threads or URL not available. |
+| `bluesky_published_url` | `string \| null \| null` | No | URL of the published post on Bluesky. Null if not published to Bluesky or URL not available. |
+| `substack_published_url` | `string \| null \| null` | No | URL of the published note on Substack. Null if not published to Substack or URL not available. |
+| `x_article_published_url` | `string \| null \| null` | No | URL of the published X Article. Null if not published or URL not available. |
+| `x_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to X (ISO 8601 format in UTC). Null if not published to X. |
+| `linkedin_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to LinkedIn (ISO 8601 format in UTC). Null if not published to LinkedIn. |
+| `mastodon_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to Mastodon (ISO 8601 format in UTC). Null if not published to Mastodon. |
+| `threads_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to Threads (ISO 8601 format in UTC). Null if not published to Threads. |
+| `bluesky_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to Bluesky (ISO 8601 format in UTC). Null if not published to Bluesky. |
+| `substack_post_published_at` | `string \| null \| null` | No | Timestamp when the note was published to Substack (ISO 8601 format in UTC). Null if not published to Substack. |
+| `x_article_published_at` | `string \| null \| null` | No | Timestamp when the X Article was published (ISO 8601 format in UTC). Null if not published. |
+| `scratchpad_text` | `string \| null \| null` | No | Plain text scratchpad notes for the draft. Formatting is stripped. |
+| `parent_draft_id` | `number \| null \| null` | No | Draft this engagement publishes after (its parent). Null if not an engagement. |
+| `parent_social_set_id` | `number \| null \| null` | No | Social set of the parent draft. Null if not an engagement. |
+| `parent_offset_seconds` | `number \| null \| null` | No | Seconds after the parent this engagement publishes. Null if not an engagement. |
+| `engagement_kind` | `string \| null \| null` | No | 'quote' = the first post quotes the parent's post. Null if not an engagement. |
+| `follows_parent` | `boolean \| null` | No | True until the parent publishes: status and scheduled_date follow the parent (its date + offset), and schedule changes or publishing are rejected. |
+
+<AccordionGroup>
+<Accordion title="platforms full type">
+
+```text
+{
+  x?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      quote_post_url?: string | null | null,
+      subscribers_only?: boolean | null,
+      reply_settings?: string | null | null,
+      paid_partnership?: boolean | null,
+      made_with_ai?: boolean | null,
+      hide_link_preview?: boolean | null
+    }[] | null,
+    settings?: {
+      reply_to_url?: string | null | null,
+      community_id?: string | null | null,
+      share_with_followers?: boolean | null | null
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  linkedin?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      linkedin_reshare_urn?: string | null | null,
+      hide_link_preview?: boolean | null
+    }[] | null,
+    settings?: {
+      first_comment?: string | null | null
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  mastodon?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  threads?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  bluesky?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  substack?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  x_article?: {
+    content_markdown?: string | null,
+    cover_media_id?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`drafts.delete`
+
+Deletes a draft in any status (draft, error, scheduled, published, publishing); deleting a scheduled draft cancels its post. Needs WRITE access to the social set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.typefully.api.drafts.delete({ social_set_id: 67890, draft_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Typefully accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`drafts.get`
+
+Returns a draft with its content for every platform, status and dates. If it has comment threads, `posts[*].text` (and an X Article's `content_markdown`) carries Typefully's comment-thread markers: keep them exactly when sending the text back with drafts.update, or pass `exclude_comment_markers=true` for display only.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.drafts.get({ social_set_id: 67890, draft_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `exclude_comment_markers` | `boolean` | No | When true, render `posts[*].text` as plain user-visible text without `<typ:comment-thread>` markers, and render X Article `content_markdown` without comment markers. Use only for read-only flows (LLM context windows, exports). The default (false) emits markers so a round-trip back to PATCH preserves comment anchors. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier for the draft |
+| `social_set_id` | `number \| null` | No | ID of the social set (account) this draft belongs to |
+| `draft_id` | `number \| null` | No | Deprecated: Use 'id' instead. Unique identifier for the draft. |
+| `status` | `string \| null` | No | Current status of the draft. 'draft' = saved but not scheduled. 'scheduled' = queued to auto-publish at its scheduled_date. 'planned' = dated but inert: it has a scheduled_date but will NOT auto-publish until confirmed (by setting publish_at). A planned draft whose scheduled_date has passed is NOT overdue and NOT a failure - it simply hasn't been confirmed; replan it or confirm it. 'publishing' = a publish is in flight (transient). 'published' = successfully posted. 'error' = publishing failed. This reflects the stored draft lifecycle; it does not flip to 'publishing' while an immediate publish is in flight - use `publish_state` to track that. |
+| `publish_state` | `string \| null \| null` | No | Async publish-progress signal, separate from `status`. null = no publish initiated; 'in_progress' = at least one platform is currently being posted; 'finished' = publishing has completed for all platforms. 'finished' means the job is done, not that it succeeded - read `status` and the per-platform published URLs (x_published_url, etc.) for the outcome. After publish_at="now", poll GET /drafts/&#123;id&#125; until publish_state is 'finished'. |
+| `created_at` | `string \| null` | No | Timestamp when the draft was created (ISO 8601 format in UTC) |
+| `updated_at` | `string \| null \| null` | No | Timestamp when the draft was last edited (ISO 8601 format in UTC). Null if never edited. |
+| `scheduled_date` | `string \| null \| null` | No | Timestamp when the draft is scheduled to publish - or, for planned drafts, the inert planned date (ISO 8601 in UTC). Null if the draft has no date. |
+| `published_at` | `string \| null \| null` | No | Timestamp when the draft was published on any enabled platform (ISO 8601 format in UTC). Null if not yet published. |
+| `draft_title` | `string \| null \| null` | No | Human-readable title for the draft. This is for internal organization only and is not posted to social media. |
+| `tags` | `string[] \| null` | No | List of tag slugs (not names) associated with this draft. Use the /tags endpoint to get available tags with their slugs. |
+| `preview` | `string \| null` | No | Text preview of the draft, smart-trimmed with a 100-character limit |
+| `share_url` | `string \| null \| null` | No | Public share URL for the draft. Null if the draft is not publicly shared. |
+| `private_url` | `string \| null` | No | Private URL for accessing the draft in Typefully. Can be shared with team members without requiring public sharing. |
+| `platforms` | `object \| null` | No | Schema for platform configurations in responses (no validation limits) |
+| `x_published_url` | `string \| null \| null` | No | URL of the published post on X (Twitter). Null if not published to X or URL not available. |
+| `linkedin_published_url` | `string \| null \| null` | No | URL of the published post on LinkedIn. Null if not published to LinkedIn or URL not available. |
+| `mastodon_published_url` | `string \| null \| null` | No | URL of the published post on Mastodon. Null if not published to Mastodon or URL not available. |
+| `threads_published_url` | `string \| null \| null` | No | URL of the published post on Threads. Null if not published to Threads or URL not available. |
+| `bluesky_published_url` | `string \| null \| null` | No | URL of the published post on Bluesky. Null if not published to Bluesky or URL not available. |
+| `substack_published_url` | `string \| null \| null` | No | URL of the published note on Substack. Null if not published to Substack or URL not available. |
+| `x_article_published_url` | `string \| null \| null` | No | URL of the published X Article. Null if not published or URL not available. |
+| `x_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to X (ISO 8601 format in UTC). Null if not published to X. |
+| `linkedin_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to LinkedIn (ISO 8601 format in UTC). Null if not published to LinkedIn. |
+| `mastodon_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to Mastodon (ISO 8601 format in UTC). Null if not published to Mastodon. |
+| `threads_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to Threads (ISO 8601 format in UTC). Null if not published to Threads. |
+| `bluesky_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to Bluesky (ISO 8601 format in UTC). Null if not published to Bluesky. |
+| `substack_post_published_at` | `string \| null \| null` | No | Timestamp when the note was published to Substack (ISO 8601 format in UTC). Null if not published to Substack. |
+| `x_article_published_at` | `string \| null \| null` | No | Timestamp when the X Article was published (ISO 8601 format in UTC). Null if not published. |
+| `scratchpad_text` | `string \| null \| null` | No | Plain text scratchpad notes for the draft. Formatting is stripped. |
+| `parent_draft_id` | `number \| null \| null` | No | Draft this engagement publishes after (its parent). Null if not an engagement. |
+| `parent_social_set_id` | `number \| null \| null` | No | Social set of the parent draft. Null if not an engagement. |
+| `parent_offset_seconds` | `number \| null \| null` | No | Seconds after the parent this engagement publishes. Null if not an engagement. |
+| `engagement_kind` | `string \| null \| null` | No | 'quote' = the first post quotes the parent's post. Null if not an engagement. |
+| `follows_parent` | `boolean \| null` | No | True until the parent publishes: status and scheduled_date follow the parent (its date + offset), and schedule changes or publishing are rejected. |
+
+<AccordionGroup>
+<Accordion title="platforms full type">
+
+```text
+{
+  x?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      quote_post_url?: string | null | null,
+      subscribers_only?: boolean | null,
+      reply_settings?: string | null | null,
+      paid_partnership?: boolean | null,
+      made_with_ai?: boolean | null,
+      hide_link_preview?: boolean | null
+    }[] | null,
+    settings?: {
+      reply_to_url?: string | null | null,
+      community_id?: string | null | null,
+      share_with_followers?: boolean | null | null
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  linkedin?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      linkedin_reshare_urn?: string | null | null,
+      hide_link_preview?: boolean | null
+    }[] | null,
+    settings?: {
+      first_comment?: string | null | null
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  mastodon?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  threads?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  bluesky?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  substack?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  x_article?: {
+    content_markdown?: string | null,
+    cover_media_id?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`drafts.list`
+
+Lists a social set's drafts, most recently edited first, filtered by `status` or `tag`. Statuses: 'draft' (saved), 'planned' (dated, never auto-publishes until confirmed), 'scheduled' (auto-publishes at its `scheduled_date`), 'publishing', 'published' and 'error' (publishing failed). One page per call: pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.drafts.list({ social_set_id: 67890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `status` | `draft \| published \| scheduled \| planned \| error \| publishing \| null` | No | Filter by draft status. 'draft' = saved but not scheduled. 'scheduled' = queued to auto-publish at its scheduled_date. 'planned' = dated but inert: it has a scheduled_date but will NOT auto-publish until confirmed (by setting publish_at). A planned draft whose scheduled_date has passed is NOT overdue and NOT a failure - it simply hasn't been confirmed; replan it or confirm it. 'publishing' = a publish is in flight (transient). 'published' = successfully posted. 'error' = publishing failed. |
+| `tag` | `string[] \| null` | No | — |
+| `order_by` | `created_at \| -created_at \| updated_at \| -updated_at \| scheduled_date \| -scheduled_date \| published_at \| -published_at` | No | Allowed order_by fields for draft listing - prevents SQL injection |
+| `limit` | `number \| null` | No | Maximum number of items to return per page |
+| `offset` | `number` | No | Number of items to skip from the beginning |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  preview?: string | null | null,
+  scheduled_date?: string | null | null,
+  draft_title?: string | null | null,
+  mastodon_post_enabled?: boolean | null,
+  social_set_id?: number | null,
+  share_url?: string | null | null,
+  private_url?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null | null,
+  published_at?: string | null | null,
+  mastodon_post_published_at?: string | null | null,
+  linkedin_post_published_at?: string | null | null,
+  threads_post_published_at?: string | null | null,
+  bluesky_post_published_at?: string | null | null,
+  substack_post_published_at?: string | null | null,
+  x_post_published_at?: string | null | null,
+  x_post_enabled?: boolean | null,
+  linkedin_post_enabled?: boolean | null,
+  threads_post_enabled?: boolean | null,
+  bluesky_post_enabled?: boolean | null,
+  substack_post_enabled?: boolean | null,
+  x_published_url?: string | null | null,
+  linkedin_published_url?: string | null | null,
+  mastodon_published_url?: string | null | null,
+  threads_published_url?: string | null | null,
+  bluesky_published_url?: string | null | null,
+  substack_published_url?: string | null | null,
+  parent_draft_id?: number | null | null,
+  parent_social_set_id?: number | null | null,
+  parent_offset_seconds?: number | null | null,
+  engagement_kind?: string | null | null,
+  follows_parent?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`drafts.update`
+
+Updates a draft: only the fields sent change. `plan_at` plans it or turns a scheduled draft back into a plan, `publish_at` schedules it or, with "now", publishes it at once, and an explicit null clears the date. Text must keep the comment-thread markers from drafts.get (409 COMMENTS_MARKER_MISMATCH otherwise) unless `force_overwrite_comments` resolves those threads. Scheduled drafts, scheduling and publishing need PUBLISH access.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.typefully.api.drafts.update({ social_set_id: 67890, draft_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `exclude_comment_markers` | `boolean` | No | Render the response's `posts[*].text` as plain text without `<typ:comment-thread>` markers, and render X Article `content_markdown` without comment markers. Render-only — does not affect request-body validation. |
+| `platforms` | `object \| null` | No | Platform configurations. Only provided platforms will be updated; omitted platforms remain unchanged. |
+| `draft_title` | `string \| null` | No | Draft title, for internal organization only; not posted to social media. Omit to keep unchanged. |
+| `scratchpad_text` | `string \| null` | No | Plain text scratchpad notes for the draft. Formatting is stripped. Omit to keep unchanged. |
+| `tags` | `string[] \| null` | No | Tag slugs (not names). Tags must already exist in the social set - list them via /tags. Omit to keep unchanged. |
+| `share` | `boolean \| null` | No | Whether to generate a public share URL. Omit to keep unchanged. |
+| `publish_at` | `string \| now \| next-free-slot \| null` | No | When to publish: "now" (immediate), "next-free-slot", or a future ISO 8601 datetime with timezone. On a planned draft, a datetime or "next-free-slot" confirms it into a real schedule (echo its `scheduled_date` to keep the date); "now" publishes it immediately. Explicit null returns it to plain draft status. Mutually exclusive with `plan_at`. Omit to keep unchanged. "now" is asynchronous: the response returns `publish_state`="in_progress" (success, not failure); poll GET /drafts/&#123;id&#125; until "finished". |
+| `plan_at` | `string \| next-free-slot \| null` | No | When to plan. A planned draft is dated but inert: on the queue and calendar but never auto-publishing until confirmed via `publish_at`. A future datetime with timezone or "next-free-slot" plans a plain draft, replans a planned one, or unschedules a scheduled one into a plan (requires publish access; "now" invalid). Explicit null returns a planned or scheduled draft to plain draft status. Mutually exclusive with `publish_at`. Omit to keep unchanged. |
+| `force_overwrite_comments` | `boolean` | No | Comment-thread anchor preservation toggle. When false (the default), submitting `posts[*].text` or X Article `content_markdown` whose `<typ:comment-thread>` markers don't match the draft's stored comment threads is rejected with `409 COMMENTS_MARKER_MISMATCH`; re-include the missing markers and retry. When true, missing markers are accepted: their comment threads are resolved server-side and their anchors stripped; submitted markers still validate normally. Only JSON `true`/`false` (not `"true"` strings). |
+
+<AccordionGroup>
+<Accordion title="platforms full type">
+
+```text
+{
+  x?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null,
+      subscribers_only?: boolean,
+      reply_settings?: following | mentionedUsers | subscribers | verified | null,
+      paid_partnership?: boolean,
+      made_with_ai?: boolean
+    }[],
+    settings?: {
+      reply_to_url?: string | null,
+      community_id?: string | null,
+      share_with_followers?: boolean | null
+    } | null
+  } | null,
+  linkedin?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      linkedin_reshare_target?: string | null
+    }[],
+    settings?: {
+      first_comment?: string | null
+    } | null
+  } | null,
+  mastodon?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  threads?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  bluesky?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  substack?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  x_article?: {
+    content_markdown?: string | null,
+    cover_media_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier for the draft |
+| `social_set_id` | `number \| null` | No | ID of the social set (account) this draft belongs to |
+| `draft_id` | `number \| null` | No | Deprecated: Use 'id' instead. Unique identifier for the draft. |
+| `status` | `string \| null` | No | Current status of the draft. 'draft' = saved but not scheduled. 'scheduled' = queued to auto-publish at its scheduled_date. 'planned' = dated but inert: it has a scheduled_date but will NOT auto-publish until confirmed (by setting publish_at). A planned draft whose scheduled_date has passed is NOT overdue and NOT a failure - it simply hasn't been confirmed; replan it or confirm it. 'publishing' = a publish is in flight (transient). 'published' = successfully posted. 'error' = publishing failed. This reflects the stored draft lifecycle; it does not flip to 'publishing' while an immediate publish is in flight - use `publish_state` to track that. |
+| `publish_state` | `string \| null \| null` | No | Async publish-progress signal, separate from `status`. null = no publish initiated; 'in_progress' = at least one platform is currently being posted; 'finished' = publishing has completed for all platforms. 'finished' means the job is done, not that it succeeded - read `status` and the per-platform published URLs (x_published_url, etc.) for the outcome. After publish_at="now", poll GET /drafts/&#123;id&#125; until publish_state is 'finished'. |
+| `created_at` | `string \| null` | No | Timestamp when the draft was created (ISO 8601 format in UTC) |
+| `updated_at` | `string \| null \| null` | No | Timestamp when the draft was last edited (ISO 8601 format in UTC). Null if never edited. |
+| `scheduled_date` | `string \| null \| null` | No | Timestamp when the draft is scheduled to publish - or, for planned drafts, the inert planned date (ISO 8601 in UTC). Null if the draft has no date. |
+| `published_at` | `string \| null \| null` | No | Timestamp when the draft was published on any enabled platform (ISO 8601 format in UTC). Null if not yet published. |
+| `draft_title` | `string \| null \| null` | No | Human-readable title for the draft. This is for internal organization only and is not posted to social media. |
+| `tags` | `string[] \| null` | No | List of tag slugs (not names) associated with this draft. Use the /tags endpoint to get available tags with their slugs. |
+| `preview` | `string \| null` | No | Text preview of the draft, smart-trimmed with a 100-character limit |
+| `share_url` | `string \| null \| null` | No | Public share URL for the draft. Null if the draft is not publicly shared. |
+| `private_url` | `string \| null` | No | Private URL for accessing the draft in Typefully. Can be shared with team members without requiring public sharing. |
+| `platforms` | `object \| null` | No | Schema for platform configurations in responses (no validation limits) |
+| `x_published_url` | `string \| null \| null` | No | URL of the published post on X (Twitter). Null if not published to X or URL not available. |
+| `linkedin_published_url` | `string \| null \| null` | No | URL of the published post on LinkedIn. Null if not published to LinkedIn or URL not available. |
+| `mastodon_published_url` | `string \| null \| null` | No | URL of the published post on Mastodon. Null if not published to Mastodon or URL not available. |
+| `threads_published_url` | `string \| null \| null` | No | URL of the published post on Threads. Null if not published to Threads or URL not available. |
+| `bluesky_published_url` | `string \| null \| null` | No | URL of the published post on Bluesky. Null if not published to Bluesky or URL not available. |
+| `substack_published_url` | `string \| null \| null` | No | URL of the published note on Substack. Null if not published to Substack or URL not available. |
+| `x_article_published_url` | `string \| null \| null` | No | URL of the published X Article. Null if not published or URL not available. |
+| `x_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to X (ISO 8601 format in UTC). Null if not published to X. |
+| `linkedin_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to LinkedIn (ISO 8601 format in UTC). Null if not published to LinkedIn. |
+| `mastodon_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to Mastodon (ISO 8601 format in UTC). Null if not published to Mastodon. |
+| `threads_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to Threads (ISO 8601 format in UTC). Null if not published to Threads. |
+| `bluesky_post_published_at` | `string \| null \| null` | No | Timestamp when the post was published to Bluesky (ISO 8601 format in UTC). Null if not published to Bluesky. |
+| `substack_post_published_at` | `string \| null \| null` | No | Timestamp when the note was published to Substack (ISO 8601 format in UTC). Null if not published to Substack. |
+| `x_article_published_at` | `string \| null \| null` | No | Timestamp when the X Article was published (ISO 8601 format in UTC). Null if not published. |
+| `scratchpad_text` | `string \| null \| null` | No | Plain text scratchpad notes for the draft. Formatting is stripped. |
+| `parent_draft_id` | `number \| null \| null` | No | Draft this engagement publishes after (its parent). Null if not an engagement. |
+| `parent_social_set_id` | `number \| null \| null` | No | Social set of the parent draft. Null if not an engagement. |
+| `parent_offset_seconds` | `number \| null \| null` | No | Seconds after the parent this engagement publishes. Null if not an engagement. |
+| `engagement_kind` | `string \| null \| null` | No | 'quote' = the first post quotes the parent's post. Null if not an engagement. |
+| `follows_parent` | `boolean \| null` | No | True until the parent publishes: status and scheduled_date follow the parent (its date + offset), and schedule changes or publishing are rejected. |
+
+<AccordionGroup>
+<Accordion title="platforms full type">
+
+```text
+{
+  x?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      quote_post_url?: string | null | null,
+      subscribers_only?: boolean | null,
+      reply_settings?: string | null | null,
+      paid_partnership?: boolean | null,
+      made_with_ai?: boolean | null,
+      hide_link_preview?: boolean | null
+    }[] | null,
+    settings?: {
+      reply_to_url?: string | null | null,
+      community_id?: string | null | null,
+      share_with_followers?: boolean | null | null
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  linkedin?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      linkedin_reshare_urn?: string | null | null,
+      hide_link_preview?: boolean | null
+    }[] | null,
+    settings?: {
+      first_comment?: string | null | null
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  mastodon?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  threads?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  bluesky?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  substack?: {
+    enabled?: boolean | null,
+    posts?: {
+      text?: string | null,
+      media_ids?: string[] | null,
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null | null
+    }[] | null,
+    settings?: {
+    } | null | null
+  } | {
+    enabled?: boolean | null
+  } | null | null,
+  x_article?: {
+    content_markdown?: string | null,
+    cover_media_id?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Engagements
+
+### create
+
+`engagements.create`
+
+Makes another unpublished draft (`engagement_draft_id`, in any social set you can publish to) publish `offset_seconds` after this one (`draft_id`, the parent) and quote its post (`engagement_kind: quote`). If this draft already published, the engagement is scheduled for now plus the offset. Needs PUBLISH access to the engagement draft's social set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.typefully.api.engagements.create({
+	social_set_id: 67890,
+	draft_id: 12345,
+	engagement_draft_id: 812,
+	offset_seconds: 86400,
+	engagement_kind: 'quote',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `engagement_draft_id` | `number` | Yes | Unpublished draft to publish after this one, in any social set where you have PUBLISH access. A draft following another parent moves to this one. |
+| `offset_seconds` | `number` | Yes | How long after this draft publishes the engagement publishes, in seconds (at most 365 days). |
+| `engagement_kind` | `quote` | Yes | 'quote' = the engagement's first post quotes this draft's post on each platform. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `number \| null` | No | ID of the engagement draft (the child). |
+| `social_set` | `object \| null` | No | — |
+| `engagement_kind` | `string \| null \| null` | No | 'quote' = the engagement's first post quotes the parent's post. |
+| `offset_seconds` | `number \| null \| null` | No | How long after the parent the engagement publishes, in seconds. |
+| `status` | `string \| null` | No | Status of the engagement draft (same values as draft responses). |
+| `scheduled_date` | `string \| null \| null` | No | When the engagement publishes (UTC): the parent's date + offset until the parent publishes. |
+| `platform_previews` | `object \| null` | No | The engagement's first post on each platform it posts to. |
+
+<AccordionGroup>
+<Accordion title="social_set full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="platform_previews full type">
+
+```text
+Record<string, {
+  text?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### detach
+
+`engagements.detach`
+
+Detaches an engagement so it no longer publishes after this draft. The engagement draft is kept: planned at its date if that is in the future, otherwise undated.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.typefully.api.engagements.detach({ social_set_id: 67890, draft_id: 12345, engagement_id: 812 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `engagement_id` | `number` | Yes | ID of the engagement: the engagement draft's own `draft_id`, as engagements.create and engagements.list return it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Typefully accepted the call; it answered with no body. |
+
+
+
+---
+
+### getParent
+
+`engagements.getParent`
+
+Returns the draft this engagement publishes after, with its first post per platform, even without access to the parent's social set.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.engagements.getParent({ social_set_id: 67890, draft_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `number \| null` | No | ID of the parent draft. |
+| `social_set` | `object \| null` | No | — |
+| `status` | `string \| null` | No | Status of the parent draft (same values as draft responses). |
+| `scheduled_date` | `string \| null \| null` | No | When the parent publishes (ISO 8601, UTC); null if undated. |
+| `platform_previews` | `object \| null` | No | The parent's first post per platform (for a quote, where the engagement quotes it). |
+
+<AccordionGroup>
+<Accordion title="social_set full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="platform_previews full type">
+
+```text
+Record<string, {
+  text?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`engagements.list`
+
+Lists a draft's engagements: the drafts, in any social set, that publish a set time after this one and quote its post.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.engagements.list({ social_set_id: 67890, draft_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Every engagement of the draft, in offset order. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  draft_id?: number | null,
+  social_set?: {
+    id?: number | null,
+    name?: string | null | null
+  } | null,
+  engagement_kind?: string | null | null,
+  offset_seconds?: number | null | null,
+  status?: string | null,
+  scheduled_date?: string | null | null,
+  platform_previews?: Record<string, {
+    text?: string | null
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`engagements.update`
+
+Changes how long after this draft an engagement publishes (`offset_seconds`). Refused once this draft has published. Needs PUBLISH access to the engagement draft's social set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.typefully.api.engagements.update({
+	social_set_id: 67890,
+	draft_id: 12345,
+	engagement_id: 812,
+	offset_seconds: 7200,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `draft_id` | `number` | Yes | — |
+| `engagement_id` | `number` | Yes | ID of the engagement: the engagement draft's own `draft_id`, as engagements.create and engagements.list return it. |
+| `offset_seconds` | `number` | Yes | New delay after the parent, in seconds (at most 365 days), while the parent hasn't published. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draft_id` | `number \| null` | No | ID of the engagement draft (the child). |
+| `social_set` | `object \| null` | No | — |
+| `engagement_kind` | `string \| null \| null` | No | 'quote' = the engagement's first post quotes the parent's post. |
+| `offset_seconds` | `number \| null \| null` | No | How long after the parent the engagement publishes, in seconds. |
+| `status` | `string \| null` | No | Status of the engagement draft (same values as draft responses). |
+| `scheduled_date` | `string \| null \| null` | No | When the engagement publishes (UTC): the parent's date + offset until the parent publishes. |
+| `platform_previews` | `object \| null` | No | The engagement's first post on each platform it posts to. |
+
+<AccordionGroup>
+<Accordion title="social_set full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="platform_previews full type">
+
+```text
+Record<string, {
+  text?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Linkedin
+
+### resolveOrganization
+
+`linkedin.resolveOrganization`
+
+Resolves a LinkedIn company or school page URL into the organization's name and URN, to mention it in a LinkedIn post as `@[Company Name](urn:li:organization:123456)`. It resolves one URL; it is not a search.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.linkedin.resolveOrganization({ social_set_id: 67890, organization_url: 'https://www.linkedin.com/company/typefullycom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `organization_url` | `string` | Yes | Public LinkedIn organization URL (company or school profile). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | LinkedIn organization ID |
+| `urn` | `string \| null` | No | LinkedIn organization URN, usable in mention syntax |
+| `mention_text` | `string \| null` | No | Ready-to-use LinkedIn mention syntax to paste into post text. |
+| `name` | `string \| null \| null` | No | Organization display name |
+| `vanity_name` | `string \| null \| null` | No | LinkedIn vanity name |
+| `description` | `string \| null \| null` | No | Organization description |
+| `website` | `string \| null \| null` | No | Organization website |
+| `logo_url` | `string \| null \| null` | No | Organization logo URL |
+| `url` | `string \| null \| null` | No | Public LinkedIn company URL |
+
+
+
+---
+
+## Media
+
+### createUpload
+
+`media.createUpload`
+
+Starts a media upload (jpg, jpeg, png, webp, gif, mp4, mov or pdf) and returns a `media_id` and a presigned `upload_url`. PUT the raw file bytes to that URL with no other headers (any header breaks the signature, 403 SignatureDoesNotMatch) within an hour, poll media.get until it is ready, then use the `media_id` in a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.typefully.api.media.createUpload({ social_set_id: 67890, file_name: 'profile-photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `file_name` | `string` | Yes | Original filename with extension (e.g., 'image.jpg', 'video.mp4'). Used for MIME type detection and display. Allowed characters: letters, numbers, hyphens, underscores, periods, parentheses. Allowed extensions: .jpg, .jpeg, .png, .webp, .gif, .mp4, .mov, .pdf |
+| `alt_text` | `string \| null` | No | Accessibility description for the media, used as alt text when publishing. Can also be set later with PATCH /media/&#123;media_id&#125;. Platform-specific character limits are validated when the media is attached to a draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string \| null` | No | Unique identifier for the uploaded media. Use this ID when attaching media to posts. |
+| `upload_url` | `string \| null` | No | Presigned S3 URL for uploading the file. PUT the file content to this URL within 1 hour. |
+
+
+
+---
+
+### get
+
+`media.get`
+
+Returns an uploaded file's processing status. Poll it after the upload until the file is ready to use in drafts; media whose file never arrives within the upload URL's hour becomes 'failed'.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.media.get({ social_set_id: 67890, media_id: 'd8088126-0f00-5a19-88d3-9c7e301340d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `media_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string \| null` | No | Unique identifier for the media file |
+| `file_name` | `string \| null` | No | Original filename |
+| `mime` | `string \| null \| null` | No | MIME type of the media file |
+| `status` | `string \| null` | No | Processing status: 'processing' = file is being processed, 'ready' = file is ready to use in posts, 'failed' = processing failed |
+| `error_reason` | `string \| null \| null` | No | Error message if status is 'failed'. Null otherwise. |
+| `alt_text` | `string \| null \| null` | No | Accessibility description for the media, used as alt text when publishing. Omitted when not set. |
+| `media_urls` | `Record<string, string> \| null \| null` | No | Dictionary of media URLs. For resizable images (PNG, JPG, WEBP): includes 'small' (600px), 'medium' (1200px), 'large' (3200px), and 'original'. For non-resizable media (GIF, video, PDF): includes only 'original'. |
+
+
+
+---
+
+### update
+
+`media.update`
+
+Sets or clears an uploaded file's `alt_text`. Alt text is copied into a draft when the media is attached, so set it before using the media; for media already in a draft, update it here and send the draft's content again with drafts.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.typefully.api.media.update({ social_set_id: 67890, media_id: 'd8088126-0f00-5a19-88d3-9c7e301340d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `media_id` | `string` | Yes | — |
+| `alt_text` | `string \| null` | No | Accessibility description for the media, used as alt text when publishing. Pass null to clear it. If omitted, the current value is kept. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string \| null` | No | Unique identifier for the media file |
+| `file_name` | `string \| null` | No | Original filename |
+| `mime` | `string \| null \| null` | No | MIME type of the media file |
+| `status` | `string \| null` | No | Processing status: 'processing' = file is being processed, 'ready' = file is ready to use in posts, 'failed' = processing failed |
+| `error_reason` | `string \| null \| null` | No | Error message if status is 'failed'. Null otherwise. |
+| `alt_text` | `string \| null \| null` | No | Accessibility description for the media, used as alt text when publishing. Omitted when not set. |
+| `media_urls` | `Record<string, string> \| null \| null` | No | Dictionary of media URLs. For resizable images (PNG, JPG, WEBP): includes 'small' (600px), 'medium' (1200px), 'large' (3200px), and 'original'. For non-resizable media (GIF, video, PDF): includes only 'original'. |
+
+
+
+---
+
+## Queue
+
+### get
+
+`queue.get`
+
+Returns the queue's slots between `start_date` and `end_date` (inclusive, in the social set's timezone, at most 62 days) with the scheduled and planned drafts in them. 'scheduled' drafts auto-publish at their date; 'planned' ones don't until confirmed.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.queue.get({ social_set_id: 67890, start_date: '2026-04-10', end_date: '2026-04-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number \| null` | No | ID of the social set (account) this queue belongs to. |
+| `start_date` | `string \| null` | No | YYYY-MM-DD in the social set timezone |
+| `end_date` | `string \| null` | No | YYYY-MM-DD in the social set timezone |
+| `days` | `object[] \| null` | No | Days in the requested date range (inclusive). |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  date?: string | null,
+  items?: {
+    at?: string | null,
+    kind?: string | null,
+    draft?: {
+      id?: number | null,
+      preview?: string | null | null,
+      scheduled_date?: string | null | null,
+      draft_title?: string | null | null,
+      mastodon_post_enabled?: boolean | null,
+      social_set_id?: number | null,
+      share_url?: string | null | null,
+      private_url?: string | null,
+      status?: string | null,
+      tags?: string[] | null,
+      created_at?: string | null,
+      updated_at?: string | null | null,
+      published_at?: string | null | null,
+      mastodon_post_published_at?: string | null | null,
+      linkedin_post_published_at?: string | null | null,
+      threads_post_published_at?: string | null | null,
+      bluesky_post_published_at?: string | null | null,
+      substack_post_published_at?: string | null | null,
+      x_post_published_at?: string | null | null,
+      x_post_enabled?: boolean | null,
+      linkedin_post_enabled?: boolean | null,
+      threads_post_enabled?: boolean | null,
+      bluesky_post_enabled?: boolean | null,
+      substack_post_enabled?: boolean | null,
+      x_published_url?: string | null | null,
+      linkedin_published_url?: string | null | null,
+      mastodon_published_url?: string | null | null,
+      threads_published_url?: string | null | null,
+      bluesky_published_url?: string | null | null,
+      substack_published_url?: string | null | null,
+      parent_draft_id?: number | null | null,
+      parent_social_set_id?: number | null | null,
+      parent_offset_seconds?: number | null | null,
+      engagement_kind?: string | null | null,
+      follows_parent?: boolean | null
+    } | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSchedule
+
+`queue.getSchedule`
+
+Returns a social set's queue schedule: the weekly posting slots (day, hour and minute rules) that `next-free-slot` uses. The schedule is created with defaults on first read.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.queue.getSchedule({ social_set_id: 67890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number \| null` | No | ID of the social set (account) this schedule belongs to. |
+| `timezone` | `string \| null` | No | Timezone name for this social set. |
+| `rules` | `object[] \| null` | No | Schedule rules in local time. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  h?: number | null,
+  m?: number | null,
+  days?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceSchedule
+
+`queue.replaceSchedule`
+
+Replaces all of a social set's queue slot rules at once (`h` 0-23, `m` 0-59, `days` mon-sun, no duplicate day and time); `rules=[]` empties the schedule. Needs ADMIN access to the social set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.typefully.api.queue.replaceSchedule({
+	social_set_id: 67890,
+	rules: [{
+		h: 9,
+		m: 30,
+		days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `rules` | `object[]` | Yes | New schedule rules (full replacement). |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  h: number,
+  m: number,
+  days: (mon | tue | wed | thu | fri | sat | sun)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number \| null` | No | ID of the social set (account) this schedule belongs to. |
+| `timezone` | `string \| null` | No | Timezone name for this social set. |
+| `rules` | `object[] \| null` | No | Schedule rules in local time. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  h?: number | null,
+  m?: number | null,
+  days?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Social Sets
+
+### get
+
+`socialSets.get`
+
+Retrieve detailed information about a social set, including every configured social media platform (X, LinkedIn, Mastodon, Threads, Bluesky) with account details and profile information. Required permission: READ access to the social set.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.socialSets.get({ social_set_id: 67890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier for the social set |
+| `username` | `string \| null` | No | Username/handle for the social media account |
+| `name` | `string \| null` | No | Display name of the social media account |
+| `profile_image_url` | `string \| null \| null` | No | URL to the profile image of the social media account. Null if not available. |
+| `team` | `object \| null` | No | Team that owns this social set. Null if the social set is owned by an individual user. |
+| `platforms` | `object \| null` | No | Strictly typed dictionary for platform accounts |
+| `publishing_quota` | `object \| null` | No | Shared publishing quota snapshot for this social set. |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="platforms full type">
+
+```text
+{
+  x?: {
+    platform?: string | null,
+    username?: string | null,
+    name?: string | null,
+    profile_image_url?: string | null | null,
+    profile_url?: string | null
+  } | null | null,
+  linkedin?: {
+    platform?: string | null,
+    username?: string | null,
+    name?: string | null,
+    profile_image_url?: string | null | null,
+    profile_url?: string | null
+  } | null | null,
+  mastodon?: {
+    platform?: string | null,
+    username?: string | null,
+    name?: string | null,
+    profile_image_url?: string | null | null,
+    profile_url?: string | null,
+    followers_count?: number | null,
+    server?: string | null
+  } | null | null,
+  threads?: {
+    platform?: string | null,
+    username?: string | null,
+    name?: string | null | null,
+    profile_image_url?: string | null | null,
+    profile_url?: string | null
+  } | null | null,
+  bluesky?: {
+    platform?: string | null,
+    username?: string | null,
+    name?: string | null | null,
+    profile_image_url?: string | null | null,
+    profile_url?: string | null
+  } | null | null,
+  substack?: {
+    platform?: string | null,
+    username?: string | null | null,
+    name?: string | null | null,
+    profile_image_url?: string | null | null,
+    profile_url?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publishing_quota full type">
+
+```text
+{
+  used?: number | null,
+  remaining?: number | string | null,
+  resets_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`socialSets.list`
+
+Lists the social sets (accounts) you can access, one page per call: the ones you own and the ones of teams you belong to. Pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.socialSets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | Maximum number of items to return per page |
+| `offset` | `number` | No | Number of items to skip from the beginning |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  username?: string | null,
+  name?: string | null,
+  profile_image_url?: string | null | null,
+  team?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### create
+
+`tags.create`
+
+Create a new tag for a social set. The slug is automatically generated from the tag name, which must be unique per social set. Required permission: WRITE access to the social set.
+
+**Risk:** `write`
+
+```ts
+await corsair.typefully.api.tags.create({ social_set_id: 67890, name: 'Marketing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `name` | `string` | Yes | Display name for the tag. The slug will be auto-generated from this name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | Auto-generated URL-safe identifier from the tag name |
+| `name` | `string \| null` | No | Display name for the tag |
+| `created_at` | `string \| null` | No | Timestamp when the tag was created (ISO 8601 format in UTC) |
+
+
+
+---
+
+### list
+
+`tags.list`
+
+Lists a social set's tags, ordered by slug, one page per call. Pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null. Required permission: READ access to the social set.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.tags.list({ social_set_id: 67890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set_id` | `number` | Yes | — |
+| `limit` | `number \| null` | No | Maximum number of items to return per page |
+| `offset` | `number` | No | Number of items to skip from the beginning |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  slug?: string | null,
+  name?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## User
+
+### get
+
+`user.get`
+
+Returns the Typefully user the API key belongs to: id, name, email, sign-up date and the key's label.
+
+**Risk:** `read`
+
+```ts
+await corsair.typefully.api.user.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier for the user |
+| `name` | `string \| null` | No | Name of the user |
+| `email` | `string \| null` | No | Email address of the user |
+| `profile_image_url` | `string \| null \| null` | No | URL to the user's profile image. Null if not available. |
+| `signup_date` | `string \| null` | No | Timestamp when the user signed up (ISO 8601 format in UTC) |
+| `api_key_label` | `string \| null \| null` | No | Label of the API key used to authenticate this request. Null if no label was set. |
+
+
+
+---
+

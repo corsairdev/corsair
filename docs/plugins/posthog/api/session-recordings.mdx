@@ -1,0 +1,389 @@
+---
+title: "PostHog API: Session Recordings"
+sidebarTitle: "Session Recordings"
+description: "PostHog API reference for Session Recordings: 7 `posthog.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PostHog API reference](/plugins/posthog/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## consoleLogs
+
+`sessionRecordings.consoleLogs`
+
+List the browser console messages in a session recording
+
+**Risk:** `read`
+
+```ts
+await corsair.posthog.api.sessionRecordings.consoleLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `id` | `string` | Yes | — |
+| `level` | `info \| warn \| error` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `has_more` | `boolean` | No | — |
+| `console_log_capture_enabled` | `boolean` | No | — |
+| `logs_expired` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  timestamp?: string | null,
+  level?: string,
+  message?: string,
+  truncated?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sessionRecordings.get`
+
+Get session recording metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.posthog.api.sessionRecordings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `distinct_id` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `end_time` | `string \| null` | No | — |
+| `recording_duration` | `number \| null` | No | — |
+| `active_seconds` | `number \| null` | No | — |
+| `inactive_seconds` | `number \| null` | No | — |
+| `click_count` | `number \| null` | No | — |
+| `keypress_count` | `number \| null` | No | — |
+| `console_error_count` | `number \| null` | No | — |
+| `start_url` | `string \| null` | No | — |
+| `viewed` | `boolean` | No | — |
+| `ongoing` | `boolean \| null` | No | — |
+| `person` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`sessionRecordings.list`
+
+List session recordings
+
+**Risk:** `read`
+
+```ts
+await corsair.posthog.api.sessionRecordings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `person_uuid` | `string` | No | — |
+| `session_ids` | `string[]` | No | — |
+| `distinct_ids` | `string[]` | No | — |
+| `events` | `Record<string, any>[]` | No | — |
+| `actions` | `Record<string, any>[]` | No | — |
+| `properties` | `Record<string, any>[]` | No | — |
+| `console_log_filters` | `Record<string, any>[]` | No | — |
+| `having_predicates` | `Record<string, any>[]` | No | — |
+| `operand` | `AND \| OR` | No | — |
+| `filter_test_accounts` | `boolean` | No | — |
+| `hide_viewed_recordings` | `current-user \| any-user` | No | — |
+| `order` | `string` | No | — |
+| `order_direction` | `ASC \| DESC` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `has_next` | `boolean` | No | — |
+| `next` | `string \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  distinct_id?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  recording_duration?: number | null,
+  active_seconds?: number | null,
+  inactive_seconds?: number | null,
+  click_count?: number | null,
+  keypress_count?: number | null,
+  console_error_count?: number | null,
+  start_url?: string | null,
+  viewed?: boolean,
+  ongoing?: boolean | null,
+  person?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshots
+
+`sessionRecordings.snapshots`
+
+Read a session recording's raw rrweb events, or list the parts it is stored in
+
+**Risk:** `read`
+
+```ts
+await corsair.posthog.api.sessionRecordings.snapshots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `id` | `string` | Yes | — |
+| `start_blob_key` | `number` | No | — |
+| `end_blob_key` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sources: {
+    source: string,
+    blob_key: string,
+    start_timestamp?: string | null,
+    end_timestamp?: string | null
+  }[]
+} | {
+  events: {
+    window_id: string,
+    event: any
+  }[],
+  skipped_events: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## summaries
+
+`sessionRecordings.summaries`
+
+Read PostHog's AI summaries and scan results for a session recording
+
+**Risk:** `read`
+
+```ts
+await corsair.posthog.api.sessionRecordings.summaries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `id` | `string` | Yes | — |
+| `scan_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  session_id?: string,
+  status?: string,
+  summary_line?: string | null,
+  scanner_result?: any,
+  error_reason?: string | null,
+  completed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summarize
+
+`sessionRecordings.summarize`
+
+Start PostHog's AI summary of a session recording (uses PostHog credits)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.posthog.api.sessionRecordings.summarize({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `started` | `number` | No | — |
+| `scan_id` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  session_id?: string,
+  scan_outcome?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## timeline
+
+`sessionRecordings.timeline`
+
+Watch a session recording: the pages, clicks, typing, on-screen text and failed or slow requests in it, in order
+
+**Risk:** `read`
+
+```ts
+await corsair.posthog.api.sessionRecordings.timeline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `id` | `string` | Yes | — |
+| `start_blob_key` | `number` | No | — |
+| `max_steps` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `steps` | `object[]` | Yes | — |
+| `next_blob_key` | `number \| null` | Yes | — |
+| `skipped_events` | `number` | Yes | — |
+| `foreign_elements` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  at: string,
+  seconds: number,
+  tab: number,
+  type: page | screen | click | input | tab_hidden | tab_visible | console | request_failed | request_slow,
+  text?: string,
+  element?: string,
+  x?: number,
+  y?: number,
+  status?: number,
+  ms?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -37,9 +37,10 @@ function toUploadFile(base64Content: string, mimeType: string): string {
 }
 
 function authTypeFromContext(ctx: {
-	options?: { authType?: 'oauth_2' };
-}): 'oauth_2' {
-	// OAuth 2.0 is the plugin's sole auth type (defaultAuthType in index.ts).
+	options?: { authType?: 'oauth_2' | 'managed' };
+}): 'oauth_2' | 'managed' {
+	// OAuth 2.0, from the account's own app or Corsair's (managed); both send a
+	// bearer token. oauth_2 is the default (defaultAuthType in index.ts).
 	return ctx.options?.authType ?? 'oauth_2';
 }
 

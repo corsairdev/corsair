@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { ApiError, isSensitiveQueryParam } from './ApiError';
 import type { ApiRequestOptions } from './ApiRequestOptions';
 import type { ApiResult } from './ApiResult';
@@ -11,6 +12,7 @@ import {
 	DEFAULT_RATE_LIMIT_CONFIG,
 	extractRateLimitInfo,
 	isRateLimitError,
+	readRetryAfter,
 	sleep,
 } from './rate-limit';
 
@@ -87,17 +89,42 @@ const getQueryString = (params: Record<string, any>): string => {
 	return '';
 };
 
-const getUrl = (config: OpenAPIConfig, options: ApiRequestOptions): string => {
-	const encoder = config.ENCODE_PATH || encodeURI;
-
-	let path = options.url
-		.replace('{api-version}', config.VERSION)
-		.replace(/{(.*?)}/g, (substring: string, group: string) => {
-			if (options.path?.hasOwnProperty(group)) {
-				return encoder(String(options.path[group]));
+function expandPath(
+	template: string,
+	params: NonNullable<ApiRequestOptions['path']>,
+	encode: (part: string) => string,
+): string {
+	const parts: string[] = [];
+	let start = -1;
+	let from = 0;
+	for (let i = 0; i < template.length; i++) {
+		const char = template[i];
+		if (char === '{' && start < 0) start = i;
+		else if (char === '}' && start >= 0) {
+			const name = template.slice(start + 1, i);
+			if (Object.prototype.hasOwnProperty.call(params, name)) {
+				parts.push(template.slice(from, start), encode(String(params[name])));
+				from = i + 1;
 			}
-			return substring;
-		});
+			start = -1;
+		} else if (
+			char === '\n' ||
+			char === '\r' ||
+			char === '\u2028' ||
+			char === '\u2029'
+		) {
+			start = -1;
+		}
+	}
+	parts.push(template.slice(from));
+	return parts.join('');
+}
+
+const getUrl = (config: OpenAPIConfig, options: ApiRequestOptions): string => {
+	const template = options.url.replace('{api-version}', config.VERSION);
+	const path = options.path
+		? expandPath(template, options.path, config.ENCODE_PATH || encodeURI)
+		: template;
 
 	const baseUrl = config.BASE.endsWith('/')
 		? config.BASE.slice(0, -1)
@@ -241,6 +268,15 @@ const sendRequest = async (
 
 	onCancel(() => controller.abort());
 
+	// `fetch` refuses this too, but a fake one in a test does not, and its words
+	// don't say that nothing was sent. Still a TypeError, as callers read that.
+	const method = request.method?.toUpperCase();
+	if ((method === 'GET' || method === 'HEAD') && request.body != null) {
+		throw new TypeError(
+			`A ${method} request cannot have a body, so nothing was sent.`,
+		);
+	}
+
 	return await fetch(url, request);
 };
 
@@ -290,6 +326,13 @@ const getResponseBody = async (
 				bytes: new Uint8Array(await response.arrayBuffer()),
 				contentType: response.headers.get('Content-Type'),
 			};
+		}
+		if (options?.requireJsonResponse && response.ok) {
+			try {
+				return await response.json();
+			} catch {
+				throw new Error('Expected a valid JSON response');
+			}
 		}
 		try {
 			const contentType = response.headers.get('Content-Type');
@@ -435,6 +478,14 @@ export interface RequestOptions {
 	rateLimitConfig?: RateLimitConfig;
 }
 
+// A credential check must surface the first 429, even when the plugin uses
+// the default HTTP client. Leave concurrent requests on their own policy.
+const noRetries = new AsyncLocalStorage<boolean>();
+
+export function withoutRequestRetries<T>(run: () => T): T {
+	return noRetries.run(true, run);
+}
+
 export const request = <T>(
 	config: OpenAPIConfig,
 	options: ApiRequestOptions,
@@ -445,7 +496,9 @@ export const request = <T>(
 
 	return new CancelablePromise(async (resolve, reject, onCancel) => {
 		let attempt = 0;
-		const maxAttempts = rateLimitConfig.maxRetries + 1;
+		const maxAttempts = noRetries.getStore()
+			? 1
+			: rateLimitConfig.maxRetries + 1;
 
 		while (attempt < maxAttempts) {
 			attempt++;
@@ -515,7 +568,9 @@ export const request = <T>(
 				catchErrorCodes(
 					options,
 					result,
-					undefined,
+					options.includeServerRetryAfter && response.status >= 500
+						? { retryAfter: readRetryAfter(response, rateLimitConfig) }
+						: undefined,
 					response.ok ? [] : credentialValues(headers, options, url),
 				);
 

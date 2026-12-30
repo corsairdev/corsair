@@ -1,0 +1,149 @@
+---
+title: "EveryInfra plugin"
+sidebarTitle: "Overview"
+description: "Discover EveryInfra products, collect public data, search the web, and track jobs and usage."
+---
+
+Use **EveryInfra** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an EveryInfra API key for authenticated operations. Store api_key on the connection or pass key to everyinfra() for the default tenant. Catalog and availability reads work without credentials.
+
+Choose a platform and action in data.listCapabilities and send their documented fields in data.collect params. For long or bulk requests use mode async and poll jobs.get with the returned job_id. The optional idempotencyKey lets EveryInfra reuse a logical submission. Actual charges and balances come from the billing object.
+
+Register a self-hosted HTTPS callback URL in EveryInfra with an account query value that matches the Corsair connection's webhook_account_id. Store its secret as webhook_signature. For standalone receivers pass webhookAccountId and webhookSecret. Self-hosted processWebhook supports balance.low, jobs.finished, and deliveries.tested. Hub delivery needs an EveryInfra verifier.
+
+**What you get:**
+
+- 35 typed API operations
+- 3 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/everyinfra better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/everyinfra better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/everyinfra better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/everyinfra better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { everyinfra } from '@corsair-dev/everyinfra';
+
+export const corsair = createCorsair({
+	plugins: [
+		everyinfra(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the EveryInfra API key before the first call: `pnpm corsair setup --plugin=everyinfra --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+everyinfra()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'everyinfra',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List TikTok actions**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.everyinfra.api.data.listCapabilities({ platform: 'tiktok', compact: '1' });
+```
+
+
+**Submit a public TikTok search**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.everyinfra.api.data.collect({
+	platform: 'tiktok',
+	action: 'search',
+	params: { keyword: 'AI infrastructure', limit: 10 },
+	mode: 'async',
+	idempotencyKey: 'infra-search-20260701',
+});
+```
+
+
+See the full list on the [API](/plugins/everyinfra/api) page.
+
+## Webhooks
+
+This plugin registers **3** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/everyinfra/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/everyinfra/api">
+    Every `everyinfra.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/everyinfra/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

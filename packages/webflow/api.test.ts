@@ -107,11 +107,15 @@ describe('Webflow plugin shape', () => {
 		);
 	});
 
-	it('supports api key and oauth auth with api key default', () => {
+	it('supports api key, oauth and managed auth with api key default', () => {
 		const plugin = webflow();
 
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig).toEqual({ api_key: {}, oauth_2: {} });
+		expect(plugin.authConfig).toEqual({
+			api_key: {},
+			oauth_2: {},
+			managed: {},
+		});
 		expect(plugin.oauthConfig?.authUrl).toBe(
 			'https://webflow.com/oauth/authorize',
 		);

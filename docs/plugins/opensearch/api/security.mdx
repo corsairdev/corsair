@@ -1,0 +1,1693 @@
+---
+title: "OpenSearch API: Security"
+sidebarTitle: "Security"
+description: "OpenSearch API reference for Security: 56 `opensearch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenSearch API reference](/plugins/opensearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authinfo
+
+`security.authinfo`
+
+Read the authenticated identity, roles and tenant memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.authinfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_type` | `string` | No | — |
+| `verbose` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_name` | `string` | Yes | — |
+| `roles` | `string[] \| null` | No | — |
+
+
+
+---
+
+## configUpgradeCheck
+
+`security.configUpgradeCheck`
+
+Checks whether or not an upgrade can be performed and which security resources can be updated.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.configUpgradeCheck({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## createActionGroup
+
+`security.createActionGroup`
+
+Creates or replaces the specified action group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.createActionGroup({
+	action_group: 'sample',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_group` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createActionGroups
+
+`security.createActionGroups`
+
+Creates or replaces multiple action groups. Action groups omitted from the request are unchanged. All entries are validated before any changes are written.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.createActionGroups({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createAllowlist
+
+`security.createAllowlist`
+
+Creates or replaces APIs permitted for users on the allow list. Requires a super admin certificate or REST API permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.createAllowlist({
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  requests?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createApiKey
+
+`security.createApiKey`
+
+Grant API access and return the new token once. Store it securely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.createApiKey({
+	body: { name: 'reporting', duration_seconds: 3600 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  duration_seconds?: number,
+  cluster_permissions?: string[],
+  index_permissions?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createRole
+
+`security.createRole`
+
+Creates or replaces the specified role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.createRole({
+	role: 'reader',
+	body: { description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reserved?: boolean,
+  hidden?: boolean,
+  description?: string,
+  cluster_permissions?: JsonValue[],
+  index_permissions?: JsonValue[],
+  tenant_permissions?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createRoleMapping
+
+`security.createRoleMapping`
+
+Creates or replaces the specified role mapping.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.createRoleMapping({
+	role: 'reader',
+	body: { description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hosts?: JsonValue[],
+  users?: JsonValue[],
+  reserved?: boolean,
+  hidden?: boolean,
+  backend_roles?: JsonValue[],
+  and_backend_roles?: JsonValue[],
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createRoleMappings
+
+`security.createRoleMappings`
+
+Creates or replaces multiple role mappings. Role mappings omitted from the request are unchanged. Every named role must exist, and all entries are validated before any changes are written.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.createRoleMappings({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wait_for_completion` | `boolean` | No | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createTenant
+
+`security.createTenant`
+
+Creates or replaces the specified tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.createTenant({
+	tenant: 'sample',
+	body: { description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createUpdateTenancyConfig
+
+`security.createUpdateTenancyConfig`
+
+Creates or replaces the multi-tenancy configuration. Requires super admin or REST API permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.createUpdateTenancyConfig({
+	body: { default_tenant: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  default_tenant?: string,
+  private_tenant_enabled?: boolean,
+  multitenancy_enabled?: boolean,
+  sign_in_options?: JsonValue[],
+  preferred_tenants?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createUser
+
+`security.createUser`
+
+Creates or replaces the specified user. Can change credentials and access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.createUser({
+	username: 'analyst',
+	body: {
+		password: '<new password>',
+		backend_roles: ['reader'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteActionGroup
+
+`security.deleteActionGroup`
+
+Deletes the specified action group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.deleteActionGroup({ action_group: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_group` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteApiKey
+
+`security.deleteApiKey`
+
+Revokes an API key, making it immediately unusable for authentication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.deleteApiKey({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteDistinguishedName
+
+`security.deleteDistinguishedName`
+
+Deletes all distinguished names in the specified cluster or node allowlist. Requires super admin or REST API permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.deleteDistinguishedName({ cluster_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_name` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteRole
+
+`security.deleteRole`
+
+Deletes the specified role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.deleteRole({ role: 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteRoleMapping
+
+`security.deleteRoleMapping`
+
+Deletes the specified role mapping.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.deleteRoleMapping({ role: 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteTenant
+
+`security.deleteTenant`
+
+Deletes the specified tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.deleteTenant({ tenant: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteUser
+
+`security.deleteUser`
+
+Deletes the specified internal user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.deleteUser({ username: 'analyst' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## flushCache
+
+`security.flushCache`
+
+Flushes the Security plugin's user, authentication, and authorization cache.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.flushCache({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## getAccountDetails
+
+`security.getAccountDetails`
+
+Returns account information for the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getAccountDetails({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getActionGroup
+
+`security.getActionGroup`
+
+Retrieves one action group.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getActionGroup({ action_group: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_group` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getActionGroups
+
+`security.getActionGroups`
+
+Retrieves all action groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getActionGroups({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getAllowlist
+
+`security.getAllowlist`
+
+Retrieves the current list of allowed APIs accessible to a normal user.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getAllowlist({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getApiKeys
+
+`security.getApiKeys`
+
+List API key metadata without secret token values.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getApiKeys({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  iat?: string | number,
+  expires_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDashboardsInfo
+
+`security.getDashboardsInfo`
+
+Retrieves the current values for dynamic security settings for OpenSearch Dashboards.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getDashboardsInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getDistinguishedName
+
+`security.getDistinguishedName`
+
+Retrieves all node distinguished names. Requires super admin or REST API permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getDistinguishedName({ cluster_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_name` | `string \| number` | Yes | — |
+| `show_all` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getDistinguishedNames
+
+`security.getDistinguishedNames`
+
+Retrieves all node distinguished names. Requires super admin or REST API permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getDistinguishedNames({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_all` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getPermissionsInfo
+
+`security.getPermissionsInfo`
+
+Retrieves the evaluated REST API permissions for the currently logged in user.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getPermissionsInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getRole
+
+`security.getRole`
+
+Retrieves one role.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getRole({ role: 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getRoleMapping
+
+`security.getRoleMapping`
+
+Retrieves the specified role mapping.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getRoleMapping({ role: 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getRoleMappings
+
+`security.getRoleMappings`
+
+Retrieves all role mappings.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getRoleMappings({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getRoles
+
+`security.getRoles`
+
+Retrieves all roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getRoles({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getTenancyConfig
+
+`security.getTenancyConfig`
+
+Retrieves the multi-tenancy configuration. Requires super admin or REST API permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getTenancyConfig({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getTenant
+
+`security.getTenant`
+
+Retrieves the specified tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getTenant({ tenant: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getTenants
+
+`security.getTenants`
+
+Retrieves all tenants.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getTenants({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getUser
+
+`security.getUser`
+
+Retrieve information about the specified internal user.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getUser({ username: 'analyst' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getUsers
+
+`security.getUsers`
+
+Retrieve all internal users.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.getUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterBy` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## health
+
+`security.health`
+
+Checks to see if the Security plugin is running.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.health({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## patchActionGroup
+
+`security.patchActionGroup`
+
+Updates the individual attributes of an action group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchActionGroup({
+	action_group: 'sample',
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_group` | `string \| number` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchActionGroups
+
+`security.patchActionGroups`
+
+Creates, updates, or deletes multiple action groups in a single request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchActionGroups({
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchAllowlist
+
+`security.patchAllowlist`
+
+Updates the current list of APIs accessible for users on the allow list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchAllowlist({
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchDistinguishedName
+
+`security.patchDistinguishedName`
+
+Updates the distinguished cluster name for the specified cluster. Requires super admin or REST API permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchDistinguishedName({ cluster_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_name` | `string \| number` | Yes | — |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchDistinguishedNames
+
+`security.patchDistinguishedNames`
+
+Bulk updates specified node distinguished names. Requires super admin or REST API permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchDistinguishedNames({
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchRole
+
+`security.patchRole`
+
+Updates the individual attributes of a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchRole({
+	role: 'reader',
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string \| number` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchRoleMapping
+
+`security.patchRoleMapping`
+
+Updates the individual attributes of a role mapping.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchRoleMapping({
+	role: 'reader',
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string \| number` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchRoleMappings
+
+`security.patchRoleMappings`
+
+Creates or updates multiple role mappings in a single request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchRoleMappings({
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchRoles
+
+`security.patchRoles`
+
+Creates, updates, or deletes multiple roles in a single call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchRoles({
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchTenant
+
+`security.patchTenant`
+
+Adds, deletes, or modifies a single tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchTenant({
+	tenant: 'sample',
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant` | `string \| number` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchTenants
+
+`security.patchTenants`
+
+Adds, deletes, or modifies multiple tenants in a single request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchTenants({
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchUser
+
+`security.patchUser`
+
+Updates individual attributes for an internal user. Can change credentials and access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchUser({
+	username: 'analyst',
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| number` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## patchUsers
+
+`security.patchUsers`
+
+Creates, updates, or deletes multiple internal users in a single request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.patchUsers({
+	body: [{ op: 'replace', path: '/description', value: 'Updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## tenantInfo
+
+`security.tenantInfo`
+
+Retrieves the names of current tenants. Requires super admin or `kibanaserver` permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.tenantInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## updateDistinguishedName
+
+`security.updateDistinguishedName`
+
+Adds or updates the specified distinguished names in the cluster or node allowlist. Requires super admin or REST API permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.security.updateDistinguishedName({ cluster_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_name` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  nodes_dn?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## whoAmI
+
+`security.whoAmI`
+
+Gets the identity information for the user currently logged in.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.whoAmI({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## whoAmIProtected
+
+`security.whoAmIProtected`
+
+Gets the identity information for the user currently logged in. To use this operation, you must have access to this endpoint when authorization at REST layer is enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.security.whoAmIProtected({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

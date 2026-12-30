@@ -294,7 +294,19 @@ export const FileOutputSchema = z.object({
 		.string()
 		.optional()
 		.describe(
-			'Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text.',
+			'Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text.',
+		),
+	sourceUrl: z
+		.string()
+		.optional()
+		.describe(
+			"The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt.",
+		),
+	sourceUrlExpiresAt: z
+		.string()
+		.optional()
+		.describe(
+			'When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time.',
 		),
 });
 
@@ -464,6 +476,10 @@ export function toFileOutput(
 		maxBytes?: number;
 		filename?: string;
 		text?: boolean;
+		/** The app's own short-lived download link for these bytes, when it gives one. */
+		sourceUrl?: string;
+		/** When that link stops working (ISO 8601), when the app says. */
+		sourceUrlExpiresAt?: string;
 	} = {},
 ): FileOutput {
 	checkByteLimit(options.maxBytes);
@@ -473,8 +489,16 @@ export function toFileOutput(
 		byteLength: bytes.byteLength,
 		...(options.filename ? { filename: options.filename } : {}),
 	};
+	// The app's own link rides on every result, content or not: a caller can
+	// fetch the bytes from it instead of carrying them.
+	const source = {
+		...(options.sourceUrl ? { sourceUrl: options.sourceUrl } : {}),
+		...(options.sourceUrl && options.sourceUrlExpiresAt
+			? { sourceUrlExpiresAt: options.sourceUrlExpiresAt }
+			: {}),
+	};
 	if (options.includeContent === false) {
-		return { ...base, contentOmitted: 'not_requested' };
+		return { ...base, ...source, contentOmitted: 'not_requested' };
 	}
 	const sink = currentSink();
 	const hostLimit = sinkOptions.inlineMaxBytes ?? FILE_OUTPUT_MAX_BYTES;
@@ -484,12 +508,12 @@ export function toFileOutput(
 	if (bytes.byteLength > limit) {
 		const fileId = sink?.({ ...base, bytes });
 		return fileId
-			? { ...base, fileId }
-			: { ...base, contentOmitted: 'over_limit' };
+			? { ...base, ...source, fileId }
+			: { ...base, ...source, contentOmitted: 'over_limit' };
 	}
 	const fileId =
 		sink && sinkOptions.everyFile ? sink({ ...base, bytes }) : null;
-	const kept = fileId ? { ...base, fileId } : base;
+	const kept = fileId ? { ...base, ...source, fileId } : { ...base, ...source };
 	const text =
 		options.text !== false && holdsText(base.contentType, options.filename)
 			? asUtf8(bytes)

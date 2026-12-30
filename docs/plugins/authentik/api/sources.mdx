@@ -1,0 +1,143 @@
+---
+title: "authentik API: Sources"
+sidebarTitle: "Sources"
+description: "authentik API reference for Sources: 3 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sources.get`
+
+Shows a source, without its secrets.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.sources.get({ source: 'company-directory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Slug of the source, from sources.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  enabled?: boolean | number | string | null,
+  user_matching_mode?: string | number | null,
+  user_path_template?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSyncStatus
+
+`sources.getSyncStatus`
+
+Shows whether users are being taken over from a directory now, and how the last run went.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.sources.getSyncStatus({ protocol: 'ldap', source: 'company-directory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `ldap \| kerberos` | Yes | Kind of the source |
+| `source` | `string` | Yes | Slug of the source, from sources.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_running` | `boolean \| number \| string \| null` | No | — |
+| `last_successful_sync` | `string \| number \| null` | No | — |
+| `last_sync_status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`sources.list`
+
+Lists where users come from: LDAP and other directories, and sign-ins with Google, GitHub, SAML and the like.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.sources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in name or slug |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  enabled?: boolean | number | string | null,
+  user_matching_mode?: string | number | null,
+  user_path_template?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

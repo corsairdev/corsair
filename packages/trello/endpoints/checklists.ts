@@ -7,15 +7,10 @@ export const get: TrelloEndpoints['checklistsGet'] = async (ctx, input) => {
 	const { checklistId, ...queryParams } = input;
 	const result = await makeTrelloRequest<
 		TrelloEndpointOutputs['checklistsGet']
-	>(
-		`checklists/${checklistId}`,
-		ctx.key,
-		{
-			method: 'GET',
-			query: queryParams,
-		},
-		ctx.options.trelloApiKey,
-	);
+	>(`checklists/${checklistId}`, ctx.key, {
+		method: 'GET',
+		query: queryParams,
+	});
 
 	await logEventFromContext(
 		ctx,
@@ -32,15 +27,10 @@ export const create: TrelloEndpoints['checklistsCreate'] = async (
 ) => {
 	const result = await makeTrelloRequest<
 		TrelloEndpointOutputs['checklistsCreate']
-	>(
-		'checklists',
-		ctx.key,
-		{
-			method: 'POST',
-			body: { ...input },
-		},
-		ctx.options.trelloApiKey,
-	);
+	>('checklists', ctx.key, {
+		method: 'POST',
+		body: { ...input },
+	});
 
 	await logEventFromContext(
 		ctx,
@@ -54,14 +44,9 @@ export const create: TrelloEndpoints['checklistsCreate'] = async (
 export const del: TrelloEndpoints['checklistsDelete'] = async (ctx, input) => {
 	const result = await makeTrelloRequest<
 		TrelloEndpointOutputs['checklistsDelete']
-	>(
-		`checklists/${input.checklistId}`,
-		ctx.key,
-		{
-			method: 'DELETE',
-		},
-		ctx.options.trelloApiKey,
-	);
+	>(`checklists/${input.checklistId}`, ctx.key, {
+		method: 'DELETE',
+	});
 
 	await logEventFromContext(
 		ctx,

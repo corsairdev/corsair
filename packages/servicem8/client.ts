@@ -24,7 +24,8 @@ export type ServiceM8Response = {
 /** HTTP data is unknown until validated by the operation's output schema. */
 export async function serviceM8Request(
 	key: string,
-	authType: 'api_key' | 'oauth_2',
+	// oauth_2 and managed (Corsair's OAuth app) tokens both go as a bearer token.
+	authType: 'api_key' | 'oauth_2' | 'managed',
 	method: 'GET' | 'POST' | 'DELETE',
 	path: string,
 	query: Record<string, string | undefined> = {},

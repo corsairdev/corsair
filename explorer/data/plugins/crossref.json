@@ -1,0 +1,1284 @@
+{
+  "id": "crossref",
+  "displayName": "Crossref",
+  "description": "Look up scholarly works and DOI agencies, search journals, members and funders, and explore publication types, licenses and prefixes.",
+  "npmPackageName": "@corsair-dev/crossref",
+  "authTypes": [],
+  "counts": {
+    "api": 18,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "publicdata",
+  "auth": [],
+  "api": [
+    {
+      "path": "crossref.api.funders.get",
+      "shortPath": "funders.get",
+      "description": "Retrieve a funding organization with its alternate names and hierarchy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "funderId",
+            "optional": false,
+            "type": "string",
+            "description": "Numeric Funder Registry ID, without the 10.13039/ prefix."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ id: number | string, name: string, location?: string | null, uri?: string | null, alt-names?: string[] | null, work-count?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.funders.search",
+      "shortPath": "funders.search",
+      "description": "Search the Funder Registry by name or limit results with a location filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start with * and reuse message.next-cursor. Omit offset."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { id: number | string, name: string, location?: string | null, uri?: string | null, alt-names?: string[] | null, work-count?: number | string | null }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.funders.works",
+      "shortPath": "funders.works",
+      "description": "Find works acknowledging a funder, with work filters, sorting and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start with * and reuse message.next-cursor. Omit offset."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article."
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string",
+            "description": "Author name for query.author."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title terms for query.title."
+          },
+          {
+            "key": "bibliographic",
+            "optional": true,
+            "type": "string",
+            "description": "A citation to match using query.bibliographic."
+          },
+          {
+            "key": "affiliation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "containerTitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevance | score | updated | deposited | indexed | published | published-print | published-online | issued | is-referenced-by-count | references-count | created"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "facet",
+            "optional": true,
+            "type": "string",
+            "description": "Facet and bucket count, for example type-name:5."
+          },
+          {
+            "key": "funderId",
+            "optional": false,
+            "type": "string",
+            "description": "Numeric Funder Registry ID, without the 10.13039/ prefix."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { DOI: string, type: string, title?: string[] | null, subtitle?: string[] | null, container-title?: string[] | null, publisher?: string | null, URL?: string | null, abstract?: string | null, volume?: string | null, issue?: string | null, page?: string | null, language?: string | null, author?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, editor?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, ISSN?: string[] | null, ISBN?: string[] | null, published?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, issued?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, created?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, deposited?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, indexed?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-online?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-print?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, is-referenced-by-count?: number | string | null, reference-count?: number | string | null, reference?: { key?: string | null, DOI?: string | null, article-title?: string | null, unstructured?: string | null }[] | null, funder?: { name?: string | null, DOI?: string | null, award?: string[] | null }[] | null, license?: { URL?: string | null, start?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, content-version?: string | null }[] | null, link?: { URL?: string | null, content-type?: string | null }[] | null }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.journals.get",
+      "shortPath": "journals.get",
+      "description": "Retrieve a journal by print or electronic ISSN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ title: string, ISSN: string[], publisher?: string | null, counts?: { total-dois?: number | string | null, current-dois?: number | string | null, backfile-dois?: number | string | null } | null, issn-type?: { value: string, type: string }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.journals.search",
+      "shortPath": "journals.search",
+      "description": "Search journal titles and see publishers, ISSNs and deposit totals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start with * and reuse message.next-cursor. Omit offset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { title: string, ISSN: string[], publisher?: string | null, counts?: { total-dois?: number | string | null, current-dois?: number | string | null, backfile-dois?: number | string | null } | null, issn-type?: { value: string, type: string }[] | null }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.journals.works",
+      "shortPath": "journals.works",
+      "description": "Find works in one journal, with work filters, sorting and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start with * and reuse message.next-cursor. Omit offset."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article."
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string",
+            "description": "Author name for query.author."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title terms for query.title."
+          },
+          {
+            "key": "bibliographic",
+            "optional": true,
+            "type": "string",
+            "description": "A citation to match using query.bibliographic."
+          },
+          {
+            "key": "affiliation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "containerTitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevance | score | updated | deposited | indexed | published | published-print | published-online | issued | is-referenced-by-count | references-count | created"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "facet",
+            "optional": true,
+            "type": "string",
+            "description": "Facet and bucket count, for example type-name:5."
+          },
+          {
+            "key": "issn",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { DOI: string, type: string, title?: string[] | null, subtitle?: string[] | null, container-title?: string[] | null, publisher?: string | null, URL?: string | null, abstract?: string | null, volume?: string | null, issue?: string | null, page?: string | null, language?: string | null, author?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, editor?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, ISSN?: string[] | null, ISBN?: string[] | null, published?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, issued?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, created?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, deposited?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, indexed?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-online?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-print?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, is-referenced-by-count?: number | string | null, reference-count?: number | string | null, reference?: { key?: string | null, DOI?: string | null, article-title?: string | null, unstructured?: string | null }[] | null, funder?: { name?: string | null, DOI?: string | null, award?: string[] | null }[] | null, license?: { URL?: string | null, start?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, content-version?: string | null }[] | null, link?: { URL?: string | null, content-type?: string | null }[] | null }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.licenses.list",
+      "shortPath": "licenses.list",
+      "description": "Find license URLs deposited with works and the number of works linked to each license.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start with * and reuse message.next-cursor. Omit offset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { URL: string, work-count: number | string }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.members.get",
+      "shortPath": "members.get",
+      "description": "Retrieve a depositing member and its metadata coverage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memberId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ id: number | string, primary-name: string, names?: string[] | null, location?: string | null, prefixes?: string[] | null, prefix?: { name?: string | null, value: string }[] | null, counts?: { total-dois?: number | string | null, current-dois?: number | string | null, backfile-dois?: number | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.members.search",
+      "shortPath": "members.search",
+      "description": "Search depositing organizations by name. Filter by prefix or other member criteria.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start with * and reuse message.next-cursor. Omit offset."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { id: number | string, primary-name: string, names?: string[] | null, location?: string | null, prefixes?: string[] | null, prefix?: { name?: string | null, value: string }[] | null, counts?: { total-dois?: number | string | null, current-dois?: number | string | null, backfile-dois?: number | string | null } | null }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.members.works",
+      "shortPath": "members.works",
+      "description": "Find works deposited by a member, with work filters, sorting and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start with * and reuse message.next-cursor. Omit offset."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article."
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string",
+            "description": "Author name for query.author."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title terms for query.title."
+          },
+          {
+            "key": "bibliographic",
+            "optional": true,
+            "type": "string",
+            "description": "A citation to match using query.bibliographic."
+          },
+          {
+            "key": "affiliation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "containerTitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevance | score | updated | deposited | indexed | published | published-print | published-online | issued | is-referenced-by-count | references-count | created"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "facet",
+            "optional": true,
+            "type": "string",
+            "description": "Facet and bucket count, for example type-name:5."
+          },
+          {
+            "key": "memberId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { DOI: string, type: string, title?: string[] | null, subtitle?: string[] | null, container-title?: string[] | null, publisher?: string | null, URL?: string | null, abstract?: string | null, volume?: string | null, issue?: string | null, page?: string | null, language?: string | null, author?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, editor?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, ISSN?: string[] | null, ISBN?: string[] | null, published?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, issued?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, created?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, deposited?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, indexed?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-online?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-print?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, is-referenced-by-count?: number | string | null, reference-count?: number | string | null, reference?: { key?: string | null, DOI?: string | null, article-title?: string | null, unstructured?: string | null }[] | null, funder?: { name?: string | null, DOI?: string | null, award?: string[] | null }[] | null, license?: { URL?: string | null, start?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, content-version?: string | null }[] | null, link?: { URL?: string | null, content-type?: string | null }[] | null }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.prefixes.get",
+      "shortPath": "prefixes.get",
+      "description": "Retrieve the member associated with a DOI prefix.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prefix",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ member: string, name: string, prefix: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.prefixes.works",
+      "shortPath": "prefixes.works",
+      "description": "Find works registered under a DOI prefix, with work filters, sorting and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start with * and reuse message.next-cursor. Omit offset."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article."
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string",
+            "description": "Author name for query.author."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title terms for query.title."
+          },
+          {
+            "key": "bibliographic",
+            "optional": true,
+            "type": "string",
+            "description": "A citation to match using query.bibliographic."
+          },
+          {
+            "key": "affiliation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "containerTitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevance | score | updated | deposited | indexed | published | published-print | published-online | issued | is-referenced-by-count | references-count | created"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "facet",
+            "optional": true,
+            "type": "string",
+            "description": "Facet and bucket count, for example type-name:5."
+          },
+          {
+            "key": "prefix",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { DOI: string, type: string, title?: string[] | null, subtitle?: string[] | null, container-title?: string[] | null, publisher?: string | null, URL?: string | null, abstract?: string | null, volume?: string | null, issue?: string | null, page?: string | null, language?: string | null, author?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, editor?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, ISSN?: string[] | null, ISBN?: string[] | null, published?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, issued?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, created?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, deposited?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, indexed?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-online?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-print?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, is-referenced-by-count?: number | string | null, reference-count?: number | string | null, reference?: { key?: string | null, DOI?: string | null, article-title?: string | null, unstructured?: string | null }[] | null, funder?: { name?: string | null, DOI?: string | null, award?: string[] | null }[] | null, license?: { URL?: string | null, start?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, content-version?: string | null }[] | null, link?: { URL?: string | null, content-type?: string | null }[] | null }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.types.get",
+      "shortPath": "types.get",
+      "description": "Retrieve a work type and its display label.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "typeId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ id: string, label: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.types.list",
+      "shortPath": "types.list",
+      "description": "Browse Crossref publication types and their machine-readable IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { id: string, label: string }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.types.works",
+      "shortPath": "types.works",
+      "description": "Find works of a specific publication type, with work filters, sorting and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start with * and reuse message.next-cursor. Omit offset."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article."
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string",
+            "description": "Author name for query.author."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title terms for query.title."
+          },
+          {
+            "key": "bibliographic",
+            "optional": true,
+            "type": "string",
+            "description": "A citation to match using query.bibliographic."
+          },
+          {
+            "key": "affiliation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "containerTitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevance | score | updated | deposited | indexed | published | published-print | published-online | issued | is-referenced-by-count | references-count | created"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "facet",
+            "optional": true,
+            "type": "string",
+            "description": "Facet and bucket count, for example type-name:5."
+          },
+          {
+            "key": "typeId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { DOI: string, type: string, title?: string[] | null, subtitle?: string[] | null, container-title?: string[] | null, publisher?: string | null, URL?: string | null, abstract?: string | null, volume?: string | null, issue?: string | null, page?: string | null, language?: string | null, author?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, editor?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, ISSN?: string[] | null, ISBN?: string[] | null, published?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, issued?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, created?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, deposited?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, indexed?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-online?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-print?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, is-referenced-by-count?: number | string | null, reference-count?: number | string | null, reference?: { key?: string | null, DOI?: string | null, article-title?: string | null, unstructured?: string | null }[] | null, funder?: { name?: string | null, DOI?: string | null, award?: string[] | null }[] | null, license?: { URL?: string | null, start?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, content-version?: string | null }[] | null, link?: { URL?: string | null, content-type?: string | null }[] | null }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.works.agency",
+      "shortPath": "works.agency",
+      "description": "Identify the DOI registration agency before choosing a metadata service.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": false,
+            "type": "string",
+            "description": "Bare DOI, for example 10.1038/nature12373."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ DOI: string, agency: { id: string, label: string } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.works.get",
+      "shortPath": "works.get",
+      "description": "Look up a DOI for its publication dates, titles, contributors, references, licenses and citation counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doi",
+            "optional": false,
+            "type": "string",
+            "description": "Bare DOI, for example 10.1038/nature12373."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ DOI: string, type: string, title?: string[] | null, subtitle?: string[] | null, container-title?: string[] | null, publisher?: string | null, URL?: string | null, abstract?: string | null, volume?: string | null, issue?: string | null, page?: string | null, language?: string | null, author?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, editor?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, ISSN?: string[] | null, ISBN?: string[] | null, published?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, issued?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, created?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, deposited?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, indexed?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-online?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-print?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, is-referenced-by-count?: number | string | null, reference-count?: number | string | null, reference?: { key?: string | null, DOI?: string | null, article-title?: string | null, unstructured?: string | null }[] | null, funder?: { name?: string | null, DOI?: string | null, award?: string[] | null }[] | null, license?: { URL?: string | null, start?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, content-version?: string | null }[] | null, link?: { URL?: string | null, content-type?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crossref.api.works.search",
+      "shortPath": "works.search",
+      "description": "Search works by citation, title, author or affiliation. Filter, facet and sort the results or count matches with zero rows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. Set to zero for counts."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset. Use a cursor for long result sets."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start with * and reuse message.next-cursor. Omit offset."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Crossref filter expression, for example from-pub-date:2024-01-01,type:journal-article."
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string",
+            "description": "Author name for query.author."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title terms for query.title."
+          },
+          {
+            "key": "bibliographic",
+            "optional": true,
+            "type": "string",
+            "description": "A citation to match using query.bibliographic."
+          },
+          {
+            "key": "affiliation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "containerTitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevance | score | updated | deposited | indexed | published | published-print | published-online | issued | is-referenced-by-count | references-count | created"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "facet",
+            "optional": true,
+            "type": "string",
+            "description": "Facet and bucket count, for example type-name:5."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "message-type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message-version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ total-results: number | string, items-per-page?: number | string | null, next-cursor?: string | null, query?: { start-index?: number | string | null, search-terms?: string | null } | null, items: { DOI: string, type: string, title?: string[] | null, subtitle?: string[] | null, container-title?: string[] | null, publisher?: string | null, URL?: string | null, abstract?: string | null, volume?: string | null, issue?: string | null, page?: string | null, language?: string | null, author?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, editor?: { given?: string | null, family?: string | null, name?: string | null, ORCID?: string | null, sequence?: string | null, affiliation?: { name?: string | null }[] | null }[] | null, ISSN?: string[] | null, ISBN?: string[] | null, published?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, issued?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, created?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, deposited?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, indexed?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-online?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, published-print?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, is-referenced-by-count?: number | string | null, reference-count?: number | string | null, reference?: { key?: string | null, DOI?: string | null, article-title?: string | null, unstructured?: string | null }[] | null, funder?: { name?: string | null, DOI?: string | null, award?: string[] | null }[] | null, license?: { URL?: string | null, start?: { date-parts: (number | string | null)[][], date-time?: string | null, timestamp?: number | string | null } | null, content-version?: string | null }[] | null, link?: { URL?: string | null, content-type?: string | null }[] | null }[], facets?: Record<string, { values?: Record<string, number | string> | null }> | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

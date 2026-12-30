@@ -1,0 +1,270 @@
+---
+title: "Campaign Monitor API: Lists"
+sidebarTitle: "Lists"
+description: "Campaign Monitor API reference for Lists: 6 `campaignmonitor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Campaign Monitor API reference](/plugins/campaignmonitor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lists.create`
+
+Create a subscriber list with explicit confirmation and unsubscribe settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.campaignmonitor.api.lists.create({
+	clientId: '4a397ccaaa55eb4e6aa1221e1e2d7122',
+	body: { Title: 'Newsletter', ConfirmedOptIn: true, UnsubscribeSetting: 'AllClientLists' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Title: string,
+  UnsubscribePage?: string,
+  UnsubscribeSetting: AllClientLists | OnlyThisList,
+  ConfirmedOptIn: boolean,
+  ConfirmationSuccessPage?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Delete an entire list and its subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.campaignmonitor.api.lists.delete({ listId: 'a58ee1d3039b8bec838e6d1482a8a965' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 204` | Yes | — |
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Read list confirmation and unsubscribe settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.campaignmonitor.api.lists.get({ listId: 'a58ee1d3039b8bec838e6d1482a8a965' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string` | Yes | — |
+| `Name` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `UnsubscribeSetting` | `string \| null` | No | — |
+| `UnsubscribePage` | `string \| null` | No | — |
+| `ConfirmationSuccessPage` | `string \| null` | No | — |
+| `ConfirmedOptIn` | `boolean \| null` | No | — |
+| `ListName` | `string \| null` | No | — |
+| `SubscriberState` | `string \| null` | No | — |
+| `DateSubscriberAdded` | `string \| null` | No | — |
+
+
+
+---
+
+## segments
+
+`lists.segments`
+
+List segments defined on this list.
+
+**Risk:** `read`
+
+```ts
+await corsair.campaignmonitor.api.lists.segments({ listId: 'a58ee1d3039b8bec838e6d1482a8a965' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  SegmentID: string,
+  ListID?: string | null,
+  Title?: string | null,
+  ActiveSubscribers?: number | string | null,
+  RuleGroups?: {
+    Rules: {
+      RuleType: string,
+      Clause: string
+    }[]
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stats
+
+`lists.stats`
+
+Read active, unsubscribed, deleted and bounced subscriber totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.campaignmonitor.api.lists.stats({ listId: 'a58ee1d3039b8bec838e6d1482a8a965' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TotalActiveSubscribers` | `number \| string` | Yes | — |
+| `NewActiveSubscribersToday` | `number \| string \| null` | No | — |
+| `NewActiveSubscribersYesterday` | `number \| string \| null` | No | — |
+| `NewActiveSubscribersThisWeek` | `number \| string \| null` | No | — |
+| `NewActiveSubscribersThisMonth` | `number \| string \| null` | No | — |
+| `NewActiveSubscribersThisYear` | `number \| string \| null` | No | — |
+| `TotalUnsubscribes` | `number \| string \| null` | No | — |
+| `UnsubscribesToday` | `number \| string \| null` | No | — |
+| `UnsubscribesYesterday` | `number \| string \| null` | No | — |
+| `UnsubscribesThisWeek` | `number \| string \| null` | No | — |
+| `UnsubscribesThisMonth` | `number \| string \| null` | No | — |
+| `UnsubscribesThisYear` | `number \| string \| null` | No | — |
+| `TotalDeleted` | `number \| string \| null` | No | — |
+| `DeletedToday` | `number \| string \| null` | No | — |
+| `DeletedYesterday` | `number \| string \| null` | No | — |
+| `DeletedThisWeek` | `number \| string \| null` | No | — |
+| `DeletedThisMonth` | `number \| string \| null` | No | — |
+| `DeletedThisYear` | `number \| string \| null` | No | — |
+| `TotalBounces` | `number \| string \| null` | No | — |
+| `BouncesToday` | `number \| string \| null` | No | — |
+| `BouncesYesterday` | `number \| string \| null` | No | — |
+| `BouncesThisWeek` | `number \| string \| null` | No | — |
+| `BouncesThisMonth` | `number \| string \| null` | No | — |
+| `BouncesThisYear` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Change list settings including confirmation and unsubscribe behavior.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.campaignmonitor.api.lists.update({
+	listId: 'a58ee1d3039b8bec838e6d1482a8a965',
+	body: { Title: 'Newsletter', ConfirmedOptIn: true, UnsubscribeSetting: 'AllClientLists' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Title: string,
+  UnsubscribePage?: string,
+  UnsubscribeSetting: AllClientLists | OnlyThisList,
+  ConfirmedOptIn: boolean,
+  ConfirmationSuccessPage?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 204` | Yes | — |
+
+
+
+---

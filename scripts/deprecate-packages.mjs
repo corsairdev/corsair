@@ -10,18 +10,25 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
+import { readShutDownOn } from './shut-down-date.mjs';
 
 const PACKAGE_NAME_RE = /^@corsair-dev\/[a-z0-9][a-z0-9._-]*$/;
 
 /**
  * What npm should say for one plugin package, or null when it isn't
  * deprecated. `replacementPackage` is the npm name of `replacedBy`, if any.
+ * `shutDownOn` (YYYY-MM-DD) means the vendor's service is gone, so the message
+ * can't say connections keep working. Throws when that date isn't valid.
  */
 export function deprecationMessage(docs, replacementPackage) {
+	const shutDownOn = readShutDownOn(docs);
 	if (docs?.deprecated !== true) return null;
 	const instead = replacementPackage
 		? `Deprecated: use ${replacementPackage} instead.`
 		: 'Deprecated.';
+	if (shutDownOn) {
+		return `${instead} The service behind this package shut down on ${shutDownOn}, so its calls fail.`;
+	}
 	return `${instead} This package stays published so existing connections keep working.`;
 }
 
@@ -58,17 +65,22 @@ function readPackages(root) {
 		}
 		byId.set(d.name, { name: pkg.name, docs });
 	}
-	const out = [];
+	const packages = [];
+	const problems = [];
 	for (const { name, docs } of byId.values()) {
 		// Trimmed the way scripts/build-explorer-catalog.ts reads it.
 		const replacement =
 			typeof docs?.replacedBy === 'string'
 				? byId.get(docs.replacedBy.trim())?.name
 				: undefined;
-		const message = deprecationMessage(docs, replacement);
-		if (message) out.push({ name, message });
+		try {
+			const message = deprecationMessage(docs, replacement);
+			if (message) packages.push({ name, message });
+		} catch (err) {
+			problems.push(`${name}: ${err.message}`);
+		}
 	}
-	return out;
+	return { packages, problems };
 }
 
 // Every published version's deprecation message, read from the registry's
@@ -89,9 +101,13 @@ async function registryMessages(name) {
 
 async function main() {
 	const dryRun = process.argv.includes('--dry-run');
-	const packages = readPackages(process.cwd());
+	const { packages, problems } = readPackages(process.cwd());
 	const messages = new Map();
-	let failed = 0;
+	// A bad entry fails the run, but the other packages still get their notice.
+	let failed = problems.length;
+	for (const problem of problems) {
+		console.error(`FAILED to read plugin-docs.yaml of ${problem}`);
+	}
 	for (const { name } of packages) {
 		try {
 			messages.set(name, await registryMessages(name));

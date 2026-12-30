@@ -80,7 +80,7 @@ describe('twitter plugin', () => {
 				'tweets.createReply',
 			].sort(),
 		);
-		expect(meta).toHaveLength(259);
+		expect(meta).toHaveLength(248);
 		expect(plugin.endpoints?.tweets.create).toEqual(expect.any(Function));
 		expect(plugin.endpoints?.tweets.createReply).toEqual(expect.any(Function));
 		expect(plugin.endpoints?.posts.search.recent).toEqual(expect.any(Function));
@@ -123,8 +123,6 @@ describe('twitter plugin', () => {
 			// Revokes the token of a bot whose handle already exists.
 			'bots.create',
 			// Email the invitees unless notify_invitees is false.
-			'calls.scheduled.create',
-			'calls.scheduled.update',
 			// delete / delete_all removes the active rules.
 			'posts.streamRules.update',
 			// Also removes any follow between the accounts, for good.

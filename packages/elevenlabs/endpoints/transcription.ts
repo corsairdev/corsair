@@ -2,7 +2,10 @@ import {
 	appendFields,
 	appendFile,
 	elevenLabsJson,
+	elevenLabsJsonWithHeaders,
+	isManagedPricing,
 	logQuietly,
+	ownAccountOnly,
 	pathId,
 	TIMEOUTS_MS,
 } from '../client';
@@ -20,14 +23,19 @@ export const convert: ElevenLabsEndpoints['speechToTextConvert'] = async (
 ) => {
 	const input =
 		ElevenLabsEndpointInputSchemas.speechToTextConvert.parse(rawInput);
-	const form = new FormData();
-	if (input.fileBase64) {
-		appendFile(form, 'file', {
-			fileBase64: input.fileBase64,
-			fileName: input.fileName,
-			contentType: input.contentType,
-		});
+	if (input.webhook && isManagedPricing(ctx)) {
+		throw ownAccountOnly(
+			"speechToText.convert with webhook true delivers the transcript to the account's own webhooks",
+		);
 	}
+	// One transcript per channel has no top-level duration to bill by.
+	if (input.useMultiChannel && isManagedPricing(ctx)) {
+		throw ownAccountOnly(
+			'speechToText.convert with useMultiChannel returns no single audio duration to bill by',
+		);
+	}
+	const form = new FormData();
+	if (!input.sourceUrl) await appendFile(form, 'file', input);
 	appendFields(form, {
 		model_id: input.modelId ?? DEFAULT_STT_MODEL,
 		source_url: input.sourceUrl,
@@ -46,14 +54,21 @@ export const convert: ElevenLabsEndpoints['speechToTextConvert'] = async (
 	});
 	for (const term of input.keyterms ?? []) form.append('keyterms', term);
 
-	const response = ElevenLabsEndpointOutputSchemas.speechToTextConvert.parse(
-		await elevenLabsJson('/v1/speech-to-text', ctx.key, {
-			method: 'POST',
-			query: { enable_logging: input.enableLogging },
-			form,
-			timeoutMs: TIMEOUTS_MS.longGeneration,
-		}),
-	);
+	// unknown: the body before the output schema parses it.
+	const { body, metadata } = await elevenLabsJsonWithHeaders<
+		Record<string, unknown>
+	>('/v1/speech-to-text', ctx.key, {
+		method: 'POST',
+		query: { enable_logging: input.enableLogging },
+		form,
+		timeoutMs: TIMEOUTS_MS.longGeneration,
+	});
+	// The body is parsed on its own first, so a body that isn't an object
+	// (JSON null) is an error rather than an empty result.
+	const response = {
+		...ElevenLabsEndpointOutputSchemas.speechToTextConvert.parse(body),
+		characterCost: metadata.characterCost,
+	};
 	await logQuietly(ctx, 'elevenlabs.speechToText.convert', {
 		webhook: input.webhook ?? false,
 		transcriptionId: response.transcription_id,
@@ -106,15 +121,22 @@ export const align: ElevenLabsEndpoints['forcedAlignmentCreate'] = async (
 	const input =
 		ElevenLabsEndpointInputSchemas.forcedAlignmentCreate.parse(rawInput);
 	const form = new FormData();
-	appendFile(form, 'file', input);
+	await appendFile(form, 'file', input);
 	appendFields(form, { text: input.text });
-	const response = ElevenLabsEndpointOutputSchemas.forcedAlignmentCreate.parse(
-		await elevenLabsJson('/v1/forced-alignment', ctx.key, {
-			method: 'POST',
-			form,
-			timeoutMs: TIMEOUTS_MS.longGeneration,
-		}),
-	);
+	// unknown: the body before the output schema parses it.
+	const { body, metadata } = await elevenLabsJsonWithHeaders<
+		Record<string, unknown>
+	>('/v1/forced-alignment', ctx.key, {
+		method: 'POST',
+		form,
+		timeoutMs: TIMEOUTS_MS.longGeneration,
+	});
+	// The body is parsed on its own first, so a body that isn't an object
+	// (JSON null) is an error rather than an empty result.
+	const response = {
+		...ElevenLabsEndpointOutputSchemas.forcedAlignmentCreate.parse(body),
+		characterCost: metadata.characterCost,
+	};
 	await logQuietly(ctx, 'elevenlabs.forcedAlignment.create', {
 		words: response.words?.length ?? 0,
 	});

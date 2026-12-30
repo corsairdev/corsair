@@ -6,11 +6,12 @@
   "authTypes": ["oauth_2"],
   "defaultAuthType": "oauth_2",
   "counts": {
-    "api": 36,
+    "api": 37,
     "webhooks": 3,
     "db": 5
   },
   "docsUrl": "https://developers.facebook.com/docs/instagram-platform",
+  "category": "social",
   "auth": [
     {
       "authType": "oauth_2",
@@ -438,9 +439,9 @@
           },
           {
             "key": "page_id",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The Facebook Page ID connected to the Instagram professional account that owns the conversation."
+            "description": "The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out for an account with no page_id in profile.listAccounts."
           },
           {
             "key": "q",
@@ -484,9 +485,9 @@
         "fields": [
           {
             "key": "page_id",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The Facebook Page ID."
+            "description": "The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out for an account with no page_id in profile.listAccounts."
           },
           {
             "key": "conversation_id",
@@ -542,9 +543,15 @@
         "fields": [
           {
             "key": "page_id",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The Facebook Page ID connected to the Instagram professional account whose conversations should be retrieved."
+            "description": "The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given."
+          },
+          {
+            "key": "ig_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it)."
           },
           {
             "key": "q",
@@ -987,9 +994,9 @@
         "fields": [
           {
             "key": "page_id",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The Facebook Page ID connected to the Instagram professional account that owns the message."
+            "description": "The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out for an account with no page_id in profile.listAccounts."
           },
           {
             "key": "message_id",
@@ -1051,9 +1058,15 @@
         "fields": [
           {
             "key": "page_id",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The Facebook Page ID."
+            "description": "The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given."
+          },
+          {
+            "key": "ig_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it)."
           },
           {
             "key": "recipient_id",
@@ -1085,9 +1098,15 @@
         "fields": [
           {
             "key": "page_id",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The Facebook Page ID connected to the Instagram professional account that will send the message."
+            "description": "The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given."
+          },
+          {
+            "key": "ig_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it)."
           },
           {
             "key": "recipient",
@@ -1149,9 +1168,15 @@
         "fields": [
           {
             "key": "page_id",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The Facebook Page ID."
+            "description": "The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given."
+          },
+          {
+            "key": "ig_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it)."
           },
           {
             "key": "recipient_id",
@@ -1189,9 +1214,15 @@
         "fields": [
           {
             "key": "page_id",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The Facebook Page ID."
+            "description": "The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given."
+          },
+          {
+            "key": "ig_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it)."
           },
           {
             "key": "fields",
@@ -1223,9 +1254,15 @@
         "fields": [
           {
             "key": "page_id",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The Facebook Page ID."
+            "description": "The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given."
+          },
+          {
+            "key": "ig_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it)."
           },
           {
             "key": "fields",
@@ -1257,9 +1294,15 @@
         "fields": [
           {
             "key": "page_id",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The Facebook Page ID."
+            "description": "The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given."
+          },
+          {
+            "key": "ig_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it)."
           },
           {
             "key": "persistent_menu",
@@ -1468,6 +1511,45 @@
             "optional": false,
             "type": "{ name: string, period?: string, title?: string, description?: string, id?: string, values?: { value: number | string | Record<string, any>, end_time?: string }[] }[]",
             "description": "A collection of insight metrics and values returned for the requested Instagram media."
+          }
+        ]
+      }
+    },
+    {
+      "path": "instagram.api.profile.listAccounts",
+      "shortPath": "profile.listAccounts",
+      "description": "list the connected instagram accounts with the ids other operations need. call it first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return per page."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "The next_cursor of the page before."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ ig_id: string, username?: string, page_id?: string, page_name?: string }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Pass it as after for the next page. Absent on the last page."
           }
         ]
       }

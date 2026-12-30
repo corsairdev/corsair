@@ -1,4 +1,4 @@
-import { FileOutputSchema } from 'corsair/http';
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 const ChannelsArchiveInputSchema = z.object({
@@ -269,13 +269,38 @@ const FilesListInputSchema = z.object({
 });
 
 const FilesUploadInputSchema = z.object({
-	channels: z.string().optional(),
-	content: z.string().optional(),
-	file: z.unknown().optional(),
-	filename: z.string().optional(),
-	filetype: z.string().optional(),
-	initial_comment: z.string().optional(),
-	thread_ts: z.string().optional(),
+	channels: z
+		.string()
+		.optional()
+		.describe(
+			'Channel id to share the file in, or several separated by commas. Leave out to upload without sharing.',
+		),
+	content: z
+		.string()
+		.optional()
+		.describe('Text to upload as a file (a snippet). Use this or file.'),
+	file: FileInputSchema.optional().describe(
+		'The file to upload: a public URL, {url, filename?, contentType?} or {base64, filename?, contentType?}. Use this or content. Up to 25 MB.',
+	),
+	filename: z
+		.string()
+		.optional()
+		.describe("The file's name. Defaults to the name in the file input."),
+	filetype: z
+		.string()
+		.optional()
+		.describe(
+			'Syntax type for a text snippet, for example python or javascript.',
+		),
+	alt_txt: z.string().optional().describe('Description of an image file.'),
+	initial_comment: z
+		.string()
+		.optional()
+		.describe('A message posted with the file.'),
+	thread_ts: z
+		.string()
+		.optional()
+		.describe('Reply in this thread. Needs exactly one channel in channels.'),
 	title: z.string().optional(),
 });
 
@@ -1008,6 +1033,9 @@ const FilesListResponseSchema = SlackResponseSchema.extend({
 }).loose();
 const FilesUploadResponseSchema = SlackResponseSchema.extend({
 	file: FileSchema.optional(),
+	files: z
+		.array(z.object({ id: z.string(), title: z.string().optional() }).loose())
+		.optional(),
 }).loose();
 
 const ChatDeleteResponseSchema = SlackResponseSchema.extend({

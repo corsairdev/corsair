@@ -1,0 +1,931 @@
+---
+title: "Circle API: Members"
+sidebarTitle: "Members"
+description: "Circle API reference for Members: 8 `circleso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ban
+
+`members.ban`
+
+Ban a community member and delete all associated records including posts, comments, likes, and chat messages. This action also bans the member's IP addresses and email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.members.ban({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Community member ID to ban |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`members.create`
+
+Creates a community member with the given email. Avatar requires using the direct_upload flow first (upload to presigned URL, then use signed_id and url). Removing a member from the community does not delete their Circle account, so creating the same email again re-adds the existing account. If the email already belongs to a member of this community, no new member is created and the response is still 201: the existing member is updated with every field supplied (name, headline, avatar, is_flagged, preferences and community_member_profile_fields), overwriting their current values, and is added to any given spaces, space groups and member tags. To add an existing member to spaces or tags without changing their details, send only email and those IDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.members.create({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_profile_fields` | `boolean` | No | When false, profile_fields (the full definition of every profile field, repeated for each member) is omitted. flattened_profile_fields still holds each value by key, and list_profile_fields returns the definitions. Defaults to true, or false when called through the Circle MCP server. |
+| `email` | `string` | Yes | Email of the person to add. A Circle account is created if none exists for this email |
+| `password` | `string` | No | Password for a new Circle account. Must be at least 6 characters and include 1 uppercase letter, 1 number, and 1 symbol such as !, $, @, or *. An underscore (_) does not count as a symbol, and spaces are not allowed. If the email already belongs to a Circle account, this value does not change the existing password and is not validated: the member is still added and the response is 201. |
+| `skip_invitation` | `boolean` | No | When true, no invitation or welcome email is sent. Emails are also skipped when password is provided |
+| `avatar` | `string` | No | signed_id of the avatar returned from the direct upload endpoint |
+| `name` | `string` | No | Display name of the member |
+| `headline` | `string` | No | Headline shown on the member's profile |
+| `is_flagged` | `boolean` | No | When true, the member's new posts and comments require admin approval before they are published |
+| `preferences` | `object` | No | — |
+| `space_ids` | `number[]` | No | IDs of spaces to add the member to. IDs outside this community are ignored |
+| `space_group_ids` | `number[]` | No | IDs of space groups to add the member to. IDs outside this community are ignored |
+| `member_tag_ids` | `number[]` | No | IDs of member tags to apply to the member. IDs outside this community are ignored |
+| `community_member_profile_fields` | `Record<string, string>` | No | Profile fields key value pairs |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  messaging_enabled_by_admin?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  community_member?: {
+    id?: number | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null,
+    headline?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    community_id?: number | null,
+    last_seen_at?: string | null | null,
+    profile_confirmed_at?: string | null | null,
+    member_since?: string | null | null,
+    member_since_overridden?: boolean | null,
+    is_flagged?: boolean | null,
+    preferences?: {
+      messaging_enabled?: boolean | null,
+      messaging_enabled_by_admin?: boolean | null,
+      make_my_email_public?: boolean | null,
+      visible_in_member_directory?: boolean | null
+    } | null,
+    profile_url?: string | null,
+    public_uid?: string | null,
+    avatar_url?: string | null | null,
+    user_id?: number | null,
+    name?: string | null,
+    accepted_invitation?: string | null,
+    active?: boolean | null,
+    sso_provider_user_id?: string | null | null,
+    flattened_profile_fields?: {
+    } | null,
+    posts_count?: number | null,
+    comments_count?: number | null,
+    member_tags?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    profile_fields?: {
+      id?: number | null,
+      label?: string | null,
+      field_type?: string | null,
+      key?: string | null,
+      placeholder?: string | null | null,
+      description?: string | null | null,
+      required?: boolean | null,
+      platform_field?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      community_member_profile_field?: {
+        id?: number | null,
+        text?: string | null | null,
+        textarea?: string | null | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        display_value?: string | string[] | null | null,
+        community_member_choices?: {
+          id?: number | null,
+          profile_field_choice?: {
+            id?: number | null,
+            value?: string | null
+          } | null
+        }[] | null
+      } | null | null,
+      number_options?: {
+      } | null | null,
+      choices?: {
+        id?: number | null,
+        value?: string | null,
+        sort_key?: number | null | null
+      }[] | null,
+      pages?: {
+        id?: number | null,
+        name?: string | null,
+        position?: number | null,
+        visible?: boolean | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    }[] | null,
+    gamification_stats?: {
+      community_member_id?: number | null,
+      total_points?: number | null,
+      current_level?: number | null | null,
+      current_level_name?: string | null | null,
+      points_to_next_level?: number | null | null,
+      level_progress?: number | null | null
+    } | null | null,
+    activity_score?: {
+      activity_score?: string | null | null,
+      presence?: string | null | null,
+      participation?: string | null | null,
+      contribution?: string | null | null,
+      connection?: string | null | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deactivate
+
+`members.deactivate`
+
+Removes a member from the community by deactivating (soft-deleting) their membership after canceling their running paywall subscriptions. Their posts and comments are kept, their Circle account is not deleted, and adding the same email again restores the membership. This is not a permanent delete; permanently deleting a member and their content is a separate operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.members.deactivate({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the community member |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`members.delete`
+
+Deletes a community member and all associated records including posts, comments, likes, and chat messages. This action permanently removes the member from the community.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.members.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Community member ID to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`members.get`
+
+Gets a single community member by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.members.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the community member |
+| `include_profile_fields` | `boolean` | No | When false, profile_fields (the full definition of every profile field, repeated for each member) is omitted. flattened_profile_fields still holds each value by key, and list_profile_fields returns the definitions. Defaults to true, or false when called through the Circle MCP server. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `headline` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `community_id` | `number \| null` | No | — |
+| `last_seen_at` | `string \| null \| null` | No | — |
+| `profile_confirmed_at` | `string \| null \| null` | No | — |
+| `member_since` | `string \| null \| null` | No | Effective "member since" / joined date, which an admin can override. [PREVIEW - Only returned for communities with the member-since override beta.] |
+| `member_since_overridden` | `boolean \| null` | No | Whether an admin has overridden member_since. [PREVIEW - Only returned for communities with the member-since override beta.] |
+| `is_flagged` | `boolean \| null` | No | Whether the member is individually flagged for approval on new posts and comments subject to moderation. Other moderation rules can also require approval |
+| `preferences` | `object \| null` | No | Member preferences that update_community_member can change. An unset preference is false |
+| `profile_url` | `string \| null` | No | — |
+| `public_uid` | `string \| null` | No | — |
+| `avatar_url` | `string \| null \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accepted_invitation` | `string \| null` | No | Timestamp the member accepted their invitation or terms, formatted as `"YYYY-MM-DD HH:MM:SS UTC"`. Empty string for members who have not yet accepted (e.g. invited members). Note: not ISO-8601; do not parse as a strict date-time. |
+| `active` | `boolean \| null` | No | — |
+| `sso_provider_user_id` | `string \| null \| null` | No | — |
+| `flattened_profile_fields` | `object \| null` | No | — |
+| `posts_count` | `number \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `member_tags` | `object[] \| null` | No | — |
+| `profile_fields` | `object[] \| null` | No | Full definition and value of every profile field. Omitted when include_profile_fields is false |
+| `gamification_stats` | `object \| null` | No | — |
+| `activity_score` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  messaging_enabled?: boolean | null,
+  messaging_enabled_by_admin?: boolean | null,
+  make_my_email_public?: boolean | null,
+  visible_in_member_directory?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flattened_profile_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="member_tags full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="profile_fields full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  field_type?: string | null,
+  key?: string | null,
+  placeholder?: string | null | null,
+  description?: string | null | null,
+  required?: boolean | null,
+  platform_field?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  community_member_profile_field?: {
+    id?: number | null,
+    text?: string | null | null,
+    textarea?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    display_value?: string | string[] | null | null,
+    community_member_choices?: {
+      id?: number | null,
+      profile_field_choice?: {
+        id?: number | null,
+        value?: string | null
+      } | null
+    }[] | null
+  } | null | null,
+  number_options?: {
+  } | null | null,
+  choices?: {
+    id?: number | null,
+    value?: string | null,
+    sort_key?: number | null | null
+  }[] | null,
+  pages?: {
+    id?: number | null,
+    name?: string | null,
+    position?: number | null,
+    visible?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="gamification_stats full type">
+
+```text
+{
+  community_member_id?: number | null,
+  total_points?: number | null,
+  current_level?: number | null | null,
+  current_level_name?: string | null | null,
+  points_to_next_level?: number | null | null,
+  level_progress?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="activity_score full type">
+
+```text
+{
+  activity_score?: string | null | null,
+  presence?: string | null | null,
+  participation?: string | null | null,
+  contribution?: string | null | null,
+  connection?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+Lists the community's members as a paginated list. Returns active members by default; use status to include invited members who have not completed profile setup, and member_tag_ids to filter by member tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.members.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 10, max 100 |
+| `status` | `active \| all \| inactive` | No | Filter by member status. Defaults to `active`. - `active`: members who have completed profile setup (`profile_confirmed_at` is set). - `inactive`: invited members who have not yet completed profile setup. This is the same set shown in the admin UI under Audience → Manage → Invited. - `all`: both of the above. |
+| `include_profile_fields` | `boolean` | No | When false, profile_fields (the full definition of every profile field, repeated for each member) is omitted. flattened_profile_fields still holds each value by key, and list_profile_fields returns the definitions. Defaults to true, or false when called through the Circle MCP server. |
+| `member_tag_ids` | `number[]` | No | Filter by Member Tag IDs (OR logic, comma-separated) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  email?: string | null,
+  headline?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  community_id?: number | null,
+  last_seen_at?: string | null | null,
+  profile_confirmed_at?: string | null | null,
+  member_since?: string | null | null,
+  member_since_overridden?: boolean | null,
+  is_flagged?: boolean | null,
+  preferences?: {
+    messaging_enabled?: boolean | null,
+    messaging_enabled_by_admin?: boolean | null,
+    make_my_email_public?: boolean | null,
+    visible_in_member_directory?: boolean | null
+  } | null,
+  profile_url?: string | null,
+  public_uid?: string | null,
+  avatar_url?: string | null | null,
+  user_id?: number | null,
+  name?: string | null,
+  accepted_invitation?: string | null,
+  active?: boolean | null,
+  sso_provider_user_id?: string | null | null,
+  flattened_profile_fields?: {
+  } | null,
+  posts_count?: number | null,
+  comments_count?: number | null,
+  member_tags?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  profile_fields?: {
+    id?: number | null,
+    label?: string | null,
+    field_type?: string | null,
+    key?: string | null,
+    placeholder?: string | null | null,
+    description?: string | null | null,
+    required?: boolean | null,
+    platform_field?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    community_member_profile_field?: {
+      id?: number | null,
+      text?: string | null | null,
+      textarea?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      display_value?: string | string[] | null | null,
+      community_member_choices?: {
+        id?: number | null,
+        profile_field_choice?: {
+          id?: number | null,
+          value?: string | null
+        } | null
+      }[] | null
+    } | null | null,
+    number_options?: {
+    } | null | null,
+    choices?: {
+      id?: number | null,
+      value?: string | null,
+      sort_key?: number | null | null
+    }[] | null,
+    pages?: {
+      id?: number | null,
+      name?: string | null,
+      position?: number | null,
+      visible?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  }[] | null,
+  gamification_stats?: {
+    community_member_id?: number | null,
+    total_points?: number | null,
+    current_level?: number | null | null,
+    current_level_name?: string | null | null,
+    points_to_next_level?: number | null | null,
+    level_progress?: number | null | null
+  } | null | null,
+  activity_score?: {
+    activity_score?: string | null | null,
+    presence?: string | null | null,
+    participation?: string | null | null,
+    contribution?: string | null | null,
+    connection?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`members.search`
+
+Finds a single community member by exact email address, including invited members who have not completed profile setup.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.members.search({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email of the community member |
+| `include_profile_fields` | `boolean` | No | When false, profile_fields (the full definition of every profile field, repeated for each member) is omitted. flattened_profile_fields still holds each value by key, and list_profile_fields returns the definitions. Defaults to true, or false when called through the Circle MCP server. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `headline` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `community_id` | `number \| null` | No | — |
+| `last_seen_at` | `string \| null \| null` | No | — |
+| `profile_confirmed_at` | `string \| null \| null` | No | — |
+| `member_since` | `string \| null \| null` | No | Effective "member since" / joined date, which an admin can override. [PREVIEW - Only returned for communities with the member-since override beta.] |
+| `member_since_overridden` | `boolean \| null` | No | Whether an admin has overridden member_since. [PREVIEW - Only returned for communities with the member-since override beta.] |
+| `is_flagged` | `boolean \| null` | No | Whether the member is individually flagged for approval on new posts and comments subject to moderation. Other moderation rules can also require approval |
+| `preferences` | `object \| null` | No | Member preferences that update_community_member can change. An unset preference is false |
+| `profile_url` | `string \| null` | No | — |
+| `public_uid` | `string \| null` | No | — |
+| `avatar_url` | `string \| null \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accepted_invitation` | `string \| null` | No | Timestamp the member accepted their invitation or terms, formatted as `"YYYY-MM-DD HH:MM:SS UTC"`. Empty string for members who have not yet accepted (e.g. invited members). Note: not ISO-8601; do not parse as a strict date-time. |
+| `active` | `boolean \| null` | No | — |
+| `sso_provider_user_id` | `string \| null \| null` | No | — |
+| `flattened_profile_fields` | `object \| null` | No | — |
+| `posts_count` | `number \| null` | No | — |
+| `comments_count` | `number \| null` | No | — |
+| `member_tags` | `object[] \| null` | No | — |
+| `profile_fields` | `object[] \| null` | No | Full definition and value of every profile field. Omitted when include_profile_fields is false |
+| `gamification_stats` | `object \| null` | No | — |
+| `activity_score` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  messaging_enabled?: boolean | null,
+  messaging_enabled_by_admin?: boolean | null,
+  make_my_email_public?: boolean | null,
+  visible_in_member_directory?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flattened_profile_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="member_tags full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="profile_fields full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  field_type?: string | null,
+  key?: string | null,
+  placeholder?: string | null | null,
+  description?: string | null | null,
+  required?: boolean | null,
+  platform_field?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  community_member_profile_field?: {
+    id?: number | null,
+    text?: string | null | null,
+    textarea?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    display_value?: string | string[] | null | null,
+    community_member_choices?: {
+      id?: number | null,
+      profile_field_choice?: {
+        id?: number | null,
+        value?: string | null
+      } | null
+    }[] | null
+  } | null | null,
+  number_options?: {
+  } | null | null,
+  choices?: {
+    id?: number | null,
+    value?: string | null,
+    sort_key?: number | null | null
+  }[] | null,
+  pages?: {
+    id?: number | null,
+    name?: string | null,
+    position?: number | null,
+    visible?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="gamification_stats full type">
+
+```text
+{
+  community_member_id?: number | null,
+  total_points?: number | null,
+  current_level?: number | null | null,
+  current_level_name?: string | null | null,
+  points_to_next_level?: number | null | null,
+  level_progress?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="activity_score full type">
+
+```text
+{
+  activity_score?: string | null | null,
+  presence?: string | null | null,
+  participation?: string | null | null,
+  contribution?: string | null | null,
+  connection?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Updates a community member's profile, avatar, profile fields, moderation flag and preferences, and adds them to the given spaces, space groups and member tags. Existing space memberships and tags are not removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.members.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the community member |
+| `include_profile_fields` | `boolean` | No | When false, profile_fields (the full definition of every profile field, repeated for each member) is omitted. flattened_profile_fields still holds each value by key, and list_profile_fields returns the definitions. Defaults to true, or false when called through the Circle MCP server. |
+| `avatar` | `string` | No | signed_id of the avatar returned from the direct upload endpoint |
+| `name` | `string` | No | Display name of the member |
+| `headline` | `string` | No | Headline shown on the member's profile |
+| `is_flagged` | `boolean` | No | When true, the member's new posts and comments require admin approval before they are published |
+| `member_since` | `string` | No | Effective "member since" / joined date. Cannot be in the future. [PREVIEW - Only available to communities with the member-since override beta. Other communities get a 422.] |
+| `preferences` | `object` | No | — |
+| `space_ids` | `number[]` | No | IDs of spaces to add the member to. Existing space memberships are kept; IDs outside this community are ignored |
+| `space_group_ids` | `number[]` | No | IDs of space groups to add the member to. Existing space group memberships are kept; IDs outside this community are ignored |
+| `member_tag_ids` | `number[]` | No | IDs of member tags to apply to the member. Existing tags are kept; IDs outside this community are ignored |
+| `community_member_profile_fields` | `object` | No | Profile fields key value pairs. For location fields, send a &#123; source, source_id &#125; object from GET /api/admin/v2/locations/search to set a geocoded location shown on the member map and used by radius search; a plain string sets text only with no map location. |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  messaging_enabled_by_admin?: boolean,
+  visible_in_member_directory?: boolean,
+  make_my_email_public?: boolean,
+  messaging_enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="community_member_profile_fields full type">
+
+```text
+Record<string, string | {
+  source: mapbox_v6,
+  source_id: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  email?: string | null,
+  headline?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  community_id?: number | null,
+  last_seen_at?: string | null | null,
+  profile_confirmed_at?: string | null | null,
+  member_since?: string | null | null,
+  member_since_overridden?: boolean | null,
+  is_flagged?: boolean | null,
+  preferences?: {
+    messaging_enabled?: boolean | null,
+    messaging_enabled_by_admin?: boolean | null,
+    make_my_email_public?: boolean | null,
+    visible_in_member_directory?: boolean | null
+  } | null,
+  profile_url?: string | null,
+  public_uid?: string | null,
+  avatar_url?: string | null | null,
+  user_id?: number | null,
+  name?: string | null,
+  accepted_invitation?: string | null,
+  active?: boolean | null,
+  sso_provider_user_id?: string | null | null,
+  flattened_profile_fields?: {
+  } | null,
+  posts_count?: number | null,
+  comments_count?: number | null,
+  member_tags?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  profile_fields?: {
+    id?: number | null,
+    label?: string | null,
+    field_type?: string | null,
+    key?: string | null,
+    placeholder?: string | null | null,
+    description?: string | null | null,
+    required?: boolean | null,
+    platform_field?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    community_member_profile_field?: {
+      id?: number | null,
+      text?: string | null | null,
+      textarea?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      display_value?: string | string[] | null | null,
+      community_member_choices?: {
+        id?: number | null,
+        profile_field_choice?: {
+          id?: number | null,
+          value?: string | null
+        } | null
+      }[] | null
+    } | null | null,
+    number_options?: {
+    } | null | null,
+    choices?: {
+      id?: number | null,
+      value?: string | null,
+      sort_key?: number | null | null
+    }[] | null,
+    pages?: {
+      id?: number | null,
+      name?: string | null,
+      position?: number | null,
+      visible?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  }[] | null,
+  gamification_stats?: {
+    community_member_id?: number | null,
+    total_points?: number | null,
+    current_level?: number | null | null,
+    current_level_name?: string | null | null,
+    points_to_next_level?: number | null | null,
+    level_progress?: number | null | null
+  } | null | null,
+  activity_score?: {
+    activity_score?: string | null | null,
+    presence?: string | null | null,
+    participation?: string | null | null,
+    contribution?: string | null | null,
+    connection?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

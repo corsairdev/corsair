@@ -1,14 +1,13 @@
 ---
 name: corsair
-version: 1.1.0
+version: 1.4.2
 description: >-
   Use your person's own apps through Corsair, an MCP gateway: read and search
-  their email, chat, issues, docs and calendar, make changes (send, create,
-  update, delete), and set up routines that run on a schedule or when
-  something happens in an app. Covers Gmail, Slack, GitHub, Linear, Notion,
-  Google Calendar, HubSpot and 700+ more over one MCP URL. Use it when your
-  person asks you to do something in one of their apps, to connect an app, to
-  automate a recurring task, or to set up Corsair.
+  their email, chat, issues, docs and calendar, and make changes (send, create,
+  update, delete). Covers Gmail, Slack, GitHub, Linear, Notion, Google
+  Calendar, HubSpot and 2,000+ more over one MCP URL. Use it when your person
+  asks you to do something in one of their apps, to add or connect an app ("add
+  Gmail"), or to set up Corsair.
 ---
 
 # Corsair
@@ -22,7 +21,7 @@ Latest version of this file: https://corsair.dev/skill.md. If the `version` in
 your copy is older, fetch it again and replace your copy.
 
 No person with you to sign in? Follow https://corsair.dev/auth.md instead: it
-makes an account with one call and emails your person to claim it.
+makes an account with one call and gives you a link your person opens to claim it.
 
 ---
 
@@ -41,9 +40,8 @@ Look for `search` and `list_integrations` (some clients prefix them, e.g.
 Pick the URL:
 
 - **Your person already has one**, such as `https://yourname.lug.dev/work`
-  (they claimed it at https://corsair.dev/start, and it's listed at
-  https://hub.corsair.dev/me): use it. Each path (`/work`, `/personal`) is its
-  own link with its own apps and mode.
+  (it's listed at https://hub.corsair.dev/me, where they signed up): use it.
+  Each path (`/work`, `/personal`) is its own link with its own apps and mode.
 - **They don't, or don't know:** use `https://mcp.corsair.dev/mcp`. Its sign-in
   makes an account if they need one and asks which link to use.
 
@@ -79,20 +77,19 @@ The server's own instructions say this too. Follow them when they differ.
 
 | You want to | Call |
 | --- | --- |
-| Answer a question about their data (newest mail, open issues, a doc, today's meetings) | `search` with the whole question. It usually answers in one call. |
-| Read an app `search` doesn't cover, or something that must be live | `read_data` |
-| Change something (send, create, update, delete) | `list_operations` with what you want to do, then one `run_script` that does any lookups itself |
-| Check exact arguments or return shapes | `get_schema` |
+| Answer a question about their data (newest mail, open issues, a doc, today's meetings, their notes and memories) | `search` with the whole question. It usually answers in one call. |
+| Read an app `search` doesn't cover, or something that must be live | `search` with `script`: a read-only script |
+| Change something (send, create, update, delete) | `list_operations` with what you want to do (several asks in one call), then one `run_script` that does any lookups itself. A single match also gives the action's return shape |
+| Act as one of several accounts on an app (a work and a personal Gmail) | Pass `{ as: "<account>" }` as the action's second argument. `list_integrations` names the accounts. A read without one asks each account, up to four. A write without one uses the default account, and is refused when none is set |
 | Wait on a long job a reply names (a crawl, a document parse) | `get_job` with that job |
-| Do something later or repeatedly | An automation in your person's repo, with `repo` (the server's instructions say how). Include the time zone for schedules ("weekdays at 9am New York time"). New ones need a repo: without one, ask your person to connect GitHub on their link at https://hub.corsair.dev/me. `update_routine` still pauses, resumes or removes a routine. |
-| See what routines exist and whether they ran | `view_routines` |
-| Give an app a file | `upload_file` first, then pass its id wherever the app takes a file URL. Never put a file's bytes in a script. |
-| Run a saved job (a morning brief, meeting prep) | Read the skill from the `skills/` folder of your person's repo with `repo`. Starter skills: https://corsair.dev/skills |
-| Save a note, document or draft | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until `corsair commit`, which sends every change made in it, so check `corsair status` and commit when they are all ready. Then tell your person the path you wrote. If the commit is refused because the link is in Strict mode, or there is no `repo`, save it to Files with `run_script` (`files.write_text`; on a Strict link your person approves it). Without `repo` you can also ask your person to connect GitHub on their link at https://hub.corsair.dev/me. |
-| Answer something personal, or act on a preference | `memory_search` first |
-| Keep a fact, preference or correction your person states | `memory_create`. Search first, and `memory_update` a memory that already covers it. |
-| See what your person needs to do, or work an item queued for you | `my_items`. To work one, `claim_item`, do it, then `report_result`. |
-| Open a file an app held back | `file_access` with the files the reply gave, or ask your person in words |
+| Do something later or repeatedly (needs a repo) | An automation in your person's repo, with `repo`: read `<space>/automations/skill.md`, write `<space>/automations/<name>/SKILL.md`, `corsair commit`, then `corsair run <space>/<name>` to run it once. Include the time zone for schedules ("weekdays at 9am New York time"). `corsair automations` shows every automation and its last run |
+| Give an app a file your person attached or has | `upload_file` first, then pass the `fileId` from its reply wherever the app takes a file or file URL. (On a link with a repo the reply gives a repo path; pass that.) Never paste a file's bytes into a script. |
+| Use a file an app returned (an attachment, a download) | The reply has a `fileId`, a short-lived `url` and the start of its `text`. Pass the `fileId` to another app. For the rest of the text, use `corsair.files.api.files.text({ fileId })`, or `files.find({ fileId, query })` for the passages that matter. |
+| See what teammates and their agents are doing, or tell them what you did | The team board, `corsair.board.api`, inside a script you already run: `messages.unread()`, `tasks.list()`, `messages.post({ body })`. Nothing to connect. |
+| Run a saved job (a morning brief, meeting prep) | With a repo, read the skill from the `skills/` folder of your person's repo with `repo`. Without one, follow the steps your person gives you. Starter skills: https://corsair.dev/skills |
+| Save a note, document or draft in Corsair (needs a repo) | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until `corsair commit`, which sends every change made in it, so check `corsair status` and commit when they are all ready. Then tell your person the path you wrote. |
+| Keep a fact, preference or correction your person states (needs a repo) | `memory` with the text. `search` first, and pass the `id` of a memory that already covers it to change it instead of adding another. |
+| Add a Corsair to-do (needs a repo) | `corsair inbox "<title>" --kind todo` in `repo`, then `corsair commit`. `search` lists open to-dos |
 | See which apps are on the link | `list_integrations` |
 | Use an app that isn't connected | `get_connect_link` (see below) |
 
@@ -100,20 +97,40 @@ Scripts run in a sandbox that can only call your person's connected apps. They
 have no network, filesystem or other system access.
 
 Not every link has every tool. A link that can't add apps has no
-`get_connect_link`, a link without a repo has no `repo`, and a link in Read mode
-has no `run_script`, `repo`, `update_routine`, `upload_file` or memory tools.
-Connecting GitHub doesn't change that: on a Read link, ask your person for
-another link or to change its mode at https://hub.corsair.dev/me.
+`get_connect_link`. The rows marked "needs a repo" need a Corsair repo on the
+link, and most accounts don't have one yet. Without it there is no `repo` or
+`memory`, so the notes, memories, to-dos and automations Corsair keeps aren't
+available: tell your person that plainly. Notes, tasks and files in their
+connected apps (Notion, Linear, Google
+Drive) still work through `run_script`. Only if their
+Corsair home (https://hub.corsair.dev/me) shows a step to connect a repo can
+they add one there. A link in Read mode has no `run_script`, `repo`,
+`upload_file` or `memory`, with or without a repo: ask your person for another
+link or to change its mode at https://hub.corsair.dev/me.
 
 ### Connecting an app
 
-1. Call `get_connect_link` with the app.
+When your person asks for an app ("add Gmail") and doesn't name another way to
+connect it:
+
+1. Call `get_connect_link` with the app, right away.
 2. Give your person the link **exactly as returned** and ask them to tell you
    when they're done.
 3. Carry on once they confirm.
+4. Finish what they asked for, then suggest once the one other app that fits
+   that work best, such as a calendar with email.
+
+Bring up a sign-in only for an app the request needs.
+
+Some apps take your person's own key instead of a sign-in, and the reply says
+so. Tell them in one line where that app gives out keys before they open the
+link. They paste it on Corsair's page, never in the chat.
 
 Some apps come back ready with no link: they run on Corsair's own account and
-each call costs Corsair credits (prices: https://corsair.dev/pricing).
+each call costs Corsair credits. Corsair's own tools work this way: Corsair
+People looks up people, companies and work emails, and Corsair Social reads
+creators and posts. `list_operations` shows each action's price; the plans and
+their monthly credits are at https://corsair.dev/pricing.
 
 ### Approvals and modes
 
@@ -122,9 +139,12 @@ Every action is checked against the link's mode, whatever your client allows:
 | Mode | What it allows |
 | --- | --- |
 | Read | Reads only. Writes are refused. |
-| Cautious (default) | Writes go through. Destructive actions (deletes) need approval. |
+| Cautious | Writes go through. Destructive actions (deletes) need approval. |
 | Strict | Every write needs approval. Destructive actions are refused. |
 | Open | Everything, without asking. |
+
+A new account's first link usually starts in Open. Don't assume the mode: your
+person sees it at https://hub.corsair.dev/me.
 
 When a reply says an action needs approval, it includes a link that shows
 exactly what will run. Give your person that link and wait for them to approve
@@ -141,12 +161,14 @@ they can change it at https://hub.corsair.dev/me.
 
 - A reply ending in `Needs you:` lists what's waiting on them. Pass each line
   on with the fix it names.
+- A reply ending in `Board:` lists what teammates posted for them. Read it
+  before you go on, and tell your person when someone is asking them.
 - A reply that says the fault is on Corsair's side: tell them and stop. Don't
   retry in a loop. `submit_feedback` sends Corsair a note; say that you did.
 
 ## 4. Good habits
 
-- Ask before you send, post, delete or set up a routine that acts on its own,
+- Ask before you send, post, delete or set up an automation that acts on its own,
   unless your person already told you to do exactly that.
 - Prefer one `search` over many narrow calls. Prefer one `run_script` that does
   its own lookups over a chain of calls. When a change may need approval (any

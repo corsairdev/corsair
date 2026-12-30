@@ -184,7 +184,7 @@ describe('encryptDataAtRest database', () => {
 		testDb.cleanup();
 	});
 
-	it('seals entity and event writes, reads them back, and rejects JSON search', async () => {
+	it('seals entity and event writes, reads them back, and searches them', async () => {
 		const corsair = createCorsair({
 			kek: KEK,
 			plugins: [notePlugin],
@@ -209,11 +209,10 @@ describe('encryptDataAtRest database', () => {
 		const read = await corsair.slack.db.channels.findByEntityId('c1');
 		expect(read?.data).toEqual({ title: 'secret title' });
 
-		await expect(
-			corsair.slack.db.channels.search({ data: { title: 'secret title' } }),
-		).rejects.toThrow(
-			'Entity JSON field search cannot run while encryptDataAtRest is enabled',
-		);
+		const found = await corsair.slack.db.channels.search({
+			data: { title: 'secret title' },
+		});
+		expect(found.map((row) => row.entity_id)).toEqual(['c1']);
 
 		const account = await testDb.db
 			.selectFrom('corsair_accounts')

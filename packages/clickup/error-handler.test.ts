@@ -1,4 +1,5 @@
 import { ApiError } from 'corsair/http';
+import { ClickupAPIError } from './client';
 import { errorHandlers } from './error-handlers';
 
 function rateLimitError(): ApiError {
@@ -77,5 +78,31 @@ describe('ClickUp error handlers', () => {
 			const result = await errorHandlers.DEFAULT.handler();
 			expect(result.maxRetries).toBe(0);
 		});
+	});
+});
+
+describe('ClickupAPIError from direct-fetch calls', () => {
+	it('keeps the Retry-After of a 429 for the rate-limit handler', async () => {
+		const error = new ClickupAPIError(
+			'Attachment upload failed: 429',
+			undefined,
+			429,
+			60000,
+		);
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
+		await expect(
+			errorHandlers.RATE_LIMIT_ERROR.handler(error),
+		).resolves.toMatchObject({
+			headersRetryAfterMs: 60000,
+		});
+	});
+
+	it('is recognised as an auth error on 401', () => {
+		const error = new ClickupAPIError(
+			'Attachment upload failed: 401',
+			undefined,
+			401,
+		);
+		expect(errorHandlers.AUTH_ERROR.match(error)).toBe(true);
 	});
 });

@@ -1,0 +1,494 @@
+---
+title: "USGS Earthquakes API reference"
+sidebarTitle: "API"
+description: "API reference for USGS Earthquakes: every `usgsearthquakes.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Catalogs
+
+### list
+
+`catalogs.list`
+
+List available catalog codes for filtering USGS searches.
+
+**Risk:** `read`
+
+```ts
+await corsair.usgsearthquakes.api.catalogs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalogs` | `string[]` | Yes | — |
+
+
+
+---
+
+## Contributors
+
+### list
+
+`contributors.list`
+
+List contributing networks and organizations by code.
+
+**Risk:** `read`
+
+```ts
+await corsair.usgsearthquakes.api.contributors.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contributors` | `string[]` | Yes | — |
+
+
+
+---
+
+## Events
+
+### count
+
+`events.count`
+
+Count matching events before requesting the catalog and check the service limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.usgsearthquakes.api.events.count({ starttime: '2014-01-01', endtime: '2014-01-02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starttime` | `string \| string` | No | — |
+| `endtime` | `string \| string` | No | — |
+| `updatedafter` | `string \| string` | No | — |
+| `minlatitude` | `number` | No | — |
+| `maxlatitude` | `number` | No | — |
+| `minlongitude` | `number` | No | — |
+| `maxlongitude` | `number` | No | — |
+| `latitude` | `number` | No | — |
+| `longitude` | `number` | No | — |
+| `maxradius` | `number` | No | — |
+| `maxradiuskm` | `number` | No | — |
+| `minmagnitude` | `number` | No | — |
+| `maxmagnitude` | `number` | No | — |
+| `mindepth` | `number` | No | — |
+| `maxdepth` | `number` | No | — |
+| `eventtype` | `string` | No | — |
+| `catalog` | `string` | No | — |
+| `contributor` | `string` | No | — |
+| `producttype` | `string` | No | — |
+| `productcode` | `string` | No | — |
+| `alertlevel` | `green \| yellow \| orange \| red` | No | — |
+| `minalertlevel` | `green \| yellow \| orange \| red` | No | — |
+| `maxalertlevel` | `green \| yellow \| orange \| red` | No | — |
+| `mincdi` | `number` | No | — |
+| `maxcdi` | `number` | No | — |
+| `minmmi` | `number` | No | — |
+| `maxmmi` | `number` | No | — |
+| `minfelt` | `number` | No | — |
+| `mingap` | `number` | No | — |
+| `maxgap` | `number` | No | — |
+| `minsig` | `number` | No | — |
+| `maxsig` | `number` | No | — |
+| `includedeleted` | `boolean \| only` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `maxAllowed` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`events.get`
+
+Read a single event with contributing products and links to associated files by event ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.usgsearthquakes.api.events.get({ eventid: 'ci11408890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventid` | `string` | Yes | — |
+| `includesuperseded` | `boolean` | No | — |
+| `includedeleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Feature` | Yes | — |
+| `id` | `string` | Yes | — |
+| `properties` | `object` | Yes | — |
+| `geometry` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  mag: number | null,
+  place: string | null,
+  time: number,
+  updated: number,
+  tz?: number | null,
+  url?: string | null,
+  detail?: string | null,
+  felt?: number | null,
+  cdi?: number | null,
+  mmi?: number | null,
+  alert?: string | null,
+  status: string,
+  tsunami?: number | null,
+  sig?: number | null,
+  net?: string | null,
+  code?: string | null,
+  ids?: string | null,
+  sources?: string | null,
+  types?: string | null,
+  nst?: number | null,
+  dmin?: number | null,
+  rms?: number | null,
+  gap?: number | null,
+  magType?: string | null,
+  type: string,
+  title?: string | null,
+  products: Record<string, {
+    id: string,
+    type: string,
+    code: string,
+    source: string,
+    updateTime: number,
+    status: string,
+    preferredWeight?: number,
+    properties?: Record<string, any>,
+    contents?: Record<string, {
+      contentType?: string | null,
+      lastModified?: number | null,
+      length?: number | null,
+      url?: string | null,
+      sha256?: string | null
+    }> | []
+  }[]>
+}
+```
+</Accordion>
+
+<Accordion title="geometry full type">
+
+```text
+{
+  type: Point,
+  coordinates: [
+    number,
+    number,
+    number | null
+  ]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`events.search`
+
+Search the earthquake catalog by time, area, magnitude, depth, intensity, contributor or product with one-based pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.usgsearthquakes.api.events.search({
+	starttime: '2014-01-01',
+	endtime: '2014-01-02',
+	limit: 1,
+	offset: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starttime` | `string \| string` | No | — |
+| `endtime` | `string \| string` | No | — |
+| `updatedafter` | `string \| string` | No | — |
+| `minlatitude` | `number` | No | — |
+| `maxlatitude` | `number` | No | — |
+| `minlongitude` | `number` | No | — |
+| `maxlongitude` | `number` | No | — |
+| `latitude` | `number` | No | — |
+| `longitude` | `number` | No | — |
+| `maxradius` | `number` | No | — |
+| `maxradiuskm` | `number` | No | — |
+| `minmagnitude` | `number` | No | — |
+| `maxmagnitude` | `number` | No | — |
+| `mindepth` | `number` | No | — |
+| `maxdepth` | `number` | No | — |
+| `eventtype` | `string` | No | — |
+| `catalog` | `string` | No | — |
+| `contributor` | `string` | No | — |
+| `producttype` | `string` | No | — |
+| `productcode` | `string` | No | — |
+| `alertlevel` | `green \| yellow \| orange \| red` | No | — |
+| `minalertlevel` | `green \| yellow \| orange \| red` | No | — |
+| `maxalertlevel` | `green \| yellow \| orange \| red` | No | — |
+| `mincdi` | `number` | No | — |
+| `maxcdi` | `number` | No | — |
+| `minmmi` | `number` | No | — |
+| `maxmmi` | `number` | No | — |
+| `minfelt` | `number` | No | — |
+| `mingap` | `number` | No | — |
+| `maxgap` | `number` | No | — |
+| `minsig` | `number` | No | — |
+| `maxsig` | `number` | No | — |
+| `includedeleted` | `boolean \| only` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `orderby` | `time \| time-asc \| magnitude \| magnitude-asc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `FeatureCollection` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `features` | `object[]` | Yes | — |
+| `bbox` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  generated: number,
+  url: string,
+  title: string,
+  status: 200,
+  api?: string,
+  limit?: number,
+  offset?: number,
+  count?: number
+}
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  type: Feature,
+  id: string,
+  properties: {
+    mag: number | null,
+    place: string | null,
+    time: number,
+    updated: number,
+    tz?: number | null,
+    url?: string | null,
+    detail?: string | null,
+    felt?: number | null,
+    cdi?: number | null,
+    mmi?: number | null,
+    alert?: string | null,
+    status: string,
+    tsunami?: number | null,
+    sig?: number | null,
+    net?: string | null,
+    code?: string | null,
+    ids?: string | null,
+    sources?: string | null,
+    types?: string | null,
+    nst?: number | null,
+    dmin?: number | null,
+    rms?: number | null,
+    gap?: number | null,
+    magType?: string | null,
+    type: string,
+    title?: string | null
+  },
+  geometry: {
+    type: Point,
+    coordinates: [
+      number,
+      number,
+      number | null
+    ]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Feeds
+
+### summary
+
+`feeds.summary`
+
+Get the USGS real-time summary feed for the past hour, day, week or 30 days by magnitude or significance.
+
+**Risk:** `read`
+
+```ts
+await corsair.usgsearthquakes.api.feeds.summary({ period: 'day', threshold: '4.5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `hour \| day \| week \| month` | Yes | — |
+| `threshold` | `all \| 1.0 \| 2.5 \| 4.5 \| significant` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `FeatureCollection` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `features` | `object[]` | Yes | — |
+| `bbox` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  generated: number,
+  url: string,
+  title: string,
+  status: 200,
+  api?: string,
+  limit?: number,
+  offset?: number,
+  count?: number
+}
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  type: Feature,
+  id: string,
+  properties: {
+    mag: number | null,
+    place: string | null,
+    time: number,
+    updated: number,
+    tz?: number | null,
+    url?: string | null,
+    detail?: string | null,
+    felt?: number | null,
+    cdi?: number | null,
+    mmi?: number | null,
+    alert?: string | null,
+    status: string,
+    tsunami?: number | null,
+    sig?: number | null,
+    net?: string | null,
+    code?: string | null,
+    ids?: string | null,
+    sources?: string | null,
+    types?: string | null,
+    nst?: number | null,
+    dmin?: number | null,
+    rms?: number | null,
+    gap?: number | null,
+    magType?: string | null,
+    type: string,
+    title?: string | null
+  },
+  geometry: {
+    type: Point,
+    coordinates: [
+      number,
+      number,
+      number | null
+    ]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Service
+
+### version
+
+`service.version`
+
+Read the full version number of the USGS FDSN event service.
+
+**Risk:** `read`
+
+```ts
+await corsair.usgsearthquakes.api.service.version({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | — |
+
+
+
+---

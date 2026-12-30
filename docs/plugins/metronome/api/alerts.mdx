@@ -1,0 +1,447 @@
+---
+title: "Metronome API: Alerts"
+sidebarTitle: "Alerts"
+description: "Metronome API reference for Alerts: 5 `metronome.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metronome API reference](/plugins/metronome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveAlertV1
+
+`alerts.archiveAlertV1`
+
+Archive a threshold notification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.alerts.archiveAlertV1({
+	'Idempotency-Key': 'sample',
+	body: { id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  release_uniqueness_key?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAlertV1
+
+`alerts.createAlertV1`
+
+Create a threshold notification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.alerts.createAlertV1({
+	'Idempotency-Key': 'sample',
+	body: { alert_type: 'spend_threshold_reached', name: 'sample', threshold: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alert_type: spend_threshold_reached | monthly_invoice_total_spend_threshold_reached | usage_threshold_reached | low_remaining_days_for_commit_segment_reached | low_remaining_commit_balance_reached | low_remaining_commit_percentage_reached | low_remaining_days_for_contract_credit_segment_reached | low_remaining_contract_credit_balance_reached | low_remaining_contract_credit_percentage_reached | low_remaining_contract_credit_and_commit_balance_reached | low_remaining_contract_credit_and_commit_percentage_reached | invoice_total_reached | low_remaining_seat_balance_reached,
+  name: string,
+  uniqueness_key?: string,
+  threshold: number,
+  credit_type_id?: string,
+  customer_id?: string,
+  billable_metric_id?: string,
+  credit_grant_type_filters?: string[],
+  evaluate_on_create?: boolean,
+  custom_field_filters?: {
+    entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+    key: string,
+    value: string
+  }[],
+  invoice_types_filter?: string[],
+  group_values?: {
+    key: string,
+    value?: string
+  }[],
+  seat_filter?: {
+    seat_group_key: string,
+    seat_group_value?: string
+  },
+  access_type?: SPEND | spend | QUANTITY | quantity,
+  alert_specifiers?: {
+    custom_field_filters?: {
+      entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+      key: string,
+      value?: string
+    }[],
+    exclude?: {
+      custom_field_filters?: {
+        entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+        key: string,
+        value: string
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomerAlertV1
+
+`alerts.getCustomerAlertV1`
+
+Get a threshold notification
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.alerts.getCustomerAlertV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', alert_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  alert_id: string,
+  plans_or_contracts?: PLANS | CONTRACTS,
+  group_values?: {
+    key: string,
+    value: string
+  }[],
+  seat_filter?: {
+    seat_group_key: string,
+    seat_group_value: string
+  },
+  alert_specifiers?: {
+    custom_field_filters: {
+      entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+      key: string,
+      value: string
+    }[],
+    exclude?: {
+      custom_field_filters?: {
+        entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+        key: string,
+        value: string
+      }[]
+    }[]
+  }[],
+  custom_field_filters?: {
+    entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+    key: string,
+    value: string
+  }[],
+  webhook_notification_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer_status: ok | in_alarm | evaluating | null,
+  triggered_by?: string | null | null,
+  alert: {
+    id: string,
+    name: string,
+    uniqueness_key?: string | null,
+    type: string,
+    status: enabled | archived | disabled,
+    credit_type?: {
+      name: string,
+      id: string
+    } | null | null,
+    threshold: number,
+    updated_at: string,
+    credit_grant_type_filters?: string[] | null,
+    custom_field_filters?: {
+      entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+      key: string,
+      value: string
+    }[] | null,
+    group_key_filter?: {
+      key: string,
+      value: string
+    } | null,
+    invoice_types_filter?: string[] | null,
+    group_values?: {
+      key: string,
+      value?: string | null
+    }[] | null,
+    seat_filter?: {
+      seat_group_key: string,
+      seat_group_value?: string | null
+    } | null,
+    access_type?: SPEND | QUANTITY | null,
+    alert_specifiers?: {
+      custom_field_filters?: {
+        entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+        key: string,
+        value?: string | null
+      }[] | null,
+      exclude?: {
+        custom_field_filters?: {
+          entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+          key: string,
+          value: string
+        }[] | null
+      }[] | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomerAlertsV1
+
+`alerts.listCustomerAlertsV1`
+
+Get all threshold notifications
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.alerts.listCustomerAlertsV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page` | `string` | No | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  alert_statuses?: (enabled | disabled | archived | ENABLED | DISABLED | ARCHIVED | Enabled | Disabled | Archived)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer_status: ok | in_alarm | evaluating | null,
+  triggered_by?: string | null | null,
+  alert: {
+    id: string,
+    name: string,
+    uniqueness_key?: string | null,
+    type: string,
+    status: enabled | archived | disabled,
+    credit_type?: {
+      name: string,
+      id: string
+    } | null | null,
+    threshold: number,
+    updated_at: string,
+    credit_grant_type_filters?: string[] | null,
+    custom_field_filters?: {
+      entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+      key: string,
+      value: string
+    }[] | null,
+    group_key_filter?: {
+      key: string,
+      value: string
+    } | null,
+    invoice_types_filter?: string[] | null,
+    group_values?: {
+      key: string,
+      value?: string | null
+    }[] | null,
+    seat_filter?: {
+      seat_group_key: string,
+      seat_group_value?: string | null
+    } | null,
+    access_type?: SPEND | QUANTITY | null,
+    alert_specifiers?: {
+      custom_field_filters?: {
+        entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+        key: string,
+        value?: string | null
+      }[] | null,
+      exclude?: {
+        custom_field_filters?: {
+          entity: Contract | Commit | ContractCredit | ContractCreditOrCommit,
+          key: string,
+          value: string
+        }[] | null
+      }[] | null
+    }[] | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetCustomerAlertsV1
+
+`alerts.resetCustomerAlertsV1`
+
+Reset a threshold notification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.alerts.resetCustomerAlertsV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', alert_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  alert_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---

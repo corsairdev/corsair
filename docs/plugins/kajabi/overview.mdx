@@ -1,0 +1,129 @@
+---
+title: "Kajabi plugin"
+sidebarTitle: "Overview"
+description: "Manage Kajabi sites, customers, offers, form submissions and purchases, and read courses, orders and payouts."
+---
+
+Use **Kajabi** through Corsair: one client, typed API calls.
+
+Generate Public API credentials under User API Keys. Store the client secret as api_key and the client ID as client_id. The plugin caches OAuth client credentials tokens by connection. Use page[number] and page[size] inside query where supported. Subscription and access changes require approval. Factory options apply only to the default tenant when the SDK confirms that no account was selected. Store a complete set on each account.
+
+**What you get:**
+
+- 75 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/kajabi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/kajabi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/kajabi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/kajabi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { kajabi } from '@corsair-dev/kajabi';
+
+export const corsair = createCorsair({
+	plugins: [
+		kajabi(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `kajabi({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'kajabi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**My user profile**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.kajabi.api.me.myUserProfile({});
+```
+
+
+**Create contact note**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.kajabi.api.contactNotes.createContactNote({
+	body: {
+		data: {
+			type: 'contact_notes',
+			attributes: { body: 'sample' },
+			relationships: {
+				contact: {
+					data: { id: 1 },
+				},
+			},
+		},
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/kajabi/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/kajabi/api">
+    Every `kajabi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

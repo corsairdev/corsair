@@ -7,16 +7,21 @@ export const BASE = `https://googleads.googleapis.com/${VERSION}`;
 
 /**
  * A context the endpoints read: `key` is the OAuth token, and the integration
- * credentials supply the developer token.
+ * credentials supply the optional developer token and login customer id.
  */
 export function makeCtx(
-	options: { loginCustomerId?: string | null } = {},
+	options: {
+		loginCustomerId?: string | null;
+		developerToken?: string | null;
+	} = {},
 ): GoogleAdsContext {
 	const loginCustomerId =
 		options.loginCustomerId === undefined
 			? '9999999999'
 			: options.loginCustomerId;
-	// unknown: the endpoints read only `key` and the two integration fields.
+	const developerToken =
+		options.developerToken === undefined ? 'dev-token' : options.developerToken;
+	// unknown: the endpoints read only `key` and the integration fields.
 	return {
 		key: 'test-token',
 		keys: {
@@ -24,27 +29,22 @@ export function makeCtx(
 				client_id: 'client-id',
 				client_secret: 'client-secret',
 				redirect_url: null,
-				developer_token: 'dev-token',
+				developer_token: developerToken,
 				login_customer_id: loginCustomerId,
 			}),
 		},
 	} as unknown as GoogleAdsContext; // unknown: a partial manager by design.
 }
 
-/** A context with no developer token, to prove the call fails before the request. */
-export function makeCtxWithoutDeveloperToken(): GoogleAdsContext {
-	// unknown: same partial manager, with the one field this test omits.
+/**
+ * A managed connection's context: Corsair holds the OAuth client, so the key
+ * manager has no integration credentials.
+ */
+export function makeManagedCtx(): GoogleAdsContext {
+	// unknown: the endpoints read only `key` here.
 	return {
-		key: 'test-token',
-		keys: {
-			get_integration_credentials: async () => ({
-				client_id: 'client-id',
-				client_secret: 'client-secret',
-				redirect_url: null,
-				developer_token: null,
-				login_customer_id: null,
-			}),
-		},
+		key: 'managed-token',
+		keys: {},
 	} as unknown as GoogleAdsContext; // unknown: a partial manager by design.
 }
 

@@ -1,0 +1,311 @@
+---
+title: "Vanta API: Tests"
+sidebarTitle: "Tests"
+description: "Vanta API reference for Tests: 5 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deactivateTestEntity
+
+`tests.deactivateTestEntity`
+
+Deactivates a single test item (test entity).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.tests.deactivateTestEntity({
+	testId: 'example',
+	entityId: 'example',
+	body: { deactivateReason: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string \| number` | Yes | — |
+| `entityId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  deactivateReason: string,
+  deactivateUntilDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tests.get`
+
+Gets a test by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.tests.get({ testId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `lastTestRunDate` | `string` | Yes | — |
+| `latestFlipDate` | `string \| null` | Yes | — |
+| `description` | `string` | Yes | — |
+| `failureDescription` | `string` | Yes | — |
+| `remediationDescription` | `string` | Yes | — |
+| `version` | `object` | Yes | — |
+| `category` | `string` | Yes | — |
+| `integrations` | `string[]` | Yes | — |
+| `status` | `string` | Yes | — |
+| `deactivatedStatusInfo` | `object` | Yes | — |
+| `remediationStatusInfo` | `object` | Yes | — |
+| `owner` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  minor: number | string,
+  major: number | string
+}
+```
+</Accordion>
+
+<Accordion title="deactivatedStatusInfo full type">
+
+```text
+{
+  isDeactivated: boolean,
+  deactivatedReason: string | null,
+  lastUpdatedDate: string | null
+}
+```
+</Accordion>
+
+<Accordion title="remediationStatusInfo full type">
+
+```text
+{
+  status: string,
+  soonestRemediateByDate: string | null,
+  itemCount: number | string
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id: string,
+  displayName: string,
+  emailAddress: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEntities
+
+`tests.getEntities`
+
+Gets a list of tested items (entities) for a test by test ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.tests.getEntities({ testId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string \| number` | Yes | — |
+| `entityStatus` | `FAILING \| DEACTIVATED` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    entityStatus: string,
+    displayName: string,
+    responseType: string,
+    deactivatedReason: string | null,
+    lastUpdatedDate: string,
+    createdDate: string
+  }[],
+  pageInfo: {
+    endCursor?: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tests.list`
+
+Lists all tests based on applied filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.tests.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `statusFilter` | `OK \| DEACTIVATED \| NEEDS_ATTENTION \| IN_PROGRESS \| INVALID \| NOT_APPLICABLE` | No | — |
+| `frameworkFilter` | `string` | No | — |
+| `integrationFilter` | `string` | No | — |
+| `controlFilter` | `string` | No | — |
+| `ownerFilter` | `string` | No | — |
+| `categoryFilter` | `ACCOUNTS_ACCESS \| ACCOUNT_SECURITY \| ACCOUNT_SETUP \| COMPUTERS \| CUSTOM \| DATA_STORAGE \| EMPLOYEES \| INFRASTRUCTURE \| IT \| LOGGING \| MONITORING_ALERTS \| PEOPLE \| POLICIES \| RISK_ANALYSIS \| SECURITY_ALERT_MANAGEMENT \| SOFTWARE_DEVELOPMENT \| VENDORS \| VULNERABILITY_MANAGEMENT` | No | — |
+| `isInRollout` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    name: string,
+    lastTestRunDate: string,
+    latestFlipDate: string | null,
+    description: string,
+    failureDescription: string,
+    remediationDescription: string,
+    version: {
+      minor: number | string,
+      major: number | string
+    },
+    category: string,
+    integrations: string[],
+    status: string,
+    deactivatedStatusInfo: {
+      isDeactivated: boolean,
+      deactivatedReason: string | null,
+      lastUpdatedDate: string | null
+    },
+    remediationStatusInfo: {
+      status: string,
+      soonestRemediateByDate: string | null,
+      itemCount: number | string
+    },
+    owner: {
+      id: string,
+      displayName: string,
+      emailAddress: string
+    } | null
+  }[],
+  pageInfo: {
+    endCursor?: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivateTestEntity
+
+`tests.reactivateTestEntity`
+
+Reactivates a single tested item (test entity).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vanta.api.tests.reactivateTestEntity({ testId: 'example', entityId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testId` | `string \| number` | Yes | — |
+| `entityId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

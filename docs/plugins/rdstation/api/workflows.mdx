@@ -1,0 +1,168 @@
+---
+title: "RD Station Marketing API: Workflows"
+sidebarTitle: "Workflows"
+description: "RD Station Marketing API reference for Workflows: 3 `rdstation.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RD Station Marketing API reference](/plugins/rdstation/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLeads
+
+`workflows.addLeads`
+
+Enroll existing contacts in a workflow. It may send emails immediately. Check leads_not_found for partial failures.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rdstation.api.workflows.addLeads({
+	id: '124',
+	body: {
+		leads: ['contact@example.org'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leads: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leads_added` | `(string \| string[])[] \| null` | No | — |
+| `leads_not_found` | `(string \| string[])[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get details of one automation workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.rdstation.api.workflows.get({ id: '124' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_info` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="workflow_info full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  actions?: {
+    id?: number | string | null,
+    type?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List automation workflows by page or ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.rdstation.api.workflows.list({
+	page_size: 20,
+	page: 1,
+	ids: ['sample', 'sample'],
+	order: ['name', 'name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number \| string` | No | — |
+| `page` | `number \| string` | No | — |
+| `ids` | `(number \| string)[]` | No | — |
+| `order` | `(name \| created_at \| updated_at \| user_email_created \| user_email_updated)[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  wokflows: {
+    id?: number | string | null,
+    name?: string | null,
+    user_email_created?: string | null,
+    created_at?: string | null,
+    user_email_updated?: string | null,
+    updated_at?: string | null
+  }[]
+} | {
+  workflows: {
+    id?: number | string | null,
+    name?: string | null,
+    user_email_created?: string | null,
+    created_at?: string | null,
+    user_email_updated?: string | null,
+    updated_at?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

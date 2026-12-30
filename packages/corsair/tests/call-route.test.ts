@@ -277,6 +277,16 @@ describe('resolveCall — error normalization', () => {
 		});
 	});
 
+	it('PermissionRequiredError used → 409 approval_in_use', async () => {
+		await expect(
+			callGh(corsairThrowing(new PermissionRequiredError('wait', 'used'))),
+		).rejects.toMatchObject({
+			status: 409,
+			code: 'approval_in_use',
+			extra: { reason: 'used' },
+		});
+	});
+
 	it('ReadonlyForbiddenError → 403 permission_denied', async () => {
 		await expect(
 			callGh(
@@ -571,6 +581,32 @@ describe('call and db routes with an account', () => {
 		expect(held.status).not.toBe(200);
 	});
 
+	it('runs a call under the mode the caller set for that plugin only', async () => {
+		await addAccount('a', 'a@x.com', 'tok-a');
+		const held = await postWithScopes(
+			'/t1/demo/call/token',
+			{ account: 'a' },
+			JSON.stringify([{ mode: 'open', plugins: { demo: 'readonly' } }]),
+		);
+		expect(held.status).not.toBe(200);
+		const open = await postWithScopes(
+			'/t1/demo/call/token',
+			{ account: 'a' },
+			JSON.stringify([{ mode: 'open', plugins: { other: 'readonly' } }]),
+		);
+		expect(open.status).toBe(200);
+	});
+
+	it('refuses a misspelled per-plugin mode rather than running unrestricted', async () => {
+		await addAccount('a', 'a@x.com', 'tok-a');
+		const res = await postWithScopes(
+			'/t1/demo/call/token',
+			{ account: 'a' },
+			JSON.stringify([{ plugins: { demo: 'opne' } }]),
+		);
+		expect(res.status).toBe(400);
+	});
+
 	it('refuses a misspelled per-account mode rather than running unrestricted', async () => {
 		await addAccount('a', 'a@x.com', 'tok-a');
 		const res = await postWithScopes(
@@ -594,6 +630,7 @@ describe('call and db routes with an account', () => {
 		['non-object accounts', [{ accounts: 'x' }]],
 		['array accounts', [{ accounts: [] }]],
 		['a non-object plugin map', [{ accounts: { demo: 'readonly' } }]],
+		['non-object plugins', [{ plugins: 'x' }]],
 		['a null plugin map', [{ accounts: { demo: null } }]],
 	])('refuses a malformed scope: %s', async (_name, scopes) => {
 		await addAccount('a', 'a@x.com', 'tok-a');

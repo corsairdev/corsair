@@ -148,6 +148,10 @@ its client ID, client secret, and redirect URI in Corsair's OAuth integration
 credentials, then connect a QuickBooks company. Use `environment: 'sandbox'`
 when testing with a sandbox company; production is the default.
 
+With `authType: 'managed'`, the company signs in through Corsair's Intuit app
+instead, so you don't register one. It connects production companies only,
+and each call still takes `realmId` (see above).
+
 ```ts
 import { quickbooks } from '@corsair-dev/quickbooks';
 

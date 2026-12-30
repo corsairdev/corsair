@@ -1,9 +1,12 @@
+import { ReconnectRequiredError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import type { HubConfig } from 'corsair/hub';
+import { z } from 'zod';
 
 /**
  * Shopify versions its Admin API quarterly and keeps each version for a year.
@@ -129,6 +132,210 @@ export function throttleDelayMs(
 	return Math.max(0, seconds) * 1000;
 }
 
+/**
+ * One click (`managed`): Corsair's Shopify app only accepts Admin API calls
+ * from Corsair's networks (Shopify requires an IP allowlist for public apps),
+ * so every call goes to Hub, which makes it. The key builder packs the store
+ * token with the Hub details; Hub checks the store is connected for the
+ * tenant and keeps nothing.
+ */
+export const SHOPIFY_RELAY_PATH = '/managed/shopify/graphql';
+const SHOPIFY_RELAY_TIMEOUT_MS = 45_000;
+
+const ShopifyManagedKeySchema = z.object({
+	kind: z.literal('shopify_managed'),
+	token: z.string().min(1),
+	tenantId: z.string().min(1),
+	hub: z.object({
+		apiUrl: z.string().min(1),
+		projectApiKey: z.string().min(1),
+		instanceKey: z.string().min(1).optional(),
+		multiAccount: z.boolean().optional(),
+	}),
+});
+export type ShopifyManagedKey = z.infer<typeof ShopifyManagedKeySchema>;
+export type ShopifyRelay = Omit<ShopifyManagedKey, 'kind' | 'token'>;
+
+export function packShopifyManagedKey(input: {
+	token: string;
+	tenantId: string;
+	hub: Pick<HubConfig, 'apiUrl' | 'projectApiKey'> &
+		Partial<Pick<HubConfig, 'instanceKey' | 'multiAccount'>>;
+}): string {
+	const instanceKey = input.hub.instanceKey?.trim();
+	const key: ShopifyManagedKey = {
+		kind: 'shopify_managed',
+		token: input.token,
+		tenantId: input.tenantId,
+		hub: {
+			apiUrl: input.hub.apiUrl,
+			projectApiKey: input.hub.projectApiKey,
+			...(instanceKey ? { instanceKey } : {}),
+			...(input.hub.multiAccount ? { multiAccount: true } : {}),
+		},
+	};
+	return JSON.stringify(key);
+}
+
+/**
+ * The packed one-click key, or null for a plain token. A Shopify token
+ * (`shpat_…`, `shpua_…`) never starts with `{`; text that does but doesn't
+ * parse stops here rather than going to Shopify as a token.
+ */
+export function unpackShopifyManagedKey(key: string): ShopifyManagedKey | null {
+	const trimmed = key.trim();
+	if (!trimmed.startsWith('{')) return null;
+	// unknown: the key is text from the key builder; it is typed only after
+	// the schema accepts it.
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(trimmed);
+	} catch {
+		parsed = undefined;
+	}
+	const result = ShopifyManagedKeySchema.safeParse(parsed);
+	if (!result.success) {
+		throw new ShopifyAPIError(
+			'The Shopify connection holds credentials this plugin cannot read. Reconnect Shopify.',
+		);
+	}
+	return result.data;
+}
+
+const RelayEnvelopeSchema = z.object({
+	status: z.number().int(),
+	// unknown: Shopify's GraphQL body, read below like a direct response.
+	body: z.unknown(),
+	retryAfter: z.string().optional(),
+});
+
+/**
+ * Shopify's Retry-After header as Hub passed it on, in milliseconds like
+ * core's own reader (`ApiError.retryAfter` is a delay in ms): seconds, which
+ * Shopify sends as "2.0", or an HTTP date.
+ */
+export function retryAfterMs(value: string | undefined): number | undefined {
+	const text = value?.trim();
+	if (!text) return undefined;
+	if (/^\d+(\.\d+)?$/.test(text)) {
+		const delay = Math.round(Number(text) * 1000);
+		return Number.isSafeInteger(delay) ? delay : undefined;
+	}
+	if (!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(text)) return undefined;
+	const at = Date.parse(text.includes(',') ? text : `${text} GMT`);
+	return Number.isFinite(at) ? Math.max(0, at - Date.now()) : undefined;
+}
+
+/**
+ * Hub's answer turned into what `request()` gives for a direct call: the body
+ * on a 2xx, an `ApiError` with Shopify's status otherwise, so the 401 renewal,
+ * the 429 handler and replay safety work the same either way.
+ */
+async function relayGraphql<T>(
+	relay: ShopifyRelay,
+	input: { host: string; accessToken: string; body: Record<string, unknown> },
+): Promise<T> {
+	const url = `https://${input.host}${graphqlUrl(input.host)}`;
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), SHOPIFY_RELAY_TIMEOUT_MS);
+	let response: Response;
+	// unknown: Hub's answer is untyped JSON until the envelope schema reads it.
+	let payload: unknown;
+	try {
+		response = await fetch(
+			`${relay.hub.apiUrl.replace(/\/+$/, '')}${SHOPIFY_RELAY_PATH}`,
+			{
+				method: 'POST',
+				headers: {
+					'content-type': 'application/json',
+					authorization: `Bearer ${relay.hub.projectApiKey}`,
+					'x-shopify-access-token': input.accessToken,
+					...(relay.hub.instanceKey
+						? { 'x-corsair-instance-key': relay.hub.instanceKey }
+						: {}),
+					...(relay.hub.multiAccount
+						? { 'x-corsair-capabilities': 'multi-account' }
+						: {}),
+				},
+				body: JSON.stringify({
+					tenantId: relay.tenantId,
+					shop: input.host,
+					apiVersion: SHOPIFY_API_VERSION,
+					...input.body,
+				}),
+				signal: controller.signal,
+			},
+		);
+		const text = await response.text();
+		try {
+			payload = text ? (JSON.parse(text) as unknown) : null;
+		} catch {
+			throw new ShopifyAPIError(
+				`Corsair Hub answered the Shopify call with something other than JSON (HTTP ${response.status}). Check the Hub API URL.`,
+				// Hub's (or a proxy's) 401 isn't Shopify refusing the store
+				// token, so it must not trigger a token renewal.
+				{ status: response.status === 401 ? undefined : response.status },
+			);
+		}
+	} catch (error) {
+		if (controller.signal.aborted) {
+			throw new ShopifyAPIError(
+				`Corsair Hub did not answer the Shopify call within ${Math.round(SHOPIFY_RELAY_TIMEOUT_MS / 1000)} seconds.`,
+				{ transportFailure: true },
+			);
+		}
+		throw error;
+	} finally {
+		clearTimeout(timer);
+	}
+
+	if (response.status !== 200) {
+		// Hub refused before reaching Shopify: the store isn't connected (a
+		// reconnect), a bad project key, Shopify unreachable.
+		const hubBody =
+			typeof payload === 'object' && payload !== null
+				? (payload as Record<string, unknown>)
+				: {};
+		const text = (value: unknown) =>
+			typeof value === 'string' && value.trim() ? value.trim() : null;
+		if (hubBody.errorType === 'reconnect_required') {
+			throw new ReconnectRequiredError({
+				message: text(hubBody.error) ?? undefined,
+				connectUrl: text(hubBody.connectUrl),
+				plugin: text(hubBody.plugin),
+				tenantId: text(hubBody.tenantId),
+				reason: text(hubBody.reason) ?? undefined,
+			});
+		}
+		throw new ShopifyAPIError(
+			`Corsair Hub refused the Shopify call (HTTP ${response.status}): ${text(hubBody.error) ?? 'no reason given'}`,
+			{
+				// A 401 here is Hub refusing the project key, not Shopify
+				// refusing the store token, so it must not trigger a token renewal.
+				status: response.status === 401 ? undefined : response.status,
+				code: text(hubBody.code) ?? undefined,
+				transportFailure: response.status === 502 || response.status === 504,
+			},
+		);
+	}
+	const envelope = RelayEnvelopeSchema.safeParse(payload);
+	if (!envelope.success) {
+		throw new ShopifyAPIError(
+			'Corsair Hub answered the Shopify call in an unexpected shape.',
+			{ status: response.status },
+		);
+	}
+	const { status, body, retryAfter } = envelope.data;
+	if (status >= 200 && status < 300) return body as T;
+	const delayMs = retryAfterMs(retryAfter);
+	throw new ApiError(
+		{ method: 'POST', url },
+		{ url, ok: false, status, statusText: '', body },
+		`Shopify returned HTTP ${status}`,
+		delayMs === undefined ? undefined : { retryAfter: delayMs },
+	);
+}
+
 export async function makeShopifyGraphqlRequest<T>(input: {
 	shopDomain: string;
 	accessToken: string;
@@ -144,6 +351,8 @@ export async function makeShopifyGraphqlRequest<T>(input: {
 	 * succeeds; this is where a warning about the nulled fields goes.
 	 */
 	onPartial?: (message: string) => void;
+	/** One click: send the call through Hub instead of to Shopify. */
+	relay?: ShopifyRelay;
 }): Promise<ShopifyGraphqlResult<T>> {
 	const host = normaliseShopDomain(input.shopDomain);
 
@@ -184,10 +393,19 @@ export async function makeShopifyGraphqlRequest<T>(input: {
 
 	let raw: GraphqlEnvelope<T>;
 	try {
-		raw = await request<GraphqlEnvelope<T>>(config, requestOptions, {
-			rateLimitConfig,
-		});
+		raw = input.relay
+			? await relayGraphql<GraphqlEnvelope<T>>(input.relay, {
+					host,
+					accessToken: input.accessToken,
+					body: requestOptions.body as Record<string, unknown>,
+				})
+			: await request<GraphqlEnvelope<T>>(config, requestOptions, {
+					rateLimitConfig,
+				});
 	} catch (error) {
+		// Hub says the store is no longer connected: the caller needs the
+		// reconnect link it carries, not a transport failure.
+		if (error instanceof ReconnectRequiredError) throw error;
 		throw toShopifyError(error, input.replaySafe ?? false);
 	}
 

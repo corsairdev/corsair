@@ -31,14 +31,19 @@ export type ShopifyCredentials = {
  */
 export async function resolveShopDomain(
 	ctx: { keys: { get_shop_domain: () => Promise<string | null | undefined> } },
-	options: { shopDomain?: string } = {},
+	options: { shopDomain?: string; authType?: string } = {},
+	authType = options.authType ?? 'api_key',
 ): Promise<string> {
-	const shopDomain =
-		options.shopDomain?.trim() || (await ctx.keys.get_shop_domain());
+	// Managed: the store came with the connect and the token belongs to it, so
+	// a `shopDomain` option never picks the host (it would send this store's
+	// token to another store).
+	const fromOptions =
+		authType === 'managed' ? undefined : options.shopDomain?.trim();
+	const shopDomain = fromOptions || (await ctx.keys.get_shop_domain());
 	if (!shopDomain) {
 		// The token alone is not usable: every request URL is built from the
 		// shop host, so a missing domain would become a request to `https://`.
-		throw new AuthMissingError('shopify', 'api_key');
+		throw new AuthMissingError('shopify', authType);
 	}
 	return shopDomain.trim();
 }
@@ -53,7 +58,7 @@ export async function resolveShopifyCredentials(
 	options: { key?: string; shopDomain?: string } = {},
 ): Promise<ShopifyCredentials> {
 	const accessToken = options.key?.trim() || (await ctx.keys.get_api_key());
-	const shopDomain = await resolveShopDomain(ctx, options);
+	const shopDomain = await resolveShopDomain(ctx, options, ctx.authType);
 
 	if (!accessToken) {
 		throw new AuthMissingError('shopify', ctx.authType ?? 'api_key');

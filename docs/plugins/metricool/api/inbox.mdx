@@ -1,0 +1,1059 @@
+---
+title: "Metricool API: Inbox"
+sidebarTitle: "Inbox"
+description: "Metricool API reference for Inbox: 16 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`inbox.addNote`
+
+Add an internal note on a person in the inbox. Teammates named in it are told.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.inbox.addNote({ blogId: 123456, content: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `participantScreenName` | `string` | No | — |
+| `participantAccountId` | `string \| number` | No | — |
+| `provider` | `string` | No | — |
+| `content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  contextBlogId?: string | number | null,
+  participantScreenName?: string | number | null,
+  participantAccountId?: string | number | null,
+  provider?: string | number | null,
+  userId?: string | number | null,
+  agencyId?: string | number | null,
+  agencyUserId?: string | number | null,
+  userName?: string | number | null,
+  created?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  content?: string | number | null,
+  updatedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updated?: boolean | number | string | null,
+  deletedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  profilePicture?: string | number | null,
+  mentions?: {
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    agencyUserId?: string | number | null,
+    name?: string | number | null,
+    deleted?: boolean | number | string | null
+  }[] | null,
+  mentionId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkCommentAccess
+
+`inbox.checkCommentAccess`
+
+See whether the connected account lets Metricool read and write comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.inbox.checkCommentAccess({ blogId: 123456, provider: 'instagram' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | Network in lower case, such as instagram or facebook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  missingScopes?: (string | number)[] | null,
+  allowAccessToMessages?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkMessageAccess
+
+`inbox.checkMessageAccess`
+
+See whether the connected account lets Metricool read and send messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.inbox.checkMessageAccess({ blogId: 123456, provider: 'instagram' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | Provider where you want to verify authorization. Example: INSTAGRAM, TWITTER,... |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  missingScopes?: (string | number)[] | null,
+  allowAccessToMessages?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteComment
+
+`inbox.deleteComment`
+
+Delete a comment from the network.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.inbox.deleteComment({ blogId: 123456, provider: 'instagram', commentId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | Network in lower case, such as instagram or facebook. |
+| `commentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteNote
+
+`inbox.deleteNote`
+
+Delete an internal note from the inbox.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.inbox.deleteNote({ noteId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | Id of the note. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteReviewReply
+
+`inbox.deleteReviewReply`
+
+Delete the reply to a review from the network.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.inbox.deleteReviewReply({ blogId: 123456, provider: 'instagram', reviewId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | — |
+| `reviewId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`inbox.listComments`
+
+List comments on the posts of a network.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.inbox.listComments({ blogId: 123456, provider: 'instagram' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | Network in lower case, such as instagram or facebook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  self?: string | number | null,
+  provider?: string | number | null,
+  status?: string | number | null,
+  creationDate?: string | number | null,
+  lastUpdateTime?: string | number | null,
+  lastReadTime?: string | number | null,
+  participants?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    imageProfileUrl?: string | number | null
+  }[] | null,
+  root?: {
+    element?: {
+      id?: string | number | null,
+      owner?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        email?: string | number | null,
+        imageProfileUrl?: string | number | null
+      } | null,
+      link?: string | number | null,
+      text?: string | number | null,
+      mediaUrls?: (string | number)[] | null,
+      commentCount?: number | string | null,
+      reactionCount?: number | string | null,
+      properties?: Record<string, JsonValue> | null
+    } | null,
+    id?: string | number | null,
+    creationDate?: string | number | null,
+    owner?: string | number | null,
+    text?: string | number | null,
+    mediaUrl?: string | number | null,
+    properties?: Record<string, JsonValue> | null,
+    comments?: {
+      parentId?: string | number | null,
+      id?: string | number | null,
+      creationDate?: string | number | null,
+      owner?: string | number | null,
+      text?: string | number | null,
+      mediaUrl?: string | number | null,
+      properties?: Record<string, JsonValue> | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConversations
+
+`inbox.listConversations`
+
+List private message conversations of a network, with their messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.inbox.listConversations({ blogId: 123456, provider: 'instagram' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | Network in lower case, such as instagram or facebook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  self?: string | number | null,
+  provider?: string | number | null,
+  status?: string | number | null,
+  creationDate?: string | number | null,
+  lastUpdateTime?: string | number | null,
+  lastReadTime?: string | number | null,
+  participants?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    imageProfileUrl?: string | number | null
+  }[] | null,
+  messages?: {
+    id?: string | number | null,
+    from?: string | number | null,
+    to?: string | number | null,
+    text?: string | number | null,
+    publicationDateTime?: string | number | null,
+    attachments?: (string | number)[] | null,
+    properties?: Record<string, JsonValue> | null,
+    status?: string | number | null
+  }[] | null,
+  historyUnavailable?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMentionable
+
+`inbox.listMentionable`
+
+List the people who can be named in an inbox note.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.inbox.listMentionable({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  mentionId?: string | number | null,
+  userId?: string | number | null,
+  agencyId?: string | number | null,
+  agencyUserId?: string | number | null,
+  label?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  profilePicture?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`inbox.listNotes`
+
+List the internal notes on people in the inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.inbox.listNotes({ blogId: 123456, provider: 'instagram' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `participantScreenNames` | `string[]` | No | — |
+| `participantAccountIds` | `(string \| number)[]` | No | — |
+| `provider` | `string` | Yes | Network in lower case, such as instagram or facebook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  contextBlogId?: string | number | null,
+  participantScreenName?: string | number | null,
+  participantAccountId?: string | number | null,
+  provider?: string | number | null,
+  userId?: string | number | null,
+  agencyId?: string | number | null,
+  agencyUserId?: string | number | null,
+  userName?: string | number | null,
+  created?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  content?: string | number | null,
+  updatedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updated?: boolean | number | string | null,
+  deletedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  profilePicture?: string | number | null,
+  mentions?: {
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    agencyUserId?: string | number | null,
+    name?: string | number | null,
+    deleted?: boolean | number | string | null
+  }[] | null,
+  mentionId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReviews
+
+`inbox.listReviews`
+
+List the reviews in the inbox of a network.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.inbox.listReviews({ blogId: 123456, provider: 'instagram' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | Network in lower case, such as instagram or facebook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  providerId?: string | number | null,
+  self?: string | number | null,
+  provider?: string | number | null,
+  status?: string | number | null,
+  creationDate?: string | number | null,
+  lastUpdateTime?: string | number | null,
+  lastReadTime?: string | number | null,
+  participants?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    imageProfileUrl?: string | number | null
+  }[] | null,
+  message?: string | number | null,
+  stars?: number | string | null,
+  reply?: {
+    comment?: string | number | null,
+    updateTime?: string | number | null
+  } | null,
+  element?: {
+    id?: string | number | null,
+    url?: string | number | null,
+    description?: string | number | null,
+    properties?: Record<string, JsonValue> | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replyToComment
+
+`inbox.replyToComment`
+
+Publish a comment on a post, or a reply to a comment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.inbox.replyToComment({ blogId: 123456, provider: 'instagram', objectId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | — |
+| `objectId` | `string \| number` | Yes | — |
+| `text` | `string` | No | — |
+| `attachment` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replyToReview
+
+`inbox.replyToReview`
+
+Publish a reply to a review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.inbox.replyToReview({ blogId: 123456, provider: 'instagram', reviewId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | — |
+| `reviewId` | `string \| number` | Yes | — |
+| `text` | `string` | No | — |
+| `attachment` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`inbox.sendMessage`
+
+Send a private message in a conversation, from the connected account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.inbox.sendMessage({
+	blogId: 123456,
+	provider: 'instagram',
+	conversationId: 'abc123',
+	recipient: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | — |
+| `conversationId` | `string \| number` | Yes | — |
+| `recipient` | `string` | Yes | — |
+| `text` | `string` | No | — |
+| `attachment` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setStatus
+
+`inbox.setStatus`
+
+Mark a conversation, comment thread or review as open or done.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.inbox.setStatus({
+	blogId: 123456,
+	provider: 'instagram',
+	conversationType: 'example',
+	conversationId: 'abc123',
+	status: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `provider` | `string` | Yes | — |
+| `conversationType` | `string` | Yes | — |
+| `conversationId` | `string \| number` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNote
+
+`inbox.updateNote`
+
+Change an internal note in the inbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.inbox.updateNote({ noteId: 25, blogId: 123456, content: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | Id of the note. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `participantScreenName` | `string` | No | — |
+| `participantAccountId` | `string \| number` | No | — |
+| `provider` | `string` | No | — |
+| `content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  contextBlogId?: string | number | null,
+  participantScreenName?: string | number | null,
+  participantAccountId?: string | number | null,
+  provider?: string | number | null,
+  userId?: string | number | null,
+  agencyId?: string | number | null,
+  agencyUserId?: string | number | null,
+  userName?: string | number | null,
+  created?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  content?: string | number | null,
+  updatedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updated?: boolean | number | string | null,
+  deletedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  profilePicture?: string | number | null,
+  mentions?: {
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    agencyUserId?: string | number | null,
+    name?: string | number | null,
+    deleted?: boolean | number | string | null
+  }[] | null,
+  mentionId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

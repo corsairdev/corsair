@@ -1,0 +1,239 @@
+displayName: Buttondown
+domain: buttondown.com
+description: "Manage newsletter subscribers, draft and publish emails, organise tags and track signed events."
+category: email
+readmeAuthLine: "Store a Buttondown API key for each tenant or account before its first call."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: Buttondown API key }
+  check:
+    op: subscribers.list
+overviewNote: |
+  Create a newsletter API key under **Settings → API**. The connection check reads one page of subscribers. Calls use the newsletter associated with the key. The public newsletter archive omits authorization. The service ping requires a key. Read each list with its page parameters. Supply JSON changes in `body`. Creating a subscriber may send a confirmation. Publishing, scheduling and sending emails can notify real recipients or trigger billing.
+
+  Hub can register a signed receiver for newsletter events. For manual setup, create a webhook in Buttondown with a unique signing key and store it as `webhook_signature` on the selected account. Only the default tenant without an explicit account can fall back to `webhookSecret`. Require the exact raw request body. Buttondown does not sign a delivery timestamp. Deduplicate by event ID when available. The event handler omits subscriber details and returns the event type and opaque references. See [webhook delivery](https://docs.buttondown.com/api-webhooks-introduction).
+
+  Coupon and price lists require paid subscriptions configured with Stripe. Some accounts cannot create tags. The documented advertising slot list returned HTTP 405 on the live API, so only the slot update is exposed.
+
+  See the [Buttondown API reference](https://docs.buttondown.com/openapi.json).
+
+  When posting a [comment](https://docs.buttondown.com/api-comment-create), provide the email’s `email_id` or the parent comment’s `parent_id` for a reply. Use IDs from `attachments.list` for [email attachments](https://docs.buttondown.com/api-emails-update).
+
+  Manage Hub receivers through Hub. When Hub is configured, `webhooks.remove` refuses direct removal unless the application lists the receiver ID in `manualWebhookIds`. List only receivers that you manage outside Hub. Deleting a Hub receiver elsewhere leaves its registration stale and can interrupt delivery. Reconnecting cannot recover missed events.
+
+  Automatic registration refuses to take over a webhook with the same URL. Keep the vendor ID and finish any pending removal before registering a replacement. If registration is interrupted, check Buttondown for both active and inactive receivers at that exact URL. If you lost the signing secret, remove the orphaned receiver before retrying.
+
+examples:
+  read:
+    path: subscribers.list
+    title: "List Subscribers."
+    args: {"page":1}
+apiNotes:
+  comments.create: |
+    Include at least one target in `body`. Use `email_id` to comment on an email or `parent_id` to reply to a comment. Both accept a plain UUID. You can also prefix a UUID or lowercase ULID with `em_` for an email or `com_` for a parent comment.
+  webhooks.remove: |
+    Remove Hub-managed receivers through Hub. On a client configured with Hub, direct deletion is restricted to receiver IDs listed in the plugin’s `manualWebhookIds` option. Verify ownership in Buttondown before adding an ID.
+apiExamples:
+  accounts.me:
+    args: {}
+  advertisingUnits.list:
+    args: {"page":1}
+  advertisingUnits.create:
+    args: {"body":{"title":"News"}}
+  advertisingUnits.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"title":"News"}}
+  advertisingUnits.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  advertisingSlots.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"content":"weekly"}}
+  attachments.list:
+    args: {"page_size":1,"page":1}
+  attachments.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  attachments.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  automations.list:
+    args: {"page":1}
+  automations.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  automations.analytics:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  books.create:
+    args: {"body":{"title":"News"}}
+  books.list:
+    args: {"page":1}
+  books.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  books.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"title":"News"}}
+  books.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  bulkActions.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  comments.create:
+    args: {"body":{"text":"Thanks for the update.","email_id":"612f5150-0652-4036-af81-ce72e5a17c10"}}
+  comments.list:
+    args: {"page":1}
+  comments.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  comments.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"status":"active"}}
+  comments.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  coupons.list:
+    args: {"page":1}
+  emails.create:
+    args: {"body":{"subject":"News"}}
+  emails.list:
+    args: {"page":1}
+  emails.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"attachments":["att_01h8xg4j3k2m1n0p9q8r7s6t5v"]}}
+  emails.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  emails.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  emails.history:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","field":"weekly","page":1,"page_size":1}
+  emails.historyBody:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","history_id":1}
+  emails.analytics:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  emails.renders:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","target":"email"}
+  emails.publish:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"attachments":["att_01h8xg4j3k2m1n0p9q8r7s6t5v"]}}
+  events.list:
+    args: {"page_size":1,"page":1}
+  events.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  exports.list:
+    args: {"page":1}
+  exports.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  externalFeeds.list:
+    args: {"page":1}
+  externalFeeds.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  feeds.items:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","page":1}
+  forms.create:
+    args: {"body":{"title":"News","slug":"weekly"}}
+  forms.list:
+    args: {"page":1}
+  forms.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  forms.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"title":"News"}}
+  forms.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  images.list:
+    args: {"page":1,"page_size":1}
+  images.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"metadata":{}}}
+  images.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  imports.list:
+    args: {"page":1}
+  imports.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  newsletters.list:
+    args: {"page":1}
+  newsletters.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  newsletters.sendingDomain:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  newsletters.hostingDomain:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  notes.create:
+    args: {"body":{"body":"weekly","model_type":"automation","model_id":"612f5150-0652-4036-af81-ce72e5a17c10"}}
+  notes.list:
+    args: {"page":1}
+  notes.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  service.ping:
+    args: {}
+  prices.list:
+    args: {"page":1}
+  archives.list:
+    args: {"username":"weekly","page":1}
+  segments.create:
+    args: {"body":{"name":"Executives","filters":{"filters":[{"field":"subscriber.metadata.role","operator":"equals","value":"executive"}],"groups":[],"predicate":"and"}}}
+  segments.list:
+    args: {"page":1}
+  segments.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  segments.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"name":"News"}}
+  segments.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  snippets.create:
+    args: {"body":{"identifier":"weekly","name":"News"}}
+  snippets.list:
+    args: {"page":1}
+  snippets.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  snippets.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"name":"News"}}
+  snippets.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  subscribers.create:
+    args: {"body":{"email_address":"reader@example.org"}}
+  subscribers.list:
+    args: {"page":1}
+  subscribers.get:
+    args: {"id_or_email":"reader@example.org"}
+  subscribers.remove:
+    args: {"id_or_email":"reader@example.org"}
+  subscribers.update:
+    args: {"id_or_email":"reader@example.org","body":{"type":"blocked"}}
+  subscribers.sendEmail:
+    args: {"id_or_email":"reader@example.org","email_id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  subscribers.referrals:
+    args: {"id_or_email":"reader@example.org","page":1}
+  subscribers.automations:
+    args: {"id_or_email":"reader@example.org","page":1}
+  subscribers.updateAutomation:
+    args: {"id_or_email":"reader@example.org","automation_attempt_id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"status":"skipped"}}
+  surveyResponses.list:
+    args: {"page":1}
+  surveyResponses.create:
+    args: {"body":{"subscriber_id":"612f5150-0652-4036-af81-ce72e5a17c10","survey_id":"612f5150-0652-4036-af81-ce72e5a17c10","email_id":"612f5150-0652-4036-af81-ce72e5a17c10","answer":1}}
+  surveyResponses.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"text":"weekly"}}
+  surveys.create:
+    args: {"body":{"identifier":"weekly","question":"weekly","answers":["weekly"]}}
+  surveys.list:
+    args: {"page":1}
+  surveys.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  surveys.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"notes":"weekly"}}
+  surveys.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  tags.create:
+    args: {"body":{"name":"News","color":"#ff9900"}}
+  tags.list:
+    args: {"page_size":1,"page":1}
+  tags.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  tags.update:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","body":{"name":"News"}}
+  tags.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  tags.analytics:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  users.list:
+    args: {"page":1}
+  users.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  webhooks.list:
+    args: {"page":1}
+  webhooks.get:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  webhooks.remove:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}
+  webhooks.attempts:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10","page":1}
+  webhooks.test:
+    args: {"id":"612f5150-0652-4036-af81-ce72e5a17c10"}

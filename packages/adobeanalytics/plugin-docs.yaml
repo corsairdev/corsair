@@ -1,0 +1,619 @@
+displayName: Adobe Analytics
+domain: adobe.com
+description: Run Adobe Analytics reports and manage segments, calculated metrics, projects, date ranges, annotations and report suites.
+category: analytics
+docsUrl: https://developer.adobe.com/analytics-apis/docs/2.0/
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: In the Adobe Developer Console, create a project, add the Adobe Analytics API with an OAuth Web App credential and your Corsair redirect URL, and copy the client
+    ID and client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for adobeanalytics. Until both are enabled, use your own OAuth app.
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+    api_key:
+      required: true
+      label: Client secret
+    company_id:
+      needed_for: sign-ins that reach more than one company
+      label: Global company ID
+    scopes:
+      needed_for: credentials with other scopes than the usual ones
+      label: Scopes
+  check:
+    op: account.listCompanies
+overviewNote: 'You need a project of your own in the [Adobe Developer Console](https://developer.adobe.com/console) with the **Adobe Analytics** API. A product admin has to
+  make you a developer in an Analytics product profile first.
+
+
+  - **Server-to-server**: add an OAuth Server-to-Server credential, and put it in an Analytics product profile. Copy its client ID and client secret. This works without a person
+  signing in. What it creates belongs to its technical account, and people see it only once it is shared with them.
+
+  - **Your own sign-in**: add an OAuth Web App credential with the redirect URL from Corsair. Calls then see what you see in Analytics.
+
+
+  Adobe wants the company and its organization on every call. The plugin looks both up. When a sign-in reaches several companies, take the `globalCompanyId` of one from `account.listCompanies`
+  and save it as the company ID.
+
+
+  Start with `reportSuites.list`. A report suite holds the data of a site or an app, and its `rsid` goes into most calls. `dimensions.list` and `metrics.list` show what it
+  can report.
+
+
+  **Reports are cut into pages.** `reports.run` returns 50 rows unless `settings.limit` says more, and `totalElements` tells how many there are. Other lists that have a `limit`
+  return 10 results a page unless you set it. An answer from the first page is not an answer about everything. The Data Warehouse lists have no further pages: narrow the dates
+  or raise the limit.
+
+
+  **A report can miss a column** when the sign-in may not read a metric, or the report suite does not have it. The reply then has a `note` that names the column. An empty table
+  can also mean a wrong segment or a mistyped item.
+
+
+  Dates are in the time zone of the report suite, and the end of a period is not included: January is `2026-01-01T00:00:00/2026-02-01T00:00:00`. For a breakdown, add a `breakdown`
+  filter to `metricFilters` with the `itemId` of a row, and name that filter in the metric.
+
+
+  Adobe allows 12 calls in 6 seconds for each user, and stops a call after 60 seconds.
+
+
+  `dataRepair.createJob` permanently deletes or changes collected data, and Adobe charges for it. A delete always needs a filter here. To clear a variable in every row, use
+  Adobe''s API yourself.
+
+
+  In `classifications.importRows`, an empty value without the action `delete-field` would empty the whole column for every key, so it is refused unless `clearColumn` is true.
+
+
+  Scopes for an OAuth application: `openid`, `AdobeID`, `read_organizations`, `additional_info.projectedProductContext`, `additional_info.job_function`, `offline_access`.'
+examples:
+  read:
+    path: account.listCompanies
+    title: List the Adobe organizations and Analytics companies this sign-in can reach
+    args: {}
+  write:
+    path: segments.create
+    title: Create a segment
+    args:
+      body:
+        name: Mobile visits
+        rsid: examplersid
+        definition:
+          container:
+            func: container
+            pred:
+              str: ''
+              val:
+                func: attr
+                name: variables/evar7
+              func: streq
+              description: Custom Conversion 7
+            context: hits
+          func: segment
+          version:
+          - 1
+          - 0
+          - 0
+apiExamples:
+  users.list:
+    args:
+      limit: 50
+      page: 0
+  usageLogs.list:
+    args:
+      startDate: '2026-01-01T00:00:00-07:00'
+      endDate: '2026-02-01T00:00:00-07:00'
+      limit: 50
+      page: 0
+      rsid: examplersid
+  reports.run:
+    args:
+      body:
+        rsid: examplersid
+        globalFilters:
+        - type: dateRange
+          dateRange: 2026-01-01T00:00:00.000/2026-02-01T00:00:00.000
+        metricContainer:
+          metrics:
+          - columnId: visits-period1
+            id: metrics/visits
+            sort: desc
+          - columnId: visits-period2
+            id: metrics/pageviews
+            sort: desc
+        dimension: variables/page
+        settings:
+          limit: 10
+          page: 0
+  reports.runRealtime:
+    args:
+      body:
+        rsid: examplersid
+        globalFilters:
+        - type: dateRange
+          dateRangeRelative: 30 minutes ago/10 minutes ago
+        metricContainer:
+          metrics:
+          - columnId: '0'
+            id: metrics/occurrences
+        dimensions:
+        - id: variables/daterangeminute
+          dimensionColumnId: '0'
+        settings:
+          realTimeMinuteGranularity: 10
+          limit: 20
+  reports.listTopItems:
+    args:
+      rsid: examplersid
+      dimension: variables/page
+      limit: 50
+      page: 0
+      dateRange: 2026-01-01/2026-01-31
+  dimensions.list:
+    args:
+      rsid: examplersid
+  dimensions.get:
+    args:
+      id: evar1
+      rsid: examplersid
+  metrics.list:
+    args:
+      rsid: examplersid
+  metrics.get:
+    args:
+      id: pageviews
+      rsid: examplersid
+  segments.list:
+    args:
+      limit: 50
+      page: 0
+  segments.get:
+    args:
+      id: s300_5f0c1e2b
+      expansion:
+      - definition
+  segments.create:
+    args:
+      body:
+        name: Mobile visits
+        rsid: examplersid
+        definition:
+          container:
+            func: container
+            pred:
+              str: ''
+              val:
+                func: attr
+                name: variables/evar7
+              func: streq
+              description: Custom Conversion 7
+            context: hits
+          func: segment
+          version:
+          - 1
+          - 0
+          - 0
+  segments.update:
+    args:
+      id: example-id
+      body:
+        name: Different name
+  segments.replaceDefinition:
+    args:
+      id: example-id
+      body:
+        definition:
+          container:
+            func: container
+            pred:
+              str: ''
+              val:
+                func: attr
+                name: variables/evar7
+              func: streq
+              description: Custom Conversion 7
+            context: hits
+          func: segment
+          version:
+          - 1
+          - 0
+          - 0
+  segments.delete:
+    args:
+      id: example-id
+  segments.validate:
+    args:
+      rsid: examplersid
+      body:
+        container:
+          func: container
+          pred:
+            str: ''
+            val:
+              func: attr
+              name: variables/evar7
+            func: streq
+            description: Custom Conversion 7
+          context: hits
+        func: segment
+        version:
+        - 1
+        - 0
+        - 0
+  calculatedMetrics.list:
+    args:
+      limit: 50
+      page: 0
+  calculatedMetrics.get:
+    args:
+      id: cm300_5f0c1e2b
+      expansion:
+      - definition
+  calculatedMetrics.create:
+    args:
+      body:
+        name: Visits less reloads
+        rsid: examplersid
+        definition:
+          formula:
+            func: subtract
+            col2:
+              func: metric
+              name: metrics/reloads
+            col1:
+              func: metric
+              name: metrics/occurrences
+          func: calc-metric
+          version:
+          - 1
+          - 0
+          - 0
+  calculatedMetrics.update:
+    args:
+      id: example-id
+      body:
+        name: Different name
+  calculatedMetrics.replaceDefinition:
+    args:
+      id: example-id
+      body:
+        definition:
+          formula:
+            func: subtract
+            col2:
+              func: metric
+              name: metrics/reloads
+            col1:
+              func: metric
+              name: metrics/occurrences
+          func: calc-metric
+          version:
+          - 1
+          - 0
+          - 0
+  calculatedMetrics.delete:
+    args:
+      id: example-id
+  calculatedMetrics.validate:
+    args:
+      body:
+        rsid: examplersid
+        definition:
+          formula:
+            func: subtract
+            col2:
+              func: metric
+              name: metrics/reloads
+            col1:
+              func: metric
+              name: metrics/occurrences
+          func: calc-metric
+          version:
+          - 1
+          - 0
+          - 0
+  calculatedMetrics.getFunction:
+    args:
+      id: add
+  projects.list:
+    args:
+      limit: 50
+      page: 0
+  projects.get:
+    args:
+      id: cdd751
+      expansion:
+      - definition
+  projects.create:
+    args:
+      body:
+        name: Weekly traffic
+        rsid: examplersid
+        definition:
+          version: '30'
+          device: desktop
+          workspaces: []
+  projects.update:
+    args:
+      id: example-id
+      body:
+        name: Different name
+  projects.replaceDefinition:
+    args:
+      id: example-id
+      body:
+        definition:
+          version: '30'
+          device: desktop
+          workspaces: []
+  projects.delete:
+    args:
+      id: example-id
+  projects.validate:
+    args:
+      rsid: examplersid
+      body:
+        project:
+          name: Weekly traffic
+          rsid: examplersid
+          definition:
+            version: '30'
+            device: desktop
+            workspaces: []
+  dateRanges.list:
+    args:
+      limit: 50
+      page: 0
+  dateRanges.get:
+    args:
+      id: '839455'
+      expansion:
+      - definition
+  dateRanges.create:
+    args:
+      body:
+        name: Two months ago
+        description: Description
+        definition: tm-2m/tm-1m
+  dateRanges.update:
+    args:
+      id: example-id
+      body:
+        name: New name
+        description: New description
+        definition: tm/tm+1m
+  dateRanges.delete:
+    args:
+      id: example-id
+  annotations.list:
+    args:
+      limit: 50
+      page: 0
+  annotations.get:
+    args:
+      id: 62437d
+  annotations.create:
+    args:
+      body:
+        name: Example annotation
+        rsid: examplersid
+        dateRange: 2026-02-14T00:00:00/2026-02-14T23:59:59
+        color: STANDARD1
+  annotations.update:
+    args:
+      id: example-id
+      body:
+        name: Different annotation name
+  annotations.delete:
+    args:
+      id: example-id
+  reportSuites.list:
+    args:
+      limit: 50
+      page: 0
+  reportSuites.get:
+    args:
+      rsid: examplersid
+      expansion:
+      - currency
+  reportSuites.listMarketingChannels:
+    args:
+      body:
+        rsidList:
+        - examplersid
+  virtualReportSuites.list:
+    args:
+      limit: 50
+      page: 0
+  virtualReportSuites.get:
+    args:
+      id: vrs_12345
+  virtualReportSuites.validate:
+    args:
+      body:
+        name: Example VRS
+        parentRsid: examplersid
+        segmentList:
+        - seg_001
+        - seg_002
+        description: Example virtual report suite
+  virtualReportSuites.create:
+    args:
+      body:
+        name: Example VRS
+        parentRsid: examplersid
+        segmentList:
+        - seg_001
+        - seg_002
+        description: Example virtual report suite
+  virtualReportSuites.update:
+    args:
+      id: example-id
+      body:
+        name: Mobile only
+  virtualReportSuites.delete:
+    args:
+      id: example-id
+  tags.list:
+    args:
+      limit: 50
+      page: 0
+  tags.get:
+    args:
+      id: 38945
+  tags.listForComponent:
+    args:
+      componentId: bookmark1
+      componentType: bookmark
+  tags.findComponents:
+    args:
+      tagNames: Sales,Marketing
+      componentType: segment
+  tags.create:
+    args:
+      body:
+      - name: example-tag
+        description: Example
+  tags.replaceForComponents:
+    args:
+      body:
+      - componentType: segment
+        componentId: example-segment-id
+        tags:
+        - name: example-tag
+  tags.removeFromComponents:
+    args:
+      componentIds:
+      - example-segment-id
+      componentType: segment
+  tags.delete:
+    args:
+      id: '999999999'
+  shares.list:
+    args:
+      limit: 50
+      page: 0
+  shares.get:
+    args:
+      id: 11439
+  shares.listSharedWithMe:
+    args:
+      componentType: calculatedMetric
+  shares.listForComponents:
+    args:
+      limit: 50
+      page: 0
+      body:
+        componentType: segment
+        componentIds:
+        - '92845'
+  shares.create:
+    args:
+      body:
+        componentId: example-segment-id
+        componentType: segment
+        shareToId: 999999999
+        shareToType: user
+  shares.replaceForComponents:
+    args:
+      body:
+      - componentType: segment
+        componentId: example-segment-id
+        shares:
+        - shareToId: 999999999
+          shareToType: user
+  shares.delete:
+    args:
+      id: '999999999'
+  dataWarehouse.listRequests:
+    args:
+      limit: 50
+      rsid: examplersid
+  dataWarehouse.getRequest:
+    args:
+      UUID: 44444444-3333-2222-1111-000000000000
+  dataWarehouse.listReports:
+    args:
+      limit: 50
+      scheduledRequestUUID: 44444444-3333-2222-1111-000000000000
+  dataWarehouse.getReport:
+    args:
+      UUID: 44444444-3333-2222-1111-000000000000
+  dataWarehouse.resendReport:
+    args:
+      UUID: example-report-uuid
+      body:
+        metadata:
+          status: resend
+  classifications.listDatasets:
+    args:
+      rsid: examplersid
+  classifications.getDataset:
+    args:
+      dataset_id: 6449b63563c1e069c6159415
+  classifications.listJobs:
+    args:
+      dataset_id: 6449b63563c1e069c6159415
+      page: 0
+  classifications.getJob:
+    args:
+      job_id: 7dafc070-afec-4a8d-8187-24f572f7d0f8
+  classifications.importRows:
+    args:
+      dataset_id: example-dataset-id
+      body:
+        dataFormat: json
+        jobName: Product names
+        data:
+        - key: example-sku
+          data:
+            Product Name: Mug
+  classifications.listExportFiles:
+    args:
+      job_id: 7dafc070-afec-4a8d-8187-24f572f7d0f8
+  dataSources.listAccounts:
+    args:
+      report_suite_id: examplersid
+  dataSources.getAccount:
+    args:
+      report_suite_id: examplersid
+      data_source_id: 621
+  dataSources.listJobs:
+    args:
+      report_suite_id: examplersid
+      data_source_id: 621
+      status: uploaded
+      page: 0
+  dataSources.getJob:
+    args:
+      report_suite_id: examplersid
+      data_source_id: 621
+      job_id: 33376779
+  dataRepair.estimate:
+    args:
+      reportSuiteId: examplersid
+      dateRangeStart: '2026-03-28'
+      dateRangeEnd: '2026-03-29'
+  dataRepair.createJob:
+    args:
+      reportSuiteId: example-development-rsid
+      validationToken: example-validation-token
+      validateOnly: true
+      dateRangeStart: '2026-01-01'
+      dateRangeEnd: '2026-01-01'
+      body:
+        variables:
+          evar107:
+            action: delete
+            filter:
+              condition: inList
+              matchValues:
+              - Fox
+              - Dog
+  dataRepair.listJobs:
+    args:
+      reportSuiteId: examplersid
+  dataRepair.getJob:
+    args:
+      reportSuiteId: examplersid
+      jobId: 24

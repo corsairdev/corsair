@@ -1,4 +1,4 @@
-import { logEventFromContext } from 'corsair/core';
+import { logEventFromContext, saveChanges } from 'corsair/core';
 import type { LinearWebhooks } from '../index';
 import type { LinearIssue } from '../schema/database';
 import { createLinearMatch, verifyLinearWebhookSignature } from './types';
@@ -54,27 +54,40 @@ export const issueCreate: LinearWebhooks['issueCreate'] = {
 		if (ctx.db.issues && event.data.id) {
 			try {
 				const data = event.data;
-				const entity = await ctx.db.issues.upsertByEntityId(data.id, {
-					...data,
-					assignee: await storedAssignee(ctx, data),
-					number: parseInt(data.identifier.split('-')[1] || '0', 10),
-					url: event.url,
-					dueDate: data.dueDate ? new Date(data.dueDate ?? '') : null,
-					startedAt: data.startedAt ? new Date(data.startedAt ?? '') : null,
-					completedAt: data.completedAt
-						? new Date(data.completedAt ?? '')
-						: null,
-					canceledAt: data.canceledAt ? new Date(data.canceledAt ?? '') : null,
-					triagedAt: data.triagedAt ? new Date(data.triagedAt ?? '') : null,
-					snoozedUntilAt: data.snoozedUntilAt
-						? new Date(data.snoozedUntilAt ?? '')
-						: null,
-					archivedAt: data.archivedAt ? new Date(data.archivedAt ?? '') : null,
-					createdAt: new Date(data.createdAt ?? ''),
-					updatedAt: new Date(data.updatedAt ?? ''),
-				});
+				const saved = await saveChanges(ctx, [
+					{
+						type: 'issues',
+						id: data.id,
+						newerBy: 'updatedAt',
+						data: {
+							...data,
+							assignee: await storedAssignee(ctx, data),
+							number: parseInt(data.identifier.split('-')[1] || '0', 10),
+							url: event.url,
+							dueDate: data.dueDate ? new Date(data.dueDate ?? '') : null,
+							startedAt: data.startedAt ? new Date(data.startedAt ?? '') : null,
+							completedAt: data.completedAt
+								? new Date(data.completedAt ?? '')
+								: null,
+							canceledAt: data.canceledAt
+								? new Date(data.canceledAt ?? '')
+								: null,
+							triagedAt: data.triagedAt ? new Date(data.triagedAt ?? '') : null,
+							snoozedUntilAt: data.snoozedUntilAt
+								? new Date(data.snoozedUntilAt ?? '')
+								: null,
+							archivedAt: data.archivedAt
+								? new Date(data.archivedAt ?? '')
+								: null,
+							createdAt: new Date(data.createdAt ?? ''),
+							updatedAt: new Date(data.updatedAt ?? ''),
+						},
+					},
+				]);
 
-				corsairEntityId = entity?.id || '';
+				if ('success' in saved)
+					console.warn('Failed to save issue to database:', saved.error);
+				else corsairEntityId = saved.corsairEntityId;
 			} catch (error) {
 				console.warn('Failed to save issue to database:', error);
 			}
@@ -130,27 +143,40 @@ export const issueUpdate: LinearWebhooks['issueUpdate'] = {
 		if (ctx.db.issues && event.data.id) {
 			try {
 				const data = event.data;
-				const entity = await ctx.db.issues.upsertByEntityId(data.id, {
-					...data,
-					assignee: await storedAssignee(ctx, data),
-					number: parseInt(data.identifier.split('-')[1] || '0', 10),
-					url: event.url,
-					dueDate: data.dueDate ? new Date(data.dueDate ?? '') : null,
-					startedAt: data.startedAt ? new Date(data.startedAt ?? '') : null,
-					completedAt: data.completedAt
-						? new Date(data.completedAt ?? '')
-						: null,
-					canceledAt: data.canceledAt ? new Date(data.canceledAt ?? '') : null,
-					triagedAt: data.triagedAt ? new Date(data.triagedAt ?? '') : null,
-					snoozedUntilAt: data.snoozedUntilAt
-						? new Date(data.snoozedUntilAt ?? '')
-						: null,
-					archivedAt: data.archivedAt ? new Date(data.archivedAt ?? '') : null,
-					createdAt: new Date(data.createdAt ?? ''),
-					updatedAt: new Date(data.updatedAt ?? ''),
-				});
+				const saved = await saveChanges(ctx, [
+					{
+						type: 'issues',
+						id: data.id,
+						newerBy: 'updatedAt',
+						data: {
+							...data,
+							assignee: await storedAssignee(ctx, data),
+							number: parseInt(data.identifier.split('-')[1] || '0', 10),
+							url: event.url,
+							dueDate: data.dueDate ? new Date(data.dueDate ?? '') : null,
+							startedAt: data.startedAt ? new Date(data.startedAt ?? '') : null,
+							completedAt: data.completedAt
+								? new Date(data.completedAt ?? '')
+								: null,
+							canceledAt: data.canceledAt
+								? new Date(data.canceledAt ?? '')
+								: null,
+							triagedAt: data.triagedAt ? new Date(data.triagedAt ?? '') : null,
+							snoozedUntilAt: data.snoozedUntilAt
+								? new Date(data.snoozedUntilAt ?? '')
+								: null,
+							archivedAt: data.archivedAt
+								? new Date(data.archivedAt ?? '')
+								: null,
+							createdAt: new Date(data.createdAt ?? ''),
+							updatedAt: new Date(data.updatedAt ?? ''),
+						},
+					},
+				]);
 
-				corsairEntityId = entity?.id || '';
+				if ('success' in saved)
+					console.warn('Failed to update issue in database:', saved.error);
+				else corsairEntityId = saved.corsairEntityId;
 			} catch (error) {
 				console.warn('Failed to update issue in database:', error);
 			}

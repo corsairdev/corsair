@@ -3,8 +3,17 @@
 # docs-examples.test.ts parses every example with its input schema.
 displayName: X (Twitter)
 domain: x.com
-description: "Read and act on X (Twitter) through the full X API v2: publish and search posts, read timelines, mentions, likes, bookmarks and followers, look up and search users, send and read Direct Messages and encrypted Chat, manage Lists, Spaces, Communities, trends, news, Community Notes, live broadcasts and media uploads, and run usage, compliance and webhook routes (259 operations)."
-overviewNote: "Connect in one of three ways. To act as an X user, sign in with OAuth 2.0 (Authorization Code with PKCE) through your own X app (authType oauth_2, the default) or through Corsair's X app on Corsair Hub (authType managed, with the default scopes only; broadcasts, calls, the developer account and the media library need your own app with X_EXTRA_SCOPES). For app-only routes and public reads, use the app's Bearer token (authType api_key). X bills every call pay-per-use: a post or a DM costs $0.015 ($0.20 for a post with a URL), each post read $0.005, each user read $0.010 and each DM event read $0.010, so keep max_results low. Following, liking and quote-posting left the self-serve tiers on 2026-04-20 and may answer 403. Access tokens last 2 hours and X rotates the refresh token on every refresh; the plugin stores the new one. Streaming endpoints (filtered, sample and firehose streams) are not included."
+description: "Read and act on X (Twitter) through the full X API v2: publish and search posts, read timelines, mentions, likes, bookmarks and followers, look up and search users, send and read Direct Messages and encrypted Chat, manage Lists, Spaces, Communities, trends, news, Community Notes, live broadcasts and media uploads, and run usage, compliance and webhook routes (248 operations)."
+# Hub's one-click X app is off (2026-12-24), so the docs and Hub lead with the person's own X app.
+recommendedAuth: oauth_2
+authInstructions:
+  managed: Not available for X. X bills each API call to the app that makes it, so connect your own X app with `oauth_2`, or use its Bearer token with `api_key`.
+connect:
+  fields:
+    api_key: { label: Bearer token }
+  check:
+    op: usage.get
+overviewNote: "Connect with your own X app, in one of two ways. To act as an X user, sign in with OAuth 2.0 (Authorization Code with PKCE, authType oauth_2, the default); broadcasts, calls, the developer account and the media library also need X_EXTRA_SCOPES. For app-only routes and public reads, use the app's Bearer token (authType api_key). Corsair doesn't offer its own X app for sign-in (authType managed). X bills every call pay-per-use: a post or a DM costs $0.015 ($0.20 for a post with a URL), each post read $0.005, each user read $0.010 and each DM event read $0.010, so keep max_results low. Following, liking and quote-posting left the self-serve tiers on 2026-04-20 and may answer 403. Access tokens last 2 hours and X rotates the refresh token on every refresh; the plugin stores the new one. Streaming endpoints (filtered, sample and firehose streams) are not included."
 examples:
   read:
     path: posts.search.recent
@@ -111,18 +120,6 @@ apiExamples:
     args: {"id": "1460323737035677698"}
   calls.leave:
     args: {"id": "1460323737035677698"}
-  calls.scheduled.cancel:
-    args: {"id": "1460323737035677698"}
-  calls.scheduled.create:
-    args: {"start_time": "2026-11-01T00:00:00Z"}
-  calls.scheduled.get:
-    args: {"id": "1460323737035677698"}
-  calls.scheduled.list:
-    args: {}
-  calls.scheduled.respond:
-    args: {"id": "1460323737035677698", "response": "accepted"}
-  calls.scheduled.update:
-    args: {"id": "1460323737035677698", "start_time": "2026-11-01T00:00:00Z"}
   chat.conversations.addKeys:
     args: {"id": "1460323737035677698", "conversation_key_version": "1460323737035677698", "conversation_participant_keys": [{"user_id": "2244994945", "encrypted_conversation_key": "1460323737035677698", "public_key_version": "1460323737035677698"}]}
   chat.conversations.archive:
@@ -333,12 +330,6 @@ apiExamples:
     args: {"text": "Shipping the new release today."}
   posts.delete:
     args: {"id": "1460323737035677698"}
-  posts.drafts.create:
-    args: {}
-  posts.drafts.delete:
-    args: {"id": "1460323737035677698"}
-  posts.drafts.list:
-    args: {}
   posts.get:
     args: {"id": "1460323737035677698"}
   posts.getMany:
@@ -397,8 +388,6 @@ apiExamples:
     args: {"query": "from:XDevelopers -is:retweet"}
   trends.byWoeid:
     args: {"woeid": 1}
-  trends.locations:
-    args: {}
   trends.personalized:
     args: {}
   usage.credits:
@@ -419,8 +408,6 @@ apiExamples:
     args: {"id": "2244994945", "tweet_id": "1460323737035677698"}
   users.bookmarks.delete:
     args: {"id": "1460323737035677698", "tweet_id": "1460323737035677698"}
-  users.bookmarks.folders.create:
-    args: {"id": "1460323737035677698", "name": "Launch week"}
   users.bookmarks.folders.list:
     args: {"id": "1460323737035677698"}
   users.bookmarks.folders.listPosts:

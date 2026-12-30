@@ -1,0 +1,414 @@
+---
+title: "SamCart API: Coupons"
+sidebarTitle: "Coupons"
+description: "SamCart API reference for Coupons: 5 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`coupons.create`
+
+Create a coupon that works at checkout right away unless enabled is false or start_date is later. Several product_ids create one coupon each with the same code; none means every product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.coupons.create({
+	code: 'AUTUMN20',
+	type: 'percentage',
+	amount: 20,
+	product_ids: ['01J4X6ZPR0DCT9GJ4X6Z0V8Q3W'],
+	end_date: '2027-01-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The code customers enter at checkout, 3 to 30 characters. |
+| `type` | `flat_rate \| percentage` | Yes | How the discount is calculated |
+| `amount` | `number` | Yes | The discount amount. For flat_rate coupons, an amount in the smallest currency unit. For percentage coupons, a whole percentage between 1 and 100. |
+| `description` | `string \| null` | No | Internal description, not shown to customers |
+| `charge_instance` | `one_time \| recurring` | No | Whether the coupon applies once or on every rebill. Defaults to one_time. |
+| `usage_type` | `unlimited \| one_time \| unique_per_email` | No | How often the coupon can be redeemed: unlimited (no restriction), one_time (a single completed checkout in total), or unique_per_email (once per customer email). Defaults to unlimited. |
+| `max_redemptions` | `number \| null` | No | For recurring coupons, the number of billing cycles the discount applies to. Null means every cycle. Only supported when charge_instance is recurring. |
+| `product_ids` | `(string \| number)[] \| null` | No | Product ids (ULIDs) the coupon is restricted to. Omit or pass an empty list to apply the coupon to every product. Maximum 100 values. |
+| `limits` | `object[] \| null` | No | The variants and prices of products in product_ids that accept the coupon, one entry per product. A product without an entry accepts it on all of its variants and prices. Omit for no limits. Maximum 100 entries. |
+| `start_date` | `string \| null` | No | When the coupon becomes redeemable, ISO 8601. Omit for immediately redeemable. |
+| `end_date` | `string \| null` | No | When the coupon stops being redeemable, ISO 8601. Omit for no expiration. |
+| `stacks_with_sale_price` | `boolean` | No | Whether the coupon also discounts a price that is on sale. False keeps it off sale prices, and needs variant and price coupons on the marketplace. Defaults to true. |
+| `enabled` | `boolean` | No | Whether the coupon is turned on. False creates it turned off: checkout refuses its code until it is turned on, and it still holds its code. Defaults to true. |
+
+<AccordionGroup>
+<Accordion title="limits full type">
+
+```text
+{
+  product_id: string | number,
+  variant_ids?: (string | number)[],
+  price_ids?: (string | number)[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | null,
+  description?: string | null,
+  type?: string | null,
+  discount_amount?: number | string | null,
+  discount_percentage?: number | string | null,
+  charge_instance?: string | null,
+  usage_type?: string | null,
+  max_redemptions?: number | string | null,
+  currency?: string | null,
+  product_id?: string | number | null,
+  variant_id?: string | number | null,
+  price_id?: string | number | null,
+  stacks_with_sale_price?: boolean | null,
+  enabled?: boolean | null,
+  archived?: boolean | null,
+  deleted_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDisabled
+
+`coupons.createDisabled`
+
+Prepare a coupon that is turned off. Checkout refuses its code until coupons.update turns it on, but the code is already taken.
+
+**Risk:** `write`
+
+```ts
+await corsair.samcart.api.coupons.createDisabled({ code: 'AUTUMN20', type: 'flat_rate', amount: 500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The code customers enter at checkout, 3 to 30 characters. |
+| `type` | `flat_rate \| percentage` | Yes | How the discount is calculated |
+| `amount` | `number` | Yes | The discount amount. For flat_rate coupons, an amount in the smallest currency unit. For percentage coupons, a whole percentage between 1 and 100. |
+| `description` | `string \| null` | No | Internal description, not shown to customers |
+| `charge_instance` | `one_time \| recurring` | No | Whether the coupon applies once or on every rebill. Defaults to one_time. |
+| `usage_type` | `unlimited \| one_time \| unique_per_email` | No | How often the coupon can be redeemed: unlimited (no restriction), one_time (a single completed checkout in total), or unique_per_email (once per customer email). Defaults to unlimited. |
+| `max_redemptions` | `number \| null` | No | For recurring coupons, the number of billing cycles the discount applies to. Null means every cycle. Only supported when charge_instance is recurring. |
+| `product_ids` | `(string \| number)[] \| null` | No | Product ids (ULIDs) the coupon is restricted to. Omit or pass an empty list to apply the coupon to every product. Maximum 100 values. |
+| `limits` | `object[] \| null` | No | The variants and prices of products in product_ids that accept the coupon, one entry per product. A product without an entry accepts it on all of its variants and prices. Omit for no limits. Maximum 100 entries. |
+| `start_date` | `string \| null` | No | When the coupon becomes redeemable, ISO 8601. Omit for immediately redeemable. |
+| `end_date` | `string \| null` | No | When the coupon stops being redeemable, ISO 8601. Omit for no expiration. |
+| `stacks_with_sale_price` | `boolean` | No | Whether the coupon also discounts a price that is on sale. False keeps it off sale prices, and needs variant and price coupons on the marketplace. Defaults to true. |
+
+<AccordionGroup>
+<Accordion title="limits full type">
+
+```text
+{
+  product_id: string | number,
+  variant_ids?: (string | number)[],
+  price_ids?: (string | number)[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | null,
+  description?: string | null,
+  type?: string | null,
+  discount_amount?: number | string | null,
+  discount_percentage?: number | string | null,
+  charge_instance?: string | null,
+  usage_type?: string | null,
+  max_redemptions?: number | string | null,
+  currency?: string | null,
+  product_id?: string | number | null,
+  variant_id?: string | number | null,
+  price_id?: string | number | null,
+  stacks_with_sale_price?: boolean | null,
+  enabled?: boolean | null,
+  archived?: boolean | null,
+  deleted_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`coupons.get`
+
+Get a single coupon by id. Soft-deleted coupons are returned with a non-null deleted_at instead of a 404, so coupon ids referenced by other resources always resolve.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.coupons.get({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `discount_amount` | `number \| string \| null` | No | — |
+| `discount_percentage` | `number \| string \| null` | No | — |
+| `charge_instance` | `string \| null` | No | — |
+| `usage_type` | `string \| null` | No | — |
+| `max_redemptions` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `product_id` | `string \| number \| null` | No | — |
+| `variant_id` | `string \| number \| null` | No | — |
+| `price_id` | `string \| number \| null` | No | — |
+| `stacks_with_sale_price` | `boolean \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`coupons.list`
+
+List coupons. A coupon created for multiple products is one resource per product, all sharing the same code; a coupon with a null product_id applies to every product. A coupon limited to some variants or prices of a product has one resource per variant or price (variant_id, price_id). Soft-deleted coupons are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.coupons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legacy_id` | `string \| number` | No | The record's old numeric ID from API v1 |
+| `code` | `string` | No | Filter by exact coupon code |
+| `product_id` | `string \| number` | No | Filter by the product the coupon is restricted to (ULID). Coupons that apply to every product have a null product_id and are not matched by this filter. |
+| `archived` | `boolean` | No | Filter by archived state |
+| `created_at_min` | `string` | No | Include coupons created at or after this ISO 8601 date |
+| `created_at_max` | `string` | No | Include coupons created at or before this ISO 8601 date |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+| `sort` | `id \| -id` | No | Sort order by coupon id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | null,
+  description?: string | null,
+  type?: string | null,
+  discount_amount?: number | string | null,
+  discount_percentage?: number | string | null,
+  charge_instance?: string | null,
+  usage_type?: string | null,
+  max_redemptions?: number | string | null,
+  currency?: string | null,
+  product_id?: string | number | null,
+  variant_id?: string | number | null,
+  price_id?: string | number | null,
+  stacks_with_sale_price?: boolean | null,
+  enabled?: boolean | null,
+  archived?: boolean | null,
+  deleted_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`coupons.update`
+
+Change a coupon's code, discount, dates, products or whether it is on. It applies to new purchases only. Changing the discount, code or usage replaces every coupon record with that code, so read the new ids from the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.coupons.update({ id: '01J4X6ZC0VP0N9GJ4X6Z0V8Q3W', enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `code` | `string` | No | The code customers enter at checkout, up to 30 characters. A new code must be at least 3 characters; a coupon created with a shorter one keeps it. Cannot change once buyers have used the coupon. |
+| `description` | `string \| null` | No | Internal description, not shown to customers. Null clears it. |
+| `type` | `flat_rate \| percentage` | No | How the discount is calculated. Changing it requires amount. |
+| `amount` | `number` | No | The discount amount, in the coupon's type (or the new type when type is sent). For flat_rate coupons, an amount in the smallest currency unit. For percentage coupons, a whole percentage between 1 and 100. |
+| `charge_instance` | `one_time \| recurring` | No | Whether the coupon applies once or on every rebill. Switching to one_time clears max_redemptions. |
+| `usage_type` | `unlimited \| one_time \| unique_per_email` | No | How often the coupon can be redeemed: unlimited, one_time (a single completed checkout in total), or unique_per_email (once per customer email). |
+| `max_redemptions` | `number \| null` | No | For recurring coupons, the number of billing cycles the discount applies to. Null means every cycle. |
+| `product_ids` | `(string \| number)[]` | No | The complete list of product ids (ULIDs) the coupon applies to. Replaces the current list. An empty list applies the coupon to every product. Maximum 100 values. |
+| `limits` | `object[]` | No | The variants and prices that accept the coupon on the products named, one entry per product, each one of the coupon's products (after product_ids, when sent). Products not named keep their limits. Maximum 100 entries. |
+| `start_date` | `string \| null` | No | When the coupon becomes redeemable, ISO 8601. Null makes it redeemable immediately. |
+| `end_date` | `string \| null` | No | When the coupon stops being redeemable, ISO 8601. A date alone means the end of that day. Null removes the expiration. |
+| `stacks_with_sale_price` | `boolean` | No | Whether the coupon also discounts a price that is on sale, on every resource of the coupon. False keeps it off sale prices, and needs variant and price coupons on the marketplace. |
+| `enabled` | `boolean` | No | Turns the coupon on or off, on every resource of the coupon, in place. Turned off, checkout refuses its code as it refuses an expired one's, and subscriptions already sold keep their discount; it keeps its code and uses. |
+
+<AccordionGroup>
+<Accordion title="limits full type">
+
+```text
+{
+  product_id: string | number,
+  variant_ids?: (string | number)[],
+  price_ids?: (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | null,
+  description?: string | null,
+  type?: string | null,
+  discount_amount?: number | string | null,
+  discount_percentage?: number | string | null,
+  charge_instance?: string | null,
+  usage_type?: string | null,
+  max_redemptions?: number | string | null,
+  currency?: string | null,
+  product_id?: string | number | null,
+  variant_id?: string | number | null,
+  price_id?: string | number | null,
+  stacks_with_sale_price?: boolean | null,
+  enabled?: boolean | null,
+  archived?: boolean | null,
+  deleted_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  replaced?: {
+    id?: string | number | null,
+    replaced_by?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

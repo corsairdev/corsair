@@ -6,7 +6,13 @@ description: "Persistent Linux sandboxes for AI agents with Boat: create, stop, 
 
 Use **Boat** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Create an API key with `boat api-key create <name>` or in the Boat dashboard. Keys start with `boat_` (older `box_` keys still work). Things to know before you write:
+Three ways to connect, all sent as `Authorization: Bearer`:
+
+- **Managed** (one-click through Corsair Hub): the person signs in to Boat and approves Corsair's app. Hub keeps the access token (`boat_...`, 1 hour) renewed; each refresh replaces the refresh token.
+- **`oauth_2`**: your own "Sign in with boat" app (`boat app create <name> --redirect-uri <url>`, or **OAuth apps** in the dashboard), authorization code with PKCE `S256`. Store its client ID (`boatapp_...`) and secret as the integration credentials.
+- **`api_key`**: a key from `boat api-key create <name>` or the Boat dashboard. Keys start with `boat_` (older `box_` keys still work).
+
+An OAuth token reaches only what the person kept on Boat's screen: the scopes they left ticked, the places (Personal and organizations), environments and single sandboxes they picked. A call outside that answers 403. Name a place with `org` (or the `X-Boat-Org` header) when the person ticked several. An OAuth token reads the account (profile, limits, usage, API key names, CI, repositories), can never create API keys, and gets 403 on webhooks, credential profiles, telemetry and the AI proxy: use a personal account key for those. Things to know before you write:
 
 - **Which key.** An organization key works on the organization's sandboxes, environments, snapshots, limits and usage. Account settings (webhooks, API keys, credential profiles, CI, telemetry, AI proxy, secrets, repositories, caller address, data retention) answer 403 `api_key_org_forbidden` to it: use a personal account key there. A scoped key (`apiKeys.createScoped`) can be limited to some sandboxes, environments or actions.
 - **Sandboxes bill while they run.** `sandboxes.create`, `fork`, `resume` and `recover` start a machine that bills until it stops (`ttlSeconds`, default one hour; `null` turns auto-stop off), so they are `destructive`. `sandboxes.stop` saves the disk and stops billing; a stopped sandbox reads as `archived`. Send `idempotencyKey` with create and fork to make a retry safe. A full start window answers 429 `rate_limited` and is not retried: `account.getLimits` shows `canStart` and what is left.
@@ -55,7 +61,9 @@ import { boat } from '@corsair-dev/boat';
 
 export const corsair = createCorsair({
 	plugins: [
-		boat(),
+		boat({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -73,7 +81,20 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
+
+No setup required. Corsair hosts the OAuth app for **Boat** — your tenants connect through Hub when they sign in.
+
+```ts
+boat({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
 
 Store the Boat API key before the first call: `pnpm corsair setup --plugin=boat --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
@@ -82,6 +103,19 @@ boat()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Boat OAuth app.
+
+```ts
+boat({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>

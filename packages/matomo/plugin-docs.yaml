@@ -1,0 +1,1816 @@
+displayName: Matomo
+domain: matomo.org
+description: 'Read website analytics in Matomo: visits, pages, sources, goals, events and live visitors, and manage
+  websites, goals, segments, scheduled reports, alerts, users and the Tag Manager.'
+category: analytics
+readmeAuthLine: In Matomo, open Administration (the gear), then Personal > Security, and choose Create new token
+  under Auth tokens. Copy it, because Matomo shows it only once. The server address is the one you open Matomo at,
+  such as https://example.matomo.cloud.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://example.matomo.cloud
+    api_key:
+      required: true
+      label: Auth token
+      placeholder: From Administration > Personal > Security
+  check:
+    op: server.getVersion
+overviewNote: 'In Matomo, open Administration (the gear), then Personal > Security, and choose Create new token
+  under Auth tokens. Copy it, because Matomo shows it only once. The server address is the one you open Matomo at,
+  such as https://example.matomo.cloud.
+
+
+  Made for Matomo 5 and 6, in the cloud or on your own server. The token acts as the user who made it: reading reports
+  needs view access to a website, changes need write or admin access, and some need a super user. sites.listVisible
+  has the ids of the websites. Reports take a period and a date: day with yesterday, month with 2026-12-01, range
+  with 2026-12-01,2026-12-14, or day with last30 for one result per day. Where an operation takes filter_limit,
+  it returns 100 rows when that is left out: read on with filter_offset where there is one, or give -1 for all of
+  them. The other lists come whole, unless their text names a limit. A row with idsubdatatable has more rows below
+  it. Matomo keeps only the largest rows of a report, 500 or 1,000 for most, and adds up the rest in a row called
+  Others. A report is a list under items, one set of numbers such as in actions.getSummary, or an object with one
+  entry for each date or website. Matomo saves texts with characters such as & written as &amp;, and returns them
+  like that. Bandwidth and custom alerts need the plugin of that name. In the Tag Manager, changes go into the draft
+  of a container, and visitors get them only after containerVersions.create and containerVersions.publish.
+
+
+  [Matomo API reference](https://developer.matomo.org/api-reference/reporting-api)'
+examples:
+  read:
+    path: actions.listPageUrls
+    title: Read the top pages of yesterday
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  write:
+    path: segments.create
+    title: Save a segment
+    args:
+      idSite: 1
+      name: Visitors from Germany
+      definition: countryCode==de
+apiExamples:
+  aiAgents.getSummary:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  aiProviders.getDataSettings:
+    args: {}
+  server.getVersion:
+    args: {}
+  server.getPhpVersion:
+    args: {}
+  server.isPluginActive:
+    args:
+      pluginName: TagManager
+  reports.listAvailable:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  reports.getMetadata:
+    args:
+      idSite: 1
+      apiModule: Actions
+      apiAction: getPageUrls
+      period: day
+      date: yesterday
+  reports.getProcessed:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      apiModule: Actions
+      apiAction: getPageUrls
+      idDimension: 1
+      filter_limit: 10
+  reports.getAllMetrics:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  reports.getRowEvolution:
+    args:
+      idSite: 1
+      period: day
+      date: last30
+      apiModule: Actions
+      apiAction: getPageUrls
+      idDimension: 1
+  reports.listPages:
+    args:
+      idSite: 1
+  reports.listWidgets:
+    args:
+      idSite: 1
+  reports.listGlossary:
+    args:
+      idSite: 1
+  reports.listMetricGlossary:
+    args:
+      idSite: 1
+  segments.listFields:
+    args: {}
+  segments.suggestValues:
+    args:
+      segmentName: countryCode
+      idSite: 1
+  actions.getSummary:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  actions.listPageUrls:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  actions.listPageUrlsAfterSearch:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  actions.listPageTitlesAfterSearch:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  actions.listEntryPageUrls:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  actions.listExitPageUrls:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  actions.getPageUrl:
+    args:
+      pageUrl: https://example.org/pricing
+      idSite: 1
+      period: day
+      date: yesterday
+  actions.listPageTitles:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  actions.listEntryPageTitles:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  actions.listExitPageTitles:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  actions.getPageTitle:
+    args:
+      pageName: Pricing
+      idSite: 1
+      period: day
+      date: yesterday
+  actions.listDownloads:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  actions.getDownload:
+    args:
+      downloadUrl: https://example.org/guide.pdf
+      idSite: 1
+      period: day
+      date: yesterday
+  actions.listOutlinks:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  actions.getOutlink:
+    args:
+      outlinkUrl: https://example.com/partner
+      idSite: 1
+      period: day
+      date: yesterday
+  actions.listSearchKeywords:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  actions.listSearchesWithoutResults:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  actions.listSearchCategories:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  actions.listFollowingPages:
+    args:
+      url: https://example.org/pricing
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  annotations.get:
+    args:
+      idSite: 1
+      idNote: 1
+  annotations.list:
+    args:
+      idSite: 1
+      date: yesterday
+      period: day
+  annotations.countByDate:
+    args:
+      idSite: 1
+      date: yesterday
+      period: day
+  aiChatbots.getSummary:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  aiChatbots.listRequests:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  aiChatbots.listRealTime:
+    args:
+      idSite: 1
+      lastMinutes: 30
+      filter_limit: 10
+  aiChatbots.listTopPagesRealTime:
+    args:
+      idSite: 1
+      lastMinutes: 30
+      filter_limit: 10
+  aiChatbots.listPageUrls:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  aiChatbots.listDocumentUrls:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  aiChatbots.listContentPages:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  aiChatbots.listContentDocuments:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  aiChatbots.listBrokenContent:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  aiChatbots.listPagesHumansPrefer:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  aiChatbots.listPagesChatbotsPrefer:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  contents.listNames:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  contents.listPieces:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  trackingFailures.list:
+    args: {}
+  customDimensions.getReport:
+    args:
+      idDimension: 1
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  customDimensions.list:
+    args:
+      idSite: 1
+  customDimensions.listScopes:
+    args:
+      idSite: 1
+  customDimensions.listExtractionFields:
+    args: {}
+  server.addsPluginTrackers:
+    args: {}
+  database.getOverview:
+    args: {}
+  database.getStatus:
+    args: {}
+  database.getUsageSummary:
+    args:
+      filter_limit: 10
+  database.listTrackerTables:
+    args:
+      filter_limit: 10
+  database.listMetricTables:
+    args:
+      filter_limit: 10
+  database.listMetricTablesByYear:
+    args:
+      filter_limit: 10
+  database.listReportTables:
+    args:
+      filter_limit: 10
+  database.listReportTablesByYear:
+    args:
+      filter_limit: 10
+  database.listAdminTables:
+    args:
+      filter_limit: 10
+  database.listReportSizes:
+    args:
+      filter_limit: 10
+  database.listMetricSizes:
+    args:
+      filter_limit: 10
+  dashboards.list:
+    args:
+      login: sam
+  devices.listPlugins:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  devices.listTypes:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  devices.listBrands:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  devices.listModels:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  devices.listOsFamilies:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  devices.listOsVersions:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  devices.listBrowsers:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  devices.listBrowserVersions:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  devices.listBrowserEngines:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  devices.listResolutions:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  devices.listConfigurations:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  events.listCategories:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  events.listActions:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  events.listNames:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  events.listActionsOfCategory:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  events.listNamesOfCategory:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  events.listCategoriesOfAction:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  events.listNamesOfAction:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  events.listActionsOfName:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  events.listCategoriesOfName:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  goals.get:
+    args:
+      idSite: 1
+      idGoal: 4
+  goals.list:
+    args:
+      idSite: 1
+  goals.getReport:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  goals.listProductSkus:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  goals.listProductNames:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  goals.listProductCategories:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  goals.listDaysToConversion:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  goals.listVisitsToConversion:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  reports.getGraph:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      apiModule: Actions
+      apiAction: getPageUrls
+      width: 800
+      height: 400
+      idSubtable: 1
+      idDimension: 1
+  insights.getOverview:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  insights.getMoversOverview:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  insights.listMovers:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      reportUniqueId: Actions_getPageUrls
+      filter_limit: 10
+  insights.list:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      reportUniqueId: Actions_getPageUrls
+      filter_limit: 10
+  trackerTests.getResult:
+    args:
+      idSite: 1
+  languages.isAvailable:
+    args:
+      languageCode: de
+  languages.listCodes:
+    args: {}
+  languages.listCoverage:
+    args: {}
+  languages.list:
+    args: {}
+  languages.getForUser:
+    args:
+      login: sam
+  languages.uses12HourClock:
+    args:
+      login: sam
+  visits.getLiveCounters:
+    args:
+      idSite: 1
+      lastMinutes: 30
+  visits.areProfilesEnabled:
+    args:
+      idSite: 1
+  visits.list:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  visits.getVisitorProfile:
+    args:
+      idSite: 1
+      visitorId: c1e6cdcf3a7d0e15
+  visits.getNewestVisitorId:
+    args:
+      idSite: 1
+  visits.getNewestTime:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  sms.isConfigured:
+    args: {}
+  sms.getProvider:
+    args: {}
+  sms.getCredit:
+    args: {}
+  sms.listPhoneNumbers:
+    args: {}
+  sms.canUsersManage:
+    args: {}
+  sites.listMetrics:
+    args:
+      period: day
+      date: yesterday
+      filter_limit: 10
+  sites.getMetrics:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  performance.getSummary:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  privacy.findVisits:
+    args:
+      idSite: 1
+      segment: userId==sam
+  privacy.exportVisits:
+    args:
+      visits:
+      - idsite: 1
+        idvisit: 5213
+  privacy.listVisitColumns:
+    args: {}
+  privacy.listActionColumns:
+    args: {}
+  referrers.getSummary:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  referrers.listTypes:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  referrers.list:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  referrers.listKeywords:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  referrers.listSearchEnginesOfKeyword:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  referrers.listSearchEngines:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  referrers.listKeywordsOfSearchEngine:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  referrers.listCampaigns:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  referrers.listKeywordsOfCampaign:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  referrers.listWebsites:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  referrers.listUrlsOfWebsite:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  referrers.listSocialNetworks:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  referrers.listAiAssistants:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  referrers.listUrlsOfSocialNetwork:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  referrers.listEntryUrlsOfAiAssistant:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  referrers.listEntryTitlesOfAiAssistant:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      idSubtable: 1
+      filter_limit: 10
+  referrers.countSearchEngines:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  referrers.countSocialNetworks:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  referrers.countKeywords:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  referrers.countCampaigns:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  referrers.countWebsites:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  referrers.countAiAssistants:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  referrers.countWebsiteUrls:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  scheduledReports.list:
+    args:
+      idSite: 1
+      filter_limit: 10
+  scheduledReports.download:
+    args:
+      idReport: 4
+      date: '2026-12-01'
+      reportFormat: pdf
+  segments.canCreate:
+    args:
+      idSite: 1
+  segments.get:
+    args:
+      idSegment: 3
+  segments.list:
+    args:
+      idSite: 1
+      filter_limit: 10
+  segments.getTotals:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      segment: countryCode==de
+  sites.getTrackingCode:
+    args:
+      idSite: 1
+  sites.getImageTrackingCode:
+    args:
+      idSite: 1
+      actionName: Newsletter
+  sites.listInGroup:
+    args: {}
+  sites.listGroups:
+    args: {}
+  sites.get:
+    args:
+      idSite: 1
+  sites.listUrls:
+    args:
+      idSite: 1
+  sites.list:
+    args:
+      filter_limit: 10
+  sites.listIds:
+    args: {}
+  sites.listWithAdminAccess:
+    args:
+      pattern: Example
+      limit: 20
+  sites.listWithMinimumAccess:
+    args:
+      permission: view
+      pattern: Example
+      limit: 20
+  sites.listWithViewAccess:
+    args: {}
+  sites.listVisible:
+    args:
+      limit: 20
+  sites.listIdsWithAdminAccess:
+    args: {}
+  sites.listIdsWithViewAccess:
+    args: {}
+  sites.listIdsWithWriteAccess:
+    args: {}
+  sites.listVisibleIds:
+    args: {}
+  sites.findIdsByUrl:
+    args:
+      url: https://example.org/pricing
+  sites.listSettings:
+    args:
+      idSite: 1
+  sites.search:
+    args:
+      pattern: Example
+      limit: 20
+  sites.listExcludedQueryParameters:
+    args:
+      idSite: 1
+  sites.listExcludedReferrers:
+    args:
+      idSite: 1
+  sites.listTimezonesInUse:
+    args: {}
+  siteDefaults.getSearchKeywordParameters:
+    args: {}
+  siteDefaults.getSearchCategoryParameters:
+    args: {}
+  siteDefaults.getExcludedQueryParameters:
+    args:
+      idSite: 1
+  siteDefaults.getQueryParameterExclusion:
+    args:
+      idSite: 1
+  siteDefaults.getExcludedUserAgents:
+    args: {}
+  siteDefaults.getExcludedReferrers:
+    args: {}
+  siteDefaults.getExcludedIps:
+    args: {}
+  siteDefaults.keepsUrlFragments:
+    args: {}
+  siteDefaults.getCurrency:
+    args: {}
+  siteDefaults.getTimezone:
+    args: {}
+  siteDefaults.listCurrencies:
+    args: {}
+  siteDefaults.listCurrencySymbols:
+    args: {}
+  siteDefaults.listTimezones:
+    args: {}
+  siteDefaults.getTimezoneName:
+    args:
+      timezone: Europe/Berlin
+  siteDefaults.supportsTimezones:
+    args: {}
+  siteDefaults.getIpRange:
+    args:
+      ipRange: 192.0.2.0/24
+  transitions.getForPageTitle:
+    args:
+      pageTitle: Pricing
+      idSite: 1
+      period: day
+      date: yesterday
+  transitions.getForPageUrl:
+    args:
+      pageUrl: https://example.org/pricing
+      idSite: 1
+      period: day
+      date: yesterday
+  transitions.getForAction:
+    args:
+      actionName: https://example.org/pricing
+      actionType: url
+      idSite: 1
+      period: day
+      date: yesterday
+  transitions.isPeriodAllowed:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  locations.listCountries:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  locations.listContinents:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  locations.listRegions:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  locations.listCities:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  locations.countCountries:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  locations.listCountryNames:
+    args: {}
+  locations.getFromIp:
+    args:
+      ip: 192.0.2.10
+  userIds.list:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  visitorLanguages.list:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  visitorLanguages.listLocales:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  users.list:
+    args:
+      filter_limit: 10
+  users.listLogins:
+    args: {}
+  users.get:
+    args:
+      userLogin: sam
+  users.getByEmail:
+    args:
+      userEmail: sam@example.org
+  users.listWithRole:
+    args:
+      idSite: 1
+      limit: 20
+  users.listSuperUsers:
+    args: {}
+  users.amISuperUser:
+    args: {}
+  users.exists:
+    args:
+      userLogin: sam
+  users.emailExists:
+    args:
+      userEmail: sam@example.org
+  users.getLoginByEmail:
+    args:
+      userEmail: sam@example.org
+  users.getPreference:
+    args:
+      preferenceName: defaultReport
+  access.listRoles:
+    args: {}
+  access.listCapabilities:
+    args: {}
+  access.listSitesByUser:
+    args:
+      access: view
+  access.listForSite:
+    args:
+      idSite: 1
+  access.listUsersWithAccess:
+    args:
+      idSite: 1
+      access: view
+  access.listForUser:
+    args:
+      userLogin: sam
+  access.searchForUser:
+    args:
+      userLogin: sam
+      limit: 20
+  visitFrequency.getSummary:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  visitTimes.listByVisitorHour:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  visitTimes.listBySiteHour:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  visitTimes.listByWeekday:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  engagement.listByDuration:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  engagement.listByPageCount:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  engagement.listByDaysSinceLast:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  engagement.listByVisitCount:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+      filter_limit: 10
+  visitsSummary.get:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  visitsSummary.getVisits:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  visitsSummary.getUniqueVisitors:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  visitsSummary.getUsers:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  visitsSummary.getActions:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  visitsSummary.getMaxActions:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  visitsSummary.getBounceCount:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  visitsSummary.getConvertedVisits:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  visitsSummary.getTotalDuration:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  visitsSummary.getTotalDurationText:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  bandwidth.getSummary:
+    args:
+      idSite: 1
+      period: day
+      date: yesterday
+  alerts.getPastValues:
+    args:
+      idAlert: 2
+      subPeriodN: 1
+  alerts.get:
+    args:
+      idAlert: 2
+  alerts.list:
+    args:
+      idSites:
+      - 1
+  alerts.listTriggered:
+    args:
+      idSites:
+      - 1
+  tagManager.listContexts:
+    args: {}
+  tagManager.listEnvironments:
+    args: {}
+  tagManager.listPublishableEnvironments:
+    args:
+      idSite: 1
+  tagManager.listFireLimits:
+    args: {}
+  tagManager.listComparisons:
+    args: {}
+  tagManager.listTagTypes:
+    args:
+      idContext: web
+  tagManager.listTriggerTypes:
+    args:
+      idContext: web
+  tagManager.listVariableTypes:
+    args:
+      idContext: web
+  containers.list:
+    args:
+      idSite: 1
+  containers.get:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+  containers.getEmbedCode:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      environment: live
+  containers.getInstallInstructions:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      environment: live
+  containerVersions.list:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+  containerVersions.get:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+  containerVersions.export:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+  tags.list:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+  tags.get:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idTag: 7
+  triggers.list:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+  triggers.get:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idTrigger: 8
+  triggers.listReferences:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idTrigger: 8
+  variables.list:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+  variables.get:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idVariable: 9
+  variables.listAvailable:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+  variables.listReferences:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idVariable: 9
+  annotations.create:
+    args:
+      idSite: 1
+      date: '2026-12-01'
+      note: New prices went live
+  annotations.update:
+    args:
+      idSite: 1
+      idNote: 1
+      note: New prices went live
+  annotations.delete:
+    args:
+      idSite: 1
+      idNote: 1
+  annotations.deleteAll:
+    args:
+      idSite: 1
+  trackingFailures.delete:
+    args:
+      idSite: 1
+      idFailure: 1
+  trackingFailures.deleteAll:
+    args: {}
+  customDimensions.create:
+    args:
+      idSite: 1
+      name: Plan
+      scope: visit
+      active: true
+  customDimensions.update:
+    args:
+      idDimension: 1
+      idSite: 1
+      name: Plan
+      active: true
+      extractions: []
+  dashboards.create:
+    args:
+      login: sam
+      dashboardName: Marketing
+  dashboards.copyToUser:
+    args:
+      idDashboard: 2
+      copyToUser: sam
+      dashboardName: Marketing
+  dashboards.reset:
+    args:
+      idDashboard: 2
+      login: sam
+  dashboards.delete:
+    args:
+      idDashboard: 2
+      login: sam
+  goals.create:
+    args:
+      idSite: 1
+      name: Newsletter
+      matchAttribute: url
+      pattern: /newsletter/thanks
+      patternType: contains
+      caseSensitive: false
+      revenue: 5
+      allowMultipleConversionsPerVisit: false
+      description: Signed up for the newsletter
+      useEventValueAsRevenue: false
+  goals.update:
+    args:
+      idSite: 1
+      idGoal: 4
+      name: Newsletter
+      matchAttribute: url
+      pattern: /newsletter/thanks
+      patternType: contains
+      caseSensitive: false
+      revenue: 5
+      allowMultipleConversionsPerVisit: false
+      description: Signed up for the newsletter
+      useEventValueAsRevenue: false
+  goals.delete:
+    args:
+      idSite: 1
+      idGoal: 4
+  trackerTests.start:
+    args:
+      idSite: 1
+  languages.setForUser:
+    args:
+      login: sam
+      languageCode: de
+  languages.set12HourClock:
+    args:
+      login: sam
+      use12HourClock: true
+  users.unblockIps:
+    args: {}
+  sms.addPhoneNumber:
+    args:
+      phoneNumber: '+4915112345678'
+  sms.resendCode:
+    args:
+      phoneNumber: '+4915112345678'
+  sms.verifyPhoneNumber:
+    args:
+      phoneNumber: '+4915112345678'
+      verificationCode: '83271'
+  sms.removePhoneNumber:
+    args:
+      phoneNumber: '+4915112345678'
+  sms.disconnectProvider:
+    args: {}
+  sms.setUsersCanManage:
+    args:
+      delegatedManagement: true
+  privacy.deleteVisits:
+    args:
+      visits:
+      - idsite: 1
+        idvisit: 5213
+  scheduledReports.create:
+    args:
+      idSite: 1
+      description: Weekly numbers
+      period: week
+      hour: 8
+      reportType: email
+      reportFormat: pdf
+      reports:
+      - VisitsSummary_get
+      - Actions_get
+      parameters:
+        displayFormat: 1
+        emailMe: false
+        additionalEmails:
+        - sam@example.org
+      idSegment: 3
+      evolutionPeriodFor: prev
+      evolutionPeriodN: 30
+      periodParam: week
+  scheduledReports.update:
+    args:
+      idReport: 4
+      idSite: 1
+      description: Weekly numbers
+      period: week
+      hour: 8
+      reportType: email
+      reportFormat: pdf
+      reports:
+      - VisitsSummary_get
+      - Actions_get
+      parameters:
+        displayFormat: 1
+        emailMe: false
+        additionalEmails:
+        - sam@example.org
+      idSegment: 3
+      evolutionPeriodFor: prev
+      evolutionPeriodN: 30
+      periodParam: week
+  scheduledReports.delete:
+    args:
+      idReport: 4
+  scheduledReports.send:
+    args:
+      idReport: 4
+  segments.create:
+    args:
+      name: Visitors from Germany
+      definition: countryCode==de
+      idSite: 1
+  segments.update:
+    args:
+      idSegment: 3
+      name: Visitors from Germany
+      definition: countryCode==de
+      idSite: 1
+      autoArchive: false
+      enabledAllUsers: false
+  segments.star:
+    args:
+      idSegment: 3
+  segments.unstar:
+    args:
+      idSegment: 3
+  segments.delete:
+    args:
+      idSegment: 3
+  sites.create:
+    args:
+      siteName: Example
+      urls:
+      - https://example.org
+      searchKeywordParameters: q,query
+      excludedIps: 192.0.2.10
+      timezone: Europe/Berlin
+      currency: EUR
+  sites.update:
+    args:
+      idSite: 1
+      siteName: Example
+      urls:
+      - https://example.org
+      searchKeywordParameters: q,query
+      excludedIps: 192.0.2.10
+      timezone: Europe/Berlin
+      currency: EUR
+  sites.delete:
+    args:
+      idSite: 1
+  sites.addUrls:
+    args:
+      idSite: 1
+      urls:
+      - https://shop.example.org
+  sites.replaceUrls:
+    args:
+      idSite: 1
+      urls:
+      - https://shop.example.org
+  siteDefaults.setExcludedIps:
+    args:
+      excludedIps: 192.0.2.10,192.0.2.*
+  siteDefaults.setSearchParameters:
+    args:
+      searchKeywordParameters: q,query
+      searchCategoryParameters: cat
+  siteDefaults.setExcludedUserAgents:
+    args:
+      excludedUserAgents: uptime-check
+  siteDefaults.setExcludedReferrers:
+    args:
+      excludedReferrers: pay.example.com
+  siteDefaults.setKeepUrlFragments:
+    args:
+      enabled: true
+  siteDefaults.setCurrency:
+    args:
+      defaultCurrency: EUR
+  siteDefaults.setTimezone:
+    args:
+      defaultTimezone: Europe/Berlin
+  siteDefaults.setQueryParameterExclusion:
+    args:
+      exclusionType: custom
+      queryParamsToExclude: email,phone
+  locations.setProvider:
+    args:
+      providerId: geoip2php
+  users.setPreference:
+    args:
+      userLogin: sam
+      preferenceName: defaultReport
+      preferenceValue: MultiSites
+  users.invite:
+    args:
+      userLogin: sam
+      email: sam@example.org
+      initialIdSite: 1
+      expiryInDays: 7
+  users.resendInvite:
+    args:
+      userLogin: sam
+      expiryInDays: 7
+  users.delete:
+    args:
+      userLogin: sam
+  users.signOut:
+    args:
+      userLogin: sam
+  access.set:
+    args:
+      userLogin: sam
+      access: view
+      idSites:
+      - 1
+  access.addCapabilities:
+    args:
+      userLogin: sam
+      capabilities:
+      - tagmanager_write
+      idSites:
+      - 1
+  access.removeCapabilities:
+    args:
+      userLogin: sam
+      capabilities:
+      - tagmanager_write
+      idSites:
+      - 1
+  aiProviders.setDataSettings:
+    args:
+      enabledCategories:
+      - analytics
+  aiProviders.disconnect:
+    args:
+      providerId: openai
+  alerts.create:
+    args:
+      name: Fewer visits
+      idSites:
+      - 1
+      period: day
+      metric: nb_visits
+      metricCondition: percentage_decrease_more_than
+      metricValue: 30
+      comparedTo: 7
+      reportUniqueId: VisitsSummary_get
+      reportMediums:
+      - email
+      emailMe: true
+      additionalEmails:
+      - sam@example.org
+      phoneNumbers: []
+      reportCondition: contains
+      reportValue: shop
+      slackChannelID: ''
+      msTeamsWebhookUrl: ''
+      description: ''
+  alerts.update:
+    args:
+      idAlert: 2
+      name: Fewer visits
+      idSites:
+      - 1
+      period: day
+      metric: nb_visits
+      metricCondition: percentage_decrease_more_than
+      metricValue: 30
+      comparedTo: 7
+      reportUniqueId: VisitsSummary_get
+      reportMediums:
+      - email
+      emailMe: true
+      additionalEmails:
+      - sam@example.org
+      phoneNumbers: []
+      reportCondition: contains
+      reportValue: shop
+      slackChannelID: ''
+      msTeamsWebhookUrl: ''
+      description: ''
+  alerts.delete:
+    args:
+      idAlert: 2
+  containers.create:
+    args:
+      idSite: 1
+      context: web
+      name: Website
+  containers.createDefault:
+    args:
+      idSite: 1
+  containers.update:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      name: Website
+      description: ''
+      ignoreGtmDataLayer: false
+      isTagFireLimitAllowedInPreviewMode: false
+      activelySyncGtmDataLayer: false
+  containers.delete:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+  containers.enablePreview:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+  containers.disablePreview:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+  containerVersions.import:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      exportedContainerVersion:
+        context: web
+        tags: []
+        triggers: []
+        variables: []
+      backupName: Before the import
+  containerVersions.create:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      name: v1
+  containerVersions.update:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      name: v1
+      description: New pixel
+  containerVersions.publish:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      environment: live
+  containerVersions.delete:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+  tags.create:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      type: CustomHtml
+      name: Hello
+      parameters:
+        customHtml: <script>/* hello */</script>
+      fireTriggerIds:
+      - 8
+      blockTriggerIds: []
+      fireLimit: unlimited
+      fireDelay: 0
+      priority: 999
+      startDate: '2026-12-01 09:00:00'
+      endDate: '2026-12-31 18:00:00'
+      description: ''
+  tags.update:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idTag: 7
+      name: Hello
+      parameters:
+        customHtml: <script>/* hello */</script>
+      fireTriggerIds:
+      - 8
+      blockTriggerIds: []
+      fireLimit: unlimited
+      fireDelay: 0
+      priority: 999
+      startDate: '2026-12-01 09:00:00'
+      endDate: '2026-12-31 18:00:00'
+      description: ''
+  tags.pause:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idTag: 7
+  tags.resume:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idTag: 7
+  tags.delete:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idTag: 7
+  triggers.create:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      type: PageView
+      name: Pricing page
+      parameters: {}
+      conditions:
+      - actual: PageUrl
+        comparison: contains
+        expected: /pricing
+      description: ''
+  triggers.update:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idTrigger: 8
+      name: Pricing page
+      parameters: {}
+      conditions:
+      - actual: PageUrl
+        comparison: contains
+        expected: /pricing
+      description: ''
+  triggers.delete:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idTrigger: 8
+  variables.create:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      type: DataLayer
+      name: Plan
+      parameters:
+        dataLayerName: plan
+      defaultValue: none
+      lookupTable:
+      - match_value: pro
+        comparison: equals
+        out_value: Paid
+      description: ''
+  variables.update:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idVariable: 9
+      name: Plan
+      parameters:
+        dataLayerName: plan
+      defaultValue: none
+      lookupTable:
+      - match_value: pro
+        comparison: equals
+        out_value: Paid
+      description: ''
+  variables.delete:
+    args:
+      idSite: 1
+      idContainer: 6OMh6taM
+      idContainerVersion: 12
+      idVariable: 9

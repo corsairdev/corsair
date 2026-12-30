@@ -1,0 +1,435 @@
+---
+title: "Drata API: Audits"
+sidebarTitle: "Audits"
+description: "Drata API reference for Audits: 5 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`audits.create`
+
+Create an Audit in the Workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.audits.create({
+	workspaceId: 1,
+	body: { frameworkType: 'SOC_2_TYPE_1', startDate: '2026-01-01', endDate: '2026-01-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  frameworkType: SOC_2_TYPE_1 | SOC_2_TYPE_2 | ISO_27001 | HIPAA | PCI | GDPR | SCF | NIST80053 | NISTCSF | CMMC | NIST800171 | MSSSPA | FFIEC | CCPA | ISO_27701 | COBIT | SOX_ITGC | ISO_27001_2022 | CCM | CYBER_ESSENTIALS | ISO_27017_2015 | ISO_27018_2019 | NISTAI | PCI4 | FEDRAMP | NISTCSF2 | NIS2 | DORA | ISO_42001_2023 | DRATA_ESSENTIALS | NIST800171R3 | CIS8 | CYBER_ESSENTIALS_32 | FEDRAMP20X | HITRUST | MSSSPA11 | ESSENTIAL_EIGHT | NYDFS | TISAX | ISO_27018_2025 | CCPA2026 | ISO_27701_2025 | CPS230 | CYFUN | AIUC_1 | EU_CRA | AIUC_1_26Q3 | AIUC_1_26Q4 | ISO_27017_2026 | CUSTOM,
+  customFrameworkId?: string | null,
+  startDate: string,
+  endDate: string,
+  auditType?: FULL_AUDIT | DOWNLOAD_ONLY_AUDIT | null,
+  isInternalAudit?: boolean,
+  config?: {
+    enablePreAuditPackage: boolean,
+    includeControlMapping: boolean,
+    includeConnections: boolean,
+    includeVendors: boolean,
+    includeAssets: boolean,
+    includeEvidenceLibrary: boolean,
+    includeInfrastructure: boolean,
+    includeVersionControl: boolean,
+    includeCompanyInfo: boolean,
+    includeLinks: boolean,
+    includePersonnel: boolean,
+    includePolicies: boolean
+  },
+  connectionId?: number | null,
+  externalEngagementId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `frameworkType` | `string` | Yes | — |
+| `auditType` | `string` | Yes | — |
+| `isInternalAudit` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `auditors` | `object[] \| null` | No | — |
+| `internalAuditors` | `object[] \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+| `dcfSuggestionsSummary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auditors full type">
+
+```text
+{
+  id: string,
+  name: string,
+  email: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="internalAuditors full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  controlNumber: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dcfSuggestionsSummary full type">
+
+```text
+{
+  requestsNeedingReviewCount: number | string,
+  autoAppliedCount: number | string,
+  totalCount: number | string,
+  requestsGeneratingCount: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`audits.get`
+
+Get Audit.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.audits.get({ workspaceId: 1, auditId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand[]` | `(auditors \| internalAuditors \| controls \| dcfSuggestionsSummary)[]` | No | — |
+| `workspaceId` | `number \| string` | Yes | — |
+| `auditId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `frameworkType` | `string` | Yes | — |
+| `auditType` | `string` | Yes | — |
+| `isInternalAudit` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `auditors` | `object[] \| null` | No | — |
+| `internalAuditors` | `object[] \| null` | No | — |
+| `controls` | `object[] \| null` | No | — |
+| `dcfSuggestionsSummary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auditors full type">
+
+```text
+{
+  id: string,
+  name: string,
+  email: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="internalAuditors full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="controls full type">
+
+```text
+{
+  id: number | string,
+  code: string,
+  name: string,
+  controlNumber: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dcfSuggestionsSummary full type">
+
+```text
+{
+  requestsNeedingReviewCount: number | string,
+  autoAppliedCount: number | string,
+  totalCount: number | string,
+  requestsGeneratingCount: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`audits.list`
+
+List Audits.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.audits.list({ size: 1, workspaceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `expand[]` | `(auditors \| internalAuditors)[]` | No | — |
+| `workspaceId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  frameworkType: string,
+  auditType: string,
+  isInternalAudit: boolean,
+  status: string,
+  startDate: string,
+  endDate: string,
+  completedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPersonnel
+
+`audits.listPersonnel`
+
+Get a paginated list of the personnel an auditor can sample for the Audit.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.audits.listPersonnel({
+	size: 1,
+	auditPersonnelType: 'HIRED_WITHIN_DATE_RANGE',
+	workspaceId: 1,
+	auditId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `auditPersonnelType` | `HIRED_WITHIN_DATE_RANGE \| FIRED_WITHIN_DATE_RANGE \| CURRENT_WITHIN_DATE_RANGE` | Yes | — |
+| `name` | `string` | No | — |
+| `expand[]` | `user[]` | No | — |
+| `workspaceId` | `number \| string` | Yes | — |
+| `auditId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  userId: number | string,
+  employmentStatus: string,
+  separatedAt: string | null,
+  statusUpdatedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRequestOwners
+
+`audits.listRequestOwners`
+
+List Audit Request Owners.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.audits.listRequestOwners({ size: 1, workspaceId: 1, auditId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `name` | `string` | No | — |
+| `excludeUserIds[]` | `number[]` | No | — |
+| `workspaceId` | `number \| string` | Yes | — |
+| `auditId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

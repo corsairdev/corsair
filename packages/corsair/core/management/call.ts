@@ -5,6 +5,7 @@ import {
 	PermissionRequiredError,
 	ReadonlyForbiddenError,
 } from '../permissions';
+import { walkToBoundFn } from '../utils/callable';
 import { badRequest, ManagementApiError } from './errors';
 
 export type ResolveCallInput = {
@@ -56,6 +57,13 @@ const approvalRequired = () =>
 		'This action needs human approval before it can run. Approval is not resumable over HTTP in this version.',
 		{ reason: 'pending' },
 	);
+const approvalInUse = () =>
+	new ManagementApiError(
+		409,
+		'approval_in_use',
+		"This action was approved once, and an identical call is already using that approval. Check that call's result before asking to run it again.",
+		{ reason: 'used' },
+	);
 // G4: body is EXACTLY { providerStatus, body }. Never spread the ApiError — its
 // `request` carries the Authorization header, which must not reach a client.
 const providerError = (providerStatus: number, body: unknown) =>
@@ -93,9 +101,9 @@ function normalizeCallError(err: unknown, plugin: string): ManagementApiError {
 	if (err instanceof ReadonlyForbiddenError)
 		return permissionDenied('readonly');
 	if (err instanceof PermissionRequiredError) {
-		return err.reason === 'pending'
-			? approvalRequired()
-			: permissionDenied(err.reason);
+		if (err.reason === 'pending') return approvalRequired();
+		if (err.reason === 'used') return approvalInUse();
+		return permissionDenied(err.reason);
 	}
 	if (err instanceof Error && err.name === 'ApiError') {
 		const e = err as { status?: number; body?: unknown };
@@ -202,18 +210,6 @@ export function resolveTenantClient(
 	cache.set(cacheKey, client);
 	evictIdle(corsair as object, cache, cacheKey);
 	return { client, tenantId, cacheKey };
-}
-
-function walkToBoundFn(apiTree: unknown, op: string): Function | null {
-	let node: unknown = apiTree;
-	for (const seg of op.split('.')) {
-		if (node == null || typeof node !== 'object') return null;
-		// Own-property only: never traverse into inherited members, or ops like
-		// `constructor` / `__proto__.constructor` would resolve to Object methods.
-		if (!Object.prototype.hasOwnProperty.call(node, seg)) return null;
-		node = (node as Record<string, unknown>)[seg];
-	}
-	return typeof node === 'function' ? (node as Function) : null;
 }
 
 function collectOpPaths(

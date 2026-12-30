@@ -1,0 +1,474 @@
+---
+title: "Tavus webhooks"
+sidebarTitle: "Webhooks"
+description: "Tavus incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Tavus plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/tavus/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `conversation`
+  - `analyzed` (`conversation.analyzed`)
+  - `ended` (`conversation.ended`)
+  - `started` (`conversation.started`)
+  - `transcribed` (`conversation.transcribed`)
+- `recording`
+  - `failed` (`recording.failed`)
+  - `ready` (`recording.ready`)
+- `tool`
+  - `finished` (`tool.finished`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Conversation
+
+### Analyzed
+
+`conversation.analyzed`
+
+What the PAL saw is summed up. conversations.get with verbose gives it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `application.perception_analysis` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `timestamp` | `string \| null` | Yes | — |
+| `faceId` | `string \| null` | Yes | — |
+| `shutdownReason` | `string \| null` | Yes | — |
+| `toolId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: system.pal_joined | system.shutdown | application.transcription_ready | application.perception_analysis | application.post_call_action_executed | application.recording_ready | application.recording_copy_failed,
+  conversationId: string,
+  timestamp: string | null,
+  faceId: string | null,
+  shutdownReason: string | null,
+  toolId: string | null,
+  status: string | null,
+  errorCode: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tavus({
+    webhookHooks: {
+        conversation: {
+            analyzed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ended
+
+`conversation.ended`
+
+A conversation ended, with the reason.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `system.shutdown` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `timestamp` | `string \| null` | Yes | — |
+| `faceId` | `string \| null` | Yes | — |
+| `shutdownReason` | `string \| null` | Yes | — |
+| `toolId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: system.pal_joined | system.shutdown | application.transcription_ready | application.perception_analysis | application.post_call_action_executed | application.recording_ready | application.recording_copy_failed,
+  conversationId: string,
+  timestamp: string | null,
+  faceId: string | null,
+  shutdownReason: string | null,
+  toolId: string | null,
+  status: string | null,
+  errorCode: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tavus({
+    webhookHooks: {
+        conversation: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`conversation.started`
+
+A PAL is in its conversation and ready.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `system.pal_joined` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `timestamp` | `string \| null` | Yes | — |
+| `faceId` | `string \| null` | Yes | — |
+| `shutdownReason` | `string \| null` | Yes | — |
+| `toolId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: system.pal_joined | system.shutdown | application.transcription_ready | application.perception_analysis | application.post_call_action_executed | application.recording_ready | application.recording_copy_failed,
+  conversationId: string,
+  timestamp: string | null,
+  faceId: string | null,
+  shutdownReason: string | null,
+  toolId: string | null,
+  status: string | null,
+  errorCode: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tavus({
+    webhookHooks: {
+        conversation: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transcribed
+
+`conversation.transcribed`
+
+What was said is ready. conversations.get with verbose gives it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `application.transcription_ready` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `timestamp` | `string \| null` | Yes | — |
+| `faceId` | `string \| null` | Yes | — |
+| `shutdownReason` | `string \| null` | Yes | — |
+| `toolId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: system.pal_joined | system.shutdown | application.transcription_ready | application.perception_analysis | application.post_call_action_executed | application.recording_ready | application.recording_copy_failed,
+  conversationId: string,
+  timestamp: string | null,
+  faceId: string | null,
+  shutdownReason: string | null,
+  toolId: string | null,
+  status: string | null,
+  errorCode: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tavus({
+    webhookHooks: {
+        conversation: {
+            transcribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Recording
+
+### Failed
+
+`recording.failed`
+
+The recording of a conversation could not be put into your storage.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `application.recording_copy_failed` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `timestamp` | `string \| null` | Yes | — |
+| `faceId` | `string \| null` | Yes | — |
+| `shutdownReason` | `string \| null` | Yes | — |
+| `toolId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: system.pal_joined | system.shutdown | application.transcription_ready | application.perception_analysis | application.post_call_action_executed | application.recording_ready | application.recording_copy_failed,
+  conversationId: string,
+  timestamp: string | null,
+  faceId: string | null,
+  shutdownReason: string | null,
+  toolId: string | null,
+  status: string | null,
+  errorCode: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tavus({
+    webhookHooks: {
+        recording: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ready
+
+`recording.ready`
+
+The recording of a conversation is in your storage.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `application.recording_ready` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `timestamp` | `string \| null` | Yes | — |
+| `faceId` | `string \| null` | Yes | — |
+| `shutdownReason` | `string \| null` | Yes | — |
+| `toolId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: system.pal_joined | system.shutdown | application.transcription_ready | application.perception_analysis | application.post_call_action_executed | application.recording_ready | application.recording_copy_failed,
+  conversationId: string,
+  timestamp: string | null,
+  faceId: string | null,
+  shutdownReason: string | null,
+  toolId: string | null,
+  status: string | null,
+  errorCode: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tavus({
+    webhookHooks: {
+        recording: {
+            ready: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tool
+
+### Finished
+
+`tool.finished`
+
+A tool that runs after a conversation has run, with its state.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `application.post_call_action_executed` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `timestamp` | `string \| null` | Yes | — |
+| `faceId` | `string \| null` | Yes | — |
+| `shutdownReason` | `string \| null` | Yes | — |
+| `toolId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: system.pal_joined | system.shutdown | application.transcription_ready | application.perception_analysis | application.post_call_action_executed | application.recording_ready | application.recording_copy_failed,
+  conversationId: string,
+  timestamp: string | null,
+  faceId: string | null,
+  shutdownReason: string | null,
+  toolId: string | null,
+  status: string | null,
+  errorCode: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tavus({
+    webhookHooks: {
+        tool: {
+            finished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

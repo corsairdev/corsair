@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { FreshBooksAuthOptions } from './auth';
 import {
 	FRESHBOOKS_OAUTH_AUTH_URL,
@@ -36,7 +37,7 @@ import {
 } from './webhooks';
 
 export type FreshBooksPluginOptions = FreshBooksAuthOptions & {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/** A FreshBooks OAuth access token, used as is (it expires after about 12 hours). Leave it out to use the connected account's token, which the plugin refreshes. */
 	key?: string;
 	/**
@@ -60,6 +61,7 @@ export type FreshBooksPluginOptions = FreshBooksAuthOptions & {
 /** One FreshBooks OAuth connection per account; calls send `Authorization: Bearer <token>`. */
 export const freshbooksAuthConfig = {
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type FreshBooksContext = CorsairPluginContext<
@@ -171,6 +173,10 @@ export function freshbooks<const T extends FreshBooksPluginOptions>(
 			}
 			if (source !== 'endpoint') return '';
 			if (options.key) return options.key;
+			// Signed in through Corsair's FreshBooks app: Hub holds the app
+			// secret and renews the token.
+			if (ctx.authType === 'managed')
+				return resolveManagedAccessToken(ctx, 'freshbooks');
 			// The connected account's token. FreshBooks rotates the refresh token on
 			// every refresh; core stores the new one.
 			return getOAuthAccessToken(ctx, {

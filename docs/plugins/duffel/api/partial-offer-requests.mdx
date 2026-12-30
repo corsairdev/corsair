@@ -1,0 +1,245 @@
+---
+title: "Duffel API: Partial Offer Requests"
+sidebarTitle: "Partial Offer Requests"
+description: "Duffel API reference for Partial Offer Requests: 3 `duffel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Duffel API reference](/plugins/duffel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`partialOfferRequests.create`
+
+Search flights. Duffel charges $0.005 per excess search above the 1,500 searches per booking allowance.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.partialOfferRequests.create({
+	body: {
+		data: {
+			slices: [{
+				origin: 'LHR',
+				destination: 'JFK',
+				departure_time: { to: '17:00', from: '09:45' },
+				departure_date: '2020-04-24',
+				arrival_time: { to: '17:00', from: '09:45' },
+			}],
+			private_fares: {
+				QF: [{ corporate_code: 'FLX53', tracking_reference: 'ABN:2345678' }],
+				UA: [{ corporate_code: '1234', tour_code: '578DFL' }],
+			},
+			passengers: [{
+				family_name: 'Earhart',
+				given_name: 'Amelia',
+				loyalty_programme_accounts: [{ account_number: '12901014', airline_iata_code: 'BA' }],
+				type: 'adult',
+			}, { age: 14 }, { fare_type: 'student' }, { age: 5, fare_type: 'contract_bulk_child' }],
+			max_connections: 0,
+			include_split_ticket: true,
+			cabin_class: 'economy',
+			airline_credit_ids: ['acd_00009hthhsUZ8W4LxQgkjo', 'acd_0000thhsUZ8W4LxQgkjo00'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_timeout` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    airline_credit_ids?: (string | number)[],
+    cabin_class?: first | business | premium_economy | economy | null,
+    include_split_ticket?: boolean,
+    max_connections?: number,
+    passengers: Record<string, JsonValue>[],
+    private_fares?: JsonValue,
+    slices: {
+      arrival_time?: Record<string, JsonValue> | null,
+      departure_date: string,
+      departure_time?: Record<string, JsonValue> | null,
+      destination: string,
+      origin: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slices?: JsonValue | null,
+  passengers?: JsonValue | null,
+  offers?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`partialOfferRequests.get`
+
+Get a single partial offer request. Supply selected_partial_offer[] as a list of offer IDs in slice order.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.partialOfferRequests.get({
+	id: 'prq_0000AJyeTHVxxt8uMvXRaK',
+	'selected_partial_offer[]': ['off_0000AJyeTUCEoY5PhVPN8k_0', 'off_0000AJyeTUCEoY5PhVPN8k_1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `selected_partial_offer[]` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slices?: JsonValue | null,
+  passengers?: JsonValue | null,
+  offers?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFares
+
+`partialOfferRequests.getFares`
+
+Get full offer fares for selected partial offers. Supply selected_partial_offer[] as a list of offer IDs in slice order.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.partialOfferRequests.getFares({
+	id: 'prq_0000AJyeTHVxxt8uMvXRaK',
+	'selected_partial_offer[]': ['off_0000AJyeTUCEoY5PhVPN8k_0', 'off_0000AJyeTUCEoY5PhVPN8k_1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `selected_partial_offer[]` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slices?: JsonValue | null,
+  passengers?: JsonValue | null,
+  offers?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

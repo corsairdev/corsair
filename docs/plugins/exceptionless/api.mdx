@@ -1,0 +1,581 @@
+---
+title: "Exceptionless API reference"
+sidebarTitle: "API"
+description: "API reference for Exceptionless: every `exceptionless.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Events
+
+### get
+
+`events.get`
+
+Read one event by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.events.get({ id: 'dddddddddddddddddddddddd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `expected_stack_id` | `string` | No | — |
+| `time` | `string` | No | — |
+| `offset` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `stack_id` | `string` | Yes | — |
+| `date` | `string` | Yes | — |
+| `type` | `string \| null` | Yes | — |
+| `source` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `value` | `number \| null` | No | — |
+| `is_first_occurrence` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`events.list`
+
+List accessible events.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.events.list({ page: 1, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `time` | `string` | No | — |
+| `offset` | `string` | No | — |
+| `before` | `string` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  stack_id: string,
+  date: string,
+  type: string | null,
+  source?: string | null,
+  message?: string | null,
+  count?: number | null,
+  value?: number | null,
+  is_first_occurrence?: boolean | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Read one organization by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.organizations.get({ id: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `plan_name` | `string \| null` | No | — |
+| `max_events_per_month` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`organizations.list`
+
+List accessible organizations.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.organizations.list({ filter: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  plan_name?: string | null,
+  max_events_per_month?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### projects
+
+`organizations.projects`
+
+Find projects for one organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.organizations.projects({
+	organizationId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	page: 1,
+	limit: 10,
+	filter: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  organization_id: string,
+  organization_name?: string | null,
+  event_count?: number | null,
+  stack_count?: number | null,
+  is_configured?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Projects
+
+### events
+
+`projects.events`
+
+Find events for one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.projects.events({
+	projectId: 'bbbbbbbbbbbbbbbbbbbbbbbb',
+	page: 1,
+	limit: 10,
+	filter: 'type:error',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `time` | `string` | No | — |
+| `offset` | `string` | No | — |
+| `before` | `string` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  stack_id: string,
+  date: string,
+  type: string | null,
+  source?: string | null,
+  message?: string | null,
+  count?: number | null,
+  value?: number | null,
+  is_first_occurrence?: boolean | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`projects.get`
+
+Read one project by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.projects.get({ id: 'bbbbbbbbbbbbbbbbbbbbbbbb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | — |
+| `organization_name` | `string \| null` | No | — |
+| `event_count` | `number \| null` | No | — |
+| `stack_count` | `number \| null` | No | — |
+| `is_configured` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List accessible projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.projects.list({ page: 1, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  organization_id: string,
+  organization_name?: string | null,
+  event_count?: number | null,
+  stack_count?: number | null,
+  is_configured?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### stacks
+
+`projects.stacks`
+
+Find stacks for one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.projects.stacks({
+	projectId: 'bbbbbbbbbbbbbbbbbbbbbbbb',
+	page: 1,
+	limit: 10,
+	filter: 'type:error',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `time` | `string` | No | — |
+| `offset` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  type: string,
+  status: string,
+  title: string,
+  first_occurrence?: string | null,
+  last_occurrence?: string | null,
+  total_occurrences: number,
+  fixed_in_version?: string | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Stacks
+
+### events
+
+`stacks.events`
+
+Find events for one stack.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.stacks.events({
+	stackId: 'cccccccccccccccccccccccc',
+	page: 1,
+	limit: 10,
+	filter: 'type:error',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `time` | `string` | No | — |
+| `offset` | `string` | No | — |
+| `before` | `string` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  stack_id: string,
+  date: string,
+  type: string | null,
+  source?: string | null,
+  message?: string | null,
+  count?: number | null,
+  value?: number | null,
+  is_first_occurrence?: boolean | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`stacks.get`
+
+Read one stack by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.stacks.get({ id: 'cccccccccccccccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `offset` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `first_occurrence` | `string \| null` | No | — |
+| `last_occurrence` | `string \| null` | No | — |
+| `total_occurrences` | `number` | Yes | — |
+| `fixed_in_version` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`stacks.list`
+
+List accessible stacks.
+
+**Risk:** `read`
+
+```ts
+await corsair.exceptionless.api.stacks.list({ page: 1, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `time` | `string` | No | — |
+| `offset` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  type: string,
+  status: string,
+  title: string,
+  first_occurrence?: string | null,
+  last_occurrence?: string | null,
+  total_occurrences: number,
+  fixed_in_version?: string | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

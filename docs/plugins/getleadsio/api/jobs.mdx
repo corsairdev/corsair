@@ -1,0 +1,216 @@
+---
+title: "GetLeads.io API: Jobs"
+sidebarTitle: "Jobs"
+description: "GetLeads.io API reference for Jobs: 2 `getleadsio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetLeads.io API reference](/plugins/getleadsio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrich
+
+`jobs.enrich`
+
+Bulk-enrich a LIST of companies (website domains and/or LinkedIn slugs) with their job-posting history: total / open / closed role counts, the job_functions they hire for, the latest posting date, and a page of recent postings. Historical by default (status='any'); page large employers with roles_per_company + roles_offset. Max 50 companies per call. Billed per posting returned (per matched company when include_postings=false), against the same Jobs fair-use budget as search. Returns the FULL posting body in `description`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.jobs.enrich({
+	companies: ['hubspot.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `string[]` | Yes | Company website domains (acme.com) and/or LinkedIn slugs (the-home-depot). Pasted URLs are accepted. |
+| `status` | `open \| closed \| any` | No | Which postings to count. Default 'any' (full history). |
+| `job_functions` | `string[]` | No | Restrict to one or more job functions (OR). |
+| `country` | `string` | No | ISO-2 code or country name/alias. |
+| `posted_since` | `string` | No | Only count postings opened on/after this date. |
+| `posted_before` | `string` | No | Only count postings opened before this date. |
+| `include_postings` | `boolean` | No | When false, returns only per-company counts (no sample postings). |
+| `roles_per_company` | `number` | No | Recent postings to return per company on this page. |
+| `roles_offset` | `number` | No | Skip this many recent postings per company (page with roles_per_company). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `companies` | `object[] \| null` | No | — |
+| `matched_companies` | `number \| null` | No | — |
+| `records_charged` | `number \| null` | No | — |
+| `jobs_fair_use` | `object \| null` | No | Remaining Jobs fair-use budget with reset times. |
+| `fair_use_exhausted` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  query?: string | null,
+  matched?: boolean | null,
+  company_name?: string | null,
+  company_domain?: string | null,
+  company_linkedin_slug?: string | null | null,
+  company_linkedin_id?: number | null | null,
+  total_roles?: number | null,
+  open_roles?: number | null,
+  closed_roles?: number | null,
+  job_functions?: string[] | null,
+  latest_posted_at?: string | null | null,
+  postings?: {
+    title?: string | null,
+    description?: string | null,
+    company_name?: string | null,
+    company_domain?: string | null,
+    company_linkedin_slug?: string | null | null,
+    company_linkedin_id?: number | null | null,
+    job_function?: string | null,
+    employment_type?: string | null,
+    workplace_type?: string | null,
+    is_open?: number | null,
+    posted_at?: string | null,
+    closed_since?: string | null | null,
+    salary_min?: number | null | null,
+    salary_max?: number | null | null,
+    salary_currency?: string | null | null,
+    location?: string | null,
+    sources?: string[] | null,
+    source_count?: number | null,
+    linkedin_job_url?: string | null | null,
+    job_urls?: Record<string, string> | null,
+    apply_urls?: Record<string, string> | null,
+    role_count?: number | null,
+    open_role_count?: number | null
+  }[] | null,
+  postings_has_more?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jobs_fair_use full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`jobs.search`
+
+Search real job postings. Filter by full-text title/description, job_functions, country/region/city, salary, employment/workplace type, and status (open/closed) with posted_since/closed_since. Set `group_by: company` to get distinct hiring companies with role counts (each row carries the company's website domain + LinkedIn slug). Included in every plan but governed by a separate Jobs fair-use budget (1 record per unit). Max 100 per call; use `offset` to page. Unlike the MCP tool, this endpoint returns the FULL posting body in `description` (the MCP tool truncates to ~4000 chars). Accepts up to 100 rows per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.jobs.search({
+	limit: 5,
+	title_keywords: ['SDR'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title_keywords` | `string[]` | No | Words that must ALL appear in a single title (AND). For broad role categories use job_functions instead. |
+| `description_keywords` | `string[]` | No | Words that must ALL appear in the job description. |
+| `company_domain` | `string` | No | Hiring company website domain, e.g. acme.com. |
+| `company_slug` | `string` | No | Hiring company LinkedIn slug, e.g. the-home-depot. |
+| `company_name` | `string` | No | Company-name word match. |
+| `company_linkedin_id` | `number` | No | Company LinkedIn numeric id (exact). |
+| `job_functions` | `string[]` | No | One or more functions (OR match). Preferred for broad role-category searches. |
+| `country` | `string` | No | ISO-2 code (US, GB) or name/alias (United States, United Kingdom). |
+| `region` | `string` | No | State/province word match. |
+| `city` | `string` | No | City word match. |
+| `employment_type` | `string` | No | Normalized to full_time, part_time, contract, internship, temporary, volunteer, other. |
+| `workplace_type` | `string` | No | Normalized to onsite, remote, hybrid, other. |
+| `remote` | `boolean` | No | Shortcut for remote postings. |
+| `sources` | `string[]` | No | Job-board sources, e.g. greenhouse, indeed, ashby (any match). |
+| `source_count_min` | `number` | No | Minimum number of sources carrying the posting. |
+| `status` | `open \| closed \| any` | No | Default 'open'. 'closed' needs closed_since for a date window. |
+| `posted_since` | `string` | No | Opened on/after this date (YYYY-MM-DD). |
+| `posted_before` | `string` | No | Opened before this date (YYYY-MM-DD). |
+| `closed_since` | `string` | No | Closed on/after this date (use with status='closed'). |
+| `salary_min` | `number` | No | Minimum salary the posting's max must reach; requires salary_currency. |
+| `salary_currency` | `string` | No | ISO currency for salary_min, e.g. USD, EUR, GBP. |
+| `group_by` | `none \| company` | No | 'company' returns distinct hiring companies with role counts. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total_results` | `number \| null` | No | Total matching records ignoring limit/offset (omitted if the count query failed). |
+| `records_charged` | `number \| null` | No | — |
+| `jobs_fair_use` | `object \| null` | No | Remaining Jobs fair-use budget with reset times. |
+| `fair_use_exhausted` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string | null,
+  description?: string | null,
+  company_name?: string | null,
+  company_domain?: string | null,
+  company_linkedin_slug?: string | null | null,
+  company_linkedin_id?: number | null | null,
+  job_function?: string | null,
+  employment_type?: string | null,
+  workplace_type?: string | null,
+  is_open?: number | null,
+  posted_at?: string | null,
+  closed_since?: string | null | null,
+  salary_min?: number | null | null,
+  salary_max?: number | null | null,
+  salary_currency?: string | null | null,
+  location?: string | null,
+  sources?: string[] | null,
+  source_count?: number | null,
+  linkedin_job_url?: string | null | null,
+  job_urls?: Record<string, string> | null,
+  apply_urls?: Record<string, string> | null,
+  role_count?: number | null,
+  open_role_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jobs_fair_use full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

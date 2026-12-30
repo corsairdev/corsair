@@ -1,0 +1,572 @@
+---
+title: "Opik API reference"
+sidebarTitle: "API"
+description: "API reference for the Opik plugin in Corsair: every `opik.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Datasets
+
+### get
+
+`datasets.get`
+
+Inspect dataset metadata by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.datasets.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `project_id` | `string \| null` | No | — |
+| `experiment_count` | `number \| null` | No | — |
+| `dataset_items_count` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`datasets.list`
+
+Find datasets by page and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.datasets.list({
+	page: 1,
+	size: 10,
+	project_id: '12345678-1234-4123-8123-123456789012',
+	with_experiments_only: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `project_id` | `string` | No | — |
+| `name` | `string` | No | — |
+| `with_experiments_only` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | — |
+| `size` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `content` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string,
+  name: string,
+  project_id?: string | null,
+  experiment_count?: number | null,
+  dataset_items_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Experiments
+
+### get
+
+`experiments.get`
+
+Inspect experiment metadata by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.experiments.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `dataset_name` | `string \| null` | Yes | — |
+| `dataset_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `trace_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`experiments.list`
+
+Find experiments by page and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.experiments.list({ page: 1, size: 10, datasetId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `project_id` | `string` | No | — |
+| `name` | `string` | No | — |
+| `datasetId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | — |
+| `size` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `content` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string,
+  dataset_name: string | null,
+  dataset_id?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  trace_count?: number | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### get
+
+`projects.get`
+
+Inspect project metadata by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.projects.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `last_updated_trace_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`projects.list`
+
+Find projects by page and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.projects.list({ page: 1, size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | — |
+| `size` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `content` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  visibility?: string | null,
+  last_updated_trace_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Prompts
+
+### get
+
+`prompts.get`
+
+Inspect prompt metadata by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.prompts.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `project_id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `version_count` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`prompts.list`
+
+Find prompts by page and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.prompts.list({ page: 1, size: 10, name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `project_id` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | — |
+| `size` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `content` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string,
+  name: string,
+  project_id?: string | null,
+  description?: string | null,
+  version_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Spans
+
+### get
+
+`spans.get`
+
+Inspect span metadata by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.spans.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `strip_attachments` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `trace_id` | `string` | Yes | — |
+| `parent_span_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`spans.list`
+
+Find spans by page and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.spans.list({
+	page: 1,
+	size: 10,
+	trace_id: '12345678-1234-4123-8123-123456789012',
+	project_id: '12345678-1234-4123-8123-123456789012',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `project_id` | `string` | No | — |
+| `project_name` | `string` | No | — |
+| `search` | `string` | No | — |
+| `strip_attachments` | `boolean` | No | — |
+| `trace_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | — |
+| `size` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `content` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string,
+  start_time: string,
+  end_time?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  tags?: string[] | null,
+  trace_id: string,
+  parent_span_id?: string | null,
+  type?: string | null,
+  model?: string | null,
+  provider?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Traces
+
+### get
+
+`traces.get`
+
+Inspect trace metadata by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.traces.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `strip_attachments` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`traces.list`
+
+Find traces by page and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.opik.api.traces.list({
+	page: 1,
+	size: 10,
+	project_id: '12345678-1234-4123-8123-123456789012',
+	strip_attachments: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `project_id` | `string` | No | — |
+| `project_name` | `string` | No | — |
+| `search` | `string` | No | — |
+| `strip_attachments` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | — |
+| `size` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `content` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string,
+  start_time: string,
+  end_time?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

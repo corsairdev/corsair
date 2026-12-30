@@ -8,6 +8,10 @@ Use **Tomba** through Corsair: one client, typed API calls.
 
 Copy the API key and secret from your Tomba dashboard under API keys. Both are required: the plugin sends them as `X-Tomba-Key` and `X-Tomba-Secret`. Set the key as the plugin key and pass the secret as `apiSecret`, or store both on the account.
 
+With `authType: 'managed_pricing'`, lookups run on Corsair's Tomba account and are billed in Corsair credits. Do not pass `key` or `apiSecret` with managed pricing. A lookup that finds nothing is not charged. On Corsair's account the `account.*` reads are refused (they would show Corsair's account), and so are the options that change what a call costs: `enrich_mobile`, `full` on `finder.linkedin`, and a `limit` above 10 on `finder.domainSearch` and `domain.similar` (ask for more rows with `page`).
+
+With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. Both hold the people looked up: names, email addresses, phone numbers and LinkedIn URLs. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.
+
 Things to know:
 
 - **Lookups cost credits.** Each call draws on a plan allowance. `account.get` reports what is left for the current usage window, and `account.rateLimits` reports the per-route limits.

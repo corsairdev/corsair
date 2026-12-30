@@ -1,0 +1,389 @@
+---
+title: "Xata API: Sso"
+sidebarTitle: "Sso"
+description: "Xata API reference for Sso: 8 `xata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xata API reference](/plugins/xata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## claimDomain
+
+`sso.claimDomain`
+
+Claim an email domain for SSO.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.sso.claimDomain({
+	organization_id: 'org_123',
+	body: { domain: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `provider_alias` | `string` | Yes | — |
+| `verified` | `boolean` | Yes | — |
+| `verification` | `object \| null` | No | — |
+| `missing_since` | `string \| null` | No | — |
+| `revokes_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  record_name: string,
+  record_type: string,
+  record_value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createProvider
+
+`sso.createProvider`
+
+Register an identity provider for a verified domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.sso.createProvider({
+	organization_id: 'org_123',
+	body: {
+		type: 'google',
+		domain: 'example',
+		client_id: 'example',
+		client_secret: '<supply securely>',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: google | microsoft | oidc,
+  domain: string,
+  issuer?: string,
+  client_id: string,
+  client_secret: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`sso.get`
+
+Get the organization's SSO configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.sso.get({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[]` | Yes | — |
+| `domains` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  alias: string,
+  type: string,
+  display_name: string,
+  domain: string,
+  enforced: boolean,
+  client_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```text
+{
+  domain: string,
+  provider_alias: string,
+  verified: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDomain
+
+`sso.removeDomain`
+
+Release a claimed or verified domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.sso.removeDomain({ organization_id: 'org_123', domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeProvider
+
+`sso.removeProvider`
+
+Remove an identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.sso.removeProvider({ organization_id: 'org_123', provider_alias: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `provider_alias` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setEnforcement
+
+`sso.setEnforcement`
+
+Require or relax single sign-on for the selected identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.sso.setEnforcement({
+	organization_id: 'org_123',
+	provider_alias: 'example',
+	body: { enforced: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `provider_alias` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enforced: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `display_name` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `enforced` | `boolean` | Yes | — |
+| `issuer` | `string \| null` | No | — |
+| `client_id` | `string` | Yes | — |
+
+
+
+---
+
+## updateProvider
+
+`sso.updateProvider`
+
+Update an identity provider's credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.sso.updateProvider({
+	organization_id: 'org_123',
+	provider_alias: 'example',
+	body: { client_id: 'example', client_secret: '<supply securely>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `provider_alias` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  issuer?: string,
+  client_id: string,
+  client_secret: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | Yes | — |
+
+
+
+---
+
+## verifyDomain
+
+`sso.verifyDomain`
+
+Check the DNS record for a claimed domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.sso.verifyDomain({ organization_id: 'org_123', domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `provider_alias` | `string` | Yes | — |
+| `verified` | `boolean` | Yes | — |
+| `verification` | `object \| null` | No | — |
+| `missing_since` | `string \| null` | No | — |
+| `revokes_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  record_name: string,
+  record_type: string,
+  record_value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

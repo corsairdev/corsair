@@ -48,6 +48,7 @@ import {
 	PaymentIntentWebhooks,
 	PingWebhooks,
 } from './webhooks';
+import { stripeWebhookContract } from './webhooks/contract';
 import { resolveStripeOAuthWebhookTenantLink } from './webhooks/oauth-tenant-link';
 import { matchStripeTenantWebhook } from './webhooks/tenant-matcher';
 import type {
@@ -508,6 +509,7 @@ export function stripe<const T extends StripePluginOptions>(
 		webhookHooks: options.webhookHooks,
 		endpoints: stripeEndpointsNested,
 		webhooks: stripeWebhooksNested,
+		webhookContract: stripeWebhookContract,
 		endpointMeta: stripeEndpointMeta,
 		endpointSchemas: stripeEndpointSchemas,
 		webhookSchemas: stripeWebhookSchemas,

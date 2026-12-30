@@ -1,0 +1,434 @@
+{
+  "source": "https://documenter.getpostman.com/view/11741160/TVK5cLxQ",
+  "fetched": "2026-12-09",
+  "operations": [
+    {
+      "id": "documents.create",
+      "method": "POST",
+      "path": "/templates/{id}/content",
+      "tag": "Other",
+      "summary": "Merge a template",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Documint template ID.",
+            "x-corsair-in": "path"
+          },
+          "preview": {
+            "type": "boolean",
+            "description": "Preview mode generates a fresh, watermarked document without using merge quota. Previews are never stored and cannot be shared.",
+            "x-corsair-in": "query"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Use the active template version. Active merges count toward the plan quota unless preview is true. The Free plan includes ten merges.",
+            "x-corsair-in": "query"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "MergeJsonValue"
+            },
+            "x-corsair-in": "rawBody",
+            "description": "JSON merge data with keys defined by the template."
+          }
+        },
+        "required": ["id", "data"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fileExtension": {
+            "type": "string",
+            "minLength": 1
+          },
+          "templateName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "templateId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timestamp": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "url",
+          "name",
+          "fileExtension",
+          "timestamp",
+          "templateName",
+          "templateId"
+        ],
+        "additionalProperties": true
+      },
+      "bodyField": "data"
+    },
+    {
+      "id": "templates.delete",
+      "method": "DELETE",
+      "path": "/templates/{id}",
+      "tag": "Other",
+      "summary": "Delete a template",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Documint template ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "templates.get",
+      "method": "GET",
+      "path": "/templates/{id}",
+      "tag": "Other",
+      "summary": "Get a template",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Documint template ID.",
+            "x-corsair-in": "path"
+          },
+          "select": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Comma-separated fields to include. Prefix a field with - to exclude it.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "templates.list",
+      "method": "GET",
+      "path": "/templates",
+      "tag": "Other",
+      "summary": "List templates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page number, starting at 1.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Number of templates per page. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Comma-separated field names. Prefix a field with - to sort descending.",
+            "x-corsair-in": "query"
+          },
+          "select": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Comma-separated fields to include. Prefix a field with - to exclude it.",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Filter by name. Use a comma-separated list for any of several names or /pattern/flags for a regular expression.",
+            "x-corsair-in": "query"
+          },
+          "filters": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+                      "description": "Template field to filter."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": ["eq", "ne"],
+                      "description": "Comparison against a single value."
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^[^,]+$"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["field", "operator", "value"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+                      "description": "Template field to filter."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": ["gt", "gte", "lt", "lte"],
+                      "description": "Comparison against a single value."
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["field", "operator", "value"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+                      "description": "Template field to filter."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": ["in", "notIn"],
+                      "description": "Match any of the supplied values or exclude all of them."
+                    },
+                    "value": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^[^,]+$"
+                      }
+                    }
+                  },
+                  "required": ["field", "operator", "value"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+                      "description": "Template field to filter."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": ["exists", "missing"],
+                      "description": "Match the presence or absence of the field."
+                    }
+                  },
+                  "required": ["field", "operator"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+                      "description": "Template field to filter."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": ["regex"],
+                      "description": "Match the documented /pattern/flags form."
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^/.+/[gimsuy]*$"
+                    }
+                  },
+                  "required": ["field", "operator", "value"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "description": "Documint comparison, membership, existence and regex filters.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": ["result"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "templates.update",
+      "method": "PUT",
+      "path": "/templates/{id}",
+      "tag": "Other",
+      "summary": "Update a template",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Documint template ID.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isTrashed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "definitions": {
+    "MergeJsonValue": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "MergeJsonValue"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "MergeJsonValue"
+          }
+        }
+      ]
+    }
+  }
+}

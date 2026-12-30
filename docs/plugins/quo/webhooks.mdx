@@ -1,0 +1,1606 @@
+---
+title: "Quo webhooks"
+sidebarTitle: "Webhooks"
+description: "Quo incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Quo plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/quo/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `call`
+  - `answered` (`call.answered`)
+  - `completed` (`call.completed`)
+  - `ended` (`call.ended`)
+  - `forwarded` (`call.forwarded`)
+  - `menuSelected` (`call.menuSelected`)
+  - `missed` (`call.missed`)
+  - `recordingCompleted` (`call.recordingCompleted`)
+  - `ringing` (`call.ringing`)
+  - `summaryCompleted` (`call.summaryCompleted`)
+  - `transcriptCompleted` (`call.transcriptCompleted`)
+  - `voicemailCompleted` (`call.voicemailCompleted`)
+- `contact`
+  - `deleted` (`contact.deleted`)
+  - `noteCreated` (`contact.noteCreated`)
+  - `noteUpdated` (`contact.noteUpdated`)
+  - `updated` (`contact.updated`)
+- `message`
+  - `delivered` (`message.delivered`)
+  - `failed` (`message.failed`)
+  - `received` (`message.received`)
+  - `undelivered` (`message.undelivered`)
+- `task`
+  - `assigned` (`task.assigned`)
+  - `completed` (`task.completed`)
+  - `created` (`task.created`)
+  - `deleted` (`task.deleted`)
+  - `duedateRemoved` (`task.duedateRemoved`)
+  - `duedateUpdated` (`task.duedateUpdated`)
+  - `linked` (`task.linked`)
+  - `overdue` (`task.overdue`)
+  - `reopened` (`task.reopened`)
+  - `unassigned` (`task.unassigned`)
+  - `unlinked` (`task.unlinked`)
+  - `updated` (`task.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Call
+
+### Answered
+
+`call.answered`
+
+Quo call.answered notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            answered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`call.completed`
+
+Quo call.completed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ended
+
+`call.ended`
+
+Quo call.ended notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Forwarded
+
+`call.forwarded`
+
+Quo call.forwarded notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            forwarded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Menu Selected
+
+`call.menuSelected`
+
+Quo call.menu.selected notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            menuSelected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Missed
+
+`call.missed`
+
+Quo call.missed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            missed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recording Completed
+
+`call.recordingCompleted`
+
+Quo call.recording.completed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            recordingCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ringing
+
+`call.ringing`
+
+Quo call.ringing notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            ringing: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Summary Completed
+
+`call.summaryCompleted`
+
+Quo call.summary.completed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            summaryCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transcript Completed
+
+`call.transcriptCompleted`
+
+Quo call.transcript.completed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            transcriptCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Voicemail Completed
+
+`call.voicemailCompleted`
+
+Quo call.voicemail.completed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        call: {
+            voicemailCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact
+
+### Deleted
+
+`contact.deleted`
+
+Quo contact.deleted notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        contact: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Note Created
+
+`contact.noteCreated`
+
+Quo contact.note.created notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        contact: {
+            noteCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Note Updated
+
+`contact.noteUpdated`
+
+Quo contact.note.updated notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        contact: {
+            noteUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`contact.updated`
+
+Quo contact.updated notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        contact: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message
+
+### Delivered
+
+`message.delivered`
+
+Quo message.delivered notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        message: {
+            delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`message.failed`
+
+Quo message.failed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        message: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received
+
+`message.received`
+
+Quo message.received notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        message: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Undelivered
+
+`message.undelivered`
+
+Quo message.undelivered notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        message: {
+            undelivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task
+
+### Assigned
+
+`task.assigned`
+
+Quo task.assigned notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            assigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`task.completed`
+
+Quo task.completed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`task.created`
+
+Quo task.created notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`task.deleted`
+
+Quo task.deleted notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Duedate Removed
+
+`task.duedateRemoved`
+
+Quo task.duedate.removed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            duedateRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Duedate Updated
+
+`task.duedateUpdated`
+
+Quo task.duedate.updated notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            duedateUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Linked
+
+`task.linked`
+
+Quo task.linked notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            linked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Overdue
+
+`task.overdue`
+
+Quo task.overdue notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            overdue: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reopened
+
+`task.reopened`
+
+Quo task.reopened notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            reopened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unassigned
+
+`task.unassigned`
+
+Quo task.unassigned notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            unassigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unlinked
+
+`task.unlinked`
+
+Quo task.unlinked notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            unlinked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`task.updated`
+
+Quo task.updated notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `type` | `message.received \| message.delivered \| message.failed \| message.undelivered \| call.ringing \| call.menu.selected \| call.answered \| call.completed \| call.forwarded \| call.missed \| call.recording.completed \| call.summary.completed \| call.transcript.completed \| call.voicemail.completed \| call.ended \| contact.updated \| contact.deleted \| contact.note.created \| contact.note.updated \| task.created \| task.updated \| task.deleted \| task.completed \| task.reopened \| task.assigned \| task.unassigned \| task.overdue \| task.linked \| task.unlinked \| task.duedate.updated \| task.duedate.removed` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  type: message.received | message.delivered | message.failed | message.undelivered | call.ringing | call.menu.selected | call.answered | call.completed | call.forwarded | call.missed | call.recording.completed | call.summary.completed | call.transcript.completed | call.voicemail.completed | call.ended | contact.updated | contact.deleted | contact.note.created | contact.note.updated | task.created | task.updated | task.deleted | task.completed | task.reopened | task.assigned | task.unassigned | task.overdue | task.linked | task.unlinked | task.duedate.updated | task.duedate.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+quo({
+    webhookHooks: {
+        task: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

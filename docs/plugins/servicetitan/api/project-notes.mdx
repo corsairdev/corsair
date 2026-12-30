@@ -1,0 +1,130 @@
+---
+title: "ServiceTitan API: Project Notes"
+sidebarTitle: "Project Notes"
+description: "ServiceTitan API reference for Project Notes: 2 `servicetitan.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ServiceTitan API reference](/plugins/servicetitan/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectNotes.create`
+
+Create a project note. Requires tn.jpm.projects:w.
+
+**Risk:** `write`
+
+```ts
+await corsair.servicetitan.api.projectNotes.create({
+	target: { accountId: 'acme-service', tenantId: '123456', environment: 'production' },
+	id: 123,
+	body: { text: 'Follow up after inspection', pinToTop: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object` | Yes | — |
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  accountId: string,
+  tenantId: string,
+  environment: production | integration
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  pinToTop?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+| `isPinned` | `boolean \| null` | No | — |
+| `createdById` | `number \| string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `modifiedOn` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectNotes.list`
+
+List project notes. Requires tn.jpm.projects:r.
+
+**Risk:** `read`
+
+```ts
+await corsair.servicetitan.api.projectNotes.list({
+	id: 123,
+	page: 1,
+	pageSize: 10,
+	includeTotal: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `includeTotal` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `number \| string` | Yes | — |
+| `pageSize` | `number \| string` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  text: string,
+  isPinned?: boolean | null,
+  createdById?: number | string | null,
+  createdOn?: string | null,
+  modifiedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

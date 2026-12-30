@@ -20,7 +20,16 @@ type GoogleAdsTestKeys = {
 	set_expires_at: (value: string) => Promise<void>;
 };
 
-async function createClient() {
+/**
+ * A client over a real key store. By default the integration holds a
+ * developer token and a login customer id, as an oauth_2 setup may.
+ */
+async function createClient(
+	options: {
+		developerToken?: string | null;
+		loginCustomerId?: string | null;
+	} = {},
+) {
 	const testDb = createTestDatabase();
 	await createIntegrationAndAccount(testDb.db, 'googleads', 'default');
 	const corsair = createCorsair({
@@ -34,8 +43,18 @@ async function createClient() {
 	await integrationKeys.issue_new_dek();
 	await integrationKeys.set_client_id('client-id');
 	await integrationKeys.set_client_secret('client-secret');
-	await integrationKeys.set_developer_token('dev-token');
-	await integrationKeys.set_login_customer_id('9999999999');
+	const developerToken =
+		options.developerToken === undefined ? 'dev-token' : options.developerToken;
+	if (developerToken) {
+		await integrationKeys.set_developer_token(developerToken);
+	}
+	const loginCustomerId =
+		options.loginCustomerId === undefined
+			? '9999999999'
+			: options.loginCustomerId;
+	if (loginCustomerId) {
+		await integrationKeys.set_login_customer_id(loginCustomerId);
+	}
 	// unknown: same generated setters, on the account level.
 	const keys = corsair.googleads.keys as unknown as GoogleAdsTestKeys; // unknown: setters.
 	await keys.issue_new_dek();
@@ -74,7 +93,7 @@ afterEach(() => {
 });
 
 describe('googleads through the bound client', () => {
-	it('sends both headers the API needs, from the two levels of storage', async () => {
+	it('sends both optional headers from the integration', async () => {
 		const { corsair, testDb } = await createClient();
 		try {
 			respond(rows);
@@ -89,6 +108,49 @@ describe('googleads through the bound client', () => {
 			expect(headers.get('authorization')).toBe('Bearer stored-token');
 			expect(headers.get('developer-token')).toBe('dev-token');
 			expect(headers.get('login-customer-id')).toBe('9999999999');
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it('calls with no developer token and no login customer id stored', async () => {
+		const { corsair, testDb } = await createClient({
+			developerToken: null,
+			loginCustomerId: null,
+		});
+		try {
+			respond(rows);
+
+			await corsair.googleads.api.reporting.search({
+				customerId: '1234567890',
+				query,
+			});
+
+			const [, init] = fetchMock.mock.calls[0]!;
+			const headers = new Headers(init!.headers);
+			expect(headers.get('authorization')).toBe('Bearer stored-token');
+			expect(headers.get('developer-token')).toBeNull();
+			expect(headers.get('login-customer-id')).toBeNull();
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it("lets a call's loginCustomerId win over the stored one", async () => {
+		const { corsair, testDb } = await createClient();
+		try {
+			respond(rows);
+
+			await corsair.googleads.api.reporting.search({
+				customerId: '1234567890',
+				loginCustomerId: '777-777-7777',
+				query,
+			});
+
+			const [, init] = fetchMock.mock.calls[0]!;
+			expect(new Headers(init!.headers).get('login-customer-id')).toBe(
+				'7777777777',
+			);
 		} finally {
 			testDb.cleanup();
 		}

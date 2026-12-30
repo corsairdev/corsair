@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePagerdutyRequest } from '../client';
+import { makePagerdutyRequest, recordId } from '../client';
 import type { PagerdutyEndpoints } from '../index';
 import type { PagerdutyEndpointOutputs } from './types';
 
@@ -52,7 +52,9 @@ export const create: PagerdutyEndpoints['incidentsCreate'] = async (
 export const get: PagerdutyEndpoints['incidentsGet'] = async (ctx, input) => {
 	const result = await makePagerdutyRequest<
 		PagerdutyEndpointOutputs['incidentsGet']
-	>(`incidents/${input.id}`, ctx.key, { authType: ctx.options.authType });
+	>(`incidents/${recordId(input.id)}`, ctx.key, {
+		authType: ctx.options.authType,
+	});
 
 	await logEventFromContext(
 		ctx,
@@ -74,12 +76,12 @@ export const list: PagerdutyEndpoints['incidentsList'] = async (ctx, input) => {
 			since: input.since,
 			until: input.until,
 			sort_by: input.sort_by,
-			...(input.statuses && { 'statuses[]': input.statuses.join(',') }),
-			...(input.urgencies && { 'urgencies[]': input.urgencies.join(',') }),
+			...(input.statuses && { 'statuses[]': input.statuses }),
+			...(input.urgencies && { 'urgencies[]': input.urgencies }),
 			...(input.service_ids && {
-				'service_ids[]': input.service_ids.join(','),
+				'service_ids[]': input.service_ids,
 			}),
-			...(input.team_ids && { 'team_ids[]': input.team_ids.join(',') }),
+			...(input.team_ids && { 'team_ids[]': input.team_ids }),
 		},
 	});
 
@@ -96,12 +98,13 @@ export const update: PagerdutyEndpoints['incidentsUpdate'] = async (
 	ctx,
 	input,
 ) => {
-	const { id, ...fields } = input;
+	const { id, from, ...fields } = input;
 	const result = await makePagerdutyRequest<
 		PagerdutyEndpointOutputs['incidentsUpdate']
-	>(`incidents/${id}`, ctx.key, {
+	>(`incidents/${recordId(id)}`, ctx.key, {
 		authType: ctx.options.authType,
 		method: 'PUT',
+		from,
 		body: {
 			incident: {
 				type: 'incident',

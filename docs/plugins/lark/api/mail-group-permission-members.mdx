@@ -1,0 +1,266 @@
+---
+title: "Lark API: Mail Group Permission Members"
+sidebarTitle: "Mail Group Permission Members"
+description: "Lark API reference for Mail Group Permission Members: 6 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailGroupPermissionMembers.create`
+
+Create A Mail Group Permission Member. Adds a member with custom permission to the mailing list, who will then be able to send emails to this mailing list. The member may send email to the whole group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.mailGroupPermissionMembers.create({
+	mailgroup_id: 'sales@acme.com',
+	user_id: 'ou_7d8a6e6df7621556ce0d21922b676706ccs',
+	department_id: 'od-4e6ac4d14bcd5071a37a39de902c7141',
+	email: 'lee@acme.com',
+	type: 'USER',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `mailgroup_id` | `string` | Yes | Mailing list ID or mailing list address |
+| `user_id` | `string` | No | Unique identifier of the user in the tenant (this field has a value when member type is USER) |
+| `department_id` | `string` | No | Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) |
+| `email` | `string` | No | The member's email address ( this field has a value when member type is MAIL_GROUP/PUBLIC_MAILBOX) |
+| `type` | `USER \| DEPARTMENT \| MAIL_GROUP \| PUBLIC_MAILBOX` | No | Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `MAIL_GROUP`: Mail Group; `PUBLIC_MAILBOX`: Public MailBox |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission_member_id` | `string \| null` | No | The unique identity of the member in the permission group (do not need to be filled in in the request body) |
+| `user_id` | `string \| null` | No | Unique identifier of the user in the tenant (this field has a value when member type is USER) |
+| `department_id` | `string \| null` | No | Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) |
+| `email` | `string \| null` | No | The member's email address ( this field has a value when member type is MAIL_GROUP/PUBLIC_MAILBOX) |
+| `type` | `string \| null` | No | Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `MAIL_GROUP`: Mail Group; `PUBLIC_MAILBOX`: Public MailBox |
+
+
+
+---
+
+## createMany
+
+`mailGroupPermissionMembers.createMany`
+
+Batch Create Mail Group Permission Members. A single request can add multiple permission members to a mail group. The members may send email to the whole group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 20 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.mailGroupPermissionMembers.createMany({
+	mailgroup_id: 'sales@acme.com',
+	items: [{ user_id: 'ou_7d8a6e6df7621556ce0d21922b676706ccs', type: 'USER' }, { department_id: 'od-4e6ac4d14bcd5071a37a39de902c7141', type: 'DEPARTMENT' }, { email: 'lee@acme.com', type: 'MAIL_GROUP' }, { email: 'lee@acme.com', type: 'PUBLIC_MAILBOX' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Identify departments with custom department_id; `open_department_id`: Identify departments by open_department_id |
+| `mailgroup_id` | `string` | Yes | The unique ID or email address of a mail group |
+| `items` | `object[]` | No | List of mail group permission members added this time |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  permission_member_id?: string,
+  user_id?: string,
+  department_id?: string,
+  email?: string,
+  type?: USER | DEPARTMENT | MAIL_GROUP | PUBLIC_MAILBOX
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of mail group permission member information after successful addition |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  permission_member_id?: string | null,
+  user_id?: string | null,
+  department_id?: string | null,
+  email?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`mailGroupPermissionMembers.delete`
+
+Delete A Mail Group Permission Member. Deletes a member with custom permission, who will then be unable to send emails to this mailing list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.mailGroupPermissionMembers.delete({ mailgroup_id: 'sales@acme.com', permission_member_id: 'xwk6obnkkkc6ah2v' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailgroup_id` | `string` | Yes | The unique ID or email address of a mail group |
+| `permission_member_id` | `string` | Yes | The unique ID of a member in this permission group |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMany
+
+`mailGroupPermissionMembers.deleteMany`
+
+Batch Delete Mail Group Permission Members. A single request can delete multiple permission members in a mail group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 20 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.mailGroupPermissionMembers.deleteMany({
+	mailgroup_id: 'sales@acme.com',
+	permission_member_id_list: ['xwk6obnkkkc6ah2v'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailgroup_id` | `string` | Yes | The unique ID or email address of a mail group |
+| `permission_member_id_list` | `string[]` | Yes | List of permission member IDs deleted by this call |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`mailGroupPermissionMembers.get`
+
+Get A Mail Group Permission Member. Obtains the information of a member who can send emails to mailing list addresses. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailGroupPermissionMembers.get({ mailgroup_id: 'sales@acme.com', permission_member_id: 'xwk6obnkkkc6ah2v' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `mailgroup_id` | `string` | Yes | Mailing list ID or mailing list address |
+| `permission_member_id` | `string` | Yes | Unique identifier of the member in the permissions group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission_member_id` | `string \| null` | No | The unique identity of the member in the permission group (do not need to be filled in in the request body) |
+| `user_id` | `string \| null` | No | Unique identifier of the user in the tenant (this field has a value when member type is USER) |
+| `department_id` | `string \| null` | No | Unique identifier of the department in the tenant (this field has a value when member type is DEPARTMENT) |
+| `email` | `string \| null` | No | The member's email address ( this field has a value when member type is MAIL_GROUP/PUBLIC_MAILBOX) |
+| `type` | `string \| null` | No | Member type Values: `USER`: Internal user; `DEPARTMENT`: Department; `MAIL_GROUP`: Mail Group; `PUBLIC_MAILBOX`: Public MailBox |
+
+
+
+---
+
+## list
+
+`mailGroupPermissionMembers.list`
+
+List Permission Members Of A Mail Group. Obtains the list of members who can send emails to mailing list addresses by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailGroupPermissionMembers.list({ mailgroup_id: 'sales@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | — |
+| `mailgroup_id` | `string` | Yes | Mailing list ID or mailing list address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | List of members who can send emails to mailing list addresses |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  permission_member_id?: string | null,
+  user_id?: string | null,
+  department_id?: string | null,
+  email?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -93,26 +93,27 @@ describe('managed tools', () => {
 		assert.equal(new Set(apps).size, apps.length);
 	});
 
-	it('prices credits in dollars at 100 per $1', () => {
-		assert.equal(creditsInUsd(1), '$0.01');
-		assert.equal(creditsInUsd(15), '$0.15');
-		assert.equal(creditsInUsd(40), '$0.40');
+	it('prices credits in dollars at 1,000 per $1', () => {
+		assert.equal(creditsInUsd(1), '$0.001');
+		assert.equal(creditsInUsd(10), '$0.01');
+		assert.equal(creditsInUsd(15), '$0.015');
+		assert.equal(creditsInUsd(400), '$0.40');
 	});
 
 	it('says how each kind of price is charged', () => {
-		assert.deepEqual(priceText({ kind: 'flat', credits: 1 }), {
-			credits: '1 credit',
+		assert.deepEqual(priceText({ kind: 'flat', credits: 10 }), {
+			credits: '10 credits',
 			usd: '$0.01',
 		});
-		assert.deepEqual(priceText({ kind: 'per', credits: 2, unit: 'page' }), {
-			credits: '2 credits / page',
+		assert.deepEqual(priceText({ kind: 'per', credits: 20, unit: 'page' }), {
+			credits: '20 credits / page',
 			usd: '$0.02 / page',
 		});
 		assert.equal(
 			priceText({ kind: 'from', credits: 1 }).credits,
 			'from 1 credit',
 		);
-		assert.equal(priceText({ kind: 'upTo', credits: 4 }).usd, 'up to $0.04');
+		assert.equal(priceText({ kind: 'upTo', credits: 40 }).usd, 'up to $0.04');
 	});
 });
 

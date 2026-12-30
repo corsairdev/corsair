@@ -17,6 +17,8 @@ export type TunnelType =
 	| 'integration.credentials'
 	| 'connect.create_link'
 	| 'connections.sync'
+	| 'webhook.subscribe'
+	| 'webhook.unsubscribe'
 	| 'run'
 	| 'probe';
 
@@ -31,6 +33,8 @@ export const INBOUND_TUNNEL_TYPES = new Set<TunnelType>([
 	'integration.credentials',
 	'connect.create_link',
 	'connections.sync',
+	'webhook.subscribe',
+	'webhook.unsubscribe',
 	// Workflow execution. Only handled when the app opts in via
 	// processCorsair({ allowWorkflowExecution: true }); off by default.
 	'run',
@@ -204,9 +208,9 @@ export type BrowserDeliveryPayload = {
 	authType?: 'managed' | 'oauth_2';
 	/** Provider token-body identity (team, workspace_id, …) for the SDK resolver. */
 	providerData?: Record<string, unknown>;
-	/** Provider account identity for multi-account delivery (`deliveryMode: oauth.tokens`). */
+	/** Which account the delivery is for (`deliveryMode: oauth.tokens` or `auth.credentials`). */
 	account?: { id: string; label?: string };
-	/** Every account the hub holds for the plugin and tenant, oldest first (`deliveryMode: oauth.tokens`). */
+	/** Every account the hub holds for the plugin and tenant, oldest first (`oauth.tokens` or `auth.credentials`). */
 	accounts?: { id: string; label?: string }[];
 	/** SDK permission token to approve or deny (`deliveryMode: permission.*`). */
 	permissionToken?: string;

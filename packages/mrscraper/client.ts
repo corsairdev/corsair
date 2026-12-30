@@ -1,3 +1,4 @@
+import type { CorsairContext, CorsairEndpoint } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -45,6 +46,44 @@ export async function tryGetStoredKey(
 		}
 		throw error;
 	}
+}
+
+/**
+ * Wraps an operation that reads or changes the MrScraper account behind the
+ * key (its subscription, saved scrapers, stored results, analytics). Under
+ * managed pricing that is Corsair's shared account, whose scrapers and results
+ * belong to other tenants, so the call is refused before anything is sent.
+ * Hub leaves these operations unpriced and refuses them too; this keeps the
+ * refusal when the plugin runs without Hub's check.
+ */
+export function ownKeyOnly<
+	Ctx extends CorsairContext & { options: { authType?: string } },
+	Args,
+	Res,
+>(
+	operation: string,
+	endpoint: CorsairEndpoint<Ctx, Args, Res>,
+): CorsairEndpoint<Ctx, Args, Res> {
+	return async (ctx, input) => {
+		if (ctx.options.authType === 'managed_pricing') {
+			throw new Error(
+				`mrscraper: ${operation} uses the MrScraper account behind the key, so it isn't available with authType 'managed_pricing'. Use your own key (authType 'api_key') for saved scrapers, results and account data.`,
+			);
+		}
+		return endpoint(ctx, input);
+	};
+}
+
+/**
+ * Under managed pricing a scrape runs on Corsair's MrScraper account, so its
+ * result is not saved there (`saveResult: false`): only the caller should see
+ * what they scraped, and the results.* reads that would fetch it are refused.
+ */
+export function saveResultFor(
+	ctx: { options: { authType?: string } },
+	saveResult: boolean | undefined,
+): boolean | undefined {
+	return ctx.options.authType === 'managed_pricing' ? false : saveResult;
 }
 
 /** Scraper API base — the synchronous scrape endpoints (fetch/markdown/…). */

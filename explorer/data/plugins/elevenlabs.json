@@ -11,6 +11,7 @@
     "db": 0
   },
   "docsUrl": "https://elevenlabs.io/docs/overview/intro",
+  "category": "ai",
   "auth": [
     {
       "authType": "api_key",
@@ -18,6 +19,20 @@
       "accountFields": ["api_key", "webhook_signature"]
     }
   ],
+  "connect": {
+    "key_help": {
+      "url": "https://elevenlabs.io/app/developers/api-keys",
+      "label": "Create a key in ElevenLabs",
+      "steps": "Create an API key and paste it here. If you restrict it, allow the features your agent will use."
+    },
+    "check": {
+      "op": "account.user",
+      "refused": {
+        "status": 401,
+        "says": "invalid api key"
+      }
+    }
+  },
   "api": [
     {
       "path": "elevenlabs.api.account.subscription",
@@ -709,10 +724,16 @@
         "kind": "object",
         "fields": [
           {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64."
+          },
+          {
             "key": "fileBase64",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The file, base64-encoded (at most 100 MB once decoded)."
+            "description": "The file, base64-encoded (at most 100 MB once decoded), in place of file."
           },
           {
             "key": "fileName",
@@ -740,7 +761,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",
@@ -818,10 +851,16 @@
         "kind": "object",
         "fields": [
           {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64."
+          },
+          {
             "key": "fileBase64",
             "optional": true,
             "type": "string",
-            "description": "The file, base64-encoded (at most 100 MB once decoded)."
+            "description": "The file, base64-encoded (at most 100 MB once decoded), in place of file."
           },
           {
             "key": "fileName",
@@ -838,7 +877,7 @@
             "key": "sourceUrl",
             "optional": true,
             "type": "string",
-            "description": "URL of the video or audio, instead of fileBase64."
+            "description": "URL of the video or audio, instead of a file."
           },
           {
             "key": "targetLang",
@@ -1043,7 +1082,7 @@
             "key": "maxBytes",
             "optional": true,
             "type": "number",
-            "description": "Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
+            "description": "Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
           }
         ]
       },
@@ -1054,7 +1093,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",
@@ -1238,10 +1289,16 @@
         "kind": "object",
         "fields": [
           {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64."
+          },
+          {
             "key": "fileBase64",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The file, base64-encoded (at most 100 MB once decoded)."
+            "description": "The file, base64-encoded (at most 100 MB once decoded), in place of file."
           },
           {
             "key": "fileName",
@@ -1279,6 +1336,12 @@
             "key": "loss",
             "optional": true,
             "type": "number | null"
+          },
+          {
+            "key": "characterCost",
+            "optional": true,
+            "type": "number",
+            "description": "Credits charged, from the `character-cost` header. Music and stem separation don’t send it; account.usageStats has their cost."
           }
         ]
       }
@@ -1427,7 +1490,7 @@
             "key": "maxBytes",
             "optional": true,
             "type": "number",
-            "description": "Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
+            "description": "Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
           }
         ]
       },
@@ -1438,7 +1501,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",
@@ -1667,7 +1742,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",
@@ -1793,10 +1880,16 @@
         "kind": "object",
         "fields": [
           {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64."
+          },
+          {
             "key": "fileBase64",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The file, base64-encoded (at most 100 MB once decoded)."
+            "description": "The file, base64-encoded (at most 100 MB once decoded), in place of file."
           },
           {
             "key": "fileName",
@@ -1830,7 +1923,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",
@@ -1967,7 +2072,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",
@@ -2029,16 +2146,22 @@
     {
       "path": "elevenlabs.api.speechToText.convert",
       "shortPath": "speechToText.convert",
-      "description": "Transcribe audio or video from a URL or a base64 file; spends credits by audio length. With webhook true it returns at once and delivers the transcript by webhook.",
+      "description": "Transcribe audio or video from a file (file: a public URL, or {base64} for a small one) or a page such as YouTube (sourceUrl); spends credits by audio length. With webhook true it returns at once and delivers the transcript by webhook.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
         "fields": [
           {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64."
+          },
+          {
             "key": "fileBase64",
             "optional": true,
             "type": "string",
-            "description": "The file, base64-encoded (at most 100 MB once decoded)."
+            "description": "The file, base64-encoded (at most 100 MB once decoded), in place of file."
           },
           {
             "key": "fileName",
@@ -2055,7 +2178,7 @@
             "key": "sourceUrl",
             "optional": true,
             "type": "string",
-            "description": "URL of the audio or video to transcribe, instead of fileBase64: a hosted file or a page ElevenLabs can read, such as YouTube."
+            "description": "URL of the audio or video to transcribe, instead of a file: a hosted file or a page ElevenLabs can read, such as YouTube."
           },
           {
             "key": "modelId",
@@ -2190,6 +2313,12 @@
             "optional": true,
             "type": "string | null",
             "description": "Set in webhook mode."
+          },
+          {
+            "key": "characterCost",
+            "optional": true,
+            "type": "number",
+            "description": "Credits charged, from the `character-cost` header. Music and stem separation don’t send it; account.usageStats has their cost."
           }
         ]
       }
@@ -2351,13 +2480,13 @@
             "key": "includeContent",
             "optional": true,
             "type": "boolean",
-            "description": "false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context. Read the audio later with history.getAudio. Default true."
+            "description": "false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context; a host that keeps files is not offered it either. Read the audio later with history.getAudio. Default true."
           },
           {
             "key": "maxBytes",
             "optional": true,
             "type": "number",
-            "description": "Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
+            "description": "Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
           }
         ]
       },
@@ -2368,7 +2497,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",
@@ -2520,13 +2661,13 @@
             "key": "includeContent",
             "optional": true,
             "type": "boolean",
-            "description": "false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context. Read the audio later with history.getAudio. Default true."
+            "description": "false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context; a host that keeps files is not offered it either. Read the audio later with history.getAudio. Default true."
           },
           {
             "key": "maxBytes",
             "optional": true,
             "type": "number",
-            "description": "Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
+            "description": "Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
           }
         ]
       },
@@ -2537,7 +2678,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",
@@ -2689,13 +2842,13 @@
             "key": "includeContent",
             "optional": true,
             "type": "boolean",
-            "description": "false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context. Read the audio later with history.getAudio. Default true."
+            "description": "false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context; a host that keeps files is not offered it either. Read the audio later with history.getAudio. Default true."
           },
           {
             "key": "maxBytes",
             "optional": true,
             "type": "number",
-            "description": "Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
+            "description": "Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
           }
         ]
       },
@@ -2706,7 +2859,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",
@@ -2780,7 +2945,7 @@
     {
       "path": "elevenlabs.api.voiceChanger.convert",
       "shortPath": "voiceChanger.convert",
-      "description": "Say the same thing in a different voice, from a base64 audio file; spends credits by audio length.",
+      "description": "Say the same thing in a different voice, from an audio file (file: a public URL, or {base64} for a small one); spends credits by audio length.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -2792,10 +2957,16 @@
             "description": "Voice id, for example FGY2WhTYpPnrIDTdsKH5. Find ids with voices.list."
           },
           {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or fileBase64."
+          },
+          {
             "key": "fileBase64",
-            "optional": false,
+            "optional": true,
             "type": "string",
-            "description": "The file, base64-encoded (at most 100 MB once decoded)."
+            "description": "The file, base64-encoded (at most 100 MB once decoded), in place of file."
           },
           {
             "key": "fileName",
@@ -2851,13 +3022,13 @@
             "key": "includeContent",
             "optional": true,
             "type": "boolean",
-            "description": "false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context. Read the audio later with history.getAudio. Default true."
+            "description": "false leaves contentBase64 out of the result and returns its metadata only, which keeps a long clip out of an agent’s context; a host that keeps files is not offered it either. Read the audio later with history.getAudio. Default true."
           },
           {
             "key": "maxBytes",
             "optional": true,
             "type": "number",
-            "description": "Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
+            "description": "Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
           }
         ]
       },
@@ -2868,7 +3039,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",
@@ -3113,7 +3296,7 @@
             "key": "maxBytes",
             "optional": true,
             "type": "number",
-            "description": "Largest audio to carry in the result, in bytes. Over it, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
+            "description": "Largest audio to carry in the result, in bytes. Over it, a host that keeps files (Corsair’s cloud) keeps the audio and returns its fileId; with no host, contentBase64 is left out and contentOmitted says so. Default 700000 (about 43 s of 128 kbps mp3), so the base64 fits the 1,000,000 byte cap on a script’s result on Corsair’s cloud. At most 50 MB."
           }
         ]
       },
@@ -3124,7 +3307,19 @@
             "key": "contentBase64",
             "optional": true,
             "type": "string",
-            "description": "The output, base64-encoded. Missing when contentOmitted is set."
+            "description": "The output, base64-encoded. Missing when contentOmitted is set, and for a long output a host kept as a file (see fileId)."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where a host that keeps files (Corsair’s cloud) kept the output. Pass it to another app that takes a file, or download it from the host."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The name the output is kept under, from what made it: speech-<historyItemId>.mp3, music.mp3, stems.zip."
           },
           {
             "key": "contentType",

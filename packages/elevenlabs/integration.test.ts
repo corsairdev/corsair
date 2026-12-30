@@ -557,10 +557,13 @@ describe('webhooks through processWebhook', () => {
 				signDelivery({ secret: 'forged' }),
 			);
 			expect(result.plugin).toBe('elevenlabs');
-			expect(result.response).toEqual({
-				success: false,
-				error: 'Invalid ElevenLabs webhook signature',
-			});
+			// Core adds a statusCode to failures it reports.
+			expect(result.response).toEqual(
+				expect.objectContaining({
+					success: false,
+					error: 'Invalid ElevenLabs webhook signature',
+				}),
+			);
 		} finally {
 			testDb.cleanup();
 		}
