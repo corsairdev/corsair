@@ -32,7 +32,7 @@ Look for `run_script` and `list_integrations` (some clients prefix them, e.g.
 
 - **They're there:** skip to [Use it](#3-use-it).
 - **Only `list_integrations` is there:** the client loads only tools marked
-  read-only (ChatGPT does this for a custom server on a personal plan), and
+  read-only (ChatGPT may do this for a custom server on a personal plan), and
   `run_script` can make changes. In ChatGPT, use Corsair from the plugin
   directory instead (see [Set up](#2-set-up-once)). Elsewhere, a link in Read
   mode works: its `run_script` only reads and is marked so.
@@ -64,7 +64,7 @@ password.
 | VS Code | Add `{"servers": {"corsair": {"type": "http", "url": "<URL>"}}}` to `.vscode/mcp.json` |
 | Zed | Add `{"context_servers": {"corsair": {"url": "<URL>"}}}` to Zed settings |
 | Claude (app) | Tell your person: Plugins → Add → Add custom connector, name it Corsair, paste the URL, Continue, keep the detected settings, Add, then sign in |
-| ChatGPT | Tell your person: install Corsair from ChatGPT's plugin directory (https://chatgpt.com/plugins/plugin_asdk_app_6ae189f951708191920e9f41269c8cde) and connect it. A custom MCP server with the URL also works, but personal plans load only its read-only tools, which leaves out `run_script` unless the link is in Read mode |
+| ChatGPT | Tell your person: install Corsair from ChatGPT's plugin directory (https://chatgpt.com/plugins/plugin_asdk_app_6ae189f951708191920e9f41269c8cde) and connect it. The plugin works on personal plans too. A custom MCP server with the URL also works, but a personal plan may load only its read-only tools, which leaves out `run_script` unless the link is in Read mode |
 
 Steps for 25+ more clients: https://corsair.dev/connect. Any client that
 supports remote MCP servers with OAuth works the same way. A client that can't
