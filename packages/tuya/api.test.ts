@@ -77,6 +77,14 @@ const virtual = enabled && process.env.TUYA_TEST_VIRTUAL_PLUG === '1';
 		expect(
 			(await api.devices.properties(ref)).properties.length,
 		).toBeGreaterThan(0);
+		// Before the plug existed, so Tuya has no history to return.
+		const history = await api.devices.reportLogs({
+			...ref,
+			codes: ['switch_1'],
+			start_time: Date.UTC(2026, 11, 1),
+			end_time: Date.UTC(2026, 11, 2),
+		});
+		expect(history.logs).toEqual([]);
 		expect(
 			(await api.devices.batchStatus({ device_ids: [plug.id] })).length,
 		).toBe(1);

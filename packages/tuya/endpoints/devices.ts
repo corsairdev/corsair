@@ -155,7 +155,8 @@ const reports = z.object({
 	logs: z.array(event),
 });
 const camelReports = z.object({
-	deviceId: id,
+	// Left out when the device has no history in the period.
+	deviceId: id.nullish(),
 	hasMore: z.boolean(),
 	total: z.number().nullish(),
 	lastRowKey: z.string().nullish(),
@@ -163,6 +164,13 @@ const camelReports = z.object({
 		event.omit({ event_time: true }).extend({ eventTime: z.number() }),
 	),
 });
+// With no history in the period, Tuya answers { hasMore: false } and nothing else.
+function reportHistory(result: unknown) {
+	const empty = z
+		.looseObject({ hasMore: z.literal(false), logs: z.null().optional() })
+		.safeParse(result);
+	return empty.success ? { ...empty.data, logs: [] } : result;
+}
 const firmware = z.object({
 	current_version: z.string(),
 	version: z.string().nullish(),
@@ -407,7 +415,7 @@ export const devices = {
 	),
 	reportLogs: op(
 		'read',
-		'Read historical values for property codes. Pass last_row_key for the next page.',
+		'Read historical values for property codes. Pass last_row_key for the next page. An empty list means nothing was reported in the period.',
 		device
 			.extend({ ...windowFields, codes: z.array(code).min(1) })
 			.refine((a) => a.start_time < a.end_time),
@@ -422,6 +430,7 @@ export const devices = {
 				size: a.size ?? 20,
 			},
 		}),
+		reportHistory,
 	),
 	logs: op(
 		'read',
