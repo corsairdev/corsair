@@ -2,7 +2,6 @@ import type { MetadataRoute } from 'next';
 import { journal } from '@/components/site/blog/journal';
 import appCatalogData from '@/components/site/catalog/catalog.json';
 import { pairKeys } from '@/components/site/integrations/pairs';
-import { unavailable } from '@/components/site/integrations/unavailable';
 import { postLastModified } from '@/lib/blog-seo';
 import { indexableClientPageParams } from '@/lib/client-pages';
 import { getComboCanonicalUrls } from '@/lib/combined-integrations';
@@ -168,13 +167,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			changeFrequency: 'weekly' as const,
 			priority: 0.8,
 		})),
-		...indexableClientPageParams()
-			.filter(({ slug }) => !unavailable.has(slug))
-			.map(({ slug, client }) => ({
-				url: `https://corsair.dev/integrations/${slug}/${client}`,
-				changeFrequency: 'monthly' as const,
-				priority: 0.7,
-			})),
+		...indexableClientPageParams().map(({ slug, client }) => ({
+			url: `https://corsair.dev/integrations/${slug}/${client}`,
+			changeFrequency: 'monthly' as const,
+			priority: 0.7,
+		})),
 		...posts.map((post) => ({
 			url: `https://corsair.dev/blog/${post.slug}`,
 			lastModified: postLastModified(post),

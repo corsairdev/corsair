@@ -10,15 +10,13 @@ export type Row = {
 	webhooks: number;
 	summary: string;
 	exampleTitle?: string;
-	sdkOnly: boolean;
 };
 // A first thing to do with the app, when we have one.
 export function task({ id, exampleTitle }: Row) {
 	if (exampleTitle) return exampleTitle;
 	return id === 'slack' ? 'Catch up on a channel.' : firstTasks[id];
 }
-export const size = ({ sdkOnly, count, webhooks }: Row) =>
-	(sdkOnly ? 'SDK only · ' : '') +
+export const size = ({ count, webhooks }: Row) =>
 	countOf(count, 'operation') +
 	(webhooks > 0 ? ' · ' + countOf(webhooks, 'webhook') : '');
 

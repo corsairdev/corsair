@@ -16,12 +16,10 @@ import {
 	getCatalogIntegrationById,
 	getCatalogIntegrationsList,
 } from '@/server/catalog-integration-cache';
+import { getConnectMethods } from '@/server/connect-methods';
 import appCatalogData from '../catalog/catalog.json';
 import { clean } from '../kit/plain-text';
-import { currentProviders } from '../pricing/load-rates';
-import { managedProviders } from '../pricing/providers';
 import { operationText, resourceLabel } from './labels';
-import { unavailable } from './unavailable';
 
 const { apps, date } = appCatalogData;
 
@@ -48,7 +46,13 @@ const names: Record<string, string> = {
 	bot_token: 'Bot token',
 };
 
-function entry(p: Plugin, providers: Set<string>) {
+// Apps that run on Corsair's own account: Hub's live list, the same one the
+// sign-in sentence reads, so the title and that sentence can't disagree.
+async function onOurAccount(): Promise<ReadonlySet<string>> {
+	return (await getConnectMethods())?.corsairAccount ?? new Set();
+}
+
+function entry(p: Plugin, ours: ReadonlySet<string>) {
 	const category = categoryLabel(p.category ?? categoryOf(p.id)) ?? 'Other';
 	return {
 		id: p.id,
@@ -56,10 +60,7 @@ function entry(p: Plugin, providers: Set<string>) {
 		count: p.counts.api,
 		webhooks: p.counts.webhooks,
 		summary: clean(p.description ?? '').split(/(?<=\.)\s/)[0],
-		managed: providers.has(p.id),
-		sdkOnly:
-			!providers.has(p.id) &&
-			(unavailable.has(p.id) || managedProviders.has(p.id)),
+		managed: ours.has(p.id),
 		category,
 		authTypes: p.authTypes,
 		auth:
@@ -79,9 +80,9 @@ async function fileCatalog(): Promise<Plugin[]> {
 	return localPlugins;
 }
 export const directory = cache(async () => {
-	const [listed, providers] = await Promise.all([
+	const [listed, ours] = await Promise.all([
 		getCatalogIntegrationsList(),
-		currentProviders(),
+		onOurAccount(),
 	]);
 	const fromDB = listed.length > 0;
 	const local = fromDB ? [] : await fileCatalog();
@@ -89,7 +90,7 @@ export const directory = cache(async () => {
 	const source = fromDB ? listed : apps.flatMap(({ id }) => byId.get(id) ?? []);
 	const rows = source
 		.filter((p) => !isRedirectedIntegration(p.id))
-		.map((p) => entry(p, providers))
+		.map((p) => entry(p, ours))
 		.sort(
 			(a, b) =>
 				(popular.get(a.id) ?? 999) - (popular.get(b.id) ?? 999) ||
@@ -201,9 +202,9 @@ function preview(id: string) {
 
 export const integration = cache(async (id: string) => {
 	if (!/^[a-z0-9]+$/.test(id)) return null;
-	const [db, providers] = await Promise.all([
+	const [db, ours] = await Promise.all([
 		getCatalogIntegrationById(id),
-		currentProviders(),
+		onOurAccount(),
 	]);
 	const p = db ?? preview(id);
 	if (!p) return null;
@@ -211,7 +212,7 @@ export const integration = cache(async (id: string) => {
 	const ops = groups.flatMap((g) => g.actions);
 	const risk = countToolsByRisk(groups);
 	return {
-		...entry(p, providers),
+		...entry(p, ours),
 		count: ops.length,
 		groups,
 		triggers: visibleTriggerGroups(p.triggers),

@@ -9,7 +9,7 @@ import { pluginDocsUrl } from '@/lib/site-links';
 import { count, number } from '../kit/numbers';
 import { clean } from '../kit/plain-text';
 import { providerRates } from '../pricing/providers';
-import { Chapter, Coupler, Edition } from '../shell/edition';
+import { Chapter, Edition } from '../shell/edition';
 import { FAQ } from '../shell/frame';
 import { ViewTabs } from '../shell/tabs';
 import { levelsOf, Permissions } from './access';
@@ -33,9 +33,9 @@ import { MoreAsks } from './views';
 
 /** An app's page. Its parts are tabs, and all of them are in the HTML. */
 export async function Detail({ app }: { app: App }) {
-	const { id, name, managed, sdkOnly } = app;
+	const { id, name, managed } = app;
 	const loadGuide =
-		managed || sdkOnly || id === 'apollo' ? undefined : CLIENT_PAGE_DATA[id];
+		managed || id === 'apollo' ? undefined : CLIENT_PAGE_DATA[id];
 	const [signIn, related, guide = null] = await Promise.all([
 		signInLine(id, name, app.authTypes),
 		relatedTo(app),
@@ -89,7 +89,7 @@ export async function Detail({ app }: { app: App }) {
 			label: 'What to know',
 			body: <BeforeYouConnect id={id} name={name} facts={facts} />,
 		});
-	if (!managed && !sdkOnly && picks.length > 0)
+	if (!managed && picks.length > 0)
 		views.push({
 			id: 'permissions',
 			label: 'Permissions',
@@ -128,31 +128,25 @@ export async function Detail({ app }: { app: App }) {
 				[name, '/integrations/' + id],
 			]}
 			title={titleOf(app)}
-			lead={
-				(task?.from === 'guide' && task.result?.lead) || leadOf(app, size, free)
-			}
+			lead={(task?.from === 'guide' && task.result?.lead) || leadOf(app, free)}
 			kind="WebAPI"
 			extra={{ documentation: pluginDocsUrl(id) }}
-			icon={sdkOnly ? undefined : id}
-			kicker={sdkOnly ? undefined : withMcp(name) + ' server'}
+			icon={id}
+			kicker={withMcp(name) + ' server'}
 			facts={
-				sdkOnly ? undefined : (
-					<>
-						{paid && <FreeCredits id={id} />}
-						<p className="ig-account">
-							Corsair connects your apps to your AI agents. {signIn.line}
-							{note && <> {note}</>}
-						</p>
-					</>
-				)
+				<>
+					{paid && <FreeCredits id={id} />}
+					<p className="ig-account">
+						Corsair connects your apps to your AI agents. {signIn.line}
+						{note && <> {note}</>}
+					</p>
+				</>
 			}
 			actions={
 				<>
-					{!sdkOnly && (
-						<ConnectApp app={app} surface="integration_hero" signIn={signIn}>
-							Connect {name}
-						</ConnectApp>
-					)}
+					<ConnectApp app={app} surface="integration_hero" signIn={signIn}>
+						Connect {name}
+					</ConnectApp>
 					{paid ? (
 						<a href={providerRates(id)} className="as-link">
 							See prices
@@ -164,22 +158,16 @@ export async function Detail({ app }: { app: App }) {
 					)}
 				</>
 			}
-			layout={sdkOnly ? undefined : 'setup'}
-			art={
-				sdkOnly ? <Coupler ids={[id]} /> : <AgentPicker id={id} name={name} />
-			}
+			layout="setup"
+			art={<AgentPicker id={id} name={name} />}
 			views={(opening) => (
 				<ViewTabs
-					name={sdkOnly ? 'Overview' : 'Setup'}
+					name="Setup"
 					opening={opening}
 					views={views}
 					sides={{
 						subject: <AppName id={id} name={name} />,
-						action: sdkOnly ? (
-							<a className="as-start" href={pluginDocsUrl(id)}>
-								Read the docs
-							</a>
-						) : (
+						action: (
 							<ConnectApp app={app} surface="integration_bar" signIn={signIn}>
 								Connect
 							</ConnectApp>
@@ -191,17 +179,14 @@ export async function Detail({ app }: { app: App }) {
 	);
 }
 
-function titleOf({ name, managed, sdkOnly }: App) {
-	if (sdkOnly) return name + ' SDK integration';
+function titleOf({ name, managed }: App) {
 	return (
 		(managed ? name + ' for ' : 'Connect ' + name + ' to ') +
 		'Claude, ChatGPT, Cursor and Codex.'
 	);
 }
 
-function leadOf(app: App, size: string, free: boolean) {
-	if (app.sdkOnly)
-		return `Explore ${size} in the open-source Corsair SDK. This provider is unavailable through Corsair Cloud credits.`;
+function leadOf(app: App, free: boolean) {
 	if (!app.managed) return app.description;
 	return `${app.description} You need no ${app.name} account, and ${free ? 'the calls are free.' : 'you pay for each call.'}`;
 }

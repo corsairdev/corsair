@@ -13,12 +13,8 @@ export async function appMeta(app: App) {
 	const { method } = await signInLine(app.id, app.name, app.authTypes);
 	return meta(
 		'/integrations/' + app.id,
-		app.sdkOnly
-			? app.name + ' SDK integration'
-			: integrationMetaTitle(app.name, app.id),
-		app.sdkOnly
-			? app.description
-			: integrationMetaDescription(app.name, app.count, searchLine(method)),
+		integrationMetaTitle(app.name, app.id),
+		integrationMetaDescription(app.name, app.count, searchLine(method)),
 	);
 }
 

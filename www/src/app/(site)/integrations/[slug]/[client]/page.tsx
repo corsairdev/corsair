@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { unavailable } from '@/components/site/integrations/unavailable';
 import { meta } from '@/components/site/shell/metadata';
 import {
 	clientPageParams,
@@ -10,7 +9,7 @@ import {
 
 type Params = { slug: string; client: string };
 type Props = { params: Promise<Params> };
-const valid = clientPageParams().filter((p) => !unavailable.has(p.slug));
+const valid = clientPageParams();
 export const dynamicParams = false;
 export function generateStaticParams() {
 	return valid;

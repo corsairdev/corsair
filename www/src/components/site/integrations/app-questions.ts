@@ -12,17 +12,7 @@ import type { Questions } from '../shell/faq';
 import type { App } from './data';
 
 type Question = [question: string, answer: string];
-type Asked = Pick<
-	App,
-	| 'id'
-	| 'authTypes'
-	| 'name'
-	| 'auth'
-	| 'groups'
-	| 'risk'
-	| 'managed'
-	| 'sdkOnly'
->;
+type Asked = Pick<App, 'id' | 'authTypes' | 'name' | 'groups' | 'risk'>;
 type SignIn = { method: ConnectMethod | null; line: string };
 const { free, pro } = plans;
 
@@ -60,7 +50,7 @@ function asksFirst({ id, name, risk }: Pick<Asked, 'id' | 'name' | 'risk'>) {
  * today.
  */
 export function appQuestions(app: Asked, { method, line }: SignIn): Questions {
-	const { id, name, auth, authTypes, groups, risk, sdkOnly } = app;
+	const { id, name, authTypes, groups, risk } = app;
 	const operations: Question[] = [
 		[
 			'Where can I check the arguments for a call?',
@@ -79,13 +69,6 @@ export function appQuestions(app: Asked, { method, line }: SignIn): Questions {
 					? 'Choose Reads to see calls that leave the account unchanged.'
 					: 'There are no read operations in this catalog. Review the inputs before running a call.'),
 		]);
-	if (sdkOnly)
-		return {
-			[name]: [
-				...operations,
-				[`How does ${name} authenticate?`, `${line} The SDK supports ${auth}.`],
-			],
-		};
 
 	const ours =
 		method === 'corsair_account' || method === 'corsair_account_free';

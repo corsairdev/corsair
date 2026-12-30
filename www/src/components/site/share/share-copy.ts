@@ -40,7 +40,7 @@ export async function shareCopy(path: string[]): Promise<Card | undefined> {
 		const app = await integration(slug);
 		if (!app || path.length > 4) return;
 		const card = {
-			title: app.sdkOnly ? app.name + ' SDK' : withMcp(app.name),
+			title: withMcp(app.name),
 			detail: count(app.count, 'operation'),
 			drawing: 'jack',
 			marks: [app.id],

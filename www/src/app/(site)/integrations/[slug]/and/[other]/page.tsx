@@ -88,7 +88,7 @@ export default async function Page({ params }: Props) {
 	if (data.path !== '/integrations/' + id + '/and/' + other)
 		redirect(data.path);
 	const [a, b] = await Promise.all([integration(id), integration(other)]);
-	if (!a || !b || a.sdkOnly || b.sdkOnly) notFound();
+	if (!a || !b) notFound();
 	const title = a.name + ' and ' + b.name;
 	const related = cases.filter(
 		(c) => c.apps.includes(id) && c.apps.includes(other),

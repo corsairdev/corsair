@@ -15,26 +15,16 @@ const { arrivals } = arrivalData;
 const { categories } = pluginCategories();
 
 // Only what the grid shows and searches: every field is sent 2,000 times.
-const toRow = ({
+const toRow = ({ id, name, count, webhooks, summary, category }: Row): Row => ({
 	id,
 	name,
 	count,
 	webhooks,
 	summary,
-	sdkOnly,
 	category,
-}: Row): Row => ({
-	id,
-	name,
-	count,
-	webhooks,
-	summary,
-	sdkOnly,
-	category,
-	exampleTitle:
-		Object.hasOwn(starterExamples, id) && !sdkOnly
-			? starterExamples[id].title
-			: undefined,
+	exampleTitle: Object.hasOwn(starterExamples, id)
+		? starterExamples[id].title
+		: undefined,
 });
 
 export const metadata = meta(

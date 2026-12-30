@@ -7,8 +7,6 @@ export const providerNames = new Map(
 		name,
 	]),
 );
-// Compare a provider id with the names on the same dated price list.
-export const managedProviders = new Set(providerNames.keys());
 for (const [id, name] of [
 	['blitzapi', 'BlitzAPI'],
 	['corsairx', 'Corsair X'],

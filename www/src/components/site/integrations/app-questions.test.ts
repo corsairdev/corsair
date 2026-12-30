@@ -13,7 +13,6 @@ const app = {
 	groups: [{ resource: 'charges', resourceLabel: 'Charges', actions: [] }],
 	risk: { read: 2, write: 3, destructive: 1 },
 	managed: false,
-	sdkOnly: false,
 };
 const signIn = (method: ConnectMethod | null) => ({ method, line: 'A line.' });
 const answers = (method: ConnectMethod | null, risk = app.risk) =>
@@ -88,11 +87,6 @@ test('an app that needs no key never speaks of your account', () => {
 
 test('without an answer from Hub, the page makes no promise', () => {
 	assert.equal(answers(null)[ranked[1]], 'A line.');
-});
-
-test('an app for the SDK only has no questions about the MCP server', () => {
-	const all = appQuestions({ ...app, sdkOnly: true }, signIn('api_key'));
-	assert.doesNotMatch(JSON.stringify(all), /MCP/);
 });
 
 test('every written question belongs to an app in the catalog', () => {

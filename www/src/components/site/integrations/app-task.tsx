@@ -20,7 +20,7 @@ type Picks = ReturnType<typeof pickCalls>;
  * catalog.
  */
 export function findTask(app: App, guide: ClientPageApp | null, picks: Picks) {
-	const { id, ops, managed, sdkOnly } = app;
+	const { id, ops, managed } = app;
 	const isRead = (call: string) =>
 		ops.some((op) => op.id === call && op.riskLevel === 'read');
 	const prompts = guide?.pairs.claude?.prompts ?? [];
@@ -43,7 +43,7 @@ export function findTask(app: App, guide: ClientPageApp | null, picks: Picks) {
 		};
 	}
 	const example = starterExamples[id];
-	if (!managed && !sdkOnly && example?.uses.every(isRead))
+	if (!managed && example?.uses.every(isRead))
 		return {
 			from: 'example' as const,
 			example,
@@ -51,7 +51,7 @@ export function findTask(app: App, guide: ClientPageApp | null, picks: Picks) {
 				example.next && isRead(example.next.call) ? example.next : undefined,
 		};
 	const plan =
-		managed && !sdkOnly && paidPlans[id] && isRead(paidPlans[id].call)
+		managed && paidPlans[id] && isRead(paidPlans[id].call)
 			? paidPlans[id]
 			: undefined;
 	const starter = plan ? ops.find((op) => op.id === plan.call) : picks[0];
@@ -158,8 +158,8 @@ function CatalogTask({
 	task: Extract<Task, { from: 'catalog' }>;
 	free: boolean;
 }) {
-	const { id, name, managed, sdkOnly, auth } = app;
-	const canRead = starter.riskLevel === 'read' && !managed && !sdkOnly;
+	const { id, name, managed } = app;
+	const canRead = starter.riskLevel === 'read' && !managed;
 	const label = clean(starter.label);
 	const about = clean(starter.description ?? '');
 	const words = plan
@@ -188,9 +188,7 @@ function CatalogTask({
 					? 'Free, with a limit on calls.'
 					: 'Ask your agent for the price before it runs the call.',
 			] as const)
-		: sdkOnly
-			? (['Access', 'You need the SDK and ' + auth + '.'] as const)
-			: (['Your rules', access(id, starter.riskLevel ?? 'write')] as const);
+		: (['Your rules', access(id, starter.riskLevel ?? 'write')] as const);
 	return (
 		<FirstTask
 			title={words.title}

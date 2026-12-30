@@ -53,11 +53,7 @@ export async function OpList({ app }: { app: App }) {
 					event: events,
 				}}
 				total={total}
-				eventNote={
-					app.sdkOnly
-						? 'Your webhook receives them.'
-						: 'A routine can start from any of them.'
-				}
+				eventNote="A routine can start from any of them."
 			/>
 			<div id="catalog">
 				{groups.map((group, i) => {

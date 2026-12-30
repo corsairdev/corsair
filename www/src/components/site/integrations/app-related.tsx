@@ -61,7 +61,7 @@ export async function relatedTo({
 export type Related = Awaited<ReturnType<typeof relatedTo>>;
 
 export function RelatedPages({
-	app: { id, name, category, sdkOnly },
+	app: { id, name, category },
 	related: { pairs, jobs, similar },
 }: {
 	app: App;
@@ -83,7 +83,7 @@ export function RelatedPages({
 						.map(({ href, title }) => ({ href, name: title }))}
 				/>
 			)}
-			{!sdkOnly && <RelatedSkills app={id} />}
+			<RelatedSkills app={id} />
 			{jobs.length > 0 && (
 				<Folio
 					band
