@@ -51,7 +51,7 @@ One connection uses one link. To switch links, remove Corsair from the client, a
     1. Open [Corsair in ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6ae189f951708191920e9f41269c8cde) and install it.
     2. Connect it, then sign in to Corsair and pick a link.
 
-    You can also add `https://mcp.corsair.dev/mcp` as a custom MCP server with OAuth. On personal plans ChatGPT uses only the read tools from a custom server, so Corsair could look things up but not connect apps or make changes; the plugin has no such limit. On a Business or Enterprise/Edu workspace an admin adds the server or gives you permission to. OpenAI's [guide to custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) has the current rules.
+    You can also add `https://mcp.corsair.dev/mcp` as a custom MCP server with OAuth. The plugin works on personal plans too, so use it if you can. With a custom server, a personal plan may load only the read-only tools. That leaves out `run_script`, which searches your apps as well as changing them, unless the link you pick is in Read mode. On a Business or Enterprise/Edu workspace an admin adds the server or gives you permission to. OpenAI's [guide to custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) has the current rules.
   </Tab>
   <Tab title="Cursor / Grok Build">
     [Add to Cursor / Grok Build](cursor://anysphere.cursor-deeplink/mcp/install?name=corsair&config=eyJ1cmwiOiJodHRwczovL21jcC5jb3JzYWlyLmRldi9tY3AifQ==), or add this to `~/.cursor/mcp.json`:
@@ -152,16 +152,16 @@ Some clients can't sign in to an MCP server, such as GitHub Copilot's coding age
 | --- | --- | --- |
 | `list_integrations` | Lists the apps on this link, whether each is connected and every account it's signed in as, with the Corsair credits left and spent this month. With a name, it also finds an app that could be added | Read |
 | `get_connect_link` | Returns the sign-in link for an app, adding the app first if it isn't here. For an app already signed in, the link adds [another account](#more-than-one-account). Apps that run on Corsair's own account come back ready, with no link. Shows a [connect card](#cards) where the chat supports it | Write |
-| `list_operations` | Shows what connected apps can do, with each action's risk and price. Searched by what you want to do, it returns the matching actions with their arguments; one call takes several asks. A single match, or an action's exact path, also gives what it returns | Read |
-| `search` | Answers a question about your data, usually in one call: the email, chat, issues, docs, calendars and files of your connected apps, and [your repo](#your-repo) (notes, memories, to-dos, uploads). It says what it covered and when nothing matched. It also opens results in full, walks from a result to the records around it (a thread, the same person's other issues), and with a short script reads an app live, for what the synced copy doesn't have or what must be current. A script there stops before any action that would change something | Read |
-| `run_script` | Makes changes in your apps with a short script: send, create, update or delete | Sensitive write |
+| `run_script` | Reads and changes your apps with a short script. In a script, `search()` answers a question from the synced copy of your email, chat, issues, docs, calendars and files, and of [your repo](#your-repo). It says what it covered and when nothing matched. `actions()` finds what an app can do, with each action's arguments, risk and price. The script can then read an app live or make a change: send, create, update or delete | Sensitive write |
+| `share_app` | Asks to share one of your connected apps with a teammate or your whole team, read only unless you ask for more. It gives you a link, and nothing is shared until you approve it there | Write |
+| `invite_teammate` | Asks to invite someone to your team by email. It gives you a link, and no invite goes out until you approve it there | Write |
 | `get_job` | Waits for a [long job](#long-jobs) a script started, such as a crawl or a document parse, and returns its result. Shows a [job card](#cards) where the chat supports it | Read |
 | `repo` | Runs one shell command in [your repo](#your-repo): reads, edits, and `corsair commit` to save the change to GitHub. Notes, to-dos and [automations](#automations) are written with it | Write |
 | `upload_file` | Gives Corsair a [file](#files) so your apps can use it: one you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. Shows an [upload card](#cards) where the chat supports it | Write |
-| `memory` | Saves a [memory](#memories), changes one or forgets one. Agents find memories with `search` | Write |
+| `memory` | Saves a [memory](#memories), changes one or forgets one. Agents find memories with `search()` | Write |
 | `submit_feedback` | Sends the Corsair team a short note about Corsair itself. The agent sends one on its own when Corsair lacks an app or action you asked for, or when a reply says the fault is on Corsair's side, and tells you it did. For a wrong or confusing answer it asks you first. A note never includes your app data | Write |
 
-Read tools never change anything in your apps. A read can still use [credits](#corsair-credits): a live read with `search` on an app that runs on Corsair's account is billed like any other call there. Write tools change only what Corsair keeps for you, such as your setup and your repo, or send Corsair a note. Sensitive writes act in your apps, so a client should ask you before every call.
+Read tools never change anything in your apps. A read can still use [credits](#corsair-credits): a script that reads an app on Corsair's account is billed like any other call there. Write tools change only what Corsair keeps for you, such as your setup and your repo, or send Corsair a note. Sensitive writes act in your apps, so a client should ask you before every call.
 
 Scripts run in a sandbox that can only call your connected apps' actions. They have no network, filesystem or other system access, and the agent never sees your app credentials.
 
@@ -169,9 +169,9 @@ Not every link shows every tool:
 
 - `repo` and `memory` come only on a link whose project has [a repo](#your-repo) connected. Without one, the agent can still search, read and act in your apps, and give them files.
 - A link that isn't allowed to add apps has no `get_connect_link`.
-- A link in Read mode has no `run_script`, `repo`, `upload_file` or `memory`.
+- On a link in Read mode, `run_script` only reads: a script stops before anything that would change an app. That link has no `share_app`, `invite_teammate`, `repo`, `upload_file` or `memory`.
 
-`list_integrations`, `list_operations`, `search` and `get_job` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
+`list_integrations` and `get_job` are marked read-only, and so is `run_script` on a link in Read mode, so most clients run those without asking. Clients usually ask you before running the others. On other links that includes a script that only reads, because the same tool can change things.
 
 ### What replies can carry
 
@@ -230,7 +230,7 @@ On a link with [a repo](#your-repo), `upload_file` saves the file in it, at `<sp
 
 ### Files others shared with you
 
-When someone shares files from their repo with you, the agent finds them with `search` limited to shared files. Each comes with the id that opens it.
+When someone shares files from their repo with you, the agent finds them with `search()` limited to shared files. Each comes with the id that opens it.
 
 ## Corsair's own apps
 
@@ -255,12 +255,12 @@ Connect a GitHub repo of yours and Corsair keeps your notes, documents, files, m
 
 Each link has its own folder in the repo, named after the link's path (`work/`, `personal/`), and an automation in it runs with that link's apps. Skills sit in `skills/` at the top, for every link.
 
-- **How agents work in it.** Agents find things with `search`, which covers the repo, and use `repo` for a path they already know. `repo` runs one shell command per call, with the usual text tools (`ls`, `cat`, `rg`, `grep`, `sed`, `jq` and so on) but no network, git or running code. Changes stay in the conversation until the agent runs `corsair commit`, which checks every change made in the conversation and commits them together to GitHub as Corsair. `corsair status` and `corsair diff` show what a commit would send, and `corsair check` and `corsair fix` find and repair what the commit check would refuse. A link in Strict mode can't commit, and one in Cautious mode can't commit a delete, because this tool has no way to ask you. The repo's `AGENTS.md` says how it's laid out.
+- **How agents work in it.** Agents find things with `search()`, which covers the repo, and use `repo` for a path they already know. `repo` runs one shell command per call, with the usual text tools (`ls`, `cat`, `rg`, `grep`, `sed`, `jq` and so on) but no network, git or running code. Changes stay in the conversation until the agent runs `corsair commit`, which checks every change made in the conversation and commits them together to GitHub as Corsair. `corsair status` and `corsair diff` show what a commit would send, and `corsair check` and `corsair fix` find and repair what the commit check would refuse. A link in Strict mode can't commit, and one in Cautious mode can't commit a delete, because this tool has no way to ask you. The repo's `AGENTS.md` says how it's laid out.
 - **Skills.** A skill is a `SKILL.md`, sometimes with files it refers to. **Skills** in the top bar of your link lists Corsair's skills and searches [skills.sh](https://skills.sh), and adds the one you pick to the `skills/` folder.
 
 ### Memories
 
-Tell an agent something worth keeping, such as how you like meetings run or who someone is, and it saves a memory with `memory`. Every agent you connect finds your memories with `search` before it answers something personal, so you only say it once, in whichever client you use.
+Tell an agent something worth keeping, such as how you like meetings run or who someone is, and it saves a memory with `memory`. Every agent you connect finds your memories with `search()` before it answers something personal, so you only say it once, in whichever client you use.
 
 - **Outcomes.** When an agent settles something from your data, such as a decision or an approval, it saves that too, citing the messages it found it in, and tells you where it saved it. It doesn't save something still in review or waiting on someone.
 - **Changing them.** Ask an agent to correct a memory or forget one. It searches for it and changes or forgets that one, rather than adding a second.
@@ -269,7 +269,7 @@ Each memory is a markdown file in your link's `memory/` folder.
 
 ### To-dos
 
-Your to-dos are items in your link's `inbox/` folder, one markdown file each. An agent finds them with `search`, and adds one when you say "remind me to" or "add a to-do" with `corsair inbox "<title>" --kind todo` in `repo`, then commits it. Besides to-dos, an agent or automation can leave you an approval, a question, a review, an issue or a note for your information.
+Your to-dos are items in your link's `inbox/` folder, one markdown file each. An agent finds them with `search()`, and adds one when you say "remind me to" or "add a to-do" with `corsair inbox "<title>" --kind todo` in `repo`, then commits it. Besides to-dos, an agent or automation can leave you an approval, a question, a review, an issue or a note for your information.
 
 An agent working a to-do or an issue marks it in progress, then done, in the item's file. Every other decision is yours: approving, answering or dismissing an item, in Corsair or by editing the file. Git history keeps the record of each one.
 
@@ -291,7 +291,7 @@ Clients without cards get the same information as text, so nothing is lost.
 
 ## Apps on Corsair's account
 
-Some tools run on Corsair's own account, with nothing to sign in to. Each call is billed to your organization's Corsair credits, and `list_operations` gives each action's price.
+Some tools run on Corsair's own account, with nothing to sign in to. Each call is billed to your organization's Corsair credits, and the agent sees each action's price when it looks the action up.
 
 - **Corsair People** looks up people, companies and work emails. It costs 2 credits a record found, and a lookup that finds nobody is free.
 - **Corsair Social** reads creators and posts on TikTok, Instagram, YouTube, X, Threads, Bluesky and Twitch, from 2 credits a call.
