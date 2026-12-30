@@ -1,8 +1,9 @@
 // Contracts from https://martllm.com/openapi.json and https://martllm.com/docs
 import type { CorsairEndpoint } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { Call } from '../client';
-import { idempotencyKey, send } from '../client';
+import { idempotencyKey, jobIdIn, resendHint, send } from '../client';
 import type { MartLLMContext } from '../index';
 
 type Risk = 'read' | 'write' | 'destructive';
@@ -28,18 +29,26 @@ function operation<
 		if (!parsed.success) {
 			const issue = parsed.error.issues[0];
 			const field = issue?.path.join('.') || 'input';
-			throw new Error(
-				`Invalid MartLLM ${id} ${field}: ${issue?.message ?? 'invalid value'}`,
+			const message = `${field}: ${issue?.message ?? 'invalid value'}`;
+			// A 400 tells core that nothing was sent to MartLLM.
+			throw new ApiError(
+				{ method: 'POST', url: id },
+				{
+					url: id,
+					ok: false,
+					status: 400,
+					statusText: 'invalid_input',
+					body: { error: { code: 'invalid_input', message } },
+				},
+				`Invalid MartLLM ${id} ${message}. Nothing was sent.`,
 			);
 		}
-		const response = await send(ctx.key, call(parsed.data));
+		const request = call(parsed.data);
+		const response = await send(ctx.key, request);
 		const result = output.safeParse(response);
 		if (!result.success)
 			throw new Error(
-				`Invalid MartLLM ${id} response.` +
-					(riskLevel === 'read'
-						? ''
-						: ' The request may have run: read the job before sending it again.'),
+				`Invalid MartLLM ${id} response.${resendHint(request, jobIdIn(response))}`,
 			);
 		return result.data;
 	};
@@ -97,7 +106,7 @@ const paid = {
 		.max(200)
 		.optional()
 		.describe(
-			'A quote from quotes.create (valid 15 minutes): the request is billed at most its max_cost_usd.',
+			'A quote from quotes.create (valid 15 minutes). To cap the bill, also send its max_cost_usd as max_cost: a request is never billed above the max_cost it was sent with.',
 		),
 	provider: z
 		.strictObject({
@@ -128,6 +137,15 @@ const callback = {
 		.optional()
 		.describe(
 			'A public https:// link. When the job ends, MartLLM POSTs the job to it, signed with the webhook secret (webhooks jobs.*).',
+		),
+};
+/** Pictures: MartLLM keeps no Idempotency-Key for them, so none is taken. */
+const noIdem = {
+	idempotency_key: z
+		.never()
+		.optional()
+		.describe(
+			'Not taken: pictures have no idempotency key. A picture request that got no answer may have been made and billed, so check the account before sending it again, or use callback_url to get the job at once.',
 		),
 };
 const upload = {
@@ -324,7 +342,31 @@ const operations = {
 	),
 	'quotes.create': operation(
 		'quotes.create',
-		z.looseObject({ model: modelId, idempotency_key: z.never().optional() }),
+		// The model's own settings pass through; the common fields are named for the docs.
+		z.looseObject({
+			model: modelId,
+			idempotency_key: z.never().optional(),
+			max_cost: usd.optional(),
+			prompt: z.string().min(1).optional(),
+			duration_seconds: z.number().positive().max(600).optional(),
+			size: z.string().min(1).max(40).optional(),
+			resolution: z.string().min(1).max(20).optional(),
+			aspect_ratio: z.string().min(1).max(20).optional(),
+			n: z.int().min(1).max(10).optional(),
+			image: media.optional(),
+			image_url: media.optional(),
+			end_image_url: media.optional(),
+			input_images: z
+				.array(z.union([media, z.looseObject({ url: media })]))
+				.max(8)
+				.optional(),
+			images: z
+				.array(z.union([media, z.looseObject({ image_url: media })]))
+				.max(8)
+				.optional(),
+			video_url: media.optional(),
+			audio_url: media.optional(),
+		}),
 		quote,
 		(args) => ({ method: 'POST', path: '/v1/quote', body: args }),
 		'Price a picture, video, music, speech or 3D request before it runs: send the same body the request will have. Nothing is made, held or charged; the quote_id holds the price 15 minutes.',
@@ -334,6 +376,7 @@ const operations = {
 		'images.generate',
 		z.looseObject({
 			...paid,
+			...noIdem,
 			...callback,
 			prompt: z.string().min(1),
 			n: z.int().min(1).max(10).optional(),
@@ -350,6 +393,7 @@ const operations = {
 		z
 			.looseObject({
 				...paid,
+				...noIdem,
 				...callback,
 				prompt: z.string().min(1),
 				image: media.optional(),

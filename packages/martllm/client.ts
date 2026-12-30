@@ -54,9 +54,9 @@ function retryAfter(response: Response) {
 }
 
 // The response can be any JSON value. Only the endpoint's schema knows its shape.
-async function read(response: Response): Promise<unknown> {
+async function read(response: Response): Promise<string> {
 	const reader = response.body?.getReader();
-	if (!reader) return undefined;
+	if (!reader) return '';
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	const limit = response.ok ? 40 * 1024 * 1024 : 64 * 1024;
@@ -66,12 +66,40 @@ async function read(response: Response): Promise<unknown> {
 		size += value.length;
 		if (size > limit) {
 			await reader.cancel();
-			throw new Error('MartLLM response too large');
+			throw new Error('the answer is too large');
 		}
 		chunks.push(value);
 	}
-	const text = Buffer.concat(chunks).toString('utf8');
-	return text ? JSON.parse(text) : undefined;
+	return Buffer.concat(chunks).toString('utf8');
+}
+
+/** A job id in a MartLLM answer, also in one cut off mid-way. */
+export function jobIdIn(value: unknown): string | undefined {
+	const id =
+		typeof value === 'string'
+			? /"id"\s*:\s*"([0-9a-fA-F-]{36})"/.exec(value)?.[1]
+			: value && typeof value === 'object' && 'id' in value
+				? (value as { id: unknown }).id
+				: undefined;
+	return typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id)
+		? id
+		: undefined;
+}
+
+/**
+ * What to do when a call got no readable answer: a job call names its
+ * Idempotency-Key, so a resend answers the first job instead of making a second.
+ */
+export function resendHint(call: Call, job?: string) {
+	if (call.method === 'GET' || call.path === '/v1/quote') return '';
+	if (call.method === 'DELETE')
+		return ' The cancel may have reached MartLLM: read the job to see its status.';
+	const started = job
+		? ` The request may have started as job ${job}: read that job before sending it again.`
+		: ' The request may have started.';
+	if (call.idempotencyKey)
+		return `${started} To resend it safely, send it again with idempotency_key "${call.idempotencyKey}": MartLLM then answers with the first job instead of making a second one.`;
+	return `${started} Pictures take no idempotency_key, so sending it again can make and bill a second picture: check the account's Logs first.`;
 }
 
 export async function send(key: string, call: Call): Promise<unknown> {
@@ -106,14 +134,15 @@ export async function send(key: string, call: Call): Promise<unknown> {
 		});
 	} catch {
 		throw new Error(
-			'MartLLM connection failed or timed out.' +
-				(write
-					? ' The request may have started: check it before sending it again with the same idempotency_key.'
-					: ''),
+			`MartLLM connection failed or timed out.${resendHint(call)}`,
 		);
 	}
 	if (!response.ok) {
-		const body = await read(response).catch(() => undefined);
+		const raw = await read(response).catch(() => '');
+		let body: unknown;
+		try {
+			body = raw ? JSON.parse(raw) : undefined;
+		} catch {}
 		const { code, text } = reason(body, key);
 		throw new ApiError(
 			{ method: call.method, url: call.path },
@@ -128,7 +157,17 @@ export async function send(key: string, call: Call): Promise<unknown> {
 			{ retryAfter: retryAfter(response) },
 		);
 	}
-	return read(response);
+	let raw = '';
+	try {
+		raw = await read(response);
+		return raw ? JSON.parse(raw) : undefined;
+	} catch (error) {
+		const why =
+			error instanceof Error ? error.message.slice(0, 120) : 'unknown';
+		throw new Error(
+			`MartLLM answered ${response.status}, but the answer could not be read (${why}).${resendHint(call, jobIdIn(raw))}`,
+		);
+	}
 }
 
 /** A fresh Idempotency-Key, unless the caller brought one to resend a request. */

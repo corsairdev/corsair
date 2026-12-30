@@ -347,3 +347,94 @@ it('has a schema for every endpoint', () => {
 		].sort(),
 	);
 });
+
+it('names the idempotency_key to resend a job with when no answer came', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValueOnce(new Error('socket hang up'));
+	const error = (await api.videos
+		.create({
+			model: 'vidu/viduq3-turbo-text-to-video',
+			prompt: 'x',
+			idempotency_key: 'retry-7',
+		})
+		.catch((e: unknown) => e)) as Error;
+	expect(error.message).toContain('idempotency_key "retry-7"');
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValueOnce(new Error('socket hang up'));
+	const fresh = (await api.music
+		.create({ model: 'minimax/minimax-music-3-0', prompt: 'calm piano' })
+		.catch((e: unknown) => e)) as Error;
+	const made = sent(mock).headers.get('idempotency-key');
+	expect(made).toMatch(/^[0-9a-f-]{36}$/);
+	expect(fresh.message).toContain(`idempotency_key "${made}"`);
+});
+
+it('refuses idempotency_key on pictures and warns that a resend can bill twice', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch');
+	mock.mockClear();
+	await expect(
+		api.images.generate({
+			model: 'venice/z-image-turbo',
+			prompt: 'a red apple',
+			// @ts-expect-error pictures take no idempotency key
+			idempotency_key: 'k',
+		}),
+	).rejects.toThrow(/idempotency_key/);
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockRejectedValueOnce(new Error('socket hang up'));
+	const error = (await api.images
+		.generate({ model: 'venice/z-image-turbo', prompt: 'a red apple' })
+		.catch((e: unknown) => e)) as Error;
+	expect(error.message).toMatch(/no idempotency_key/);
+	expect(error.message).toMatch(/second picture/);
+});
+
+it('names the job and the key when a paid answer is cut off or off-shape', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(`{"id":"${jobId}","status":"queu`, {
+			status: 202,
+			headers: { 'Content-Type': 'application/json' },
+		}),
+	);
+	const cut = (await api.videos
+		.create({ model: 'vidu/viduq3-turbo-text-to-video', prompt: 'x' })
+		.catch((e: unknown) => e)) as Error;
+	const made = sent(mock).headers.get('idempotency-key');
+	expect(cut.message).toContain('could not be read');
+	expect(cut.message).toContain(`job ${jobId}`);
+	expect(cut.message).toContain(`idempotency_key "${made}"`);
+	respond({ id: jobId, status: 'strange' }, 202);
+	const odd = (await api.models3d
+		.create({ model: 'meshy/meshy-6-text-to-3d', prompt: 'a chair' })
+		.catch((e: unknown) => e)) as Error;
+	expect(odd.message).toContain('response');
+	expect(odd.message).toContain(`job ${jobId}`);
+});
+
+it('refuses bad input as a 400 ApiError before anything is sent', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch');
+	mock.mockClear();
+	const error = await api.videos
+		.get({ job_id: 'not-a-job' })
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(ApiError);
+	expect((error as ApiError).status).toBe(400);
+	expect((error as Error).message).toContain('Nothing was sent');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('takes the common request fields in quotes.create', async () => {
+	const mock = respond(quote);
+	await api.quotes.create({
+		model: 'vidu/viduq3-turbo-text-to-video',
+		prompt: 'a red ball',
+		duration_seconds: 5,
+		max_cost: 0.5,
+	});
+	expect(sent(mock).body).toMatchObject({
+		prompt: 'a red ball',
+		duration_seconds: 5,
+	});
+});
