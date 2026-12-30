@@ -77,11 +77,24 @@ function groupEndpoints(
 		}));
 }
 
-function parseAuthType(value: string | null | undefined): IntegrationAuthType {
+function parseAuthType(value: string): IntegrationAuthType {
 	if (value === 'oauth_2' || value === 'api_key' || value === 'bot_token') {
 		return value;
 	}
 	return 'api_key';
+}
+
+/**
+ * Default first. A default can be missing from auth_types (Telegram defaults to
+ * bot_token). Empty when the app lists none: it needs no sign-in.
+ */
+function authTypesOf(
+	row: typeof catalogIntegrations.$inferSelect,
+): IntegrationAuthType[] {
+	const listed = row.defaultAuthType
+		? [row.defaultAuthType, ...row.authTypes]
+		: row.authTypes;
+	return [...new Set(listed.map(parseAuthType))];
 }
 
 function toCatalogEntry(
@@ -98,8 +111,7 @@ function toCatalogEntry(
 		displayName: row.displayName,
 		description: row.description,
 		npmPackageName: row.npmPackageName,
-		authTypes: row.authTypes,
-		defaultAuthType: parseAuthType(row.defaultAuthType ?? row.authTypes[0]),
+		authTypes: authTypesOf(row),
 		counts,
 		totalOperations: counts.api + counts.webhooks + counts.db,
 	};
@@ -178,14 +190,7 @@ export async function fetchCatalogIntegrationById(
 		displayName: integration.displayName,
 		blurb: integration.description,
 		description: integration.description,
-		// Default first: some rows list a default that's missing from auth_types
-		// (Telegram defaults to bot_token), and some list no auth types at all.
-		authTypes: [
-			...new Set([
-				parseAuthType(integration.defaultAuthType ?? integration.authTypes[0]),
-				...integration.authTypes.map(parseAuthType),
-			]),
-		],
+		authTypes: authTypesOf(integration),
 		popularOperationIds: [],
 		faqs: faqRows,
 		counts,
