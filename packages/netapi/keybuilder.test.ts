@@ -6,6 +6,7 @@ type KeyContext = Parameters<KeyBuilder>[0];
 
 function ctx(get: () => Promise<string | null>): KeyContext {
 	return {
+		tenantId: 'default',
 		authType: 'api_key',
 		keys: { get_api_key: jest.fn(get) },
 		// unknown: a partial key context with only the lookup the keyBuilder calls.
@@ -86,12 +87,15 @@ describe('netapi keyBuilder options', () => {
 		).resolves.toBe('from-options');
 	});
 
-	it('does not lend that key to an account picked with withTenant', async () => {
+	it.each([
+		['an account named in the call', { hasExplicitAccount: true }],
+		['another tenant', { tenantId: 'acme' }],
+	])('does not lend that key to %s', async (_, scope) => {
 		const options: NetapiPluginOptions = { key: 'from-options' };
 		const plugin = netapi(options);
 		const picked = (get: () => Promise<string | null>): KeyContext => ({
 			...ctx(get),
-			hasExplicitAccount: true,
+			...scope,
 		});
 		await expect(
 			plugin.keyBuilder?.(

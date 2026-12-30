@@ -137,8 +137,14 @@ export function netapi<const T extends NetapiPluginOptions>(
 		endpointSchemas: netapiEndpointSchemas,
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: NetapiKeyBuilderContext, source) => {
-			// An account picked with withTenant never borrows the configured key.
-			if (source === 'endpoint' && options.key && !ctx.hasExplicitAccount)
+			// The configured key belongs to the default login. Another tenant, or an
+			// account named in the call, never borrows it.
+			if (
+				source === 'endpoint' &&
+				options.key &&
+				ctx.tenantId === 'default' &&
+				!ctx.hasExplicitAccount
+			)
 				return options.key;
 			if (source === 'endpoint' && ctx.authType === 'api_key') {
 				// The key is optional: compromised.check and domains.rank answer

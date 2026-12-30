@@ -47,6 +47,7 @@ live('gets 401 missing_token from lookup-domain without a token', async () => {
 		domain: 'github.com',
 	}).then(
 		() => undefined,
+		// unknown: a promise can be rejected with any value; the lines below narrow it.
 		(e: unknown) => e,
 	);
 	expect(error).toBeInstanceOf(ApiError);
