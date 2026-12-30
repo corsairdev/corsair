@@ -6,7 +6,7 @@
   "authTypes": ["api_key", "oauth_2"],
   "recommendedAuth": "api_key",
   "counts": {
-    "api": 64,
+    "api": 93,
     "webhooks": 30,
     "db": 0
   },
@@ -58,7 +58,7 @@
           {
             "key": "body",
             "optional": false,
-            "type": "{ street: string, street_line_2?: string, city: string, state: string, zip: string, country: string }"
+            "type": "{ street: string, street_line_2?: string, city: string, state: string, zip: string, country: string, latitude?: number | string, longitude?: number | string }"
           }
         ]
       },
@@ -221,6 +221,31 @@
       }
     },
     {
+      "path": "housecallpro.api.application.get",
+      "shortPath": "application.get",
+      "description": "See whether the connected application is enabled for the company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
       "path": "housecallpro.api.appointments.create",
       "shortPath": "appointments.create",
       "description": "Create appointment.",
@@ -375,6 +400,47 @@
       }
     },
     {
+      "path": "housecallpro.api.checklists.list",
+      "shortPath": "checklists.list",
+      "description": "List the checklists of jobs and estimates, with their answers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_uuids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "estimate_uuids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checklists",
+            "optional": false,
+            "type": "{ id: string, title?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
       "path": "housecallpro.api.company.availability",
       "shortPath": "company.availability",
       "description": "Schedule Windows.",
@@ -479,6 +545,63 @@
           },
           {
             "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.company.updateAvailability",
+      "shortPath": "company.updateAvailability",
+      "description": "Set the business hours and the windows customers can book. Read company.availability first and send every day.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ availability_buffer_in_days: number, daily_schedule_windows: { day_name: string, schedule_windows: { start_time: string, end_time: string }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "daily_availabilities",
+            "optional": false,
+            "type": "{ data: {}[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.company.updateFranchise",
+      "shortPath": "company.updateFranchise",
+      "description": "Change the franchise identifiers of a company that belongs to a franchise. null clears one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata: { territory_management?: { franchise_id: string | null }, franchisee_identifier?: string | null, external?: Record<string, string | number | boolean | null> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
             "optional": true,
             "type": "string | null"
           }
@@ -781,6 +904,43 @@
       }
     },
     {
+      "path": "housecallpro.api.estimateAttachments.create",
+      "shortPath": "estimateAttachments.create",
+      "description": "Attach a file, such as a photo or a PDF, to an estimate option. It shows up on the estimate shortly after.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimate_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "option_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimate_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
       "path": "housecallpro.api.estimateItems.bulkUpdate",
       "shortPath": "estimateItems.bulkUpdate",
       "description": "Change the line items of an estimate option. A line item without an ID is added as new. Send every line item to keep: the docs do not say what happens to the ones left out.",
@@ -801,7 +961,7 @@
           {
             "key": "body",
             "optional": false,
-            "type": "{ line_items: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean, id?: string, service_item_id?: string, service_item_type?: market_place | organizational | pricebook_material, kind?: materials | labor | fixed gratuity | fixed discount | percent discount }[] }"
+            "type": "{ line_items: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean, id?: string, kind?: materials | labor | fixed gratuity | fixed discount | percent discount, service_item_id?: string, service_item_type?: market_place | organizational | pricebook_material }[] }"
           }
         ]
       },
@@ -883,6 +1043,52 @@
             "key": "line_items",
             "optional": false,
             "type": "{ id: string, name?: string | null, quantity?: number | string | null, unit_price?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.estimateLinks.create",
+      "shortPath": "estimateLinks.create",
+      "description": "Add a link to an estimate option.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimate_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "option_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
           }
         ]
       }
@@ -1149,7 +1355,7 @@
           {
             "key": "body",
             "optional": false,
-            "type": "{ customer_id: string, address_id?: string, address?: { street?: string, street_line_2?: string, city?: string, state?: string, zip?: string }, estimate_number?: number, note?: string, message?: string, lead_source?: string, assigned_employee_ids?: string[], options?: { name?: string, tags?: string[], line_items?: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number }[] }[], tax?: { taxable: boolean, tax_rate?: number, tax_name?: string }, schedule?: { start_time: string, end_time?: string, arrival_window_in_minutes?: number, notify_customer: boolean }, estimate_fields?: { job_type_id?: string, business_unit_id?: string } }"
+            "type": "{ customer_id: string, address_id?: string, address?: { street?: string, street_line_2?: string, city?: string, state?: string, zip?: string }, estimate_number?: number, note?: string, message?: string, lead_source?: string, assigned_employee_ids?: string[], options?: { name?: string, tags?: string[], line_items?: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, pricing_form?: { id: string, fields?: { id: string, value?: number, options?: { id: string }[] }[] } }[] }[], tax?: { taxable: boolean, tax_rate?: number, tax_name?: string }, schedule?: { start_time: string, end_time?: string, arrival_window_in_minutes?: number, notify_customer: boolean }, estimate_fields?: { job_type_id?: string, business_unit_id?: string } }"
           }
         ]
       },
@@ -1631,6 +1837,144 @@
       }
     },
     {
+      "path": "housecallpro.api.invoices.preview",
+      "shortPath": "invoices.preview",
+      "description": "Get an invoice as the web page a customer sees.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobAttachments.create",
+      "shortPath": "jobAttachments.create",
+      "description": "Attach a file, such as a photo or a PDF, to a job. It shows up on the job shortly after.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobItems.bulkUpdate",
+      "shortPath": "jobItems.bulkUpdate",
+      "description": "Change the line items of a job. A line item without an ID is added as new. With append_line_items false, the ones left out are deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ line_items: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean, id?: string, kind?: materials | labor | fixed gratuity | fixed discount | percent discount, service_item_id?: string, service_item_type?: market_place | organizational | pricebook_material }[], append_line_items: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, quantity?: number | string | null, unit_price?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
       "path": "housecallpro.api.jobItems.create",
       "shortPath": "jobItems.create",
       "description": "Add a line item to a Job.",
@@ -1646,7 +1990,7 @@
           {
             "key": "body",
             "optional": false,
-            "type": "{ name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean }"
+            "type": "{ name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean, kind?: materials | labor | fixed gratuity | fixed discount | percent discount, service_item_id?: string, service_item_type?: market_place | organizational | pricebook_material }"
           }
         ]
       },
@@ -1677,6 +2021,42 @@
       }
     },
     {
+      "path": "housecallpro.api.jobItems.delete",
+      "shortPath": "jobItems.delete",
+      "description": "Delete one line item of a job.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
       "path": "housecallpro.api.jobItems.list",
       "shortPath": "jobItems.list",
       "description": "Lists all line items for a job.",
@@ -1698,6 +2078,155 @@
             "key": "data",
             "optional": false,
             "type": "{ id: string, name?: string | null, quantity?: number | string | null, unit_price?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobItems.update",
+      "shortPath": "jobItems.update",
+      "description": "Change one line item of a job. Prices are in cents.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean, kind?: materials | labor | fixed gratuity | fixed discount | percent discount, service_item_id?: string, service_item_type?: market_place | organizational | pricebook_material }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unit_price",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobLinks.create",
+      "shortPath": "jobLinks.create",
+      "description": "Add a link to a job.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobMaterials.bulkUpdate",
+      "shortPath": "jobMaterials.bulkUpdate",
+      "description": "Change the materials a job uses up. One without a uuid is added as new. Send every material to keep: the docs do not say what happens to the ones left out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ job_input_materials: { uuid?: string, name: string, description?: string, part_number?: string, unit_cost?: number, quantity?: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_input_materials",
+            "optional": false,
+            "type": "{ uuid: string, name?: string | null, quantity?: number | string | null, unit_cost?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobMaterials.list",
+      "shortPath": "jobMaterials.list",
+      "description": "List the materials a job uses up.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_input_materials",
+            "optional": false,
+            "type": "{ uuid: string, name?: string | null, quantity?: number | string | null, unit_cost?: number | string | null }[]"
           }
         ]
       }
@@ -1780,7 +2309,7 @@
           {
             "key": "body",
             "optional": false,
-            "type": "{ customer_id: string, address_id: string, assigned_employee_ids?: string[], line_items?: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean }[], notes?: string, tags?: string[], lead_source?: string, schedule?: { scheduled_start: string, scheduled_end: string } }"
+            "type": "{ customer_id: string, address_id: string, invoice_number?: number, assigned_employee_ids?: string[], line_items?: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean, pricing_form?: { id: string, fields?: { id: string, value?: number, options?: { id: string }[] }[] } }[], notes?: string, tags?: string[], lead_source?: string, job_fields?: { job_type_id?: string, business_unit_id?: string }, schedule?: { scheduled_start?: string, scheduled_end?: string, arrival_window?: number, anytime?: boolean, anytime_start_date?: string } }"
           }
         ]
       },
@@ -2055,6 +2584,88 @@
             "key": "jobs",
             "optional": false,
             "type": "{ id: string, invoice_number?: string | number | null, work_status?: string | null, description?: string | null, total_amount?: number | string | null, customer?: { id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null, address?: { id: string, street?: string | null, city?: string | null, state?: string | null, zip?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobs.lock",
+      "shortPath": "jobs.lock",
+      "description": "Lock a job against changes. The API has no action to unlock it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "invoice_number",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "work_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ id: string, street?: string | null, city?: string | null, state?: string | null, zip?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobs.lockRange",
+      "shortPath": "jobs.lockRange",
+      "description": "Lock every job that starts or was completed in a time range. The API has no action to unlock them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ starting_at: string, ending_at: string, statuses: (scheduled | in_progress | completed)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ id: string }[]"
           }
         ]
       }
@@ -2383,9 +2994,45 @@
       }
     },
     {
+      "path": "housecallpro.api.leads.convert",
+      "shortPath": "leads.convert",
+      "description": "Turn a lead into an estimate or a job.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: estimate | job }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "estimate_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
       "path": "housecallpro.api.leads.create",
       "shortPath": "leads.create",
-      "description": "Create Lead.",
+      "description": "Create a lead for a saved customer, or together with a new one.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -2393,7 +3040,7 @@
           {
             "key": "body",
             "optional": false,
-            "type": "{ customer_id: string, address_id?: string, assigned_employee_id?: string, note?: string, tags?: string[], lead_source?: string }"
+            "type": "{ customer_id?: string, customer?: { first_name?: string, last_name?: string, email?: string, company?: string, mobile_number?: string, home_number?: string, work_number?: string, notifications_enabled?: boolean, tags?: string[], lead_source?: string, notes?: string, addresses?: { street?: string, street_line_2?: string, city?: string, state?: string, zip?: string }[] }, address_id?: string, address?: { street?: string, street_line_2?: string, city?: string, state?: string, zip?: string }, assigned_employee_id?: string, line_items?: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, kind?: labor | materials | fixed discount | percent discount }[], tax_name?: string, tax_rate?: number, note?: string, tags?: string[], lead_source?: string }"
           }
         ]
       },
@@ -2714,6 +3361,63 @@
       }
     },
     {
+      "path": "housecallpro.api.materialCategories.create",
+      "shortPath": "materialCategories.create",
+      "description": "Add a material category. Without parent_uuid it goes at the top level.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, parent_uuid?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.materialCategories.delete",
+      "shortPath": "materialCategories.delete",
+      "description": "Delete a material category.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
       "path": "housecallpro.api.materialCategories.list",
       "shortPath": "materialCategories.list",
       "description": "Get Material Categories.",
@@ -2785,6 +3489,99 @@
             "key": "data",
             "optional": false,
             "type": "{ uuid: string, name?: string | null }[] | { uuid: string, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.materialCategories.update",
+      "shortPath": "materialCategories.update",
+      "description": "Rename a material category.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.materials.create",
+      "shortPath": "materials.create",
+      "description": "Add a material to the price book. Prices are in cents.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ material_category_uuid: string, name: string, price: number, cost: number, description?: string, unit_of_measure?: string, part_number?: string, flat_rate_enabled?: boolean, taxable?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.materials.delete",
+      "shortPath": "materials.delete",
+      "description": "Delete a material from the price book.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
           }
         ]
       }
@@ -2866,6 +3663,42 @@
       }
     },
     {
+      "path": "housecallpro.api.materials.update",
+      "shortPath": "materials.update",
+      "description": "Change a material in the price book. Prices are in cents.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, price?: number, cost?: number, description?: string, unit_of_measure?: string, part_number?: string, flat_rate_enabled?: boolean, taxable?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
       "path": "housecallpro.api.pipeline.list",
       "shortPath": "pipeline.list",
       "description": "Get Pipeline Statuses.",
@@ -2927,6 +3760,211 @@
             "key": "statuses",
             "optional": false,
             "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.pipeline.update",
+      "shortPath": "pipeline.update",
+      "description": "Move a lead, job or estimate to another pipeline status. Housecall Pro only moves it forward, never back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ resource_type: lead | job | estimate, resource_id: string, status_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resource_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.priceForms.create",
+      "shortPath": "priceForms.create",
+      "description": "Create a price form. Prices are in cents. Its picture has to be added in Housecall Pro.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, automatically_add_to_new_job?: boolean, taxable?: boolean, olb_enabled?: boolean, duration_in_minutes?: number, dynamic_duration_enabled?: boolean, bookable_as?: jobs | estimates, question_1?: string, question_2?: string, service_area_pricing_enabled?: boolean, default_service_zone_id?: string, assigned?: { pros?: { uuid: string, full_name?: string }[], tags?: string[] }, fields_attributes?: { name?: string, kind?: string, price?: number, order_index?: number, duration_in_minutes?: number, options_attributes?: { name?: string, price?: number, lower_bound?: number, upper_bound?: number, duration_in_minutes?: number }[], service_area_fields_attributes?: { service_zone_id: string, price?: number, service_area_field_options_attributes?: { price?: number }[] }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.priceForms.delete",
+      "shortPath": "priceForms.delete",
+      "description": "Delete a price form.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.priceForms.get",
+      "shortPath": "priceForms.get",
+      "description": "Get a price form.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.priceForms.list",
+      "shortPath": "priceForms.list",
+      "description": "List the active price forms, which work out a price from a few questions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[] | { id: string, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.priceForms.update",
+      "shortPath": "priceForms.update",
+      "description": "Change a price form. Prices are in cents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, automatically_add_to_new_job?: boolean, taxable?: boolean, olb_enabled?: boolean, duration_in_minutes?: number, dynamic_duration_enabled?: boolean, bookable_as?: jobs | estimates, question_1?: string, question_2?: string, service_area_pricing_enabled?: boolean, default_service_zone_id?: string, assigned?: { pros?: { uuid: string, full_name?: string }[], tags?: string[] }, fields_attributes?: { name?: string, kind?: string, price?: number, order_index?: number, duration_in_minutes?: number, options_attributes?: { name?: string, price?: number, lower_bound?: number, upper_bound?: number, duration_in_minutes?: number, _destroy?: boolean }[], service_area_fields_attributes?: { service_zone_id: string, price?: number, service_area_field_options_attributes?: { price?: number }[] }[], id?: string, _destroy?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
           }
         ]
       }
