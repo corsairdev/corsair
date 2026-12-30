@@ -165,6 +165,7 @@ const camelReports = z.object({
 	),
 });
 // With no history in the period, Tuya answers { hasMore: false } and nothing else.
+// The result is unknown because it is Tuya's raw reply. The output schema checks it next.
 function reportHistory(result: unknown) {
 	const empty = z
 		.looseObject({ hasMore: z.literal(false), logs: z.null().optional() })
