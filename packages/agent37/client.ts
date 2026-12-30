@@ -27,7 +27,10 @@ type Failure = {
 	status: number;
 	code: string;
 	message: string;
-	/** What the caller needs to act on, such as the id of a sandbox that exists. */
+	/**
+	 * What the caller needs to act on, such as the id of a sandbox that exists.
+	 * unknown: it goes into the error's JSON body, and nothing here reads it.
+	 */
 	details?: Record<string, unknown>;
 	retryAfter?: number;
 };
@@ -59,7 +62,10 @@ export function agent37Error(
 	);
 }
 
-/** `{error: {code}}` from the API, `{error: "code"}` from the exec host. */
+/**
+ * `{error: {code}}` from the API, `{error: "code"}` from the exec host.
+ * unknown: an error body from outside, so each step is checked before it is used.
+ */
 function providerCode(body: unknown): string {
 	const error = (body as { error?: unknown } | undefined)?.error;
 	const code =
@@ -74,6 +80,7 @@ function providerCode(body: unknown): string {
 export type Call = {
 	method: 'GET' | 'POST' | 'DELETE';
 	path: string;
+	/** unknown: each operation sends other fields, and its input schema checked them. */
 	body?: Record<string, unknown>;
 	timeoutMs?: number;
 	/** A write is always sent once. Set it for a read that has its own loop. */
@@ -85,6 +92,8 @@ export type Call = {
 	privateBody?: string;
 };
 
+// unknown: the raw answer. The operation's output schema checks it, here and in
+// callApi and callExec.
 async function send(
 	base: string,
 	headers: Record<string, string>,

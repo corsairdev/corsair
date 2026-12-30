@@ -36,10 +36,12 @@ const API = 'https://api.agent37.com/v1';
 const ID = INSTANCE.id;
 const ONE = `${API}/instances/${ID}`;
 const EXEC = `POST https://sandbox.agent37.app/v1/instances/${ID}/exec`;
+// unknown: the endpoints read only the key of the context.
 const ctx = { key: 'sk_live_test_0123456789' } as unknown as Agent37Context;
 const { sandboxes, files, templates, ports } = agent37EndpointsNested;
 
-// The waits are real code; only their pauses are skipped.
+// The waits are real code; only their pauses are skipped. unknown: the stand-in
+// has only the part of setTimeout that they use.
 beforeEach(() => {
 	jest.spyOn(globalThis, 'setTimeout').mockImplementation(((
 		run: () => void,
@@ -235,6 +237,7 @@ describe('sandboxes', () => {
 		const provisioning = { ...INSTANCE, status: 'provisioning' };
 		let now = 1_000_000;
 		jest.spyOn(Date, 'now').mockImplementation(() => now);
+		// unknown: a stand-in with only the part of setTimeout that the wait uses.
 		jest.mocked(setTimeout).mockImplementation(((
 			run: () => void,
 			ms: number,
@@ -370,7 +373,7 @@ describe('files, with the commands run in a local sh', () => {
 
 	// The folder in which the parts of a large file wait.
 	const stagedBy = (sent: Sent | undefined) =>
-		String(/\/tmp\/\.agent37-[\w.-]+/.exec(sent?.body?.command));
+		String(/\/tmp\/\.agent37-[\w.-]+/.exec(sent?.body?.command ?? ''));
 
 	it('writes and reads text, with quotes in the path', async () => {
 		fakeAgent37({ [EXEC]: runLocally });
@@ -780,6 +783,7 @@ describe('templates and ports', () => {
 it.each([undefined, '', '  '])('stops without a key (%p)', async (key) => {
 	const calls = fakeAgent37({});
 	await expect(
+		// unknown: the endpoints read only the key of the context.
 		sandboxes.list({ key } as unknown as Agent37Context, {}),
 	).rejects.toThrow(/auth-missing|api_key/);
 	expect(calls).toHaveLength(0);

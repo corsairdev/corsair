@@ -15,6 +15,7 @@ export type Agent37Operation<
 	readonly irreversible?: boolean;
 	readonly input: I;
 	readonly output: O;
+	/** unknown: the raw answer, which `output` checks. */
 	readonly run: (key: string, input: z.output<I>) => Promise<unknown>;
 };
 
@@ -58,6 +59,7 @@ export function waitField(seconds: number) {
 /**
  * Checks an answer. The id stays in the error: after a create the sandbox
  * exists, whatever else is wrong with the answer.
+ * unknown: `raw` is what the API sent, before any check.
  */
 export function parseAnswer<S extends z.ZodType>(
 	schema: S,
@@ -89,6 +91,7 @@ type Wait<S extends z.ZodType> = {
 	check: (value: z.output<S>) => boolean | string;
 	/** Names what exists, for the message and the error body. */
 	label: string;
+	/** unknown: it goes into the error's JSON body, and nothing here reads it. */
 	details: Record<string, unknown>;
 };
 

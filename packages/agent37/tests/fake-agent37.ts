@@ -4,9 +4,11 @@ export type Sent = {
 	method: string;
 	url: string;
 	headers: Headers;
-	body: Record<string, any> | undefined;
+	/** unknown: the tests compare the other fields as a whole. */
+	body: ({ command?: string } & Record<string, unknown>) | undefined;
 	raw: string;
 };
+// unknown: any JSON, also answers that the API should never give.
 type Answer =
 	| { status: number; body: unknown; headers?: Record<string, string> }
 	| Error;
@@ -47,6 +49,7 @@ export const TEMPLATE = {
 	updated: 1764662400,
 };
 
+/** unknown: see Answer. */
 export function ok(body: unknown, status = 200): Answer {
 	return { status, body };
 }
@@ -59,7 +62,7 @@ export function refused(status: number, code: string, message = code): Answer {
 /** Runs the command in a local sh, as the exec host does in a sandbox. */
 export function runLocally(sent: Sent): Answer {
 	try {
-		const stdout = execFileSync('sh', ['-c', sent.body?.command], {
+		const stdout = execFileSync('sh', ['-c', sent.body?.command ?? ''], {
 			encoding: 'utf8',
 			stdio: ['ignore', 'pipe', 'pipe'],
 			maxBuffer: 2 ** 24,

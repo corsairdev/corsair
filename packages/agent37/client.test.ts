@@ -12,6 +12,7 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+// unknown: any call's promise. Only the error it ends with is looked at.
 async function failure(run: Promise<unknown>): Promise<ApiError> {
 	const error = await run.then(
 		() => undefined,

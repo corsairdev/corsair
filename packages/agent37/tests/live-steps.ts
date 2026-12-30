@@ -40,6 +40,8 @@ export async function runLive(
 		print(
 			`${ok ? 'ok  ' : 'FAIL'} ${op.padEnd(18)} ${String(Date.now() - started).padStart(7)} ms  ${note}`.trimEnd(),
 		);
+	// unknown: operations are called by name here, each with its own input and
+	// answer. The endpoint's own schemas check both.
 	const invoke = (op: Key, input: unknown, withKey = key) => {
 		const [group, name] = op.split('.') as [string, string];
 		const tree = agent37EndpointsNested as unknown as Record<
@@ -67,6 +69,7 @@ export async function runLive(
 	};
 	const refused = async (
 		op: Key,
+		// unknown: an input the API is meant to refuse, so it can be of any shape.
 		input: unknown,
 		status: number,
 		withKey?: string,
@@ -212,6 +215,7 @@ export async function runLive(
 		await noteIn(second.id, 'the sandbox from the template');
 	};
 
+	// unknown: anything can be thrown, and what the work returns is not used.
 	const problems: unknown[] = [];
 	const attempt = async (work: () => Promise<unknown>) => {
 		try {

@@ -92,6 +92,7 @@ describe('agent37 through createCorsair', () => {
 		const build = agent37({ key: KEY }).keyBuilder!;
 		const stored = async (key: string | null) =>
 			build(
+				// unknown: only the parts of the context that the key builder reads.
 				{
 					authType: 'api_key',
 					tenantId,

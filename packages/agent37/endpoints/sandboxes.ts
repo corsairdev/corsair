@@ -43,6 +43,7 @@ const SandboxSchema = StateSchema.extend({
 		.array(z.object({ port: z.number(), url: z.string() }))
 		.nullish()
 		.describe('Ports that anyone can reach, as made by ports.publish.'),
+	// unknown: the customer's own keys and values, stored as they were sent.
 	metadata: z.record(z.string(), z.unknown()).nullish(),
 	auto_sleep: z.boolean().nullish(),
 	idle_timeout_seconds: z.number().nullish(),
