@@ -6,7 +6,7 @@
   "authTypes": ["api_key", "oauth_2"],
   "recommendedAuth": "api_key",
   "counts": {
-    "api": 58,
+    "api": 64,
     "webhooks": 30,
     "db": 0
   },
@@ -781,6 +781,42 @@
       }
     },
     {
+      "path": "housecallpro.api.estimateItems.bulkUpdate",
+      "shortPath": "estimateItems.bulkUpdate",
+      "description": "Change the line items of an estimate option. A line item without an ID is added as new. Send every line item to keep: the docs do not say what happens to the ones left out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimate_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "option_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ line_items: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean, id?: string, service_item_id?: string, service_item_type?: market_place | organizational | pricebook_material, kind?: materials | labor | fixed gratuity | fixed discount | percent discount }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "line_items",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, quantity?: number | string | null, unit_price?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
       "path": "housecallpro.api.estimateItems.list",
       "shortPath": "estimateItems.list",
       "description": "List estimate option line items.",
@@ -929,6 +965,226 @@
       }
     },
     {
+      "path": "housecallpro.api.estimateOptions.approve",
+      "shortPath": "estimateOptions.approve",
+      "description": "Mark estimate options as approved by the business. Housecall Pro may copy them to a new job, depending on the company settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ option_ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "last_updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "copied_on_approval_to_job_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.estimateOptions.create",
+      "shortPath": "estimateOptions.create",
+      "description": "Add an option to an estimate. Prices are in cents.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimate_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, line_items?: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean }[], tax?: { taxable: boolean, tax_rate?: number, tax_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "option_number",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "approval_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.estimateOptions.decline",
+      "shortPath": "estimateOptions.decline",
+      "description": "Mark estimate options as declined by the business.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ option_ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "last_updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "copied_on_approval_to_job_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.estimateOptions.schedule",
+      "shortPath": "estimateOptions.schedule",
+      "description": "Set when an estimate option is scheduled. This is the visit, not the date of the estimate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimate_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "option_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start_time: string, end_time?: string, arrival_window_in_minutes?: number, notify: boolean, notify_pro: boolean, dispatched_employees?: { employee_id: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assigned_employees",
+            "optional": true,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.estimates.create",
+      "shortPath": "estimates.create",
+      "description": "Create an estimate with its options and line items. Prices are in cents. Housecall Pro has no field for the date of the estimate itself, such as a past date.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customer_id: string, address_id?: string, address?: { street?: string, street_line_2?: string, city?: string, state?: string, zip?: string }, estimate_number?: number, note?: string, message?: string, lead_source?: string, assigned_employee_ids?: string[], options?: { name?: string, tags?: string[], line_items?: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number }[] }[], tax?: { taxable: boolean, tax_rate?: number, tax_name?: string }, schedule?: { start_time: string, end_time?: string, arrival_window_in_minutes?: number, notify_customer: boolean }, estimate_fields?: { job_type_id?: string, business_unit_id?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "estimate_number",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "work_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ id: string, name?: string | null, option_number?: string | number | null, total_amount?: number | string | null, approval_status?: string | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
       "path": "housecallpro.api.estimates.get",
       "shortPath": "estimates.get",
       "description": "Get a single estimate by ID.",
@@ -970,6 +1226,11 @@
             "key": "customer",
             "optional": true,
             "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ id: string, name?: string | null, option_number?: string | number | null, total_amount?: number | string | null, approval_status?: string | null, status?: string | null }[] | null"
           }
         ]
       }
@@ -1085,7 +1346,7 @@
           {
             "key": "estimates",
             "optional": false,
-            "type": "{ id: string, estimate_number?: string | number | null, work_status?: string | null, customer?: { id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null }[]"
+            "type": "{ id: string, estimate_number?: string | number | null, work_status?: string | null, customer?: { id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null, options?: { id: string, name?: string | null, option_number?: string | number | null, total_amount?: number | string | null, approval_status?: string | null, status?: string | null }[] | null }[]"
           }
         ]
       }
