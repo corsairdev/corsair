@@ -111,6 +111,7 @@ const domainFound = {
 	last_seen: '2026-12-01',
 	in_compromised_feed: false,
 	top1m_rank: 11,
+	adult_list: null,
 	zone_page: 'https://netapi.com/com-domains/',
 };
 
@@ -253,6 +254,12 @@ describe('netapi endpoints', () => {
 			method: 'lookup-domain',
 			domain: 'github.com',
 		});
+	});
+
+	it('keeps the adult website list a domain is on', async () => {
+		mockRequest.mockResolvedValue({ ...domainFound, adult_list: 'strict' });
+		const result = await lookupDomain(context('tok'), { domain: 'github.com' });
+		expect(result.adult_list).toBe('strict');
 	});
 
 	it('returns the short answer of a domain NetAPI does not know', async () => {

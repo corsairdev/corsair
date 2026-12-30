@@ -16,8 +16,14 @@ const NetworkSchema = z.object({
 });
 
 export const CompromisedCheckInputSchema = z.object({
-	/** A domain, host name, URL or IPv4 address. Parent domains of a host are tried too. */
-	value: z.string().trim().min(1).max(2048),
+	value: z
+		.string()
+		.trim()
+		.min(1)
+		.max(2048)
+		.describe(
+			'A domain, host name, URL or IPv4 address. Parent domains of a host are tried too',
+		),
 });
 
 export const CompromisedCheckResponseSchema = z.object({
@@ -48,7 +54,14 @@ export const CompromisedCheckResponseSchema = z.object({
 });
 
 export const DomainRankInputSchema = z.object({
-	domain: z.string().trim().min(1).max(253),
+	domain: z
+		.string()
+		.trim()
+		.min(1)
+		.max(253)
+		.describe(
+			'A registered domain such as example.com. A leading www. is dropped, any other subdomain is looked up as it is and is usually not in the list',
+		),
 });
 
 export const DomainRankResponseSchema = z.object({
@@ -70,8 +83,14 @@ export const DomainRankResponseSchema = z.object({
 });
 
 export const DomainLookupInputSchema = z.object({
-	/** A registered domain such as example.com, without scheme, path or subdomain. */
-	domain: z.string().trim().min(1).max(199),
+	domain: z
+		.string()
+		.trim()
+		.min(1)
+		.max(199)
+		.describe(
+			'A registered domain such as example.com, without scheme, path or subdomain',
+		),
 });
 
 /** With `found: false` only domain, tld, note and zone_page come back. */
@@ -102,16 +121,29 @@ export const DomainLookupResponseSchema = z.object({
 	/** Listed in the NetAPI compromised domain feed right now. */
 	in_compromised_feed: z.boolean().nullish(),
 	top1m_rank: z.number().nullish(),
+	/** `strict` or `extended` when the domain is on the NetAPI adult website lists, else null. */
+	adult_list: z.string().nullish(),
 	note: z.string().nullish(),
 	zone_page: z.string().nullish(),
 });
 
 export const IpLookupInputSchema = z.object({
-	ip: z.ipv4(),
-	/** Domains per request, 1 to 1000 (default 100, at most 100 on a free account). */
-	limit: z.number().int().min(1).max(1000).optional(),
-	/** Page of `limit` domains, from 1. */
-	page: z.number().int().min(1).optional(),
+	ip: z.ipv4().describe('An IPv4 address'),
+	limit: z
+		.number()
+		.int()
+		.min(1)
+		.max(1000)
+		.optional()
+		.describe('Domains per page, 1 to 1000. Default 100'),
+	page: z
+		.number()
+		.int()
+		.min(1)
+		.optional()
+		.describe(
+			'Page of `limit` domains, from 1. Pages reach the first 1,000 domains of the address, or the first 100 on a free account, also when `total` is higher',
+		),
 });
 
 export const IpLookupDomainSchema = z.object({

@@ -26,7 +26,7 @@ await corsair.netapi.api.compromised.check({ value: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `value` | `string` | Yes | — |
+| `value` | `string` | Yes | A domain, host name, URL or IPv4 address. Parent domains of a host are tried too |
 
 GET /api-json/?method=compromised-check. value takes a domain, host name, URL or IPv4 address. Parent domains of a host name are tried too (matched_value). For a domain listed_now means in the current list, for an IP seen by NetAPI's honeypot sensors in the last 48 hours. threat_type is cert-polska, sinkhole-ns or related-phishing for a domain and null for an IP.
 
@@ -97,7 +97,7 @@ await corsair.netapi.api.domains.lookup({ domain: 'github.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string` | Yes | A registered domain such as example.com, without scheme, path or subdomain |
 
 GET /api-json/?method=lookup-domain. Needs a token. Pass the registered domain without scheme, path or subdomain. With found false only domain, tld, note and zone_page come back.
 
@@ -124,6 +124,7 @@ GET /api-json/?method=lookup-domain. Needs a token. Pass the registered domain w
 | `last_seen` | `string \| null` | No | — |
 | `in_compromised_feed` | `boolean \| null` | No | — |
 | `top1m_rank` | `number \| null` | No | — |
+| `adult_list` | `string \| null` | No | — |
 | `note` | `string \| null` | No | — |
 | `zone_page` | `string \| null` | No | — |
 
@@ -182,7 +183,7 @@ await corsair.netapi.api.domains.rank({ domain: 'github.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string` | Yes | A registered domain such as example.com. A leading www. is dropped, any other subdomain is looked up as it is and is usually not in the list |
 
 GET /api-json/?method=domain-rank. rank is the position in the NetAPI Top 1M (1 = most popular), null outside the list. rank_in_tld is the position among the domains of the same TLD.
 
@@ -236,9 +237,9 @@ await corsair.netapi.api.ips.lookup({ ip: '107.180.56.148', limit: 10 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ip` | `string` | Yes | — |
-| `limit` | `number` | No | — |
-| `page` | `number` | No | — |
+| `ip` | `string` | Yes | An IPv4 address |
+| `limit` | `number` | No | Domains per page, 1 to 1000. Default 100 |
+| `page` | `number` | No | Page of `limit` domains, from 1. Pages reach the first 1,000 domains of the address, or the first 100 on a free account, also when `total` is higher |
 
 GET /api-json/?method=lookup-ip. Needs a token. IPv4 only. Up to 1,000 domains of the address, paged with limit (1-1000, default 100) and page. A free account gets the first 100. order is popularity when the address hosts up to 1,000 domains, else zone.
 
