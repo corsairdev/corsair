@@ -4,6 +4,7 @@ import type { RequestAuth } from '../client';
 import { call } from '../client';
 import type { HousecallProContext } from '../index';
 import { inputError } from './input-error';
+import { refusals } from './reply';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]+$/);
 const text = z.string().trim().min(1);
@@ -124,12 +125,14 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
 		if (!parsed.success) throw inputError('Housecall Pro', input, parsed.error);
-		const result = output.safeParse(await run(ctx, parsed.data));
-		if (!result.success)
+		const reply = await run(ctx, parsed.data);
+		const wrong = refusals(output, reply);
+		if (wrong.length)
 			throw new Error(
-				'Invalid Housecall Pro response. Check the account before resubmitting a change.',
+				`Invalid Housecall Pro response at ${wrong.join(', ')}. Check the account before resubmitting a change.`,
 			);
-		return result.data;
+		// Every required part passed. An optional field keeps what Housecall Pro sent.
+		return reply as z.output<O>;
 	};
 	return { endpoint, input, output, description, riskLevel };
 }
