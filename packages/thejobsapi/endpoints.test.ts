@@ -86,6 +86,15 @@ afterEach(() => {
 });
 
 describe('jobs.search', () => {
+	it.each(['14d', '90d'] as const)(
+		'forwards the %s search window',
+		async (window) => {
+			respond({ jobs: [], next_cursor: null });
+			await search(ctx(), { window });
+			expect(sent().options?.query).toMatchObject({ window });
+		},
+	);
+
 	it('asks for 20 jobs in the default country when nothing is set', async () => {
 		respond({ jobs: [], next_cursor: null });
 		await expect(search(ctx(), {})).resolves.toEqual({

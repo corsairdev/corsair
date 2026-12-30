@@ -65,6 +65,20 @@ describe('thejobsapi plugin', () => {
 		).resolves.toBe('stored');
 	});
 
+	it('uses only the selected account when a configured key is also present', async () => {
+		const build = keyBuilder({ key: 'configured' });
+		const selected = (key: string | null) =>
+			({
+				authType: 'api_key',
+				hasExplicitAccount: true,
+				keys: { get_api_key: async () => key },
+			}) as never;
+		await expect(build(selected('stored'), 'endpoint')).resolves.toBe('stored');
+		await expect(build(selected(null), 'endpoint')).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+	});
+
 	it('raises AuthMissingError, with where to get a key, when none is stored', async () => {
 		for (const stored of [null, undefined, '']) {
 			const call = keyBuilder()(

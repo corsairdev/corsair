@@ -20,7 +20,15 @@ export const ThejobsapiEmploymentTypes = [
 	'PER_DIEM',
 ] as const;
 
-export const ThejobsapiWindows = ['1h', '24h', '7d', '30d', '6m'] as const;
+export const ThejobsapiWindows = [
+	'1h',
+	'24h',
+	'7d',
+	'14d',
+	'30d',
+	'90d',
+	'6m',
+] as const;
 
 /**
  * Jobs asked for when `limit` is left out. The API's own default is 100;

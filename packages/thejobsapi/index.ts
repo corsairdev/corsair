@@ -146,7 +146,7 @@ export function thejobsapi<const T extends ThejobsapiPluginOptions>(
 			// No webhooks, so only an endpoint call asks for a key.
 			if (source !== 'endpoint') return '';
 
-			if (options.key) {
+			if (!ctx.hasExplicitAccount && options.key) {
 				return options.key;
 			}
 
