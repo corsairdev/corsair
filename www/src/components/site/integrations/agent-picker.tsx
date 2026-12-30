@@ -133,16 +133,23 @@ export function AgentPicker({ id, name }: { id: string; name: string }) {
 				names={agents.map((agent) => agent.name)}
 				ids={agents.map((agent) => agent.id)}
 				panels={agents.map((agent) => {
-					const page = pages.find((p) => p.client === agent.id);
+					// Claude Code is set up in Claude's tab, so its guide is there too.
+					const guides = pages.filter(
+						(p) =>
+							p.client === agent.id ||
+							(agent.id === 'claude' && p.client === 'claude-code'),
+					);
 					return (
 						<div key={agent.id} className="ap-panel">
 							{agent.body}
 							<nav aria-label={agent.name + ' guides'}>
-								{page && (
-									<a href={page.href}>
-										{name} in {agent.name}, step by step
+								{guides.map((guide) => (
+									<a key={guide.client} href={guide.href}>
+										{name} in{' '}
+										{guide.client === agent.id ? agent.name : guide.name}, step
+										by step
 									</a>
-								)}
+								))}
 								<a href="/agents#connect">All agents</a>
 							</nav>
 						</div>
