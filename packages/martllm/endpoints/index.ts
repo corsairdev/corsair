@@ -470,7 +470,7 @@ const operations = {
 		byId,
 		job,
 		read('/v1/video/generations/{job_id}'),
-		'Read a video job: status, progress, cost and, once it succeeded, results[].url.',
+		'Read a video job: status, progress, cost and, once it succeeded, results[].url. Those links need the MartLLM key (Authorization: Bearer); without it they answer 401.',
 		'read',
 	),
 	'videos.cancel': operation(
@@ -500,7 +500,7 @@ const operations = {
 		byId,
 		job,
 		read('/v1/music/generations/{job_id}'),
-		'Read a music job: status, cost and, once it succeeded, results[].url.',
+		'Read a music job: status, cost and, once it succeeded, results[].url. Those links need the MartLLM key (Authorization: Bearer); without it they answer 401.',
 		'read',
 	),
 	'music.cancel': operation(
@@ -548,7 +548,7 @@ const operations = {
 		byId,
 		job,
 		read('/v1/3d/generations/{job_id}'),
-		'Read a 3D job: status, cost and, once it succeeded, results[].url (GLB, glTF, OBJ, STL, USDZ, FBX, PLY or ZIP).',
+		'Read a 3D job: status, cost and, once it succeeded, results[].url (GLB, glTF, OBJ, STL, USDZ, FBX, PLY or ZIP). Those links need the MartLLM key (Authorization: Bearer); without it they answer 401.',
 		'read',
 	),
 };
