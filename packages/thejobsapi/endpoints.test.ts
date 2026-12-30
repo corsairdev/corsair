@@ -36,7 +36,8 @@ const KEY = 'tja_test_offline_key';
 const upsert = jest.fn().mockResolvedValue(undefined);
 
 // The endpoints read `key` and `db.jobs` only; the cast stands in for the
-// context core builds, as the other plugins' offline suites do.
+// context core builds, as the other plugins' offline suites do. `unknown`
+// because a test may replace any part of it.
 function ctx(overrides: Record<string, unknown> = {}): ThejobsapiContext {
 	return {
 		key: KEY,

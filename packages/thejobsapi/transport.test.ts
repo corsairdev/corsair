@@ -27,6 +27,7 @@ function reply(
 	);
 }
 
+// `unknown` because the answer of a call that succeeds is never looked at.
 async function failure(call: Promise<unknown>): Promise<ApiError> {
 	try {
 		await call;
@@ -41,6 +42,7 @@ const realFetch = globalThis.fetch;
 
 beforeEach(() => {
 	fetchMock.mockReset();
+	// `unknown` because the mock has only the call signature of fetch.
 	globalThis.fetch = fetchMock as unknown as typeof fetch;
 });
 

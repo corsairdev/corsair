@@ -18,6 +18,7 @@ if (!KEY) {
 
 describeLive('The Jobs API live', () => {
 	it('reads the stats of one country', async () => {
+		// `unknown` until the response schema parses it: untrusted provider JSON.
 		const response = await makeThejobsapiRequest<unknown>(
 			'/v1/stats',
 			KEY as string,
@@ -28,6 +29,7 @@ describeLive('The Jobs API live', () => {
 	});
 
 	it('searches one job', async () => {
+		// `unknown` until the response schema parses it: untrusted provider JSON.
 		const response = await makeThejobsapiRequest<unknown>(
 			'/v1/jobs',
 			KEY as string,
