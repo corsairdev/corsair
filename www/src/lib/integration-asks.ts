@@ -119,6 +119,18 @@ const ASKS: Record<string, string[]> = {
 		'Show open disputes and the last day to answer each one.',
 		'Create a draft Stripe invoice for Acme: 10 hours of consulting at $120. Do not send it.',
 	],
+	openverse: [
+		'Find calm piano music for a commercial video that only asks for a credit, and write the credit lines.',
+		'Find a rain sound under 30 seconds in the public domain.',
+		'Find 5 wide photos of a lighthouse that I can use without a credit.',
+		'Pick a photo of a harbor at night, tell me its license and write the credit for my blog post.',
+	],
+	pixabay: [
+		'Find a wide photo of a mountain lake and download it for my blog header.',
+		'Find vector drawings of a coffee cup with a transparent background.',
+		'Find videos of ocean waves shorter than 20 seconds.',
+		"Show me Editor's Choice pictures of a city at night, in portrait format.",
+	],
 };
 
 export function integrationAsks(id: string): string[] {
