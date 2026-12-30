@@ -131,7 +131,8 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				`Invalid Housecall Pro response at ${wrong.join(', ')}. Check the account before resubmitting a change.`,
 			);
-		// Every required part passed. An optional field keeps what Housecall Pro sent.
+		// Every required part passed. An optional field keeps what Housecall Pro sent,
+		// so its type here says what the docs promise.
 		return reply as z.output<O>;
 	};
 	return { endpoint, input, output, description, riskLevel };

@@ -40,6 +40,29 @@ describe('replies that differ from the docs', () => {
 		await expect(api.jobs.get({ id: 'job_2' })).resolves.toEqual(odd);
 	});
 
+	// The price book documents one record where its lists hold several.
+	it.each([
+		['a list', [{ uuid: 'mat_1', name: 7 }]],
+		['one record', { uuid: 'mat_1', name: 7 }],
+	])('returns price book entries sent as %s', async (_, data) => {
+		const body = { page: 1, page_size: 10, data };
+		answer(body);
+		await expect(
+			api.materials.list({ material_category_uuid: 'cat_1' }),
+		).resolves.toEqual(body);
+		answer(body);
+		await expect(api.materialCategories.list({})).resolves.toEqual(body);
+	});
+
+	it.each([
+		['a list', [{ name: 'Breaker' }]],
+		['one record', { name: 'Breaker' }],
+		['text', 'Breaker'],
+	])('refuses price book entries with no ID, sent as %s', async (_, data) => {
+		answer({ page: 1, page_size: 10, data });
+		await expect(api.materialCategories.list({})).rejects.toThrow('at data.');
+	});
+
 	it('does not report a job as failed after Housecall Pro created it', async () => {
 		answer(odd, 201);
 		await expect(
