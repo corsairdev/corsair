@@ -235,7 +235,13 @@ export default async function SkillPage({ params }: Params) {
 				}
 				title={skill.name}
 				lede={skill.summary}
-				ctas={[{ label: `Set up ${skill.name}`, href: setup }]}
+				ctas={[
+					{
+						label: `Set up ${skill.name}`,
+						href: setup,
+						track: { surface: 'skill_hero', skill: skill.slug },
+					},
+				]}
 			>
 				<p className="mt-5 font-[family-name:var(--font-code)] text-[13px] text-muted-foreground">
 					{skill.schedule
@@ -294,7 +300,11 @@ export default async function SkillPage({ params }: Params) {
 			<EndCta
 				title={`Put ${skill.name.toLowerCase()} to work.`}
 				ctas={[
-					{ label: `Set up ${skill.name}`, href: setup },
+					{
+						label: `Set up ${skill.name}`,
+						href: setup,
+						track: { surface: 'skill_end', skill: skill.slug },
+					},
 					{ label: 'All skills', href: '/skills' },
 				]}
 			/>
