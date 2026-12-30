@@ -10,7 +10,7 @@ const IDS = ['id', 'profileId', 'accountId', 'status', 'queue'] as const;
 export async function logCall(
 	ctx: RizamoContext,
 	operation: string,
-	input: object,
+	input: object = {},
 ): Promise<void> {
 	const sent = Object.entries(input).filter(([, value]) => value !== undefined);
 	const ids = sent.filter(([name]) =>

@@ -33,9 +33,9 @@ import {
 
 export type RizamoPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** An API key (`rz_live_…`). Without it, the stored one is used. */
+	/** An API key (`rz_live_…`) for the default tenant. Without it, and for every other tenant, the stored one is used. */
 	key?: string;
-	/** The signing secret (`whsec_…`) of the webhook endpoint in Rizamo. Without it, the stored webhook signature is used. */
+	/** The signing secret (`whsec_…`) of the webhook endpoint in Rizamo, for the default tenant. Without it, and for every other tenant, the stored webhook signature is used. */
 	webhookSecret?: string;
 	hooks?: InternalRizamoPlugin['hooks'];
 	webhookHooks?: InternalRizamoPlugin['webhookHooks'];
@@ -243,14 +243,18 @@ export function rizamo<const T extends RizamoPluginOptions>(
 		pluginTenantWebhookMatcher: () => null,
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		keyBuilder: async (ctx: RizamoKeyBuilderContext, source) => {
+			// The options hold one login: the default tenant's. Another tenant, or an
+			// account named in the call, uses what is stored for it or nothing.
+			const own =
+				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source === 'webhook') {
 				return (
-					options.webhookSecret ??
-					(await ctx.keys.get_webhook_signature()) ??
+					(own && options.webhookSecret) ||
+					(await ctx.keys.get_webhook_signature()) ||
 					''
 				);
 			}
-			const key = options.key ?? (await ctx.keys.get_api_key());
+			const key = (own && options.key) || (await ctx.keys.get_api_key());
 			if (!key) throw new AuthMissingError('rizamo', 'api_key');
 			return key;
 		},

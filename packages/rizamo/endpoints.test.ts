@@ -1,9 +1,10 @@
 import { logEventFromContext } from 'corsair/core';
 import type { z } from 'zod';
-import type { RizamoContext, rizamoEndpointMeta } from './index';
-import { rizamo, rizamoEndpointSchemas } from './index';
+import { isReplayable } from './client';
+import type { RizamoContext } from './index';
+import { rizamo, rizamoEndpointMeta, rizamoEndpointSchemas } from './index';
 import { documentedRequests, documentedResponses } from './test-fixtures';
-import { API_KEY, fakeContext, fakeRizamo } from './test-helpers';
+import { API_KEY, errorOf, fakeContext, fakeRizamo } from './test-helpers';
 
 jest.mock('corsair/core', () => ({
 	...jest.requireActual('corsair/core'),
@@ -200,6 +201,31 @@ describe('Idempotency-Key', () => {
 });
 
 describe('inputs', () => {
+	it.each([
+		['posts.create', { targets: [] }, 'targets'],
+		['posts.create', { idempotencyKey: '' }, 'idempotencyKey'],
+		['posts.create', { fields: { 'Acme Corp': { a: 1 } } }, 'fields'],
+		['posts.validate', { text: 7 }, 'text'],
+	] as const)('%s sends nothing when given %j', async (name, wrong, place) => {
+		const calls = fakeRizamo(documentedResponses[name]);
+		const error = await errorOf(
+			handlerOf(name)(fakeContext().ctx, {
+				...documentedRequests[name],
+				...wrong,
+			}),
+		);
+		expect(calls).toHaveLength(0);
+		expect(error).toMatchObject({ name: 'ApiError', status: 400 });
+		expect(error.message).toContain(`nothing was sent. At ${place}`);
+		expect(error.message).not.toContain('Acme');
+	});
+
+	it('can be left out where every field is optional', async () => {
+		const calls = fakeRizamo(documentedResponses['posts.list']);
+		await handlerOf('posts.list')(fakeContext().ctx, undefined);
+		expect(calls[0]?.url.href).toBe('https://api.rizamo.com/v1/posts');
+	});
+
 	it('refuses a post without a profile, a text or targets', () => {
 		const { input } = rizamoEndpointSchemas['posts.create'];
 		const post = documentedRequests['posts.create'];
@@ -216,6 +242,43 @@ describe('inputs', () => {
 		await handlerOf('posts.get')(fakeContext().ctx, { id: '../accounts?x=1' });
 		expect(calls[0]?.url.pathname).toBe('/v1/posts/..%2Faccounts%3Fx%3D1');
 		expect(calls[0]?.url.search).toBe('');
+	});
+});
+
+describe('answers', () => {
+	it.each(Object.keys(operations) as Operation[])(
+		'%s fails on an empty one, and is not tried again',
+		async (name) => {
+			fakeRizamo({});
+			const { ctx, db } = fakeContext();
+			const error = await errorOf(handlerOf(name)(ctx, operations[name].input));
+
+			expect(error).toMatchObject({ name: 'ApiError', status: 502 });
+			expect(isReplayable(error)).toBe(false);
+			// A write may have worked: the error says so.
+			const { riskLevel } = rizamoEndpointMeta[name];
+			expect(error.message.includes('accepted the request')).toBe(
+				riskLevel !== 'read',
+			);
+			expect(db.posts.upsertByEntityId).not.toHaveBeenCalled();
+			expect(logEventFromContext).not.toHaveBeenCalled();
+		},
+	);
+
+	it('keep a network or a status that Rizamo adds later', async () => {
+		const { items, ...page } = documentedResponses['accounts.list'];
+		const answer = {
+			...page,
+			items: items.map((account: object) => ({
+				...account,
+				network: 'a-new-one',
+			})),
+		};
+		fakeRizamo(answer);
+		jest.spyOn(console, 'warn').mockImplementation(() => {});
+		await expect(
+			handlerOf('accounts.list')(fakeContext().ctx, {}),
+		).resolves.toEqual(answer);
 	});
 });
 

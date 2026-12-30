@@ -70,6 +70,23 @@ describe('Rizamo in Corsair', () => {
 		]);
 	});
 
+	it("never uses one tenant's key for another", async () => {
+		await createIntegrationAndAccount(database.db, 'rizamo', 'default');
+		const corsair = createCorsair({
+			plugins: [rizamo({ key: API_KEY })],
+			database: database.db,
+			kek: randomBytes(32).toString('base64'),
+			multiTenancy: true,
+		});
+		const calls = fakeRizamo(documentedResponses['posts.list']);
+
+		await corsair.withTenant('default').rizamo.api.posts.list({});
+		expect(calls.splice(0)).toHaveLength(1);
+
+		await errorOf(corsair.withTenant('b').rizamo.api.posts.list({}));
+		expect(calls).toHaveLength(0);
+	});
+
 	it('gives a signed delivery to the hook, and refuses a changed one', async () => {
 		const seen: string[] = [];
 		const corsair = await start({

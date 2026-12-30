@@ -1,15 +1,14 @@
-import { makeRizamoRequest } from '../client';
 import type { RizamoEndpoints } from '../index';
+import { call } from './call';
 import { logCall } from './log';
 import { keepProfiles } from './store';
-import type { ProfilesGetQueueResponse, ProfilesListResponse } from './types';
 
 /** GET /v1/profiles */
 export const list: RizamoEndpoints['profilesList'] = async (ctx, input) => {
-	const answer = await makeRizamoRequest<ProfilesListResponse>(ctx.key, {
+	const answer = await call(ctx, 'profilesList', input, () => ({
 		method: 'GET',
 		url: 'profiles',
-	});
+	}));
 	await keepProfiles(ctx, answer.items);
 	await logCall(ctx, 'profiles.list', input);
 	return answer;
@@ -20,13 +19,17 @@ export const getQueue: RizamoEndpoints['profilesGetQueue'] = async (
 	ctx,
 	input,
 ) => {
-	const { id, ...query } = input;
-	const answer = await makeRizamoRequest<ProfilesGetQueueResponse>(ctx.key, {
-		method: 'GET',
-		url: 'profiles/{id}/queue',
-		path: { id },
-		query,
-	});
+	const answer = await call(
+		ctx,
+		'profilesGetQueue',
+		input,
+		({ id, ...query }) => ({
+			method: 'GET',
+			url: 'profiles/{id}/queue',
+			path: { id },
+			query,
+		}),
+	);
 	await logCall(ctx, 'profiles.getQueue', input);
 	return answer;
 };

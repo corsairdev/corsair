@@ -1,20 +1,17 @@
-import { makeRizamoRequest } from '../client';
 import type { RizamoEndpoints } from '../index';
+import { call } from './call';
 import { logCall } from './log';
-import type {
-	AnalyticsGetOverviewResponse,
-	AnalyticsListPostsResponse,
-} from './types';
 
 /** GET /v1/analytics/overview */
 export const getOverview: RizamoEndpoints['analyticsGetOverview'] = async (
 	ctx,
 	input,
 ) => {
-	const answer = await makeRizamoRequest<AnalyticsGetOverviewResponse>(
-		ctx.key,
-		{ method: 'GET', url: 'analytics/overview', query: input },
-	);
+	const answer = await call(ctx, 'analyticsGetOverview', input, (query) => ({
+		method: 'GET',
+		url: 'analytics/overview',
+		query,
+	}));
 	await logCall(ctx, 'analytics.getOverview', input);
 	return answer;
 };
@@ -24,11 +21,11 @@ export const listPosts: RizamoEndpoints['analyticsListPosts'] = async (
 	ctx,
 	input,
 ) => {
-	const answer = await makeRizamoRequest<AnalyticsListPostsResponse>(ctx.key, {
+	const answer = await call(ctx, 'analyticsListPosts', input, (query) => ({
 		method: 'GET',
 		url: 'analytics/posts',
-		query: input,
-	});
+		query,
+	}));
 	await logCall(ctx, 'analytics.listPosts', input);
 	return answer;
 };

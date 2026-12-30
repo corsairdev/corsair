@@ -34,9 +34,7 @@ export function isReplayable(error: Error): boolean {
 }
 
 const canReplay = (req: RizamoRequest) =>
-	req.method === 'GET' ||
-	req.readOnly === true ||
-	req.idempotencyKey !== undefined;
+	req.method === 'GET' || req.readOnly === true || Boolean(req.idempotencyKey);
 
 /**
  * One call to Rizamo's API. Core's request() waits out a 429 (Rizamo sends

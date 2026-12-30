@@ -1,20 +1,15 @@
-import { makeRizamoRequest } from '../client';
 import type { RizamoEndpoints } from '../index';
+import { call } from './call';
 import { logCall } from './log';
 import { keepAccounts } from './store';
-import type {
-	AccountsGetTiktokCreatorInfoResponse,
-	AccountsListDiscordChannelsResponse,
-	AccountsListResponse,
-} from './types';
 
 /** GET /v1/accounts */
 export const list: RizamoEndpoints['accountsList'] = async (ctx, input) => {
-	const answer = await makeRizamoRequest<AccountsListResponse>(ctx.key, {
+	const answer = await call(ctx, 'accountsList', input, (query) => ({
 		method: 'GET',
 		url: 'accounts',
-		query: input,
-	});
+		query,
+	}));
 	await keepAccounts(ctx, answer.items);
 	await logCall(ctx, 'accounts.list', input);
 	return answer;
@@ -23,12 +18,16 @@ export const list: RizamoEndpoints['accountsList'] = async (ctx, input) => {
 /** GET /v1/accounts/{id}/tiktok/creator-info */
 export const getTiktokCreatorInfo: RizamoEndpoints['accountsGetTiktokCreatorInfo'] =
 	async (ctx, input) => {
-		const answer =
-			await makeRizamoRequest<AccountsGetTiktokCreatorInfoResponse>(ctx.key, {
+		const answer = await call(
+			ctx,
+			'accountsGetTiktokCreatorInfo',
+			input,
+			({ id }) => ({
 				method: 'GET',
 				url: 'accounts/{id}/tiktok/creator-info',
-				path: { id: input.id },
-			});
+				path: { id },
+			}),
+		);
 		await logCall(ctx, 'accounts.getTiktokCreatorInfo', input);
 		return answer;
 	};
@@ -36,13 +35,15 @@ export const getTiktokCreatorInfo: RizamoEndpoints['accountsGetTiktokCreatorInfo
 /** GET /v1/accounts/{id}/discord/channels */
 export const listDiscordChannels: RizamoEndpoints['accountsListDiscordChannels'] =
 	async (ctx, input) => {
-		const answer = await makeRizamoRequest<AccountsListDiscordChannelsResponse>(
-			ctx.key,
-			{
+		const answer = await call(
+			ctx,
+			'accountsListDiscordChannels',
+			input,
+			({ id }) => ({
 				method: 'GET',
 				url: 'accounts/{id}/discord/channels',
-				path: { id: input.id },
-			},
+				path: { id },
+			}),
 		);
 		await logCall(ctx, 'accounts.listDiscordChannels', input);
 		return answer;

@@ -92,6 +92,7 @@ describe('trying again after a server error or a lost answer', () => {
 
 	it.each([
 		['a new post', write],
+		['a new post with an empty key', { ...write, idempotencyKey: '' }],
 		['a change to a post', { method: 'PATCH', url: 'posts/p1', body: {} }],
 		['taking a post down', { method: 'DELETE', url: 'posts/p1' }],
 	] as const)('does not happen for %s', async (_what, request) => {
