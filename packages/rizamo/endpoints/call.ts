@@ -27,13 +27,17 @@ function placeOf({ path }: Issue): string {
 /**
  * A choice Rizamo added after this version: a new network, a new kind of author
  * or a new kind of custom field. The rest of the answer is as described, so it
- * goes to the caller instead of failing a read. A known kind of author with a
- * wrong field is not one.
+ * goes to the caller instead of failing a read. A choice that isn't text, or a
+ * known kind of author with a wrong field, is not one.
  */
-const isNewerChoice = (issue: Issue) =>
-	issue.code === 'invalid_value' ||
-	(issue.code === 'invalid_union' &&
-		(issue.errors.length === 0 || issue.path.includes('fields')));
+function isNewerChoice(issue: Issue): boolean {
+	if (issue.code === 'invalid_value') return typeof issue.input === 'string';
+	if (issue.code !== 'invalid_union') return false;
+	if (issue.path.includes('fields')) return true;
+	// Without errors no kind matched. The path then ends at the field that names the kind.
+	const kind = Object(issue.input)[issue.path.at(-1) ?? ''];
+	return issue.errors.length === 0 && typeof kind === 'string';
+}
 
 function refusal(request: RizamoRequest, status: number, message: string) {
 	return new ApiError(
@@ -76,8 +80,9 @@ export async function call<K extends keyof RizamoEndpointOutputs>(
 		request,
 	);
 	// Outside makeRizamoRequest, so that this error is never tried again.
-	const issues = (RizamoEndpointOutputSchemas[name].safeParse(answer).error
-		?.issues ?? []) as Issue[];
+	const issues = (RizamoEndpointOutputSchemas[name].safeParse(answer, {
+		reportInput: true,
+	}).error?.issues ?? []) as Issue[];
 	const unknown = issues.find((issue) => !isNewerChoice(issue));
 	if (unknown) {
 		const changes = request.method !== 'GET' && !request.readOnly;

@@ -290,16 +290,27 @@ describe('answers', () => {
 		).resolves.toEqual(answer);
 	});
 
-	it('fail when a known kind of author has a wrong field', async () => {
-		fakeRizamo({
-			...documentedResponses['posts.get'],
-			createdBy: { type: 'api_key', keyId: 123, name: 'CRM' },
-		});
+	it.each([
+		[
+			'a known kind of author has a wrong field',
+			{ createdBy: { type: 'api_key', keyId: 123, name: 'CRM' } },
+			'createdBy.keyId',
+		],
+		[
+			'the kind of author is not text',
+			{ createdBy: { type: 7 } },
+			'createdBy.type',
+		],
+		['the kind of author is missing', { createdBy: {} }, 'createdBy.type'],
+		['a status is not text', { status: 123 }, 'status'],
+		['a status is missing', { status: undefined }, 'status'],
+	])('fail when %s', async (_what, wrong, place) => {
+		fakeRizamo({ ...documentedResponses['posts.get'], ...wrong });
 		const error = await errorOf(
 			handlerOf('posts.get')(fakeContext().ctx, { id: 'p1' }),
 		);
 		expect(error).toMatchObject({ name: 'ApiError', status: 502 });
-		expect(error.message).toContain('createdBy.keyId');
+		expect(error.message).toContain(`at ${place}.`);
 	});
 
 	it('keep a network or a status that Rizamo adds later', async () => {
