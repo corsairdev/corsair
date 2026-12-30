@@ -1,0 +1,461 @@
+{
+  "id": "thejobsapi",
+  "displayName": "The Jobs API",
+  "description": "Search job postings collected from employer career sites in the United States, Canada, the United Kingdom, Australia and Germany with The Jobs API, get one job with its full description, and count active jobs by source and region.",
+  "npmPackageName": "@corsair-dev/thejobsapi",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 3,
+    "webhooks": 0,
+    "db": 1
+  },
+  "docsUrl": "https://thejobsapi.com/docs",
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "stats.get",
+      "paid": true
+    }
+  },
+  "api": [
+    {
+      "path": "thejobsapi.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Get one job by id with its full description, whatever its status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Job id, as returned by `jobs.search`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string | null",
+            "description": "The employer."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The original posting."
+          },
+          {
+            "key": "apply_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Set when the employer publishes a separate application link."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null",
+            "description": "Source system, for example \"greenhouse\"."
+          },
+          {
+            "key": "source_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "board",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "\"active\" or \"expired\"."
+          },
+          {
+            "key": "posted_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The employer's date, when published."
+          },
+          {
+            "key": "first_seen_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the API first collected the job."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expired_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "valid_through",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "{ label?: string | null, city?: string | null, state?: string | null, province?: string | null, region?: string | null, country?: string | null, postal_code?: string | null, latitude?: number | null, longitude?: number | null, precision?: string | null }[] | null"
+          },
+          {
+            "key": "remote",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "work_arrangement",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "employment_types",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "salary",
+            "optional": true,
+            "type": "{ min?: number | null, max?: number | null, currency?: string | null, period?: string | null, source?: string | null } | null",
+            "description": "The employer's own figure, and the one to quote. Present only when the employer stated it. Never estimated."
+          },
+          {
+            "key": "derived",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Values The Jobs API worked out from the posting with fixed rules, such as skills, benefits, education and pay. They are not the employer's own statement: for pay, use `salary`."
+          },
+          {
+            "key": "description_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description_html",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ai",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Values an AI model read from the posting, such as a summary, seniority, requirements and pay. They can be wrong or differ from the employer's own: for pay, use `salary`."
+          },
+          {
+            "key": "source_fields",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Extra fields the employer published, with their source path. null when the source format is not supported yet."
+          },
+          {
+            "key": "text_status",
+            "optional": true,
+            "type": "string | null",
+            "description": "\"temporarily_unavailable\" when the archived text could not be read for this call."
+          }
+        ]
+      }
+    },
+    {
+      "path": "thejobsapi.api.jobs.search",
+      "shortPath": "jobs.search",
+      "description": "Search active jobs in one country (US, CA, GB, AU or DE), newest first, by title, keywords, place, source, job type, pay and remote. Returns one page and a `next_cursor`; a page can be short or empty while the cursor is still set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "US | CA | GB | UK | AU | DE",
+            "description": "Country to read: US, CA, GB (or UK), AU or DE. Left out, the API reads the country that `province` or `region` belongs to when that is clear, or the one country of a single-country plan, or else the United States."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Search the title, employer and description. All words must match unless joined with OR. Also \"exact phrase\", -exclude and prefix*."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Search the title only, with the same syntax as `q`."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string[]",
+            "description": "United States: state codes or names, for example [\"NY\",\"TX\"]."
+          },
+          {
+            "key": "province",
+            "optional": true,
+            "type": "string[]",
+            "description": "Canada: province or territory codes or names, for example [\"ON\",\"BC\"]."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string[]",
+            "description": "UK nations (ENG, SCT, WLS, NIR), Australian states and territories (NSW, VIC, ...) or German Länder (BY, NW, ... or names)."
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string",
+            "description": "A city in the chosen country, ideally with its region: \"Toronto, ON\", \"Houston, TX\". An unknown or ambiguous city is a 400."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string[]",
+            "description": "Source systems, for example [\"workday\",\"greenhouse\"]. `stats.get` lists them."
+          },
+          {
+            "key": "employment_type",
+            "optional": true,
+            "type": "(FULL_TIME | PART_TIME | CONTRACTOR | TEMPORARY | INTERN | VOLUNTEER | PER_DIEM)[]"
+          },
+          {
+            "key": "remote",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for remote jobs only, false to leave them out."
+          },
+          {
+            "key": "has_salary",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for jobs with a salary stated by the employer, false for jobs without."
+          },
+          {
+            "key": "window",
+            "optional": true,
+            "type": "1h | 24h | 7d | 14d | 30d | 90d | 6m",
+            "description": "Only jobs first seen within this time."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "none | text | html | both",
+            "description": "Adds `description_text` and/or `description_html` to each job. Default none."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Jobs per page, 1 to 1000. Default 20. Every job returned counts against the plan."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The `next_cursor` of the previous page. Keep the same filters while paging."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ id: number, title?: string | null, organization?: string | null, url?: string | null, apply_url?: string | null, source?: string | null, source_type?: string | null, board?: string | null, status?: string | null, posted_at?: string | null, first_seen_at?: string | null, updated_at?: string | null, expired_at?: string | null, valid_through?: string | null, locations?: { label?: string | null, city?: string | null, state?: string | null, province?: string | null, region?: string | null, country?: string | null, postal_code?: string | null, latitude?: number | null, longitude?: number | null, precision?: string | null }[] | null, remote?: boolean | null, work_arrangement?: string | null, employment_types?: string[] | null, salary?: { min?: number | null, max?: number | null, currency?: string | null, period?: string | null, source?: string | null } | null, derived?: {} | null, description_text?: string | null, description_html?: string | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "string | null",
+            "description": "Pass back as `cursor` for the next page. null when there are no more results. A page can be short or empty while this is still set."
+          }
+        ]
+      }
+    },
+    {
+      "path": "thejobsapi.api.stats.get",
+      "shortPath": "stats.get",
+      "description": "Count active jobs per source and per state, province or region for one country.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "US | CA | GB | UK | AU | DE",
+            "description": "Country to count: US, CA, GB (or UK), AU or DE. Left out, the API reads the United States, or the one country of a single-country plan."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "generated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the figures were computed."
+          },
+          {
+            "key": "by_source",
+            "optional": true,
+            "type": "{ active_jobs?: number | null, source?: string | null }[] | null"
+          },
+          {
+            "key": "by_state",
+            "optional": true,
+            "type": "{ active_jobs?: number | null, state?: string | null }[] | null",
+            "description": "United States."
+          },
+          {
+            "key": "by_province",
+            "optional": true,
+            "type": "{ active_jobs?: number | null, province?: string | null }[] | null",
+            "description": "Canada."
+          },
+          {
+            "key": "by_region",
+            "optional": true,
+            "type": "{ active_jobs?: number | null, region?: string | null }[] | null",
+            "description": "United Kingdom, Australia and Germany."
+          },
+          {
+            "key": "boards",
+            "optional": true,
+            "type": "{ system?: string | null, boards?: number | null, active?: number | null, with_country_jobs?: number | null, failing?: number | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [
+    {
+      "path": "thejobsapi.db.jobs.search",
+      "entityName": "jobs",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "organization",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "url",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "apply_url",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "source",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "source_type",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "board",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "posted_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "first_seen_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "updated_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "expired_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "valid_through",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "remote",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "work_arrangement",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    }
+  ]
+}

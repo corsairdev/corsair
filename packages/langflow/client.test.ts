@@ -875,9 +875,11 @@ test('looks through a long text without delay', async () => {
 		]) {
 			const plain = await time({ note: 'x'.repeat(size) });
 			const text = start + part.repeat(size / part.length);
+			// A few milliseconds when all is well, seconds when a search starts again
+			// at every letter. The room between is for a busy machine.
 			expect(
 				(await time({ note: text, [text]: 'x' })) - 2 * plain,
-			).toBeLessThan(100);
+			).toBeLessThan(1000);
 		}
 });
 

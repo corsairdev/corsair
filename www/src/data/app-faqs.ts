@@ -1,6 +1,6 @@
 import type { IntegrationFaqItem } from '@/lib/integration-page.types';
 
-/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026; Splitwise 15 Dec 2026; Linear, Gmail, Outlook, Google Sheets, QuickBooks and Squarespace 28 Dec 2026. */
+/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026; Splitwise 15 Dec 2026; Linear, Gmail, Outlook, Google Sheets, QuickBooks and Squarespace 28 Dec 2026; Openverse 30 Dec 2026. */
 export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 	slack: [
 		{
@@ -265,6 +265,94 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 				'Can I give an AI agent read-only access to my Squarespace store?',
 			answer:
 				"Yes, in two places. When you make the API key, choose Read Only for each API. In Corsair, put Squarespace on a link in Read mode, and every change is refused. Squarespace doesn't let you change the permissions of a key later, so make a new key if your agent needs more.",
+		},
+	],
+	googlecalendar: [
+		{
+			id: 'official-server',
+			question: 'Does Google Calendar have an official MCP server?',
+			answer:
+				'Yes. Google runs one at `https://calendarmcp.googleapis.com/mcp/v1`. It lists your calendars, suggests times, answers invitations, and creates, changes and deletes events. You first make a Google Cloud project and an OAuth client. With Corsair you need no project: you sign in with Google, and your other apps are on the same link.',
+		},
+		{
+			id: 'can-and-cannot',
+			question: "What can a Google Calendar MCP server do, and what can't it?",
+			answer:
+				"Through Corsair your agent can read events, see when you are busy, and create, change and delete events with guests, reminders and repeats. It can't list your calendars, so name the calendar if it isn't your main one. Google's own server can list them.",
+		},
+		{
+			id: 'add-events',
+			question: 'Can Claude add events to my Google Calendar?',
+			answer:
+				'Yes. Connect Google Calendar, then ask in plain words, for example: add a 30-minute call with maria@example.com on Thursday at 3 pm. To check each event first, put Google Calendar on a link in Strict mode.',
+		},
+	],
+	googledrive: [
+		{
+			id: 'official-server',
+			question: 'Does Google Drive have an official MCP server?',
+			answer:
+				'Yes. Google runs one at `https://drivemcp.googleapis.com/mcp/v1`. It searches, reads, creates, copies and shares files, moves them to the trash, and replies to comments. You first make a Google Cloud project and an OAuth client. With Corsair you need no project: you sign in with Google, and your other apps are on the same link.',
+		},
+		{
+			id: 'edit-files',
+			question: 'Can Claude edit files in Google Drive?',
+			answer:
+				'Yes. Through Corsair your agent can make a Google Doc or Sheet, rename, move, copy and share files, and replace what a file contains. Replacing writes over the whole file. To change one paragraph or one cell, connect Google Docs or Google Sheets on the same link.',
+		},
+		{
+			id: 'delete-files',
+			question: 'Can an AI agent delete my Google Drive files?',
+			answer:
+				"With Google's own server it can only move a file to the trash. Through Corsair it can also delete a file for good. Put Google Drive on a link in Cautious mode and it asks you first, or in Read mode and every change is refused.",
+		},
+	],
+	jira: [
+		{
+			id: 'official-server',
+			question: 'Does Jira have an official MCP server?',
+			answer:
+				"Yes. Atlassian runs one at `https://mcp.atlassian.com/v2/mcp` for Jira, Confluence, Bitbucket and its other apps. Your organization's admin decides what it may do, and deleting Jira issues is off until an admin turns it on. If you need only Atlassian's apps, use it. Corsair is for Jira next to your other apps, behind one link with approval modes.",
+		},
+		{
+			id: 'create-issues',
+			question: 'Can Claude create and update Jira issues?',
+			answer:
+				'Yes. Connect Jira, then ask in plain words, for example: create a bug in the WEB project for the broken login button and assign it to Maria. Claude can also comment, change the status, link issues, plan a sprint and search with JQL. It fills in the standard fields, not your custom ones.',
+		},
+		{
+			id: 'old-address',
+			question: 'What happens to the old Atlassian MCP server address?',
+			answer:
+				'Addresses with `/v1/` in them switch to the new version on 1 March 2027. Atlassian says to change the address to `https://mcp.atlassian.com/v2/mcp` and sign in again. If your client cannot connect after the change, clear its saved sign-in.',
+		},
+	],
+	stripe: [
+		{
+			id: 'official-server',
+			question: 'Does Stripe have an official MCP server?',
+			answer:
+				'Yes, at `https://mcp.stripe.com`. It reads and changes data in your Stripe account, searches the Stripe docs, and waits for a person before a refund. You sign in with your Stripe account or use an agent API key. If you need only Stripe, use it. Corsair is for Stripe next to your other apps, behind one link with approval modes.',
+		},
+		{
+			id: 'api-key',
+			question: 'Which API key does the Stripe MCP server accept?',
+			answer:
+				"From 11 January 2027, Stripe's own server accepts a sign-in or an agent API key. Other keys, also ones with limited access, get a `401` error. Corsair calls Stripe's API and not that server, so there you still paste an API key. Give it only the permissions your agent needs; such a key starts with `rk_`.",
+		},
+		{
+			id: 'refunds',
+			question: 'Can an AI agent refund a payment or cancel a subscription?',
+			answer:
+				'Yes. Through Corsair your agent can do both, and it can also send invoices and make payouts. Put Stripe on a link in Cautious mode and it asks you before each of these. In Read mode it can only look.',
+		},
+	],
+	openverse: [
+		{
+			id: 'commercial-use',
+			question: 'Can I use Openverse music and images in commercial work?',
+			answer:
+				"Often, but check each work. Openverse finds openly licensed images, music and sounds on other sites, and each work has its own license. Your agent can search only for works that allow commercial use and changes, and each result shows the license and a credit line to copy. For a video, look at the license twice: Creative Commons counts music under a video as a new version of the track. A license marked ND doesn't allow that, and one marked SA asks you to share the video under the same license. Openverse doesn't verify licenses, so open the work's own page before you publish.",
 		},
 	],
 };

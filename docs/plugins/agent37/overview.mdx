@@ -1,0 +1,155 @@
+---
+title: "Agent37 plugin"
+sidebarTitle: "Overview"
+description: "Persistent Linux sandboxes and full VMs for AI agents: create, list, start, stop, sleep, restart, fork and delete them, run commands, read and write files, save templates and publish ports on HTTPS URLs (14 operations)."
+---
+
+Use **Agent37** through Corsair: one client, typed API calls.
+
+[Agent37](https://www.agent37.com) sandboxes are Linux machines that keep
+their files. Connect an account with one API key. A key belongs to one
+workspace.
+
+- **Billing.** A sandbox is billed until you delete it. Asleep or stopped, it
+  is billed for its disk only. A template is billed for its storage.
+- **Approval.** `sandboxes.create`, `fork`, `start`, `exec` and
+  `templates.create` are `destructive`: they start or can start a charge, and
+  a command can do anything. `stop` and `restart` are `destructive` because
+  memory and running programs are lost. `delete` is also irreversible. In
+  `cautious` mode all of these ask first.
+- **Waiting.** `sandboxes.create`, `fork`, `start` and `templates.create`
+  return when the result is ready. If the wait fails, the error has the
+  sandbox id in `body.id`, or the template name in `body.template`. It exists
+  and is billed, so don't create it again.
+- **Commands.** `sandboxes.exec` waits up to 280 seconds. The command runs on
+  after that. For a long job set `background` and send the output to a file.
+  stdout and stderr hold 512 KB each. When more comes, the middle is cut and
+  `truncated` is true.
+- **Files.** `files.write` and `files.read` take up to 380,000 bytes. They run
+  in the sandbox, so its image needs `sh`, `base64`, `cat`, `chmod`, `chown`,
+  `head`, `mkdir`, `mv`, `readlink`, `rm`, `stat`, `tr` and `wc`. A file is
+  replaced in one step, so the user needs write access to its folder too, and
+  to `/tmp` for more than 90,000 bytes.
+- **Retries.** Reads are repeated after a 500, 502 or 503. `sandboxes.list`
+  and `sandboxes.get` are also repeated after a 429. A write is sent once.
+- **Logs.** The plugin logs the name of the operation, never its input.
+
+**What you get:**
+
+- 14 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/agent37 better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/agent37 better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/agent37 better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/agent37 better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { agent37 } from '@corsair-dev/agent37';
+
+export const corsair = createCorsair({
+	plugins: [
+		agent37(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Agent37 credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+agent37()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'agent37',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`files.read`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.agent37.api.files.read({});
+```
+
+
+**`files.write`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.agent37.api.files.write({});
+```
+
+
+See the full list on the [API](/plugins/agent37/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/agent37/api">
+    Every `agent37.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -23,6 +23,7 @@ export const CAUTIOUS_PLUGINS = new Set([
 	'kanbantool',
 	'layerre',
 	'mailvalid',
+	'martllm',
 	'namsor',
 	'pdfblocks',
 	'pdfgen',

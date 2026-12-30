@@ -22,6 +22,11 @@ describe('integrationAsks', () => {
 			'googlesheets',
 			'quickbooks',
 			'squarespace',
+			'googlecalendar',
+			'jira',
+			'stripe',
+			'openverse',
+			'pixabay',
 		]) {
 			const asks = integrationAsks(id);
 			assert.ok(asks.length >= 3 && asks.length <= 4, id);
