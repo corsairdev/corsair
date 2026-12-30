@@ -15,7 +15,7 @@ pnpm add @corsair-dev/supabird
 | `account.get` | `supabird.api.account.get` | `read` | Check the connection: the SupaBird account behind the API key. |
 | `drafts.create` | `supabird.api.drafts.create` | `write` | Save a draft. Nothing is published or scheduled. |
 | `drafts.list` | `supabird.api.drafts.list` | `read` | List drafts that are not scheduled. |
-| `drafts.schedule` | `supabird.api.drafts.schedule` | `destructive` | Schedule an existing draft to be published publicly. A long call returns a job_id for jobs.get. |
+| `drafts.schedule` | `supabird.api.drafts.schedule` | `destructive` | Schedule an existing draft to be published publicly, on the networks saved with it unless networks is given. A long call returns a job_id for jobs.get. |
 | `jobs.get` | `supabird.api.jobs.get` | `read` | Check a job that a scheduling call returned. Jobs are kept for one hour. |
 | `posts.get` | `supabird.api.posts.get` | `read` | Get one post with its status and its public URL on every network. |
 | `posts.listPublished` | `supabird.api.posts.listPublished` | `read` | List published posts with their public URLs. |

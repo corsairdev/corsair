@@ -164,7 +164,7 @@ const supabirdEndpointMeta = {
 	'drafts.schedule': {
 		riskLevel: 'destructive',
 		description:
-			'Schedule an existing draft to be published publicly. A long call returns a job_id for jobs.get.',
+			'Schedule an existing draft to be published publicly, on the networks saved with it unless networks is given. A long call returns a job_id for jobs.get.',
 	},
 	'jobs.get': {
 		riskLevel: 'read',

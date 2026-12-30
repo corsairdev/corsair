@@ -61,11 +61,11 @@ await corsair.supabird.api.drafts.create({
 |------|------|----------|-------------|
 | `text` | `string` | No | Post text. Give either text or thread. |
 | `thread` | `string[]` | No | Thread parts in order. Give either text or thread. |
-| `networks` | `(x \| linkedin \| threads \| bluesky \| instagram \| tiktok \| facebook \| all)[]` | No | Where to post. X only when left out. "all" means the networks of the social set that are on for new posts. |
 | `platform_texts` | `object` | No | Text to use on one network instead of the shared text. |
 | `media_urls` | `string[]` | No | Public image addresses to attach, in order. |
 | `social_set` | `string` | No | Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several. |
 | `threads_topic_tag` | `string` | No | — |
+| `networks` | `(x \| linkedin \| threads \| bluesky \| instagram \| tiktok \| facebook \| all)[]` | No | Where to post. When left out: X only. "all" means the networks of the social set that are on for new posts. |
 
 <AccordionGroup>
 <Accordion title="platform_texts full type">
@@ -168,7 +168,7 @@ await corsair.supabird.api.drafts.list({ limit: 10 });
 
 `drafts.schedule`
 
-Schedule an existing draft to be published publicly. A long call returns a job_id for jobs.get.
+Schedule an existing draft to be published publicly, on the networks saved with it unless networks is given. A long call returns a job_id for jobs.get.
 
 **Risk:** `destructive`
 
@@ -183,7 +183,7 @@ await corsair.supabird.api.drafts.schedule({ id: '6b32624a88cf3a0002e7e898', nex
 | `id` | `string` | Yes | — |
 | `scheduled_at` | `string` | No | Future time to publish, with a time zone, at most a year ahead. Give either scheduled_at or next_slot. |
 | `next_slot` | `true` | No | Publish at the next free posting slot within 8 days. |
-| `networks` | `(x \| linkedin \| threads \| bluesky \| instagram \| tiktok \| facebook \| all)[]` | No | Where to post. X only when left out. "all" means the networks of the social set that are on for new posts. |
+| `networks` | `(x \| linkedin \| threads \| bluesky \| instagram \| tiktok \| facebook \| all)[]` | No | Where to post. When left out: every network saved with the draft (X only if none were saved). "all" means the networks of the social set that are on for new posts. |
 | `platform_texts` | `object` | No | Text to use on one network instead of the shared text. |
 | `threads_topic_tag` | `string` | No | — |
 | `tiktok` | `object` | No | Required for TikTok. Ask the user for these, including their agreement to TikTok's Music Usage Confirmation; never choose them. |
@@ -455,13 +455,13 @@ await corsair.supabird.api.posts.schedule({ text: 'Shipping something new this w
 |------|------|----------|-------------|
 | `text` | `string` | No | Post text. Give either text or thread. |
 | `thread` | `string[]` | No | Thread parts in order. Give either text or thread. |
-| `networks` | `(x \| linkedin \| threads \| bluesky \| instagram \| tiktok \| facebook \| all)[]` | No | Where to post. X only when left out. "all" means the networks of the social set that are on for new posts. |
 | `platform_texts` | `object` | No | Text to use on one network instead of the shared text. |
 | `media_urls` | `string[]` | No | Public image addresses to attach, in order. |
 | `social_set` | `string` | No | Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several. |
 | `threads_topic_tag` | `string` | No | — |
 | `scheduled_at` | `string` | No | Future time to publish, with a time zone, at most a year ahead. Give either scheduled_at or next_slot. |
 | `next_slot` | `true` | No | Publish at the next free posting slot within 8 days. |
+| `networks` | `(x \| linkedin \| threads \| bluesky \| instagram \| tiktok \| facebook \| all)[]` | No | Where to post. When left out: X only, or for a social set its networks that are on for new posts. "all" means the networks of the social set that are on for new posts. |
 | `tiktok` | `object` | No | Required for TikTok. Ask the user for these, including their agreement to TikTok's Music Usage Confirmation; never choose them. |
 
 <AccordionGroup>

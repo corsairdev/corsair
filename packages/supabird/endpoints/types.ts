@@ -10,12 +10,13 @@ const network = z.enum([
 	'facebook',
 	'all',
 ]);
-const networks = z
-	.array(network)
-	.min(1)
-	.describe(
-		'Where to post. X only when left out. "all" means the networks of the social set that are on for new posts.',
-	);
+const networks = (leftOut: string) =>
+	z
+		.array(network)
+		.min(1)
+		.describe(
+			`Where to post. When left out: ${leftOut}. "all" means the networks of the social set that are on for new posts.`,
+		);
 const socialSet = z
 	.string()
 	.min(1)
@@ -61,7 +62,6 @@ const content = {
 		.max(25)
 		.optional()
 		.describe('Thread parts in order. Give either text or thread.'),
-	networks: networks.optional(),
 	platform_texts: platformTexts.optional(),
 	media_urls: z
 		.array(z.url({ protocol: /^https$/ }))
@@ -109,17 +109,31 @@ export const SupabirdEndpointInputSchemas = {
 	postsListPublished: page(25),
 	postsGet: z.strictObject({ id }),
 	postsSchedule: z
-		.strictObject({ ...content, ...time, tiktok: tiktok.optional() })
+		.strictObject({
+			...content,
+			...time,
+			networks: networks(
+				'X only, or for a social set its networks that are on for new posts',
+			).optional(),
+			tiktok: tiktok.optional(),
+		})
 		.refine(oneContent, contentMessage)
 		.refine(oneTime, timeMessage),
 	postsUnschedule: z.strictObject({ id }),
 	draftsList: page(50),
-	draftsCreate: z.strictObject(content).refine(oneContent, contentMessage),
+	draftsCreate: z
+		.strictObject({
+			...content,
+			networks: networks('X only').optional(),
+		})
+		.refine(oneContent, contentMessage),
 	draftsSchedule: z
 		.strictObject({
 			id,
 			...time,
-			networks: networks.optional(),
+			networks: networks(
+				'every network saved with the draft (X only if none were saved)',
+			).optional(),
 			platform_texts: platformTexts.optional(),
 			threads_topic_tag: content.threads_topic_tag,
 			tiktok: tiktok.optional(),
