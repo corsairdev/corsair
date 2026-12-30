@@ -66,6 +66,8 @@ describe('public/skill.md', () => {
 		);
 		const unknown = [...named].filter((name) => !MCP_TOOLS.has(name));
 		assert.deepEqual(unknown, []);
+		// `search` left the tool list: it is a function a script calls, written `search()`.
+		assert.equal(skill.includes('`search`'), false);
 		for (const core of ['list_integrations', 'run_script', 'search()']) {
 			assert.ok(skill.includes(`\`${core}\``), core);
 		}
