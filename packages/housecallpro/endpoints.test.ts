@@ -3,7 +3,8 @@
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
-import { call } from './client';
+import { call, UNREAD } from './client';
+import { housecallproEndpointMeta } from './endpoints';
 import {
 	housecallproEndpointSchemas as contracts,
 	housecallpro,
@@ -1328,6 +1329,54 @@ it('rejects malformed results for every contract', () => {
 		expect(op.input.safeParse({ unexpected: true }).success).toBe(false);
 	}
 });
+const names = Object.keys(cases) as (keyof typeof cases)[];
+const changes = names.filter(
+	(name) => housecallproEndpointMeta[name].riskLevel !== 'read',
+);
+it('marks every action that is not a GET as a change', () => {
+	expect(changes).toEqual(names.filter((name) => cases[name].method !== 'GET'));
+	expect(changes.length).toBeGreaterThan(40);
+});
+it.each(changes)(
+	'never reports %s as failed once Housecall Pro accepted it',
+	async (name) => {
+		// A 204 can't carry a body.
+		const status = cases[name].status === 204 ? 200 : cases[name].status;
+		for (const body of [{}, { something: 'else' }, [{ id: 7 }]]) {
+			mock().mockResolvedValueOnce(Response.json(body, { status }));
+			const reply = await cases[name].invoke();
+			// Some deletes document no body and return the status alone.
+			expect([body, { status }]).toContainEqual(reply);
+		}
+		for (const body of ['', 'null', '<html>']) {
+			mock().mockResolvedValueOnce(new Response(body || null, { status }));
+			expect(await cases[name].invoke()).toMatchObject({ status });
+		}
+		// A refusal is still an error.
+		mock().mockResolvedValueOnce(Response.json({}, { status: 422 }));
+		await expect(cases[name].invoke()).rejects.toMatchObject({ status: 422 });
+	},
+);
+it('says that a scheduled visit was saved when the reply is empty', async () => {
+	const visit = () =>
+		api.estimateOptions.schedule({
+			estimate_id: 'csr_1',
+			option_id: 'est_1',
+			body: {
+				start_time: '2030-12-30T18:00:00Z',
+				end_time: '2030-12-30T19:00:00Z',
+				arrival_window_in_minutes: 60,
+				notify: true,
+				notify_pro: false,
+				dispatched_employees: [{ employee_id: 'pro_1' }],
+			},
+		});
+	mock().mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(visit()).resolves.toEqual({ status: 200, note: UNREAD });
+	const option = { id: 'est_1', schedule: { start_time: '2030-12-30T18:00Z' } };
+	mock().mockResolvedValueOnce(Response.json(option));
+	await expect(visit()).resolves.toEqual(option);
+});
 it('sanitizes malformed JSON and transport failures', async () => {
 	mock()
 		.mockResolvedValueOnce(new Response('<sensitive>'))
@@ -1490,7 +1539,8 @@ it('stops on a second OAuth refusal and never refreshes a write after an ambiguo
 	await expect(write()).rejects.toMatchObject({ status: 401 });
 	await expect(write()).rejects.toThrow(/response/);
 	await expect(write()).rejects.toMatchObject({ status: 503 });
-	await expect(write()).rejects.toThrow(/response/);
+	// This one was accepted: an error would make the caller send it again.
+	await expect(write()).resolves.toEqual({ status: 200, note: UNREAD });
 	expect(auth._refreshAuth).toHaveBeenCalledTimes(1);
 	expect(wire).toHaveBeenCalledTimes(5);
 });
