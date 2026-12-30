@@ -1563,6 +1563,40 @@ it('says why Housecall Pro refused a request, on one line and never in full', as
 		);
 });
 
+it.each([
+	['Email ada@example.com is taken', 'Email [redacted] is taken'],
+	['Call (555) 010-4477 or +1 555.010.4478', 'Call [redacted] or [redacted]'],
+	['Key fixture is not allowed', 'Key [redacted] is not allowed'],
+	[
+		'Token 0046421dc0ba47ec87bef0c089415380 expired',
+		'Token [redacted] expired',
+	],
+	// The cut must not leave the start of an address behind.
+	[
+		`${'x'.repeat(150)} ada.lovelace@example.com`,
+		`${'x'.repeat(150)} [redacted`,
+	],
+	// What a caller needs to put the request right stays.
+	[
+		'start_time 2030-04-09T14:00:00Z is after end_time 2030-04-09',
+		'start_time 2030-04-09T14:00:00Z is after end_time 2030-04-09',
+	],
+	[
+		'Invoice 1024 must be unique, price 250000 is too high',
+		'Invoice 1024 must be unique, price 250000 is too high',
+	],
+])('keeps private details out of a refusal: %s', async (said, shown) => {
+	mock().mockResolvedValueOnce(
+		Response.json({ error: { message: said } }, { status: 422 }),
+	);
+	const error = (await api.jobs
+		.get({ id: 'job_1' })
+		.catch((e: ApiError) => e)) as ApiError;
+	const message = `Housecall Pro request failed (422): ${shown}`;
+	expect(error.message).toBe(message);
+	expect(error.body).toEqual({ error: { message } });
+});
+
 it('checks the parts of a job, a lead and a line item that depend on each other', () => {
 	const job = (schedule: object) =>
 		contracts['jobs.create'].input.safeParse({

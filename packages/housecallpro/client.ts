@@ -39,8 +39,19 @@ async function read(response: Response, limit: number): Promise<Buffer> {
 /** Answers that say what is wrong with the request. An outage or a rate limit doesn't. */
 const REFUSED = new Set([400, 403, 404, 409, 422]);
 
-/** Housecall Pro's own words for a refusal, on one line. */
-async function reason(response: Response): Promise<string | undefined> {
+// What a refusal may repeat about a person or an account: an email address, a
+// phone number (a date is not one) and a long code such as a token.
+const PRIVATE = [
+	/[^\s@"'<>(),;:]+@[^\s@"'<>(),;:]+/g,
+	/(?!\b\d{4}-\d{2}-\d{2})(?<![\w-])\+?\(?\d(?:[\s().-]*\d){6,}(?![\w-])/g,
+	/(?=[\w-]*\d)[\w-]{24,}/g,
+];
+
+/** Housecall Pro's own words for a refusal, on one line and without private details. */
+async function reason(
+	response: Response,
+	key: string,
+): Promise<string | undefined> {
 	try {
 		// Untrusted JSON: only text at the documented places is used.
 		const { error, message } = JSON.parse(
@@ -51,9 +62,11 @@ async function reason(response: Response): Promise<string | undefined> {
 			error,
 			message,
 		].find((value) => typeof value === 'string' && value.trim());
-		return typeof said === 'string'
-			? said.replace(/\s+/g, ' ').trim().slice(0, 160)
-			: undefined;
+		if (typeof said !== 'string') return undefined;
+		// Before the cut, which could leave half of a value behind.
+		let shown = said.replaceAll(key.replace(/^\w+ /, ''), '[redacted]');
+		for (const pattern of PRIVATE) shown = shown.replace(pattern, '[redacted]');
+		return shown.replace(/\s+/g, ' ').trim().slice(0, 160);
 	} catch {
 		return undefined;
 	}
@@ -86,13 +99,14 @@ async function decode<T>(
 	response: Response,
 	method: Method,
 	parse: (body: Buffer) => T,
+	key: string,
 	emptyStatus?: number,
 ): Promise<T | { status: number }> {
 	try {
 		if (!response.ok) {
 			const wait = retryDelay(response);
 			const why = REFUSED.has(response.status)
-				? await reason(response)
+				? await reason(response, key)
 				: undefined;
 			if (!response.bodyUsed) await response.body?.cancel().catch(() => {});
 			const message =
@@ -143,14 +157,29 @@ export function call(
 }
 
 /** Reads something other than JSON, such as a page. */
-export async function download(
+export function download(
 	auth: RequestAuth,
 	path: string,
 	accept: string,
 ): Promise<Buffer> {
-	return (await exchange(auth, path, {}, (body) => body, accept)) as Buffer;
+	return exchange(auth, path, {}, (body) => body, accept);
 }
 
+// Only a request with `emptyStatus` can end in a status instead of a body.
+function exchange<T>(
+	auth: RequestAuth,
+	path: string,
+	options: Options & { emptyStatus?: undefined },
+	parse: (body: Buffer) => T,
+	accept?: string,
+): Promise<T>;
+function exchange<T>(
+	auth: RequestAuth,
+	path: string,
+	options: Options,
+	parse: (body: Buffer) => T,
+	accept?: string,
+): Promise<T | { status: number }>;
 async function exchange<T>(
 	{ key, _refreshAuth }: RequestAuth,
 	path: string,
@@ -187,7 +216,8 @@ async function exchange<T>(
 			},
 			payload,
 		);
-	let response = await submit(key);
+	let used = key;
+	let response = await submit(used);
 	// Core refreshes reads. Only a refused HTTP request can be resubmitted
 	// here, never an exception, timeout or malformed success response.
 	if (
@@ -200,7 +230,8 @@ async function exchange<T>(
 		const fresh = await _refreshAuth();
 		if (!/^Bearer [!-~]+$/.test(fresh))
 			throw new Error('Invalid Housecall Pro credentials');
-		response = await submit(fresh);
+		used = fresh;
+		response = await submit(used);
 	}
-	return decode(response, method, parse, emptyStatus);
+	return decode(response, method, parse, used, emptyStatus);
 }
