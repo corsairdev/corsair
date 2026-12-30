@@ -35,7 +35,7 @@ A MartLLM API key, sent as a Bearer token.
 
 ## Webhooks
 
-Handles 4 webhook events (`jobs.succeeded`, `jobs.failed`, `jobs.canceled`, `jobs.expired`), signed with the account's webhook secret. See the reference for payloads and `webhookHooks`.
+Handles 4 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 
