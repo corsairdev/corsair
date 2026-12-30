@@ -3,17 +3,19 @@ import { z } from 'zod';
 
 // Manychat's spec calls every field of a reply required. A page or contact
 // that never had a value (a username, a phone number) can't have one to send,
-// so only the ids and names a next call needs are.
-const text = z.string().nullish();
-const flag = z.boolean().nullish();
+// so only the ids and names a next call needs are. Any other field that arrives
+// in a form the spec doesn't have reads as null: it must not hide the rest.
+const text = z.string().nullable().catch(null).optional();
+const flag = z.boolean().nullable().catch(null).optional();
 // An Instagram id has 17 digits, more than a JavaScript number holds, and
 // arrives as text (client.ts).
 const id = z.union([z.int(), z.string()]);
+const otherId = id.nullable().catch(null).optional();
 
 const outputPage = z.object({
 	// "This is Facebook Page ID" in the spec, which an account without a
 	// Facebook page may not have. No other call takes it.
-	id: id.nullish(),
+	id: otherId,
 	name: text,
 	category: text,
 	avatar_link: text,
@@ -170,7 +172,7 @@ const outputSubscriberRefField = z.object({
 });
 const outputSubscriber = z.object({
 	id,
-	page_id: id.nullish(),
+	page_id: otherId,
 	user_refs: z.array(outputSubscriberRefField).nullish(),
 	first_name: text,
 	last_name: text,
@@ -191,7 +193,7 @@ const outputSubscriber = z.object({
 	last_seen: text,
 	is_followup_enabled: flag,
 	ig_username: text,
-	ig_id: id.nullish(),
+	ig_id: otherId,
 	whatsapp_phone: text,
 	whatsapp_bsuid: text,
 	whatsapp_username: text,

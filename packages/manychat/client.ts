@@ -91,10 +91,10 @@ export function failure(
 const REFUSED = new Set([400, 401, 403, 404, 409, 422]);
 
 // What a refusal may repeat about a contact or an account: an email address, a
-// phone number and a long code such as a token.
+// phone number, also with an extension, and a long code such as a token.
 const PRIVATE = [
 	/[^\s@"'<>(),;:]+@[^\s@"'<>(),;:]+/g,
-	/(?<![\w-])\+?\(?\d(?:[\s().-]*\d){6,}(?![\w-])/g,
+	/(?<![\w-])\+?\(?\d(?:[\s().-]*\d){6,}\w*/g,
 	/(?=[\w-]*\d)[\w-]{24,}/g,
 ];
 const refusal = z.object({
@@ -214,10 +214,9 @@ export async function send(
 		}
 		let result: unknown;
 		try {
-			const text = await read(response);
-			if (!text.trim()) return { status: response.status };
 			// JSON is untrusted until validated by the operation's response schema.
-			result = JSON.parse(text, exactId);
+			// An empty body ends here too: it doesn't confirm anything.
+			result = JSON.parse(await read(response), exactId);
 		} catch {
 			result = undefined;
 		}

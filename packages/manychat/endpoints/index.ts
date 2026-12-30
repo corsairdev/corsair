@@ -2,7 +2,6 @@ import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
 import { failure, send } from '../client';
 import type { ManychatContext } from '../index';
-import { refusals } from './reply';
 import { routes } from './routes';
 import {
 	manychatEndpointInputSchemas as inputs,
@@ -37,17 +36,18 @@ function operation<K extends Op>(
 				`Invalid Manychat input for ${id}${where(checked.error)}.`,
 			);
 		const raw = await send(ctx.key, route, checked.data);
-		const lacks = refusals(outputs[id], raw);
-		// A change that Manychat confirmed is done. An error here would make the
-		// caller send it twice, so it gets the reply as it is.
-		if (lacks.length && route.riskLevel === 'read')
+		const result = outputs[id].safeParse(raw);
+		// Indexing by the same operation selects its matching result type.
+		if (result.success) return result.data as Output<K>;
+		if (route.riskLevel === 'read')
 			throw failure(
 				route,
 				502,
-				`Invalid Manychat response for ${id} at ${lacks.join(', ')}.`,
+				`Invalid Manychat response for ${id}${where(result.error)}.`,
 			);
-		// Indexing by the same operation selects its matching result type.
-		return raw as Output<K>;
+		// Manychat confirmed this change (`send` checks that), only its details
+		// can't be read. An error here would make the caller send it twice.
+		return { status: 'success' } as Output<K>;
 	};
 }
 export const endpoints = {
