@@ -26,6 +26,7 @@ function searchLine(method: ConnectMethod | null) {
 		case 'contact':
 			return 'no_account';
 		case 'no_key':
+		case 'nothing':
 			return 'no_key';
 		default:
 			return needsNothingFromVendor(method) ? 'handled' : 'yours';
