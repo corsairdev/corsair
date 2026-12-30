@@ -1,4 +1,3 @@
-import type { z } from 'zod';
 import { asRecord } from '../privacy';
 
 /**
@@ -9,7 +8,9 @@ import { asRecord } from '../privacy';
  * - a number can arrive as text and text as a number. The documented effective
  *   settings have `installed: 0` for one add-on and `installed: "1"` for the next.
  *
- * This puts both back into the documented type and leaves everything else alone.
+ * This puts both back into the documented type and leaves everything else alone,
+ * so what still differs is there to see. Not for the reply itself: `[]` in place
+ * of the whole reply is no empty list.
  */
 // `unknown` because the reply is provider JSON until the output schema has read it.
 export function fitReply(
@@ -41,10 +42,10 @@ export function fitReply(
 	}
 	if (type === 'integer' || type === 'number') {
 		if (typeof value !== 'string') return value;
-		if (value.trim() === '') return null;
 		const number = Number(value);
-		// An ID too long for a number would come back as another ID.
-		return Number.isFinite(number) &&
+		// An ID too long for a number would come back as another ID, and Number('') is 0.
+		return value.trim() !== '' &&
+			Number.isFinite(number) &&
 			(!Number.isInteger(number) || Number.isSafeInteger(number))
 			? number
 			: value;
@@ -63,12 +64,4 @@ export function fitReply(
 export function hasResults(value: unknown): value is { results: object } {
 	const { results } = asRecord(value);
 	return typeof results === 'object' && results !== null;
-}
-
-/** Where a reply differs, by field and type. Never its values: those are staff data. */
-export function describeIssues(error: z.ZodError): string {
-	return error.issues
-		.slice(0, 5)
-		.map(({ path, message }) => `${path.join('.') || 'reply'}: ${message}`)
-		.join('; ');
 }

@@ -22,6 +22,7 @@ const call = (id: string, input: unknown, body: unknown, status = 200) => {
 };
 
 /** The list a route returns: `results.schedule_calendars` for scheduleCalendars.list. */
+// `unknown` because the manifest holds JSON Schema, whose keywords have no fixed types.
 const listOf = (output: Record<string, unknown> | undefined) =>
 	Object.entries(
 		asRecord(asRecord(asRecord(output?.properties).results).properties),
@@ -32,6 +33,7 @@ const lists = tsheetsOperations.flatMap(({ id, method, output }) => {
 		? [[id, first[0]] as const]
 		: [];
 });
+// `unknown` because every route has its own input, and the fixtures hold one for each.
 const inputs: Record<string, unknown> = Object.fromEntries(
 	(require('./wire-fixtures.json') as { id: string; input: unknown }[]).map(
 		({ id, input }) => [id, input],
@@ -121,13 +123,30 @@ describe('what QuickBooks Time really sends', () => {
 	});
 
 	it('does not report a change that went through as unknown', async () => {
-		const done = {
-			results: { schedule_events: { '1': { _status_code: '200', notes: {} } } },
-		};
+		const done = { results: [{ _status_code: '200' }] };
 		await expect(
 			call('scheduleEvents.create', inputs['scheduleEvents.create'], done),
-		).resolves.toMatchObject({ results: { schedule_events: { '1': {} } } });
+		).resolves.toEqual(done);
 	});
+
+	it('leaves a blank in place of a number as it is', async () => {
+		const list = { results: { schedule_calendars: { a: { id: '' } } } };
+		await expect(call('scheduleCalendars.list', {}, list)).resolves.toEqual(
+			list,
+		);
+	});
+
+	it.each([[[]], ['<html>Ana Diaz</html>']])(
+		'refuses a reply that is not QuickBooks Time’s, without repeating it (%j)',
+		async (body) => {
+			await expect(call('scheduleCalendars.list', {}, body)).rejects.toThrow(
+				/^QuickBooks Time scheduleCalendars\.list answered HTTP 200 without results$/,
+			);
+			await expect(
+				call('scheduleEvents.create', inputs['scheduleEvents.create'], body),
+			).rejects.toThrow('Check the outcome before retrying.');
+		},
+	);
 
 	it('still takes secrets out of a reply of another shape', async () => {
 		const reply = await call(
@@ -138,13 +157,5 @@ describe('what QuickBooks Time really sends', () => {
 			},
 		);
 		expect(JSON.stringify(reply)).not.toContain('mock-panel');
-	});
-
-	it('refuses a page that is no QuickBooks Time reply, without repeating it', async () => {
-		await expect(
-			call('scheduleCalendars.list', {}, '<html>Ana Diaz</html>'),
-		).rejects.toThrow(
-			/^QuickBooks Time scheduleCalendars\.list answered HTTP 200 with something other than results \(reply: Invalid input/,
-		);
 	});
 });
