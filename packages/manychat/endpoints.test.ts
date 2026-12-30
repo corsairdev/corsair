@@ -150,7 +150,9 @@ it('requires channel consent fields and rejects failed 200 responses', async () 
 		}).success,
 	).toBe(true);
 	wire.mockResolvedValueOnce(Response.json({ status: 'error', message: key }));
-	await expect(api.page.getInfo({})).rejects.toThrow('Invalid');
+	await expect(api.page.getInfo({})).rejects.toThrow(
+		/^Manychat refused the request: \[redacted\]$/,
+	);
 });
 
 it('allows either selector and rejects ambiguous or empty bulk field updates', () => {
@@ -190,12 +192,21 @@ it('requires exactly one lookup value and a supported field type', () => {
 	).toBe(false);
 });
 
-it('rejects success envelopes containing malformed data', async () => {
+it('rejects a read whose data is malformed, and never a change Manychat confirmed', async () => {
 	for (const row of cases) {
 		if (!row.reply || typeof row.reply !== 'object' || !('data' in row.reply))
 			continue;
-		wire.mockResolvedValueOnce(Response.json({ status: 'success', data: 42 }));
-		await expect(invoke(row.op, row.args)).rejects.toThrow('Invalid');
+		const odd = { status: 'success', data: 42 };
+		wire.mockResolvedValueOnce(Response.json(odd));
+		if (row.risk === 'read')
+			await expect(invoke(row.op, row.args)).rejects.toMatchObject({
+				status: 502,
+				message: `Invalid Manychat response for ${row.op} at data.`,
+			});
+		else
+			await expect(invoke(row.op, row.args)).resolves.toEqual({
+				status: 'success',
+			});
 	}
 });
 
@@ -311,11 +322,142 @@ it('returns an empty list when a lookup finds nobody', async () => {
 		api.subscriber.findBySystemField({ phone: '+12025550101' }),
 	).resolves.toEqual(none);
 });
-it('names the field that did not fit, and never its value', async () => {
+it('reads an optional field in an unusual form as null, and keeps the rest', async () => {
+	for (const [data, kept] of [
+		[
+			{ id: null, name: 'Shop', is_pro: 1, category: ['Retail'] },
+			{ id: null, name: 'Shop', is_pro: null, category: null },
+		],
+		[
+			{ name: 'Shop', timezone: { name: 'UTC' } },
+			{ name: 'Shop', timezone: null },
+		],
+	]) {
+		wire.mockResolvedValueOnce(Response.json({ status: 'success', data }));
+		await expect(api.page.getInfo({})).resolves.toEqual({
+			status: 'success',
+			data: kept,
+		});
+	}
+});
+it.each([
+	['subscriber.getInfo', { subscriber_id: 1 }],
+	['subscriber.findBySystemField', { email: 'ada@example.org' }],
+])('does the same for a contact, which needs an id (%s)', async (op, args) => {
+	const tags = [{ id: 2, name: 'vip' }];
 	wire.mockResolvedValueOnce(
-		Response.json({ status: 'success', data: { id: 7, name: { odd: key } } }),
+		Response.json({
+			status: 'success',
+			data: { id: 1, timezone: 3, phone: { number: 1 }, tags },
+		}),
 	);
-	await expect(api.page.getInfo({})).rejects.toThrow(
-		/^Invalid Manychat response for page\.getInfo at data\.name\.$/,
+	await expect(invoke(op, args)).resolves.toEqual({
+		status: 'success',
+		data: { id: 1, timezone: null, phone: null, tags },
+	});
+	for (const data of [{ first_name: 'Ada' }, { id: { odd: key } }, 'none']) {
+		wire.mockResolvedValueOnce(Response.json({ status: 'success', data }));
+		await expect(invoke(op, args)).rejects.toMatchObject({
+			status: 502,
+			message: `Invalid Manychat response for ${op} at data.`,
+		});
+	}
+});
+it('never reads a list it does not understand as an empty one', async () => {
+	// `unknown` because the first reply is wrong on purpose.
+	const contact = (custom_fields: unknown) => ({
+		status: 'success',
+		data: [{ id: 1, custom_fields }],
+	});
+	wire.mockResolvedValueOnce(Response.json(contact(4)));
+	await expect(api.subscriber.findByName({ name: 'Ada' })).rejects.toThrow(
+		'Invalid Manychat response for subscriber.findByName at data.0.custom_fields.',
 	);
+	const known = contact([{ id: 3, name: 'n', type: 'a new type', value: 1 }]);
+	wire.mockResolvedValueOnce(Response.json(known));
+	await expect(api.subscriber.findByName({ name: 'Ada' })).resolves.toEqual(
+		known,
+	);
+});
+it('does not take an empty or unreadable reply for a confirmed change', async () => {
+	for (const body of ['', '<html></html>', '{"ok":true}']) {
+		wire.mockResolvedValueOnce(new Response(body));
+		await expect(
+			api.subscriber.addTag({ body: { subscriber_id: 1, tag_id: 2 } }),
+		).rejects.toMatchObject({
+			status: 502,
+			message: 'Invalid Manychat response. Verify the result before retrying.',
+		});
+	}
+});
+it('names the field a read lacks, and never its value', async () => {
+	wire.mockResolvedValueOnce(
+		Response.json({ status: 'success', data: [{ id: 7, name: { odd: key } }] }),
+	);
+	await expect(api.page.getTags({})).rejects.toMatchObject({
+		status: 502,
+		message: 'Invalid Manychat response for page.getTags at data.0.name.',
+	});
+});
+it.each([
+	[401, 'Wrong token', 401, 'Manychat request failed (401): Wrong token'],
+	[
+		400,
+		'Validation error',
+		400,
+		'Manychat request failed (400): Validation error',
+	],
+	// Manychat can also refuse with a 200.
+	[200, 'Upgrade to Pro', 422, 'Manychat refused the request: Upgrade to Pro'],
+])(
+	"passes on Manychat's words for a refusal (%i)",
+	async (sent, words, status, message) => {
+		wire.mockResolvedValueOnce(
+			Response.json({ status: 'error', message: words }, { status: sent }),
+		);
+		await expect(api.page.getInfo({})).rejects.toMatchObject({
+			status,
+			message,
+			body: { error: { message } },
+		});
+	},
+);
+it('says which part of a request Manychat refused, without private details', async () => {
+	wire.mockResolvedValueOnce(
+		Response.json(
+			{
+				status: 'error',
+				message: 'Validation error',
+				details: {
+					messages: [
+						{
+							message: `Contact ada@example.org, +1 202 555 0123, +12025550123x42, ${key}`,
+						},
+					],
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.subscriber.addTag({ body: { subscriber_id: 1, tag_id: 2 } }),
+	).rejects.toMatchObject({
+		message:
+			'Manychat request failed (400): Validation error Contact [redacted], [redacted], [redacted], [redacted]',
+	});
+});
+it('tells a caller what is wrong with its input before anything is sent', async () => {
+	// The wrong input is the point of this test.
+	await expect(
+		invoke('subscriber.addTag', { body: { subscriber: 1, tag_id: 2 } }),
+	).rejects.toThrow(/subscriber_id/);
+	expect(wire).not.toHaveBeenCalled();
+});
+it('says that an unanswered change may have happened', async () => {
+	await expect(
+		api.subscriber.addTag({ body: { subscriber_id: 1, tag_id: 2 } }),
+	).rejects.toMatchObject({
+		status: 504,
+		message: 'Manychat did not answer. Verify the result before retrying.',
+	});
 });
