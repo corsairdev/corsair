@@ -118,36 +118,37 @@ const scrapingRabbitEndpointMeta = {
 	'youtube.transcript': {
 		riskLevel: 'read',
 		description:
-			'Get the transcript of a YouTube video from its captions, as timed lines or plain text',
+			'Get the transcript of a YouTube video from its captions, as timed lines or plain text; costs 10 credits a call',
 	},
 	'tiktok.profile': {
 		riskLevel: 'read',
 		description:
-			'Get the public profile of a TikTok account with its follower, like and video counts',
+			'Get the public profile of a TikTok account with its follower, like and video counts; costs 10 credits',
 	},
 	'instagram.profile': {
 		riskLevel: 'read',
 		description:
-			'Get the public profile of an Instagram account with its bio, links and counts',
+			'Get the public profile of an Instagram account with its bio, links and counts; costs 10 credits',
 	},
 	'google.searchLight': {
 		riskLevel: 'read',
-		description: 'Get the organic Google results for a search, about 10 a page',
+		description:
+			'Get the organic Google results for a search, about 10 a page; costs 25 credits a page',
 	},
 	'google.mapsSearch': {
 		riskLevel: 'read',
 		description:
-			'Find places on Google Maps with their rating, address, phone and website, about 20 a page',
+			'Find places on Google Maps with their rating, address, phone and website, about 20 a page; costs 10 credits a page',
 	},
 	'google.mapsPlace': {
 		riskLevel: 'read',
 		description:
-			'Get one Google Maps place by name, data_id or link, with its rating, address and opening hours',
+			'Get one Google Maps place by name, data_id or link, with its rating, address and opening hours; costs 10 credits',
 	},
 	'google.mapsReviews': {
 		riskLevel: 'read',
 		description:
-			'Get the reviews of a Google Maps place, up to 20 a page, with a token for the next page',
+			'Get the reviews of a Google Maps place, up to 20 a page, with a token for the next page; costs 10 credits a page',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof scrapingRabbitEndpointsNested

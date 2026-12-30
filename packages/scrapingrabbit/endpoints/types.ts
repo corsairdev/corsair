@@ -24,7 +24,7 @@ const mapsUrl = z
 	.url()
 	.max(2000)
 	.describe(
-		'A Google Maps place link that contains the data id (0x...:0x...). Short links do not.',
+		'A link to one Google Maps place: a maps.app.goo.gl link from the app, or a long link that contains the data id (0x...:0x...).',
 	);
 const count = z.number().int().nonnegative();
 const secondsTaken = z.number().describe('Seconds the call took.');
