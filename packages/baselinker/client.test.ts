@@ -108,4 +108,42 @@ describe('makeBaseLinkerRequest', () => {
 			}),
 		);
 	});
+
+	// As the API answers: JSON under `text/html`, checked with a made-up token on 2026-12-30.
+	function mockText(body: string) {
+		global.fetch = (async () =>
+			new Response(body, {
+				headers: { 'Content-Type': 'text/html; charset=UTF-8' },
+			})) as typeof global.fetch;
+	}
+
+	it('reads JSON that is labelled as HTML', async () => {
+		mockText('{"status":"SUCCESS","statuses":[{"id":1,"name":"New"}]}');
+		await expect(
+			makeBaseLinkerRequest('getOrderStatusList', TOKEN),
+		).resolves.toEqual({
+			status: 'SUCCESS',
+			statuses: [{ id: 1, name: 'New' }],
+		});
+	});
+
+	it('reports a refused token as a 401, not as a success', async () => {
+		mockText(
+			'{"status":"ERROR","error_code":"ERROR_BAD_TOKEN","error_message":"Invalid user token"}',
+		);
+		await expect(
+			makeBaseLinkerRequest('getOrderStatusList', TOKEN),
+		).rejects.toMatchObject({
+			message: 'Invalid user token',
+			code: 'ERROR_BAD_TOKEN',
+			status: 401,
+		});
+	});
+
+	it('refuses a page in place of an answer', async () => {
+		mockText('<html>Maintenance</html>');
+		await expect(makeBaseLinkerRequest('getOrders', TOKEN)).rejects.toThrow(
+			'something other than JSON',
+		);
+	});
 });

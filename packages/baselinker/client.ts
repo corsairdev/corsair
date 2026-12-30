@@ -12,7 +12,11 @@ export class BaseLinkerAPIError extends Error {
 	) {
 		super(message);
 		this.name = 'BaseLinkerAPIError';
+		if (code === 'ERROR_BAD_TOKEN') this.status = 401;
 	}
+
+	/** 401 for a refused token. BaseLinker itself answers every call with 200. */
+	public readonly status?: number;
 }
 
 export function compactParameters(value: unknown): unknown {
@@ -36,6 +40,20 @@ type BaseLinkerResponseEnvelope = {
 	error_code?: unknown;
 	error_message?: unknown;
 };
+
+/** BaseLinker labels its JSON as HTML, so it can arrive as text. */
+function parseReply(reply: unknown, method: string): unknown {
+	if (typeof reply !== 'string') return reply;
+	try {
+		return JSON.parse(reply);
+	} catch {
+		throw new BaseLinkerAPIError(
+			'BaseLinker answered with something other than JSON',
+			undefined,
+			method,
+		);
+	}
+}
 
 export async function makeBaseLinkerRequest<T>(
 	method: string,
@@ -63,8 +81,9 @@ export async function makeBaseLinkerRequest<T>(
 		mediaType: 'application/x-www-form-urlencoded',
 	};
 
-	const response = await request<T>(config, options);
-	const envelope = response as BaseLinkerResponseEnvelope;
+	// unknown: what arrives is only typed by the endpoint that asked.
+	const response = parseReply(await request<unknown>(config, options), method);
+	const envelope = (response ?? {}) as BaseLinkerResponseEnvelope;
 	if (envelope.status === 'ERROR') {
 		const code =
 			typeof envelope.error_code === 'string' ? envelope.error_code : undefined;
@@ -74,5 +93,5 @@ export async function makeBaseLinkerRequest<T>(
 				: 'BaseLinker API request failed';
 		throw new BaseLinkerAPIError(message, code, method);
 	}
-	return response;
+	return response as T;
 }
