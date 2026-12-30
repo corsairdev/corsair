@@ -1,0 +1,991 @@
+{
+  "id": "agent37",
+  "displayName": "Agent37",
+  "description": "Persistent Linux sandboxes and full VMs for AI agents: create, list, start, stop, sleep, restart, fork and delete them, run commands, read and write files, save templates and publish ports on HTTPS URLs (14 operations).",
+  "npmPackageName": "@corsair-dev/agent37",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 14,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "key_help": {
+      "url": "https://www.agent37.com/dashboard/cloud/api-keys",
+      "label": "Create an API key in Agent37",
+      "steps": "Create a key and paste it here. It starts with sk_live_ and works for one workspace."
+    },
+    "check": {
+      "op": "sandboxes.list"
+    }
+  },
+  "api": [
+    {
+      "path": "agent37.api.files.read",
+      "shortPath": "files.read",
+      "description": "Read a file of up to 380,000 bytes. It wakes a sleeping sandbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Absolute path. /home/node is on the disk that is always kept."
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "utf8 | base64",
+            "description": "Use base64 for binary files. Defaults to \"utf8\"."
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "root",
+            "description": "Set to root to run as root. Defaults to the image's own user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The whole file, in the given encoding."
+          },
+          {
+            "key": "bytes",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.files.write",
+      "shortPath": "files.write",
+      "description": "Write a file of up to 380,000 bytes. It makes missing folders and replaces a file that exists. It wakes a sleeping sandbox.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Absolute path. /home/node is on the disk that is always kept."
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "utf8 | base64",
+            "description": "Use base64 for binary files. Defaults to \"utf8\"."
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "root",
+            "description": "Set to root to run as root. Defaults to the image's own user."
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The whole file, in the given encoding."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bytes",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.ports.publish",
+      "shortPath": "ports.publish",
+      "description": "Give a port of a sandbox a public HTTPS URL. Anyone with the URL can reach the port, and a request to it wakes a sleeping sandbox.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          },
+          {
+            "key": "port",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string",
+            "description": "Makes the URL https://{prefix}-{id}.agent37.app, which others can guess. Without it the name is random."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "port",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.sandboxes.create",
+      "shortPath": "sandboxes.create",
+      "description": "Create a sandbox from a template and wait until it runs. It is billed until you delete it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string",
+            "description": "Template name: agent37-base (plain Linux, the default), another Agent37 template, or one saved with templates.create."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "default | vm | performance",
+            "description": "default is a sandbox. vm and performance are full VMs."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "us | us-east | us-west | eu | ap-south",
+            "description": "Defaults to us. The other regions run VMs only."
+          },
+          {
+            "key": "resources",
+            "optional": true,
+            "type": "{ cpu: number, memory: number, disk?: number }",
+            "description": "Size. The smallest is 2 vCPU, 4 GB of memory and 2 GB of disk."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Your own key and value pairs, up to 4 KB."
+          },
+          {
+            "key": "auto_sleep",
+            "optional": true,
+            "type": "boolean",
+            "description": "Put it to sleep when no request reaches it for a while."
+          },
+          {
+            "key": "idle_timeout_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long it is idle before auto_sleep acts."
+          },
+          {
+            "key": "auto_delete_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "Delete it after this long asleep or stopped."
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Environment variables, with names in capitals."
+          },
+          {
+            "key": "wait_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long to wait until it is ready, in seconds (0-600, default 180). 0 returns at once."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking."
+          },
+          {
+            "key": "status_reason",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, operation?: string | null } | null",
+            "description": "Why the last operation failed, or null."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resources",
+            "optional": true,
+            "type": "{ cpu: number, memory: number, disk: number } | null",
+            "description": "vCPUs, GB of memory and GB of disk."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Its own URL, which asks for the API key."
+          },
+          {
+            "key": "public_ports",
+            "optional": true,
+            "type": "{ port: number, url: string }[] | null",
+            "description": "Ports that anyone can reach, as made by ports.publish."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "auto_sleep",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "idle_timeout_seconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "auto_delete_seconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "past_due",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when it was suspended because the balance is negative."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix time in seconds."
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.sandboxes.delete",
+      "shortPath": "sandboxes.delete",
+      "description": "Delete a sandbox with its files, memory and backups. It cannot be brought back.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.sandboxes.exec",
+      "shortPath": "sandboxes.exec",
+      "description": "Run a shell command and get its exit code, stdout and stderr. It wakes a sleeping sandbox.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          },
+          {
+            "key": "command",
+            "optional": false,
+            "type": "string",
+            "description": "Shell line, run with sh -c."
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "root",
+            "description": "Set to root to run as root. Defaults to the image's own user."
+          },
+          {
+            "key": "background",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the process id at once and let the command run on. Its output is lost unless you send it to a file. Defaults to false."
+          },
+          {
+            "key": "timeout_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long to wait for the answer (1-280). The command is not stopped after it. Defaults to 280."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exit_code",
+            "optional": false,
+            "type": "number | null",
+            "description": "A command that fails is not an error. Null in background."
+          },
+          {
+            "key": "stdout",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "stderr",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "truncated",
+            "optional": false,
+            "type": "boolean",
+            "description": "True when stdout or stderr was over 512 KB and its middle was cut."
+          },
+          {
+            "key": "pid",
+            "optional": false,
+            "type": "number | null",
+            "description": "Process id, in background only."
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.sandboxes.fork",
+      "shortPath": "sandboxes.fork",
+      "description": "Copy a sandbox with its files into a second one and wait until it runs. Running programs are not copied. The copy is billed until you delete it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          },
+          {
+            "key": "resources",
+            "optional": true,
+            "type": "{ cpu: number, memory: number, disk?: number }",
+            "description": "Defaults to the source's size. The disk can't be smaller."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Your own key and value pairs, up to 4 KB."
+          },
+          {
+            "key": "auto_sleep",
+            "optional": true,
+            "type": "boolean",
+            "description": "Put it to sleep when no request reaches it for a while."
+          },
+          {
+            "key": "idle_timeout_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long it is idle before auto_sleep acts."
+          },
+          {
+            "key": "auto_delete_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "Delete it after this long asleep or stopped."
+          },
+          {
+            "key": "wait_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long to wait until it is ready, in seconds (0-600, default 180). 0 returns at once."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking."
+          },
+          {
+            "key": "status_reason",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, operation?: string | null } | null",
+            "description": "Why the last operation failed, or null."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resources",
+            "optional": true,
+            "type": "{ cpu: number, memory: number, disk: number } | null",
+            "description": "vCPUs, GB of memory and GB of disk."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Its own URL, which asks for the API key."
+          },
+          {
+            "key": "public_ports",
+            "optional": true,
+            "type": "{ port: number, url: string }[] | null",
+            "description": "Ports that anyone can reach, as made by ports.publish."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "auto_sleep",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "idle_timeout_seconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "auto_delete_seconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "past_due",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when it was suspended because the balance is negative."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix time in seconds."
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.sandboxes.get",
+      "shortPath": "sandboxes.get",
+      "description": "Get one sandbox: status, size, template, URL and public ports.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking."
+          },
+          {
+            "key": "status_reason",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, operation?: string | null } | null",
+            "description": "Why the last operation failed, or null."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resources",
+            "optional": true,
+            "type": "{ cpu: number, memory: number, disk: number } | null",
+            "description": "vCPUs, GB of memory and GB of disk."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Its own URL, which asks for the API key."
+          },
+          {
+            "key": "public_ports",
+            "optional": true,
+            "type": "{ port: number, url: string }[] | null",
+            "description": "Ports that anyone can reach, as made by ports.publish."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "auto_sleep",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "idle_timeout_seconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "auto_delete_seconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "past_due",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when it was suspended because the balance is negative."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix time in seconds."
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.sandboxes.list",
+      "shortPath": "sandboxes.list",
+      "description": "List the sandboxes of the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most sandboxes to return (1-1000, default 100)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandboxes",
+            "optional": false,
+            "type": "{ id: string, status: string, status_reason?: { code?: string | null, message?: string | null, operation?: string | null } | null, name?: string | null, template?: string | null, type?: string | null, region?: string | null, resources?: { cpu: number, memory: number, disk: number } | null, url?: string | null, public_ports?: { port: number, url: string }[] | null, metadata?: Record<string, any> | null, auto_sleep?: boolean | null, idle_timeout_seconds?: number | null, auto_delete_seconds?: number | null, past_due?: boolean | null, created?: number | null }[]"
+          },
+          {
+            "key": "truncated",
+            "optional": false,
+            "type": "boolean",
+            "description": "True when there are more than limit."
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.sandboxes.restart",
+      "shortPath": "sandboxes.restart",
+      "description": "Restart a running or sleeping sandbox. Files are kept. Memory and running programs are lost.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking."
+          },
+          {
+            "key": "status_reason",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, operation?: string | null } | null",
+            "description": "Why the last operation failed, or null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.sandboxes.sleep",
+      "shortPath": "sandboxes.sleep",
+      "description": "Put a running sandbox to sleep. Files, memory and programs are kept. A command, a request to its URL or sandboxes.start wakes it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking."
+          },
+          {
+            "key": "status_reason",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, operation?: string | null } | null",
+            "description": "Why the last operation failed, or null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.sandboxes.start",
+      "shortPath": "sandboxes.start",
+      "description": "Start a stopped sandbox or wake a sleeping one, and wait until it runs. Compute is billed from then on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          },
+          {
+            "key": "wait_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long to wait until it is ready, in seconds (0-600, default 180). 0 returns at once."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking."
+          },
+          {
+            "key": "status_reason",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, operation?: string | null } | null",
+            "description": "Why the last operation failed, or null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.sandboxes.stop",
+      "shortPath": "sandboxes.stop",
+      "description": "Stop a sandbox until sandboxes.start. Files are kept. Memory and running programs are lost: use sandboxes.sleep to keep them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking."
+          },
+          {
+            "key": "status_reason",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, operation?: string | null } | null",
+            "description": "Why the last operation failed, or null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "agent37.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Save the files of a sandbox as a template and wait until it is ready. Its storage is billed until you delete it in Agent37. A name that exists gets a new revision.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Sandbox id, as returned by sandboxes.create or sandboxes.list."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "wait_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long to wait until it is ready, in seconds (0-600, default 300). 0 returns at once."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Pass this as template to sandboxes.create."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "saving, ready or failed. It can be used while it is saving."
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix time in seconds."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
