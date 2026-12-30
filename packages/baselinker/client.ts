@@ -42,8 +42,8 @@ type BaseLinkerResponseEnvelope = {
 };
 
 /**
- * BaseLinker labels its JSON as HTML, so it can arrive as text. Every answer is an
- * object: an empty or broken one is no success.
+ * BaseLinker labels its JSON as HTML, so it can arrive as text. Every answer has a
+ * `status`: one without it is no success.
  */
 function parseReply(
 	reply: unknown,
@@ -57,14 +57,15 @@ function parseReply(
 			parsed = undefined;
 		}
 	}
-	if (!parsed || typeof parsed !== 'object') {
+	const envelope = parsed as BaseLinkerResponseEnvelope | null | undefined;
+	if (typeof envelope?.status !== 'string') {
 		throw new BaseLinkerAPIError(
-			'BaseLinker answered with something other than JSON',
+			'BaseLinker answered without a status',
 			undefined,
 			method,
 		);
 	}
-	return parsed;
+	return envelope;
 }
 
 export async function makeBaseLinkerRequest<T>(

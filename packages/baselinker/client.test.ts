@@ -150,11 +150,13 @@ describe('makeBaseLinkerRequest', () => {
 					headers: { 'Content-Type': 'application/json' },
 				}),
 		],
-		['JSON that is not an object', () => new Response('null')],
+		['null', () => new Response('null')],
+		['a list', () => new Response('[]')],
+		['an empty object', () => new Response('{}')],
 	])('does not take %s for a success', async (_, reply) => {
 		global.fetch = (async () => reply()) as typeof global.fetch;
 		await expect(makeBaseLinkerRequest('getOrders', TOKEN)).rejects.toThrow(
-			'something other than JSON',
+			'BaseLinker answered without a status',
 		);
 	});
 });
