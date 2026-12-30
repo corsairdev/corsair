@@ -110,7 +110,8 @@ export const writeFile = defineOperation({
 		// private folder. One last command puts the new file together next to the
 		// old one and renames it, so a part that runs late can't end up in a file.
 		const name = `.agent37-${randomUUID()}`;
-		const staged = `/tmp/${name}`;
+		// Its own ending: for a file directly in /tmp the new file waits there too.
+		const staged = `/tmp/${name}.parts`;
 		const parts = Math.max(1, Math.ceil(data.length / PART_BYTES));
 		const send = async (command: string) => {
 			const raw = await callExec(key, id, { command, user });
@@ -171,10 +172,13 @@ export const readFile = defineOperation({
 			`[ -f "$f" ] || exit ${NOT_FOUND}`,
 			's=$(wc -c < "$f") || exit 1',
 			`[ "$s" -le ${MAX_FILE_BYTES} ] || exit ${TOO_LARGE}`,
+			// Opened by itself: a failure in the pipeline below would stay hidden, and
+			// for an empty file the size could not tell.
+			'exec 3< "$f" || exit 1',
 			'echo "$s"',
 			// It ends at the size from above, also when the file grows. sh hides a
 			// failure in a pipeline, but then the bytes don't add up to that size.
-			'head -c "$s" < "$f" | base64 | tr -d "\\n"',
+			'head -c "$s" <&3 | base64 | tr -d "\\n"',
 		].join('\n');
 		const { exit_code, stdout } = parseAnswer(
 			ExecAnswer,

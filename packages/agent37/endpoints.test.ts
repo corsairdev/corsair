@@ -11,7 +11,7 @@ import {
 	writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { logEventFromContext } from 'corsair/core';
 import { agent37EndpointsNested } from './endpoints';
 import { MAX_FILE_BYTES } from './endpoints/files';
@@ -370,7 +370,7 @@ describe('files, with the commands run in a local sh', () => {
 
 	// The folder in which the parts of a large file wait.
 	const stagedBy = (sent: Sent | undefined) =>
-		String(/\/tmp\/\.agent37-[\w-]+/.exec(sent?.body?.command));
+		String(/\/tmp\/\.agent37-[\w.-]+/.exec(sent?.body?.command));
 
 	it('writes and reads text, with quotes in the path', async () => {
 		fakeAgent37({ [EXEC]: runLocally });
@@ -404,6 +404,24 @@ describe('files, with the commands run in a local sh', () => {
 		expect(readdirSync(dir)).toEqual(['big.bin']);
 		const back = await files.read(ctx, { id: ID, path, encoding: 'base64' });
 		expect(Buffer.from(back.content, 'base64').equals(data)).toBe(true);
+	});
+
+	it('replaces a large file directly under /tmp, where the parts wait too', async () => {
+		const calls = fakeAgent37({ [EXEC]: runLocally });
+		const path = `/tmp/${basename(dir)}.big`;
+		const content = 'x'.repeat(200_000);
+		try {
+			writeFileSync(path, 'old');
+			await files.write(ctx, { id: ID, path, content });
+			expect(calls).toHaveLength(3);
+			expect(readFileSync(path, 'utf8')).toBe(content);
+			const staged = stagedBy(calls[0]);
+			expect(staged).toMatch(/\.parts$/);
+			expect(existsSync(staged)).toBe(false);
+			expect(existsSync(staged.replace(/\.parts$/, ''))).toBe(false);
+		} finally {
+			rmSync(path, { force: true });
+		}
 	});
 
 	it('writes an empty file', async () => {
@@ -589,6 +607,25 @@ describe('files, with the commands run in a local sh', () => {
 			body: { code: 'read_failed' },
 		});
 	});
+
+	it.each(['', 'text'])(
+		'does not take a file that is gone after wc for a read one: "%s"',
+		async (content) => {
+			const path = join(dir, 'gone');
+			writeFileSync(path, content);
+			fakeAgent37({
+				[EXEC]: [runLocally, after(`wc() { command wc "$@"; rm '${path}'; }`)],
+			});
+			expect(await files.read(ctx, { id: ID, path })).toMatchObject({
+				content,
+				bytes: content.length,
+			});
+			await expect(files.read(ctx, { id: ID, path })).rejects.toMatchObject({
+				body: { code: 'read_failed' },
+			});
+			expect(existsSync(path)).toBe(false);
+		},
+	);
 
 	it('does not take an answer without output for an empty file', async () => {
 		fakeAgent37({
