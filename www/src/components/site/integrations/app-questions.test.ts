@@ -6,7 +6,8 @@ import catalog from '../catalog/catalog.json';
 import { appQuestions } from './app-questions';
 
 const app = {
-	id: 'stripe',
+	// Not a real id: an app with its own questions shows those first.
+	id: 'example',
 	name: 'Stripe',
 	auth: 'API key',
 	authTypes: ['api_key'],
