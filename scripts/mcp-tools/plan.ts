@@ -218,10 +218,16 @@ const RISKY_ARGUMENT =
 	/^(?:(?:is )?(?:public|admin|published)|roles?|permissions?|visibility|access level|(?:send|notify)(?: \w+){0,3}|(?:invite|share)(?: \w+){0,3})$/;
 
 /** A definition of the tool's own that `$ref` names. */
-const definitionOf = (tool: SavedTool, $ref: unknown): unknown =>
-	typeof $ref === 'string'
-		? pointTo(tool.inputSchema as never, $ref)
-		: undefined;
+function definitionOf(tool: SavedTool, $ref: unknown): unknown {
+	if (typeof $ref !== 'string') return undefined;
+	try {
+		return pointTo(tool.inputSchema as never, $ref);
+	} catch {
+		// Not a pointer into this schema. For a tool that becomes an operation the
+		// converter stops on it; one left out must not stop a comparison.
+		return undefined;
+	}
+}
 
 /** A schema with the ones it refers to, joins or chooses between. */
 function partsOf(tool: SavedTool, schema: unknown): Record<string, unknown>[] {
