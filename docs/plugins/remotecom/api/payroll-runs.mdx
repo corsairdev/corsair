@@ -1,0 +1,310 @@
+---
+title: "Remote API: Payroll Runs"
+sidebarTitle: "Payroll Runs"
+description: "Remote API reference for Payroll Runs: 4 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`payrollRuns.get`
+
+Read one payroll run. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.payrollRuns.get({ payroll_run_id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_run_id` | `number \| string` | Yes | Payroll run ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_run` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payroll_run full type">
+
+```text
+{
+  approval_date?: string | null,
+  benefits_total?: number | string | null,
+  country?: JsonValue | null,
+  currency_code?: string | null,
+  cutoff_date?: string | null,
+  employee_details?: {
+    base_salary?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    benefits?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    deductions?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    employer_costs?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    employment_id?: number | string | null,
+    expenses?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    full_name?: string | null,
+    gross_pay?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    incentives?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    net_pay?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    other?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    payslip_id?: number | string | null,
+    total_cost?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  employer_contributions_total?: number | string | null,
+  expected_payout_date?: string | null,
+  expenses_total?: number | string | null,
+  id?: number | string | null,
+  incentives_total?: number | string | null,
+  other_total?: number | string | null,
+  period_end?: string | null,
+  period_start?: string | null,
+  salary_total?: number | string | null,
+  status?: string | null,
+  total_payroll_cost?: number | string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payrollRuns.list`
+
+List the payroll runs of the company with their total cost in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.payrollRuns.list({ payroll_period: '2027-01-01', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_period` | `string` | No | Filters payroll runs where period_start or period_end match the given date |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payroll_runs full type">
+
+```text
+{
+  approval_date?: string | null,
+  country?: JsonValue | null,
+  currency_code?: string | null,
+  cutoff_date?: string | null,
+  expected_payout_date?: string | null,
+  id?: number | string | null,
+  period_end?: string | null,
+  period_start?: string | null,
+  status?: string | null,
+  total_payroll_cost?: number | string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCalendars
+
+`payrollRuns.listCalendars`
+
+List the payroll dates of a month, such as the last day for changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.payrollRuns.listCalendars({ cycle: '2027-01', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycle` | `number \| string` | Yes | The cycle for which to list the payroll calendars. Format: YYYY-MM |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  payroll_calendars?: {
+    country?: JsonValue | null,
+    cycle_frequency?: string | null,
+    cycles?: {
+      employee_inclusion_cutoff_date?: string | null,
+      end_date?: string | null,
+      input_cutoff_date?: string | null,
+      payment_date?: string | null,
+      start_date?: string | null
+    }[] | null,
+    owned_by_remote?: boolean | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmployeeDetails
+
+`payrollRuns.listEmployeeDetails`
+
+List salary, taxes, deductions and costs of each person in a payroll run. Amounts are in cents. Salaries are personal data: show them only to people who may see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.payrollRuns.listEmployeeDetails({ payroll_run_id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_run_id` | `number \| string` | Yes | Payroll run ID |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employee_details?: {
+    base_salary?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    benefits?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    deductions?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    employer_costs?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    employment_id?: number | string | null,
+    expenses?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    full_name?: string | null,
+    gross_pay?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    incentives?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    net_pay?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    other?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    payslip_id?: number | string | null,
+    total_cost?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

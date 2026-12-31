@@ -1,0 +1,129 @@
+---
+title: "Remote API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Remote API reference for Custom Fields: 2 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`customFields.list`
+
+List the custom fields of the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.customFields.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | No | The company the accessed resource belongs to. Send it whenever you know which one you mean. Requests that don't resolve to a company fail with "Company not found". |
+| `page` | `number` | No | Starts fetching records after the given page. The default is 1. |
+| `page_size` | `number` | No | Number of items per page. The default is 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  custom_fields?: {
+    data_entry_access?: string | null,
+    id?: number | string | null,
+    metadata?: Record<string, JsonValue> | null,
+    name?: string | null,
+    required?: boolean | null,
+    type?: string | null,
+    visibility_scope?: string | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setValue
+
+`customFields.setValue`
+
+Set the value of a custom field for a person.
+
+**Risk:** `write`
+
+```ts
+await corsair.remotecom.api.customFields.setValue({
+	custom_field_id: 'c4a1d9f2-7b3e-4a86-9d15-1e0f8b6a2c77',
+	employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+	body: { value: 'XL' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `number \| string` | Yes | Custom field ID |
+| `employment_id` | `number \| string` | Yes | Employment ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: string | number | boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_field_value?: {
+    custom_field_id?: number | string | null,
+    value?: string | number | string | boolean | {
+      selected_option?: string | null,
+      selected_option_label?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

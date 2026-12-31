@@ -1,0 +1,300 @@
+---
+title: "Remote API: Offboardings"
+sidebarTitle: "Offboardings"
+description: "Remote API reference for Offboardings: 3 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offboardings.create`
+
+Ask Remote to end the employment of a person. Remote reviews the legal risk first, and advises not to tell the person before that. A person has to have made this decision, not an agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.remotecom.api.offboardings.create({
+	body: {
+		employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+		type: 'termination',
+		termination_details: {
+			confidential: true,
+			proposed_termination_date: '2027-04-30',
+			reason_description: 'The position ends',
+			risk_assessment_reasons: ['none_of_these'],
+			termination_reason: 'workforce_reduction',
+			will_challenge_termination: false,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employment_id: number | string,
+  termination_details: {
+    acknowledge_termination_procedure?: boolean | null,
+    additional_comments?: string | null,
+    agrees_to_pto_amount?: boolean | null,
+    agrees_to_pto_amount_notes?: string | null,
+    confidential: boolean,
+    customer_informed_employee?: boolean | null,
+    employee_awareness?: {
+      date?: string | null,
+      note?: string | null
+    },
+    personal_email?: string,
+    proposed_termination_date: string,
+    reason_description: string,
+    risk_assessment_reasons: (caring_responsibilities | disabled_or_health_condition | family_leave | member_of_union_or_works_council | none_of_these | pregnant_or_breastfeeding | reported_concerns_with_workplace | requested_medical_or_family_leave | sick_leave)[],
+    termination_reason: cancellation_before_start_date | compliance_issue | conversion_to_contractor | dissatisfaction_with_remote_service | end_of_fixed_term_contract_compliance_issue | end_of_fixed_term_contract_incapacity_to_perform_inherent_duties | end_of_fixed_term_contract_local_regulations_max_term_reached | end_of_fixed_term_contract_misconduct | end_of_fixed_term_contract_operational_reasons | end_of_fixed_term_contract_other | end_of_fixed_term_contract_performance | end_of_fixed_term_contract_redundancy | end_of_fixed_term_contract_values | gross_misconduct | incapacity_to_perform_inherent_duties | job_abandonment | mutual_agreement | other | performance | values | workforce_reduction,
+    will_challenge_termination: boolean,
+    will_challenge_termination_description?: string
+  },
+  type: termination
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  offboarding?: {
+    additional_comments?: string | null,
+    agrees_to_pto_amount?: boolean | null,
+    employer_awareness?: string | null,
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    offboarding_id?: number | string | null,
+    proposed_last_working_day?: string | null,
+    reason_description?: string | null,
+    requested_by?: string | null,
+    resignation_reason?: string | null,
+    status?: string | null,
+    submitted_at?: string | null,
+    termination_date?: string | null,
+    type?: string | null
+  } | {
+    additional_comments?: string | null,
+    agrees_to_pto_amount?: boolean | null,
+    confidential?: boolean | null,
+    employee_awareness?: {
+      date?: string | null,
+      note?: string | null
+    } | null,
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    offboarding_id?: number | string | null,
+    personal_email?: string | null,
+    proposed_termination_date?: string | null,
+    reason_description?: string | null,
+    requested_by?: string | null,
+    risk_assessment_reasons?: string[] | null,
+    status?: string | null,
+    submitted_at?: string | null,
+    termination_date?: string | null,
+    termination_reason?: string | null,
+    type?: string | null,
+    will_challenge_termination?: boolean | null,
+    will_challenge_termination_description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`offboardings.get`
+
+Read one offboarding. Reasons that touch on health, family or union membership are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.offboardings.get({ id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Offboarding request ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  offboarding?: {
+    additional_comments?: string | null,
+    agrees_to_pto_amount?: boolean | null,
+    employer_awareness?: string | null,
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    offboarding_id?: number | string | null,
+    proposed_last_working_day?: string | null,
+    reason_description?: string | null,
+    requested_by?: string | null,
+    resignation_reason?: string | null,
+    status?: string | null,
+    submitted_at?: string | null,
+    termination_date?: string | null,
+    type?: string | null
+  } | {
+    additional_comments?: string | null,
+    agrees_to_pto_amount?: boolean | null,
+    confidential?: boolean | null,
+    employee_awareness?: {
+      date?: string | null,
+      note?: string | null
+    } | null,
+    employment_id?: number | string | null,
+    id?: number | string | null,
+    offboarding_id?: number | string | null,
+    personal_email?: string | null,
+    proposed_termination_date?: string | null,
+    reason_description?: string | null,
+    requested_by?: string | null,
+    risk_assessment_reasons?: string[] | null,
+    status?: string | null,
+    submitted_at?: string | null,
+    termination_date?: string | null,
+    termination_reason?: string | null,
+    type?: string | null,
+    will_challenge_termination?: boolean | null,
+    will_challenge_termination_description?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`offboardings.list`
+
+List the people who leave the company. Reasons that touch on health, family or union membership are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.offboardings.list({ page: 1, page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | No | Filter by Employment ID |
+| `type` | `string` | No | Filter by offboarding type |
+| `page` | `number` | No | Starts fetching records after the given page |
+| `page_size` | `number` | No | Change the amount of records returned per page, defaults to 20, limited to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  offboardings?: (
+    {
+      additional_comments?: string | null,
+      agrees_to_pto_amount?: boolean | null,
+      employer_awareness?: string | null,
+      employment_id?: number | string | null,
+      id?: number | string | null,
+      offboarding_id?: number | string | null,
+      proposed_last_working_day?: string | null,
+      reason_description?: string | null,
+      requested_by?: string | null,
+      resignation_reason?: string | null,
+      status?: string | null,
+      submitted_at?: string | null,
+      termination_date?: string | null,
+      type?: string | null
+    } | {
+      additional_comments?: string | null,
+      agrees_to_pto_amount?: boolean | null,
+      confidential?: boolean | null,
+      employee_awareness?: {
+        date?: string | null,
+        note?: string | null
+      } | null,
+      employment_id?: number | string | null,
+      id?: number | string | null,
+      offboarding_id?: number | string | null,
+      personal_email?: string | null,
+      proposed_termination_date?: string | null,
+      reason_description?: string | null,
+      requested_by?: string | null,
+      risk_assessment_reasons?: string[] | null,
+      status?: string | null,
+      submitted_at?: string | null,
+      termination_date?: string | null,
+      termination_reason?: string | null,
+      type?: string | null,
+      will_challenge_termination?: boolean | null,
+      will_challenge_termination_description?: string | null
+    }
+  )[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

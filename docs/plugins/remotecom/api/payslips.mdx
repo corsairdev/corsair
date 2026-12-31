@@ -1,0 +1,105 @@
+---
+title: "Remote API: Payslips"
+sidebarTitle: "Payslips"
+description: "Remote API reference for Payslips: 2 `remotecom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Remote API reference](/plugins/remotecom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`payslips.download`
+
+Download a payslip as base64. It shows salary, taxes and often a national ID or bank account. Salaries are personal data: show them only to people who may see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.payslips.download({ payslip_id: '5b1d7a40-9d0c-4a53-8e5e-4f1f1f7a9c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payslip_id` | `number \| string` | Yes | Payslip ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `size` | `number` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`payslips.list`
+
+List payslips with the net pay in cents. Salaries are personal data: show them only to people who may see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.remotecom.api.payslips.list({
+	employment_id: 'b6e76f7c-9126-4afa-9f43-37bbc1d8e509',
+	start_date: '2026-10-01',
+	end_date: '2026-12-31',
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employment_id` | `number \| string` | No | Employment ID |
+| `start_date` | `string` | No | Filters by payslips `issued_at` field, after or on the same day than the given date |
+| `end_date` | `string` | No | Filters by payslips `issued_at` field, before or or the same day than the given date |
+| `expected_payout_start_date` | `string` | No | Filters by payslips `expected_payout_date` field, after or on the same day than the given date |
+| `expected_payout_end_date` | `string` | No | Filters by payslips `expected_payout_date` field, before or or the same day than the given date |
+| `page` | `number` | No | Starts fetching records after the given page |
+| `page_size` | `number` | No | Change the amount of records returned per page, defaults to 20, limited to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page?: number | string | null,
+  payslips?: {
+    employment_id?: number | string | null,
+    expected_payout_date?: string | null,
+    id?: number | string | null,
+    issued_at?: string | null,
+    net_pay_converted_amount?: number | string | null,
+    net_pay_source_amount?: number | string | null
+  }[] | null,
+  total_count?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
