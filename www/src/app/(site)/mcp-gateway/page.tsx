@@ -78,8 +78,11 @@ const CLIENTS = [
 	{
 		id: 'codex',
 		name: 'Codex',
-		steps: ['Run both commands. The second one signs you in.'],
-		code: `codex mcp add corsair --url ${URL_EXAMPLE}\ncodex mcp login corsair`,
+		steps: [
+			'Run this command. Your browser opens so you can sign in.',
+			'If it doesn’t open, run codex mcp login corsair.',
+		],
+		code: `codex mcp add corsair --url ${URL_EXAMPLE}`,
 	},
 	{
 		id: 'claude-code',
