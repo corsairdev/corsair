@@ -349,6 +349,20 @@ async function attempt(
 	return output;
 }
 
+/**
+ * The error a refused request is passed on as. On a change, a 401 that isn't the
+ * sign-in layer's can come from inside the tool, and a 408 says the server gave
+ * up waiting: part of the change may have been made.
+ */
+function refusalOf(call: McpToolCall, refused: Refused): ApiError {
+	const { error, beforeTheTool } = refused;
+	const unsure =
+		!beforeTheTool && (error.status === 401 || error.status === 408);
+	return unsure && !call.readOnly
+		? Object.assign(error, { outcomeUnknown: true })
+		: error;
+}
+
 /** The result of `work`, or a TimeoutError once the deadline has passed. */
 async function within<T>(work: Promise<T>, deadline: number): Promise<T> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -395,21 +409,13 @@ export async function callMcpTool(
 			!call.renew ||
 			!(call.readOnly || error.beforeTheTool)
 		) {
-			// A 401 that isn't the sign-in layer's can come from inside the tool.
-			if (
-				error.error.status === 401 &&
-				!call.readOnly &&
-				!error.beforeTheTool
-			) {
-				Object.assign(error.error, { outcomeUnknown: true });
-			}
-			throw error.error;
+			throw refusalOf(call, error);
 		}
 	}
 	const fresh = await within(call.renew(), deadline);
 	try {
 		return await attempt(server, call, fresh, deadline, [fresh, call.token]);
 	} catch (error) {
-		throw error instanceof Refused ? error.error : error;
+		throw error instanceof Refused ? refusalOf(call, error) : error;
 	}
 }

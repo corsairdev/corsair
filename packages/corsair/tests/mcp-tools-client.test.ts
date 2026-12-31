@@ -625,6 +625,16 @@ describe('sending again', () => {
 		});
 		answer = status(401, CHALLENGE);
 		await expect(run(change)).rejects.not.toHaveProperty('outcomeUnknown');
+		answer = status(408);
+		await expect(run(change)).rejects.toMatchObject({ outcomeUnknown: true });
+		// The same after a renewal.
+		answer = (res, _seen, count) =>
+			status(401, count === 1 ? CHALLENGE : {})(res, {}, 0);
+		seen = [];
+		await expect(
+			run({ ...change, renew: async () => 'fresh' }),
+		).rejects.toMatchObject({ status: 401, outcomeUnknown: true });
+		expect(seen).toHaveLength(2);
 		answer = sse({ jsonrpc: '2.0', id: 1, result: null });
 		expect((await failureOf(run(change))).kind).toBe('may_have_run');
 		expect((await failureOf(run())).kind).toBe('bad_reply');
