@@ -52,7 +52,7 @@ export function SkillCard({
 				<span className="font-[family-name:var(--font-code)]">
 					{skillWhen(skill)}
 				</span>
-				<span className="whitespace-nowrap text-primary">Set up →</span>
+				<span className="whitespace-nowrap text-primary">Set this up →</span>
 			</span>
 		</a>
 	);
