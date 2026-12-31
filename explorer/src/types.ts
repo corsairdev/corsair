@@ -177,7 +177,8 @@ export type PluginEntry = PluginSummary & {
 	api: DocsApiEndpoint[];
 	/**
 	 * Set when a sign-in reaches a different API than a key does. Connected that
-	 * way, the app has these operations and none of `api`. No path is in both.
+	 * way, the app has these operations in place of `api`. A path is in both when
+	 * a key can run that operation too.
 	 */
 	signIn?: { api: DocsApiEndpoint[] };
 	webhooks: DocsWebhook[];

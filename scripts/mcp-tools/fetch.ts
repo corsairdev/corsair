@@ -4,6 +4,33 @@ const PROTOCOL = '2025-06-18';
 
 type Reply = { result?: Record<string, unknown>; error?: { code?: number } };
 
+/** The messages in a reply, each as soon as it is complete. */
+async function* messagesOf(response: Response): AsyncGenerator<string> {
+	if (
+		!/^\s*text\/event-stream/i.test(response.headers.get('content-type') ?? '')
+	) {
+		yield await response.text();
+		return;
+	}
+	const dataOf = (event: string) =>
+		event
+			.split(/\r?\n/)
+			.filter((line) => line.startsWith('data:'))
+			.map((line) => line.slice(5))
+			.join('\n')
+			.trim();
+	const decoder = new TextDecoder();
+	let pending = '';
+	for await (const chunk of response.body ?? []) {
+		pending += decoder.decode(chunk, { stream: true });
+		const events = pending.split(/\r?\n\r?\n/);
+		pending = events.pop() ?? '';
+		for (const data of events.map(dataOf)) if (data) yield data;
+	}
+	const last = dataOf(pending + decoder.decode());
+	if (last) yield last;
+}
+
 /** Every tool the server lists. The token goes to `url` only, never past a redirect. */
 export async function fetchTools(
 	url: string,
@@ -39,21 +66,9 @@ export async function fetchTools(
 		if (!response.ok) throw new Error(`${method} answered ${response.status}`);
 		session = response.headers.get('mcp-session-id') ?? session;
 		if (id === undefined) return {};
-		const body = await response.text();
-		const messages = /^\s*text\/event-stream/i.test(
-			response.headers.get('content-type') ?? '',
-		)
-			? body.split(/\r?\n\r?\n/).map((event) =>
-					event
-						.split(/\r?\n/)
-						.filter((line) => line.startsWith('data:'))
-						.map((line) => line.slice(5))
-						.join('\n'),
-				)
-			: [body];
-		for (const message of messages) {
-			if (!message.trim()) continue;
+		for await (const message of messagesOf(response)) {
 			const reply = JSON.parse(message) as Reply & { id?: unknown };
+			// Leaving the loop ends the request: a server may keep its stream open.
 			if (reply.id === id) return reply;
 		}
 		throw new Error(`${method} got no reply`);

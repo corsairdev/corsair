@@ -51,6 +51,7 @@ export function emitTools(
 				name: prefix,
 				side,
 				describe: rename,
+				taken: new Set(definitions.keys()),
 			});
 			for (const d of made.definitions) definitions.set(d.name, d);
 			for (const place of made.notChecked)

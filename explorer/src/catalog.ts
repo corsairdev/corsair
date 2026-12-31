@@ -77,9 +77,8 @@ export class Catalog {
 		pluginId: string,
 		shortPath: string,
 	): DocsApiEndpoint | undefined {
-		return this.loadPlugin(pluginId)?.api.find(
-			(e) => e.shortPath === shortPath,
-		);
+		const plugin = this.loadPlugin(pluginId);
+		return plugin && findOperation(plugin, shortPath);
 	}
 
 	findWebhook(pluginId: string, shortPath: string): DocsWebhook | undefined {
@@ -118,9 +117,7 @@ export class Catalog {
 			if (!plugin) continue;
 
 			if (entry.kind === 'api') {
-				const endpoint = plugin.api.find(
-					(e) => e.shortPath === entry.shortPath,
-				);
+				const endpoint = findOperation(plugin, entry.shortPath);
 				if (endpoint) {
 					endpoints.push({ pluginId: entry.pluginId, endpoint });
 				}
@@ -249,12 +246,26 @@ function toSummary(entry: PluginEntry): PluginSummary {
 	};
 }
 
+/** Every operation once: the key's, then those only a sign-in has. */
+export function allOperations(
+	plugin: Pick<PluginEntry, 'api' | 'signIn'>,
+): DocsApiEndpoint[] {
+	const paths = new Set(plugin.api.map((e) => e.shortPath));
+	return [
+		...plugin.api,
+		...(plugin.signIn?.api ?? []).filter((e) => !paths.has(e.shortPath)),
+	];
+}
+
+const findOperation = (plugin: PluginEntry, shortPath: string) =>
+	allOperations(plugin).find((e) => e.shortPath === shortPath);
+
 export function buildSearchIndex(
 	plugins: readonly PluginEntry[],
 ): CatalogSearchEntry[] {
 	const search: CatalogSearchEntry[] = [];
 	for (const plugin of plugins) {
-		for (const ep of plugin.api) {
+		for (const ep of allOperations(plugin)) {
 			search.push({
 				pluginId: plugin.id,
 				kind: 'api',

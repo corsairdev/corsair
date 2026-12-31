@@ -1,17 +1,19 @@
 /**
  * Keeps a plugin's MCP tools in step with the vendor's server.
  *
- *   pnpm mcp-tools fetch <plugin> [--url <mcp url> --name <App name>] [--out <file>]
+ *   pnpm mcp-tools fetch <plugin> --url <mcp url> [--name <App name>] [--out <file>]
  *       Reads tools/list with the token in MCP_TOKEN and saves packages/<plugin>/mcp/tools.json.
+ *       The token goes to the --url you type, never to an address read from a file.
  *   pnpm mcp-tools generate <plugin>
  *       Writes mcp/tools.ts from tools.json and decisions.json. Stops, and lists
  *       what is open, until a person has settled every doubtful tool.
- *   pnpm mcp-tools check <plugin> [--fresh <file>]
+ *   pnpm mcp-tools check <plugin> --url <mcp url> | --fresh <file>
  *       Compares tools.json with a fresh list (read with MCP_TOKEN, or a saved
- *       file). Exits 1 when a call that works today may stop working.
+ *       file). Exits 1 when a call that works today may stop working, or when a
+ *       tool's risk has to be settled again.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compareTools } from './compare.ts';
@@ -49,10 +51,16 @@ const format = (file: string) =>
 	);
 
 const freshList = async (saved?: SavedList): Promise<SavedList> => {
-	const url = option('url') ?? saved?.url;
+	const url = option('url');
 	const appName = option('name') ?? saved?.appName;
 	const token = process.env.MCP_TOKEN;
-	if (!url || !appName) return fail('Name the server: --url and --name');
+	if (!url || !appName) {
+		return fail(
+			saved
+				? `Name the server with --url. The saved list came from ${saved.url}: check that it is the vendor's before a token goes there.`
+				: 'Name the server: --url and --name',
+		);
+	}
 	if (!token) return fail('Set MCP_TOKEN to a key or token the server takes');
 	return {
 		plugin: plugin!,
@@ -67,6 +75,7 @@ if (command === 'fetch') {
 	const saved = existsSync(listFile) ? read<SavedList>(listFile) : undefined;
 	const list = await freshList(saved);
 	const file = option('out') ?? listFile;
+	mkdirSync(dirname(resolve(file)), { recursive: true });
 	writeFileSync(file, `${JSON.stringify(list, null, '\t')}\n`);
 	console.log(`${list.tools.length} tools saved to ${file}`);
 } else if (command === 'generate') {

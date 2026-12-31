@@ -31,6 +31,8 @@ export type Options = {
 	side: 'input' | 'output';
 	/** Rewrites a description, such as the names of other tools in it. */
 	describe?: (text: string) => string;
+	/** Definition names other schemas in the same file already have. */
+	taken?: ReadonlySet<string>;
 };
 
 // Words for people and generators, with no effect on what is valid.
@@ -169,7 +171,7 @@ export function jsonSchemaToZod(root: Json, options: Options): ZodSource {
 		const base =
 			options.name +
 			words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
-		const taken = new Set(names.values());
+		const taken = new Set([...names.values(), ...(options.taken ?? [])]);
 		let name = base;
 		for (let n = 2; taken.has(name); n++) name = base + n;
 		names.set(ref, name);
@@ -196,15 +198,21 @@ export function jsonSchemaToZod(root: Json, options: Options): ZodSource {
 		const notes: string[] = [];
 		if (typeof schema.minLength === 'number' && schema.minLength > 0)
 			code += `.min(${schema.minLength})`;
-		if (typeof schema.maxLength === 'number')
-			code += `.max(${schema.maxLength})`;
 		if (typeof schema.pattern === 'string') {
 			try {
-				new RegExp(schema.pattern);
-				code += `.regex(new RegExp(${quote(schema.pattern)}))`;
+				// As JSON Schema validators read one: an emoji is one character.
+				new RegExp(schema.pattern, 'u');
+				code += `.regex(new RegExp(${quote(schema.pattern)}, 'u'))`;
 			} catch {
 				notChecked.push(`${at}: pattern`);
 			}
+		}
+		// zod counts an emoji as two characters and JSON Schema as one, so `.max()`
+		// would refuse text the vendor takes. (`.min()` can only be too kind.)
+		if (typeof schema.maxLength === 'number') {
+			const most = `At most ${schema.maxLength} characters`;
+			code += `.refine((s) => [...s].length <= ${schema.maxLength}, ${quote(most)})`;
+			notes.push(most);
 		}
 		// Vendors differ on what a date or an address may look like: say it only.
 		if (typeof schema.format === 'string') {

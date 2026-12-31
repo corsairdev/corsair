@@ -74,7 +74,7 @@ const WEBHOOK_ADDRESS =
 
 // Whole values with the shape of a well-known key, whatever the field is called.
 const KNOWN_KEY =
-	/^(?:(?:sk|rk|pk|ghp|gho|ghs|ghu|ghr|github_pat|glpat|xox[abeprs]|ya29|AIza|shpat|hf|npm)[-_.][A-Za-z0-9._-]{12,}|(?:AKIA|ASIA)[0-9A-Z]{16}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]+|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*)$/;
+	/^(?:(?:sk|rk|pk|ghp|gho|ghs|ghu|ghr|github_pat|glpat|xox[abeprs]|ya29|shpat|hf|npm)[-_.][A-Za-z0-9._-]{12,}|AIza[\w-]{30,}|(?:AKIA|ASIA)[0-9A-Z]{16}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]+|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*)$/;
 
 // Query values that sign a person in. A signature (`X-Amz-Signature`, `sig`)
 // stays: it is what makes a short-lived upload or download link work.
@@ -106,38 +106,64 @@ function cleanAddress(value: string, isWebhook: boolean): string {
 	return `${url.protocol}//${url.host}${url.pathname}?${HIDDEN}`;
 }
 
+// Stands in for the token while an address is read: HIDDEN has spaces, and a
+// value with a space is not an address. Lower case, so a host name keeps it.
+const TOKEN_MARK = 'zz-corsair-hidden-token-zz';
+
+function withoutToken(value: string, token: string, isWebhook: boolean) {
+	if (!token) return cleanAddress(value, isWebhook);
+	const marked = value
+		.replaceAll(token, TOKEN_MARK)
+		.replaceAll(encodeURIComponent(token), TOKEN_MARK);
+	return cleanAddress(marked, isWebhook).replaceAll(TOKEN_MARK, HIDDEN);
+}
+
+/** What says which credential it is, inside an object named like one. */
+const DESCRIBES =
+	/(?:id|name|type)$|^(?:(?:created|updated|expires|rotated|revoked|(?:last)?used)(?:at|by|on)?|title|label|kind|description|status|state|scopes?|provider|environment)$/;
+
+const plain = (name: string) => name.toLowerCase().replace(/[-_\s]/g, '');
+
 /**
  * The value without credentials: this connection's own token wherever it
  * appears, the value of a field named like a credential, a whole value shaped
- * like a known key, and an address that signs someone in. Longer text stays as
- * it is: a note is the user's own, and is often written back after an edit.
+ * like a known key, and an address that signs someone in. In an object or a list
+ * named like a credential (`secrets: [{ name, value }]`) every text goes but the
+ * ones that say which it is. Longer text stays as it is: a note is the user's
+ * own, and is often written back after an edit.
  */
 // unknown: whatever JSON the tool answered; each kind is handled below.
 export function withoutSecrets(
 	value: unknown,
 	token: string,
 	name = '',
+	/** Inside something named like a credential. */
+	within = false,
 ): unknown {
+	const field = plain(name);
 	if (typeof value === 'string') {
-		const field = name.toLowerCase().replace(/[-_\s]/g, '');
-		if (value && (CREDENTIAL_NAME.test(field) || KNOWN_KEY.test(value))) {
+		if (
+			value &&
+			(CREDENTIAL_NAME.test(field) ||
+				KNOWN_KEY.test(value) ||
+				(within && !DESCRIBES.test(field)))
+		) {
 			return HIDDEN;
 		}
-		const text = token ? value.replaceAll(token, HIDDEN) : value;
-		return cleanAddress(text, WEBHOOK_ADDRESS.test(field));
+		return withoutToken(value, token, WEBHOOK_ADDRESS.test(field));
 	}
+	if (typeof value !== 'object' || value === null) return value;
+	// `api_keys: ["…"]` holds what `api_key` would.
+	const one = name.replace(/s$/i, '');
+	const inside = within || CREDENTIAL_NAME.test(plain(one));
 	if (Array.isArray(value)) {
-		// `api_keys: ["…"]` holds what `api_key` would.
-		return value.map((item) =>
-			withoutSecrets(item, token, name.replace(/s$/i, '')),
-		);
+		return value.map((item) => withoutSecrets(item, token, one, inside));
 	}
-	if (!isRecord(value)) return value;
 	const out: Record<string, unknown> = {};
 	for (const [key, item] of Object.entries(value)) {
 		// defineProperty: a key named __proto__ would otherwise set the prototype.
 		Object.defineProperty(out, key, {
-			value: withoutSecrets(item, token, key),
+			value: withoutSecrets(item, token, key, inside),
 			enumerable: true,
 			configurable: true,
 			writable: true,
@@ -199,16 +225,30 @@ export function textOf(content: readonly McpContentBlock[]): string {
 		.join('\n');
 }
 
+/**
+ * A file's bytes as the app sent them, which is why nothing else in one is
+ * looked for: only this connection's token is blanked, at the same length.
+ */
 function fileFrom(
 	base64: unknown,
 	mimeType: unknown,
+	token: string,
 	uri?: unknown,
 ): FileOutput | undefined {
 	const data = text(base64);
 	if (data === undefined) return undefined;
+	const bytes = Buffer.from(data, 'base64');
+	const secret = Buffer.from(token);
+	for (
+		let at = secret.length ? bytes.indexOf(secret) : -1;
+		at >= 0;
+		at = bytes.indexOf(secret, at + secret.length)
+	) {
+		bytes.fill('*', at, at + secret.length);
+	}
 	const filename = text(uri)?.split(/[?#]/)[0]?.split('/').pop();
 	return toFileOutput(
-		new Uint8Array(Buffer.from(data, 'base64')),
+		new Uint8Array(bytes),
 		text(mimeType),
 		filename ? { filename } : {},
 	);
@@ -238,11 +278,16 @@ export function readReply(
 	for (const block of blocks) {
 		if (block.type === 'text') addText(text(block.text));
 		else if (block.type === 'image' || block.type === 'audio') {
-			const file = fileFrom(block.data, block.mimeType);
+			const file = fileFrom(block.data, block.mimeType, token);
 			if (file) files.push(file);
 		} else if (block.type === 'resource' && isRecord(block.resource)) {
 			const { resource } = block;
-			const file = fileFrom(resource.blob, resource.mimeType, resource.uri);
+			const file = fileFrom(
+				resource.blob,
+				resource.mimeType,
+				token,
+				resource.uri,
+			);
 			if (file) files.push(file);
 			else addText(text(resource.text));
 		} else if (block.type === 'resource_link' && text(block.uri)) {

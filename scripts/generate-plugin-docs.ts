@@ -1304,7 +1304,8 @@ export function buildMainMdx(opts: {
 
 	const setupPluginCall = pluginFactorySnippet(
 		exportKey,
-		recommendedAuth,
+		// The examples below are the key's operations, which a sign-in may not have.
+		signInCount ? 'api_key' : recommendedAuth,
 		defaultAuthType,
 		'\t\t',
 		factoryOptions,
@@ -1909,6 +1910,10 @@ const API_REFERENCE: ReferenceKind = {
 	group: resourceTitle,
 };
 
+/** On every generated sign-in page, and how the generator knows one as its own. */
+const SIGN_IN_PAGE_SAYS =
+	'which reaches its MCP server. Connected with an API key';
+
 /** The operations a sign-in has in place of the ones in `api.mdx`. */
 export const signInReference = (
 	pluginId: string,
@@ -1918,7 +1923,7 @@ export const signInReference = (
 	heading: 'operations with a sign-in',
 	sidebar: 'With a sign-in',
 	info: `<Info>
-These operations work when ${escapeMdxText(title)} is connected with a **sign-in**, which reaches its MCP server. Connected with an API key, it has the operations in the [API reference](/plugins/${pluginId}/api) instead.
+These operations work when ${escapeMdxText(title)} is connected with a **sign-in**, ${SIGN_IN_PAGE_SAYS}, it has the operations in the [API reference](/plugins/${pluginId}/api) instead.
 </Info>`,
 	group: (name) => (name === 'mcp' ? 'Tools' : resourceTitle(name)),
 });
@@ -2979,9 +2984,14 @@ export async function generatePluginDocsForEntry(
 				signInReference(pluginId, title),
 			)
 		: undefined;
+	// A page someone wrote by hand under this name is not ours to delete.
+	const ours =
+		existsSync(signInPath) &&
+		readFileSync(signInPath, 'utf8').includes(SIGN_IN_PAGE_SAYS);
 	if (signInDocs) writeFileSync(signInPath, signInDocs.index, 'utf8');
-	else if (existsSync(signInPath)) unlinkSync(signInPath);
-	writeSubpages(join(outDir, 'sign-in'), signInDocs?.pages ?? []);
+	else if (ours) unlinkSync(signInPath);
+	if (signInDocs || ours)
+		writeSubpages(join(outDir, 'sign-in'), signInDocs?.pages ?? []);
 
 	writeFileSync(
 		join(outDir, 'database.mdx'),
