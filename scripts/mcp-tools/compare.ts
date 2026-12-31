@@ -8,9 +8,14 @@ export type Difference = {
 	what: string;
 };
 
+// unknown in this file: JSON Schema the vendor wrote, with any keyword and any
+// value under it. isObject and Array.isArray say what a value is before use.
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// Lists in which the order says nothing.
+const SETS = ['required', 'enum', 'type'];
 
 /** The same schema with its keys sorted and its words for people left out. */
 function shape(value: unknown, inNames = false): unknown {
@@ -28,8 +33,8 @@ function shape(value: unknown, inNames = false): unknown {
 			.sort()
 			.map((k) => [
 				k,
-				k === 'required' && Array.isArray(value[k]) && !inNames
-					? [...value[k]].sort()
+				SETS.includes(k) && Array.isArray(value[k]) && !inNames
+					? value[k].map((v) => JSON.stringify(v)).sort()
 					: shape(
 							value[k],
 							!inNames &&

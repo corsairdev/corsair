@@ -6,6 +6,9 @@
 
 import { pointTo } from './json-schema-to-zod.ts';
 
+// unknown in this file: the vendor's JSON Schema and marks, and a decisions file
+// a person wrote. Any key may hold anything, so each is checked where it is read.
+
 export type SavedTool = {
 	name: string;
 	title?: string;
@@ -254,7 +257,7 @@ function argumentsIn(tool: SavedTool): Argument[] {
 				found.push({ name, path: at + name, schema: item });
 				visit(item, `${at}${name}.`);
 			}
-			visit(part.items, at);
+			for (const item of [part.items, part.prefixItems].flat()) visit(item, at);
 		}
 	};
 	visit(tool.inputSchema, '');
@@ -263,7 +266,7 @@ function argumentsIn(tool: SavedTool): Argument[] {
 
 /** What in a plain write's arguments a person should look at. */
 function argumentDoubts(tool: SavedTool, plugin: string): string[] {
-	const required = requiredOf(tool);
+	const required = alwaysRequired(tool);
 	const doubts: string[] = [];
 	for (const { name, path, schema } of argumentsIn(tool)) {
 		const parts = partsOf(tool, schema);
@@ -277,7 +280,7 @@ function argumentDoubts(tool: SavedTool, plugin: string): string[] {
 			has(tool.name, plugin, /^(?:set|toggle|replace|switch)\b/) &&
 			path === name &&
 			parts.some((p) => p.type === 'boolean' || p.type === 'array') &&
-			!required.includes(name)
+			!required.has(name)
 		)
 			doubts.push(`"${name}" decides what it does and is optional`);
 	}
@@ -393,7 +396,7 @@ export function planTools(list: SavedList, decisions: Decisions): Plan {
 		if (
 			risk.level !== 'read' &&
 			Object.keys(propertiesOf(shaped)).length > 0 &&
-			requiredOf(shaped).length === 0 &&
+			alwaysRequired(shaped).size === 0 &&
 			!shaped.inputSchema.anyOf &&
 			!shaped.inputSchema.oneOf &&
 			!decisions.keep?.[tool]

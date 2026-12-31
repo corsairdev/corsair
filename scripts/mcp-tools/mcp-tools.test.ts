@@ -273,6 +273,9 @@ test('a plain write with an argument that does more waits for a person', () => {
 	);
 	assert.match(doubt(write('update-x', {}, []))!, /requires no argument/);
 	assert.equal(doubt(write('update-x', { title: {} })), undefined);
+	const composed = write('update-x', { title: {} }, []);
+	composed.inputSchema.allOf = [{ required: ['id'] }];
+	assert.equal(doubt(composed), undefined);
 	const settled = planTools(
 		list(write('set-flag', { on: { type: 'boolean' } })),
 		{
@@ -438,6 +441,9 @@ test('compare sees a tightened definition, a pattern called title, and new risk'
 	assert.deepEqual(changes(patterned('string'), patterned('number')), [
 		'breaking: a rule for the whole input changed',
 	]);
+	const valued = (...values: string[]) =>
+		shaped({ properties: { id: { enum: values } } });
+	assert.deepEqual(changes(valued('a', 'b'), valued('b', 'a')), []);
 	const plain = { properties: { id: {} } };
 	assert.deepEqual(
 		changes(shaped(plain), shaped(plain, 'Adds a note and notifies the team.')),
@@ -481,6 +487,39 @@ test('two tools may not share a definition by the accident of its name', () => {
 	const { code } = emitTools(tools, planTools(tools, {}), {});
 	assert.match(code, /const GetAB = z\.string\(\)/);
 	assert.match(code, /const GetAB2 = z\.number\(\)/);
+});
+
+test('a definition used alone and joined with another is strict only alone', () => {
+	const { code, definitions } = zod({
+		type: 'object',
+		properties: {
+			plain: { $ref: '#/$defs/Base' },
+			more: {
+				allOf: [
+					{ $ref: '#/$defs/Base' },
+					{ type: 'object', properties: { extra: { type: 'string' } } },
+				],
+			},
+		},
+		$defs: { Base: { type: 'object', properties: { id: { type: 'string' } } } },
+	});
+	assert.deepEqual(
+		definitions.map((d) => [d.name, d.code.slice(0, 14)]),
+		[
+			['DemoBase', 'z.strictObject'],
+			['DemoBase2', 'z.looseObject('],
+		],
+	);
+	assert.match(code, /z\.intersection\(DemoBase2, z\.looseObject/);
+});
+
+test('tuples in the older form', () => {
+	const older = { type: 'array', items: [{ type: 'string' }], minItems: 1 };
+	assert.equal(
+		zod({ ...older, additionalItems: false }).code,
+		'z.tuple([z.string()])',
+	);
+	assert.equal(zod(older).code, 'z.tuple([z.string()]).rest(z.unknown())');
 });
 
 test('text limits count characters as JSON Schema does', () => {

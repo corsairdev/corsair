@@ -9,6 +9,7 @@ import type { PluginConnect } from './plugin-connect.ts';
  */
 export async function signInOperations(
 	plugin: CorsairPlugin,
+	// unknown: every plugin has its own options, and this sets only authType.
 	factory: (options: Record<string, unknown>) => CorsairPlugin,
 	options: Record<string, unknown> = {},
 ): Promise<DocsApiEndpoint[] | undefined> {

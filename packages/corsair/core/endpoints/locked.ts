@@ -44,6 +44,8 @@ export class OperationLockedError extends Error {
 	}
 }
 
+// unknown: groups of any depth with functions at the ends, each typed for its
+// own operation, so no one type fits a node. Each is checked before use.
 /**
  * Puts a function that throws `OperationLockedError` on each locked path of a
  * bound tree. The properties are not enumerable, so nothing that lists the tree

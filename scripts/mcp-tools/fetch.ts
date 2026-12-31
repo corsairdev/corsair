@@ -3,6 +3,7 @@ import type { SavedTool } from './plan.ts';
 const PROTOCOL = '2025-06-18';
 const SPOKEN = ['2025-03-26', PROTOCOL, '2025-11-25'];
 
+// unknown in this file: JSON-RPC, whose params and results differ by method.
 type Reply = { result?: Record<string, unknown>; error?: { code?: number } };
 
 /** The messages in a reply, each as soon as it is complete. */
