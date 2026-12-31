@@ -1,0 +1,434 @@
+---
+title: "Proxmox VE API: Vms"
+sidebarTitle: "Vms"
+description: "Proxmox VE API reference for Vms: 9 `proxmox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Proxmox VE API reference](/plugins/proxmox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vms.create`
+
+Makes a virtual machine with an empty disk, or from a disk image, such as the cloud image of a Linux system.
+
+**Risk:** `write`
+
+```ts
+await corsair.proxmox.api.vms.create({
+	name: 'web1',
+	storage: 'local-lvm',
+	cores: 2,
+	memory_mb: 2048,
+	vmid: 900101,
+	disk_gb: 32,
+	iso: 'local:iso/debian-13.iso',
+	bridge: 'vmbr0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `storage` | `string` | Yes | Storage for its disks, from storages.list |
+| `disk_gb` | `number` | No | Size of the empty disk in GB. Give this or image |
+| `image` | `string` | No | Disk image to copy, from storages.listContent with kind image. The disk has its size, and guests.resizeDisk makes it larger |
+| `cores` | `number` | Yes | Processor cores |
+| `memory_mb` | `number` | Yes | Memory in MB |
+| `iso` | `string` | No | ISO image to install from, from storages.listContent with kind iso |
+| `bridge` | `string` | No | Bridge for its network card, from nodes.listNetworks. Without it there is no card |
+| `vlan` | `number` | No | VLAN |
+| `firewall` | `boolean` | No | Whether the firewall of the guest looks at this card. true if left out |
+| `node` | `string` | No | Name of the node. The only one if left out |
+| `vmid` | `number` | No | Id for it. The next free one if left out |
+| `os_type` | `l26 \| win11 \| win10 \| win8 \| win7 \| l24 \| solaris \| other` | No | System in it. l26 is Linux, also if left out |
+| `cpu_type` | `string` | No | Processor model that it sees. x86-64-v2-AES if left out. host is the fastest, and ties it to this kind of processor |
+| `uefi` | `boolean` | No | true starts it with UEFI, which Windows 11 needs |
+| `secure_boot` | `boolean` | No | true starts only signed systems. It needs uefi |
+| `tpm` | `boolean` | No | true adds a TPM 2.0, which Windows 11 needs |
+| `cloud_init` | `object` | No | Sets up the system at its first start. Only images with cloud-init know this |
+| `guest_agent` | `boolean` | No | true if the QEMU guest agent is in the system, or will be |
+| `start_at_boot` | `boolean` | No | Whether it starts together with the node. false if left out |
+| `start` | `boolean` | No | true starts it right away. false if left out |
+| `tags` | `string[]` | No | Tags |
+| `pool` | `string` | No | Pool to put it into, from pools.list |
+| `description` | `string` | No | Notes |
+
+<AccordionGroup>
+<Accordion title="cloud_init full type">
+
+```text
+{
+  user?: string,
+  password?: string,
+  ssh_keys?: string[],
+  ipv4?: dhcp | string,
+  gateway4?: string,
+  ipv6?: auto | dhcp | string,
+  gateway6?: string,
+  dns_servers?: (string | string)[],
+  search_domain?: string,
+  upgrade_packages?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getCommandResult
+
+`vms.getCommandResult`
+
+Reads what became of a program that vms.runCommand did not see the end of. The end can only be read once.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.vms.getCommandResult({ vmid: 101, pid: 1412 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `pid` | `number` | Yes | pid from vms.runCommand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `pid` | `number \| string \| null` | No | — |
+| `finished` | `boolean \| number \| string \| null` | No | — |
+| `exit_code` | `number \| string \| null` | No | — |
+| `output` | `string \| number \| null` | No | — |
+| `cut_off` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getGuestInfo
+
+`vms.getGuestInfo`
+
+Reads the system in a running virtual machine: its name, its version and how full its file systems are. It needs the QEMU guest agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.vms.getGuestInfo({ vmid: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `hostname` | `string \| number \| null` | No | — |
+| `system` | `string \| number \| null` | No | — |
+| `system_id` | `string \| number \| null` | No | — |
+| `version` | `string \| number \| null` | No | — |
+| `kernel` | `string \| number \| null` | No | — |
+| `machine` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `filesystems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filesystems full type">
+
+```text
+{
+  mount_path?: string | number | null,
+  type?: string | number | null,
+  total_bytes?: number | string | null,
+  used_bytes?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reset
+
+`vms.reset`
+
+Presses the reset button of a virtual machine, so what it has not saved is lost. guests.reboot is the gentle way.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.vms.reset({ vmid: 900101, guest_name: 'web1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## resume
+
+`vms.resume`
+
+Lets a paused virtual machine go on.
+
+**Risk:** `write`
+
+```ts
+await corsair.proxmox.api.vms.resume({ vmid: 900101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## runCommand
+
+`vms.runCommand`
+
+Runs a program in a virtual machine AS ITS ADMINISTRATOR (root), and waits up to 10 seconds for the end. When the answer is not clear, it may still run, so look before you send it again. It can change or delete everything there. It needs the QEMU guest agent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.vms.runCommand({
+	vmid: 900101,
+	guest_name: 'web1',
+	command: ['df', '-h'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
+| `command` | `string[]` | Yes | The program and each of its arguments on its own. For pipes and the like, use a shell: ["/bin/sh", "-c", "df -h \| head"] |
+| `input` | `string` | No | Text that the program reads from its input |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `pid` | `number \| string` | Yes | — |
+| `finished` | `boolean \| number \| string \| null` | No | — |
+| `exit_code` | `number \| string \| null` | No | — |
+| `error_output` | `string \| number \| null` | No | — |
+| `cut_off` | `boolean \| number \| string \| null` | No | — |
+| `output` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setCdrom
+
+`vms.setCdrom`
+
+Puts an ISO image into the CD drive of a virtual machine, or takes it out. A machine without a drive gets one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.vms.setCdrom({ vmid: 900101, guest_name: 'web1', iso: 'local:iso/debian-13.iso' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
+| `iso` | `string \| null` | Yes | ISO image, from storages.listContent with kind iso. null takes the present one out |
+| `slot` | `string` | No | Drive, from guests.getConfig. The first one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `slot` | `string \| number \| null` | No | — |
+| `iso` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `waits_for_restart` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## setCloudInit
+
+`vms.setCloudInit`
+
+Changes the user, the password, the SSH keys and the address that cloud-init sets up in a virtual machine at its next start. ANY CHANGE makes the machine new for cloud-init, so it also gets OTHER SSH HOST KEYS then, and installs all updates unless upgrade_packages is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.vms.setCloudInit({
+	vmid: 900101,
+	guest_name: 'web1',
+	user: 'kim',
+	drive_storage: 'local-lvm',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
+| `user` | `string \| null` | No | Name to sign in with. null goes back to the usual one of the image |
+| `password` | `string` | No | Password of this user. Keys are safer |
+| `ssh_keys` | `string[]` | No | Public SSH keys of those who may sign in, in the place of the present ones. An empty list takes them away |
+| `ipv4` | `dhcp \| string` | No | dhcp, or an address such as 192.168.1.50/24. All four values about addresses take the place of the present ones together |
+| `gateway4` | `string` | No | Gateway for ipv4 |
+| `ipv6` | `auto \| dhcp \| string` | No | auto, dhcp or an address such as 2001:db8::50/64 |
+| `gateway6` | `string` | No | Gateway for ipv6 |
+| `dns_servers` | `(string \| string)[]` | No | Name servers, in the place of the present ones. An empty list goes back to those of the node |
+| `search_domain` | `string \| null` | No | Domain for short names |
+| `upgrade_packages` | `boolean` | No | Whether the system installs its updates at the first start |
+| `drive_storage` | `string` | No | Storage for the drive that hands all this over, for a virtual machine that has none yet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `waits_for_restart` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## suspend
+
+`vms.suspend`
+
+Pauses a virtual machine, so nobody can reach it. to_disk saves its memory and switches it off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.vms.suspend({ vmid: 900101, guest_name: 'web1', to_disk: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
+| `to_disk` | `boolean` | No | true saves the memory to a disk and switches the machine off. false only pauses it, also if left out |
+| `storage` | `string` | No | Storage for the memory, with to_disk |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+

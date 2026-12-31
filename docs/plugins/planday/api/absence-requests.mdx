@@ -1,0 +1,333 @@
+---
+title: "Planday API: Absence Requests"
+sidebarTitle: "Absence Requests"
+description: "Planday API reference for Absence Requests: 5 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`absenceRequests.approve`
+
+Approve an absence request. existingShifts says what happens to the employee's shifts in that period: NoAction keeps them, Delete deletes them, ChangeShiftType changes them. coverShifts says whether open shifts are made to cover for them. notify true tells the employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.absenceRequests.approve({
+	id: 1201,
+	existingShifts: { action: 'NoAction' },
+	coverShifts: { action: 'DoNotCreate' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Absence request id |
+| `reason` | `string \| null` | No | Reason |
+| `notify` | `boolean \| null` | No | true sends the employee a notification |
+| `existingShifts` | `object` | Yes | — |
+| `coverShifts` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="existingShifts full type">
+
+```text
+{
+  action: NoAction | Delete | ChangeShiftType,
+  change?: {
+    shiftTypeId?: string | number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="coverShifts full type">
+
+```text
+{
+  action: DoNotCreate | CreateOpen
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`absenceRequests.create`
+
+Submit an absence request for an employee. Get the values from absenceRequests.getDraft first. status in the reply says whether it still waits or is approved already.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.absenceRequests.create({
+	absencePeriod: { start: '2027-03-01', end: '2027-03-05' },
+	registrations: [{
+		date: '2027-03-01',
+		account: {
+			id: 3301,
+			costs: [{
+				value: 1,
+				unit: { type: 'Days' },
+			}],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note` | `string \| null` | No | — |
+| `absenceType` | `Vacation \| Absence \| Flextime \| Accrued \| null` | No | — |
+| `absencePeriod` | `object` | Yes | — |
+| `registrations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="absencePeriod full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="registrations full type">
+
+```text
+{
+  date: string,
+  account?: {
+    id?: string | number | null,
+    costs?: {
+      value: number,
+      unit?: {
+        type?: string | null
+      } | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deny
+
+`absenceRequests.deny`
+
+Deny an absence request that is pending. notify true tells the employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.absenceRequests.deny({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Absence request id |
+| `reason` | `string \| null` | No | Reason |
+| `notify` | `boolean \| null` | No | true sends the employee a notification |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getDraft
+
+`absenceRequests.getDraft`
+
+Get a draft of an absence request, with the days and hours filled in. Pass its values to absenceRequests.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceRequests.getDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | Start date of the requesting absence (inclusive) |
+| `endDate` | `string` | No | End date of the requesting absence (inclusive) |
+| `accountId` | `string \| number` | No | Absence account that should be used |
+| `absenceType` | `Vacation \| Absence \| Flextime \| Accrued` | No | Which absence type should be taken into account. If not specified then accountId is used |
+| `employeeId` | `string \| number` | No | From which employee to generate the draft |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  absenceRequest?: {
+    note?: string | number | null,
+    absenceType?: string | number | null,
+    absencePeriod?: {
+      start?: string | number | null,
+      end?: string | number | null
+    } | null,
+    registrations?: {
+      date?: string | number | null,
+      account?: {
+        id?: string | number | null,
+        costs?: {
+          value?: number | string | null,
+          unit?: {
+            type?: string | number | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null
+  } | null,
+  accounts?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    validityPeriod?: {
+      start?: string | number | null,
+      end?: string | number | null
+    } | null,
+    balance?: {
+      before?: {
+        value?: number | string | null,
+        unit?: {
+          type?: string | number | null
+        } | null
+      }[] | null,
+      after?: {
+        value?: number | string | null,
+        unit?: {
+          type?: string | number | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`absenceRequests.list`
+
+List absence requests, or filter by employee, status, period or change date.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Limit` | `number` | No | — |
+| `Offset` | `number` | No | — |
+| `employeeId` | `string \| number` | No | Employee id |
+| `status` | `(Submitted \| Declined \| Approved \| Cancelled)[]` | No | Absence request status Allowed values: Submitted, Declined, Approved, Cancelled. |
+| `startDate` | `string` | No | Fetch requests for time off ending on this date or later. |
+| `endDate` | `string` | No | Fetch requests for time off starting on this date or earlier. |
+| `modifiedFrom` | `string` | No | Fetch requests created or modified at or after the given portal local date (inclusive). |
+| `modifiedTo` | `string` | No | Fetch requests created or modified at or before the given portal local date (inclusive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  note?: string | number | null,
+  absencePeriod?: {
+    start?: string | number | null,
+    end?: string | number | null
+  } | null,
+  status?: string | number | null,
+  requestedAccounts?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    cost?: {
+      value?: number | string | null,
+      unit?: {
+        type?: string | number | null
+      } | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

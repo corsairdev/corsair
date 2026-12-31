@@ -1,0 +1,355 @@
+---
+title: "RescueTime API: Alerts"
+sidebarTitle: "Alerts"
+description: "RescueTime API reference for Alerts: 7 `rescuetime.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alerts.create`
+
+Create an alert that tells you in the RescueTime app when you spent a set time on something. It blocks nothing and sends no email: use alerts.createBlocking for that.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.alerts.create({
+	body: {
+		alert: {
+			taxonomy_id: 4,
+			taxon_id: 2,
+			amount: 0.5,
+			is_blocking: 0,
+			via_client: true,
+			via_email: false,
+			message: '30 min of distractions',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alert: {
+    taxonomy_id: number,
+    taxon_id: number,
+    amount: number,
+    schedule_id?: number,
+    is_blocking: 0,
+    via_client?: boolean,
+    via_email: false,
+    message?: string,
+    display_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createBlocking
+
+`alerts.createBlocking`
+
+Create an alert that blocks distracting apps and sites, or emails you, each time you reach the limit. RescueTime documents no call that ends such a block early.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.alerts.createBlocking({
+	body: {
+		alert: {
+			taxonomy_id: 4,
+			taxon_id: 2,
+			amount: 0.5,
+			is_blocking: 30,
+			via_client: true,
+			via_email: false,
+			message: '30 min of distractions',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alert: {
+    taxonomy_id: number,
+    taxon_id: number,
+    amount: number,
+    schedule_id?: number,
+    is_blocking?: number,
+    via_client?: boolean,
+    via_email?: boolean,
+    message?: string,
+    display_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`alerts.list`
+
+List your alerts. Alerts that belong to a goal are not included.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.alerts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTriggered
+
+`alerts.listTriggered`
+
+List the alerts that went off lately, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.alerts.listTriggered({ alert_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `number` | No | Only this alert. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`alerts.remove`
+
+Delete an alert.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.alerts.remove({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Alert ID, from alerts.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`alerts.update`
+
+Change an alert, or switch its blocking or email off. If the alert blocks or sends email, a new limit, target or schedule needs alerts.updateBlocking: this call checks the alert first and refuses.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.alerts.update({
+	id: 123,
+	body: {
+		alert: { amount: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Alert ID, from alerts.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alert: {
+    taxonomy_id?: number,
+    taxon_id?: number,
+    amount?: number,
+    schedule_id?: number,
+    is_blocking?: 0,
+    via_client?: boolean,
+    via_email?: false,
+    message?: string,
+    display_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateBlocking
+
+`alerts.updateBlocking`
+
+Change an alert so that it blocks distracting apps and sites, or emails you, each time you reach the limit. RescueTime documents no call that ends such a block early.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.alerts.updateBlocking({
+	id: 123,
+	body: {
+		alert: { is_blocking: -1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Alert ID, from alerts.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alert: {
+    taxonomy_id?: number,
+    taxon_id?: number,
+    amount?: number,
+    schedule_id?: number,
+    is_blocking?: number,
+    via_client?: boolean,
+    via_email?: boolean,
+    message?: string,
+    display_name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

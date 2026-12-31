@@ -1,5 +1,5 @@
 import type { PexelsEndpoints } from '..';
-import { call, segment } from './call';
+import { call, segment, withId } from './call';
 import {
 	PexelsEndpointInputSchemas as Inputs,
 	PexelsEndpointOutputSchemas as Outputs,
@@ -58,7 +58,7 @@ export const listMedia: PexelsEndpoints['collectionsListMedia'] = (
 			input: Inputs.collectionsListMedia,
 			output: Outputs.collectionsListMedia,
 		},
-		input,
+		withId('collectionId', input),
 		({ collectionId, ...paging }) => ({
 			method: 'GET',
 			path: `/v1/collections/${segment(collectionId)}`,

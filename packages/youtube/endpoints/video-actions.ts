@@ -42,24 +42,6 @@ export const getRating: YoutubeEndpoints['videoActionsGetRating'] = async (
 		},
 	});
 
-	// Persist rating info per video in the videos store
-	if (response.items && ctx.db.videos) {
-		for (const item of response.items) {
-			if (!item.videoId) continue;
-			try {
-				await ctx.db.videos.upsertByEntityId(item.videoId, {
-					...item,
-					id: item.videoId,
-				});
-			} catch (error) {
-				console.warn(
-					'[youtube] Failed to save video rating to database:',
-					error,
-				);
-			}
-		}
-	}
-
 	await logEventFromContext(
 		ctx,
 		'youtube.videoActions.getRating',
@@ -75,8 +57,8 @@ export const reportAbuse: YoutubeEndpoints['videoActionsReportAbuse'] = async (
 ) => {
 	await makeYoutubeRequest<void>('/videos/reportAbuse', ctx.key, {
 		method: 'POST',
-		query: { videoId: input.videoId },
 		body: {
+			videoId: input.videoId,
 			reasonId: input.reasonId,
 			...(input.secondaryReasonId && {
 				secondaryReasonId: input.secondaryReasonId,
@@ -142,21 +124,6 @@ export const updateThumbnail: YoutubeEndpoints['videoActionsUpdateThumbnail'] =
 			mediaType: thumbnailContentType,
 			upload: true,
 		});
-
-		// Reflect the updated thumbnail URL in the videos store
-		if (ctx.db.videos) {
-			try {
-				await ctx.db.videos.upsertByEntityId(input.videoId, {
-					...response,
-					id: input.videoId,
-				});
-			} catch (error) {
-				console.warn(
-					'[youtube] Failed to update video thumbnail in database:',
-					error,
-				);
-			}
-		}
 
 		await logEventFromContext(
 			ctx,

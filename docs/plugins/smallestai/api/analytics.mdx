@@ -1,0 +1,736 @@
+---
+title: "Smallest AI API: Analytics"
+sidebarTitle: "Analytics"
+description: "Smallest AI API reference for Analytics: 12 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAgents
+
+`analytics.getAgents`
+
+Compares agents by calls, answers and length.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getAgents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+| `campaignId` | `string` | No | Only this campaign, from campaigns.list |
+| `callType` | `inbound \| outbound` | No | inbound: people called you, outbound: you called them |
+| `dateFrom` | `string` | No | From this time on |
+| `dateTo` | `string` | No | Up to this time |
+| `sortBy` | `totalCalls \| pickupRate \| avgDuration` | No | What to sort by |
+| `sortOrder` | `asc \| desc` | No | desc gives the biggest or newest first |
+| `limit` | `number` | No | Records to give, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgId?: string | number | null,
+  agents?: {
+    agentId?: string | number | null,
+    totalCalls?: number | string | null,
+    answeredCalls?: number | string | null,
+    pickupRate?: number | string | null,
+    avgDuration?: number | string | null,
+    totalCost?: number | string | null
+  }[] | null,
+  period?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttempts
+
+`analytics.getAttempts`
+
+Shows how many people answer at the first, second and third try.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getAttempts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+| `campaignId` | `string` | No | Only this campaign, from campaigns.list |
+| `callType` | `inbound \| outbound` | No | inbound: people called you, outbound: you called them |
+| `dateFrom` | `string` | No | From this time on |
+| `dateTo` | `string` | No | Up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgId?: string | number | null,
+  cohorts?: {
+    attemptNumber?: number | string | null,
+    totalCalls?: number | string | null,
+    answeredCalls?: number | string | null,
+    pickupRate?: number | string | null,
+    cumulativeAnswered?: number | string | null,
+    cumulativeRate?: number | string | null,
+    marginalGain?: number | string | null
+  }[] | null,
+  totalUniqueNumbers?: number | string | null,
+  maxAttemptsSeen?: number | string | null,
+  avgAttemptsToPickup?: number | string | null,
+  period?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBusyMinutes
+
+`analytics.getBusyMinutes`
+
+Tells how many calls ran at once in each minute of a day.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getBusyMinutes({ date: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | Day |
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+| `includeAgents` | `boolean` | No | true also counts for each agent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | number | null,
+  dataPoints?: {
+    minute?: string | number | null,
+    concurrentCalls?: number | string | null
+  }[] | null,
+  peakConcurrent?: number | string | null,
+  avgConcurrent?: number | string | null,
+  totalMinutes?: number | string | null,
+  byAgent?: {
+    agentId?: string | number | null,
+    peakConcurrent?: number | string | null,
+    avgConcurrent?: number | string | null,
+    totalCalls?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCredits
+
+`analytics.getCredits`
+
+Gives the credits spent on each day.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getCredits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateFrom` | `string` | No | From this time on |
+| `dateTo` | `string` | No | Up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dateRange?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  dayWiseCredits?: {
+    date?: string | number | null,
+    credits?: number | string | null
+  }[] | null,
+  totalCredits?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDay
+
+`analytics.getDay`
+
+Sums up the calls of one day, with those going on now.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getDay({ date: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | Day |
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | number | null,
+  totalCalls?: number | string | null,
+  answeredCalls?: number | string | null,
+  unansweredCalls?: number | string | null,
+  failedCalls?: number | string | null,
+  pickupRate?: number | string | null,
+  inProgressCalls?: number | string | null,
+  inQueueCalls?: number | string | null,
+  totalDurationMs?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDurations
+
+`analytics.getDurations`
+
+Tells how long calls take.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getDurations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+| `campaignId` | `string` | No | Only this campaign, from campaigns.list |
+| `callType` | `inbound \| outbound` | No | inbound: people called you, outbound: you called them |
+| `dateFrom` | `string` | No | From this time on |
+| `dateTo` | `string` | No | Up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgId?: string | number | null,
+  avgDurationMs?: number | string | null,
+  medianDurationMs?: number | string | null,
+  p90DurationMs?: number | string | null,
+  p95DurationMs?: number | string | null,
+  shortCallsPercent?: number | string | null,
+  longCallsPercent?: number | string | null,
+  totalCalls?: number | string | null,
+  totalDurationMs?: number | string | null,
+  period?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHours
+
+`analytics.getHours`
+
+Shows at which hour of the day people answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getHours({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+| `campaignId` | `string` | No | Only this campaign, from campaigns.list |
+| `callType` | `inbound \| outbound` | No | inbound: people called you, outbound: you called them |
+| `dateFrom` | `string` | No | From this time on |
+| `dateTo` | `string` | No | Up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgId?: string | number | null,
+  hours?: {
+    hour?: number | string | null,
+    totalCalls?: number | string | null,
+    answeredCalls?: number | string | null,
+    pickupRate?: number | string | null,
+    totalDurationMs?: number | string | null,
+    avgDurationMs?: number | string | null
+  }[] | null,
+  period?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNumbers
+
+`analytics.getNumbers`
+
+Compares your numbers by how often people answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getNumbers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+| `campaignId` | `string` | No | Only this campaign, from campaigns.list |
+| `callType` | `inbound \| outbound` | No | inbound: people called you, outbound: you called them |
+| `dateFrom` | `string` | No | From this time on |
+| `dateTo` | `string` | No | Up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgId?: string | number | null,
+  numbers?: {
+    phoneNumber?: string | number | null,
+    totalCalls?: number | string | null,
+    answeredCalls?: number | string | null,
+    pickupRate?: number | string | null,
+    lastActiveDate?: string | number | null
+  }[] | null,
+  period?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOutcomes
+
+`analytics.getOutcomes`
+
+Counts how calls ended for each day, with totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getOutcomes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+| `campaignId` | `string` | No | Only this campaign, from campaigns.list |
+| `callType` | `inbound \| outbound` | No | inbound: people called you, outbound: you called them |
+| `dateFrom` | `string` | No | From this time on |
+| `dateTo` | `string` | No | Up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgId?: string | number | null,
+  dataPoints?: {
+    date?: string | number | null,
+    answered?: number | string | null,
+    noAnswer?: number | string | null,
+    failed?: number | string | null,
+    cancelled?: number | string | null,
+    total?: number | string | null
+  }[] | null,
+  totals?: {
+    answered?: number | string | null,
+    noAnswer?: number | string | null,
+    failed?: number | string | null,
+    cancelled?: number | string | null,
+    total?: number | string | null
+  } | null,
+  period?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`analytics.getSummary`
+
+Gives the key numbers of your calls, compared with the time before.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+| `campaignId` | `string` | No | Only this campaign, from campaigns.list |
+| `callType` | `inbound \| outbound` | No | inbound: people called you, outbound: you called them |
+| `dateFrom` | `string` | No | From this time on |
+| `dateTo` | `string` | No | Up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgId?: string | number | null,
+  totalCalls?: {
+    current?: number | string | null,
+    previous?: number | string | null,
+    percentChange?: number | string | null
+  } | null,
+  pickupRate?: {
+    current?: number | string | null,
+    previous?: number | string | null,
+    percentChange?: number | string | null
+  } | null,
+  avgDurationMs?: {
+    current?: number | string | null,
+    previous?: number | string | null,
+    percentChange?: number | string | null
+  } | null,
+  medianDurationMs?: number | string | null,
+  totalDurationMs?: {
+    current?: number | string | null,
+    previous?: number | string | null,
+    percentChange?: number | string | null
+  } | null,
+  uniqueUsersReached?: {
+    current?: number | string | null,
+    previous?: number | string | null,
+    percentChange?: number | string | null
+  } | null,
+  totalCost?: {
+    current?: number | string | null,
+    previous?: number | string | null,
+    percentChange?: number | string | null
+  } | null,
+  period?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  previousPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVolume
+
+`analytics.getVolume`
+
+Counts calls for each day by how they ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+| `campaignId` | `string` | No | Only this campaign, from campaigns.list |
+| `callType` | `inbound \| outbound` | No | inbound: people called you, outbound: you called them |
+| `dateFrom` | `string` | No | From this time on |
+| `dateTo` | `string` | No | Up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgId?: string | number | null,
+  dataPoints?: {
+    date?: string | number | null,
+    totalCalls?: number | string | null,
+    answeredCalls?: number | string | null,
+    noAnswerCalls?: number | string | null,
+    failedCalls?: number | string | null,
+    cancelledCalls?: number | string | null,
+    totalDurationMs?: number | string | null
+  }[] | null,
+  period?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWeeks
+
+`analytics.getWeeks`
+
+Compares weeks by calls, answers and length.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.analytics.getWeeks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string[]` | No | Only these agents, from agents.list |
+| `campaignId` | `string` | No | Only this campaign, from campaigns.list |
+| `callType` | `inbound \| outbound` | No | inbound: people called you, outbound: you called them |
+| `dateFrom` | `string` | No | From this time on |
+| `dateTo` | `string` | No | Up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgId?: string | number | null,
+  weeks?: {
+    weekStart?: string | number | null,
+    totalCalls?: number | string | null,
+    answeredCalls?: number | string | null,
+    pickupRate?: number | string | null,
+    avgDuration?: number | string | null,
+    medianDuration?: number | string | null,
+    p90Duration?: number | string | null,
+    shortCallsPercent?: number | string | null,
+    longCallsPercent?: number | string | null
+  }[] | null,
+  period?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

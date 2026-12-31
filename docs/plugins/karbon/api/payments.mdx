@@ -1,0 +1,288 @@
+---
+title: "Karbon API: Payments"
+sidebarTitle: "Payments"
+description: "Karbon API reference for Payments: 5 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createManual
+
+`payments.createManual`
+
+Record a payment you received outside Karbon against an invoice. No money moves, but the invoice counts as paid by that amount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.payments.createManual({
+	body: {
+		InvoiceKey: '6hRzW3nKpQ8s',
+		PaymentMethod: 'Bank Transfer',
+		PaymentDate: '2026-05-30',
+		TotalAmount: 2200,
+		Reference: 'EFT from Example Business Pty Ltd - KIN-1057',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  InvoiceKey: string,
+  PaymentMethod: string,
+  PaymentDate: string,
+  TotalAmount: number,
+  Reference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `InvoiceKey` | `string \| null` | No | — |
+| `PaymentMethod` | `string \| null` | No | — |
+| `PaymentDate` | `string \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `Reference` | `string \| null \| null` | No | — |
+| `PaymentProcessingKey` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`payments.get`
+
+Get one payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.payments.get({ PaymentKey: '72dVb4dTRkH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaymentKey` | `string \| number` | Yes | The unique key of the payment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Client` | `object \| null` | No | — |
+| `KarbonPayment` | `object \| null` | No | — |
+| `PaymentKey` | `string` | Yes | — |
+| `PaymentReference` | `string \| null` | No | — |
+| `PaymentType` | `string \| null` | No | — |
+| `PaymentDate` | `string \| null` | No | — |
+| `GrossAmount` | `number \| string \| null` | No | — |
+| `CreditAmount` | `number \| string \| null` | No | — |
+| `PaymentMethod` | `string \| null` | No | — |
+| `ClientKey` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Client full type">
+
+```text
+{
+  ClientKey?: string | null,
+  ClientType?: string | null,
+  Name?: string | null,
+  AddressLine?: string | null,
+  City?: string | null,
+  StateProvinceCounty?: string | null,
+  ZipCode?: string | null,
+  Country?: string | null,
+  EmailAddress?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="KarbonPayment full type">
+
+```text
+{
+  CardType?: string | null,
+  CardCountry?: string | null,
+  CardFunding?: string | null,
+  PayoutStatus?: string | null,
+  BasePaymentAmount?: number | string | null,
+  SurchargeAmount?: number | string | null,
+  SurchargeTaxAmount?: number | string | null,
+  KarbonFeeAmount?: number | string | null,
+  KarbonFeeTaxAmount?: number | string | null,
+  NetAmount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+List payments with their method, amount and unused credit. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.payments.list({ orderBy: 'PaymentDate desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 100. |
+| `orderBy` | `PaymentDate \| PaymentDate desc \| PaymentReference \| PaymentReference desc \| GrossAmount \| GrossAmount desc` | No | Property to sort by. Add " desc" for newest or highest first. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.nextLink` | `string \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.count` | `number \| string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Client?: {
+    ClientKey?: string | null,
+    ClientType?: string | null,
+    Name?: string | null,
+    AddressLine?: string | null,
+    City?: string | null,
+    StateProvinceCounty?: string | null,
+    ZipCode?: string | null,
+    Country?: string | null,
+    EmailAddress?: string | null
+  } | null,
+  KarbonPayment?: {
+    CardType?: string | null,
+    CardCountry?: string | null,
+    CardFunding?: string | null,
+    PayoutStatus?: string | null,
+    BasePaymentAmount?: number | string | null,
+    SurchargeAmount?: number | string | null,
+    SurchargeTaxAmount?: number | string | null,
+    KarbonFeeAmount?: number | string | null,
+    KarbonFeeTaxAmount?: number | string | null,
+    NetAmount?: number | string | null
+  } | null,
+  PaymentKey?: string | null,
+  PaymentReference?: string | null,
+  PaymentType?: string | null,
+  PaymentDate?: string | null,
+  GrossAmount?: number | string | null,
+  CreditAmount?: number | string | null,
+  PaymentMethod?: string | null,
+  ClientKey?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeManual
+
+`payments.removeManual`
+
+Delete a manual payment without a trace. To keep a record of it, use payments.reverseManual.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.payments.removeManual({ ManualPaymentKey: '2Rz483jmtvzb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ManualPaymentKey` | `string \| number` | Yes | The Manual Payment key |
+
+
+
+**Output:** `null`
+
+
+---
+
+## reverseManual
+
+`payments.reverseManual`
+
+Reverse a manual payment. Both records stay in the list, and the invoice is owed again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.payments.reverseManual({
+	body: { PaymentKey: '8rWkT5cNv2Hb', ReversalDate: '2026-05-09T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  PaymentKey: string,
+  ReversalDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

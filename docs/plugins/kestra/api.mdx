@@ -1,0 +1,191 @@
+---
+title: "Kestra API reference"
+sidebarTitle: "API"
+description: "API reference for the Kestra plugin in Corsair: every `kestra.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Kestra has 82 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Concurrency Limits
+
+Reference: [Concurrency Limits](/plugins/kestra/api/concurrency-limits)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`concurrencyLimits.get`](/plugins/kestra/api/concurrency-limits#get) | `read` | Tells how many executions of a flow with such a limit run now. |
+| [`concurrencyLimits.list`](/plugins/kestra/api/concurrency-limits#list) | `read` | Lists the flows with a limit on how many executions run at once, with how many run and wait now. |
+
+## Executions
+
+Reference: [Executions](/plugins/kestra/api/executions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`executions.cancelApproval`](/plugins/kestra/api/executions#cancelapproval) | `destructive` · irreversible | Withdraws an approval request without a decision. |
+| [`executions.changeStatus`](/plugins/kestra/api/executions#changestatus) | `destructive` | Gives an execution that ended another end status. |
+| [`executions.changeTaskStatus`](/plugins/kestra/api/executions#changetaskstatus) | `destructive` | Gives a task of an execution that ended another status, and runs the tasks after it. |
+| [`executions.checkInputs`](/plugins/kestra/api/executions#checkinputs) | `read` | Checks inputs against a flow without starting it, and lists the inputs it takes. |
+| [`executions.delete`](/plugins/kestra/api/executions#delete) | `destructive` · irreversible | Deletes an execution that ended, with its logs, metrics and files. |
+| [`executions.forceRun`](/plugins/kestra/api/executions#forcerun) | `destructive` | Runs an execution now that is scheduled, queued or paused, past limits on how many may run at once. |
+| [`executions.get`](/plugins/kestra/api/executions#get) | `read` | Gives one execution with the status of each task. |
+| [`executions.getAverageDuration`](/plugins/kestra/api/executions#getaverageduration) | `read` | Tells how long the recent executions of a flow took on average, in milliseconds. |
+| [`executions.interruptTask`](/plugins/kestra/api/executions#interrupttask) | `destructive` | Stops one running task and ends it as failed or cancelled. |
+| [`executions.kill`](/plugins/kestra/api/executions#kill) | `destructive` · irreversible | Stops an execution for good, in the middle of its tasks. |
+| [`executions.listLatest`](/plugins/kestra/api/executions#listlatest) | `read` | Gives the last execution of each named flow. |
+| [`executions.pause`](/plugins/kestra/api/executions#pause) | `destructive` | Pauses a running execution. |
+| [`executions.replay`](/plugins/kestra/api/executions#replay) | `destructive` | Starts a new execution from an old one, from the first task or from a chosen one. |
+| [`executions.reschedule`](/plugins/kestra/api/executions#reschedule) | `destructive` | Moves an execution that waits for its start date to another date. |
+| [`executions.restart`](/plugins/kestra/api/executions#restart) | `destructive` | Runs a failed execution again from the task that failed, as the same execution. |
+| [`executions.resume`](/plugins/kestra/api/executions#resume) | `destructive` | Lets a paused execution go on, with the inputs its pause asks for. |
+| [`executions.review`](/plugins/kestra/api/executions#review) | `destructive` · irreversible | Approves or denies an approval task in the name of this user. |
+| [`executions.search`](/plugins/kestra/api/executions#search) | `read` | Lists executions, newest first, with their status and inputs. |
+| [`executions.start`](/plugins/kestra/api/executions#start) | `destructive` | Starts a flow: all its tasks run with these inputs. |
+| [`executions.unqueue`](/plugins/kestra/api/executions#unqueue) | `destructive` | Takes an execution out of the queue and runs it, past the limit on how many may run at once. |
+| [`executions.updateLabels`](/plugins/kestra/api/executions#updatelabels) | `write` | Adds, changes or takes off labels of an execution that ended. |
+
+## Expressions
+
+Reference: [Expressions](/plugins/kestra/api/expressions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`expressions.listFilters`](/plugins/kestra/api/expressions#listfilters) | `read` | Lists the filters that expressions in a flow can use. |
+| [`expressions.listFunctions`](/plugins/kestra/api/expressions#listfunctions) | `read` | Lists the functions that expressions in a flow can call. |
+
+## Files
+
+Reference: [Files](/plugins/kestra/api/files)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`files.createFolder`](/plugins/kestra/api/files#createfolder) | `write` | Creates a folder in the files of a namespace. |
+| [`files.delete`](/plugins/kestra/api/files#delete) | `destructive` · irreversible | Deletes one file with its revisions. |
+| [`files.deleteFolder`](/plugins/kestra/api/files#deletefolder) | `destructive` · irreversible | Deletes a folder with everything in it. |
+| [`files.getInfo`](/plugins/kestra/api/files#getinfo) | `read` | Gives the size and times of a file or folder of a namespace. |
+| [`files.listFolder`](/plugins/kestra/api/files#listfolder) | `read` | Lists what is in a folder of the files of a namespace. |
+| [`files.listRevisions`](/plugins/kestra/api/files#listrevisions) | `read` | Lists the saved revisions of a file. |
+| [`files.move`](/plugins/kestra/api/files#move) | `destructive` | Moves or renames a file or folder. |
+| [`files.read`](/plugins/kestra/api/files#read) | `read` | Reads a file of a namespace. |
+| [`files.search`](/plugins/kestra/api/files#search) | `read` | Finds files of a namespace by text in their path. |
+| [`files.write`](/plugins/kestra/api/files#write) | `destructive` | Writes a file of a namespace, with folders that are missing. |
+
+## Flows
+
+Reference: [Flows](/plugins/kestra/api/flows)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`flows.create`](/plugins/kestra/api/flows#create) | `destructive` | Creates a flow from its source in YAML. |
+| [`flows.delete`](/plugins/kestra/api/flows#delete) | `destructive` | Deletes a flow and stops its triggers. |
+| [`flows.deleteRevisions`](/plugins/kestra/api/flows#deleterevisions) | `destructive` · irreversible | Deletes old revisions of a flow. |
+| [`flows.get`](/plugins/kestra/api/flows#get) | `read` | Gives a flow with its source in YAML. |
+| [`flows.listDependencies`](/plugins/kestra/api/flows#listdependencies) | `read` | Shows which flows a flow starts or waits for, and which ones depend on it. |
+| [`flows.listDeprecated`](/plugins/kestra/api/flows#listdeprecated) | `read` | Lists flows that use plugins or properties that will go away. |
+| [`flows.listNamespaceDependencies`](/plugins/kestra/api/flows#listnamespacedependencies) | `read` | Shows how the flows of a namespace depend on each other. |
+| [`flows.listRevisions`](/plugins/kestra/api/flows#listrevisions) | `read` | Lists the saved revisions of a flow. |
+| [`flows.restoreRevision`](/plugins/kestra/api/flows#restorerevision) | `destructive` | Saves the source of an older revision again as the newest one. |
+| [`flows.search`](/plugins/kestra/api/flows#search) | `read` | Lists flows with their labels, inputs, tasks and triggers. |
+| [`flows.searchSource`](/plugins/kestra/api/flows#searchsource) | `read` | Finds text in the source of flows and gives the lines. |
+| [`flows.setEnabled`](/plugins/kestra/api/flows#setenabled) | `destructive` | Switches a flow on or off, as a new revision. |
+| [`flows.update`](/plugins/kestra/api/flows#update) | `destructive` | Saves a new revision of a flow from its whole source. |
+| [`flows.validate`](/plugins/kestra/api/flows#validate) | `read` | Checks the source of flows without saving it. |
+
+## Key Values
+
+Reference: [Key Values](/plugins/kestra/api/key-values)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`keyValues.delete`](/plugins/kestra/api/key-values#delete) | `destructive` · irreversible | Deletes a key and its value. |
+| [`keyValues.get`](/plugins/kestra/api/key-values#get) | `read` | Gives the value of one key. |
+| [`keyValues.list`](/plugins/kestra/api/key-values#list) | `read` | Lists the keys of the key-value store, without their values. |
+| [`keyValues.listInherited`](/plugins/kestra/api/key-values#listinherited) | `read` | Lists the keys a namespace gets from the namespaces above it, without their values. |
+| [`keyValues.set`](/plugins/kestra/api/key-values#set) | `destructive` | Saves a value under a key, for flows to read. |
+
+## Logs
+
+Reference: [Logs](/plugins/kestra/api/logs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`logs.deleteForExecution`](/plugins/kestra/api/logs#deleteforexecution) | `destructive` · irreversible | Deletes the logs of an execution, or of one of its tasks. |
+| [`logs.deleteForFlow`](/plugins/kestra/api/logs#deleteforflow) | `destructive` · irreversible | Deletes the logs of every execution of a flow, or only those of one trigger. |
+| [`logs.listForExecution`](/plugins/kestra/api/logs#listforexecution) | `read` | Gives the logs of one execution, oldest first. |
+| [`logs.search`](/plugins/kestra/api/logs#search) | `read` | Searches the logs of all executions, newest first. |
+
+## Metrics
+
+Reference: [Metrics](/plugins/kestra/api/metrics)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`metrics.aggregate`](/plugins/kestra/api/metrics#aggregate) | `read` | Adds up a metric of a flow over time, per hour, day or longer, depending on the length of the time range. |
+| [`metrics.listForExecution`](/plugins/kestra/api/metrics#listforexecution) | `read` | Lists the metrics that the tasks of an execution reported. |
+| [`metrics.listNames`](/plugins/kestra/api/metrics#listnames) | `read` | Lists the names of the metrics a flow reports. |
+
+## Namespaces
+
+Reference: [Namespaces](/plugins/kestra/api/namespaces)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`namespaces.search`](/plugins/kestra/api/namespaces#search) | `read` | Lists the namespaces. |
+
+## Outputs
+
+Reference: [Outputs](/plugins/kestra/api/outputs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`outputs.downloadFile`](/plugins/kestra/api/outputs#downloadfile) | `read` | Downloads a file an execution made. |
+| [`outputs.get`](/plugins/kestra/api/outputs#get) | `read` | Gives the outputs of the flow for one execution. |
+| [`outputs.getTask`](/plugins/kestra/api/outputs#gettask) | `read` | Gives the outputs of one task of an execution. |
+| [`outputs.listTasks`](/plugins/kestra/api/outputs#listtasks) | `read` | Lists the tasks of an execution that gave outputs. |
+| [`outputs.previewFile`](/plugins/kestra/api/outputs#previewfile) | `read` | Shows the first rows or lines of a file an execution made. |
+
+## Plugins
+
+Reference: [Plugins](/plugins/kestra/api/plugins)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`plugins.get`](/plugins/kestra/api/plugins#get) | `read` | Gives the documentation of one type of task or trigger, with its properties and examples. |
+| [`plugins.list`](/plugins/kestra/api/plugins#list) | `read` | Lists the installed plugins with the types of tasks and triggers they add. |
+
+## Secrets
+
+Reference: [Secrets](/plugins/kestra/api/secrets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`secrets.list`](/plugins/kestra/api/secrets#list) | `read` | Lists the names of the secrets. |
+| [`secrets.listInherited`](/plugins/kestra/api/secrets#listinherited) | `read` | Lists the names of the secrets a namespace can use, per namespace they come from. |
+
+## Server
+
+Reference: [Server](/plugins/kestra/api/server)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`server.getInfo`](/plugins/kestra/api/server#getinfo) | `read` | Gives the version and edition of the server. |
+| [`server.getUsage`](/plugins/kestra/api/server#getusage) | `read` | Counts flows, triggers and executions. |
+
+## Triggers
+
+Reference: [Triggers](/plugins/kestra/api/triggers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`triggers.createBackfill`](/plugins/kestra/api/triggers#createbackfill) | `destructive` | Runs a schedule for past dates: one execution for every time it would have started. |
+| [`triggers.deleteBackfill`](/plugins/kestra/api/triggers#deletebackfill) | `destructive` | Ends the backfill of a trigger before it is through. |
+| [`triggers.listForFlow`](/plugins/kestra/api/triggers#listforflow) | `read` | Gives the state of the triggers of one flow, with a backfill that runs. |
+| [`triggers.pauseBackfill`](/plugins/kestra/api/triggers#pausebackfill) | `destructive` | Pauses the backfill of a trigger. |
+| [`triggers.restart`](/plugins/kestra/api/triggers#restart) | `destructive` | Resets a trigger that hangs. |
+| [`triggers.resumeBackfill`](/plugins/kestra/api/triggers#resumebackfill) | `destructive` | Lets a paused backfill go on. |
+| [`triggers.search`](/plugins/kestra/api/triggers#search) | `read` | Lists the triggers of flows, with when each runs next and whether it is on. |
+| [`triggers.setEnabled`](/plugins/kestra/api/triggers#setenabled) | `destructive` | Switches one trigger on or off, without a change to the flow. |
+| [`triggers.unlock`](/plugins/kestra/api/triggers#unlock) | `destructive` | Frees a trigger that still waits for an execution, so that it can start the next one. |

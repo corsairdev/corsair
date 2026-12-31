@@ -14,7 +14,6 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { MerriamWebsterDictReference } from './client';
-import { DEFAULT_MERRIAMWEBSTERDICT_REFERENCE } from './client';
 import { Words } from './endpoints';
 import type {
 	MerriamWebsterDictEndpointInputs,
@@ -32,9 +31,9 @@ export type MerriamWebsterDictPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	/**
-	 * Official product path: collegiate, sd2 (elementary), sd3 (intermediate),
-	 * sd4 (school). Keys are product-scoped.
-	 * https://www.dictionaryapi.com/api/v3/references/{reference}/json/{word}
+	 * The dictionary or thesaurus the key is for: collegiate, thesaurus,
+	 * learners, spanish, medical, sd2 (Elementary), sd3 (Intermediate), sd4
+	 * (School) or ithesaurus. Leave it out and the plugin finds it.
 	 */
 	reference?: MerriamWebsterDictReference;
 	hooks?: InternalMerriamWebsterDictPlugin['hooks'];
@@ -97,7 +96,7 @@ const merriamwebsterdictEndpointMeta = {
 	'words.get': {
 		riskLevel: 'read',
 		description:
-			'Look up a word in Merriam-Webster (collegiate / sd2 / sd3 / sd4), returning definitions, part of speech, pronunciation, etymology, and audio — or spelling suggestions when no entry matches',
+			"Look up a word in the Merriam-Webster dictionary or thesaurus the key is for, named in `dictionary`: Collegiate, Learner's, Medical, Elementary, Intermediate, School, Spanish-English, or the Collegiate or Intermediate Thesaurus. Returns short definitions, part of speech, pronunciation with audio, and where the dictionary has them etymology, synonyms and antonyms, or Spanish and English translations. Returns spelling suggestions when no entry matches.",
 	},
 } satisfies RequiredPluginEndpointMeta<
 	typeof merriamwebsterdictEndpointsNested
@@ -134,8 +133,6 @@ export function merriamwebsterdict<
 	const options = {
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
-		reference:
-			incomingOptions.reference ?? DEFAULT_MERRIAMWEBSTERDICT_REFERENCE,
 	};
 	return {
 		id: 'merriamwebsterdict',

@@ -4,6 +4,7 @@ import {
 	encryptDEK,
 	generateDEK,
 } from '../core/auth/encryption';
+import { tryGetCorsairInternal } from '../core/utils/corsair-instance';
 import type { RawWebhookRequest, WebhookResponse } from '../core/webhooks';
 import { processWebhook } from '../webhooks/index';
 import { setWebhookTenantLink } from '../webhooks/tenant-links';
@@ -114,6 +115,30 @@ function instance(
 const headers = { 'content-type': 'application/json' };
 
 describe('processWebhook on a multi-tenant instance', () => {
+	it('runs no account when the plugin cannot read whose delivery it is', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			await seed(database);
+			const seen: string[] = [];
+			const client = instance(database, seen);
+			tryGetCorsairInternal(client)!.plugins[0]!.pluginTenantWebhookMatcher =
+				() => {
+					throw new TypeError('no team');
+				};
+			const result = await processWebhook(client, headers, {});
+			expect(result.response).toMatchObject({
+				success: false,
+				statusCode: 500,
+			});
+			expect(seen).toEqual([]);
+			// A tenant named in the URL needs no lookup.
+			await processWebhook(client, headers, {}, { tenantId: 'tenant_a' });
+			expect(seen).toEqual(['tenant_a']);
+		} finally {
+			cleanup();
+		}
+	});
+
 	it('refuses ambiguous strict links unless a tenant identifies one receiver', async () => {
 		const { database, cleanup } = createTestDatabase();
 		try {

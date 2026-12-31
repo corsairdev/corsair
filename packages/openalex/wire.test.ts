@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
-import { openalex } from './index';
+import { z } from 'zod';
+import { openalex, openalexEndpointInputSchemas } from './index';
 
 const key = 'mock +/?&';
 const api = createCorsair({ plugins: [openalex({ key })] }).openalex.api;
@@ -448,4 +449,31 @@ it('awards.list sends the documented GET request', async () => {
 	});
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(init?.body).toBeUndefined();
+});
+
+it('asks only for the selected fields, always with the id', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+		Response.json({
+			id: 'https://openalex.org/W2741809807',
+			meta: { count: 0 },
+			results: [],
+		}),
+	);
+	await api.works.list({ search: 'sleep', select: 'title, doi' });
+	await api.works.get({ id: 'W2741809807', select: 'id,title' });
+	const selected = wire.mock.calls.map(([target]) =>
+		new URL(String(target)).searchParams.get('select'),
+	);
+	expect(selected).toEqual(['id,title,doi', 'id,title']);
+	await expect(api.works.list({ select: 'title&filter=x' })).rejects.toThrow(
+		/use field names with commas/,
+	);
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+
+it('takes select as plain text, so a form can offer it as a field', () => {
+	const input = z.toJSONSchema(openalexEndpointInputSchemas['works.list'], {
+		io: 'output',
+	});
+	expect(input.properties?.select).toMatchObject({ type: 'string' });
 });

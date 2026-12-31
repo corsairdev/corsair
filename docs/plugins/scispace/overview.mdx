@@ -1,0 +1,162 @@
+---
+title: "SciSpace plugin"
+sidebarTitle: "Overview"
+description: "Search research papers, hand research questions to the SciSpace agent for a cited answer with files, and keep the documents it reads."
+---
+
+Use **SciSpace** through Corsair: one client, typed API calls.
+
+Create an API key at [platform.scispace.com/api-keys](https://platform.scispace.com/api-keys). The API has its own prepaid balance, apart from a plan for the SciSpace app. A key reaches every file of its organisation, and it stops on the expiry date you chose for it.
+
+**What it costs.** SciSpace charges your balance $0.015 for each search and $0.001 to $1 for each run of a task, rarely more. `tasks.get` shows what a run cost. Reading tasks and working with files has no price on SciSpace's list.
+
+**How a task goes.** `tasks.create` answers at once with a task ID, and the agent works for minutes. Read `tasks.get` until the status is `completed`: the answer is in the `output` of the first run, with its citations and files. `incomplete` means that it ended early, and `stop_reason` says why. `tasks.followUp` asks for more in the same task.
+
+**Keep the task ID.** SciSpace has no list of tasks in its API. Without the ID, a task can only be found under Logs on platform.scispace.com.
+
+**Your own files.** Upload them with `files.upload` and name their path or ID in a `files` source. A task with only a `files` source searches no paper databases, so add a `papers` source for both. SciSpace itself replaces a file without asking when something is uploaded to its path. Here `files.upload` refuses a path that is taken, and `files.replace` is a separate operation.
+
+Check the cited papers before you rely on an answer. SciSpace's [content policy](https://platform.scispace.com/docs/content-policy) applies to what you ask for.
+
+[SciSpace API reference](https://platform.scispace.com/docs)
+
+**What you get:**
+
+- 13 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/scispace better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/scispace better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/scispace better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/scispace better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { scispace } from '@corsair-dev/scispace';
+
+export const corsair = createCorsair({
+	plugins: [
+		scispace({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the SciSpace credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+scispace({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'scispace',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find recent open-access papers**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.scispace.api.papers.search({
+	query: 'effects of microplastics on human health',
+	filters: {
+		year: { gte: 2022 },
+		is_open_access: true,
+	},
+	page_size: 10,
+});
+```
+
+
+**Ask for a cited answer**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.scispace.api.tasks.create({
+	input: { query: 'Does vitamin D lower depression scores in adults? Compare five randomised trials in a table.' },
+	sources: [{
+		type: 'papers',
+		databases: ['scispace', 'pubmed'],
+		filters: {
+			year: { gte: 2015 },
+		},
+		paper_count: 20,
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/scispace/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/scispace/api">
+    Every `scispace.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

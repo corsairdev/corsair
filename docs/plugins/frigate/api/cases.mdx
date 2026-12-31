@@ -1,0 +1,149 @@
+---
+title: "Frigate API: Cases"
+sidebarTitle: "Cases"
+description: "Frigate API reference for Cases: 4 `frigate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Frigate API reference](/plugins/frigate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cases.create`
+
+Makes a case.
+
+**Risk:** `write`
+
+```ts
+await corsair.frigate.api.cases.create({ name: 'Stolen bicycle' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | What it is about |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `case_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`cases.delete`
+
+Deletes a case. Its exports stay without one, or are deleted too with delete_exports true.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.frigate.api.cases.delete({ case_id: 'nftqukvj0zau', delete_exports: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `case_id` | `string` | Yes | Id of the case |
+| `delete_exports` | `boolean` | Yes | true also deletes all exports in it with their videos, false keeps them without a case |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`cases.list`
+
+Lists cases, which are folders for exports that belong together.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.cases.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cases` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cases full type">
+
+```text
+{
+  case_id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`cases.update`
+
+Changes the name or the description of a case. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.cases.update({ case_id: 'nftqukvj0zau', description: 'Night of 15 January' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `case_id` | `string` | Yes | Id of the case |
+| `name` | `string` | No | New name |
+| `description` | `string` | No | New description. An empty text takes it away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `case_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

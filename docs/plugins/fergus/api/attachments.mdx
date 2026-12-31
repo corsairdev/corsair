@@ -1,0 +1,234 @@
+---
+title: "Fergus API: Attachments"
+sidebarTitle: "Attachments"
+description: "Fergus API reference for Attachments: 4 `fergus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fergus API reference](/plugins/fergus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`attachments.delete`
+
+Delete a file.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fergus.api.attachments.delete({ id: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`attachments.download`
+
+Download a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.attachments.download({ id: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+List the files on a customer, job, site, enquiry, phase, form or certificate. The files of a job include those of its phases, forms and certificates.
+
+**Risk:** `read`
+
+```ts
+await corsair.fergus.api.attachments.list({ entityType: 'job', entityId: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Rows per page, 1 to 100. Default: 10. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `pageCursor` | `string` | No | paging.links.next of the page before. If that is an address, the pageCursor in it. |
+| `entityType` | `customer \| job \| site \| enquiry \| job_phase \| form \| certificate` | Yes | Entity type to list attachments for. A job list also includes attachments on the job's phases, forms and certificates. form and certificate are read-only (list + download only; upload and delete are not supported). |
+| `entityId` | `string \| number` | Yes | Entity ID to list attachments for |
+| `search` | `string` | No | Search by file name (partial match) |
+| `filterMimeType` | `string` | No | Filter by exact MIME type |
+| `filterCreatedAfter` | `string` | No | Filter files created after this date-time (ISO 8601) |
+| `filterCreatedBefore` | `string` | No | Filter files created before this date-time (ISO 8601) |
+| `filterCreatedById` | `string \| number` | No | Filter by the user ID who uploaded the file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  entityType?: string | number | null,
+  entityId?: string | number | null,
+  fileGuid?: string | number | null,
+  fileName?: string | number | null,
+  fileSize?: number | string | null,
+  mimeType?: string | number | null,
+  createdBy?: number | string | null,
+  createdAt?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | string | null,
+  pageCount?: number | string | null,
+  links?: {
+    self?: string | number | null,
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`attachments.upload`
+
+Add a file, up to 20 MB, to a customer, job, site, enquiry or phase.
+
+**Risk:** `write`
+
+```ts
+await corsair.fergus.api.attachments.upload({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	entityType: 'job',
+	entityId: 1042,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The file, up to 20 MB. |
+| `entityType` | `customer \| job \| site \| enquiry \| job_phase` | Yes | — |
+| `entityId` | `string \| number` | Yes | Id of the record. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  entityType?: string | number | null,
+  entityId?: string | number | null,
+  fileGuid?: string | number | null,
+  fileName?: string | number | null,
+  fileSize?: number | string | null,
+  mimeType?: string | number | null,
+  createdBy?: number | string | null,
+  createdAt?: string | number | null,
+  links?: {
+    href?: string | number | null,
+    rel?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

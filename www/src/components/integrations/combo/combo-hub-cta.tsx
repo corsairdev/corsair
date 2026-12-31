@@ -1,5 +1,3 @@
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
-
 import type { ComboData } from '@/lib/combo-types';
 import { hubWwwPluginsLoginUrl } from '@/lib/site-links';
 
@@ -26,7 +24,6 @@ export function ComboHubCta({ combo }: { combo: ComboData }) {
 					</div>
 					<span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 sm:px-7 sm:py-4 sm:text-base">
 						Get started
-						<ArrowRight size={18} weight="bold" aria-hidden />
 					</span>
 				</a>
 			</div>

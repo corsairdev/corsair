@@ -449,6 +449,20 @@ describe('PostHog writes with an OAuth token need an explicit project', () => {
 		expect(
 			isReadRequest('POST', '/api/environments/{project_id}/logs/query/'),
 		).toBe(true);
+		// Error tracking's two queries, but not its other POSTs.
+		for (const query of ['issue', 'issue_events'])
+			expect(
+				isReadRequest(
+					'POST',
+					`/api/projects/{project_id}/error_tracking/query/${query}/`,
+				),
+			).toBe(true);
+		expect(
+			isReadRequest(
+				'POST',
+				'/api/projects/{project_id}/error_tracking/issues/a/merge/',
+			),
+		).toBe(false);
 		expect(isReadRequest('POST', '/api/projects/{project_id}/insights/')).toBe(
 			false,
 		);

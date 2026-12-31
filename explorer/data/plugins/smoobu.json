@@ -1,0 +1,2358 @@
+{
+  "id": "smoobu",
+  "displayName": "Smoobu",
+  "description": "Run holiday rentals with Smoobu: read bookings, guests and messages, make, change and cancel bookings, check availability, set prices and minimum stays, and message guests.",
+  "npmPackageName": "@corsair-dev/smoobu",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 41,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "travel",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "api_secret"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "usr_live_abc123"
+      },
+      "api_secret": {
+        "required": true,
+        "label": "API secret"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "smoobu.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the Smoobu user behind this sign-in. The id is the customerId for availability.check.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isRealCustomer",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.addons.list",
+      "shortPath": "addons.list",
+      "description": "List the add-ons guests can book, such as towels. calculationType is 0 per booking, 1 per person, 2 per night, 3 per person and night. whereVisible is 1 for the booking tool, 2 for the guest app, otherwise both.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "addons",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, apartments?: (number | string)[] | null, amount?: number | string | null, usePercentage?: boolean | number | string | null, tax?: number | string | null, calculationType?: number | string | null, optional?: boolean | number | string | null, maxQuantity?: number | string | null, whereVisible?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.addons.listForApartment",
+      "shortPath": "addons.listForApartment",
+      "description": "List the add-ons of one apartment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "apartmentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Apartment id, from apartments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "addons",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, apartments?: (number | string)[] | null, amount?: number | string | null, usePercentage?: boolean | number | string | null, tax?: number | string | null, calculationType?: number | string | null, optional?: boolean | number | string | null, maxQuantity?: number | string | null, whereVisible?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.apartments.get",
+      "shortPath": "apartments.get",
+      "description": "Get one apartment with its address, rooms, equipment and price range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "apartmentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Apartment id, from apartments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ street?: string | number | null, zip?: string | number | null, city?: string | number | null, country?: string | number | null, latitude?: string | number | null, longitude?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rooms",
+            "optional": false,
+            "type": "{ maxOccupancy?: number | string | null, bedrooms?: number | string | null, bathrooms?: number | string | null, doubleBeds?: number | string | null, singleBeds?: number | string | null, sofaBeds?: number | string | null, couches?: number | string | null, childBeds?: number | string | null, queenSizeBeds?: number | string | null, kingSizeBeds?: number | string | null } | JsonValue[]"
+          },
+          {
+            "key": "equipments",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "{ minimal?: string | number | null, maximal?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.apartments.list",
+      "shortPath": "apartments.list",
+      "description": "List your apartments with their ids and names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "apartments",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.availability.check",
+      "shortPath": "availability.check",
+      "description": "Check which apartments are free for a stay and what it costs. For the others errorMessages says why not: 400 too many guests, 401 stay too short, 402 no arrival on that day, 403 too close to today, 404 too little time between bookings. It does not reserve anything.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "arrivalDate",
+            "optional": false,
+            "type": "string",
+            "description": "First night"
+          },
+          {
+            "key": "departureDate",
+            "optional": false,
+            "type": "string",
+            "description": "Day of departure"
+          },
+          {
+            "key": "apartments",
+            "optional": false,
+            "type": "number[]",
+            "description": "Apartment ids. An empty list checks all apartments"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Your Smoobu user id, the id in the reply of account.get"
+          },
+          {
+            "key": "guests",
+            "optional": true,
+            "type": "number",
+            "description": "Number of guests"
+          },
+          {
+            "key": "discountCode",
+            "optional": true,
+            "type": "string",
+            "description": "Discount code from the settings of the booking tool"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "availableApartments",
+            "optional": false,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "prices",
+            "optional": true,
+            "type": "Record<string, { price?: number | string | null, currency?: string | number | null }> | JsonValue[] | null"
+          },
+          {
+            "key": "errorMessages",
+            "optional": true,
+            "type": "Record<string, { errorCode?: number | string | null, message?: string | number | null, minimumLengthOfStay?: number | string | null, numberOfGuest?: number | string | null, leadTime?: number | string | null, minimumLengthBetweenBookings?: number | string | null, arrivalDays?: (string | number | number | string)[] | null }> | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.bookings.cancel",
+      "shortPath": "bookings.cancel",
+      "description": "Cancel a booking. It stays in Smoobu as a cancelled booking, and its dates open again. The account's automations may message the guest.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.bookings.create",
+      "shortPath": "bookings.create",
+      "description": "Make a booking. Smoobu closes the dates on the connected channels. The account's automations may message the guest. It is refused when the apartment is taken. Check with availability.check first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "arrivalDate",
+            "optional": false,
+            "type": "string",
+            "description": "First night"
+          },
+          {
+            "key": "departureDate",
+            "optional": false,
+            "type": "string",
+            "description": "Day of departure"
+          },
+          {
+            "key": "apartmentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Apartment id, from apartments.list"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Channel of the booking, one that the account has. Smoobu uses 70, Homepage, when it is left out. 13 is Direct booking"
+          },
+          {
+            "key": "arrivalTime",
+            "optional": true,
+            "type": "string",
+            "description": "Arrival time in 24 hours, such as 16:00"
+          },
+          {
+            "key": "departureTime",
+            "optional": true,
+            "type": "string",
+            "description": "Departure time in 24 hours, such as 10:00"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string",
+            "description": "First name of the guest"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string",
+            "description": "Last name of the guest"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the guest"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number of the guest"
+          },
+          {
+            "key": "notice",
+            "optional": true,
+            "type": "string",
+            "description": "Notes"
+          },
+          {
+            "key": "adults",
+            "optional": true,
+            "type": "number",
+            "description": "Number of adults"
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "number",
+            "description": "Number of children"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the guest, such as en, de or es"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number",
+            "description": "Total price"
+          },
+          {
+            "key": "priceStatus",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "1 when the price is paid, 0 when it is open"
+          },
+          {
+            "key": "prepayment",
+            "optional": true,
+            "type": "number",
+            "description": "Prepayment"
+          },
+          {
+            "key": "prepaymentStatus",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "1 when the prepayment is paid, 0 when it is open"
+          },
+          {
+            "key": "deposit",
+            "optional": true,
+            "type": "number",
+            "description": "Deposit"
+          },
+          {
+            "key": "depositStatus",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "1 when the deposit is paid, 0 when it is open"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ street?: string, postalCode?: string, location?: string }",
+            "description": "Address of the guest"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Country of the guest"
+          },
+          {
+            "key": "priceElements",
+            "optional": true,
+            "type": "{ type?: string, name: string, amount: number, quantity?: number | null, tax?: number | null, currencyCode: string, sortOrder?: number, priceIncludedInId?: string | number | null }[]",
+            "description": "Lines that make up the price"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.bookings.get",
+      "shortPath": "bookings.get",
+      "description": "Get one booking with its guest, times, notes and price.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "includePriceElements",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the lines of the price"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reference-id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "arrival",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "departure",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created-at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "apartment",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "{ id?: string | number | null, channel_id?: string | number | null, name?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "guest-name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "adults",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "check-in",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "check-out",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "notice",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "assistant-notice",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price-details",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "city-tax",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price-paid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commission-included",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "prepayment",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "prepayment-paid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deposit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "deposit-paid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "guest-app-url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is-blocked-booking",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "guestId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "related",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null }[] | null"
+          },
+          {
+            "key": "priceElements",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, name?: string | number | null, amount?: number | string | null, quantity?: number | string | null, tax?: number | string | null, currencyCode?: string | number | null, sortOrder?: number | string | null, priceIncludedInId?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.bookings.list",
+      "shortPath": "bookings.list",
+      "description": "List bookings, or filter by stay, arrival, departure, creation or change date, and by apartment. Cancelled bookings come only with showCancellation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "First day, for bookings with a stay in the range"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Last day of that range"
+          },
+          {
+            "key": "arrivalFrom",
+            "optional": true,
+            "type": "string",
+            "description": "First day, for bookings with an arrival in the range"
+          },
+          {
+            "key": "arrivalTo",
+            "optional": true,
+            "type": "string",
+            "description": "Last day of that range"
+          },
+          {
+            "key": "departureFrom",
+            "optional": true,
+            "type": "string",
+            "description": "First day, for bookings with a departure in the range"
+          },
+          {
+            "key": "departureTo",
+            "optional": true,
+            "type": "string",
+            "description": "Last day of that range"
+          },
+          {
+            "key": "created_from",
+            "optional": true,
+            "type": "string",
+            "description": "First day, for bookings made in the range"
+          },
+          {
+            "key": "created_to",
+            "optional": true,
+            "type": "string",
+            "description": "Last day of that range"
+          },
+          {
+            "key": "modifiedFrom",
+            "optional": true,
+            "type": "string",
+            "description": "First day, for bookings changed in the range"
+          },
+          {
+            "key": "modifiedTo",
+            "optional": true,
+            "type": "string",
+            "description": "Last day of that range"
+          },
+          {
+            "key": "apartmentId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only bookings of this apartment"
+          },
+          {
+            "key": "includeRelated",
+            "optional": true,
+            "type": "boolean",
+            "description": "With apartmentId, also bookings of the apartments grouped with it"
+          },
+          {
+            "key": "showCancellation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include cancelled bookings"
+          },
+          {
+            "key": "excludeBlocked",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out blocked periods"
+          },
+          {
+            "key": "includePriceElements",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the lines of each price"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. page_count in the reply says how many there are"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Bookings per page, up to 100. Smoobu gives 25 when it is left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "bookings",
+            "optional": false,
+            "type": "{ id?: string | number | null, reference-id?: string | number | null, type?: string | number | null, arrival?: string | number | null, departure?: string | number | null, created-at?: string | number | null, modified-at?: string | number | null, apartment?: { id?: string | number | null, name?: string | number | null } | JsonValue[] | null, channel?: { id?: string | number | null, name?: string | number | null } | JsonValue[] | null, guest-name?: string | number | null, email?: string | number | null, phone?: string | number | null, adults?: number | string | null, children?: number | string | null, check-in?: string | number | null, check-out?: string | number | null, notice?: string | number | null, price?: number | string | null, price-paid?: string | number | null, deposit?: number | string | null, deposit-paid?: string | number | null, language?: string | number | null, guest-app-url?: string | number | null, is-blocked-booking?: boolean | number | string | null, guestId?: string | number | null, related?: { id?: string | number | null, name?: string | number | null }[] | null, priceElements?: { id?: string | number | null, type?: string | number | null, name?: string | number | null, amount?: number | string | null, quantity?: number | string | null, tax?: number | string | null, currencyCode?: string | number | null, sortOrder?: number | string | null, priceIncludedInId?: string | number | null }[] | null, prepayment?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.bookings.listPlaceholders",
+      "shortPath": "bookings.listPlaceholders",
+      "description": "List all placeholders of a booking with their values, as message templates fill them in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "placeholders",
+            "optional": false,
+            "type": "{ key?: string | number | null, value?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.bookings.setPrice",
+      "shortPath": "bookings.setPrice",
+      "description": "Set the price, prepayment or deposit of a booking, or mark one as paid or open. Only what you send changes. The account's automations may message the guest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number",
+            "description": "Total price"
+          },
+          {
+            "key": "priceStatus",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "1 when the price is paid, 0 when it is open"
+          },
+          {
+            "key": "prepayment",
+            "optional": true,
+            "type": "number",
+            "description": "Prepayment"
+          },
+          {
+            "key": "prepaymentStatus",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "1 when the prepayment is paid, 0 when it is open"
+          },
+          {
+            "key": "deposit",
+            "optional": true,
+            "type": "number",
+            "description": "Deposit"
+          },
+          {
+            "key": "depositStatus",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "1 when the deposit is paid, 0 when it is open"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.bookings.update",
+      "shortPath": "bookings.update",
+      "description": "Change the times, notes, guest details or number of guests of a booking. Only what you send changes. This call has no field for the dates or the apartment. For prices use bookings.setPrice. The account's automations may message the guest.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "arrivalTime",
+            "optional": true,
+            "type": "string",
+            "description": "Arrival time in 24 hours, such as 16:00"
+          },
+          {
+            "key": "departureTime",
+            "optional": true,
+            "type": "string",
+            "description": "Departure time in 24 hours, such as 10:00"
+          },
+          {
+            "key": "guestName",
+            "optional": true,
+            "type": "string",
+            "description": "Full name of the guest"
+          },
+          {
+            "key": "guestEmail",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the guest"
+          },
+          {
+            "key": "guestPhone",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number of the guest"
+          },
+          {
+            "key": "notice",
+            "optional": true,
+            "type": "string",
+            "description": "Notes. An empty text clears them"
+          },
+          {
+            "key": "assistantNotice",
+            "optional": true,
+            "type": "string",
+            "description": "Instructions for the assistant. An empty text clears them"
+          },
+          {
+            "key": "adults",
+            "optional": true,
+            "type": "number",
+            "description": "Number of adults"
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "number",
+            "description": "Number of children"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the guest, such as en, de or es"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.guests.get",
+      "shortPath": "guests.get",
+      "description": "Get one guest with their contacts, address, notes and bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guestId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Guest id, the guestId of a booking"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "telephoneNumbers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ street?: string | number | null, postalCode?: string | number | null, city?: string | number | null, country?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "bookings",
+            "optional": true,
+            "type": "{ id?: string | number | null, reference-id?: string | number | null, type?: string | number | null, arrival?: string | number | null, departure?: string | number | null, created-at?: string | number | null, apartment?: { id?: string | number | null, name?: string | number | null } | JsonValue[] | null, channel?: { id?: string | number | null, name?: string | number | null } | JsonValue[] | null, guest-name?: string | number | null, email?: string | number | null, phone?: string | number | null, adults?: number | string | null, children?: number | string | null, check-in?: string | number | null, check-out?: string | number | null, notice?: string | number | null, price?: number | string | null, price-paid?: string | number | null, deposit?: number | string | null, deposit-paid?: string | number | null, language?: string | number | null, guest-app-url?: string | number | null, is-blocked-booking?: boolean | number | string | null, guestId?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.guests.list",
+      "shortPath": "guests.list",
+      "description": "List guests with their contacts and bookings, or search them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Words to search for"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. pageCount in the reply says how many there are"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Guests per page, up to 100"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "guests",
+            "optional": false,
+            "type": "{ id?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, companyName?: string | number | null, emails?: (string | number)[] | null, telephoneNumbers?: (string | number)[] | null, address?: { street?: string | number | null, postalCode?: string | number | null, city?: string | number | null, country?: string | number | null } | JsonValue[] | null, notes?: string | number | null, bookings?: { id?: string | number | null, reference-id?: string | number | null, type?: string | number | null, arrival?: string | number | null, departure?: string | number | null, created-at?: string | number | null, apartment?: { id?: string | number | null, name?: string | number | null } | JsonValue[] | null, channel?: { id?: string | number | null, name?: string | number | null } | JsonValue[] | null, guest-name?: string | number | null, email?: string | number | null, phone?: string | number | null, adults?: number | string | null, children?: number | string | null, check-in?: string | number | null, check-out?: string | number | null, notice?: string | number | null, price?: number | string | null, price-paid?: string | number | null, deposit?: number | string | null, deposit-paid?: string | number | null, language?: string | number | null, guest-app-url?: string | number | null, is-blocked-booking?: boolean | number | string | null, guestId?: string | number | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List the messages of a booking. type 1 came in, type 2 was sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. page_count in the reply says how many there are"
+          },
+          {
+            "key": "onlyRelatedToGuest",
+            "optional": true,
+            "type": "boolean",
+            "description": "true leaves out messages that only the host sees, false returns all"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ id?: string | number | null, subject?: string | number | null, message?: string | number | null, messageHtml?: string | number | null, type?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.messages.listThreads",
+      "shortPath": "messages.listThreads",
+      "description": "List conversations with guests, each with its latest message, and the number of unread messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. page_count in the reply says how many there are"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Threads per page"
+          },
+          {
+            "key": "apartments",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only threads of these apartments"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_threads",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unread_messages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "threads",
+            "optional": false,
+            "type": "{ booking?: { id?: string | number | null, guest_name?: string | number | null } | JsonValue[] | null, apartment?: { id?: string | number | null, name?: string | number | null } | JsonValue[] | null, latest_message?: { id?: string | number | null, subject?: string | number | null, text_content?: string | number | null, html_content?: string | number | null, created_at?: string | number | null } | JsonValue[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.messages.sendToGuest",
+      "shortPath": "messages.sendToGuest",
+      "description": "Send a message to the guest of a booking.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject"
+          },
+          {
+            "key": "messageBody",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the message, plain or HTML"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.messages.sendToHost",
+      "shortPath": "messages.sendToHost",
+      "description": "Send a message to the host, the Smoobu user, in the conversation of a booking. internal true hides it from the guest, false shows it to them too.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject"
+          },
+          {
+            "key": "messageBody",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the message, plain or HTML"
+          },
+          {
+            "key": "internal",
+            "optional": false,
+            "type": "boolean",
+            "description": "true shows the message only to the host, false also to the guest"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.placeholders.create",
+      "shortPath": "placeholders.create",
+      "description": "Create a placeholder for message templates.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the placeholder, used in message templates"
+          },
+          {
+            "key": "defaultValue",
+            "optional": true,
+            "type": "string",
+            "description": "Text when there is no translation"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "1 | 2",
+            "description": "1 for one booking, 2 for one apartment. Leave it out for a placeholder that works everywhere"
+          },
+          {
+            "key": "foreignId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Id of that booking or apartment"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "{ id?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.placeholders.delete",
+      "shortPath": "placeholders.delete",
+      "description": "Delete one of your own placeholders. Check first that no message template uses it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customPlaceHolderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Custom placeholder id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.placeholders.get",
+      "shortPath": "placeholders.get",
+      "description": "Get one of your own placeholders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customPlaceHolderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Custom placeholder id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "defaultValue",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "foreignId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.placeholders.list",
+      "shortPath": "placeholders.list",
+      "description": "List your own placeholders for message templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customPlaceholders",
+            "optional": false,
+            "type": "{ id?: string | number | null, key?: string | number | null, defaultValue?: string | number | null, type?: JsonValue | null, foreignId?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.placeholders.update",
+      "shortPath": "placeholders.update",
+      "description": "Change a placeholder. Messages that use it show the new text to guests. Send type and foreignId again when it has them, because Smoobu does not say what happens to values left out.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customPlaceHolderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Custom placeholder id"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the placeholder, used in message templates"
+          },
+          {
+            "key": "defaultValue",
+            "optional": false,
+            "type": "string",
+            "description": "Text when there is no translation"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "1 | 2",
+            "description": "1 for one booking, 2 for one apartment. Leave it out for a placeholder that works everywhere"
+          },
+          {
+            "key": "foreignId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Id of that booking or apartment"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.placeholderTranslations.create",
+      "shortPath": "placeholderTranslations.create",
+      "description": "Add a translation of a placeholder. Messages in that language show it to guests.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customPlaceHolderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Custom placeholder id"
+          },
+          {
+            "key": "locale",
+            "optional": false,
+            "type": "string",
+            "description": "Language code, such as de, en, es, fr or it"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string",
+            "description": "Text in that language"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "{ id?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.placeholderTranslations.delete",
+      "shortPath": "placeholderTranslations.delete",
+      "description": "Delete a translation of a placeholder. Messages then show the default text.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customPlaceHolderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Custom placeholder id"
+          },
+          {
+            "key": "customPlaceHolderTranslationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Translation id, from placeholderTranslations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.placeholderTranslations.get",
+      "shortPath": "placeholderTranslations.get",
+      "description": "Get one translation of a placeholder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customPlaceHolderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Custom placeholder id"
+          },
+          {
+            "key": "customPlaceHolderTranslationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Translation id, from placeholderTranslations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.placeholderTranslations.list",
+      "shortPath": "placeholderTranslations.list",
+      "description": "List the translations of a placeholder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customPlaceHolderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Custom placeholder id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "translations",
+            "optional": false,
+            "type": "{ id?: string | number | null, locale?: string | number | null, value?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.placeholderTranslations.update",
+      "shortPath": "placeholderTranslations.update",
+      "description": "Change a translation of a placeholder. Messages in that language show the new text to guests.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customPlaceHolderId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Custom placeholder id"
+          },
+          {
+            "key": "customPlaceHolderTranslationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Translation id, from placeholderTranslations.list"
+          },
+          {
+            "key": "locale",
+            "optional": false,
+            "type": "string",
+            "description": "Language code, such as de, en, es, fr or it"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string",
+            "description": "Text in that language"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.priceElements.create",
+      "shortPath": "priceElements.create",
+      "description": "Add a line, such as a fee or a discount, to the price of a booking. It can change what the guest owes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "basePrice, cleaningFee, addon, longStayDiscount or coupon"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the line"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Total of the line, not a price per unit. A discount is negative"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number | null",
+            "description": "Quantity"
+          },
+          {
+            "key": "tax",
+            "optional": true,
+            "type": "number | null",
+            "description": "Tax rate in percent"
+          },
+          {
+            "key": "currencyCode",
+            "optional": false,
+            "type": "string",
+            "description": "Currency of the amount, such as EUR"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "number",
+            "description": "Place in the list, lowest first"
+          },
+          {
+            "key": "priceIncludedInId",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "Id of the price element whose amount already covers this one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "{ id?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.priceElements.delete",
+      "shortPath": "priceElements.delete",
+      "description": "Delete a line of the price of a booking. It can change what the guest owes.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "priceElementId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Price element id, from priceElements.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.priceElements.get",
+      "shortPath": "priceElements.get",
+      "description": "Get one line of the price of a booking.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "priceElementId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Price element id, from priceElements.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tax",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currencyCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "priceIncludedInId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.priceElements.list",
+      "shortPath": "priceElements.list",
+      "description": "List the lines that make up the price of a booking.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "priceElements",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, name?: string | number | null, amount?: number | string | null, quantity?: number | string | null, tax?: number | string | null, currencyCode?: string | number | null, sortOrder?: number | string | null, priceIncludedInId?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.priceElements.update",
+      "shortPath": "priceElements.update",
+      "description": "Change a line of the price of a booking. It can change what the guest owes. Send every value, because Smoobu does not say what happens to those left out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "priceElementId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Price element id, from priceElements.list"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "basePrice, cleaningFee, addon, longStayDiscount or coupon"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the line"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Total of the line, not a price per unit. A discount is negative"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number | null",
+            "description": "Quantity"
+          },
+          {
+            "key": "tax",
+            "optional": true,
+            "type": "number | null",
+            "description": "Tax rate in percent"
+          },
+          {
+            "key": "currencyCode",
+            "optional": false,
+            "type": "string",
+            "description": "Currency of the amount, such as EUR"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "number",
+            "description": "Place in the list, lowest first"
+          },
+          {
+            "key": "priceIncludedInId",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "Id of the price element whose amount already covers this one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.rates.list",
+      "shortPath": "rates.list",
+      "description": "List the price, minimum stay and free units of apartments for each day. available 0 means that the day is taken.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "First day"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string",
+            "description": "Last day"
+          },
+          {
+            "key": "apartments",
+            "optional": false,
+            "type": "number[]",
+            "description": "Apartment ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, Record<string, { price?: JsonValue | null, min_length_of_stay?: number | string | null, available?: number | string | null }>> | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.rates.update",
+      "shortPath": "rates.update",
+      "description": "Set the price or the minimum stay of apartments for days or ranges. It replaces the values of those days, and Smoobu passes them on to every channel with price sync. Smoobu does not say whether a price sent alone keeps the minimum stay, so read rates.list first and send both.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "apartments",
+            "optional": false,
+            "type": "number[]",
+            "description": "Apartment ids"
+          },
+          {
+            "key": "operations",
+            "optional": false,
+            "type": "{ dates: string[], daily_price?: number, min_length_of_stay?: number }[]",
+            "description": "What to set"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send all events of the account to an address: new, changed and cancelled bookings with guest details, prices, and notices of messages. Smoobu does not sign them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookUrl",
+            "optional": false,
+            "type": "string",
+            "description": "https address that gets the events, up to 2048 characters"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webhookUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook. Its address gets no more events.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook id, from webhooks.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "smoobu.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get one webhook. Its address is shown only as far as its host.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook id, from webhooks.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webhookUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the addresses that get the events of the account, each only as far as its host.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ id?: string | number | null, webhookUrl?: string | number | null, createdAt?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "smoobu.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Send the events of a webhook to another address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook id, from webhooks.list"
+          },
+          {
+            "key": "webhookUrl",
+            "optional": false,
+            "type": "string",
+            "description": "https address that gets the events, up to 2048 characters"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webhookUrl",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

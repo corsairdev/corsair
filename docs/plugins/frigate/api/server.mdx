@@ -1,0 +1,144 @@
+---
+title: "Frigate API: Server"
+sidebarTitle: "Server"
+description: "Frigate API reference for Server: 3 `frigate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Frigate API reference](/plugins/frigate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getLogs
+
+`server.getLogs`
+
+Reads the last lines of a log. Of an address only the host is shown. Passwords, keys and logins are shown as [hidden] where they can be recognised, so read a log before you pass it on.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.server.getLogs({ service: 'frigate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `frigate \| go2rtc \| nginx` | Yes | frigate is the program itself, go2rtc the part that talks to the cameras, nginx the web server |
+| `lines` | `number` | No | How many of the last lines to give, 100 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `lines` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## getStats
+
+`server.getStats`
+
+Reads how the server is doing: version, uptime, load, disk space, speed of the detectors, and how each camera runs. Start here when a camera seems to be down.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.server.getStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| number \| null` | No | — |
+| `latest_version` | `string \| number \| null` | No | — |
+| `uptime_seconds` | `number \| string \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+| `cpu_percent` | `number \| string \| null` | No | — |
+| `memory_percent` | `number \| string \| null` | No | — |
+| `detection_fps` | `number \| string \| null` | No | — |
+| `detectors` | `object[] \| null` | No | — |
+| `gpus` | `JsonValue[] \| null` | No | — |
+| `storage` | `object[] \| null` | No | — |
+| `cameras` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="detectors full type">
+
+```text
+{
+  name?: string | number | null,
+  inference_ms?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  path?: string | number | null,
+  total_mb?: number | string | null,
+  used_mb?: number | string | null,
+  free_mb?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cameras full type">
+
+```text
+{
+  name?: string | number | null,
+  online?: boolean | number | string | null,
+  fps?: number | string | null,
+  expected_fps?: number | string | null,
+  skipped_fps?: number | string | null,
+  detection_fps?: number | string | null,
+  connection_quality?: string | number | null,
+  reconnects_last_hour?: number | string | null,
+  stalls_last_hour?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restart
+
+`server.restart`
+
+Stops Frigate, and Docker starts it again. A container that is not set up to restart by itself STAYS OFF. For up to a minute nothing is recorded or detected. A camera, detection, recording, snapshots or sound that cameras.updateSettings switched off STAY OFF; its other changes are gone. It is refused while an export is being made.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.server.restart({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `restarting` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

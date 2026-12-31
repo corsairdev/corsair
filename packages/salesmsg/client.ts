@@ -6,6 +6,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { salesmsgDefinitions, salesmsgOperations } from './endpoints/manifest';
+import { requestGetWithBody } from './get-with-body';
 
 /**
  * Salesmsg's HTTP API (https://www.salesmessage.com/developers). Every route takes the account's bearer token in
@@ -171,11 +172,19 @@ export async function makeSalesmsgRequest(
 				? 0
 				: SALESMSG_RATE_LIMIT_CONFIG.maxRetries,
 		};
+		// The waits are withCappedRateLimitWaits' own, so each send is one attempt.
+		const once = { ...rateLimit, maxRetries: 0 };
 		return await withCappedRateLimitWaits(
 			() =>
-				request<unknown>(config, requestOptions, {
-					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
-				}),
+				options.method === 'GET' && options.body !== undefined
+					? // The one route with a body has no path or query fields.
+						requestGetWithBody(
+							`${base}${options.path}`,
+							config,
+							requestOptions,
+							once,
+						)
+					: request<unknown>(config, requestOptions, { rateLimitConfig: once }),
 			rateLimit,
 		);
 	} catch (error) {

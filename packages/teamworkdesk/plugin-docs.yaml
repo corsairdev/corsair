@@ -1,0 +1,527 @@
+displayName: Teamwork Desk
+domain: teamwork.com
+description: 'Answer customers in Teamwork Desk: tickets, replies, notes and drafts, customers and companies, tags,
+  canned responses, time, reminders, help docs, ratings, SLAs and ticket events.'
+category: support
+readmeAuthLine: 'In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. Choose
+  v2 as its type: a v1 key does not work here, and neither does a key from Teamwork.com projects. It needs an active
+  seat in Desk and works as you: it sees and changes what you can. The site is the first part of your address: acme
+  for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.'
+recommendedAuth: api_key
+connect:
+  fields:
+    site_name:
+      required: true
+      label: Site
+      placeholder: acme
+      example: acme
+    api_key:
+      required: true
+      label: API key
+  check:
+    op: users.getMe
+overviewNote: 'In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. Choose
+  v2 as its type: a v1 key does not work here, and neither does a key from Teamwork.com projects. It needs an active
+  seat in Desk and works as you: it sees and changes what you can. The site is the first part of your address: acme
+  for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.
+
+
+  Everything runs as the person who made the key, with their inboxes and permissions.
+
+
+  messages.reply sends an email to the customer. messages.addNote is only for your team, and messages.saveDraft
+  leaves a reply in the ticket for somebody to check and send. After a note the plugin looks at what Desk saved,
+  and stops with a warning when it is not a note.
+
+
+  Replies of an agent in Training Wheels can wait for a review before they go out.
+
+
+  Desk acts on changes by itself: triggers can answer, assign or close a ticket, an inbox can send an auto-reply
+  to a new ticket, and it can ask for a rating by email when a ticket is solved. triggers.list and inboxes.get show
+  what is set up.
+
+
+  Replies name other records by id and type. Ask for the records themselves with includes, such as customers or
+  users: they come under included. Lists give a page at a time, and pagination.hasMorePages says whether there is
+  more.
+
+
+  A filter is an object, such as {"state": "active"} or {"createdAt": {"$gte": "2026-12-01"}}. The operators are
+  $eq, $ne, $lt, $lte, $gt, $gte, $in, $nin, $contains, $and and $or.
+
+
+  Deleted tickets stay in the trash for 30 days. Archived tickets, which are solved or closed ones that nobody touched
+  for 120 days, cannot be changed any more and skip the trash. Desk takes 120 requests a minute.
+
+
+  For events, an administrator adds a webhook in the settings of Desk, with the address, the events and a Secret
+  Token. The same token goes into the webhook secret of this plugin: store it as webhook_signature for each account
+  that gets events. The webhookSecret option counts only for the default account. Desk signs what an event says,
+  but not its name, so read the record before you act on one.
+
+
+  [Teamwork Desk API reference](https://apidocs.teamwork.com/docs/desk)'
+examples:
+  read:
+    path: tickets.search
+    title: Find the open tickets about invoices
+    args:
+      search: invoice
+      statusIds:
+      - 1
+      orderBy: updatedAt
+      orderMode: desc
+  write:
+    path: messages.saveDraft
+    title: Leave a draft answer for an agent to check
+    args:
+      ticketId: 14427658
+      message: Hi Joe, your invoice for December is attached to your account page.
+apiExamples:
+  businessHours.list:
+    args: {}
+  businessHours.get:
+    args:
+      businessHoursId: 3092
+  cannedResponses.list:
+    args: {}
+  cannedResponses.create:
+    args:
+      name: Example
+      reply: example
+      shared: true
+      inboxId: 9760
+  cannedResponses.get:
+    args:
+      cannedResponseId: 91274
+  cannedResponses.update:
+    args:
+      cannedResponseId: 91274
+      reply: <p>Thanks for writing. We are looking into it.</p>
+  cannedResponses.delete:
+    args:
+      cannedResponseId: 91274
+  companies.list:
+    args: {}
+  companies.create:
+    args:
+      name: Example
+  companies.get:
+    args:
+      companyId: 40162
+  companies.update:
+    args:
+      companyId: 40162
+      website: https://example.com
+  companies.setTicketAccess:
+    args:
+      companyId: 40162
+      permission: own
+  companies.delete:
+    args:
+      companyId: 40162
+  customers.list:
+    args: {}
+  customers.create:
+    args:
+      email: joe@example.com
+  customers.createAndWelcome:
+    args:
+      email: joe@example.com
+  customers.get:
+    args:
+      customerId: 550214
+  customers.update:
+    args:
+      customerId: 550214
+      jobTitle: Head of Support
+  customers.setEmail:
+    args:
+      customerId: 550214
+      email: joe@example.com
+  customers.setCompany:
+    args:
+      customerId: 550214
+      companyId: 40162
+  customers.delete:
+    args:
+      customerId: 550214
+  customers.resendWelcome:
+    args:
+      customerId: 550214
+  customers.restore:
+    args:
+      customerId: 550214
+  customFields.listOptions:
+    args: {}
+  customFields.list:
+    args: {}
+  customFields.get:
+    args:
+      customFieldId: 12806
+  ratings.listOptions:
+    args: {}
+  ratings.list:
+    args: {}
+  ratings.get:
+    args:
+      ratingId: 117314
+  helpDocs.listCategories:
+    args: {}
+  helpDocs.createCategory:
+    args:
+      siteId: 5120
+      name: Example
+      displayOnDocHomepage: true
+  helpDocs.getCategory:
+    args:
+      categoryId: 61833
+  helpDocs.updateCategory:
+    args:
+      categoryId: 61833
+      displayOrder: 3
+  helpDocs.deleteCategory:
+    args:
+      categoryId: 61833
+  helpDocs.listSites:
+    args: {}
+  helpDocs.getSite:
+    args:
+      siteId: 5120
+  helpDocs.createArticle:
+    args:
+      siteId: 5120
+      title: Example
+      contents: example
+      categoryIds:
+      - 61833
+  helpDocs.getArticle:
+    args:
+      siteId: 5120
+      articleId: 83012
+  helpDocs.updateArticle:
+    args:
+      siteId: 5120
+      articleId: 83012
+      title: Reset your password
+  helpDocs.setArticleStatus:
+    args:
+      siteId: 5120
+      articleId: 83012
+      status: draft
+  helpDocs.deleteArticle:
+    args:
+      siteId: 5120
+      articleId: 83012
+  helpDocs.listArticles:
+    args: {}
+  inboxes.list:
+    args: {}
+  inboxes.get:
+    args:
+      inboxId: 9760
+  inboxes.getSyncStatus:
+    args:
+      inboxId: 9760
+  inboxes.getCounts:
+    args: {}
+  users.getMe:
+    args: {}
+  notifications.list:
+    args: {}
+  notifications.markAllRead:
+    args: {}
+  notifications.countUnread:
+    args: {}
+  scheduledReplies.list:
+    args: {}
+  scheduledReplies.get:
+    args:
+      scheduledReplyId: 64021
+  scheduledReplies.cancel:
+    args:
+      scheduledReplyId: 64021
+  customers.search:
+    args: {}
+  helpDocs.searchArticles:
+    args: {}
+  tickets.search:
+    args: {}
+  tickets.listShared:
+    args: {}
+  tickets.share:
+    args:
+      ticketId: 14427658
+      userId: 238860
+  slas.list:
+    args: {}
+  slas.get:
+    args:
+      slaId: 4471
+  slas.getBreachOfTicket:
+    args:
+      ticketId: 14427658
+  slas.checkTicket:
+    args:
+      ticketId: 14427658
+  views.list:
+    args: {}
+  views.get:
+    args:
+      viewId: 27415
+  views.listTickets:
+    args:
+      viewId: 27415
+      includes:
+      - customers
+      - users
+  views.getCounts:
+    args:
+      viewIds:
+      - 27415
+  spamRules.list:
+    args: {}
+  spamRules.create:
+    args:
+      term: spammer@example.com
+      type: blacklist
+  spamRules.delete:
+    args:
+      ruleId: 38114
+  insights.listSuggestedReplies:
+    args: {}
+  insights.getSuggestedReply:
+    args:
+      suggestedReplyId: 77120
+  tags.list:
+    args: {}
+  tags.create:
+    args:
+      name: Example
+  tags.get:
+    args:
+      tagId: 477463
+  tags.update:
+    args:
+      tagId: 477463
+      color: '#2f80ed'
+  tags.delete:
+    args:
+      tagId: 477463
+  tags.merge:
+    args:
+      name: Example
+      tagIds:
+      - 477463
+      - 477464
+  priorities.list:
+    args: {}
+  priorities.create:
+    args:
+      name: Example
+  priorities.get:
+    args:
+      priorityId: 50312
+  priorities.update:
+    args:
+      priorityId: 50312
+      displayOrder: 3
+  reminders.list:
+    args: {}
+  reminders.create:
+    args:
+      ticketId: 14427658
+      name: Example
+      notifyAt: '2026-12-15T09:00:00Z'
+  reminders.get:
+    args:
+      reminderId: 720118
+  reminders.update:
+    args:
+      reminderId: 720118
+      notifyAt: '2026-12-15T09:00:00Z'
+  reminders.delete:
+    args:
+      reminderId: 720118
+  tickets.list:
+    args:
+      includes:
+      - customers
+      - users
+  tickets.create:
+    args:
+      subject: Invoice for December
+      message: <p>Hi Joe, thanks for writing.</p>
+      inboxId: 9760
+      customerId: 550214
+  tickets.createAndEmail:
+    args:
+      subject: Invoice for December
+      message: <p>Hi Joe, thanks for writing.</p>
+      inboxId: 9760
+      customerId: 550214
+  tickets.markRead:
+    args:
+      ticketId: 14427658
+  tickets.markUnread:
+    args:
+      ticketId: 14427658
+  tickets.get:
+    args:
+      ticketId: 14427658
+      includes:
+      - customers
+      - users
+  tickets.update:
+    args:
+      ticketId: 14427658
+      addTagIds:
+      - 477463
+      removeTagIds:
+      - 477464
+      priorityId: 50312
+  tickets.assign:
+    args:
+      ticketId: 14427658
+      agentId: 238860
+  tickets.setStatus:
+    args:
+      ticketId: 14427658
+      statusId: 3
+  tickets.moveToInbox:
+    args:
+      ticketId: 14427658
+      inboxId: 9760
+  tickets.setCustomer:
+    args:
+      ticketId: 14427658
+      customerId: 550214
+  tickets.delete:
+    args:
+      ticketId: 14427658
+  tickets.downloadAllFiles:
+    args:
+      ticketId: 14427658
+  tickets.restore:
+    args:
+      ticketId: 14427658
+  tickets.getSignature:
+    args:
+      ticketId: 14427658
+  tickets.undoSend:
+    args:
+      ticketId: 14427658
+  tickets.listCopies:
+    args:
+      ticketId: 14427658
+  tickets.downloadFile:
+    args:
+      ticketId: 14427658
+      fileId: 7001
+  messages.list:
+    args:
+      ticketId: 14427658
+  messages.reply:
+    args:
+      ticketId: 14427658
+      message: <p>Hi Joe, thanks for writing.</p>
+  messages.addNote:
+    args:
+      ticketId: 14427658
+      message: <p>The customer called. Billing looks into invoice 1042.</p>
+  messages.saveDraft:
+    args:
+      ticketId: 14427658
+      message: <p>Hi Joe, thanks for writing.</p>
+  messages.update:
+    args:
+      ticketId: 14427658
+      messageId: 80054283
+      message: <p>Hi Joe, thanks for writing.</p>
+  messages.updateAndResend:
+    args:
+      ticketId: 14427658
+      messageId: 80054283
+      message: <p>Hi Joe, thanks for writing.</p>
+  messages.delete:
+    args:
+      ticketId: 14427658
+      messageId: 80054283
+  messages.deleteDraft:
+    args:
+      ticketId: 14427658
+  tickets.listActivities:
+    args: {}
+  sources.list:
+    args: {}
+  statuses.list:
+    args: {}
+  statuses.create:
+    args:
+      name: Example
+  statuses.get:
+    args:
+      statusId: 3
+  statuses.update:
+    args:
+      statusId: 3
+      displayOrder: 3
+  insights.listSummaries:
+    args: {}
+  insights.getSummary:
+    args:
+      summaryId: 93317
+  templates.list:
+    args: {}
+  templates.get:
+    args:
+      templateId: 19342
+  types.list:
+    args: {}
+  types.create:
+    args:
+      name: Example
+  types.get:
+    args:
+      typeId: 143616
+  types.update:
+    args:
+      typeId: 143616
+      displayOrder: 3
+  timelogs.list:
+    args: {}
+  timelogs.create:
+    args:
+      ticketId: 14427658
+      seconds: 25
+      date: '2026-12-15T09:00:00Z'
+      billable: true
+  timelogs.get:
+    args:
+      timelogId: 610233
+  timelogs.update:
+    args:
+      timelogId: 610233
+      seconds: 1800
+  timelogs.delete:
+    args:
+      timelogId: 610233
+  insights.listTrends:
+    args: {}
+  insights.getTrend:
+    args:
+      trendId: 8861
+  triggers.list:
+    args: {}
+  triggers.get:
+    args:
+      triggerId: 33180
+  users.list:
+    args: {}
+  users.get:
+    args:
+      userId: 238860
+  users.countReplies:
+    args:
+      userId: 238860

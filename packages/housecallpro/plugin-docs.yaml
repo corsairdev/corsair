@@ -12,7 +12,7 @@ connect:
 overviewNote: |
   An administrator on a [MAX plan](https://help.housecallpro.com/en/articles/8505035-api-overview) can create an API key for an authorized custom integration. Use the raw API key as `key`. Only verified integration partners can use `oauth_2` with the public scope and their registered callback URL. Save that URL as the integration’s `redirect_url` for refresh. Follow the [API terms](https://docs.housecallpro.com/docs/terms/api-terms). Get express permission before collecting personal information. Keep credentials private and avoid redistributing API access.
 
-  Begin with `company.get` and `customers.list`. Use the customer's service address when creating jobs. Page numbers start at 1. Pass filters such as employee IDs and job statuses as arrays. When scheduling a job, set `notify` and `notify_pro` explicitly. Confirm job state before retrying failed changes.
+  Begin with `company.get` and `customers.list`. Use the customer's service address when creating jobs. Page numbers start at 1. Pass filters such as employee IDs and job statuses as arrays. When scheduling a job, set `notify` and `notify_pro` explicitly. To write an estimate, use `estimates.create` with prices in cents, then `estimateOptions` and `estimateItems.bulkUpdate`. Housecall Pro's API has no field for the date of an estimate, so an estimate with a past date can't be entered through it. Confirm job state before retrying failed changes.
 
   For direct delivery, set `webhookCompanyId` to the expected company ID. Named tenants require a function that maps the selected tenant ID to its company ID. For named tenants a missing mapping or mismatch rejects the signed delivery before application hooks run. The default tenant checks the signature alone when you omit `webhookCompanyId`. Configure it explicitly to bind that receiver to one company, especially when companies share a signing secret.
 
@@ -119,6 +119,76 @@ apiExamples:
     args: {"job_id":"ref_123","body":{"content":"Inspection"}}
   jobNotes.delete:
     args: {"job_id":"ref_123","note_id":"ref_123"}
+  jobItems.bulkUpdate:
+    args: {"job_id":"ref_123","body":{"line_items":[{"id":"item_1","name":"Labor","quantity":2,"unit_price":9000,"kind":"labor"}],"append_line_items":true}}
+  jobItems.update:
+    args: {"job_id":"ref_123","id":"item_1","body":{"name":"Labor","quantity":2,"unit_price":9000,"kind":"labor"}}
+  jobItems.delete:
+    args: {"job_id":"ref_123","id":"item_1"}
+  jobMaterials.list:
+    args: {"job_id":"ref_123"}
+  jobMaterials.bulkUpdate:
+    args: {"job_id":"ref_123","body":{"job_input_materials":[{"uuid":"mat_1","name":"Wire","quantity":3}]}}
+  jobLinks.create:
+    args: {"job_id":"ref_123","body":{"title":"Permit","url":"https://example.com/permit"}}
+  jobAttachments.create:
+    args: {"job_id":"ref_123","file":{"base64":"aGk=","filename":"panel.jpg","contentType":"image/jpeg"}}
+  jobs.lock:
+    args: {"job_id":"ref_123"}
+  jobs.lockRange:
+    args: {"body":{"starting_at":"2030-04-01T00:00:00Z","ending_at":"2030-04-30T00:00:00Z","statuses":["completed"]}}
+  estimateLinks.create:
+    args: {"estimate_id":"ref_123","option_id":"ref_123","body":{"title":"Permit","url":"https://example.com/permit"}}
+  estimateAttachments.create:
+    args: {"estimate_id":"ref_123","option_id":"ref_123","file":{"base64":"aGk=","filename":"panel.jpg","contentType":"image/jpeg"}}
+  leads.convert:
+    args: {"id":"ref_123","body":{"type":"estimate"}}
+  checklists.list:
+    args: {"job_uuids":["job_1"],"page":1,"per_page":10}
+  invoices.preview:
+    args: {"uuid":"ref_123"}
+  pipeline.update:
+    args: {"body":{"resource_type":"lead","resource_id":"lea_1","status_id":"status_1"}}
+  company.updateAvailability:
+    args: {"body":{"availability_buffer_in_days":1,"daily_schedule_windows":[{"day_name":"monday","schedule_windows":[{"start_time":"08:00","end_time":"17:00"}]},{"day_name":"tuesday","schedule_windows":[{"start_time":"08:00","end_time":"17:00"}]},{"day_name":"wednesday","schedule_windows":[{"start_time":"08:00","end_time":"17:00"}]},{"day_name":"thursday","schedule_windows":[{"start_time":"08:00","end_time":"17:00"}]},{"day_name":"friday","schedule_windows":[{"start_time":"08:00","end_time":"17:00"}]},{"day_name":"saturday","schedule_windows":[]},{"day_name":"sunday","schedule_windows":[]}]}}
+  company.updateFranchise:
+    args: {"body":{"metadata":{"franchisee_identifier":"F-12"}}}
+  application.get:
+    args: {}
+  materials.create:
+    args: {"body":{"material_category_uuid":"cat_1","name":"Breaker","price":2500,"cost":1200}}
+  materials.update:
+    args: {"uuid":"mat_1","body":{"price":2600}}
+  materials.delete:
+    args: {"uuid":"mat_1"}
+  materialCategories.create:
+    args: {"body":{"name":"Electrical"}}
+  materialCategories.update:
+    args: {"uuid":"cat_1","body":{"name":"Panels"}}
+  materialCategories.delete:
+    args: {"uuid":"cat_1"}
+  priceForms.list:
+    args: {}
+  priceForms.get:
+    args: {"uuid":"form_1"}
+  priceForms.create:
+    args: {"body":{"name":"Fan install","fields_attributes":[{"name":"Ceiling height","kind":"single_select","options_attributes":[{"name":"Over 10 feet","price":5000}]}]}}
+  priceForms.update:
+    args: {"uuid":"form_1","body":{"taxable":true}}
+  priceForms.delete:
+    args: {"uuid":"form_1"}
+  estimates.create:
+    args: {"body":{"customer_id":"cus_1","address_id":"adr_1","note":"Panel upgrade","options":[{"name":"Panel upgrade","line_items":[{"name":"200 amp panel","quantity":1,"unit_price":250000}]}],"schedule":{"start_time":"2030-04-09T14:00:00Z","end_time":"2030-04-09T15:00:00Z","notify_customer":false}}}
+  estimateOptions.create:
+    args: {"estimate_id":"ref_123","body":{"name":"Panel and surge protection","line_items":[{"name":"Surge protector","quantity":1,"unit_price":30000}],"tax":{"taxable":true,"tax_rate":0.0825,"tax_name":"Sales Tax"}}}
+  estimateOptions.schedule:
+    args: {"estimate_id":"ref_123","option_id":"ref_123","body":{"start_time":"2030-04-09T14:00:00Z","end_time":"2030-04-09T15:00:00Z","notify":false,"notify_pro":false}}
+  estimateOptions.approve:
+    args: {"body":{"option_ids":["est_1"]}}
+  estimateOptions.decline:
+    args: {"body":{"option_ids":["est_1"]}}
+  estimateItems.bulkUpdate:
+    args: {"estimate_id":"ref_123","option_id":"ref_123","body":{"line_items":[{"id":"item_1","name":"200 amp panel","quantity":1,"unit_price":260000}]}}
   estimateNotes.create:
     args: {"estimate_id":"ref_123","option_id":"ref_123","body":{"content":"Inspection"}}
   estimateNotes.delete:

@@ -1,0 +1,831 @@
+{
+  "id": "openfoodfacts",
+  "displayName": "Open Food Facts",
+  "description": "Look up food products by barcode, search them by brand, category, ingredient or nutrition, and read their Nutri-Score, allergens and additives.",
+  "npmPackageName": "@corsair-dev/openfoodfacts",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Your email address",
+        "placeholder": "you@example.com",
+        "example": "fixture@corsair.dev"
+      }
+    },
+    "check": {
+      "op": "attributes.listWeights"
+    }
+  },
+  "api": [
+    {
+      "path": "openfoodfacts.api.attributes.list",
+      "shortPath": "attributes.list",
+      "description": "List the qualities a product is rated on, such as Nutri-Score, salt, additives or allergens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, lc_name?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "attribute_groups",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, attributes?: { id?: string | null, name?: string | null, setting_name?: string | null, setting_note?: string | null, default?: string | null, values?: string[] | null, title?: string | null, description_short?: string | null, match?: number | string | null, status?: string | null, grade?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openfoodfacts.api.attributes.listWeights",
+      "shortPath": "attributes.listWeights",
+      "description": "List how much a quality can count when products are ranked for one person, from not important to mandatory.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, lc_name?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "preferences",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, factor?: number | string | null, minimum_match?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openfoodfacts.api.countries.list",
+      "shortPath": "countries.list",
+      "description": "List the countries with their two-letter codes. An empty reply to text means that no name in the language of lc contains it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Only countries with this text in their name."
+          },
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string>"
+      }
+    },
+    {
+      "path": "openfoodfacts.api.nutrients.list",
+      "shortPath": "nutrients.list",
+      "description": "List the nutrients with their IDs, names and units. The IDs work in the nutrients filter of products.search, where weights are always in grams. unit is the one used on packs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country, such as fr. It changes the scores and panels for some products. Open Food Facts guesses it from the IP address without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nutrients",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, unit?: string | null, important?: boolean | null, display_in_edit_form?: boolean | null, nutrients?: { id: string, name?: string | null, unit?: string | null, important?: boolean | null, display_in_edit_form?: boolean | null, nutrients?: { id: string, name?: string | null, unit?: string | null, important?: boolean | null, display_in_edit_form?: boolean | null }[] | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openfoodfacts.api.panels.listSources",
+      "shortPath": "panels.listSources",
+      "description": "List the outside services that add their own panels to products.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, lc_name?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "external_sources",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, description?: string | null, icon_url?: string | null, knowledge_panel_url?: string | null, provider_name?: string | null, provider_website?: string | null, privacy_policy_url?: string | null, section?: string | null, section_title?: string | null, scope?: string | null, user_in_scope?: boolean | null, filters?: { categories?: string[] | null, countries?: string[] | null, languages?: string[] | null, product_types?: string[] | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openfoodfacts.api.products.get",
+      "shortPath": "products.get",
+      "description": "Read one product by its barcode: name, brand, ingredients, allergens, nutrition and scores. When you ask for allergens_tags, traces_tags or additives_tags, an empty or missing one means that none is recorded, not that there is none. A field you did not ask for is left out too. In nutrition, aggregated_set is for 100 g or 100 ml, with the unit at each amount. The input_sets are what was entered, each for the amount in its own per, which can be a serving. The source estimate means worked out from the ingredients. In nutriscore_score lower is better.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "barcode",
+            "optional": false,
+            "type": "string",
+            "description": "Digits of the barcode, such as 3017620422003."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields to return. The main facts without it. Use all for every stored field (large), and add attribute_groups or knowledge_panels for the texts the website shows. This reads version 3.6 of the API, where nutrition replaces nutriments."
+          },
+          {
+            "key": "product_type",
+            "optional": true,
+            "type": "food | beauty | petfood | product | all",
+            "description": "Set all to also find barcodes of beauty, pet food and other products, which are kept in sister databases. Only foods without it, so a barcode that is not found may be one of those. The sister databases get your contact address too."
+          },
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country, such as fr. It changes the scores and panels for some products. Open Food Facts guesses it from the IP address without it."
+          },
+          {
+            "key": "tags_lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language for the names of packaging parts."
+          },
+          {
+            "key": "knowledge_panels_included",
+            "optional": true,
+            "type": "string[]",
+            "description": "With the field knowledge_panels: only these panels, such as health_card or environment_card."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, lc_name?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "{ code?: string | null, product_name?: string | null, generic_name?: string | null, product_type?: string | null, brands?: string | null, brands_tags?: string[] | null, quantity?: string | null, product_quantity?: number | string | null, serving_size?: string | null, serving_quantity?: number | string | null, categories?: string | null, categories_tags?: string[] | null, labels?: string | null, labels_tags?: string[] | null, countries?: string | null, countries_tags?: string[] | null, stores?: string | null, stores_tags?: string[] | null, origins?: string | null, origins_tags?: string[] | null, ingredients_text?: string | null, ingredients?: { id?: string | null, text?: string | null, percent_estimate?: number | string | null, vegan?: string | null, vegetarian?: string | null, ingredients?: Record<string, any>[] | null }[] | null, ingredients_tags?: string[] | null, ingredients_analysis_tags?: string[] | null, allergens_tags?: string[] | null, traces_tags?: string[] | null, additives_tags?: string[] | null, additives_n?: number | string | null, nutriscore_grade?: string | null, nutriscore_score?: number | string | null, nutrition_grades?: string | null, nova_group?: number | string | null, environmental_score_grade?: string | null, environmental_score_score?: number | string | null, ecoscore_grade?: string | null, ecoscore_score?: number | string | null, nutrition?: { aggregated_set?: { per?: string | null, preparation?: string | null, nutrients?: Record<string, { value?: number | string | null, unit?: string | null, modifier?: string | null, source?: string | null }> | null } | null, input_sets?: Record<string, any>[] | null } | null, nutriments?: Record<string, number | string | null> | null, nutrient_levels?: Record<string, string> | null, packagings?: Record<string, any>[] | null, images?: Record<string, any> | null, image_url?: string | null, image_front_url?: string | null, url?: string | null, completeness?: number | string | null, created_t?: number | string | null, last_modified_t?: number | string | null, attribute_groups?: { id?: string | null, name?: string | null, attributes?: { id?: string | null, name?: string | null, setting_name?: string | null, setting_note?: string | null, default?: string | null, values?: string[] | null, title?: string | null, description_short?: string | null, match?: number | string | null, status?: string | null, grade?: string | null }[] | null }[] | null, knowledge_panels?: Record<string, { type?: string | null, level?: string | null, evaluation?: string | null, title_element?: { title?: string | null, subtitle?: string | null, grade?: string | null } | null, elements?: Record<string, any>[] | null, topics?: string[] | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openfoodfacts.api.products.search",
+      "shortPath": "products.search",
+      "description": "Search products by words in the name or brand, and by category, brand, label, country, ingredient, allergen, score or nutrition. It covers foods only, and only what people entered: a product without the information you filter by is missing from the results, unless you leave something out. An empty reply has a note with what to check.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for in the name, brand, category and origin. Every word has to match."
+          },
+          {
+            "key": "barcodes",
+            "optional": true,
+            "type": "string[]",
+            "description": "Up to 100 barcodes, to read several products in one call. Those that are not found are missing from the reply without an error, so compare."
+          },
+          {
+            "key": "categories_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a category, such as en:chocolates. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "brands_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a brand, such as ferrero. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "labels_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a label, such as en:organic. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "countries_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a country where it is sold, such as en:france. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "ingredients_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by an ingredient, such as en:palm-oil. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products whose ingredients nobody entered. It does not mean free from."
+          },
+          {
+            "key": "ingredients_analysis_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by en:vegan, en:vegetarian or en:palm-oil-free. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products whose ingredients nobody entered. It does not mean free from."
+          },
+          {
+            "key": "additives_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by an additive, such as en:e330. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products whose ingredients nobody entered. It does not mean free from."
+          },
+          {
+            "key": "allergens_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by an allergen, such as en:milk. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products whose allergens nobody entered. It does not mean free from."
+          },
+          {
+            "key": "traces_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a possible trace, such as en:nuts. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products whose traces nobody entered. It does not mean free from."
+          },
+          {
+            "key": "nutrition_grades_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a Nutri-Score letter, a to e. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "nova_groups_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a NOVA group of processing, 1 to 4. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "stores_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a shop, such as lidl. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "origins_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by where the ingredients come from, such as en:italy. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "manufacturing_places_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by where it was made. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "packaging_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a packaging term, such as en:glass. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "emb_codes_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by a packager code printed on the pack. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "states_tags",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by the state of the record, such as en:complete. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it."
+          },
+          {
+            "key": "nutrients",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Amounts for 100 g or 100 ml by nutrient ID, such as { \"sugars\": \"<5\", \"proteins\": \">=10\" }. Weights are in grams, also for salt and vitamins, energy-kj in kJ and energy-kcal in kcal. A nutrient ID that does not exist finds nothing."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields to return for each product. A short set without it. Open Food Facts asks to keep this small. This reads version 2 of the API, where nutrition is in nutriments: use the values that end in _100g (for 100 g or 100 ml) or _serving, in grams, kJ or kcal. A name with _unit is the unit that was typed in, not that of these values."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "popularity_key | product_name | last_modified_t | created_t | completeness | scans_n | unique_scans_n | nutriscore_score | nova_score | nothing",
+            "description": "Order. The most popular first without it. The scores put the best first, dates the newest. Dates in replies are in seconds since 1970."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Without an account Open Food Facts stops at page 10."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Products on a page, up to 100. 20 without it."
+          },
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "products",
+            "optional": false,
+            "type": "{ code?: string | null, product_name?: string | null, generic_name?: string | null, product_type?: string | null, brands?: string | null, brands_tags?: string[] | null, quantity?: string | null, product_quantity?: number | string | null, serving_size?: string | null, serving_quantity?: number | string | null, categories?: string | null, categories_tags?: string[] | null, labels?: string | null, labels_tags?: string[] | null, countries?: string | null, countries_tags?: string[] | null, stores?: string | null, stores_tags?: string[] | null, origins?: string | null, origins_tags?: string[] | null, ingredients_text?: string | null, ingredients?: { id?: string | null, text?: string | null, percent_estimate?: number | string | null, vegan?: string | null, vegetarian?: string | null, ingredients?: Record<string, any>[] | null }[] | null, ingredients_tags?: string[] | null, ingredients_analysis_tags?: string[] | null, allergens_tags?: string[] | null, traces_tags?: string[] | null, additives_tags?: string[] | null, additives_n?: number | string | null, nutriscore_grade?: string | null, nutriscore_score?: number | string | null, nutrition_grades?: string | null, nova_group?: number | string | null, environmental_score_grade?: string | null, environmental_score_score?: number | string | null, ecoscore_grade?: string | null, ecoscore_score?: number | string | null, nutrition?: { aggregated_set?: { per?: string | null, preparation?: string | null, nutrients?: Record<string, { value?: number | string | null, unit?: string | null, modifier?: string | null, source?: string | null }> | null } | null, input_sets?: Record<string, any>[] | null } | null, nutriments?: Record<string, number | string | null> | null, nutrient_levels?: Record<string, string> | null, packagings?: Record<string, any>[] | null, images?: Record<string, any> | null, image_url?: string | null, image_front_url?: string | null, url?: string | null, completeness?: number | string | null, created_t?: number | string | null, last_modified_t?: number | string | null, attribute_groups?: { id?: string | null, name?: string | null, attributes?: { id?: string | null, name?: string | null, setting_name?: string | null, setting_note?: string | null, default?: string | null, values?: string[] | null, title?: string | null, description_short?: string | null, match?: number | string | null, status?: string | null, grade?: string | null }[] | null }[] | null, knowledge_panels?: Record<string, { type?: string | null, level?: string | null, evaluation?: string | null, title_element?: { title?: string | null, subtitle?: string | null, grade?: string | null } | null, elements?: Record<string, any>[] | null, topics?: string[] | null }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openfoodfacts.api.tags.getPanels",
+      "shortPath": "tags.getPanels",
+      "description": "Read what Open Food Facts explains about one additive, category or packager code, such as what E330 is and whether it is vegan. A tag that does not exist gives the same reply as one without a text: no knowledge_panels. Check it with taxonomies.findTags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag_type",
+            "optional": false,
+            "type": "string",
+            "description": "Kind of tag, such as additives, categories or emb_codes."
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "Tag ID or name, such as e330 or en:yogurts."
+          },
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country, such as fr. It changes the scores and panels for some products. Open Food Facts guesses it from the IP address without it."
+          },
+          {
+            "key": "related_categories",
+            "optional": true,
+            "type": "boolean",
+            "description": "For a category: also list its parents and subcategories with their number of products."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, lc_name?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "tagtype",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tagid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "{ tagid?: string | null, tagtype?: string | null, knowledge_panels?: Record<string, { type?: string | null, level?: string | null, evaluation?: string | null, title_element?: { title?: string | null, subtitle?: string | null, grade?: string | null } | null, elements?: Record<string, any>[] | null, topics?: string[] | null }> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openfoodfacts.api.taxonomies.findTags",
+      "shortPath": "taxonomies.findTags",
+      "description": "Turn names in one language into the tag IDs that products.search takes, such as petits pois into en:garden-peas. exists_in_taxonomy false means that the list does not have the name, so the tag is only your text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "List to use, such as categories, labels, ingredients, additives, allergens, countries, packaging_shapes or packaging_materials."
+          },
+          {
+            "key": "names",
+            "optional": false,
+            "type": "string[]",
+            "description": "Names to look up, in the language of lc or with a prefix such as en:pineapple."
+          },
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, lc_name?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "canonical_tags_list",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "canonical_tags",
+            "optional": false,
+            "type": "{ tag?: string | null, exists_in_taxonomy?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openfoodfacts.api.taxonomies.suggest",
+      "shortPath": "taxonomies.suggest",
+      "description": "Find the names in one of the lists, such as categories or labels, that contain a text. A synonym counts too, so a name can come back that does not contain it: tart with lc fr finds Flammekueches, also called Tarte flambée. get_synonyms shows which one matched. It looks in the language of lc only, English without it: fraise finds nothing without lc fr.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "List to use, such as categories, labels, ingredients, additives, allergens, countries, packaging_shapes or packaging_materials."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Text to look for. Names that start with it come first."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[]",
+            "description": "For packaging: put first what products of these categories use."
+          },
+          {
+            "key": "shape",
+            "optional": true,
+            "type": "string",
+            "description": "For packaging_materials: put first what this shape is made of, such as en:bottle."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many names, up to 400. 25 without it."
+          },
+          {
+            "key": "get_synonyms",
+            "optional": true,
+            "type": "1",
+            "description": "Set 1 to also return the synonym that matched each name."
+          },
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country, such as fr. It changes the scores and panels for some products. Open Food Facts guesses it from the IP address without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, lc_name?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "suggestions",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "matched_synonyms",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openfoodfacts.api.taxonomies.translateTags",
+      "shortPath": "taxonomies.translateTags",
+      "description": "Turn tag IDs into names in one language, such as en:garden-peas into petits pois. A tag that the list does not have comes back as its own text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "string",
+            "description": "List to use, such as categories, labels, ingredients, additives, allergens, countries, packaging_shapes or packaging_materials."
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]",
+            "description": "Tag IDs, such as en:banana."
+          },
+          {
+            "key": "lc",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter language of names and texts, such as fr. English without it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, lc_name?: string | null } | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ message?: { id?: string | null, name?: string | null, lc_name?: string | null } | null, field?: { id?: string | null, value?: number | string | null } | null, impact?: { id?: string | null, name?: string | null, lc_name?: string | null } | null }[] | null"
+          },
+          {
+            "key": "local_tags_list",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

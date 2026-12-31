@@ -1,5 +1,36 @@
 displayName: Resend
 description: Send and schedule email, run broadcasts to segments, manage contacts, topics, templates, domains, webhooks and API keys, read received email and logs, and work agent inboxes.
+readmeAuthLine: "A Resend API key by default. Use `resend({ authType: 'managed' })` to let people sign in with Resend through Corsair Hub, or `resend({ authType: 'oauth_2' })` for your own Resend OAuth client."
+recommendedAuth: managed
+authInstructions:
+  managed: People sign in with Resend through Corsair Hub. There is no app to register, and Hub renews the token.
+  oauth_2: |-
+    Resend has no dashboard page for OAuth clients. Register one with a single request, using the redirect URL shown here:
+
+    ```bash
+    curl -X POST 'https://api.resend.com/oauth/register' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "client_name": "Your app",
+        "redirect_uris": ["https://auth.corsair.dev/oauth/callback"],
+        "grant_types": ["authorization_code", "refresh_token"],
+        "response_types": ["code"],
+        "token_endpoint_auth_method": "client_secret_basic",
+        "scope": "full_access"
+      }'
+    ```
+
+    Copy `client_id` and `client_secret` from the reply. Resend shows the secret only once.
+overviewNote: |
+  Three ways to connect:
+
+  - **`managed`**: people sign in with Resend through Corsair Hub. There is no app to register.
+  - **`oauth_2`**: the same sign-in with your own OAuth client, which you register with one request to Resend. The steps are under OAuth 2.0 below.
+  - **`api_key`** (the default): an [API key](https://resend.com/api-keys) with full access.
+
+  A sign-in asks for the `full_access` scope, because Resend's other scope only sends email. An access token lasts 15 minutes and is renewed for you. A sign-in ends after 60 days without use, and the person signs in again.
+
+  Webhooks work the same with all three: store the webhook's signing secret as `webhook_signature`.
 connect:
   check:
     op: usage.get

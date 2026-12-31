@@ -1,0 +1,107 @@
+---
+title: "Prefect API: Resources"
+sidebarTitle: "Resources"
+description: "Prefect API reference for Resources: 2 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`resources.list`
+
+Find resources that events name, such as flows, deployments and your own. next_page leads to more.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.resources.list({
+	body: { limit: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit?: number,
+  filter?: {
+    id?: (string | number)[] | null,
+    id_prefix?: string[] | null,
+    labels?: Record<string, string | string[]> | null,
+    exclude_id?: (string | number)[] | null,
+    exclude_id_prefix?: string[] | null,
+    occurred?: {
+      since?: string,
+      until?: string
+    },
+    limit?: number | null,
+    offset?: number | null,
+    order?: ASC | DESC,
+    scope?: {
+      account?: string | null,
+      workspace?: string[] | null
+    },
+    group_level?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resources` | `Record<string, string>[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_page` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## nextPage
+
+`resources.nextPage`
+
+Get the next page of resources.list. Pass next_page from the page before.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.resources.nextPage({ pageToken: 'eyJwYWdlIjoyfQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | Yes | next_page from the page before, as it is. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resources` | `Record<string, string>[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_page` | `string \| null \| null` | No | — |
+
+
+
+---
+

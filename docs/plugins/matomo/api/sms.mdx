@@ -1,0 +1,307 @@
+---
+title: "Matomo API: Sms"
+sidebarTitle: "Sms"
+description: "Matomo API reference for Sms: 11 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPhoneNumber
+
+`sms.addPhoneNumber`
+
+Add a phone number to your own user. Matomo sends it a text message with a code, which uses SMS credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.sms.addPhoneNumber({ phoneNumber: '+4915112345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | The number in international form, such as +4915112345678. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## canUsersManage
+
+`sms.canUsersManage`
+
+Find out whether users may set up their own SMS provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sms.canUsersManage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## disconnectProvider
+
+`sms.disconnectProvider`
+
+Delete the saved login of the SMS provider. Text messages stop until someone enters it again in Matomo.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.sms.disconnectProvider({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## getCredit
+
+`sms.getCredit`
+
+Get the credit that is left at the SMS provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sms.getCredit({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getProvider
+
+`sms.getProvider`
+
+Get the name of the SMS provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sms.getProvider({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## isConfigured
+
+`sms.isConfigured`
+
+Find out whether an SMS provider is set up.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sms.isConfigured({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## listPhoneNumbers
+
+`sms.listPhoneNumbers`
+
+List the phone numbers of your own user, and whether each is verified.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.sms.listPhoneNumbers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## removePhoneNumber
+
+`sms.removePhoneNumber`
+
+Remove a phone number from your own user. Scheduled reports and alerts stop going to it. Matomo answers the same when it has no such number.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.sms.removePhoneNumber({ phoneNumber: '+4915112345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | The number in international form, such as +4915112345678. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## resendCode
+
+`sms.resendCode`
+
+Send a new code by text message to a phone number that waits for verification, which uses SMS credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.sms.resendCode({ phoneNumber: '+4915112345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | The number in international form, such as +4915112345678. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## setUsersCanManage
+
+`sms.setUsersCanManage`
+
+Choose whether every user can set up an own SMS provider, or only super users. Needs a super user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.sms.setUsersCanManage({ delegatedManagement: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delegatedManagement` | `boolean` | Yes | true lets every user set up an own provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## verifyPhoneNumber
+
+`sms.verifyPhoneNumber`
+
+Verify a phone number of your own user with the code that was sent to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.sms.verifyPhoneNumber({ phoneNumber: '+4915112345678', verificationCode: '83271' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | The number in international form. |
+| `verificationCode` | `string` | Yes | The code from the text message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

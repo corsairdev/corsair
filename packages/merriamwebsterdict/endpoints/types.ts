@@ -9,6 +9,8 @@ const MWSoundSchema = z
 const MWPronunciationSchema = z
 	.object({
 		mw: z.string().optional(),
+		// The Learner's Dictionary writes them in the International Phonetic Alphabet.
+		ipa: z.string().optional(),
 		sound: MWSoundSchema.optional(),
 	})
 	.loose();
@@ -28,6 +30,9 @@ const MWMetaSchema = z
 		section: z.string().optional(),
 		stems: z.array(z.string()).default([]),
 		offensive: z.boolean().default(false),
+		lang: z.string().optional(),
+		syns: z.array(z.array(z.string())).optional(),
+		ants: z.array(z.array(z.string())).optional(),
 	})
 	.loose();
 
@@ -60,12 +65,33 @@ const MerriamWebsterDictEntrySchema = z.object({
 		.describe('Official meta.id, e.g. "pencil" or "pencil:2" for homographs'),
 	headword: z.string().describe('Official hwi.hw, e.g. "pen*cil"'),
 	partOfSpeech: z.string().optional().describe('Official fl'),
-	pronunciation: z.string().optional().describe('Official hwi.prs[0].mw'),
+	pronunciation: z
+		.string()
+		.optional()
+		.describe("Official hwi.prs[0].mw, or ipa in the Learner's Dictionary"),
 	audioUrl: z
 		.string()
 		.optional()
 		.describe('MP3 URL derived from official sound.audio'),
-	shortDefinitions: z.array(z.string()).describe('Official shortdef'),
+	shortDefinitions: z
+		.array(z.string())
+		.describe(
+			'Official shortdef: the first meanings, or their translations in the Spanish-English Dictionary',
+		),
+	synonyms: z
+		.array(z.array(z.string()))
+		.optional()
+		.describe('Thesauruses only. Official meta.syns, one list per meaning'),
+	antonyms: z
+		.array(z.array(z.string()))
+		.optional()
+		.describe('Thesauruses only. Official meta.ants, one list per meaning'),
+	language: z
+		.string()
+		.optional()
+		.describe(
+			'Spanish-English Dictionary only: the language of the headword, en or es',
+		),
 	etymology: z
 		.array(z.string())
 		.optional()
@@ -80,6 +106,9 @@ export type MerriamWebsterDictEntry = z.infer<
 
 const GetWordResponseSchema = z.object({
 	found: z.boolean(),
+	dictionary: z
+		.string()
+		.describe('The dictionary or thesaurus the key is for, which answered'),
 	entries: z.array(MerriamWebsterDictEntrySchema),
 	suggestions: z
 		.array(z.string())

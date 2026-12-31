@@ -1,0 +1,241 @@
+---
+title: "RescueTime API: Notifications"
+sidebarTitle: "Notifications"
+description: "RescueTime API reference for Notifications: 6 `rescuetime.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`notifications.count`
+
+Count your read and unread notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.notifications.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `read` | `number` | Yes | — |
+| `unread` | `number` | Yes | — |
+
+
+
+---
+
+## create
+
+`notifications.create`
+
+Put a notification for yourself in RescueTime.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.notifications.create({
+	body: {
+		web_notification: {
+			content: { subject: 'Heads up', body: 'Your week-in-review is ready.' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  web_notification: {
+    content: {
+      subject: string,
+      body?: string,
+      cta_url?: string,
+      cta_text?: string,
+      tags?: string[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`notifications.get`
+
+Get one notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.notifications.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Notification ID, from notifications.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+List your current notifications, or only the read or unread ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.notifications.list({ filter: 'unread' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `read \| unread` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mark
+
+`notifications.mark`
+
+Mark a notification as read, unread or dismissed.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.notifications.mark({
+	id: 123,
+	body: {
+		web_notification: { read_at: '2026-04-15T12:00:00Z' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Notification ID, from notifications.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  web_notification: {
+    read_at?: string | null,
+    dismissed_at?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`notifications.remove`
+
+Permanently delete a notification. notifications.mark can dismiss it instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.notifications.remove({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Notification ID, from notifications.list. |
+
+
+
+**Output:** `null`
+
+
+---
+

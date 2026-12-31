@@ -20,6 +20,9 @@ export const ConvexProjectSchema = z
 		createTime: z.number().int(),
 		prodDeploymentName: z.string().nullable().optional(),
 		devDeploymentName: z.string().nullable().optional(),
+		prodDeploymentReference: z.string().nullable().optional(),
+		devDeploymentReference: z.string().nullable().optional(),
+		tags: z.array(z.string()).optional(),
 	})
 	.passthrough();
 

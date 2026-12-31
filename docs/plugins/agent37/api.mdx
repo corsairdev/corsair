@@ -1,0 +1,757 @@
+---
+title: "Agent37 API reference"
+sidebarTitle: "API"
+description: "API reference for the Agent37 plugin in Corsair: every `agent37.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Files
+
+### read
+
+`files.read`
+
+Read a file of up to 380,000 bytes. It wakes a sleeping sandbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.agent37.api.files.read({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+| `path` | `string` | Yes | Absolute path. /home/node is on the disk that is always kept. |
+| `encoding` | `utf8 \| base64` | No | Use base64 for binary files. Defaults to "utf8". |
+| `user` | `root` | No | Set to root to run as root. Defaults to the image's own user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `content` | `string` | Yes | The whole file, in the given encoding. |
+| `bytes` | `number` | Yes | — |
+
+
+
+---
+
+### write
+
+`files.write`
+
+Write a file of up to 380,000 bytes. It makes missing folders and replaces a file that exists. It wakes a sleeping sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.agent37.api.files.write({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+| `path` | `string` | Yes | Absolute path. /home/node is on the disk that is always kept. |
+| `encoding` | `utf8 \| base64` | No | Use base64 for binary files. Defaults to "utf8". |
+| `user` | `root` | No | Set to root to run as root. Defaults to the image's own user. |
+| `content` | `string` | Yes | The whole file, in the given encoding. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+| `bytes` | `number` | Yes | — |
+
+
+
+---
+
+## Ports
+
+### publish
+
+`ports.publish`
+
+Give a port of a sandbox a public HTTPS URL. Anyone with the URL can reach the port, and a request to it wakes a sleeping sandbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.agent37.api.ports.publish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+| `port` | `number` | Yes | — |
+| `prefix` | `string` | No | Makes the URL https://&#123;prefix&#125;-&#123;id&#125;.agent37.app, which others can guess. Without it the name is random. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `port` | `number` | Yes | — |
+| `url` | `string` | Yes | — |
+| `prefix` | `string \| null` | No | — |
+
+
+
+---
+
+## Sandboxes
+
+### create
+
+`sandboxes.create`
+
+Create a sandbox from a template and wait until it runs. It is billed until you delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agent37.api.sandboxes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `string` | No | Template name: agent37-base (plain Linux, the default), another Agent37 template, or one saved with templates.create. |
+| `type` | `default \| vm \| performance` | No | default is a sandbox. vm and performance are full VMs. |
+| `region` | `us \| us-east \| us-west \| eu \| ap-south` | No | Defaults to us. The other regions run VMs only. |
+| `resources` | `object` | No | Size. The smallest is 2 vCPU, 4 GB of memory and 2 GB of disk. |
+| `name` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | Your own key and value pairs, up to 4 KB. |
+| `auto_sleep` | `boolean` | No | Put it to sleep when no request reaches it for a while. |
+| `idle_timeout_seconds` | `number` | No | How long it is idle before auto_sleep acts. |
+| `auto_delete_seconds` | `number` | No | Delete it after this long asleep or stopped. |
+| `env` | `Record<string, string>` | No | Environment variables, with names in capitals. |
+| `wait_seconds` | `number` | No | How long to wait until it is ready, in seconds (0-600, default 180). 0 returns at once. |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  cpu: number,
+  memory: number,
+  disk?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking. |
+| `status_reason` | `object \| null` | No | Why the last operation failed, or null. |
+| `name` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `resources` | `object \| null` | No | vCPUs, GB of memory and GB of disk. |
+| `url` | `string \| null` | No | Its own URL, which asks for the API key. |
+| `public_ports` | `object[] \| null` | No | Ports that anyone can reach, as made by ports.publish. |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `auto_sleep` | `boolean \| null` | No | — |
+| `idle_timeout_seconds` | `number \| null` | No | — |
+| `auto_delete_seconds` | `number \| null` | No | — |
+| `past_due` | `boolean \| null` | No | True when it was suspended because the balance is negative. |
+| `created` | `number \| null` | No | Unix time in seconds. |
+
+<AccordionGroup>
+<Accordion title="status_reason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  operation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  cpu: number,
+  memory: number,
+  disk: number
+} | null
+```
+</Accordion>
+
+<Accordion title="public_ports full type">
+
+```text
+{
+  port: number,
+  url: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`sandboxes.delete`
+
+Delete a sandbox with its files, memory and backups. It cannot be brought back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agent37.api.sandboxes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+### exec
+
+`sandboxes.exec`
+
+Run a shell command and get its exit code, stdout and stderr. It wakes a sleeping sandbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agent37.api.sandboxes.exec({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+| `command` | `string` | Yes | Shell line, run with sh -c. |
+| `user` | `root` | No | Set to root to run as root. Defaults to the image's own user. |
+| `background` | `boolean` | No | Return the process id at once and let the command run on. Its output is lost unless you send it to a file. Defaults to false. |
+| `timeout_seconds` | `number` | No | How long to wait for the answer (1-280). The command is not stopped after it. Defaults to 280. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exit_code` | `number \| null` | Yes | A command that fails is not an error. Null in background. |
+| `stdout` | `string \| null` | Yes | — |
+| `stderr` | `string \| null` | Yes | — |
+| `truncated` | `boolean` | Yes | True when stdout or stderr was over 512 KB and its middle was cut. |
+| `pid` | `number \| null` | Yes | Process id, in background only. |
+
+
+
+---
+
+### fork
+
+`sandboxes.fork`
+
+Copy a sandbox with its files into a second one and wait until it runs. Running programs are not copied. The copy is billed until you delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agent37.api.sandboxes.fork({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+| `resources` | `object` | No | Defaults to the source's size. The disk can't be smaller. |
+| `name` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | Your own key and value pairs, up to 4 KB. |
+| `auto_sleep` | `boolean` | No | Put it to sleep when no request reaches it for a while. |
+| `idle_timeout_seconds` | `number` | No | How long it is idle before auto_sleep acts. |
+| `auto_delete_seconds` | `number` | No | Delete it after this long asleep or stopped. |
+| `wait_seconds` | `number` | No | How long to wait until it is ready, in seconds (0-600, default 180). 0 returns at once. |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  cpu: number,
+  memory: number,
+  disk?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking. |
+| `status_reason` | `object \| null` | No | Why the last operation failed, or null. |
+| `name` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `resources` | `object \| null` | No | vCPUs, GB of memory and GB of disk. |
+| `url` | `string \| null` | No | Its own URL, which asks for the API key. |
+| `public_ports` | `object[] \| null` | No | Ports that anyone can reach, as made by ports.publish. |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `auto_sleep` | `boolean \| null` | No | — |
+| `idle_timeout_seconds` | `number \| null` | No | — |
+| `auto_delete_seconds` | `number \| null` | No | — |
+| `past_due` | `boolean \| null` | No | True when it was suspended because the balance is negative. |
+| `created` | `number \| null` | No | Unix time in seconds. |
+
+<AccordionGroup>
+<Accordion title="status_reason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  operation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  cpu: number,
+  memory: number,
+  disk: number
+} | null
+```
+</Accordion>
+
+<Accordion title="public_ports full type">
+
+```text
+{
+  port: number,
+  url: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`sandboxes.get`
+
+Get one sandbox: status, size, template, URL and public ports.
+
+**Risk:** `read`
+
+```ts
+await corsair.agent37.api.sandboxes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking. |
+| `status_reason` | `object \| null` | No | Why the last operation failed, or null. |
+| `name` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `resources` | `object \| null` | No | vCPUs, GB of memory and GB of disk. |
+| `url` | `string \| null` | No | Its own URL, which asks for the API key. |
+| `public_ports` | `object[] \| null` | No | Ports that anyone can reach, as made by ports.publish. |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `auto_sleep` | `boolean \| null` | No | — |
+| `idle_timeout_seconds` | `number \| null` | No | — |
+| `auto_delete_seconds` | `number \| null` | No | — |
+| `past_due` | `boolean \| null` | No | True when it was suspended because the balance is negative. |
+| `created` | `number \| null` | No | Unix time in seconds. |
+
+<AccordionGroup>
+<Accordion title="status_reason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  operation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  cpu: number,
+  memory: number,
+  disk: number
+} | null
+```
+</Accordion>
+
+<Accordion title="public_ports full type">
+
+```text
+{
+  port: number,
+  url: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`sandboxes.list`
+
+List the sandboxes of the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.agent37.api.sandboxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Most sandboxes to return (1-1000, default 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxes` | `object[]` | Yes | — |
+| `truncated` | `boolean` | Yes | True when there are more than limit. |
+
+<AccordionGroup>
+<Accordion title="sandboxes full type">
+
+```text
+{
+  id: string,
+  status: string,
+  status_reason?: {
+    code?: string | null,
+    message?: string | null,
+    operation?: string | null
+  } | null,
+  name?: string | null,
+  template?: string | null,
+  type?: string | null,
+  region?: string | null,
+  resources?: {
+    cpu: number,
+    memory: number,
+    disk: number
+  } | null,
+  url?: string | null,
+  public_ports?: {
+    port: number,
+    url: string
+  }[] | null,
+  metadata?: Record<string, any> | null,
+  auto_sleep?: boolean | null,
+  idle_timeout_seconds?: number | null,
+  auto_delete_seconds?: number | null,
+  past_due?: boolean | null,
+  created?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restart
+
+`sandboxes.restart`
+
+Restart a running or sleeping sandbox. Files are kept. Memory and running programs are lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agent37.api.sandboxes.restart({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking. |
+| `status_reason` | `object \| null` | No | Why the last operation failed, or null. |
+
+<AccordionGroup>
+<Accordion title="status_reason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  operation?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sleep
+
+`sandboxes.sleep`
+
+Put a running sandbox to sleep. Files, memory and programs are kept. A command, a request to its URL or sandboxes.start wakes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.agent37.api.sandboxes.sleep({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking. |
+| `status_reason` | `object \| null` | No | Why the last operation failed, or null. |
+
+<AccordionGroup>
+<Accordion title="status_reason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  operation?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`sandboxes.start`
+
+Start a stopped sandbox or wake a sleeping one, and wait until it runs. Compute is billed from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agent37.api.sandboxes.start({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+| `wait_seconds` | `number` | No | How long to wait until it is ready, in seconds (0-600, default 180). 0 returns at once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking. |
+| `status_reason` | `object \| null` | No | Why the last operation failed, or null. |
+
+<AccordionGroup>
+<Accordion title="status_reason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  operation?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stop
+
+`sandboxes.stop`
+
+Stop a sandbox until sandboxes.start. Files are kept. Memory and running programs are lost: use sandboxes.sleep to keep them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agent37.api.sandboxes.stop({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | running, sleeping, stopped, failed, or a step in between such as provisioning, starting or waking. |
+| `status_reason` | `object \| null` | No | Why the last operation failed, or null. |
+
+<AccordionGroup>
+<Accordion title="status_reason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  operation?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### create
+
+`templates.create`
+
+Save the files of a sandbox as a template and wait until it is ready. Its storage is billed until you delete it in Agent37. A name that exists gets a new revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agent37.api.templates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox id, as returned by sandboxes.create or sandboxes.list. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `wait_seconds` | `number` | No | How long to wait until it is ready, in seconds (0-600, default 300). 0 returns at once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Pass this as template to sandboxes.create. |
+| `status` | `string` | Yes | saving, ready or failed. It can be used while it is saving. |
+| `revision` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created` | `number \| null` | No | Unix time in seconds. |
+
+
+
+---
+

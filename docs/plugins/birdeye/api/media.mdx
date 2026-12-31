@@ -1,0 +1,217 @@
+---
+title: "Birdeye API: Media"
+sidebarTitle: "Media"
+description: "Birdeye API reference for Media: 4 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`media.add`
+
+Publish photos or videos on the live profile of a location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.media.add({
+	businessNumber: 169744180007807,
+	body: {
+		media: [{
+			url: 'https://images.pexels.com/photos/12128533/pexels-photo-12128533.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+			mediaCategory: 'TEAMS',
+			description: 'Image of the team',
+			mediaFormat: 'PHOTO',
+		}, {
+			url: 'https://videos.pexels.com/video/123123/pexelsvideo-12323.mp4',
+			mediaCategory: 'ADDITIONAL',
+			description: 'Introductory video',
+			mediaFormat: 'VIDEO',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  media: {
+    url: string,
+    mediaCategory: string,
+    description: string,
+    mediaFormat: PHOTO | VIDEO
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  mediaId?: string | number | null,
+  url?: string | null,
+  mediaCategory?: string | null,
+  description?: string | null,
+  mediaFormat?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`media.list`
+
+List the photos and videos on the profile of a location.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.media.list({ businessNumber: 169744180007807 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  mediaId?: string | number | null,
+  url?: string | null,
+  mediaCategory?: string | null,
+  description?: string | null,
+  mediaFormat?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`media.remove`
+
+Delete photos or videos from a profile for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.media.remove({
+	businessNumber: 169744180007807,
+	body: {
+		mediaIds: ['987654321123', '7654321123'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mediaIds: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setCategory
+
+`media.setCategory`
+
+Change the category of a photo or video on a live profile. COVER and PROFILE change what people see first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.media.setCategory({
+	businessNumber: 169744180007807,
+	mediaId: '62185029212',
+	body: { mediaCategory: 'INTERIOR' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+| `mediaId` | `string \| number` | Yes | Id of the media item. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mediaCategory: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

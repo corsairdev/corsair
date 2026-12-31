@@ -1,15 +1,14 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedInstagramRequest } from '../client';
 import type { InstagramEndpoints } from '../index';
-import type { FacebookPageSchema } from '../schema/database';
-import { GetFacebookPages } from './meta-data-endpoints';
+import { messagingAccess, objectPath, pageToken } from './messaging-access';
 import type { InstagramEndpointOutputs } from './types';
 
 export const get: InstagramEndpoints['GetMessage'] = async (ctx, input) => {
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['GetMessage']
 	>(
-		`/${input.message_id}`,
+		objectPath(input.message_id),
 		ctx,
 		{
 			method: 'GET',
@@ -17,18 +16,7 @@ export const get: InstagramEndpoints['GetMessage'] = async (ctx, input) => {
 				fields: input.q,
 			},
 		},
-		async (userToken) => {
-			const key = userToken ?? ctx.key;
-			const res: FacebookPageSchema = await GetFacebookPages(
-				key,
-				'access_token',
-				input.page_id,
-			);
-			if (!res.access_token) {
-				throw new Error(`No page access token found for page`);
-			}
-			return res.access_token;
-		},
+		pageToken(ctx, input.page_id),
 	);
 
 	if (result.id) {
@@ -70,27 +58,17 @@ export const send: InstagramEndpoints['SendMessage'] = async (ctx, input) => {
 		body.tag = input.tag;
 	}
 
+	const access = messagingAccess(ctx, input);
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['SendMessage']
 	>(
-		`/me/messages`,
+		`/${access.node}/messages`,
 		ctx,
 		{
 			method: 'POST',
 			body,
 		},
-		async (userToken) => {
-			const key = userToken ?? ctx.key;
-			const res: FacebookPageSchema = await GetFacebookPages(
-				key,
-				'access_token',
-				input.page_id,
-			);
-			if (!res.access_token) {
-				throw new Error(`No page access token found for page`);
-			}
-			return res.access_token;
-		},
+		access.getToken,
 	);
 
 	await logEventFromContext(
@@ -104,10 +82,11 @@ export const send: InstagramEndpoints['SendMessage'] = async (ctx, input) => {
 };
 
 export const markSeen: InstagramEndpoints['MarkSeen'] = async (ctx, input) => {
+	const access = messagingAccess(ctx, input);
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['MarkSeen']
 	>(
-		`/me/messages`,
+		`/${access.node}/messages`,
 		ctx,
 		{
 			method: 'POST',
@@ -118,18 +97,7 @@ export const markSeen: InstagramEndpoints['MarkSeen'] = async (ctx, input) => {
 				sender_action: 'mark_seen',
 			},
 		},
-		async (userToken) => {
-			const key = userToken ?? ctx.key;
-			const res: FacebookPageSchema = await GetFacebookPages(
-				key,
-				'access_token',
-				input.page_id,
-			);
-			if (!res.access_token) {
-				throw new Error(`No page access token found for page`);
-			}
-			return res.access_token;
-		},
+		access.getToken,
 	);
 
 	await logEventFromContext(
@@ -146,10 +114,11 @@ export const sendImage: InstagramEndpoints['SendImage'] = async (
 	ctx,
 	input,
 ) => {
+	const access = messagingAccess(ctx, input);
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['SendImage']
 	>(
-		`/me/messages`,
+		`/${access.node}/messages`,
 		ctx,
 		{
 			method: 'POST',
@@ -167,18 +136,7 @@ export const sendImage: InstagramEndpoints['SendImage'] = async (
 				},
 			},
 		},
-		async (userToken) => {
-			const key = userToken ?? ctx.key;
-			const res: FacebookPageSchema = await GetFacebookPages(
-				key,
-				'access_token',
-				input.page_id,
-			);
-			if (!res.access_token) {
-				throw new Error(`No page access token found for page`);
-			}
-			return res.access_token;
-		},
+		access.getToken,
 	);
 
 	await logEventFromContext(

@@ -1,0 +1,354 @@
+---
+title: "Base44 API: Superagents"
+sidebarTitle: "Superagents"
+description: "Base44 API reference for Superagents: 7 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`superagents.create`
+
+Make a Superagent, an AI agent of its own in the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.superagents.create({
+	body: { name: 'Sales assistant', description: 'Answers questions about our weekly sales.', logo_url: 'https://cdn.acme.com/sales-assistant.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  logo_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `logo_url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getConversation
+
+`superagents.getConversation`
+
+Read a conversation with a Superagent.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.superagents.getConversation({ conversation_id: '68a1c2e4f0b9d3002e7a5c11', agent_id: '6820f3a4e7b91d003c45a1f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | ID of the conversation to read. Get it from Create Superagent conversation or List Superagent conversations. |
+| `agent_id` | `string \| number` | Yes | ID of the Superagent. It's the agent's app ID, shown in the agent's developer settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | number | null,
+  role?: string | null,
+  content?: string | null | null,
+  file_urls?: (string | null)[] | null,
+  tool_calls?: {
+    id?: string | number | null,
+    name?: string | null,
+    status?: string | null,
+    requires_user_input?: boolean | null
+  }[] | null | null,
+  metadata?: {
+    created_date?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConversations
+
+`superagents.listConversations`
+
+List your conversations with a Superagent.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.superagents.listConversations({ agent_id: '6820f3a4e7b91d003c45a1f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| number` | Yes | ID of the Superagent. It's the agent's app ID, shown in the agent's developer settings. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null | null,
+  metadata?: Record<string, JsonValue> | null,
+  created_date?: string | null,
+  updated_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMemories
+
+`superagents.listMemories`
+
+List what a Superagent remembers about you.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.superagents.listMemories({ agent_id: '6820f3a4e7b91d003c45a1f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| number` | Yes | ID of the Superagent. It's the agent's app ID, shown in the agent's developer settings. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | null,
+  scope?: string | null,
+  user_id?: string | number | null | null,
+  conversation_id?: string | number | null | null,
+  created_date?: string | null,
+  updated_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## openConversation
+
+`superagents.openConversation`
+
+Get your conversation with a Superagent. The first call starts it.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.superagents.openConversation({
+	agent_id: '6820f3a4e7b91d003c45a1f2',
+	body: {
+		metadata: { source: 'crm-sync' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| number` | Yes | ID of the Superagent. It's the agent's app ID, shown in the agent's developer settings. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+
+
+
+---
+
+## removeMemory
+
+`superagents.removeMemory`
+
+Delete something a Superagent remembers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.superagents.removeMemory({ memory_id: '68a1c9b2f0b9d3002e7a5c3d', agent_id: '6820f3a4e7b91d003c45a1f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string \| number` | Yes | ID of the memory to delete. Get it from List Superagent memories. |
+| `agent_id` | `string \| number` | Yes | ID of the Superagent. It's the agent's app ID, shown in the agent's developer settings. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## send
+
+`superagents.send`
+
+Send a message to a Superagent and wait for its answer. It can act in its connected apps, and uses credits each time, also when you retry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.superagents.send({
+	conversation_id: '68a1c2e4f0b9d3002e7a5c11',
+	agent_id: '6820f3a4e7b91d003c45a1f2',
+	body: { content: 'Summarize today\'s sales.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | ID of the conversation to send the message to. Get it from Create Superagent conversation or List Superagent conversations. |
+| `agent_id` | `string \| number` | Yes | ID of the Superagent. It's the agent's app ID, shown in the agent's developer settings. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content?: string,
+  file_urls?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `role` | `string \| null` | No | — |
+| `content` | `string \| null \| null` | No | — |
+| `file_urls` | `(string \| null)[] \| null` | No | — |
+| `tool_calls` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool_calls full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  requires_user_input?: boolean | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  created_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

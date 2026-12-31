@@ -3,6 +3,10 @@ import { z } from 'zod';
 import { send } from '../client';
 import type { OpenAlexContext } from '../index';
 
+/** The fields to ask for, always with the id, which the output schemas need. */
+const withId = (fields: string) =>
+	[...new Set(['id', ...fields.split(',').map((f) => f.trim())])].join(',');
+
 function operation<
 	// Only the schema supplied by the individual operation knows the field types.
 	I extends z.ZodType<Record<string, unknown>>,
@@ -30,7 +34,13 @@ function operation<
 				`Invalid OpenAlex ${id} ${String(field ?? 'input')}: ${detail}`,
 			);
 		}
-		const response = await send(ctx.key, method, path, parsed.data);
+		const { select: fields, ...args } = parsed.data;
+		const response = await send(
+			ctx.key,
+			method,
+			path,
+			typeof fields === 'string' ? { ...args, select: withId(fields) } : args,
+		);
 		const result = output.safeParse(response);
 		if (!result.success) throw new Error(`Invalid OpenAlex ${id} response`);
 		return result.data;
@@ -38,6 +48,14 @@ function operation<
 	return { endpoint, input, output, description, riskLevel: 'read' as const };
 }
 
+// A whole work is about 20 KB.
+const select = z
+	.string()
+	.regex(/^\s*[a-z_]+(\s*,\s*[a-z_]+)*\s*$/, 'use field names with commas')
+	.describe(
+		'Fields to return, such as title,publication_year,cited_by_count,doi. Without it a record comes whole, about 20 KB for a work.',
+	)
+	.optional();
 const listInput = z
 	.strictObject({
 		search: z.string().trim().min(1).optional(),
@@ -46,6 +64,7 @@ const listInput = z
 		page: z.int().positive().optional(),
 		per_page: z.int().min(1).max(100).optional(),
 		cursor: z.string().min(1).optional(),
+		select,
 	})
 	.refine(
 		(x) => !x.page || (!x.cursor && x.page * (x.per_page ?? 25) <= 10000),
@@ -90,7 +109,7 @@ const operations = {
 		'works.get',
 		'GET',
 		'/works/{id}',
-		z.strictObject({ id: z.string().regex(/^W[0-9]+$/) }),
+		z.strictObject({ id: z.string().regex(/^W[0-9]+$/), select }),
 		work,
 		'Retrieve one record by its short OpenAlex ID.',
 	),
@@ -100,13 +119,13 @@ const operations = {
 		'/works',
 		listInput,
 		page(work),
-		'Search works with filters and sorting. Use page or cursor for pagination.',
+		'Search works with filters and sorting. Pass select to get only the fields you need. Use page or cursor for pagination.',
 	),
 	'authors.get': operation(
 		'authors.get',
 		'GET',
 		'/authors/{id}',
-		z.strictObject({ id: z.string().regex(/^A[0-9]+$/) }),
+		z.strictObject({ id: z.string().regex(/^A[0-9]+$/), select }),
 		entity,
 		'Retrieve one record by its short OpenAlex ID.',
 	),
@@ -122,7 +141,7 @@ const operations = {
 		'institutions.get',
 		'GET',
 		'/institutions/{id}',
-		z.strictObject({ id: z.string().regex(/^I[0-9]+$/) }),
+		z.strictObject({ id: z.string().regex(/^I[0-9]+$/), select }),
 		entity,
 		'Retrieve one record by its short OpenAlex ID.',
 	),
@@ -138,7 +157,7 @@ const operations = {
 		'sources.get',
 		'GET',
 		'/sources/{id}',
-		z.strictObject({ id: z.string().regex(/^S[0-9]+$/) }),
+		z.strictObject({ id: z.string().regex(/^S[0-9]+$/), select }),
 		entity,
 		'Retrieve one record by its short OpenAlex ID.',
 	),
@@ -154,7 +173,7 @@ const operations = {
 		'topics.get',
 		'GET',
 		'/topics/{id}',
-		z.strictObject({ id: z.string().regex(/^T[0-9]+$/) }),
+		z.strictObject({ id: z.string().regex(/^T[0-9]+$/), select }),
 		entity,
 		'Retrieve one record by its short OpenAlex ID.',
 	),
@@ -170,7 +189,7 @@ const operations = {
 		'funders.get',
 		'GET',
 		'/funders/{id}',
-		z.strictObject({ id: z.string().regex(/^F[0-9]+$/) }),
+		z.strictObject({ id: z.string().regex(/^F[0-9]+$/), select }),
 		entity,
 		'Retrieve one record by its short OpenAlex ID.',
 	),
@@ -186,7 +205,7 @@ const operations = {
 		'publishers.get',
 		'GET',
 		'/publishers/{id}',
-		z.strictObject({ id: z.string().regex(/^P[0-9]+$/) }),
+		z.strictObject({ id: z.string().regex(/^P[0-9]+$/), select }),
 		entity,
 		'Retrieve one record by its short OpenAlex ID.',
 	),
@@ -202,7 +221,7 @@ const operations = {
 		'awards.get',
 		'GET',
 		'/awards/{id}',
-		z.strictObject({ id: z.string().regex(/^G[0-9]+$/) }),
+		z.strictObject({ id: z.string().regex(/^G[0-9]+$/), select }),
 		entity,
 		'Retrieve one record by its short OpenAlex ID.',
 	),

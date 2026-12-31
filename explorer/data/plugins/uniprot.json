@@ -1,0 +1,2657 @@
+{
+  "id": "uniprot",
+  "displayName": "UniProt",
+  "description": "Search proteins, their functions, sequences and versions, find related proteins and genomes, and translate IDs between biology databases.",
+  "npmPackageName": "@corsair-dev/uniprot",
+  "authTypes": [],
+  "counts": {
+    "api": 43,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "publicdata",
+  "auth": [],
+  "api": [
+    {
+      "path": "uniprot.api.automaticRules.get",
+      "shortPath": "automaticRules.get",
+      "description": "Read one machine-made rule, with its conditions and what it adds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_id",
+            "optional": false,
+            "type": "string",
+            "description": "Rule ID, such as ARBA00000001."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uniRuleId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "information",
+            "optional": true,
+            "type": "{ version?: string | null, oldRuleNum?: string | null, dataClass?: string | null, uniProtIds?: string[] | null, names?: string[] | null, fusion?: { nters?: string[] | null } | null, related?: string[] | null, uniProtAccessions?: string[] | null, duplicates?: string[] | null, plasmaIds?: string[] | null } | null"
+          },
+          {
+            "key": "mainRule",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifiedDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "otherRules",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "samFeatureSets",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "positionFeatureSets",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.automaticRules.search",
+      "shortPath": "automaticRules.search",
+      "description": "Search the rules made by machine learning (ARBA) that annotate unreviewed proteins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as keyword:membrane. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as rule_id, taxonomic_scope or annotation_covered. fields.listReturn lists them."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ uniRuleId?: string | null, information?: { version?: string | null, oldRuleNum?: string | null, dataClass?: string | null, uniProtIds?: string[] | null, names?: string[] | null, fusion?: { nters?: string[] | null } | null, related?: string[] | null, uniProtAccessions?: string[] | null, duplicates?: string[] | null, plasmaIds?: string[] | null } | null, mainRule?: any | null, statistics?: { reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null, createdDate?: string | null, modifiedDate?: string | null, otherRules?: any[] | null, samFeatureSets?: any[] | null, positionFeatureSets?: any[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.citations.get",
+      "shortPath": "citations.get",
+      "description": "Read one publication.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "citation_id",
+            "optional": false,
+            "type": "string",
+            "description": "PubMed ID or UniProt citation ID, such as 2881207."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "citation",
+            "optional": true,
+            "type": "{ id?: string | null, citationType?: string | null, authors?: string[] | null, citationCrossReferences?: { database?: string | null, id?: string | null }[] | null, title?: string | null, publicationDate?: string | null, journal?: string | null, firstPage?: string | null, lastPage?: string | null, volume?: string | null, completeAuthorList?: boolean | null, literatureAbstract?: string | null, submissionDatabase?: string | null, institute?: string | null, address?: string | null, authoringGroup?: string[] | null } | null"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null, computationallyMappedProteinCount?: number | null, communityMappedProteinCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.citations.search",
+      "shortPath": "citations.search",
+      "description": "Search the publications that UniProt cites or links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as title:insulin AND author:sanger. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as id, title or authors. fields.listReturn lists them."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ citation?: { id?: string | null, citationType?: string | null, authors?: string[] | null, citationCrossReferences?: { database?: string | null, id?: string | null }[] | null, title?: string | null, publicationDate?: string | null, journal?: string | null, firstPage?: string | null, lastPage?: string | null, volume?: string | null, completeAuthorList?: boolean | null, literatureAbstract?: string | null, submissionDatabase?: string | null, institute?: string | null, address?: string | null, authoringGroup?: string[] | null } | null, statistics?: { reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null, computationallyMappedProteinCount?: number | null, communityMappedProteinCount?: number | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.clusters.get",
+      "shortPath": "clusters.get",
+      "description": "Read one cluster of similar proteins, with its representative and the first members. Clusters are made anew with each release, so an old cluster ID may be gone: search with uniprot_id and the accession of a member.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cluster_id",
+            "optional": false,
+            "type": "string",
+            "description": "Cluster ID, such as UniRef90_P05067."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entryType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commonTaxon",
+            "optional": true,
+            "type": "{ scientificName?: string | null, taxonId?: number | null } | null"
+          },
+          {
+            "key": "memberCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "organismCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "representativeMember",
+            "optional": true,
+            "type": "{ memberIdType?: string | null, memberId?: string | null, organismName?: string | null, organismTaxId?: number | null, sequenceLength?: number | null, proteinName?: string | null, accessions?: string[] | null, uniref50Id?: string | null, uniref90Id?: string | null, uniparcId?: string | null, seed?: boolean | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, uniref100Id?: string | null } | null"
+          },
+          {
+            "key": "seedId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "memberIdTypes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "members",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "organisms",
+            "optional": true,
+            "type": "{ scientificName?: string | null, taxonId?: number | null, commonName?: string | null }[] | null"
+          },
+          {
+            "key": "goTerms",
+            "optional": true,
+            "type": "{ goId?: string | null, aspect?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.clusters.listMembers",
+      "shortPath": "clusters.listMembers",
+      "description": "List every protein in a cluster.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cluster_id",
+            "optional": false,
+            "type": "string",
+            "description": "Cluster ID, such as UniRef90_P05067."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ memberIdType?: string | null, memberId?: string | null, organismName?: string | null, organismTaxId?: number | null, sequenceLength?: number | null, proteinName?: string | null, accessions?: string[] | null, uniref50Id?: string | null, uniref100Id?: string | null, uniparcId?: string | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, uniref90Id?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.clusters.search",
+      "shortPath": "clusters.search",
+      "description": "Search clusters of similar proteins (UniRef) at 100, 90 or 50 percent identity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as name:insulin AND identity:0.9. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as id, name, count or length. fields.listReturn lists them."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Order, such as count desc. The best match comes first without it."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, updated?: string | null, entryType?: string | null, commonTaxon?: { scientificName?: string | null, taxonId?: number | null } | null, memberCount?: number | null, organismCount?: number | null, representativeMember?: { memberIdType?: string | null, memberId?: string | null, organismName?: string | null, organismTaxId?: number | null, sequenceLength?: number | null, proteinName?: string | null, accessions?: string[] | null, uniref50Id?: string | null, uniref90Id?: string | null, uniparcId?: string | null, seed?: boolean | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, uniref100Id?: string | null } | null, seedId?: string | null, memberIdTypes?: string[] | null, members?: string[] | null, organisms?: { scientificName?: string | null, taxonId?: number | null, commonName?: string | null }[] | null, goTerms?: { goId?: string | null, aspect?: string | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.databases.get",
+      "shortPath": "databases.get",
+      "description": "Read one database that UniProt links to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "database_id",
+            "optional": false,
+            "type": "string",
+            "description": "Database ID, such as DB-0070."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "abbrev",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "linkType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "servers",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "dbUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null"
+          },
+          {
+            "key": "pubMedId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "doiId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.databases.search",
+      "shortPath": "databases.search",
+      "description": "Search the databases that UniProt links to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as category:\"3D structure databases\". A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as id, abbrev or name. fields.listReturn lists them."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ name?: string | null, id?: string | null, abbrev?: string | null, linkType?: string | null, servers?: string[] | null, dbUrl?: string | null, category?: string | null, statistics?: { reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null, pubMedId?: string | null, doiId?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.diseases.get",
+      "shortPath": "diseases.get",
+      "description": "Read one disease, with links to OMIM and other databases.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "disease_id",
+            "optional": false,
+            "type": "string",
+            "description": "Disease ID, such as DI-03673."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "acronym",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "alternativeNames",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "crossReferences",
+            "optional": true,
+            "type": "{ databaseType?: string | null, id?: string | null, properties?: string[] | null }[] | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "{ name?: string | null, id?: string | null }[] | null"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.diseases.search",
+      "shortPath": "diseases.search",
+      "description": "Search human diseases that involve proteins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as name:alzheimer. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as id, name or definition. fields.listReturn lists them."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ name?: string | null, id?: string | null, acronym?: string | null, definition?: string | null, alternativeNames?: string[] | null, crossReferences?: { databaseType?: string | null, id?: string | null, properties?: string[] | null }[] | null, keywords?: { name?: string | null, id?: string | null }[] | null, statistics?: { reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.fields.listReturn",
+      "shortPath": "fields.listReturn",
+      "description": "List the names that fields takes, in groups. Large for proteins, so filter it in the script.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "proteins | clusters | sequences | proteomes | genes | taxonomy | keywords | locations | diseases | citations | databases | rules | automaticRules",
+            "description": "What you want to read. The default is proteins."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>[]"
+      }
+    },
+    {
+      "path": "uniprot.api.fields.listSearch",
+      "shortPath": "fields.listSearch",
+      "description": "List the fields a search can use, with examples. Large for proteins, so filter it in the script.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "proteins | clusters | sequences | proteomes | genes | taxonomy | keywords | locations | diseases | citations | databases | rules | automaticRules",
+            "description": "What you want to search. The default is proteins."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>[]"
+      }
+    },
+    {
+      "path": "uniprot.api.genes.get",
+      "shortPath": "genes.get",
+      "description": "Read the gene group of a protein: the main protein and the related ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string",
+            "description": "UniProt accession, such as P05067."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "proteomeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "canonicalProtein",
+            "optional": true,
+            "type": "{ id?: string | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, entryType?: string | null, uniProtkbId?: string | null, proteinName?: string | null, organism?: { scientificName?: string | null, taxonId?: number | null } | null, geneName?: string | null, proteinExistence?: string | null, flagType?: string | null, sequenceVersion?: number | null } | null"
+          },
+          {
+            "key": "relatedProteins",
+            "optional": true,
+            "type": "{ id?: string | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, entryType?: string | null, uniProtkbId?: string | null, proteinName?: string | null, organism?: { scientificName?: string | null, taxonId?: number | null } | null, geneName?: string | null, proteinExistence?: string | null, flagType?: string | null, sequenceVersion?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.genes.listInProteome",
+      "shortPath": "genes.listInProteome",
+      "description": "List the genes of a proteome, each with its proteins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "proteome_id",
+            "optional": false,
+            "type": "string",
+            "description": "Proteome ID, such as UP000005640 for human."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ proteomeId?: string | null, canonicalProtein?: { id?: string | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, entryType?: string | null, uniProtkbId?: string | null, proteinName?: string | null, organism?: { scientificName?: string | null, taxonId?: number | null } | null, geneName?: string | null, proteinExistence?: string | null, flagType?: string | null, sequenceVersion?: number | null } | null, relatedProteins?: { id?: string | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, entryType?: string | null, uniProtkbId?: string | null, proteinName?: string | null, organism?: { scientificName?: string | null, taxonId?: number | null } | null, geneName?: string | null, proteinExistence?: string | null, flagType?: string | null, sequenceVersion?: number | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.genes.search",
+      "shortPath": "genes.search",
+      "description": "Search the genes of reference proteomes, each with its main protein and the related ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as gene:APP. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as accession, upid or gene. fields.listReturn lists them."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ proteomeId?: string | null, canonicalProtein?: { id?: string | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, entryType?: string | null, uniProtkbId?: string | null, proteinName?: string | null, organism?: { scientificName?: string | null, taxonId?: number | null } | null, geneName?: string | null, proteinExistence?: string | null, flagType?: string | null, sequenceVersion?: number | null } | null, relatedProteins?: { id?: string | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, entryType?: string | null, uniProtkbId?: string | null, proteinName?: string | null, organism?: { scientificName?: string | null, taxonId?: number | null } | null, geneName?: string | null, proteinExistence?: string | null, flagType?: string | null, sequenceVersion?: number | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.idMapping.listDatabases",
+      "shortPath": "idMapping.listDatabases",
+      "description": "List the databases that IDs can be translated from and to. A pair works when the ruleId of the first names the second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{ groupName: string, items: { displayName: string, name: string, from: boolean, to: boolean, ruleId?: number | null }[] }[]"
+          },
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "{ ruleId: number, tos: string[], defaultTo?: string | null, taxonId?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.idMapping.results",
+      "shortPath": "idMapping.results",
+      "description": "Read the results of a finished ID mapping. failedIds holds the IDs without a match, also those that are misspelled or from another database than from.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "jobId from idMapping.run."
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "ids | uniprotkb | uniref | uniparc",
+            "description": "ids returns pairs of IDs. The others return the full record as well, when the job translated to that database. The default is ids."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "With details, return only these parts of each record."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ from: string, to: string | Record<string, any> }[] | null"
+          },
+          {
+            "key": "failedIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.idMapping.run",
+      "shortPath": "idMapping.run",
+      "description": "Start translating IDs from one database to another, such as gene names to UniProt or UniProt to PDB. Returns a jobId. Then read idMapping.status until it is FINISHED, and idMapping.results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "Database of your IDs, such as UniProtKB_AC-ID, Gene_Name or Ensembl. idMapping.listDatabases lists them."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "Database to translate to, such as UniProtKB, UniProtKB-Swiss-Prot, PDB or GeneID."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "The IDs, up to 100,000."
+          },
+          {
+            "key": "taxon_id",
+            "optional": true,
+            "type": "number",
+            "description": "Only for gene names: the organism, such as 9606 for human. Without it a gene name is matched in every organism."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.idMapping.status",
+      "shortPath": "idMapping.status",
+      "description": "Check whether an ID mapping is finished.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "jobId from idMapping.run."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobStatus",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code?: number | null, message?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.keywords.get",
+      "shortPath": "keywords.get",
+      "description": "Read one keyword, with the ones above and below it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword_id",
+            "optional": false,
+            "type": "string",
+            "description": "Keyword ID, such as KW-0002."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "{ name?: string | null, id?: string | null } | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "geneOntologies",
+            "optional": true,
+            "type": "{ goId?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "parents",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "{ name?: string | null, id?: string | null } | null"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null"
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.keywords.search",
+      "shortPath": "keywords.search",
+      "description": "Search the UniProt keywords for function, process, disease and more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as name:kinase. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as id, name or definition. fields.listReturn lists them."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ keyword?: { name?: string | null, id?: string | null } | null, definition?: string | null, synonyms?: string[] | null, geneOntologies?: { goId?: string | null, name?: string | null }[] | null, parents?: any[] | null, category?: { name?: string | null, id?: string | null } | null, statistics?: { reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null, children?: any[] | null, links?: string[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.locations.get",
+      "shortPath": "locations.get",
+      "description": "Read one place in the cell, with the ones it belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_id",
+            "optional": false,
+            "type": "string",
+            "description": "Location ID, such as SL-0039."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "geneOntologies",
+            "optional": true,
+            "type": "{ goId?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "isA",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "partOf",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "{ name?: string | null, id?: string | null } | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.locations.search",
+      "shortPath": "locations.search",
+      "description": "Search places in the cell where proteins are found.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as name:membrane. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as id, name or definition. fields.listReturn lists them."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ name?: string | null, id?: string | null, definition?: string | null, content?: string | null, statistics?: { reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null, category?: string | null, geneOntologies?: { goId?: string | null, name?: string | null }[] | null, references?: string[] | null, synonyms?: string[] | null, isA?: any[] | null, partOf?: any[] | null, note?: string | null, keyword?: { name?: string | null, id?: string | null } | null, links?: string[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteins.compareVersions",
+      "shortPath": "proteins.compareVersions",
+      "description": "Compare two versions of a protein entry. Returns a diff and both texts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string",
+            "description": "UniProt accession, such as P05067."
+          },
+          {
+            "key": "from_version",
+            "optional": false,
+            "type": "number",
+            "description": "The earlier version."
+          },
+          {
+            "key": "to_version",
+            "optional": false,
+            "type": "number",
+            "description": "The later version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "diffInfo",
+            "optional": true,
+            "type": "{ diff?: string | null, entry1?: { entryVersion?: number | null, content?: string | null } | null, entry2?: { entryVersion?: number | null, content?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteins.export",
+      "shortPath": "proteins.export",
+      "description": "Search proteins and get the page as text: a table with the columns you name, sequences in FASTA, or a list of accessions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as gene:APP AND reviewed:true. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "tsv | fasta | list | gff",
+            "description": "tsv is a table, fasta the sequences, list only accessions, gff the sequence features. The default is tsv."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as accession, gene_names or length, for tsv only. fields.listReturn lists them."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Order, such as length desc. The best match comes first without it."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteins.get",
+      "shortPath": "proteins.get",
+      "description": "Read one protein: names, gene, organism, function, features, diseases, references, links to other databases and sequence. An entry that was split or deleted comes back with entryType Inactive, the reason, and for a split one the new accessions in mergeDemergeTo. sequence.length counts amino acids, and molWeight is in daltons.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string",
+            "description": "UniProt accession such as P05067, an isoform such as P05067-2, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as protein_name, cc_function, ft_binding or sequence. fields.listReturn lists them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entryType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "primaryAccession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uniProtkbId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entryAudit",
+            "optional": true,
+            "type": "{ firstPublicDate?: string | null, lastAnnotationUpdateDate?: string | null, lastSequenceUpdateDate?: string | null, entryVersion?: number | null, sequenceVersion?: number | null } | null"
+          },
+          {
+            "key": "annotationScore",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "organism",
+            "optional": true,
+            "type": "{ scientificName?: string | null, commonName?: string | null, taxonId?: number | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, lineage?: string[] | null, synonyms?: string[] | null } | null"
+          },
+          {
+            "key": "proteinExistence",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "proteinDescription",
+            "optional": true,
+            "type": "{ recommendedName?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, shortNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null } | null, alternativeNames?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null }[] | null, flag?: string | null, contains?: { recommendedName?: { fullName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, shortNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, alternativeNames?: { fullName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, ecNumbers?: { value?: string | null }[] | null }[] | null }[] | null, includes?: { recommendedName?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, alternativeNames?: { fullName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null }[] | null }[] | null, submissionNames?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null }[] | null, cdAntigenNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, allergenName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null } | null"
+          },
+          {
+            "key": "genes",
+            "optional": true,
+            "type": "{ geneName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, synonyms?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, orfNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, orderedLocusNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, commentType?: string | null, interactions?: { interactantOne?: { uniProtKBAccession?: string | null, intActId?: string | null } | null, interactantTwo?: { uniProtKBAccession?: string | null, geneName?: string | null, intActId?: string | null, chainId?: string | null } | null, numberOfExperiments?: number | null, organismDiffer?: boolean | null }[] | null, note?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | string | null, subcellularLocations?: { location?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null, id?: string | null } | null, topology?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null, id?: string | null } | null, orientation?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null, id?: string | null } | null }[] | null, cofactors?: { name?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, cofactorCrossReference?: { database?: string | null, id?: string | null } | null }[] | null, events?: string[] | null, isoforms?: { name?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, isoformIds?: string[] | null, isoformSequenceStatus?: string | null, sequenceIds?: string[] | null, synonyms?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null, disease?: { diseaseId?: string | null, diseaseAccession?: string | null, acronym?: string | null, description?: string | null, diseaseCrossReference?: { database?: string | null, id?: string | null } | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, sequenceCautionType?: string | null, sequence?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, reaction?: { name?: string | null, reactionCrossReferences?: { database?: string | null, id?: string | null }[] | null, ecNumber?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, physiologicalReactions?: { directionType?: string | null, reactionCrossReference?: { database?: string | null, id?: string | null } | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, kineticParameters?: { maximumVelocities?: { velocity?: number | null, unit?: string | null, enzyme?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, michaelisConstants?: { constant?: number | null, unit?: string | null, substrate?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, note?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null } | null, molecule?: string | null, resourceName?: string | null, resourceUrl?: string | null, ftp?: boolean | null, phDependence?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, temperatureDependence?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, method?: string | null, molWeight?: number | null, molWeightError?: number | null, locationType?: string | null, positions?: { position?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null"
+          },
+          {
+            "key": "features",
+            "optional": true,
+            "type": "{ type?: string | null, location?: { start?: { value?: number | null, modifier?: string | null } | null, end?: { value?: number | null, modifier?: string | null } | null, sequence?: string | null } | null, description?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, featureId?: string | null, alternativeSequence?: { originalSequence?: string | null, alternativeSequences?: string[] | null } | null, featureCrossReferences?: { database?: string | null, id?: string | null }[] | null, ligand?: { name?: string | null, id?: string | null, note?: string | null, label?: string | null } | null, ligandPart?: { name?: string | null, id?: string | null } | null }[] | null"
+          },
+          {
+            "key": "geneLocations",
+            "optional": true,
+            "type": "{ geneEncodingType?: string | null }[] | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "{ id?: string | null, category?: string | null, name?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{ referenceNumber?: number | null, citation?: { id?: string | null, citationType?: string | null, authors?: string[] | null, citationCrossReferences?: { database?: string | null, id?: string | null }[] | null, title?: string | null, publicationDate?: string | null, journal?: string | null, firstPage?: string | null, lastPage?: string | null, volume?: string | null, authoringGroup?: string[] | null, submissionDatabase?: string | null, bookName?: string | null, editors?: string[] | null, publisher?: string | null, address?: string | null, institute?: string | null } | null, referencePositions?: string[] | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, referenceComments?: { value?: string | null, type?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null"
+          },
+          {
+            "key": "uniProtKBCrossReferences",
+            "optional": true,
+            "type": "{ database?: string | null, id?: string | null, properties?: { key?: string | null, value?: string | null }[] | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, isoformId?: string | null }[] | null"
+          },
+          {
+            "key": "sequence",
+            "optional": true,
+            "type": "{ value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null"
+          },
+          {
+            "key": "extraAttributes",
+            "optional": true,
+            "type": "{ countByCommentType?: { FUNCTION?: number | null, SUBUNIT?: number | null, INTERACTION?: number | null, SUBCELLULAR LOCATION?: number | null, TISSUE SPECIFICITY?: number | null, DEVELOPMENTAL STAGE?: number | null, INDUCTION?: number | null, MISCELLANEOUS?: number | null, CAUTION?: number | null, COFACTOR?: number | null, ALTERNATIVE PRODUCTS?: number | null, DISEASE?: number | null, SIMILARITY?: number | null, SEQUENCE CAUTION?: number | null, DOMAIN?: number | null, PTM?: number | null, CATALYTIC ACTIVITY?: number | null, BIOPHYSICOCHEMICAL PROPERTIES?: number | null, PATHWAY?: number | null, ACTIVITY REGULATION?: number | null, WEB RESOURCE?: number | null, POLYMORPHISM?: number | null, DISRUPTION PHENOTYPE?: number | null, BIOTECHNOLOGY?: number | null, MASS SPECTROMETRY?: number | null, RNA EDITING?: number | null, ALLERGEN?: number | null, TOXIC DOSE?: number | null } | null, countByFeatureType?: { Chain?: number | null, Natural variant?: number | null, Mutagenesis?: number | null, Signal?: number | null, Topological domain?: number | null, Transmembrane?: number | null, Region?: number | null, Compositional bias?: number | null, Active site?: number | null, Binding site?: number | null, Glycosylation?: number | null, Alternative sequence?: number | null, Sequence conflict?: number | null, Domain?: number | null, Coiled coil?: number | null, Modified residue?: number | null, Repeat?: number | null, Site?: number | null, Beta strand?: number | null, Helix?: number | null, Zinc finger?: number | null, Motif?: number | null, Initiator methionine?: number | null, Disulfide bond?: number | null, Turn?: number | null, DNA binding?: number | null, Lipidation?: number | null, Intramembrane?: number | null, Transit peptide?: number | null, Propeptide?: number | null, Non-standard residue?: number | null, Peptide?: number | null, Cross-link?: number | null, Non-terminal residue?: number | null } | null, uniParcId?: string | null } | null"
+          },
+          {
+            "key": "secondaryAccessions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "organismHosts",
+            "optional": true,
+            "type": "{ scientificName?: string | null, taxonId?: number | null, commonName?: string | null, synonyms?: string[] | null }[] | null"
+          },
+          {
+            "key": "inactiveReason",
+            "optional": true,
+            "type": "{ inactiveReasonType?: string | null, deletedReason?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteins.getFile",
+      "shortPath": "proteins.getFile",
+      "description": "Download one protein as a FASTA, GFF or UniProt text file. An entry that was split or deleted has no file: proteins.get says why.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string",
+            "description": "UniProt accession such as P05067, an isoform such as P05067-2, or an entry name such as A4_HUMAN. The number of a merged entry returns the entry it became."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "fasta | gff | txt",
+            "description": "fasta is the sequence, gff the features on it, txt the whole entry. The default is fasta. A gff file with only its first line means that the entry has no features or is no longer active."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteins.getMany",
+      "shortPath": "proteins.getMany",
+      "description": "Read up to 1,000 proteins by accession. It returns 25 at a time unless you set size: follow next_cursor to the last page before you look for missing ones. Accessions that were merged, split or deleted are missing from the reply, and total still counts them, so then compare the accessions and read the missing ones with proteins.get.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessions",
+            "optional": false,
+            "type": "string[]",
+            "description": "UniProt accessions, such as P05067, or P05067-2 for an isoform."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as accession, gene_names or length. fields.listReturn lists them."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ entryType?: string | null, primaryAccession?: string | null, uniProtkbId?: string | null, entryAudit?: { firstPublicDate?: string | null, lastAnnotationUpdateDate?: string | null, lastSequenceUpdateDate?: string | null, entryVersion?: number | null, sequenceVersion?: number | null } | null, annotationScore?: number | null, organism?: { scientificName?: string | null, commonName?: string | null, taxonId?: number | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, lineage?: string[] | null, synonyms?: string[] | null } | null, proteinExistence?: string | null, proteinDescription?: { recommendedName?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, shortNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null } | null, alternativeNames?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null }[] | null, flag?: string | null, contains?: { recommendedName?: { fullName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, shortNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, alternativeNames?: { fullName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, ecNumbers?: { value?: string | null }[] | null }[] | null }[] | null, includes?: { recommendedName?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, alternativeNames?: { fullName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null }[] | null }[] | null, submissionNames?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null }[] | null, cdAntigenNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, allergenName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null } | null, genes?: { geneName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, synonyms?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, orfNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, orderedLocusNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null, comments?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, commentType?: string | null, interactions?: { interactantOne?: { uniProtKBAccession?: string | null, intActId?: string | null } | null, interactantTwo?: { uniProtKBAccession?: string | null, geneName?: string | null, intActId?: string | null, chainId?: string | null } | null, numberOfExperiments?: number | null, organismDiffer?: boolean | null }[] | null, note?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | string | null, subcellularLocations?: { location?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null, id?: string | null } | null, topology?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null, id?: string | null } | null, orientation?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null, id?: string | null } | null }[] | null, cofactors?: { name?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, cofactorCrossReference?: { database?: string | null, id?: string | null } | null }[] | null, events?: string[] | null, isoforms?: { name?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, isoformIds?: string[] | null, isoformSequenceStatus?: string | null, sequenceIds?: string[] | null, synonyms?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null, disease?: { diseaseId?: string | null, diseaseAccession?: string | null, acronym?: string | null, description?: string | null, diseaseCrossReference?: { database?: string | null, id?: string | null } | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, sequenceCautionType?: string | null, sequence?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, reaction?: { name?: string | null, reactionCrossReferences?: { database?: string | null, id?: string | null }[] | null, ecNumber?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, physiologicalReactions?: { directionType?: string | null, reactionCrossReference?: { database?: string | null, id?: string | null } | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, kineticParameters?: { maximumVelocities?: { velocity?: number | null, unit?: string | null, enzyme?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, michaelisConstants?: { constant?: number | null, unit?: string | null, substrate?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, note?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null } | null, molecule?: string | null, resourceName?: string | null, resourceUrl?: string | null, ftp?: boolean | null, phDependence?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, temperatureDependence?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, method?: string | null, molWeight?: number | null, molWeightError?: number | null, locationType?: string | null, positions?: { position?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null, features?: { type?: string | null, location?: { start?: { value?: number | null, modifier?: string | null } | null, end?: { value?: number | null, modifier?: string | null } | null, sequence?: string | null } | null, description?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, featureId?: string | null, alternativeSequence?: { originalSequence?: string | null, alternativeSequences?: string[] | null } | null, featureCrossReferences?: { database?: string | null, id?: string | null }[] | null, ligand?: { name?: string | null, id?: string | null, note?: string | null, label?: string | null } | null, ligandPart?: { name?: string | null, id?: string | null } | null }[] | null, geneLocations?: { geneEncodingType?: string | null }[] | null, keywords?: { id?: string | null, category?: string | null, name?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, references?: { referenceNumber?: number | null, citation?: { id?: string | null, citationType?: string | null, authors?: string[] | null, citationCrossReferences?: { database?: string | null, id?: string | null }[] | null, title?: string | null, publicationDate?: string | null, journal?: string | null, firstPage?: string | null, lastPage?: string | null, volume?: string | null, authoringGroup?: string[] | null, submissionDatabase?: string | null, bookName?: string | null, editors?: string[] | null, publisher?: string | null, address?: string | null, institute?: string | null } | null, referencePositions?: string[] | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, referenceComments?: { value?: string | null, type?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null, uniProtKBCrossReferences?: { database?: string | null, id?: string | null, properties?: { key?: string | null, value?: string | null }[] | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, isoformId?: string | null }[] | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, extraAttributes?: { countByCommentType?: { FUNCTION?: number | null, SUBUNIT?: number | null, INTERACTION?: number | null, SUBCELLULAR LOCATION?: number | null, TISSUE SPECIFICITY?: number | null, DEVELOPMENTAL STAGE?: number | null, INDUCTION?: number | null, MISCELLANEOUS?: number | null, CAUTION?: number | null, COFACTOR?: number | null, ALTERNATIVE PRODUCTS?: number | null, DISEASE?: number | null, SIMILARITY?: number | null, SEQUENCE CAUTION?: number | null, DOMAIN?: number | null, PTM?: number | null, CATALYTIC ACTIVITY?: number | null, BIOPHYSICOCHEMICAL PROPERTIES?: number | null, PATHWAY?: number | null, ACTIVITY REGULATION?: number | null, WEB RESOURCE?: number | null, POLYMORPHISM?: number | null, DISRUPTION PHENOTYPE?: number | null, BIOTECHNOLOGY?: number | null, MASS SPECTROMETRY?: number | null, RNA EDITING?: number | null, ALLERGEN?: number | null, TOXIC DOSE?: number | null } | null, countByFeatureType?: { Chain?: number | null, Natural variant?: number | null, Mutagenesis?: number | null, Signal?: number | null, Topological domain?: number | null, Transmembrane?: number | null, Region?: number | null, Compositional bias?: number | null, Active site?: number | null, Binding site?: number | null, Glycosylation?: number | null, Alternative sequence?: number | null, Sequence conflict?: number | null, Domain?: number | null, Coiled coil?: number | null, Modified residue?: number | null, Repeat?: number | null, Site?: number | null, Beta strand?: number | null, Helix?: number | null, Zinc finger?: number | null, Motif?: number | null, Initiator methionine?: number | null, Disulfide bond?: number | null, Turn?: number | null, DNA binding?: number | null, Lipidation?: number | null, Intramembrane?: number | null, Transit peptide?: number | null, Propeptide?: number | null, Non-standard residue?: number | null, Peptide?: number | null, Cross-link?: number | null, Non-terminal residue?: number | null } | null, uniParcId?: string | null } | null, secondaryAccessions?: string[] | null, organismHosts?: { scientificName?: string | null, taxonId?: number | null, commonName?: string | null, synonyms?: string[] | null }[] | null, inactiveReason?: { inactiveReasonType?: string | null, deletedReason?: string | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteins.getStatus",
+      "shortPath": "proteins.getStatus",
+      "description": "Read what happened to an accession: which ones it replaced, what it was merged into, or when and why it was deleted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string",
+            "description": "UniProt accession, such as P05067."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ targetAccession?: string | null, eventType?: string | null, release?: string | null, deletedReason?: any | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteins.getVersion",
+      "shortPath": "proteins.getVersion",
+      "description": "Download an earlier version of a protein entry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string",
+            "description": "UniProt accession, such as P05067."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number",
+            "description": "Number from proteins.listVersions."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "fasta | txt",
+            "description": "txt is the whole entry, fasta the sequence. The default is txt."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteins.listPublications",
+      "shortPath": "proteins.listPublications",
+      "description": "List the publications about a protein, with what each one was used for.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string",
+            "description": "UniProt accession, such as P05067."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ citation?: { id?: string | null, citationType?: string | null, authors?: string[] | null, citationCrossReferences?: { database?: string | null, id?: string | null }[] | null, title?: string | null, publicationDate?: string | null, journal?: string | null, firstPage?: string | null, lastPage?: string | null, volume?: string | null, completeAuthorList?: boolean | null, literatureAbstract?: string | null, authoringGroup?: string[] | null, submissionDatabase?: string | null } | null, references?: { source?: { name?: string | null, id?: string | null } | null, citationId?: string | null, sourceCategories?: string[] | null, referenceComments?: { value?: string | null, type?: string | null }[] | null, referencePositions?: string[] | null, referenceNumber?: number | null, annotation?: string | null }[] | null, statistics?: { reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null, computationallyMappedProteinCount?: number | null, communityMappedProteinCount?: number | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteins.listVersions",
+      "shortPath": "proteins.listVersions",
+      "description": "List the versions of a protein entry, newest first, with the release and date of each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accession",
+            "optional": false,
+            "type": "string",
+            "description": "UniProt accession, such as P05067."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ accession?: string | null, database?: string | null, entryVersion?: number | null, firstRelease?: string | null, firstReleaseDate?: string | null, lastRelease?: string | null, lastReleaseDate?: string | null, name?: string | null, sequenceVersion?: number | null, replacingAcc?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteins.search",
+      "shortPath": "proteins.search",
+      "description": "Search proteins by name, gene, organism, function, disease, sequence length and many more fields. A full entry is about 35 KB, so name the fields you need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as gene:APP AND organism_id:9606 AND reviewed:true. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as accession, protein_name, gene_names, organism_name, length or cc_function. fields.listReturn lists them."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Order, such as length desc. The best match comes first without it."
+          },
+          {
+            "key": "include_isoforms",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also search the isoforms of each protein."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ entryType?: string | null, primaryAccession?: string | null, uniProtkbId?: string | null, entryAudit?: { firstPublicDate?: string | null, lastAnnotationUpdateDate?: string | null, lastSequenceUpdateDate?: string | null, entryVersion?: number | null, sequenceVersion?: number | null } | null, annotationScore?: number | null, organism?: { scientificName?: string | null, commonName?: string | null, taxonId?: number | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, lineage?: string[] | null, synonyms?: string[] | null } | null, proteinExistence?: string | null, proteinDescription?: { recommendedName?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, shortNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null } | null, alternativeNames?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null }[] | null, flag?: string | null, contains?: { recommendedName?: { fullName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, shortNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, alternativeNames?: { fullName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, ecNumbers?: { value?: string | null }[] | null }[] | null }[] | null, includes?: { recommendedName?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, ecNumbers?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, alternativeNames?: { fullName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, shortNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null }[] | null }[] | null, submissionNames?: { fullName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null }[] | null, cdAntigenNames?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, allergenName?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null } | null, genes?: { geneName?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null } | null, synonyms?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, orfNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, orderedLocusNames?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null, comments?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null, commentType?: string | null, interactions?: { interactantOne?: { uniProtKBAccession?: string | null, intActId?: string | null } | null, interactantTwo?: { uniProtKBAccession?: string | null, geneName?: string | null, intActId?: string | null, chainId?: string | null } | null, numberOfExperiments?: number | null, organismDiffer?: boolean | null }[] | null, note?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | string | null, subcellularLocations?: { location?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null, id?: string | null } | null, topology?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null, id?: string | null } | null, orientation?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null, id?: string | null } | null }[] | null, cofactors?: { name?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, cofactorCrossReference?: { database?: string | null, id?: string | null } | null }[] | null, events?: string[] | null, isoforms?: { name?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, isoformIds?: string[] | null, isoformSequenceStatus?: string | null, sequenceIds?: string[] | null, synonyms?: { value?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null, disease?: { diseaseId?: string | null, diseaseAccession?: string | null, acronym?: string | null, description?: string | null, diseaseCrossReference?: { database?: string | null, id?: string | null } | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, sequenceCautionType?: string | null, sequence?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, reaction?: { name?: string | null, reactionCrossReferences?: { database?: string | null, id?: string | null }[] | null, ecNumber?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null } | null, physiologicalReactions?: { directionType?: string | null, reactionCrossReference?: { database?: string | null, id?: string | null } | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, kineticParameters?: { maximumVelocities?: { velocity?: number | null, unit?: string | null, enzyme?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, michaelisConstants?: { constant?: number | null, unit?: string | null, substrate?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, note?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null } | null, molecule?: string | null, resourceName?: string | null, resourceUrl?: string | null, ftp?: boolean | null, phDependence?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, temperatureDependence?: { texts?: { evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, value?: string | null }[] | null } | null, method?: string | null, molWeight?: number | null, molWeightError?: number | null, locationType?: string | null, positions?: { position?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null, features?: { type?: string | null, location?: { start?: { value?: number | null, modifier?: string | null } | null, end?: { value?: number | null, modifier?: string | null } | null, sequence?: string | null } | null, description?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, featureId?: string | null, alternativeSequence?: { originalSequence?: string | null, alternativeSequences?: string[] | null } | null, featureCrossReferences?: { database?: string | null, id?: string | null }[] | null, ligand?: { name?: string | null, id?: string | null, note?: string | null, label?: string | null } | null, ligandPart?: { name?: string | null, id?: string | null } | null }[] | null, geneLocations?: { geneEncodingType?: string | null }[] | null, keywords?: { id?: string | null, category?: string | null, name?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null, references?: { referenceNumber?: number | null, citation?: { id?: string | null, citationType?: string | null, authors?: string[] | null, citationCrossReferences?: { database?: string | null, id?: string | null }[] | null, title?: string | null, publicationDate?: string | null, journal?: string | null, firstPage?: string | null, lastPage?: string | null, volume?: string | null, authoringGroup?: string[] | null, submissionDatabase?: string | null, bookName?: string | null, editors?: string[] | null, publisher?: string | null, address?: string | null, institute?: string | null } | null, referencePositions?: string[] | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, referenceComments?: { value?: string | null, type?: string | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null }[] | null }[] | null, uniProtKBCrossReferences?: { database?: string | null, id?: string | null, properties?: { key?: string | null, value?: string | null }[] | null, evidences?: { evidenceCode?: string | null, source?: string | null, id?: string | null }[] | null, isoformId?: string | null }[] | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, extraAttributes?: { countByCommentType?: { FUNCTION?: number | null, SUBUNIT?: number | null, INTERACTION?: number | null, SUBCELLULAR LOCATION?: number | null, TISSUE SPECIFICITY?: number | null, DEVELOPMENTAL STAGE?: number | null, INDUCTION?: number | null, MISCELLANEOUS?: number | null, CAUTION?: number | null, COFACTOR?: number | null, ALTERNATIVE PRODUCTS?: number | null, DISEASE?: number | null, SIMILARITY?: number | null, SEQUENCE CAUTION?: number | null, DOMAIN?: number | null, PTM?: number | null, CATALYTIC ACTIVITY?: number | null, BIOPHYSICOCHEMICAL PROPERTIES?: number | null, PATHWAY?: number | null, ACTIVITY REGULATION?: number | null, WEB RESOURCE?: number | null, POLYMORPHISM?: number | null, DISRUPTION PHENOTYPE?: number | null, BIOTECHNOLOGY?: number | null, MASS SPECTROMETRY?: number | null, RNA EDITING?: number | null, ALLERGEN?: number | null, TOXIC DOSE?: number | null } | null, countByFeatureType?: { Chain?: number | null, Natural variant?: number | null, Mutagenesis?: number | null, Signal?: number | null, Topological domain?: number | null, Transmembrane?: number | null, Region?: number | null, Compositional bias?: number | null, Active site?: number | null, Binding site?: number | null, Glycosylation?: number | null, Alternative sequence?: number | null, Sequence conflict?: number | null, Domain?: number | null, Coiled coil?: number | null, Modified residue?: number | null, Repeat?: number | null, Site?: number | null, Beta strand?: number | null, Helix?: number | null, Zinc finger?: number | null, Motif?: number | null, Initiator methionine?: number | null, Disulfide bond?: number | null, Turn?: number | null, DNA binding?: number | null, Lipidation?: number | null, Intramembrane?: number | null, Transit peptide?: number | null, Propeptide?: number | null, Non-standard residue?: number | null, Peptide?: number | null, Cross-link?: number | null, Non-terminal residue?: number | null } | null, uniParcId?: string | null } | null, secondaryAccessions?: string[] | null, organismHosts?: { scientificName?: string | null, taxonId?: number | null, commonName?: string | null, synonyms?: string[] | null }[] | null, inactiveReason?: { inactiveReasonType?: string | null, deletedReason?: string | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteomes.get",
+      "shortPath": "proteomes.get",
+      "description": "Read one proteome: organism, genome assembly, chromosomes, number of proteins and completeness.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "proteome_id",
+            "optional": false,
+            "type": "string",
+            "description": "Proteome ID, such as UP000005640 for human."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "taxonomy",
+            "optional": true,
+            "type": "{ scientificName?: string | null, taxonId?: number | null, mnemonic?: string | null, commonName?: string | null, synonyms?: string[] | null } | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "proteomeType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "strain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "{ name?: string | null, description?: string | null, proteinCount?: number | null, genomeAnnotation?: { source?: string | null } | null, proteomeCrossReferences?: { database?: string | null, id?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "citations",
+            "optional": true,
+            "type": "{ id?: string | null, citationType?: string | null, authors?: string[] | null, citationCrossReferences?: { database?: string | null, id?: string | null }[] | null, title?: string | null, publicationDate?: string | null, journal?: string | null, firstPage?: string | null, lastPage?: string | null, volume?: string | null, authoringGroup?: string[] | null, submissionDatabase?: string | null }[] | null"
+          },
+          {
+            "key": "annotationScore",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "superkingdom",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "proteomeCompletenessReport",
+            "optional": true,
+            "type": "{ buscoReport?: { complete?: number | null, completeSingle?: number | null, completeDuplicated?: number | null, fragmented?: number | null, missing?: number | null, total?: number | null, lineageDb?: string | null, score?: number | null } | null, cpdReport?: { proteomeCount?: number | null, stdCdss?: number | null, averageCdss?: number | null, confidence?: number | null, status?: string | null } | null } | null"
+          },
+          {
+            "key": "genomeAssembly",
+            "optional": true,
+            "type": "{ assemblyId?: string | null, genomeAssemblyUrl?: string | null, level?: string | null, source?: string | null } | null"
+          },
+          {
+            "key": "geneCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "proteinCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "genomeAnnotation",
+            "optional": true,
+            "type": "{ source?: string | null, url?: string | null } | null"
+          },
+          {
+            "key": "taxonLineage",
+            "optional": true,
+            "type": "{ scientificName?: string | null, taxonId?: number | null, rank?: string | null, hidden?: boolean | null, commonName?: string | null, synonyms?: string[] | null }[] | null"
+          },
+          {
+            "key": "proteomeStatistics",
+            "optional": true,
+            "type": "{ reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null, isoformProteinCount?: number | null } | null"
+          },
+          {
+            "key": "panproteomeTaxon",
+            "optional": true,
+            "type": "{ taxonId?: number | null } | null"
+          },
+          {
+            "key": "relatedProteomes",
+            "optional": true,
+            "type": "{ proteomeId?: string | null, similarity?: number | null, taxonomy?: { taxonId?: number | null } | null }[] | null"
+          },
+          {
+            "key": "exclusionReasons",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.proteomes.search",
+      "shortPath": "proteomes.search",
+      "description": "Search the sets of proteins that whole genomes make.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as organism_name:cerevisiae AND proteome_type:REFERENCE. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as upid, organism or protein_count. fields.listReturn lists them."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Order, such as protein_count desc. The best match comes first without it."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: string | null, description?: string | null, taxonomy?: { scientificName?: string | null, taxonId?: number | null, mnemonic?: string | null, commonName?: string | null, synonyms?: string[] | null } | null, modified?: string | null, proteomeType?: string | null, strain?: string | null, components?: { name?: string | null, description?: string | null, proteinCount?: number | null, genomeAnnotation?: { source?: string | null } | null, proteomeCrossReferences?: { database?: string | null, id?: string | null }[] | null }[] | null, citations?: { id?: string | null, citationType?: string | null, authors?: string[] | null, citationCrossReferences?: { database?: string | null, id?: string | null }[] | null, title?: string | null, publicationDate?: string | null, journal?: string | null, firstPage?: string | null, lastPage?: string | null, volume?: string | null, authoringGroup?: string[] | null, submissionDatabase?: string | null }[] | null, annotationScore?: number | null, superkingdom?: string | null, proteomeCompletenessReport?: { buscoReport?: { complete?: number | null, completeSingle?: number | null, completeDuplicated?: number | null, fragmented?: number | null, missing?: number | null, total?: number | null, lineageDb?: string | null, score?: number | null } | null, cpdReport?: { proteomeCount?: number | null, stdCdss?: number | null, averageCdss?: number | null, confidence?: number | null, status?: string | null } | null } | null, genomeAssembly?: { assemblyId?: string | null, genomeAssemblyUrl?: string | null, level?: string | null, source?: string | null } | null, geneCount?: number | null, proteinCount?: number | null, genomeAnnotation?: { source?: string | null, url?: string | null } | null, taxonLineage?: { scientificName?: string | null, taxonId?: number | null, rank?: string | null, hidden?: boolean | null, commonName?: string | null, synonyms?: string[] | null }[] | null, proteomeStatistics?: { reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null, isoformProteinCount?: number | null } | null, panproteomeTaxon?: { taxonId?: number | null } | null, relatedProteomes?: { proteomeId?: string | null, similarity?: number | null, taxonomy?: { taxonId?: number | null } | null }[] | null, exclusionReasons?: string[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.rules.get",
+      "shortPath": "rules.get",
+      "description": "Read one expert rule, with its conditions and what it adds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_id",
+            "optional": false,
+            "type": "string",
+            "description": "Rule ID, such as UR000000032."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uniRuleId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "information",
+            "optional": true,
+            "type": "{ version?: string | null, oldRuleNum?: string | null, dataClass?: string | null, uniProtIds?: string[] | null, names?: string[] | null, fusion?: { nters?: string[] | null } | null, related?: string[] | null, uniProtAccessions?: string[] | null, duplicates?: string[] | null, plasmaIds?: string[] | null } | null"
+          },
+          {
+            "key": "mainRule",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifiedDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "otherRules",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "samFeatureSets",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "positionFeatureSets",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.rules.search",
+      "shortPath": "rules.search",
+      "description": "Search the rules written by experts that annotate unreviewed proteins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as taxonomy:bacteria. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as rule_id, taxonomic_scope or annotation_covered. fields.listReturn lists them."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ uniRuleId?: string | null, information?: { version?: string | null, oldRuleNum?: string | null, dataClass?: string | null, uniProtIds?: string[] | null, names?: string[] | null, fusion?: { nters?: string[] | null } | null, related?: string[] | null, uniProtAccessions?: string[] | null, duplicates?: string[] | null, plasmaIds?: string[] | null } | null, mainRule?: any | null, statistics?: { reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null } | null, createdDate?: string | null, modifiedDate?: string | null, otherRules?: any[] | null, samFeatureSets?: any[] | null, positionFeatureSets?: any[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.sequences.get",
+      "shortPath": "sequences.get",
+      "description": "Read one sequence with its length, checksum, domains and how many databases hold it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upi",
+            "optional": false,
+            "type": "string",
+            "description": "UniParc ID, such as UPI000002DB1C."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uniParcId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "crossReferenceCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "commonTaxons",
+            "optional": true,
+            "type": "{ topLevel?: string | null, commonTaxon?: string | null, commonTaxonId?: number | null }[] | null"
+          },
+          {
+            "key": "uniProtKBAccessions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "sequence",
+            "optional": true,
+            "type": "{ value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null"
+          },
+          {
+            "key": "sequenceFeatures",
+            "optional": true,
+            "type": "{ interproGroup?: { id?: string | null, name?: string | null } | null, database?: string | null, databaseId?: string | null, locations?: { start?: number | null, end?: number | null, alignment?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "oldestCrossRefCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mostRecentCrossRefUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.sequences.listDatabases",
+      "shortPath": "sequences.listDatabases",
+      "description": "List the database entries that hold a sequence.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upi",
+            "optional": false,
+            "type": "string",
+            "description": "UniParc ID, such as UPI000002DB1C."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only entries that still exist, or only those that are gone."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ database?: string | null, id?: string | null, versionI?: number | null, version?: number | null, active?: boolean | null, created?: string | null, lastUpdated?: string | null, geneName?: string | null, proteinName?: string | null, organism?: { scientificName?: string | null, commonName?: string | null, taxonId?: number | null } | null, ncbiGi?: string | null, proteomes?: { id?: string | null, component?: string | null }[] | null, chain?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.sequences.search",
+      "shortPath": "sequences.search",
+      "description": "Search every known protein sequence (UniParc), also those that are deleted or in other databases.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as gene:APP AND organism_id:9606. A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as upi, organism, length or gene. fields.listReturn lists them."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Order, such as length desc. The best match comes first without it."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ uniParcId?: string | null, crossReferenceCount?: number | null, commonTaxons?: { topLevel?: string | null, commonTaxon?: string | null, commonTaxonId?: number | null }[] | null, uniProtKBAccessions?: string[] | null, sequence?: { value?: string | null, length?: number | null, molWeight?: number | null, crc64?: string | null, md5?: string | null } | null, sequenceFeatures?: { interproGroup?: { id?: string | null, name?: string | null } | null, database?: string | null, databaseId?: string | null, locations?: { start?: number | null, end?: number | null, alignment?: string | null }[] | null }[] | null, oldestCrossRefCreated?: string | null, mostRecentCrossRefUpdated?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.taxonomy.get",
+      "shortPath": "taxonomy.get",
+      "description": "Read one organism or group: names, rank, parents and number of proteins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taxon_id",
+            "optional": false,
+            "type": "number",
+            "description": "NCBI taxonomy ID, such as 9606 for human."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scientificName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commonName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "taxonId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "mnemonic",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "{ scientificName?: string | null, taxonId?: number | null, commonName?: string | null, synonyms?: string[] | null } | null"
+          },
+          {
+            "key": "rank",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hidden",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "otherNames",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "lineage",
+            "optional": true,
+            "type": "{ scientificName?: string | null, taxonId?: number | null, rank?: string | null, hidden?: boolean | null, commonName?: string | null, synonyms?: string[] | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null, referenceProteomeCount?: number | null, proteomeCount?: number | null } | null"
+          },
+          {
+            "key": "hosts",
+            "optional": true,
+            "type": "{ scientificName?: string | null, commonName?: string | null, taxonId?: number | null, mnemonic?: string | null }[] | null"
+          },
+          {
+            "key": "strains",
+            "optional": true,
+            "type": "{ name?: string | null, synonyms?: string[] | null }[] | null"
+          },
+          {
+            "key": "synonyms",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uniprot.api.taxonomy.search",
+      "shortPath": "taxonomy.search",
+      "description": "Search organisms and groups of organisms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What to find. Plain words, or field:value joined with AND, OR and NOT in capitals, such as scientific:\"Danio rerio\". A small one before a field is refused, and anywhere else it is read as a word. * finds everything. fields.listSearch lists the fields."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these parts, such as scientific_name, common_name or rank. fields.listReturn lists them."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many results to return, up to 500. The default is 25."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the last reply, for the next page. Keep every other input the same."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ scientificName?: string | null, commonName?: string | null, taxonId?: number | null, mnemonic?: string | null, parent?: { scientificName?: string | null, taxonId?: number | null, commonName?: string | null, synonyms?: string[] | null } | null, rank?: string | null, hidden?: boolean | null, active?: boolean | null, otherNames?: string[] | null, lineage?: { scientificName?: string | null, taxonId?: number | null, rank?: string | null, hidden?: boolean | null, commonName?: string | null, synonyms?: string[] | null }[] | null, links?: string[] | null, statistics?: { reviewedProteinCount?: number | null, unreviewedProteinCount?: number | null, referenceProteomeCount?: number | null, proteomeCount?: number | null } | null, hosts?: { scientificName?: string | null, commonName?: string | null, taxonId?: number | null, mnemonic?: string | null }[] | null, strains?: { name?: string | null, synonyms?: string[] | null }[] | null, synonyms?: string[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

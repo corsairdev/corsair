@@ -1,13 +1,100 @@
 ---
 title: "Housecall Pro API: Materials"
 sidebarTitle: "Materials"
-description: "Housecall Pro API reference for Materials: 1 `housecallpro.api.*` operation with input and output types."
+description: "Housecall Pro API reference for Materials: 4 `housecallpro.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Housecall Pro API reference](/plugins/housecallpro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## create
+
+`materials.create`
+
+Add a material to the price book. Prices are in cents.
+
+**Risk:** `write`
+
+```ts
+await corsair.housecallpro.api.materials.create({
+	body: {
+		material_category_uuid: 'cat_1',
+		name: 'Breaker',
+		price: 2500,
+		cost: 1200,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  material_category_uuid: string,
+  name: string,
+  price: number,
+  cost: number,
+  description?: string,
+  unit_of_measure?: string,
+  part_number?: string,
+  flat_rate_enabled?: boolean,
+  taxable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`materials.delete`
+
+Delete a material from the price book.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.materials.delete({ uuid: 'mat_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
 
 ## list
 
@@ -63,3 +150,57 @@ await corsair.housecallpro.api.materials.list({ material_category_uuid: 'cat_123
 
 
 ---
+
+## update
+
+`materials.update`
+
+Change a material in the price book. Prices are in cents.
+
+**Risk:** `write`
+
+```ts
+await corsair.housecallpro.api.materials.update({
+	uuid: 'mat_1',
+	body: { price: 2600 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  price?: number,
+  cost?: number,
+  description?: string,
+  unit_of_measure?: string,
+  part_number?: string,
+  flat_rate_enabled?: boolean,
+  taxable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1183 @@
+---
+title: "LeadSquared API: Opportunities"
+sidebarTitle: "Opportunities"
+description: "LeadSquared API reference for Opportunities: 13 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## capture
+
+`opportunities.capture`
+
+Create an opportunity on a lead. A lead that does not exist is created, and one that does is updated with LeadDetails. When LeadSquared takes it for one that exists, it makes no new one: ConflictedOpportunityId names the old one, which changes with OverwriteFields or UpdateEmptyFields. Status 2 in the reply means that the opportunity was saved and something after it failed. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.opportunities.capture({
+	body: {
+		LeadDetails: [{ Attribute: 'EmailAddress', Value: 'johndoe4633@example.com' }, { Attribute: 'ProspectID', Value: '4d03f397-49e7-4e4e-8168-5f51d591c592' }, { Attribute: 'SearchBy', Value: 'ProspectId' }, { Attribute: '__UseUserDefinedGuid__', Value: 'true' }],
+		Opportunity: {
+			OpportunityEventCode: 12000,
+			OpportunityNote: 'Opportunity capture api overwrite',
+			UpdateEmptyFields: true,
+			DoNotPostDuplicateActivity: true,
+			DoNotChangeOwner: true,
+			Fields: [{ SchemaName: 'mx_Custom_1', Value: 'Opportunity-Test' }, { SchemaName: 'mx_Custom_2', Value: 'Prospecting' }, { SchemaName: 'mx_Custom_5', Value: 'Prospecting' }, { SchemaName: 'Status', Value: 'Open' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  LeadDetails: {
+    Attribute: string,
+    Value: string | number | boolean | null,
+    Fields?: {
+      Attribute: string,
+      Value: string | number | boolean | null
+    }[]
+  }[],
+  Opportunity: {
+    OpportunityEventCode: number | string,
+    OpportunityNote?: string,
+    OpportunityDateTime?: string,
+    OverwriteFields?: boolean,
+    UpdateEmptyFields?: boolean,
+    DoNotPostDuplicateActivity?: boolean,
+    DoNotChangeOwner?: boolean,
+    Fields?: {
+      SchemaName: string,
+      Value: string | number | boolean | null,
+      Fields?: {
+        SchemaName: string,
+        Value: string | number | boolean | null
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AdditionalDetails` | `object[]` | Yes | — |
+| `ConflictedOpportunityId` | `number \| string \| null` | No | — |
+| `CreatedOpportunityId` | `number \| string \| null` | No | — |
+| `ExceptionMessage` | `JsonValue \| null` | No | — |
+| `ExceptionType` | `JsonValue \| null` | No | — |
+| `IsUnique` | `boolean \| null` | No | — |
+| `PrimaryAction` | `number \| string \| null` | No | — |
+| `RelatedProspectId` | `number \| string \| null` | No | — |
+| `RequestId` | `number \| string \| null` | No | — |
+| `SecondaryAction` | `number \| string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AdditionalDetails full type">
+
+```text
+{
+  ActivityId?: number | string | null,
+  PostDeDupActionPerformed?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`opportunities.delete`
+
+Delete an opportunity. It works only for types that allow it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.opportunities.delete({ opportunity_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## get
+
+`opportunities.get`
+
+Read one opportunity with its fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.opportunities.get({ opportunity_id: '4597c076-be5a-4ba2-9b08-ecd21626750f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `DisplayName` | `string \| null` | No | — |
+| `Fields` | `object[]` | Yes | — |
+| `CreatedByName` | `string \| null` | No | — |
+| `CreatedOn` | `string \| null` | No | — |
+| `RelatedProspectId` | `number \| string \| null` | No | — |
+| `OpportunityNote` | `string \| null` | No | — |
+| `OpportunityEvent` | `number \| string \| null` | No | — |
+| `CreatedOnString` | `string \| null` | No | — |
+| `OpportunityEventType` | `number \| string \| null` | No | — |
+| `FormLayout` | `object \| null` | No | — |
+| `AuditOpportunity` | `boolean \| null` | No | — |
+| `VCardFormLayout` | `object \| null` | No | — |
+| `ModifiedOn` | `string \| null` | No | — |
+| `ModifiedBy` | `string \| null` | No | — |
+| `ModifiedByName` | `string \| null` | No | — |
+| `IsActive` | `boolean \| null` | No | — |
+| `OpportunityEventPluralName` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Fields full type">
+
+```text
+{
+  SchemaName?: string | null,
+  InternalName?: string | null,
+  DisplayName?: string | null,
+  Value?: string | null,
+  DataType?: string | null,
+  IsMandatory?: boolean | null,
+  ShowInForm?: boolean | null,
+  Sequence?: number | string | null,
+  ParentField?: string | null,
+  OptionSet?: string | null,
+  DependentOptionSet?: string | null,
+  IsDefault?: boolean | null,
+  IsReadOnly?: boolean | null,
+  RenderType?: string | null,
+  ExportAsPlainText?: boolean | null,
+  IsMultiSelectDropdown?: boolean | null,
+  IncludeOthersOption?: boolean | null,
+  BehaviorOnMissingDropdownOption?: number | string | null,
+  IsOthersValue?: boolean | null,
+  InternalSchemaName?: string | null,
+  CustomObjectType?: number | string | null,
+  MaxFieldLength?: number | string | null,
+  CustomObjectFormProperties?: {
+    FieldProperties?: {
+      CustomObjectId?: number | string | null,
+      FormMetaData?: {
+        AllowAutoUpdate?: boolean | null,
+        BehaviorOnMissingDropdownOption?: number | string | null,
+        CustomObjectFormProperties?: JsonValue | null,
+        DataType?: string | null,
+        DependentOptionSet?: JsonValue | null,
+        DependentOptionsCSV?: JsonValue | null,
+        DisplayName?: string | null,
+        FileContentProperties?: {
+          AllowedExtensions?: string[] | null,
+          AllowedMaxFiles?: number | string | null,
+          AllowedMaxSize?: number | string | null,
+          BlockedExtensions?: JsonValue | null,
+          Configuration?: JsonValue | null,
+          PreSignedURLExpiry?: JsonValue | null,
+          RelativePath?: JsonValue | null,
+          ContentType?: string | null
+        } | null,
+        FileStorageVersion?: number | string | null,
+        FileURL?: string | null,
+        ImportOperationStatus?: number | string | null,
+        IncludeOthersOption?: boolean | null,
+        InternalName?: JsonValue | null,
+        IsDefault?: boolean | null,
+        IsDerived?: boolean | null,
+        IsLargeOptionSetImportAttempted?: boolean | null,
+        IsMandatory?: boolean | null,
+        IsOthersValue?: boolean | null,
+        IsReadOnly?: boolean | null,
+        LargeOptionSetImportTransactionId?: number | string | null,
+        LeadFieldDetails?: JsonValue | null,
+        LeadFieldProperties?: JsonValue | null,
+        MaxFieldLength?: number | string | null,
+        OptionSet?: JsonValue | null,
+        OptionsCSV?: JsonValue | null,
+        ParentField?: JsonValue | null,
+        SchemaName?: string | null,
+        Sequence?: number | string | null,
+        ShowInForm?: boolean | null,
+        Value?: string | null
+      }[] | null
+    } | null,
+    FormLayout?: {
+      AvailableFields?: JsonValue[] | null,
+      Sections?: {
+        DisplayName?: string | null,
+        Fields?: {
+          Colspan?: number | string | null,
+          SchemaName?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    DisplayName?: string | null,
+    CreatedOn?: string | null,
+    CreatedByName?: string | null,
+    ModifiedByName?: string | null,
+    FileStorageVersion?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="FormLayout full type">
+
+```text
+{
+  AvailableFields?: {
+    Colspan?: number | string | null,
+    SchemaName?: string | null
+  }[] | null,
+  Sections?: {
+    DisplayName?: string | null,
+    Fields?: {
+      Colspan?: number | string | null,
+      SchemaName?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="VCardFormLayout full type">
+
+```text
+{
+  AvailableFields?: {
+    Colspan?: number | string | null,
+    SchemaName?: string | null
+  }[] | null,
+  Sections?: {
+    DisplayName?: string | null,
+    Fields?: {
+      Colspan?: number | string | null,
+      SchemaName?: string | null
+    }[] | null
+  }[] | null,
+  VCardColor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getType
+
+`opportunities.getType`
+
+Read the fields of one opportunity type.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.opportunities.getType({ code: 12005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string` | Yes | Code of the opportunity type, from opportunities.listTypes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AllowAttachments` | `boolean \| null` | No | — |
+| `CanDelete` | `boolean \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `DisplayName` | `string \| null` | No | — |
+| `EventCode` | `number \| string \| null` | No | — |
+| `Fields` | `object[]` | Yes | — |
+| `FormLayout` | `string \| null` | No | — |
+| `ID` | `string \| null` | No | — |
+| `IsAuditEnable` | `boolean \| null` | No | — |
+| `ModifiedBy` | `string \| null` | No | — |
+| `ModifiedOn` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `PluralName` | `string \| null` | No | — |
+| `Properties` | `JsonValue \| null` | No | — |
+| `Score` | `number \| string \| null` | No | — |
+| `VCardFormLayout` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Fields full type">
+
+```text
+{
+  SchemaName?: string | null,
+  InternalName?: string | null,
+  DisplayName?: string | null,
+  Value?: JsonValue | null,
+  DataType?: string | null,
+  IsMandatory?: boolean | null,
+  ShowInForm?: boolean | null,
+  Sequence?: number | string | null,
+  ParentField?: string | null,
+  OptionSet?: string | null,
+  DependentOptionSet?: string | null,
+  IsDefault?: boolean | null,
+  IsReadOnly?: boolean | null,
+  RenderType?: string | null,
+  ExportAsPlainText?: boolean | null,
+  IsMultiSelectDropdown?: boolean | null,
+  IncludeOthersOption?: boolean | null,
+  BehaviorOnMissingDropdownOption?: number | string | null,
+  IsOthersValue?: boolean | null,
+  InternalSchemaName?: string | null,
+  CustomObjectType?: number | string | null,
+  MaxFieldLength?: number | string | null,
+  CustomObjectFormProperties?: {
+    FieldProperties?: {
+      CustomObjectId?: number | string | null,
+      FormMetaData?: {
+        AllowAutoUpdate?: boolean | null,
+        BehaviorOnMissingDropdownOption?: number | string | null,
+        CustomObjectFormProperties?: JsonValue | null,
+        DataType?: string | null,
+        DependentOptionSet?: JsonValue | null,
+        DependentOptionsCSV?: JsonValue | null,
+        DisplayName?: string | null,
+        FileContentProperties?: {
+          AllowedExtensions?: string[] | null,
+          AllowedMaxFiles?: number | string | null,
+          AllowedMaxSize?: number | string | null,
+          BlockedExtensions?: JsonValue | null,
+          Configuration?: JsonValue | null,
+          PreSignedURLExpiry?: JsonValue | null,
+          RelativePath?: JsonValue | null,
+          ContentType?: string | null
+        } | null,
+        FileStorageVersion?: number | string | null,
+        FileURL?: JsonValue | null,
+        ImportOperationStatus?: number | string | null,
+        IncludeOthersOption?: boolean | null,
+        InternalName?: JsonValue | null,
+        IsDefault?: boolean | null,
+        IsDerived?: boolean | null,
+        IsLargeOptionSetImportAttempted?: boolean | null,
+        IsMandatory?: boolean | null,
+        IsOthersValue?: boolean | null,
+        IsReadOnly?: boolean | null,
+        LargeOptionSetImportTransactionId?: number | string | null,
+        LeadFieldDetails?: JsonValue | null,
+        LeadFieldProperties?: JsonValue | null,
+        MaxFieldLength?: number | string | null,
+        OptionSet?: JsonValue | null,
+        OptionsCSV?: JsonValue | null,
+        ParentField?: JsonValue | null,
+        SchemaName?: string | null,
+        Sequence?: number | string | null,
+        ShowInForm?: boolean | null,
+        Value?: JsonValue | null
+      }[] | null
+    } | null,
+    FormLayout?: {
+      AvailableFields?: JsonValue[] | null,
+      Sections?: {
+        DisplayName?: string | null,
+        Fields?: {
+          Colspan?: number | string | null,
+          SchemaName?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    FileStorageVersion?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`opportunities.listActivities`
+
+List the activities of an opportunity.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.opportunities.listActivities({
+	opportunity_id: '4597c076-be5a-4ba2-9b08-ecd21626750f',
+	body: {
+		Columns: { Include_CSV: 'CreatedOn,Status' },
+		Paging: { PageIndex: 1, PageSize: 100 },
+		Sorting: { ColumnName: 'LeadOwner' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Columns?: {
+    Include_CSV: string
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  ProspectId?: number | string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  Phone?: string | null,
+  DoNotCall?: number | string | null,
+  DoNotEmail?: number | string | null,
+  LeadName?: string | null,
+  LeadOwner?: string | null,
+  ProspectActivityId?: number | string | null,
+  ActivityType?: number | string | null,
+  ActivityEvent?: number | string | null,
+  Score?: number | string | null,
+  PACreatedOn?: string | null,
+  PAModifiedOn?: string | null,
+  ActivityEvent_Note?: JsonValue | null,
+  IP_Latitude?: JsonValue | null,
+  IP_Longitude?: JsonValue | null,
+  PACreatedByName?: string | null,
+  Status?: JsonValue | null,
+  O_ProspectActivityId?: number | string | null,
+  Total?: number | string | null,
+  O_ActivityEventName?: string | null,
+  O_ActivityEvent?: string | null,
+  O_mx_Custom_1?: string | null,
+  O_Status?: string | null,
+  O_Owner?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByLeadField
+
+`opportunities.listByLeadField`
+
+List the opportunities of the lead with this email, phone or other unique field.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.opportunities.listByLeadField({
+	body: {
+		Parameter: { LookupName: 'Mobile', LookupValue: '+91-8271229832', SqlOperator: '=' },
+		Columns: { Include_CSV: 'ProspectId,FirstName' },
+		Sorting: { ColumnName: 'CreatedOn', Direction: '1' },
+		Paging: { PageIndex: 1, PageSize: 25 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    LookupName: string,
+    LookupValue: string,
+    SqlOperator: =
+  },
+  Columns?: {
+    Include_CSV: string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  ProspectId?: number | string | null,
+  FirstName?: string | null,
+  RelatedProspectId?: number | string | null,
+  OpportunityEvent?: number | string | null,
+  OpportunityEventType?: number | string | null,
+  TrackingNormalized?: JsonValue | null,
+  ProspectActivityAutoId?: number | string | null,
+  OpportunityNote?: string | null,
+  Score?: JsonValue | null,
+  CreatedOn?: string | null,
+  ModifiedOn?: string | null,
+  CreatedBy?: string | null,
+  ProspectActivityExtensionId?: number | string | null,
+  RelatedProspectActivityId?: number | string | null,
+  Extension_CreatedOn?: JsonValue | null,
+  Extension_CreatedBy?: JsonValue | null,
+  StatusReason?: JsonValue | null,
+  Extension_ModifiedOn?: JsonValue | null,
+  Extension_ModifiedBy?: JsonValue | null,
+  IP_Latitude?: JsonValue | null,
+  IP_Longitude?: JsonValue | null,
+  Propensity?: JsonValue | null,
+  PropensityScore?: JsonValue | null,
+  PreviousPropensityScore?: JsonValue | null,
+  KeyPropensityInsights?: JsonValue | null,
+  PropensityScoreCreatedOn?: JsonValue | null,
+  RecommendedActionCode?: JsonValue | null,
+  PropensityScoreModifiedOn?: JsonValue | null,
+  PreviousPropensityScoreModifiedOn?: JsonValue | null,
+  OpportunityAge?: number | string | null,
+  P_ProspectID?: string | null,
+  P_FirstName?: string | null,
+  P_LastName?: string | null,
+  P_EmailAddress?: string | null,
+  P_OwnerIdName?: string | null,
+  P_Phone?: string | null,
+  P_DoNotCall?: number | string | null,
+  P_DoNotEmail?: number | string | null,
+  P_CreatedOn?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  OwnerIdName?: string | null,
+  Phone?: string | null,
+  DoNotCall?: number | string | null,
+  DoNotEmail?: number | string | null,
+  LeadName?: string | null,
+  PACreatedByName?: string | null,
+  PACreatedByEmail?: string | null,
+  PCreatedByEmail?: string | null,
+  PModifiedByEmail?: string | null,
+  POwnerEmail?: string | null,
+  PAOwnerEmail?: string | null,
+  ModifiedByEmail?: string | null,
+  CreatedByName?: string | null,
+  CreatedByEmail?: string | null,
+  LastRelatedActivityCreatedByEmail?: string | null,
+  PACreatedOn?: string | null,
+  PAModifiedOn?: string | null,
+  OpportunityId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForLead
+
+`opportunities.listForLead`
+
+List the opportunities of a lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.opportunities.listForLead({
+	lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+	body: {
+		Columns: { Include_CSV: 'mx_Custom_3,Owner,Status,mx_Custom_6,mx_Custom_8' },
+		Paging: { PageIndex: 1, PageSize: 100 },
+		Sorting: { ColumnName: 'Owner', Direction: '1' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `opportunity_type` | `number \| string` | No | Code of the opportunity type, from opportunities.listTypes. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Columns?: {
+    Include_CSV: string
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  ProspectId?: number | string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  Phone?: string | null,
+  DoNotCall?: number | string | null,
+  DoNotEmail?: number | string | null,
+  LeadName?: string | null,
+  LeadOwner?: string | null,
+  OpportunityEventType?: number | string | null,
+  OpportunityEvent?: number | string | null,
+  OpportunityNote?: string | null,
+  Score?: number | string | null,
+  PACreatedOn?: string | null,
+  PAModifiedOn?: string | null,
+  IP_Latitude?: JsonValue | null,
+  IP_Longitude?: JsonValue | null,
+  PACreatedByName?: string | null,
+  mx_Custom_1?: string | null,
+  Status?: string | null,
+  mx_Custom_2?: string | null,
+  mx_Custom_6?: string | null,
+  mx_Custom_8?: string | null,
+  Owner?: string | null,
+  OwnerName?: string | null,
+  OpportunityId?: number | string | null,
+  Total?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLists
+
+`opportunities.listLists`
+
+List the opportunity lists, with how many each has.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.opportunities.listLists({
+	body: {
+		ListType: 0,
+		SearchText: 'Chennai',
+		SortColumn: 'MemberCount',
+		SortOrder: 1,
+		Columns: 'ListId,Name,MemberCount,ListType,CreatedOn',
+		Paging: { PageIndex: 1, PageSize: 50 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ListType?: 0 | 1,
+  SearchText?: string,
+  SortColumn?: string,
+  SortOrder?: 0 | 1,
+  Columns?: string,
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Lists` | `object[]` | Yes | — |
+| `TotalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lists full type">
+
+```text
+{
+  ListId?: number | string | null,
+  Name?: string | null,
+  MemberCount?: number | string | null,
+  ListType?: number | string | null,
+  CreatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`opportunities.listTasks`
+
+List the tasks of an opportunity.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.opportunities.listTasks({ opportunity_id: '4597c076-be5a-4ba2-9b08-ecd21626750f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunity_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  TaskID?: string | null,
+  Name?: string | null,
+  Description?: string | null,
+  DueDate?: string | null,
+  CreatedOn?: string | null,
+  OwnerID?: string | null,
+  OwnerName?: string | null,
+  CreatedBy?: string | null,
+  CreatedByName?: string | null,
+  Status?: string | null,
+  Reminder?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`opportunities.listTypes`
+
+List the opportunity types with their codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.opportunities.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AllowAttachments?: boolean | null,
+  CanDelete?: boolean | null,
+  Description?: string | null,
+  DisplayName?: string | null,
+  EventCode?: number | string | null,
+  Fields?: JsonValue | null,
+  FormLayout?: JsonValue | null,
+  ID?: string | null,
+  IsAuditEnable?: boolean | null,
+  ModifiedBy?: string | null,
+  ModifiedOn?: string | null,
+  Name?: string | null,
+  PluralName?: string | null,
+  Properties?: JsonValue | null,
+  Score?: number | string | null,
+  VCardFormLayout?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`opportunities.search`
+
+Search opportunities of one type with several conditions. Only administrators can do this. AdvancedSearch is JSON text in the form that the opportunity page of LeadSquared sends.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.opportunities.search({
+	body: {
+		OpportunityEventCode: 12005,
+		AdvancedSearch: '{"GrpConOp":"And","Conditions":[{"Type":"Activity","ConOp":"and","RowCondition":[{"SubConOp":"And","LSO":"ActivityEvent","LSO_Type":"PAEvent","Operator":"eq","RSO":"12005"}]}],"QueryTimeZone":"India Standard Time"}',
+		Paging: { PageIndex: 1, PageSize: 10 },
+		Sorting: { ColumnName: 'CreatedOn', Direction: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  OpportunityEventCode: number | string,
+  AdvancedSearch: string,
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  },
+  Columns?: {
+    Include_CSV: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  OpportunityEventType?: number | string | null,
+  OpportunityEvent?: number | string | null,
+  CreatedOn?: string | null,
+  ModifiedOn?: string | null,
+  mx_Custom_1?: string | null,
+  Status?: string | null,
+  mx_Custom_2?: string | null,
+  mx_Custom_6?: number | string | null,
+  mx_Custom_8?: string | null,
+  Owner?: string | null,
+  RelatedProspectId?: number | string | null,
+  OpportunityId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`opportunities.update`
+
+Change fields of an opportunity, also its status, stage and owner. Fields you leave out stay. A new stage or status can start automations that message people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.opportunities.update({
+	body: {
+		ProspectOpportunityId: '25b98314-c576-4145-bd97-d6e443f3de50',
+		OpportunityNote: 'Update note',
+		Fields: [{ SchemaName: 'mx_Custom_7', Value: '200,000' }, { SchemaName: 'mx_Custom_9', Value: '2024-04-04 12:13:44' }, {
+			SchemaName: 'mx_Custom_14',
+			Value: '',
+			Fields: [{ SchemaName: 'mx_CustomObject_1', Value: 'Passport.png' }, { SchemaName: 'mx_CustomObject_2', Value: 'Pan.png' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProspectOpportunityId: string,
+  OpportunityNote?: string,
+  Fields: {
+    SchemaName: string,
+    Value: string | number | boolean | null,
+    Fields?: {
+      SchemaName: string,
+      Value: string | number | boolean | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`opportunities.updateMany`
+
+Change fields of several opportunities, 25 at most. Read every row of the reply: OpportunityUpdated false means that this one was not changed. RowNumber is its place in your list, from 1. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.opportunities.updateMany({
+	body: [{
+		ProspectOpportunityId: '4f530c63-4c93-4150-8b8e-83487befb3b2',
+		OpportunityEventCode: 12003,
+		Fields: [{ SchemaName: 'Status', Value: 'Won' }, { SchemaName: 'Owner', Value: '96105aa0-61f2-11ea-8109-022edb41208c' }],
+	}, {
+		ProspectOpportunityId: 'c5a7f37c-b789-44c9-929b-74aa6250b539',
+		OpportunityEventCode: 12000,
+		Fields: [{ SchemaName: 'mx_Custom_6', Value: '23500' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProspectOpportunityId: string,
+  OpportunityEventCode: number | string,
+  OpportunityNote?: string,
+  Fields: {
+    SchemaName: string,
+    Value: string | number | boolean | null,
+    Fields?: {
+      SchemaName: string,
+      Value: string | number | boolean | null
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Response full type">
+
+```text
+{
+  RowNumber?: number | string | null,
+  OpportunityUpdated?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

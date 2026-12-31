@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	linodeEndpointMeta as generatedEndpointMeta,
 	linodeEndpointSchemas,
@@ -24,18 +25,23 @@ import { errorHandlers } from './error-handlers';
 import { LinodeSchema } from './schema';
 
 export type LinodePluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
-	/** A Linode Cloud Manager personal access token. */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** A Linode Cloud Manager personal access token. `managed` ignores it. */
 	key?: string;
 	hooks?: InternalLinodePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof linodeEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/**
+ * `api_key`: a personal access token. `oauth_2`: a sign-in through your own
+ * OAuth app. `managed`: a sign-in through Corsair Hub, which holds the app and
+ * renews the token. All are sent in the `Authorization` header.
+ */
 export const linodeAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type LinodeContext = CorsairPluginContext<
@@ -69,6 +75,19 @@ const linodeEndpointMeta =
 	>;
 
 const defaultAuthType = 'api_key' as const;
+
+/** Reads a stored value. An account nobody connected yet has no encryption key, which counts as nothing stored. */
+async function storedValue(
+	get: () => Promise<string | null | undefined> | undefined,
+): Promise<string | undefined> {
+	try {
+		return (await get()) || undefined;
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	}
+}
 
 export type BaseLinodePlugin<T extends LinodePluginOptions> = CorsairPlugin<
 	'linode',
@@ -136,6 +155,17 @@ export function linode<const T extends LinodePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: LinodeKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			// Corsair's Linode app issued the token. A missing connection never
+			// falls back to the key option, which is someone's own account.
+			if (options.authType === 'managed' || ctx.authType === 'managed') {
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('linode', 'managed');
+				const token = await storedValue(() =>
+					resolveManagedAccessToken(ctx, 'linode'),
+				);
+				if (!token) throw new AuthMissingError('linode', 'managed');
+				return token;
+			}
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(
 					ctx as Parameters<typeof getOAuthAccessToken>[0],
@@ -146,13 +176,7 @@ export function linode<const T extends LinodePluginOptions>(
 					},
 				);
 			}
-			let stored: string | null | undefined;
-			try {
-				stored = await ctx.keys?.get_api_key();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
+			const stored = await storedValue(() => ctx.keys?.get_api_key());
 			const token =
 				stored ||
 				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);

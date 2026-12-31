@@ -1,0 +1,93 @@
+---
+title: "Inngest API: Compute"
+sidebarTitle: "Compute"
+description: "Inngest API reference for Compute: 1 `inngest.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Inngest API reference](/plugins/inngest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listLogs
+
+`compute.listLogs`
+
+Read the output of hosted apps, builds and sandboxes over at most 7 days. Compute is in beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.compute.listLogs({ from: '2026-12-01T00:00:00Z', until: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | page.cursor from the previous response. Reuse the same filters. |
+| `limit` | `number` | No | Number of lines per page (min: 1, max: 1000). Zero uses the default. Default 200. |
+| `from` | `string` | Yes | Inclusive lower bound on the line timestamp. At most 7 days before until. |
+| `until` | `string` | No | Exclusive upper bound on the line timestamp. Defaults to the current time. The effective window is returned in metadata.timeRange. |
+| `kind` | `string[]` | No | Only lines of these kinds, using response kind values: APP, BUILD, DEPLOY, or SANDBOX. Repeat to match any of them. Omit to read every kind. |
+| `stream` | `string` | No | Only lines from this stream, using response stream values: STDOUT or STDERR. |
+| `instanceId` | `string \| number` | No | Only lines from this workload, a UUID from instanceId. |
+| `buildId` | `string \| number` | No | Only lines from the workloads of this build: its builder (BUILD), its sync (DEPLOY), and the app instances that ran it (APP). |
+| `search` | `string` | No | Only lines that contain this text, ignoring case. Slow on wide windows. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  body?: string | null,
+  instanceId?: string | number | null,
+  kind?: string | null,
+  partial?: boolean | null,
+  stream?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,581 @@
+displayName: Leap CRM
+domain: leaptodigital.com
+description: Work with customers, jobs, appointments, production schedules, tasks, files and payments in Leap CRM (JobProgress), the CRM for roofers and home improvement contractors.
+category: crm
+docsUrl: https://docs.api.jobprogress.com
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Access token
+      placeholder: Token from Settings, Developers
+  check:
+    op: trades.list
+overviewNote: 'An admin of the Leap account makes the access token in Leap CRM under Settings, Developers, with the button Generate Token. It works with the rights of that
+  person: some people only see their own jobs, tasks and appointments, and some may not see financials. There are also tokens that can only read.
+
+
+  Start with `customers.list` or `jobs.list`. Most lists give only the main fields. Name what else you need in `includes`, such as `phones` and `address` for customers. A page
+  holds 10 records unless you ask for more, up to 100.
+
+
+  **An update can empty fields.** Leap wants the whole customer, job, appointment, schedule or price list item back, and only says for some fields what happens when they are
+  missing. Read the record first and send all of it: the text of each update names the `includes` that the read needs, and what no read shows. These operations are destructive
+  for that reason. `schedules.update` asks for the crew, reps, trades and notes every time, because Leap takes everybody off who is missing.
+
+
+  **Some changes reach other people.** `jobs.moveToStage` can start automations that write to the customer. Guests, crews and notifications have their own operations: `appointments.createWithGuests`,
+  `schedules.createWithCrew` and `tasks.createAndNotify`. The plain ones refuse those fields, and plain tasks and schedules ask Leap to tell nobody. Accounts can also be set
+  to move a job to a later stage by themselves, for example when it gets an appointment, an estimate or a contract. The texts of those operations say so. `tasks.complete` tells
+  the users who are set to hear of it.
+
+
+  `payments.record` writes down that a customer paid. It moves no money, and the API can''t take it back. When the account is connected to QuickBooks, Leap may pass customers,
+  prices and payments on to it.
+
+
+  Files go to a job with the `jobFiles.upload...` operations, up to 25 MB each. The links to files in replies open without a sign-in, so treat them like the files themselves.
+
+
+  Leap allows 60 requests a minute unless your plan has more. It can also send events to an address that you set up in the app, but it documents no signature for them, so this
+  plugin doesn''t receive them.'
+examples:
+  read:
+    path: trades.list
+    title: List the trades of the company, such as roofing, with their work types and measurements when you ask for them
+    args:
+      limit: 20
+      page: 1
+  write:
+    path: customers.create
+    title: Create a customer
+    args:
+      body:
+        first_name: Roger
+        last_name: Binny
+        phones:
+        - label: cell
+          number: '2125550123'
+        email: roger@example.org
+apiExamples:
+  trades.list:
+    args:
+      limit: 20
+      page: 1
+  customers.list:
+    args:
+      limit: 20
+      page: 1
+  customers.get:
+    args:
+      customer_id: 7538662
+  customers.create:
+    args:
+      body:
+        first_name: Roger
+        last_name: Binny
+        phones:
+        - label: cell
+          number: '2125550123'
+        email: roger@example.org
+  customers.update:
+    args:
+      customer_id: 7538662
+      body:
+        first_name: Roger
+        last_name: Binny
+        phones:
+        - label: cell
+          number: '2125550123'
+        email: roger@example.org
+        note: Call first
+  prospects.create:
+    args:
+      body:
+        first_name: Roger
+        last_name: Binny
+        phones:
+        - label: cell
+          number: '2125550123'
+        email: roger@example.org
+        job:
+          description: Roof inspection
+          trades:
+          - 2
+          same_as_customer_address: true
+  contacts.list:
+    args:
+      limit: 20
+      page: 1
+  jobs.list:
+    args:
+      limit: 20
+      page: 1
+  jobs.get:
+    args:
+      job_id: 5451833
+  jobs.create:
+    args:
+      body:
+        customer_id: 7538662
+        description: Replace the roof
+        trades:
+        - 1
+        same_as_customer_address: true
+  jobs.update:
+    args:
+      job_id: 5451833
+      body:
+        customer_id: 7538662
+        description: Replace the roof
+        trades:
+        - 1
+        same_as_customer_address: true
+        completion_date: null
+  jobs.moveToStage:
+    args:
+      body:
+        job_id: 28666
+        stage: '2006909067'
+  jobs.listStageHistory:
+    args:
+      job_id: 5451833
+      limit: 20
+      page: 1
+  jobs.getFinancialSummary:
+    args:
+      job_id: 5451833
+  jobs.setPrice:
+    args:
+      job_id: 5451833
+      body:
+        amount: 12500.5
+        taxable: true
+        tax_rate: 5
+  jobNotes.list:
+    args:
+      job_id: 5451833
+      limit: 20
+      page: 1
+  jobNotes.create:
+    args:
+      job_id: 5451833
+      body:
+        note: Call the adjuster
+  jobNotes.update:
+    args:
+      note_id: 2
+      body:
+        note: Call the adjuster on Monday
+  jobFiles.list:
+    args:
+      job_id: 5451833
+      limit: 20
+      page: 1
+  jobFiles.createFolder:
+    args:
+      job_id: 5451833
+      body:
+        directory: Inspection/Before
+  measurements.create:
+    args:
+      body:
+        job_id: 5293333
+        title: Measurement
+        values:
+        - trade_id: 200
+          attributes:
+          - attribute_id: 300561
+            value: 10
+          - attribute_id: 303702
+            sub_attributes:
+            - attribute_id: 303703
+              value: 20
+  vendorBills.list:
+    args:
+      job_id: 5451833
+      limit: 20
+      page: 1
+  invoices.list:
+    args:
+      job_id: 5451833
+      limit: 20
+      page: 1
+  changeOrders.list:
+    args:
+      job_id: 5451833
+      limit: 20
+      page: 1
+  payments.list:
+    args:
+      job_id: 5451833
+      limit: 20
+      page: 1
+  payments.listMethods:
+    args:
+      limit: 20
+      page: 1
+  payments.record:
+    args:
+      job_id: 5451833
+      body:
+        payment: 200
+        payment_method_id: 122
+        reference_number: CHG1101
+        date: '2027-01-11'
+  customFields.list:
+    args:
+      limit: 20
+      page: 1
+  customFields.listSubOptions:
+    args:
+      custom_field_id: 2482
+      option_id: 1300
+      limit: 20
+      page: 1
+  flags.list:
+    args:
+      flag_for: customer
+      limit: 20
+      page: 1
+  divisions.list:
+    args:
+      limit: 20
+      page: 1
+  users.list:
+    args:
+      limit: 20
+      page: 1
+  users.checkEmail:
+    args:
+      body:
+        email: user@example.org
+  subcontractors.list:
+    args:
+      limit: 20
+      page: 1
+  workflowStages.list:
+    args:
+      limit: 20
+      page: 1
+  referrals.list:
+    args:
+      limit: 20
+      page: 1
+  countries.listStates:
+    args:
+      country_id: 1
+  appointments.list:
+    args:
+      limit: 20
+      page: 1
+  appointments.create:
+    args:
+      body:
+        title: Site visit
+        start_date_time: '2027-02-01 16:30:00'
+        end_date_time: '2027-02-01 17:30:00'
+        customer_id: 7538662
+        job_ids:
+        - 6697460
+  appointments.createWithGuests:
+    args:
+      body:
+        title: Site visit
+        start_date_time: '2027-02-01 16:30:00'
+        end_date_time: '2027-02-01 17:30:00'
+        customer_id: 7538662
+        job_ids:
+        - 6697460
+        invites:
+        - guest@example.org
+  appointments.update:
+    args:
+      appointment_id: 25809957
+      body:
+        title: Site visit
+        start_date_time: '2027-02-01 16:30:00'
+        end_date_time: '2027-02-01 17:30:00'
+        customer_id: 7538662
+        job_ids:
+        - 6697460
+        impact_type: only_this
+  appointments.getResult:
+    args:
+      appointment_id: 25809957
+  appointments.listResultOptions:
+    args:
+      appointment_id: 25809957
+  appointments.setResult:
+    args:
+      appointment_id: 25809957
+      body:
+        result_option_id: 13
+        result:
+        - name: Product
+          type: text
+          value: Roof
+  schedules.list:
+    args:
+      limit: 20
+      page: 1
+  schedules.get:
+    args:
+      schedule_id: 7625
+  schedules.create:
+    args:
+      body:
+        title: Tear off and dry in
+        job_id: 41091
+        start_date_time: '2027-02-01 08:00:00'
+        end_date_time: '2027-02-01 16:30:00'
+  schedules.createWithCrew:
+    args:
+      body:
+        title: Tear off and dry in
+        job_id: 41091
+        start_date_time: '2027-02-01 08:00:00'
+        end_date_time: '2027-02-01 16:30:00'
+        sub_contractor_ids:
+        - 8821
+        suppress_notifications: 0
+  schedules.update:
+    args:
+      schedule_id: 7625
+      body:
+        title: Tear off and dry in
+        start_date_time: '2027-02-01 08:00:00'
+        end_date_time: '2027-02-01 16:30:00'
+        description: null
+        rep_ids:
+        - 640
+        trade_ids:
+        - 8
+        work_type_ids: []
+        work_crew_note_ids: []
+        reminders: []
+        sub_contractor_ids:
+        - 8821
+        suppress_notifications: 0
+  schedules.delete:
+    args:
+      schedule_id: 7625
+      apply_to_series: 'false'
+  tasks.list:
+    args:
+      limit: 20
+      page: 1
+  tasks.get:
+    args:
+      task_id: 4280657
+  tasks.create:
+    args:
+      body:
+        title: Order shingles
+        origin: My agent
+        users:
+        - 22
+  tasks.createAndNotify:
+    args:
+      body:
+        title: Order shingles
+        origin: My agent
+        users:
+        - 22
+        email_notification: true
+        message_notification: false
+  tasks.update:
+    args:
+      task_id: 4280657
+      body:
+        notes: Call before Friday
+        due_date: '2027-08-02'
+        is_high_priority_task: true
+  tasks.setNotifiedUsers:
+    args:
+      task_id: 4280657
+      body:
+        notify_users:
+        - 24
+  tasks.complete:
+    args:
+      task_id: 4280657
+  tasks.delete:
+    args:
+      task_id: 4280657
+  proposals.list:
+    args:
+      limit: 20
+      page: 1
+  proposals.revealSheetLinks:
+    args:
+      limit: 20
+      page: 1
+  worksheets.get:
+    args:
+      worksheet_id: 237
+  worksheets.createEstimate:
+    args:
+      job_id: 5451833
+      body:
+        worksheet_data:
+          estimate:
+            addedItems:
+            - isActive: true
+              quantity: 95
+              measureSheetItem:
+                name: Shingles
+                measurementType: SQ
+                category: ROOFING
+              selectedOption:
+                name: Duration
+                price: 1
+        additional_data:
+          include_pricing: 1
+          file_name: Roof
+  worksheets.createContract:
+    args:
+      job_id: 5451833
+      body:
+        worksheet_data:
+          estimate:
+            addedItems:
+            - isActive: true
+              quantity: 95
+              measureSheetItem:
+                name: Shingles
+                measurementType: SQ
+                category: ROOFING
+              selectedOption:
+                name: Duration
+                price: 1
+        additional_data:
+          include_pricing: 1
+          file_name: Roof
+  worksheets.createProposal:
+    args:
+      job_id: 5451833
+      body:
+        worksheet_data:
+          estimate:
+            addedItems:
+            - isActive: true
+              quantity: 95
+              measureSheetItem:
+                name: Shingles
+                measurementType: SQ
+                category: ROOFING
+              selectedOption:
+                name: Duration
+                price: 1
+        additional_data:
+          include_pricing: 1
+          file_name: Roof
+  worksheets.createMaterialList:
+    args:
+      job_id: 5451833
+      body:
+        worksheet_data:
+          estimate:
+            addedItems:
+            - isActive: true
+              quantity: 95
+              measureSheetItem:
+                name: Shingles
+                measurementType: SQ
+                category: ROOFING
+              selectedOption:
+                name: Duration
+                price: 1
+        additional_data:
+          include_pricing: 1
+          file_name: Roof
+  worksheets.createWorkOrder:
+    args:
+      job_id: 5451833
+      body:
+        worksheet_data:
+          estimate:
+            addedItems:
+            - isActive: true
+              quantity: 95
+              measureSheetItem:
+                name: Shingles
+                measurementType: SQ
+                category: ROOFING
+              selectedOption:
+                name: Duration
+                price: 1
+        additional_data:
+          include_pricing: 1
+          file_name: Roof
+  itemCategories.list:
+    args:
+      limit: 20
+      page: 1
+  suppliers.list:
+    args:
+      limit: 20
+      page: 1
+  items.create:
+    args:
+      body:
+        category_id: 29
+        unit: SQ
+        unit_cost: 32
+        name: Shingles
+  items.update:
+    args:
+      item_id: 330
+      body:
+        category_id: 29
+        unit: SQ
+        unit_cost: 32
+        name: Shingles
+  items.delete:
+    args:
+      item_id: 330
+  jobFiles.upload:
+    args:
+      job_id: 5451833
+      file_name: Roof
+      folder_id: 1500
+      file: https://example.org/photo.jpg
+  jobFiles.uploadPhoto:
+    args:
+      job_id: 5451833
+      file_name: Roof
+      file_note: North side
+      directory: Job_costs
+      file: https://example.org/photo.jpg
+  jobFiles.uploadMeasurement:
+    args:
+      job_id: 5451833
+      file_name: Roof
+      file: https://example.org/photo.jpg
+  jobFiles.uploadEstimate:
+    args:
+      job_id: 5451833
+      file_name: Roof
+      file: https://example.org/photo.jpg
+  jobFiles.uploadContract:
+    args:
+      job_id: 5451833
+      file_name: Roof
+      file: https://example.org/photo.jpg
+  jobFiles.uploadProposal:
+    args:
+      job_id: 5451833
+      file_name: Roof
+      file: https://example.org/photo.jpg
+  jobFiles.uploadMaterialList:
+    args:
+      job_id: 5451833
+      file_name: Roof
+      file: https://example.org/photo.jpg
+  jobFiles.uploadWorkOrder:
+    args:
+      job_id: 5451833
+      file_name: Roof
+      file: https://example.org/photo.jpg

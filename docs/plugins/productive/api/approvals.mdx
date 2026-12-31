@@ -1,0 +1,368 @@
+---
+title: "Productive API: Approvals"
+sidebarTitle: "Approvals"
+description: "Productive API reference for Approvals: 4 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`approvals.approve`
+
+Approve a request as the user of this token. It can let time, expenses or bookings go through.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.approvals.approve({
+	id: '120',
+	body: { note: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    approved_at?: string | null | null,
+    approver_group_key?: string | null,
+    custom_field_id?: string | number | null | null,
+    dynamic_approver_type_id?: string | number | null | null,
+    fallback_approver_type_id?: string | number | null | null,
+    note?: string | null | null,
+    rejected_at?: string | null | null,
+    target_type?: string | null,
+    last_email_sent_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`approvals.get`
+
+Get an approval request.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.approvals.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string[]` | No | Linked records to return in full: organization, approver, actual_approver, approval_workflow, custom_field, booking, expense, time_entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    approved_at?: string | null | null,
+    approver_group_key?: string | null,
+    custom_field_id?: string | number | null | null,
+    dynamic_approver_type_id?: string | number | null | null,
+    fallback_approver_type_id?: string | number | null | null,
+    note?: string | null | null,
+    rejected_at?: string | null | null,
+    target_type?: string | null,
+    last_email_sent_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`approvals.list`
+
+List what waits for approval, and who decides.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.approvals.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: actual_approver_id, approval_workflow_id, approver_id, booking_id, expense_id, id, time_entry_id. |
+| `include` | `string[]` | No | Linked records to return in full: organization, approver, actual_approver, approval_workflow, custom_field, booking, expense, time_entry. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    approved_at?: string | null | null,
+    approver_group_key?: string | null,
+    custom_field_id?: string | number | null | null,
+    dynamic_approver_type_id?: string | number | null | null,
+    fallback_approver_type_id?: string | number | null | null,
+    note?: string | null | null,
+    rejected_at?: string | null | null,
+    target_type?: string | null,
+    last_email_sent_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`approvals.reject`
+
+Refuse a request as the user of this token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.approvals.reject({
+	id: '120',
+	body: { note: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    approved_at?: string | null | null,
+    approver_group_key?: string | null,
+    custom_field_id?: string | number | null | null,
+    dynamic_approver_type_id?: string | number | null | null,
+    fallback_approver_type_id?: string | number | null | null,
+    note?: string | null | null,
+    rejected_at?: string | null | null,
+    target_type?: string | null,
+    last_email_sent_at?: string | null | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

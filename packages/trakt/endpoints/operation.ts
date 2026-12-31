@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Request } from '../client';
 import { request } from '../client';
 import type { TraktContext } from '../index';
+import { inputError } from './input-error';
 import * as r from './resources';
 
 type Risk = 'read' | 'write' | 'destructive';
@@ -24,8 +25,7 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 	const output = r.page(schema);
 	const endpoint: Route<I, O>['endpoint'] = async (ctx, args) => {
 		const parsed = input.safeParse(args);
-		if (!parsed.success)
-			throw new Error('Invalid Trakt request. Check the operation parameters.');
+		if (!parsed.success) throw inputError('Trakt', input, parsed.error);
 		const options = route(parsed.data);
 		const response = await request(ctx.key, options);
 		const result = output.safeParse(response);

@@ -1,0 +1,597 @@
+---
+title: "Planday API: Punch Clock"
+sidebarTitle: "Punch Clock"
+description: "Planday API reference for Punch Clock: 11 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## endBreak
+
+`punchClock.endBreak`
+
+End the break of an employee, now or at a given time.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.punchClock.endBreak({ punchClockShiftId: 9907, employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `punchClockShiftId` | `string \| number` | Yes | — |
+| `deviceCode` | `string` | No | — |
+| `employeeId` | `string \| number` | Yes | — |
+| `endDateTime` | `string \| null` | No | End. Now when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  punchClocksShiftId?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  duration?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBreakAccess
+
+`punchClock.getBreakAccess`
+
+See whether an employee can take breaks in a punch clock record.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.punchClock.getBreakAccess({ punchClockShiftId: 9907, employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `punchClockShiftId` | `string \| number` | Yes | — |
+| `employeeId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  canCreate?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByShift
+
+`punchClock.getByShift`
+
+Get the punch clock record of a shift.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.punchClock.getByShift({ shiftId: 88120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  shiftId?: string | number | null,
+  departmentId?: string | number | null,
+  employeeId?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  shiftStartDateTime?: string | number | null,
+  shiftEndDateTime?: string | number | null,
+  description?: string | number | null,
+  isApproved?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`punchClock.list`
+
+List punch clock records in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.punchClock.list({ from: '2027-03-01T00:00:00Z', to: '2027-03-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | No | — |
+| `employeeId` | `string \| number` | No | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  shiftId?: string | number | null,
+  departmentId?: string | number | null,
+  employeeId?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  shiftStartDateTime?: string | number | null,
+  shiftEndDateTime?: string | number | null,
+  description?: string | number | null,
+  isApproved?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBreaks
+
+`punchClock.listBreaks`
+
+List the breaks of a punch clock record.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.punchClock.listBreaks({ punchClockShiftId: 9907 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `punchClockShiftId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  punchClocksShiftId?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  duration?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTodaysShifts
+
+`punchClock.listTodaysShifts`
+
+List the shifts of today that employees can punch in to.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.punchClock.listTodaysShifts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  departmentId?: string | number | null,
+  employeeId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  date?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## punchIn
+
+`punchClock.punchIn`
+
+Punch an employee in to a shift, now or at a given time. Without shiftId, Planday makes a new shift, and employeeGroupId is needed. The hours can count towards pay.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.punchClock.punchIn({ employeeId: 614517, departmentId: 6324 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceCode` | `string` | No | — |
+| `shiftId` | `string \| number \| null` | No | Unique identifier of shift |
+| `employeeId` | `string \| number` | Yes | Unique identifier of employee |
+| `departmentId` | `string \| number` | Yes | Unique identifier of department |
+| `employeeGroupId` | `string \| number \| null` | No | Unique identifier of employee group |
+| `comment` | `string \| null` | No | Comment to be included in new Punch Clock shift |
+| `salaryNote` | `string \| null` | No | Salary note to be included in new Punch Clock shift |
+| `startDateTime` | `string \| null` | No | Date and time of shift start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  punchClockShiftId?: string | number | null,
+  shiftId?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## punchInEmployee
+
+`punchClock.punchInEmployee`
+
+Punch an employee in to their current or next shift, now or at a given time. Give shiftId when they have several shifts that day.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.punchClock.punchInEmployee({ employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | — |
+| `deviceCode` | `string` | No | — |
+| `shiftId` | `string \| number \| null` | No | Unique identifier of shift |
+| `comment` | `string \| null` | No | Comment to be included in new Punch Clock shift |
+| `salaryNote` | `string \| null` | No | Salary note to be included in new Punch Clock shift |
+| `startDateTime` | `string \| null` | No | Date and time of shift start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  punchClockShiftId?: string | number | null,
+  shiftId?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## punchOut
+
+`punchClock.punchOut`
+
+Punch an employee out of a punch clock record, now or at a given time. The hours can count towards pay.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.punchClock.punchOut({ punchClockShiftId: 9907, employeeId: 614517, departmentId: 6324 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceCode` | `string` | No | — |
+| `punchClockShiftId` | `string \| number` | Yes | — |
+| `employeeId` | `string \| number` | Yes | — |
+| `departmentId` | `string \| number` | Yes | — |
+| `comment` | `string \| null` | No | — |
+| `salaryNote` | `string \| null` | No | Note for payroll |
+| `endDateTime` | `string \| null` | No | End. Now when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  departmentId?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## punchOutEmployee
+
+`punchClock.punchOutEmployee`
+
+Punch an employee out of the shift they are punched in to, now or at a given time.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.punchClock.punchOutEmployee({ employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | — |
+| `deviceCode` | `string` | No | — |
+| `comment` | `string \| null` | No | — |
+| `salaryNote` | `string \| null` | No | Note for payroll |
+| `endDateTime` | `string \| null` | No | End. Now when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  departmentId?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startBreak
+
+`punchClock.startBreak`
+
+Start a break of an employee, now or at a given time.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.punchClock.startBreak({ punchClockShiftId: 9907, employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `punchClockShiftId` | `string \| number` | Yes | — |
+| `deviceCode` | `string` | No | — |
+| `employeeId` | `string \| number` | Yes | — |
+| `startDateTime` | `string \| null` | No | Start. Now when it is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  punchClocksShiftId?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  duration?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

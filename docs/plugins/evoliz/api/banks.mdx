@@ -1,0 +1,412 @@
+---
+title: "Evoliz API: Banks"
+sidebarTitle: "Banks"
+description: "Evoliz API reference for Banks: 7 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`banks.create`
+
+Add a bank account of the company. Clients can see its details on documents. The first one becomes the main account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.banks.create({ label: 'Main account' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | Bank label / account name |
+| `bank-name` | `string \| null` | No | Name of the bank the account belongs to |
+| `rib` | `string \| null` | No | French bank account identifier (RIB key is validated when provided) |
+| `iban` | `string \| null` | No | International Bank Account Number (free input) |
+| `bic` | `string \| null` | No | Bank Identifier Code (free input) |
+| `domiciliation` | `string \| null` | No | Bank domiciliation / branch |
+| `account-code` | `string \| null` | No | Accounting account code (defaults to a unique value based on 512 when omitted) |
+| `journal-code` | `string \| null` | No | Accounting journal code (defaults to a unique value based on BQ when omitted) |
+| `balance` | `number \| null` | No | Initial bank balance |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankid` | `number \| string \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `bank-name` | `string \| number \| null` | No | — |
+| `account-code` | `string \| number \| null` | No | — |
+| `journal-code` | `string \| number \| null` | No | — |
+| `balance` | `number \| string \| null` | No | — |
+| `balance-date` | `string \| number \| null` | No | — |
+| `iban` | `string \| number \| null` | No | — |
+| `rib` | `string \| number \| null` | No | — |
+| `bic` | `string \| number \| null` | No | — |
+| `domiciliation` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`banks.get`
+
+Get one bank account of the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.banks.get({ bankid: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankid` | `string \| number` | Yes | Bank Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankid` | `number \| string \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `bank-name` | `string \| number \| null` | No | — |
+| `account-code` | `string \| number \| null` | No | — |
+| `journal-code` | `string \| number \| null` | No | — |
+| `balance` | `number \| string \| null` | No | — |
+| `balance-date` | `string \| number \| null` | No | — |
+| `iban` | `string \| number \| null` | No | — |
+| `rib` | `string \| number \| null` | No | — |
+| `bic` | `string \| number \| null` | No | — |
+| `domiciliation` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getItem
+
+`banks.getItem`
+
+Get one line of a bank statement.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.banks.getItem({ bank_itemid: 409 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_itemid` | `string \| number` | Yes | Bank item Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_itemid` | `number \| string \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `bank` | `object \| null` | No | — |
+| `matched` | `boolean \| number \| string \| null` | No | — |
+| `matchdate` | `string \| number \| null` | No | — |
+| `matched_elements` | `object[] \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `lockdate` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bank full type">
+
+```text
+{
+  bankid?: number | string | null,
+  bank_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="matched_elements full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`banks.list`
+
+List the bank accounts of the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.banks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `enabled` | `boolean` | No | Filter active / inactive banks. |
+| `search` | `string` | No | Search param |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  balance-total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bankid?: number | string | null,
+  label?: string | number | null,
+  bank-name?: string | number | null,
+  account-code?: string | number | null,
+  journal-code?: string | number | null,
+  balance?: number | string | null,
+  balance-date?: string | number | null,
+  iban?: string | number | null,
+  rib?: string | number | null,
+  bic?: string | number | null,
+  domiciliation?: string | number | null,
+  enabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`banks.listItems`
+
+List the lines of bank statements. Without period you only get the default period of the account: use period custom with date_min and date_max for anything else.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.banks.listItems({ period: 'custom', date_min: '2027-01-01', date_max: '2027-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `purchase_affectationid` | `number` | No | Bank item purchase affectation id |
+| `sale_affectationid` | `number` | No | Bank item sale affectation id |
+| `bankid` | `number` | No | Bank item bank id |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod \| custom` | No | Which dates to look at. Left out, Evoliz takes the default period of the account. |
+| `date_min` | `string` | No | First day. It needs date_max and period custom. |
+| `date_max` | `string` | No | Last day. It needs date_min and period custom. |
+| `matched` | `boolean` | No | Bank item state of bank reconciliation |
+| `movement` | `in \| out` | No | Bank item movement (in &gt; 0, out &lt; 0) |
+| `search` | `string` | No | Search param |
+| `sort_by` | `bank_itemid` | No | Sort the response by the given field. |
+| `order` | `asc \| desc` | No | Precise the sort direction. If given, the sort_by parameter is required. Sort order: asc - Ascending desc - Descending. Left out, Evoliz uses asc. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bank_itemid?: number | string | null,
+  label?: string | number | null,
+  date?: string | number | null,
+  amount?: number | string | null,
+  comment?: string | number | null,
+  bank?: {
+    bankid?: number | string | null,
+    bank_name?: string | number | null
+  } | null,
+  matched?: boolean | number | string | null,
+  matchdate?: string | number | null,
+  matched_elements?: {
+    type?: string | number | null,
+    id?: string | number | null
+  }[] | null,
+  locked?: boolean | number | string | null,
+  lockdate?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setItemLocked
+
+`banks.setItemLocked`
+
+Lock a line of a bank statement in the books, or unlock it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.banks.setItemLocked({ bank_itemid: 409, locked: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_itemid` | `string \| number` | Yes | Bank item Id |
+| `locked` | `boolean` | Yes | Locked state |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`banks.update`
+
+Change a bank account of the company. Clients can see its details on documents and pay to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.banks.update({ bankid: 4, label: 'Main account' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankid` | `string \| number` | Yes | Bank Id |
+| `label` | `string` | No | Bank label (cannot be empty when provided) |
+| `bank-name` | `string \| null` | No | Name of the bank the account belongs to |
+| `iban` | `string \| null` | No | International Bank Account Number (free input) |
+| `rib` | `string \| null` | No | French bank account identifier (RIB key is validated when provided) |
+| `bic` | `string \| null` | No | Bank Identifier Code (free input) |
+| `domiciliation` | `string \| null` | No | Bank domiciliation / branch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankid` | `number \| string \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `bank-name` | `string \| number \| null` | No | — |
+| `account-code` | `string \| number \| null` | No | — |
+| `journal-code` | `string \| number \| null` | No | — |
+| `balance` | `number \| string \| null` | No | — |
+| `balance-date` | `string \| number \| null` | No | — |
+| `iban` | `string \| number \| null` | No | — |
+| `rib` | `string \| number \| null` | No | — |
+| `bic` | `string \| number \| null` | No | — |
+| `domiciliation` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

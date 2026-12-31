@@ -1,0 +1,963 @@
+---
+title: "Cvent API: Appointments"
+sidebarTitle: "Appointments"
+description: "Cvent API reference for Appointments: 10 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`appointments.cancel`
+
+Cancel an appointment. suppressNotifications decides whether the people in it are told.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cvent.api.appointments.cancel({ appointmentEventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', apptId: '8e4f2d93-6d31-4d8a-b0ad-4c3f512ea044', suppressNotifications: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentEventId` | `string \| number` | Yes | The unique identifier of an appointment event. |
+| `apptId` | `string \| number` | Yes | The unique identifier of an appointment. |
+| `suppressNotifications` | `boolean` | Yes | true to tell nobody, false to send all messages that are set up. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`appointments.create`
+
+Make an appointment at an event for hosts and attendees. suppressNotifications decides whether the people in it are told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.appointments.create({
+	appointmentEventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	suppressNotifications: true,
+	subject: 'Meeting with Acme',
+	startTime: '2027-06-01T15:00:00Z',
+	endTime: '2027-06-01T15:30:00Z',
+	hosts: [{ id: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' }],
+	appointmentTypeId: 'b53dc938-8121-4af1-a5e2-d9f3f4fcd574',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentEventId` | `string \| number` | Yes | The unique identifier of an appointment event. |
+| `suppressNotifications` | `boolean` | Yes | true to tell nobody, false to send all messages that are set up. |
+| `subject` | `string` | Yes | Name of the appointment. |
+| `description` | `string` | No | Description for the appointment. |
+| `startTime` | `string` | Yes | The ISO 8601 formatted start date/time of the appointment in UTC. |
+| `endTime` | `string` | Yes | The ISO 8601 formatted end date/time of the appointment in UTC. |
+| `location` | `string` | No | Unique identifier of the location to be used for the appointment. Not supported for "SIMPLE" event types. |
+| `customLocationName` | `string` | No | Name of the location created by the meeting host. Created ad-hoc for a FLEXIBLE type meeting. |
+| `hosts` | `object[]` | Yes | Contact ids of the appointment hosts. |
+| `attendees` | `object[]` | No | Contact ids of the appointment attendees. |
+| `enforceScheduleRule` | `boolean` | No | Flag to indicate if schedule rule needs to be enforced. Left out, Cvent uses true. |
+| `code` | `string` | No | The unique appointment code in Cvent or unique reference id of an appointment in the external systems. |
+| `appointmentTypeId` | `string \| number` | Yes | Unique identifier of the Appointment type. |
+| `autoAccept` | `boolean` | No | Flag to indicate if the attendees should be auto accepted. |
+
+<AccordionGroup>
+<Accordion title="hosts full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `code` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `appointmentEvent` | `object \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `autoAcceptAttendees` | `boolean \| number \| string \| null` | No | — |
+| `enforceScheduleRules` | `boolean \| number \| string \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appointmentEvent full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  attendee?: {
+    id?: string | number | null,
+    contact?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  type?: string | number | null,
+  response?: string | number | null,
+  participation?: {
+    participated?: boolean | number | string | null
+  } | null,
+  questionViewer?: boolean | number | string | null,
+  privateNoteViewer?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  status?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  value?: (string | number)[] | null,
+  order?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`appointments.get`
+
+Get one appointment.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.appointments.get({ appointmentId: '8e4f2d93-6d31-4d8a-b0ad-4c3f512ea044' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `code` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `appointmentEvent` | `object \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `autoAcceptAttendees` | `boolean \| number \| string \| null` | No | — |
+| `enforceScheduleRules` | `boolean \| number \| string \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appointmentEvent full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  attendee?: {
+    id?: string | number | null,
+    contact?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  type?: string | number | null,
+  response?: string | number | null,
+  participation?: {
+    participated?: boolean | number | string | null
+  } | null,
+  questionViewer?: boolean | number | string | null,
+  privateNoteViewer?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  status?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  value?: (string | number)[] | null,
+  order?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+List appointments.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.appointments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as appointmentEvent.id eq 'ad0ea301-1203-4fee-a7d2-54165ba14e2d'. Fields: appointmentEvent.id, participants.attendee.contact.id, code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttendees
+
+`appointments.listAttendees`
+
+List who can have appointments. Hosts and attendees are given by an id from here.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.appointments.listAttendees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as appointmentEvent.id eq 'd165ad63-4bec-449d-aa9e-054fc7fcbb71' and contact.id eq 'da561161-8e80-4c70-9663-750cbc2045f6' and deleted eq 'false'. Fields: appointmentEvent.id, contact.id, deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  appointmentEvent?: {
+    id?: string | number | null
+  } | null,
+  contact?: {
+    id?: string | number | null
+  } | null,
+  registration?: {
+    id?: string | number | null
+  } | null,
+  created?: string | number | null,
+  modified?: string | number | null,
+  deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableTimes
+
+`appointments.listAvailableTimes`
+
+List the open times for appointments of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.appointments.listAvailableTimes({ appointmentEventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentEventId` | `string \| number` | Yes | The unique identifier of an appointment event. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as appointmentType.id eq '2925dd1c-7b02-4e34-8881-18f2360b50a7'. Fields: appointmentType.id, location.id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  type?: string | number | null,
+  appointmentType?: {
+    id?: string | number | null
+  } | null,
+  location?: {
+    id?: string | number | null
+  } | null,
+  availableAppointments?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`appointments.listEvents`
+
+List the events that take appointments. The other calls need an id from here.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.appointments.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as event.id eq 'd165ad63-4bec-449d-aa9e-054fc7fcbb71'. Fields: event.id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  code?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  apptEventType?: string | number | null,
+  status?: string | number | null,
+  deleted?: boolean | number | string | null,
+  archived?: boolean | number | string | null,
+  defaultLocale?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  timezone?: string | number | null,
+  venues?: {
+    name?: string | number | null,
+    address?: {
+      address1?: string | number | null,
+      address2?: string | number | null,
+      address3?: string | number | null,
+      city?: string | number | null,
+      countryCode?: string | number | null,
+      postalCode?: string | number | null,
+      region?: string | number | null,
+      regionCode?: string | number | null,
+      country?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null
+  }[] | null,
+  phone?: string | number | null,
+  planners?: {
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null,
+    company?: string | number | null,
+    title?: string | number | null,
+    prefix?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocations
+
+`appointments.listLocations`
+
+List the places for appointments of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.appointments.listLocations({ appointmentEventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentEventId` | `string \| number` | Yes | The unique identifier of an appointment event. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  parentLocation?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  capacity?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`appointments.listTypes`
+
+List the appointment types of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.appointments.listTypes({ appointmentEventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentEventId` | `string \| number` | Yes | The unique identifier of an appointment event. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  category?: string | number | null,
+  timeRangeType?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`appointments.update`
+
+Replace the details of an appointment: time, place, people. suppressNotifications decides whether the people in it are told. Send every value you want to keep, because the reference does not say what happens to the others. appointments.get shows them under other names: name is subject here, start is startTime, end is endTime, and the participants are hosts and attendees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.appointments.update({
+	appointmentEventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	apptId: '8e4f2d93-6d31-4d8a-b0ad-4c3f512ea044',
+	suppressNotifications: true,
+	subject: 'Meeting with Acme',
+	startTime: '2027-06-01T15:00:00Z',
+	endTime: '2027-06-01T15:30:00Z',
+	hosts: [{ id: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentEventId` | `string \| number` | Yes | The unique identifier of an appointment event. |
+| `apptId` | `string \| number` | Yes | The unique identifier of an appointment. |
+| `suppressNotifications` | `boolean` | Yes | true to tell nobody, false to send all messages that are set up. |
+| `subject` | `string` | Yes | Name of the appointment. |
+| `description` | `string` | No | Description for the appointment. |
+| `startTime` | `string` | Yes | The ISO 8601 formatted start date/time of the appointment in UTC. |
+| `endTime` | `string` | Yes | The ISO 8601 formatted end date/time of the appointment in UTC. |
+| `location` | `string` | No | Unique identifier of the location to be used for the appointment. Not supported for "SIMPLE" event types. |
+| `customLocationName` | `string` | No | Name of the location created by the meeting host. Created ad-hoc for a FLEXIBLE type meeting. |
+| `hosts` | `object[]` | Yes | Contact ids of the appointment hosts. |
+| `attendees` | `object[]` | No | Contact ids of the appointment attendees. |
+| `enforceScheduleRule` | `boolean` | No | Flag to indicate if schedule rule needs to be enforced. Left out, Cvent uses true. |
+
+<AccordionGroup>
+<Accordion title="hosts full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `code` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `appointmentEvent` | `object \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `autoAcceptAttendees` | `boolean \| number \| string \| null` | No | — |
+| `enforceScheduleRules` | `boolean \| number \| string \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appointmentEvent full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  attendee?: {
+    id?: string | number | null,
+    contact?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  type?: string | number | null,
+  response?: string | number | null,
+  participation?: {
+    participated?: boolean | number | string | null
+  } | null,
+  questionViewer?: boolean | number | string | null,
+  privateNoteViewer?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  status?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  value?: (string | number)[] | null,
+  order?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

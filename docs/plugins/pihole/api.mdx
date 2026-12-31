@@ -1,0 +1,196 @@
+---
+title: "Pi-hole API reference"
+sidebarTitle: "API"
+description: "API reference for the Pi-hole plugin in Corsair: every `pihole.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Pi-hole has 66 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Blocking
+
+Reference: [Blocking](/plugins/pihole/api/blocking)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`blocking.disable`](/plugins/pihole/api/blocking#disable) | `destructive` | Switches blocking off for the whole network, for a number of seconds or until it is switched on again. |
+| [`blocking.enable`](/plugins/pihole/api/blocking#enable) | `destructive` | Switches blocking on for the whole network and stops a running timer. |
+| [`blocking.get`](/plugins/pihole/api/blocking#get) | `read` | Reads whether Pi-hole is blocking now, and the seconds until that changes by itself. |
+
+## Clients
+
+Reference: [Clients](/plugins/pihole/api/clients)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`clients.add`](/plugins/pihole/api/clients#add) | `destructive` | Gives clients groups of their own, by IP address, subnet, MAC address, host name or interface. |
+| [`clients.delete`](/plugins/pihole/api/clients#delete) | `destructive` · irreversible | Forgets a client with its comment and groups. |
+| [`clients.list`](/plugins/pihole/api/clients#list) | `read` | Lists the clients that have groups of their own. |
+| [`clients.listUnconfigured`](/plugins/pihole/api/clients#listunconfigured) | `read` | Lists devices that Pi-hole has seen and that have no groups of their own yet. |
+| [`clients.update`](/plugins/pihole/api/clients#update) | `destructive` | Changes the groups or the comment of a client. |
+
+## Dhcp
+
+Reference: [Dhcp](/plugins/pihole/api/dhcp)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dhcp.addStaticLease`](/plugins/pihole/api/dhcp#addstaticlease) | `destructive` | Ties a MAC address to a fixed IP address, a host name or both. |
+| [`dhcp.deleteLease`](/plugins/pihole/api/dhcp#deletelease) | `destructive` · irreversible | Takes back the lease of an address. |
+| [`dhcp.listLeases`](/plugins/pihole/api/dhcp#listleases) | `read` | Lists the addresses that the DHCP server of Pi-hole has given out now. |
+| [`dhcp.removeStaticLease`](/plugins/pihole/api/dhcp#removestaticlease) | `destructive` | Removes a fixed address. |
+| [`dhcp.updateSettings`](/plugins/pihole/api/dhcp#updatesettings) | `destructive` | Switches the DHCP server on or off, or changes its range, router or lease time. |
+
+## Dns
+
+Reference: [Dns](/plugins/pihole/api/dns)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dns.addCname`](/plugins/pihole/api/dns#addcname) | `destructive` | Adds a local CNAME record, so that a name follows another name that Pi-hole knows itself. |
+| [`dns.addRecord`](/plugins/pihole/api/dns#addrecord) | `destructive` | Adds a local DNS record, so that a name leads to an address in your network. |
+| [`dns.addUpstream`](/plugins/pihole/api/dns#addupstream) | `destructive` | Adds an upstream DNS server that Pi-hole asks. |
+| [`dns.removeCname`](/plugins/pihole/api/dns#removecname) | `destructive` | Removes a local CNAME record. |
+| [`dns.removeRecord`](/plugins/pihole/api/dns#removerecord) | `destructive` | Removes a local DNS record. |
+| [`dns.removeUpstream`](/plugins/pihole/api/dns#removeupstream) | `destructive` | Removes an upstream DNS server. |
+| [`dns.restart`](/plugins/pihole/api/dns#restart) | `destructive` | Restarts the DNS server. |
+| [`dns.updateSettings`](/plugins/pihole/api/dns#updatesettings) | `destructive` | Changes how Pi-hole answers DNS queries: query log, DNSSEC, blocking mode, rate limit, cache and more. |
+
+## Domains
+
+Reference: [Domains](/plugins/pihole/api/domains)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`domains.add`](/plugins/pihole/api/domains#add) | `destructive` | Adds domains or regular expressions to the allowed or the denied ones. |
+| [`domains.delete`](/plugins/pihole/api/domains#delete) | `destructive` · irreversible | Deletes a domain rule with its comment and groups. |
+| [`domains.list`](/plugins/pihole/api/domains#list) | `read` | Lists your own allowed and denied domains and regular expressions. |
+| [`domains.move`](/plugins/pihole/api/domains#move) | `destructive` | Moves a domain rule from allowed to denied, or back. |
+| [`domains.update`](/plugins/pihole/api/domains#update) | `destructive` | Switches a domain rule on or off, or changes its comment or groups. |
+
+## Gravity
+
+Reference: [Gravity](/plugins/pihole/api/gravity)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`gravity.update`](/plugins/pihole/api/gravity#update) | `destructive` | Reads all subscribed lists again and rebuilds the blocking database. |
+
+## Groups
+
+Reference: [Groups](/plugins/pihole/api/groups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`groups.add`](/plugins/pihole/api/groups#add) | `write` | Makes a group. |
+| [`groups.delete`](/plugins/pihole/api/groups#delete) | `destructive` · irreversible | Deletes a group. |
+| [`groups.list`](/plugins/pihole/api/groups#list) | `read` | Lists the groups that tie clients to domain rules and lists. |
+| [`groups.update`](/plugins/pihole/api/groups#update) | `destructive` | Renames a group, switches it on or off, or changes its comment. |
+
+## History
+
+Reference: [History](/plugins/pihole/api/history)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`history.byClient`](/plugins/pihole/api/history#byclient) | `read` | Follows the number of queries of each client over time, in slots of ten minutes. |
+| [`history.get`](/plugins/pihole/api/history#get) | `read` | Follows the number of queries over time, in slots of ten minutes: all, cached, blocked and forwarded. |
+
+## Lists
+
+Reference: [Lists](/plugins/pihole/api/lists)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`lists.add`](/plugins/pihole/api/lists#add) | `destructive` | Subscribes to blocklists or allowlists. |
+| [`lists.delete`](/plugins/pihole/api/lists#delete) | `destructive` · irreversible | Unsubscribes from a list. |
+| [`lists.list`](/plugins/pihole/api/lists#list) | `read` | Lists the subscribed blocklists and allowlists, with how many domains each has and when it was last read. |
+| [`lists.update`](/plugins/pihole/api/lists#update) | `destructive` | Switches a list on or off, or changes its comment or groups. |
+
+## Logs
+
+Reference: [Logs](/plugins/pihole/api/logs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`logs.flush`](/plugins/pihole/api/logs#flush) | `destructive` · irreversible | Empties the DNS log and deletes the queries of the last 24 hours, also from the long-term database. |
+| [`logs.read`](/plugins/pihole/api/logs#read) | `read` | Reads the newest lines of a log: the DNS server, FTL or the web server. |
+
+## Messages
+
+Reference: [Messages](/plugins/pihole/api/messages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`messages.count`](/plugins/pihole/api/messages#count) | `read` | Counts the warnings of Pi-hole. |
+| [`messages.delete`](/plugins/pihole/api/messages#delete) | `destructive` · irreversible | Deletes a warning. |
+| [`messages.list`](/plugins/pihole/api/messages#list) | `read` | Lists the warnings of Pi-hole, such as a list that cannot be read or a full disk. |
+
+## Network
+
+Reference: [Network](/plugins/pihole/api/network)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`network.deleteDevice`](/plugins/pihole/api/network#deletedevice) | `destructive` · irreversible | Forgets a device with its known addresses. |
+| [`network.forgetAll`](/plugins/pihole/api/network#forgetall) | `destructive` · irreversible | Forgets every device in the network table, with first and last sight. |
+| [`network.getGateway`](/plugins/pihole/api/network#getgateway) | `read` | Reads the gateway that the server of Pi-hole uses. |
+| [`network.listDevices`](/plugins/pihole/api/network#listdevices) | `read` | Lists devices seen on the network, with their addresses, names, vendor and last query. |
+| [`network.listInterfaces`](/plugins/pihole/api/network#listinterfaces) | `read` | Lists the network interfaces of the server with their addresses and traffic. |
+| [`network.listRoutes`](/plugins/pihole/api/network#listroutes) | `read` | Lists the routing table of the server. |
+
+## Queries
+
+Reference: [Queries](/plugins/pihole/api/queries)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`queries.list`](/plugins/pihole/api/queries#list) | `read` | Lists DNS queries, newest first: who asked for which domain, when, and what Pi-hole did. |
+| [`queries.listSuggestions`](/plugins/pihole/api/queries#listsuggestions) | `read` | Lists the domains, clients, upstreams, types and statuses to filter queries by. |
+
+## Search
+
+Reference: [Search](/plugins/pihole/api/search)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`search.domain`](/plugins/pihole/api/search#domain) | `read` | Finds which domain rules and lists hold a domain, to see why it is blocked or allowed. |
+
+## Settings
+
+Reference: [Settings](/plugins/pihole/api/settings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`settings.get`](/plugins/pihole/api/settings#get) | `read` | Reads the settings of one section, such as dns with the upstreams and local records, or dhcp with the fixed addresses. |
+| [`settings.setPrivacyLevel`](/plugins/pihole/api/settings#setprivacylevel) | `destructive` | Sets how much the query log and the statistics keep: everything, no domains, no clients either, or nothing. |
+
+## Stats
+
+Reference: [Stats](/plugins/pihole/api/stats)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`stats.queryTypes`](/plugins/pihole/api/stats#querytypes) | `read` | Counts the queries by type, such as A, AAAA and HTTPS. |
+| [`stats.recentlyBlocked`](/plugins/pihole/api/stats#recentlyblocked) | `read` | Lists the domains blocked last, the newest first. |
+| [`stats.summary`](/plugins/pihole/api/stats#summary) | `read` | Counts the queries, blocked queries, domains and clients of the last 24 hours or of a period. |
+| [`stats.topClients`](/plugins/pihole/api/stats#topclients) | `read` | Ranks the clients that asked most, or were blocked most. |
+| [`stats.topDomains`](/plugins/pihole/api/stats#topdomains) | `read` | Ranks the domains asked for most, allowed or blocked. |
+| [`stats.upstreams`](/plugins/pihole/api/stats#upstreams) | `read` | Counts the queries answered by each upstream server, by the cache and by the blocklist. |
+
+## System
+
+Reference: [System](/plugins/pihole/api/system)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`system.getDatabase`](/plugins/pihole/api/system#getdatabase) | `read` | Reads the size of the long-term query database and how far back it goes. |
+| [`system.getHost`](/plugins/pihole/api/system#gethost) | `read` | Reads the name, model and operating system of the server. |
+| [`system.getLoad`](/plugins/pihole/api/system#getload) | `read` | Reads uptime, memory, processor load and processes of the server. |
+| [`system.getMetrics`](/plugins/pihole/api/system#getmetrics) | `read` | Reads counters of the DNS cache, of the replies and of the DHCP server. |
+| [`system.getStatus`](/plugins/pihole/api/system#getstatus) | `read` | Reads the state of the Pi-hole engine: lists, groups, privacy level, uptime and load. |
+| [`system.getTemperature`](/plugins/pihole/api/system#gettemperature) | `read` | Reads the temperature sensors of the server. |
+| [`system.getVersion`](/plugins/pihole/api/system#getversion) | `read` | Reads the installed versions of Pi-hole and the newest ones. |

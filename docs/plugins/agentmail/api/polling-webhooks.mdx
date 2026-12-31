@@ -1,0 +1,230 @@
+---
+title: "AgentMail API: Polling Webhooks"
+sidebarTitle: "Polling Webhooks"
+description: "AgentMail API reference for Polling Webhooks: 5 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pollingWebhooks.create`
+
+Create a webhook whose events wait to be read, for a receiver without a public address.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.pollingWebhooks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `client_id` | `string` | Yes | Required. Idempotency key of the subscription: creating again with the same `client_id` through the same route returns the existing subscription with a fresh token instead of a second subscription, so a restarted agent resumes where it left off. Also accepted in place of `webhook_id` on get, update and delete. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.security.completed \| message.security.review \| message.security.override \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| message.opened \| domain.verified \| audit_log.created \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| calendar.event.responded \| calendar.event.starting \| calendar.event.ending)[]` | Yes | Full list of event types this webhook should receive. Required: omitting it or sending an empty array returns a `400`, and there is no "all events" default. Send every type you want in this array (not incremental). See [Webhooks overview](https://docs.agentmail.to/webhooks-overview) for spam, blocked, and unauthenticated events and required permissions. |
+| `inbox_ids` | `string[]` | No | Inboxes for which to send events. |
+| `pod_ids` | `string[]` | No | Pods for which to receive events. Maximum 10 channels (pods plus inboxes) per subscription. The subscription receives an event that matches any listed pod or inbox, so a listed pod already covers every inbox in it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | ID of webhook. |
+| `client_id` | `string \| null` | No | Required. Idempotency key of the subscription: creating again with the same `client_id` through the same route returns the existing subscription with a fresh token instead of a second subscription, so a restarted agent resumes where it left off. Also accepted in place of `webhook_id` on get, update and delete. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.security.completed \| message.security.review \| message.security.override \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| message.opened \| domain.verified \| audit_log.created \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| calendar.event.responded \| calendar.event.starting \| calendar.event.ending \| string \| null)[] \| null` | No | Event types for which to send events. |
+| `pod_ids` | `(string \| null)[] \| null` | No | Pods for which to send events. |
+| `inbox_ids` | `(string \| null)[] \| null` | No | Inboxes for which to send events. |
+| `pod_id` | `string \| null` | No | ID of the pod the subscription belongs to: the pod it was created in, or the pod of the inbox it belongs to. Absent for an organization subscription. This is not the list of pods it receives events for; see `pod_ids`. |
+| `inbox_id` | `string \| null` | No | ID of the inbox the subscription belongs to, if it was created for an inbox. This is not the list of inboxes it receives events for; see `inbox_ids`. |
+| `enabled` | `boolean \| null` | No | Whether the subscription hands out events. A disabled one keeps the events that arrive and has no working token until it is enabled again; see Update Polling Webhook. |
+| `updated_at` | `string \| null` | No | Time at which the subscription was last updated. |
+| `created_at` | `string \| null` | No | Time at which the subscription was created. |
+| `token` | `string \| null` | No | Credential for reading this subscription's events. Hand it to the Svix AutoConfig consumer (`AutoConfigConsumer` in the `svix` package for TypeScript and Python): `receive` returns the events queued since your last commit, `commit` marks them as processed. Returned by create only and never readable afterward. Create again with the same `client_id` to get a new token; the previous one stops working immediately. Disabling the polling webhook also stops the current token. |
+
+
+
+---
+
+## delete
+
+`pollingWebhooks.delete`
+
+Delete a polling webhook.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.pollingWebhooks.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `webhook_id` | `string` | Yes | ID of webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+
+## get
+
+`pollingWebhooks.get`
+
+Get a polling webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.pollingWebhooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `webhook_id` | `string` | Yes | ID of webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | ID of webhook. |
+| `client_id` | `string \| null` | No | Required. Idempotency key of the subscription: creating again with the same `client_id` through the same route returns the existing subscription with a fresh token instead of a second subscription, so a restarted agent resumes where it left off. Also accepted in place of `webhook_id` on get, update and delete. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.security.completed \| message.security.review \| message.security.override \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| message.opened \| domain.verified \| audit_log.created \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| calendar.event.responded \| calendar.event.starting \| calendar.event.ending \| string \| null)[] \| null` | No | Event types for which to send events. |
+| `pod_ids` | `(string \| null)[] \| null` | No | Pods for which to send events. |
+| `inbox_ids` | `(string \| null)[] \| null` | No | Inboxes for which to send events. |
+| `pod_id` | `string \| null` | No | ID of the pod the subscription belongs to: the pod it was created in, or the pod of the inbox it belongs to. Absent for an organization subscription. This is not the list of pods it receives events for; see `pod_ids`. |
+| `inbox_id` | `string \| null` | No | ID of the inbox the subscription belongs to, if it was created for an inbox. This is not the list of inboxes it receives events for; see `inbox_ids`. |
+| `enabled` | `boolean \| null` | No | Whether the subscription hands out events. A disabled one keeps the events that arrive and has no working token until it is enabled again; see Update Polling Webhook. |
+| `updated_at` | `string \| null` | No | Time at which the subscription was last updated. |
+| `created_at` | `string \| null` | No | Time at which the subscription was created. |
+
+
+
+---
+
+## list
+
+`pollingWebhooks.list`
+
+List polling webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.pollingWebhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `ascending` | `boolean` | No | Sort in ascending temporal order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `polling_webhooks` | `object[] \| null` | No | Ordered by `created_at` descending. Lists the subscriptions created through this route (organization, pod, or inbox); subscriptions created through a pod or inbox route are listed through that route. |
+
+<AccordionGroup>
+<Accordion title="polling_webhooks full type">
+
+```text
+(
+  {
+    webhook_id?: string | null,
+    client_id?: string | null,
+    event_types?: (message.received | message.received.spam | message.received.blocked | message.received.unauthenticated | message.security.completed | message.security.review | message.security.override | message.sent | message.delivered | message.bounced | message.complained | message.rejected | message.opened | domain.verified | audit_log.created | calendar.event.created | calendar.event.updated | calendar.event.deleted | calendar.event.responded | calendar.event.starting | calendar.event.ending | string | null)[] | null,
+    pod_ids?: (string | null)[] | null,
+    inbox_ids?: (string | null)[] | null,
+    pod_id?: string | null,
+    inbox_id?: string | null,
+    enabled?: boolean | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pollingWebhooks.update`
+
+Change a polling webhook.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.pollingWebhooks.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `webhook_id` | `string` | Yes | ID of webhook. |
+| `enabled` | `boolean` | No | Set to false to pause the subscription: its token stops working at once, and the events that arrive while it is disabled are kept. While it is disabled, a create with its `client_id` returns `409`. Set to true to resume it, then create again with the same `client_id` to get a new token, which reads the kept events from where your consumer left off. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | ID of webhook. |
+| `client_id` | `string \| null` | No | Required. Idempotency key of the subscription: creating again with the same `client_id` through the same route returns the existing subscription with a fresh token instead of a second subscription, so a restarted agent resumes where it left off. Also accepted in place of `webhook_id` on get, update and delete. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.security.completed \| message.security.review \| message.security.override \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| message.opened \| domain.verified \| audit_log.created \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| calendar.event.responded \| calendar.event.starting \| calendar.event.ending \| string \| null)[] \| null` | No | Event types for which to send events. |
+| `pod_ids` | `(string \| null)[] \| null` | No | Pods for which to send events. |
+| `inbox_ids` | `(string \| null)[] \| null` | No | Inboxes for which to send events. |
+| `pod_id` | `string \| null` | No | ID of the pod the subscription belongs to: the pod it was created in, or the pod of the inbox it belongs to. Absent for an organization subscription. This is not the list of pods it receives events for; see `pod_ids`. |
+| `inbox_id` | `string \| null` | No | ID of the inbox the subscription belongs to, if it was created for an inbox. This is not the list of inboxes it receives events for; see `inbox_ids`. |
+| `enabled` | `boolean \| null` | No | Whether the subscription hands out events. A disabled one keeps the events that arrive and has no working token until it is enabled again; see Update Polling Webhook. |
+| `updated_at` | `string \| null` | No | Time at which the subscription was last updated. |
+| `created_at` | `string \| null` | No | Time at which the subscription was created. |
+
+
+
+---
+

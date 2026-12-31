@@ -127,6 +127,9 @@ export type PostHogEndpoints = {
 	queryRun: PostHogEndpoint<'queryRun'>;
 	eventsList: PostHogEndpoint<'eventsList'>;
 	errorTrackingIssuesList: PostHogEndpoint<'errorTrackingIssuesList'>;
+	errorTrackingIssuesGet: PostHogEndpoint<'errorTrackingIssuesGet'>;
+	errorTrackingIssuesEvents: PostHogEndpoint<'errorTrackingIssuesEvents'>;
+	errorTrackingIssuesUpdate: PostHogEndpoint<'errorTrackingIssuesUpdate'>;
 	webAnalyticsOverview: PostHogEndpoint<'webAnalyticsOverview'>;
 	webAnalyticsStats: PostHogEndpoint<'webAnalyticsStats'>;
 	llmAnalyticsTraces: PostHogEndpoint<'llmAnalyticsTraces'>;
@@ -148,6 +151,7 @@ export type PostHogEndpoints = {
 	personsDeleteProperty: PostHogEndpoint<'personsDeleteProperty'>;
 	cohortsList: PostHogEndpoint<'cohortsList'>;
 	cohortsGet: PostHogEndpoint<'cohortsGet'>;
+	cohortsPersons: PostHogEndpoint<'cohortsPersons'>;
 	cohortsCreate: PostHogEndpoint<'cohortsCreate'>;
 	cohortsUpdate: PostHogEndpoint<'cohortsUpdate'>;
 	actionsList: PostHogEndpoint<'actionsList'>;
@@ -181,6 +185,11 @@ export type PostHogEndpoints = {
 	earlyAccessFeaturesList: PostHogEndpoint<'earlyAccessFeaturesList'>;
 	sessionRecordingsList: PostHogEndpoint<'sessionRecordingsList'>;
 	sessionRecordingsGet: PostHogEndpoint<'sessionRecordingsGet'>;
+	sessionRecordingsSnapshots: PostHogEndpoint<'sessionRecordingsSnapshots'>;
+	sessionRecordingsTimeline: PostHogEndpoint<'sessionRecordingsTimeline'>;
+	sessionRecordingsConsoleLogs: PostHogEndpoint<'sessionRecordingsConsoleLogs'>;
+	sessionRecordingsSummarize: PostHogEndpoint<'sessionRecordingsSummarize'>;
+	sessionRecordingsSummaries: PostHogEndpoint<'sessionRecordingsSummaries'>;
 	sessionRecordingPlaylistsList: PostHogEndpoint<'sessionRecordingPlaylistsList'>;
 	batchExportsList: PostHogEndpoint<'batchExportsList'>;
 	hogFunctionsList: PostHogEndpoint<'hogFunctionsList'>;
@@ -221,6 +230,9 @@ const posthogEndpointsNested = {
 	},
 	errorTracking: {
 		issuesList: ErrorTracking.issuesList,
+		issuesGet: ErrorTracking.issuesGet,
+		issuesEvents: ErrorTracking.issuesEvents,
+		issuesUpdate: ErrorTracking.issuesUpdate,
 	},
 	webAnalytics: {
 		overview: WebAnalytics.overview,
@@ -256,6 +268,7 @@ const posthogEndpointsNested = {
 	cohorts: {
 		list: Cohorts.list,
 		get: Cohorts.get,
+		persons: Cohorts.persons,
 		create: Cohorts.create,
 		update: Cohorts.update,
 	},
@@ -311,6 +324,11 @@ const posthogEndpointsNested = {
 	sessionRecordings: {
 		list: SessionRecordings.list,
 		get: SessionRecordings.get,
+		snapshots: SessionRecordings.snapshots,
+		timeline: SessionRecordings.timeline,
+		consoleLogs: SessionRecordings.consoleLogs,
+		summarize: SessionRecordings.summarize,
+		summaries: SessionRecordings.summaries,
 	},
 	sessionRecordingPlaylists: {
 		list: SessionRecordingPlaylists.list,
@@ -375,6 +393,18 @@ export const posthogEndpointSchemas = {
 	'errorTracking.issuesList': {
 		input: PostHogEndpointInputSchemas.errorTrackingIssuesList,
 		output: PostHogEndpointOutputSchemas.errorTrackingIssuesList,
+	},
+	'errorTracking.issuesGet': {
+		input: PostHogEndpointInputSchemas.errorTrackingIssuesGet,
+		output: PostHogEndpointOutputSchemas.errorTrackingIssuesGet,
+	},
+	'errorTracking.issuesEvents': {
+		input: PostHogEndpointInputSchemas.errorTrackingIssuesEvents,
+		output: PostHogEndpointOutputSchemas.errorTrackingIssuesEvents,
+	},
+	'errorTracking.issuesUpdate': {
+		input: PostHogEndpointInputSchemas.errorTrackingIssuesUpdate,
+		output: PostHogEndpointOutputSchemas.errorTrackingIssuesUpdate,
 	},
 	'webAnalytics.overview': {
 		input: PostHogEndpointInputSchemas.webAnalyticsOverview,
@@ -459,6 +489,10 @@ export const posthogEndpointSchemas = {
 	'cohorts.get': {
 		input: PostHogEndpointInputSchemas.cohortsGet,
 		output: PostHogEndpointOutputSchemas.cohortsGet,
+	},
+	'cohorts.persons': {
+		input: PostHogEndpointInputSchemas.cohortsPersons,
+		output: PostHogEndpointOutputSchemas.cohortsPersons,
 	},
 	'cohorts.create': {
 		input: PostHogEndpointInputSchemas.cohortsCreate,
@@ -592,6 +626,26 @@ export const posthogEndpointSchemas = {
 		input: PostHogEndpointInputSchemas.sessionRecordingsGet,
 		output: PostHogEndpointOutputSchemas.sessionRecordingsGet,
 	},
+	'sessionRecordings.snapshots': {
+		input: PostHogEndpointInputSchemas.sessionRecordingsSnapshots,
+		output: PostHogEndpointOutputSchemas.sessionRecordingsSnapshots,
+	},
+	'sessionRecordings.timeline': {
+		input: PostHogEndpointInputSchemas.sessionRecordingsTimeline,
+		output: PostHogEndpointOutputSchemas.sessionRecordingsTimeline,
+	},
+	'sessionRecordings.consoleLogs': {
+		input: PostHogEndpointInputSchemas.sessionRecordingsConsoleLogs,
+		output: PostHogEndpointOutputSchemas.sessionRecordingsConsoleLogs,
+	},
+	'sessionRecordings.summarize': {
+		input: PostHogEndpointInputSchemas.sessionRecordingsSummarize,
+		output: PostHogEndpointOutputSchemas.sessionRecordingsSummarize,
+	},
+	'sessionRecordings.summaries': {
+		input: PostHogEndpointInputSchemas.sessionRecordingsSummaries,
+		output: PostHogEndpointOutputSchemas.sessionRecordingsSummaries,
+	},
 	'sessionRecordingPlaylists.list': {
 		input: PostHogEndpointInputSchemas.sessionRecordingPlaylistsList,
 		output: PostHogEndpointOutputSchemas.sessionRecordingPlaylistsList,
@@ -673,9 +727,14 @@ export const POSTHOG_OAUTH_SCOPES = [
 	'early_access_feature:read',
 	'session_recording:read',
 	'session_recording_playlist:read',
+	// PostHog's AI summary of a recording: start one, and read it.
+	'replay_scanner:read',
+	'replay_scanner:write',
 	'batch_export:read',
 	'hog_function:read',
 	'warehouse_table:read',
+	'error_tracking:read',
+	'error_tracking:write',
 ];
 
 /**
@@ -732,6 +791,21 @@ const posthogEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'List error tracking issues with occurrence, user and session counts',
+	},
+	'errorTracking.issuesGet': {
+		riskLevel: 'read',
+		description:
+			'Get one error: how often it happens, to how many people, its trend, and the code it came from',
+	},
+	'errorTracking.issuesEvents': {
+		riskLevel: 'read',
+		description:
+			"Read an error's occurrences, each with its stack trace, page, browser and recorded session",
+	},
+	'errorTracking.issuesUpdate': {
+		riskLevel: 'write',
+		description:
+			'Resolve, suppress or reopen an error, or change its severity, name or description',
 	},
 	'webAnalytics.overview': {
 		riskLevel: 'read',
@@ -819,6 +893,10 @@ const posthogEndpointMeta = {
 	'cohorts.get': {
 		riskLevel: 'read',
 		description: 'Get a cohort with its matching rules',
+	},
+	'cohorts.persons': {
+		riskLevel: 'read',
+		description: 'List the people in a cohort',
 	},
 	'cohorts.create': {
 		riskLevel: 'write',
@@ -954,6 +1032,30 @@ const posthogEndpointMeta = {
 	'sessionRecordings.get': {
 		riskLevel: 'read',
 		description: 'Get session recording metadata',
+	},
+	'sessionRecordings.timeline': {
+		riskLevel: 'read',
+		description:
+			'Watch a session recording: the pages, clicks, typing, on-screen text and failed or slow requests in it, in order',
+	},
+	'sessionRecordings.snapshots': {
+		riskLevel: 'read',
+		description:
+			"Read a session recording's raw rrweb events, or list the parts it is stored in",
+	},
+	'sessionRecordings.consoleLogs': {
+		riskLevel: 'read',
+		description: 'List the browser console messages in a session recording',
+	},
+	'sessionRecordings.summarize': {
+		riskLevel: 'destructive',
+		description:
+			"Start PostHog's AI summary of a session recording (uses PostHog credits)",
+	},
+	'sessionRecordings.summaries': {
+		riskLevel: 'read',
+		description:
+			"Read PostHog's AI summaries and scan results for a session recording",
 	},
 	'sessionRecordingPlaylists.list': {
 		riskLevel: 'read',

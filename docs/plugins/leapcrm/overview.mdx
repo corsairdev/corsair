@@ -1,0 +1,148 @@
+---
+title: "Leap CRM plugin"
+sidebarTitle: "Overview"
+description: "Work with customers, jobs, appointments, production schedules, tasks, files and payments in Leap CRM (JobProgress), the CRM for roofers and home improvement contractors."
+---
+
+Use **Leap CRM** through Corsair: one client, typed API calls.
+
+An admin of the Leap account makes the access token in Leap CRM under Settings, Developers, with the button Generate Token. It works with the rights of that person: some people only see their own jobs, tasks and appointments, and some may not see financials. There are also tokens that can only read.
+
+Start with `customers.list` or `jobs.list`. Most lists give only the main fields. Name what else you need in `includes`, such as `phones` and `address` for customers. A page holds 10 records unless you ask for more, up to 100.
+
+**An update can empty fields.** Leap wants the whole customer, job, appointment, schedule or price list item back, and only says for some fields what happens when they are missing. Read the record first and send all of it: the text of each update names the `includes` that the read needs, and what no read shows. These operations are destructive for that reason. `schedules.update` asks for the crew, reps, trades and notes every time, because Leap takes everybody off who is missing.
+
+**Some changes reach other people.** `jobs.moveToStage` can start automations that write to the customer. Guests, crews and notifications have their own operations: `appointments.createWithGuests`, `schedules.createWithCrew` and `tasks.createAndNotify`. The plain ones refuse those fields, and plain tasks and schedules ask Leap to tell nobody. Accounts can also be set to move a job to a later stage by themselves, for example when it gets an appointment, an estimate or a contract. The texts of those operations say so. `tasks.complete` tells the users who are set to hear of it.
+
+`payments.record` writes down that a customer paid. It moves no money, and the API can't take it back. When the account is connected to QuickBooks, Leap may pass customers, prices and payments on to it.
+
+Files go to a job with the `jobFiles.upload...` operations, up to 25 MB each. The links to files in replies open without a sign-in, so treat them like the files themselves.
+
+Leap allows 60 requests a minute unless your plan has more. It can also send events to an address that you set up in the app, but it documents no signature for them, so this plugin doesn't receive them.
+
+**What you get:**
+
+- 80 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/leapcrm better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/leapcrm better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/leapcrm better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/leapcrm better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { leapcrm } from '@corsair-dev/leapcrm';
+
+export const corsair = createCorsair({
+	plugins: [
+		leapcrm(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Leap CRM credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+leapcrm()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'leapcrm',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the trades of the company, such as roofing, with their work types and measurements when you ask for them**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.leapcrm.api.trades.list({ limit: 20, page: 1 });
+```
+
+
+**Create a customer**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.leapcrm.api.customers.create({
+	body: {
+		first_name: 'Roger',
+		last_name: 'Binny',
+		phones: [{ label: 'cell', number: '2125550123' }],
+		email: 'roger@example.org',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/leapcrm/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/leapcrm/api">
+    Every `leapcrm.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

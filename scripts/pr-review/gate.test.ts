@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import {
 	countTestFilesByPlugin,
+	listTestFiles,
 	MULTI_PLUGIN_LABEL,
 	parsePrFileRows,
 	renderScorecard,
@@ -362,4 +367,42 @@ test('test files are counted per plugin from tree paths', () => {
 		),
 		{ gumroad: 2, snowflake: 0 },
 	);
+});
+
+test('test files are listed from a commit, not from what is checked out', () => {
+	const repo = mkdtempSync(join(tmpdir(), 'gate-'));
+	const git = (...args: string[]) =>
+		execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
+	try {
+		git('init', '--quiet');
+		for (const file of [
+			'packages/zotero/client.test.ts',
+			'packages/zotero/webhooks/é signed.test.ts',
+			'packages/zotero/index.ts',
+			'packages/zoteroplus/client.test.ts',
+			'packages/slack/index.ts',
+		]) {
+			mkdirSync(dirname(join(repo, file)), { recursive: true });
+			writeFileSync(join(repo, file), '');
+		}
+		git('add', '.');
+		git(
+			...['-c', 'user.name=t', '-c', 'user.email=t@example.org'],
+			...['-c', 'commit.gpgsign=false'],
+			...['commit', '--quiet', '--no-verify', '-m', 'files'],
+		);
+		const commit = git('rev-parse', 'HEAD');
+		rmSync(join(repo, 'packages'), { recursive: true });
+
+		assert.deepEqual(listTestFiles(commit, ['zotero', 'slack'], repo), [
+			'packages/zotero/client.test.ts',
+			'packages/zotero/webhooks/é signed.test.ts',
+		]);
+		assert.deepEqual(listTestFiles(commit, ['gone'], repo), []);
+		assert.deepEqual(listTestFiles(commit, [], repo), []);
+		// A commit that is not there is an error, never "no tests".
+		assert.throws(() => listTestFiles('0'.repeat(40), ['slack'], repo));
+	} finally {
+		rmSync(repo, { recursive: true, force: true });
+	}
 });

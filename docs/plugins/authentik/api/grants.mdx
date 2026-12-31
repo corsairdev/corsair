@@ -1,0 +1,104 @@
+---
+title: "authentik API: Grants"
+sidebarTitle: "Grants"
+description: "authentik API reference for Grants: 2 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`grants.list`
+
+Lists the OAuth access or refresh tokens applications hold for users, without the tokens themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.grants.list({ kind: 'refresh', userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `access \| refresh` | Yes | access for short access tokens, refresh for the ones an application renews them with |
+| `userId` | `number` | No | Only of this user |
+| `providerId` | `number` | No | Only of this provider |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grants` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="grants full type">
+
+```text
+{
+  id: number,
+  user?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  provider?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  application?: string | number | null,
+  scopes?: string[] | null,
+  expires?: string | number | null,
+  revoked?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`grants.revoke`
+
+Deletes an access or refresh token, so the application can no longer use it for this user. An application that checks tokens itself may accept an access token until it runs out.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.grants.revoke({ kind: 'refresh', grantId: 900031 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `access \| refresh` | Yes | access for short access tokens, refresh for the ones an application renews them with |
+| `grantId` | `number` | Yes | Id of the grant, from grants.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
