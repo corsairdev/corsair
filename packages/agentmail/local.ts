@@ -57,8 +57,11 @@ async function savedOf(
 					.map((row) => row.data)
 					.filter((row) => row[field as 'thread_id' | 'inbox_id'] === value),
 			);
-			if (page.length < PAGE) break;
+			if (page.length < PAGE) return found;
 		}
+		console.warn(
+			`AgentMail: only the first ${MAX_ROWS} saved messages were checked, so others may be out of date.`,
+		);
 		return found;
 	}
 }

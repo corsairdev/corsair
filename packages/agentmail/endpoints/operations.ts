@@ -153,18 +153,21 @@ function loggedIds(
 /**
  * An inbox can be deleted by any address it has, while saved messages carry the
  * id it was created with. The id can only be read before the delete. A key that
- * may not read inboxes leaves the address as it was given.
+ * may not read inboxes gets no id.
  */
 // `unknown`: a validated input field, passed through as it is.
-async function inboxId(key: string, address: unknown): Promise<unknown> {
+async function inboxId(
+	key: string,
+	address: unknown,
+): Promise<string | undefined> {
 	try {
 		const inbox = await sendAgentMailRequest<{ inbox_id?: string }>(key, {
 			method: 'GET',
 			url: `/inboxes/${segment('inboxes.delete', 'inbox_id', address)}`,
 		});
-		return inbox.inbox_id ?? address;
+		return inbox.inbox_id;
 	} catch {
-		return address;
+		return undefined;
 	}
 }
 
@@ -178,10 +181,10 @@ export function createAgentMailOperation<Id extends AgentMailOperationId>(
 		const fields = asRecord(validated.data) ?? {};
 		const operation = agentMailOperation(id);
 		const options = requestOptions(operation, fields);
-		const local =
-			id === 'inboxes.delete' && ctx.db?.messages
-				? { ...fields, inbox_id: await inboxId(ctx.key, fields.inbox_id) }
-				: fields;
+		const cleansInbox = id === 'inboxes.delete' && Boolean(ctx.db?.messages);
+		const inbox = cleansInbox
+			? await inboxId(ctx.key, fields.inbox_id)
+			: undefined;
 		// `unknown` until outputSchema(id) has checked it, just below.
 		const result = await sendAgentMailRequest<unknown>(ctx.key, options);
 		const answer =
@@ -199,7 +202,16 @@ export function createAgentMailOperation<Id extends AgentMailOperationId>(
 			);
 		}
 		const response = parsed.success ? parsed.data : answer;
-		await keepLocal(ctx, id, local, response);
+		await keepLocal(
+			ctx,
+			id,
+			inbox ? { ...fields, inbox_id: inbox } : fields,
+			response,
+		);
+		if (cleansInbox && !inbox)
+			console.warn(
+				'AgentMail deleted the inbox, but its id could not be read first: messages saved under another address of it may remain.',
+			);
 		await logEventFromContext(
 			ctx,
 			`agentmail.${id}`,

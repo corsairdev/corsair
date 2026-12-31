@@ -426,6 +426,36 @@ describe('the local copy of messages', () => {
 		},
 	);
 
+	it('says so when saved messages may remain after a delete', async () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		const { rows, messages } = table();
+		const ctx = context({ db: { messages } });
+		answer({ count: 1, messages: [message] });
+		await call('messages.list', { inbox_id: 'a@agentmail.to' }, ctx);
+		global.fetch = (async (_url: string, init: RequestInit = {}) =>
+			new Response('{"code":"missing_permission","message":"Forbidden"}', {
+				status: init.method === 'GET' ? 403 : 202,
+				headers: { 'content-type': 'application/json' },
+			})) as typeof fetch;
+		await call('inboxes.delete', { inbox_id: 'new@agentmail.to' }, ctx);
+		expect(rows.size).toBe(1);
+		expect(String(warn.mock.calls[0]?.[0])).toContain('may remain');
+		expect(String(warn.mock.calls[0]?.[0])).not.toContain('new@');
+
+		// More saved messages than are read when a search gives up.
+		warn.mockClear();
+		messages.search = async () => {
+			throw new Error('maxScanRows');
+		};
+		messages.list = async ({ limit }: { limit: number; offset: number }) =>
+			Array.from({ length: limit }, () => ({
+				data: { labels: [], thread_id: 'other' },
+			}));
+		answer('', 204);
+		await call('threads.delete', { thread_id: 't' }, ctx);
+		expect(String(warn.mock.calls[0]?.[0])).toContain('first 20000');
+	});
+
 	it('does not fail a change that worked when the copy cannot be saved', async () => {
 		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
 		const { messages } = table();
