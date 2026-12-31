@@ -14,7 +14,7 @@ import {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import type { ConvexContext, ConvexKeyBuilderContext } from './index';
-import { convex, convexEndpointSchemas } from './index';
+import { convex, convexEndpointSchemas, convexEndpointsNested } from './index';
 import type { ConvexSchema } from './schema';
 import {
 	ConvexDeployKeySchema,
@@ -204,31 +204,42 @@ afterEach(() => {
 });
 
 describe('plugin shape', () => {
-	it('exposes the 19 operations with meta and schemas and defines no webhooks', () => {
+	it('exposes its operations with meta and schemas and defines no webhooks', () => {
 		const plugin = convex();
 		const paths = Object.keys(convexEndpointSchemas).sort();
 
-		expect(paths).toEqual([
-			'customDomains.delete',
-			'deployKeys.create',
-			'deployKeys.list',
-			'deployment.executeQueryBatch',
-			'deployment.getQueryTimestamp',
-			'deployment.listLogStreams',
-			'deployments.create',
-			'deployments.delete',
-			'deployments.get',
-			'deployments.list',
-			'deployments.update',
-			'platform.getTokenDetails',
-			'platform.listDeploymentClasses',
-			'platform.listDeploymentRegions',
-			'projects.create',
-			'projects.delete',
-			'projects.getById',
-			'projects.getBySlug',
-			'projects.list',
-		]);
+		// The first version's names, which people already call.
+		expect(paths).toEqual(
+			expect.arrayContaining([
+				'customDomains.delete',
+				'deployKeys.create',
+				'deployKeys.list',
+				'deployment.executeQueryBatch',
+				'deployment.getQueryTimestamp',
+				'deployment.listLogStreams',
+				'deployments.create',
+				'deployments.delete',
+				'deployments.get',
+				'deployments.list',
+				'deployments.update',
+				'platform.getTokenDetails',
+				'platform.listDeploymentClasses',
+				'platform.listDeploymentRegions',
+				'projects.create',
+				'projects.delete',
+				'projects.getById',
+				'projects.getBySlug',
+				'projects.list',
+			]),
+		);
+		expect(paths).toHaveLength(99);
+		expect(
+			Object.entries(convexEndpointsNested)
+				.flatMap(([group, calls]) =>
+					Object.keys(calls).map((name) => `${group}.${name}`),
+				)
+				.sort(),
+		).toEqual(paths);
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(paths);
 		expect(plugin.webhooks).toEqual({});
 		expect(plugin.options?.authType).toBe('api_key');
@@ -265,6 +276,16 @@ describe('projects', () => {
 			pagination: { hasMore: true, nextCursor: 'c2' },
 		});
 		expect(projects.upsertByEntityId).toHaveBeenCalledWith('101', project);
+	});
+
+	it('list takes one tag or several', async () => {
+		for (const tag of ['prod', ['prod', 'web']]) {
+			stubFetch({ items: [], pagination: { hasMore: false } });
+			await ProjectsEndpoints.list(makeCtx(), { team_id: '7', tag });
+			expect(new URL(onlyCall().url).searchParams.getAll('tag')).toEqual(
+				[tag].flat(),
+			);
+		}
 	});
 
 	it('getById sends GET /projects/{id}', async () => {
@@ -871,9 +892,9 @@ describe('request client', () => {
 		expect(error.status).toBe(429);
 		expect(error.retryAfter).toBe(7000);
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
-		expect(await errorHandlers.RATE_LIMIT_ERROR.handler(error)).toEqual({
-			maxRetries: 5,
-			headersRetryAfterMs: 7000,
+		// Core already sent the call four times.
+		expect(await errorHandlers.RATE_LIMIT_ERROR.handler()).toEqual({
+			maxRetries: 0,
 		});
 	});
 

@@ -1,0 +1,237 @@
+---
+title: "Convex API: Custom Roles"
+sidebarTitle: "Custom Roles"
+description: "Convex API reference for Custom Roles: 4 `convex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Convex API reference](/plugins/convex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customRoles.create`
+
+Create a custom role. Needs a personal access token and Convex's Business plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.customRoles.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number, from the team's settings in the Convex dashboard |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `statements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statements full type">
+
+```text
+{
+  effect: allow | deny,
+  actions: * | (team:update | team:delete | project:create | project:transfer | project:receive | project:update | project:delete | project:recover | project:view | project:updateMemberRole | defaultEnvironmentVariable:create | defaultEnvironmentVariable:update | defaultEnvironmentVariable:delete | defaultEnvironmentVariable:view | deployment:create | deployment:transfer | deployment:receive | deployment:updateReference | deployment:updateDashboardEditConfirmation | deployment:updateExpiresAt | deployment:updateSendLogsToClient | deployment:updateClass | deployment:updateIsDefault | deployment:updateType | deployment:delete | deployment:recover | deployment:view | deployment:integrations:view | deployment:integrations:write | deployment:customDomain:create | deployment:customDomain:delete | deployment:customDomain:view | member:invite | member:cancelInvitation | member:remove | member:updateRole | member:view | billing:paymentMethod:update | billing:contact:update | billing:address:update | billing:taxId:update | billing:subscription:changePlan | billing:spendingLimit:update | billing:view | billing:invoices:view | team:auditLog:view | team:domain:create | team:domain:delete | team:domain:view | team:wildcardDomain:create | team:wildcardDomain:delete | team:wildcardDomain:view | team:projectTags:view | team:token:create | team:token:update | team:token:delete | team:token:view | project:token:create | project:token:update | project:token:delete | project:token:view | deployment:token:create | deployment:token:update | deployment:token:delete | deployment:token:view | oauthApplication:create | oauthApplication:update | oauthApplication:delete | oauthApplication:view | oauthApplication:generateClientSecret | team:usage:view | deployment:insights:view | deployment:backups:create | deployment:backups:import | deployment:backups:configureSchedule | deployment:backups:disableSchedule | deployment:backups:delete | deployment:backups:view | sso:enable | sso:disable | sso:update | sso:view | directorySync:enable | directorySync:disable | directorySync:updateGroupMapping | directorySync:deleteGroupMapping | directorySync:view | customRole:view | integration:view | integration:create | integration:update | integration:delete | deployment:deploy | deployment:env:view | deployment:env:write | deployment:pause | deployment:unpause | deployment:logs:view | deployment:metrics:view | deployment:data:view | deployment:data:write | deployment:backups:download | deployment:functions:actAsUser | deployment:functions:runInternalQueries | deployment:functions:runInternalMutations | deployment:functions:runInternalActions | deployment:functions:runTestQuery | deployment:auditLog:view | deployment:usageLimits:view | deployment:usageLimits:write | deployment:usage:view | deployment:aiGateway:use | deployment:integrations:createIdentityToken)[],
+  resource: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `teamId` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `statements` | `object[]` | Yes | — |
+| `creator` | `number \| null` | No | — |
+| `createTime` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statements full type">
+
+```text
+{
+  effect: string,
+  actions: * | string[],
+  resource: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customRoles.delete`
+
+Delete a custom role that no member has. Needs a personal access token and Convex's Business plan.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.convex.api.customRoles.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number, from the team's settings in the Convex dashboard |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`customRoles.list`
+
+List a team's custom roles. Needs a personal access token and Convex's Business plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.customRoles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number, from the team's settings in the Convex dashboard |
+| `cursor` | `string` | No | Cursor for pagination |
+| `limit` | `number` | No | Max results per page (default: 100, max: 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  teamId: number,
+  name: string,
+  description?: string | null,
+  statements: {
+    effect: string,
+    actions: * | string[],
+    resource: string
+  }[],
+  creator?: number | null,
+  createTime: number
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customRoles.update`
+
+Replace a custom role's name, description and permissions. Needs a personal access token and Convex's Business plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.customRoles.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number, from the team's settings in the Convex dashboard |
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `statements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statements full type">
+
+```text
+{
+  effect: allow | deny,
+  actions: * | (team:update | team:delete | project:create | project:transfer | project:receive | project:update | project:delete | project:recover | project:view | project:updateMemberRole | defaultEnvironmentVariable:create | defaultEnvironmentVariable:update | defaultEnvironmentVariable:delete | defaultEnvironmentVariable:view | deployment:create | deployment:transfer | deployment:receive | deployment:updateReference | deployment:updateDashboardEditConfirmation | deployment:updateExpiresAt | deployment:updateSendLogsToClient | deployment:updateClass | deployment:updateIsDefault | deployment:updateType | deployment:delete | deployment:recover | deployment:view | deployment:integrations:view | deployment:integrations:write | deployment:customDomain:create | deployment:customDomain:delete | deployment:customDomain:view | member:invite | member:cancelInvitation | member:remove | member:updateRole | member:view | billing:paymentMethod:update | billing:contact:update | billing:address:update | billing:taxId:update | billing:subscription:changePlan | billing:spendingLimit:update | billing:view | billing:invoices:view | team:auditLog:view | team:domain:create | team:domain:delete | team:domain:view | team:wildcardDomain:create | team:wildcardDomain:delete | team:wildcardDomain:view | team:projectTags:view | team:token:create | team:token:update | team:token:delete | team:token:view | project:token:create | project:token:update | project:token:delete | project:token:view | deployment:token:create | deployment:token:update | deployment:token:delete | deployment:token:view | oauthApplication:create | oauthApplication:update | oauthApplication:delete | oauthApplication:view | oauthApplication:generateClientSecret | team:usage:view | deployment:insights:view | deployment:backups:create | deployment:backups:import | deployment:backups:configureSchedule | deployment:backups:disableSchedule | deployment:backups:delete | deployment:backups:view | sso:enable | sso:disable | sso:update | sso:view | directorySync:enable | directorySync:disable | directorySync:updateGroupMapping | directorySync:deleteGroupMapping | directorySync:view | customRole:view | integration:view | integration:create | integration:update | integration:delete | deployment:deploy | deployment:env:view | deployment:env:write | deployment:pause | deployment:unpause | deployment:logs:view | deployment:metrics:view | deployment:data:view | deployment:data:write | deployment:backups:download | deployment:functions:actAsUser | deployment:functions:runInternalQueries | deployment:functions:runInternalMutations | deployment:functions:runInternalActions | deployment:functions:runTestQuery | deployment:auditLog:view | deployment:usageLimits:view | deployment:usageLimits:write | deployment:usage:view | deployment:aiGateway:use | deployment:integrations:createIdentityToken)[],
+  resource: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `teamId` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `statements` | `object[]` | Yes | — |
+| `creator` | `number \| null` | No | — |
+| `createTime` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statements full type">
+
+```text
+{
+  effect: string,
+  actions: * | string[],
+  resource: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
