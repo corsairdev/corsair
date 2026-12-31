@@ -1,4 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { TuyaContext } from '../index';
@@ -78,15 +79,15 @@ function filters(a: z.output<typeof list>) {
 		product_ids: a.product_ids?.join(','),
 	};
 }
-// A 400 says that nothing ran, so an approval for the call stays valid.
-function refusal(message: string) {
+// A 4xx says that nothing ran, so an approval for the call stays valid.
+function refusal(message: string, status = 400) {
 	return new ApiError(
 		{ url: things, method: 'GET' },
 		{
 			url: things,
-			status: 400,
+			status,
 			ok: false,
-			statusText: 'Bad Request',
+			statusText: 'Refused before sending',
 			body: { error: { message } },
 		},
 		message,
@@ -259,6 +260,24 @@ const sendAction = op(
 	}),
 	acknowledgement,
 );
+// A failed read of the model sent no action. A timeout or a 5xx would say that
+// the action may have run and use up its approval, so it becomes a 424. Errors
+// that already say nothing ran, like a 429 or a missing key, stay as they are.
+function modelReadFailure(error: unknown) {
+	if (error instanceof AuthMissingError) return error;
+	if (
+		error instanceof ApiError &&
+		error.status >= 400 &&
+		error.status < 500 &&
+		error.status !== 408
+	)
+		return error;
+	return refusal(
+		'Nothing was sent: the device model could not be read to check the action. ' +
+			(error instanceof Error ? error.message : 'Try again.'),
+		424,
+	);
+}
 // Tuya answers success to an action the device does not have, and nothing
 // happens. Check the name first, so success means that the device got it.
 const runKnownAction: typeof sendAction.endpoint = async (ctx, args) => {
@@ -266,7 +285,11 @@ const runKnownAction: typeof sendAction.endpoint = async (ctx, args) => {
 	// The action's own check names the wrong field, before any request.
 	if (!input.success) return sendAction.endpoint(ctx, args);
 	const { device_id, code } = input.data;
-	const { services } = await readModel.endpoint(ctx, { device_id });
+	const { services } = await readModel
+		.endpoint(ctx, { device_id })
+		.catch((error: unknown) => {
+			throw modelReadFailure(error);
+		});
 	const known = services.flatMap((service) =>
 		(service.actions ?? []).map((action) => action.code),
 	);

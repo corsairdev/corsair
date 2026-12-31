@@ -408,6 +408,27 @@ it('checks the arguments of an action before it reads the model', async () => {
 	await expect(devices.runAction(action)).resolves.toEqual({ success: true });
 	expect(JSON.parse(String(f.mock.calls[2]![1]?.body)).code).toBe('set_mode');
 });
+it('keeps an approval when the model read before an action fails', async () => {
+	const failed = (code: number) => Response.json({ success: false, code });
+	const f = stub(token(), failed(500), reply({}), failed(1110));
+	const { devices } = project().api;
+	const action = { device_id: 'plug', code: 'set_mode', input_params: {} };
+	const run = () => devices.runAction(action);
+	// A server error, an unreadable model and a timeout: a 4xx, so core gives
+	// the approval back. A rate limit already says so and stays a 429.
+	await expect(run()).rejects.toMatchObject({
+		status: 424,
+		message: expect.stringMatching(/^Nothing was sent.*Tuya 500/),
+	});
+	await expect(run()).rejects.toMatchObject({ status: 424 });
+	await expect(run()).rejects.toMatchObject({ status: 429 });
+	f.mockRejectedValueOnce(new Error('timeout'));
+	await expect(run()).rejects.toMatchObject({ status: 424 });
+	expect(f.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(true);
+	// After the action was sent, a server error may mean that it ran.
+	f.mockResolvedValueOnce(model('set_mode')).mockResolvedValueOnce(failed(500));
+	await expect(run()).rejects.toMatchObject({ status: 502 });
+});
 it('reads a device with no history in the period as an empty list', async () => {
 	// Tuya sends only the paging flag then: no device ID and no logs.
 	stub(token(), reply({ hasMore: false }), reply({ hasMore: true }));
