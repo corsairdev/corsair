@@ -1,0 +1,1674 @@
+---
+title: "spoonacular API: Recipes"
+sidebarTitle: "Recipes"
+description: "spoonacular API reference for Recipes: 23 `spoonacular.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [spoonacular API reference](/plugins/spoonacular/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyze
+
+`recipes.analyze`
+
+Work out the cuisine, diets, price and more of your own recipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.analyze({
+	title: 'Garlic pasta',
+	servings: 2,
+	ingredients: ['200 g spaghetti', '2 cloves garlic'],
+	instructions: 'Cook the pasta. Fry the garlic. Mix.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name of the recipe. |
+| `servings` | `number` | Yes | For how many people. |
+| `ingredients` | `string[]` | Yes | Ingredients with amounts, such as 200 g flour. |
+| `instructions` | `string` | Yes | How to make it. |
+| `include_nutrition` | `boolean` | No | Add the nutrition per serving. |
+| `language` | `en \| de` | No | Language of the text. The default is English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `imageType` | `string \| null` | No | — |
+| `servings` | `number \| null` | No | — |
+| `readyInMinutes` | `number \| null` | No | — |
+| `license` | `string \| null` | No | — |
+| `sourceName` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `spoonacularSourceUrl` | `string \| null` | No | — |
+| `aggregateLikes` | `number \| null` | No | — |
+| `healthScore` | `number \| null` | No | — |
+| `spoonacularScore` | `number \| null` | No | — |
+| `pricePerServing` | `number \| null` | No | — |
+| `analyzedInstructions` | `any[] \| null` | No | — |
+| `cheap` | `boolean \| null` | No | — |
+| `creditsText` | `string \| null` | No | — |
+| `cuisines` | `string[] \| null` | No | — |
+| `dairyFree` | `boolean \| null` | No | — |
+| `diets` | `string[] \| null` | No | — |
+| `gaps` | `string \| null` | No | — |
+| `glutenFree` | `boolean \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `ketogenic` | `boolean \| null` | No | — |
+| `lowFodmap` | `boolean \| null` | No | — |
+| `occasions` | `string[] \| null` | No | — |
+| `sustainable` | `boolean \| null` | No | — |
+| `vegan` | `boolean \| null` | No | — |
+| `vegetarian` | `boolean \| null` | No | — |
+| `veryHealthy` | `boolean \| null` | No | — |
+| `veryPopular` | `boolean \| null` | No | — |
+| `whole30` | `boolean \| null` | No | — |
+| `weightWatcherSmartPoints` | `number \| null` | No | — |
+| `dishTypes` | `string[] \| null` | No | — |
+| `extendedIngredients` | `object[] \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `winePairing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extendedIngredients full type">
+
+```text
+{
+  aisle?: string | null,
+  amount?: number | null,
+  consitency?: string | null,
+  id?: number | null,
+  image?: string | null,
+  measures?: {
+    metric?: {
+      amount?: number | null,
+      unitLong?: string | null,
+      unitShort?: string | null
+    } | null,
+    us?: {
+      amount?: number | null,
+      unitLong?: string | null,
+      unitShort?: string | null
+    } | null
+  } | null,
+  meta?: string[] | null,
+  name?: string | null,
+  original?: string | null,
+  originalName?: string | null,
+  unit?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="winePairing full type">
+
+```text
+{
+  pairedWines?: string[] | null,
+  pairingText?: string | null,
+  productMatches?: {
+    id?: number | null,
+    title?: string | null,
+    description?: string | null,
+    price?: string | null,
+    imageUrl?: string | null,
+    averageRating?: number | null,
+    ratingCount?: number | null,
+    score?: number | null,
+    link?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## analyzeInstructions
+
+`recipes.analyzeInstructions`
+
+Break instructions into steps, with the ingredients and tools of each step.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.analyzeInstructions({ instructions: 'Put the garlic in a pan and add the onion.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instructions` | `string` | Yes | Instructions as plain text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parsedInstructions` | `object[] \| null` | No | — |
+| `ingredients` | `object[] \| null` | No | — |
+| `equipment` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parsedInstructions full type">
+
+```text
+{
+  name?: string | null,
+  steps?: {
+    number?: number | null,
+    step?: string | null,
+    ingredients?: {
+      id?: number | null,
+      name?: string | null,
+      localizedName?: string | null,
+      image?: string | null
+    }[] | null,
+    equipment?: {
+      id?: number | null,
+      name?: string | null,
+      localizedName?: string | null,
+      image?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ingredients full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="equipment full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## classifyCuisine
+
+`recipes.classifyCuisine`
+
+Tell which cuisine a recipe belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.classifyCuisine({
+	title: 'Pork roast with green beans',
+	ingredients: ['3 oz pork shoulder'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name of the recipe. |
+| `ingredients` | `string[]` | Yes | Ingredients with amounts, such as 200 g flour. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cuisine` | `string \| null` | No | — |
+| `cuisines` | `string[] \| null` | No | — |
+| `confidence` | `number \| null` | No | — |
+
+
+
+---
+
+## extract
+
+`recipes.extract`
+
+Read a recipe from a web page: title, ingredients, instructions and picture.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.extract({ page_url: 'https://foodista.com/recipe/ZHK4KPB6/chocolate-crinkle-cookies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_url` | `string` | Yes | Address of the page with the recipe. |
+| `analyze` | `boolean` | No | Also work out the cuisine, diets, price and more. |
+| `include_nutrition` | `boolean` | No | Add the nutrition per serving. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `imageType` | `string \| null` | No | — |
+| `servings` | `number \| null` | No | — |
+| `readyInMinutes` | `number \| null` | No | — |
+| `license` | `string \| null` | No | — |
+| `sourceName` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `spoonacularSourceUrl` | `string \| null` | No | — |
+| `aggregateLikes` | `number \| null` | No | — |
+| `healthScore` | `number \| null` | No | — |
+| `spoonacularScore` | `number \| null` | No | — |
+| `pricePerServing` | `number \| null` | No | — |
+| `analyzedInstructions` | `any[] \| null` | No | — |
+| `cheap` | `boolean \| null` | No | — |
+| `creditsText` | `string \| null` | No | — |
+| `cuisines` | `string[] \| null` | No | — |
+| `dairyFree` | `boolean \| null` | No | — |
+| `diets` | `string[] \| null` | No | — |
+| `gaps` | `string \| null` | No | — |
+| `glutenFree` | `boolean \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `ketogenic` | `boolean \| null` | No | — |
+| `lowFodmap` | `boolean \| null` | No | — |
+| `occasions` | `string[] \| null` | No | — |
+| `sustainable` | `boolean \| null` | No | — |
+| `vegan` | `boolean \| null` | No | — |
+| `vegetarian` | `boolean \| null` | No | — |
+| `veryHealthy` | `boolean \| null` | No | — |
+| `veryPopular` | `boolean \| null` | No | — |
+| `whole30` | `boolean \| null` | No | — |
+| `weightWatcherSmartPoints` | `number \| null` | No | — |
+| `dishTypes` | `string[] \| null` | No | — |
+| `extendedIngredients` | `object[] \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `winePairing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extendedIngredients full type">
+
+```text
+{
+  aisle?: string | null,
+  amount?: number | null,
+  consitency?: string | null,
+  id?: number | null,
+  image?: string | null,
+  measures?: {
+    metric?: {
+      amount?: number | null,
+      unitLong?: string | null,
+      unitShort?: string | null
+    } | null,
+    us?: {
+      amount?: number | null,
+      unitLong?: string | null,
+      unitShort?: string | null
+    } | null
+  } | null,
+  meta?: string[] | null,
+  name?: string | null,
+  original?: string | null,
+  originalName?: string | null,
+  unit?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="winePairing full type">
+
+```text
+{
+  pairedWines?: string[] | null,
+  pairingText?: string | null,
+  productMatches?: {
+    id?: number | null,
+    title?: string | null,
+    description?: string | null,
+    price?: string | null,
+    imageUrl?: string | null,
+    averageRating?: number | null,
+    ratingCount?: number | null,
+    score?: number | null,
+    link?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findByIngredients
+
+`recipes.findByIngredients`
+
+Find recipes that use what is in the fridge.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.findByIngredients({
+	ingredients: ['apples', 'flour', 'sugar'],
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingredients` | `string[]` | Yes | Ingredients at hand. |
+| `prefer` | `use more \| miss less` | No | Use as many of them as possible, or need as few others as possible. |
+| `ignore_pantry` | `boolean` | No | Leave out things that most kitchens have, such as water, salt and flour. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  image?: string | null,
+  imageType?: string | null,
+  likes?: number | null,
+  missedIngredientCount?: number | null,
+  missedIngredients?: {
+    aisle?: string | null,
+    amount?: number | null,
+    id?: number | null,
+    image?: string | null,
+    meta?: string[] | null,
+    name?: string | null,
+    original?: string | null,
+    originalName?: string | null,
+    unit?: string | null,
+    unitLong?: string | null,
+    unitShort?: string | null,
+    extendedName?: string | null
+  }[] | null,
+  title?: string | null,
+  unusedIngredients?: {
+    aisle?: string | null,
+    amount?: number | null,
+    id?: number | null,
+    image?: string | null,
+    meta?: any[] | null,
+    name?: string | null,
+    original?: string | null,
+    originalName?: string | null,
+    unit?: string | null,
+    unitLong?: string | null,
+    unitShort?: string | null
+  }[] | null,
+  usedIngredientCount?: number | null,
+  usedIngredients?: {
+    aisle?: string | null,
+    amount?: number | null,
+    id?: number | null,
+    image?: string | null,
+    meta?: string[] | null,
+    name?: string | null,
+    original?: string | null,
+    originalName?: string | null,
+    unit?: string | null,
+    unitLong?: string | null,
+    unitShort?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## findByNutrients
+
+`recipes.findByNutrients`
+
+Find recipes within limits for nutrients.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.findByNutrients({
+	nutrients: {
+		Protein: { min: 20 },
+		Calories: { max: 500 },
+	},
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nutrients` | `object` | Yes | Limits per serving, such as &#123;"Protein": &#123;"min": 20&#125;, "Calories": &#123;"max": 500&#125;&#125;. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+| `offset` | `number` | No | Results to skip, for the next page, up to 900. |
+
+<AccordionGroup>
+<Accordion title="nutrients full type">
+
+```text
+Record<Carbs | Protein | Calories | Fat | Alcohol | Caffeine | Copper | Calcium | Choline | Cholesterol | Fluoride | SaturatedFat | VitaminA | VitaminC | VitaminD | VitaminE | VitaminK | VitaminB1 | VitaminB2 | VitaminB5 | VitaminB3 | VitaminB6 | VitaminB12 | Fiber | Folate | FolicAcid | Iodine | Iron | Magnesium | Manganese | Phosphorus | Potassium | Selenium | Sodium | Sugar | Zinc, {
+  min?: number,
+  max?: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  calories?: number | null,
+  carbs?: string | null,
+  fat?: string | null,
+  id?: number | null,
+  image?: string | null,
+  imageType?: string | null,
+  protein?: string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`recipes.get`
+
+Read one recipe: ingredients, instructions, time, servings, diets, price and source.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.get({ recipe_id: 716429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
+| `include_nutrition` | `boolean` | No | Add the nutrition per serving. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `imageType` | `string \| null` | No | — |
+| `servings` | `number \| null` | No | — |
+| `readyInMinutes` | `number \| null` | No | — |
+| `license` | `string \| null` | No | — |
+| `sourceName` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `spoonacularSourceUrl` | `string \| null` | No | — |
+| `aggregateLikes` | `number \| null` | No | — |
+| `healthScore` | `number \| null` | No | — |
+| `spoonacularScore` | `number \| null` | No | — |
+| `pricePerServing` | `number \| null` | No | — |
+| `analyzedInstructions` | `any[] \| null` | No | — |
+| `cheap` | `boolean \| null` | No | — |
+| `creditsText` | `string \| null` | No | — |
+| `cuisines` | `string[] \| null` | No | — |
+| `dairyFree` | `boolean \| null` | No | — |
+| `diets` | `string[] \| null` | No | — |
+| `gaps` | `string \| null` | No | — |
+| `glutenFree` | `boolean \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `ketogenic` | `boolean \| null` | No | — |
+| `lowFodmap` | `boolean \| null` | No | — |
+| `occasions` | `string[] \| null` | No | — |
+| `sustainable` | `boolean \| null` | No | — |
+| `vegan` | `boolean \| null` | No | — |
+| `vegetarian` | `boolean \| null` | No | — |
+| `veryHealthy` | `boolean \| null` | No | — |
+| `veryPopular` | `boolean \| null` | No | — |
+| `whole30` | `boolean \| null` | No | — |
+| `weightWatcherSmartPoints` | `number \| null` | No | — |
+| `dishTypes` | `string[] \| null` | No | — |
+| `extendedIngredients` | `object[] \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `winePairing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extendedIngredients full type">
+
+```text
+{
+  aisle?: string | null,
+  amount?: number | null,
+  consitency?: string | null,
+  id?: number | null,
+  image?: string | null,
+  measures?: {
+    metric?: {
+      amount?: number | null,
+      unitLong?: string | null,
+      unitShort?: string | null
+    } | null,
+    us?: {
+      amount?: number | null,
+      unitLong?: string | null,
+      unitShort?: string | null
+    } | null
+  } | null,
+  meta?: string[] | null,
+  name?: string | null,
+  original?: string | null,
+  originalName?: string | null,
+  unit?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="winePairing full type">
+
+```text
+{
+  pairedWines?: string[] | null,
+  pairingText?: string | null,
+  productMatches?: {
+    id?: number | null,
+    title?: string | null,
+    description?: string | null,
+    price?: string | null,
+    imageUrl?: string | null,
+    averageRating?: number | null,
+    ratingCount?: number | null,
+    score?: number | null,
+    link?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCard
+
+`recipes.getCard`
+
+Make a picture card of a recipe and get its address.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.getCard({ recipe_id: 716429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## getEquipment
+
+`recipes.getEquipment`
+
+List the tools that a recipe needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.getEquipment({ recipe_id: 716429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `equipment` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="equipment full type">
+
+```text
+{
+  image?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIngredients
+
+`recipes.getIngredients`
+
+List the ingredients of a recipe with metric and US amounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.getIngredients({ recipe_id: 716429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingredients` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ingredients full type">
+
+```text
+{
+  amount?: {
+    metric?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    us?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  image?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInstructions
+
+`recipes.getInstructions`
+
+Read the instructions of a recipe step by step, with the ingredients and tools of each step.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.getInstructions({ recipe_id: 716429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
+| `split_steps` | `boolean` | No | Break long steps into smaller ones. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  steps?: {
+    number?: number | null,
+    step?: string | null,
+    ingredients?: {
+      id?: number | null,
+      name?: string | null,
+      localizedName?: string | null,
+      image?: string | null
+    }[] | null,
+    equipment?: {
+      id?: number | null,
+      name?: string | null,
+      localizedName?: string | null,
+      image?: string | null
+    }[] | null
+  }[] | null
+}[] | {
+  parsedInstructions?: {
+    name?: string | null,
+    steps?: {
+      number?: number | null,
+      step?: string | null,
+      ingredients?: {
+        id?: number | null,
+        name?: string | null,
+        localizedName?: string | null,
+        image?: string | null
+      }[] | null,
+      equipment?: {
+        id?: number | null,
+        name?: string | null,
+        localizedName?: string | null,
+        image?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  ingredients?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  equipment?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMany
+
+`recipes.getMany`
+
+Read several recipes at once.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.getMany({
+	recipe_ids: [715538, 716429],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_ids` | `number[]` | Yes | IDs of the recipes. |
+| `include_nutrition` | `boolean` | No | Add the nutrition per serving. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  image?: string | null,
+  imageType?: string | null,
+  servings?: number | null,
+  readyInMinutes?: number | null,
+  license?: string | null,
+  sourceName?: string | null,
+  sourceUrl?: string | null,
+  spoonacularSourceUrl?: string | null,
+  aggregateLikes?: number | null,
+  healthScore?: number | null,
+  spoonacularScore?: number | null,
+  pricePerServing?: number | null,
+  analyzedInstructions?: any[] | null,
+  cheap?: boolean | null,
+  creditsText?: string | null,
+  cuisines?: string[] | null,
+  dairyFree?: boolean | null,
+  diets?: string[] | null,
+  gaps?: string | null,
+  glutenFree?: boolean | null,
+  instructions?: string | null,
+  ketogenic?: boolean | null,
+  lowFodmap?: boolean | null,
+  occasions?: string[] | null,
+  sustainable?: boolean | null,
+  vegan?: boolean | null,
+  vegetarian?: boolean | null,
+  veryHealthy?: boolean | null,
+  veryPopular?: boolean | null,
+  whole30?: boolean | null,
+  weightWatcherSmartPoints?: number | null,
+  dishTypes?: string[] | null,
+  extendedIngredients?: {
+    aisle?: string | null,
+    amount?: number | null,
+    consitency?: string | null,
+    id?: number | null,
+    image?: string | null,
+    measures?: {
+      metric?: {
+        amount?: number | null,
+        unitLong?: string | null,
+        unitShort?: string | null
+      } | null,
+      us?: {
+        amount?: number | null,
+        unitLong?: string | null,
+        unitShort?: string | null
+      } | null
+    } | null,
+    meta?: string[] | null,
+    name?: string | null,
+    original?: string | null,
+    originalName?: string | null,
+    unit?: string | null
+  }[] | null,
+  summary?: string | null,
+  winePairing?: {
+    pairedWines?: string[] | null,
+    pairingText?: string | null,
+    productMatches?: {
+      id?: number | null,
+      title?: string | null,
+      description?: string | null,
+      price?: string | null,
+      imageUrl?: string | null,
+      averageRating?: number | null,
+      ratingCount?: number | null,
+      score?: number | null,
+      link?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getNutrition
+
+`recipes.getNutrition`
+
+Read the nutrition of a recipe: calories, fat, carbohydrates, protein and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.getNutrition({ recipe_id: 716429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calories` | `string \| null` | No | — |
+| `carbs` | `string \| null` | No | — |
+| `fat` | `string \| null` | No | — |
+| `protein` | `string \| null` | No | — |
+| `bad` | `object[] \| null` | No | — |
+| `good` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bad full type">
+
+```text
+{
+  name?: string | null,
+  amount?: string | null,
+  indented?: boolean | null,
+  percentOfDailyNeeds?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="good full type">
+
+```text
+{
+  amount?: string | null,
+  indented?: boolean | null,
+  percentOfDailyNeeds?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPriceBreakdown
+
+`recipes.getPriceBreakdown`
+
+Read what each ingredient of a recipe costs, in US cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.getPriceBreakdown({ recipe_id: 716429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingredients` | `object[] \| null` | No | — |
+| `totalCost` | `number \| null` | No | — |
+| `totalCostPerServing` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ingredients full type">
+
+```text
+{
+  amount?: {
+    metric?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    us?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  image?: string | null,
+  name?: string | null,
+  price?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`recipes.getSummary`
+
+Read a short text about a recipe, as HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.getSummary({ recipe_id: 716429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## getTaste
+
+`recipes.getTaste`
+
+Read the taste of a recipe: sweet, salty, sour, bitter, savoury, fatty and spicy.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.getTaste({ recipe_id: 716429 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sweetness` | `number \| null` | No | — |
+| `saltiness` | `number \| null` | No | — |
+| `sourness` | `number \| null` | No | — |
+| `bitterness` | `number \| null` | No | — |
+| `savoriness` | `number \| null` | No | — |
+| `fattiness` | `number \| null` | No | — |
+| `spiciness` | `number \| null` | No | — |
+
+
+
+---
+
+## guessNutrition
+
+`recipes.guessNutrition`
+
+Estimate the nutrition of a dish from its name.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.guessNutrition({ title: 'Spaghetti Aglio et Olio' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name of the dish. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calories` | `object \| null` | No | — |
+| `carbs` | `object \| null` | No | — |
+| `fat` | `object \| null` | No | — |
+| `protein` | `object \| null` | No | — |
+| `recipesUsed` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="calories full type">
+
+```text
+{
+  confidenceRange95Percent?: {
+    max?: number | null,
+    min?: number | null
+  } | null,
+  standardDeviation?: number | null,
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="carbs full type">
+
+```text
+{
+  confidenceRange95Percent?: {
+    max?: number | null,
+    min?: number | null
+  } | null,
+  standardDeviation?: number | null,
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fat full type">
+
+```text
+{
+  confidenceRange95Percent?: {
+    max?: number | null,
+    min?: number | null
+  } | null,
+  standardDeviation?: number | null,
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="protein full type">
+
+```text
+{
+  confidenceRange95Percent?: {
+    max?: number | null,
+    min?: number | null
+  } | null,
+  standardDeviation?: number | null,
+  unit?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRandom
+
+`recipes.listRandom`
+
+List random recipes, with all details.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.listRandom({
+	tags: ['vegetarian', 'dessert'],
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[]` | No | Diets, meal types, cuisines or intolerances that all of them have to match. |
+| `without_tags` | `string[]` | No | Diets, meal types, cuisines or intolerances that none of them may match. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipes full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  image?: string | null,
+  imageType?: string | null,
+  servings?: number | null,
+  readyInMinutes?: number | null,
+  license?: string | null,
+  sourceName?: string | null,
+  sourceUrl?: string | null,
+  spoonacularSourceUrl?: string | null,
+  aggregateLikes?: number | null,
+  healthScore?: number | null,
+  spoonacularScore?: number | null,
+  pricePerServing?: number | null,
+  analyzedInstructions?: any[] | null,
+  cheap?: boolean | null,
+  creditsText?: string | null,
+  cuisines?: string[] | null,
+  dairyFree?: boolean | null,
+  diets?: string[] | null,
+  gaps?: string | null,
+  glutenFree?: boolean | null,
+  instructions?: string | null,
+  ketogenic?: boolean | null,
+  lowFodmap?: boolean | null,
+  occasions?: string[] | null,
+  sustainable?: boolean | null,
+  vegan?: boolean | null,
+  vegetarian?: boolean | null,
+  veryHealthy?: boolean | null,
+  veryPopular?: boolean | null,
+  whole30?: boolean | null,
+  weightWatcherSmartPoints?: number | null,
+  dishTypes?: string[] | null,
+  extendedIngredients?: {
+    aisle?: string | null,
+    amount?: number | null,
+    consitency?: string | null,
+    id?: number | null,
+    image?: string | null,
+    measures?: {
+      metric?: {
+        amount?: number | null,
+        unitLong?: string | null,
+        unitShort?: string | null
+      } | null,
+      us?: {
+        amount?: number | null,
+        unitLong?: string | null,
+        unitShort?: string | null
+      } | null
+    } | null,
+    meta?: string[] | null,
+    name?: string | null,
+    original?: string | null,
+    originalName?: string | null,
+    unit?: string | null
+  }[] | null,
+  summary?: string | null,
+  winePairing?: {
+    pairedWines?: string[] | null,
+    pairingText?: string | null,
+    productMatches?: {
+      id?: number | null,
+      title?: string | null,
+      description?: string | null,
+      price?: string | null,
+      imageUrl?: string | null,
+      averageRating?: number | null,
+      ratingCount?: number | null,
+      score?: number | null,
+      link?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSimilar
+
+`recipes.listSimilar`
+
+List recipes similar to one.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.listSimilar({ recipe_id: 715538, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe_id` | `number` | Yes | ID of the recipe, from recipes.search. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  imageType?: string | null,
+  readyInMinutes?: number | null,
+  servings?: number | null,
+  sourceUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## parseIngredients
+
+`recipes.parseIngredients`
+
+Turn lines such as "2 cups of flour" into ingredient, amount, unit, price and nutrition.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.parseIngredients({
+	ingredients: ['1 cup green tea'],
+	servings: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingredients` | `string[]` | Yes | Ingredients with amounts, such as 200 g flour. |
+| `servings` | `number` | No | For how many people. The default is 1. |
+| `include_nutrition` | `boolean` | No | Add the nutrition. |
+| `language` | `en \| de` | No | Language of the text. The default is English. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  original?: string | null,
+  originalName?: string | null,
+  name?: string | null,
+  nameClean?: string | null,
+  amount?: number | null,
+  unit?: string | null,
+  unitShort?: string | null,
+  unitLong?: string | null,
+  possibleUnits?: string[] | null,
+  estimatedCost?: {
+    value?: number | null,
+    unit?: string | null
+  } | null,
+  consistency?: string | null,
+  aisle?: string | null,
+  image?: string | null,
+  meta?: string[] | null,
+  nutrition?: {
+    nutrients?: {
+      name?: string | null,
+      amount?: number | null,
+      unit?: string | null,
+      percentOfDailyNeeds?: number | null
+    }[] | null,
+    properties?: {
+      name?: string | null,
+      amount?: number | null,
+      unit?: string | null
+    }[] | null,
+    flavonoids?: {
+      name?: string | null,
+      amount?: number | null,
+      unit?: string | null
+    }[] | null,
+    caloricBreakdown?: {
+      percentProtein?: number | null,
+      percentFat?: number | null,
+      percentCarbs?: number | null
+    } | null,
+    weightPerServing?: {
+      amount?: number | null,
+      unit?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`recipes.search`
+
+Search recipes by words, ingredients, cuisine, diet, allergies, time and nutrients.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.search({
+	text: 'pasta',
+	diet: 'vegetarian',
+	nutrients: {
+		Fat: { max: 25 },
+	},
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | What to look for, such as pasta. |
+| `cuisines` | `string[]` | No | One of these cuisines, such as italian or thai. |
+| `without_cuisines` | `string[]` | No | None of these cuisines. |
+| `diet` | `gluten free \| ketogenic \| vegetarian \| lacto-vegetarian \| ovo-vegetarian \| vegan \| pescetarian \| paleo \| primal \| low fodmap \| whole30` | No | Diet that the recipes have to suit. |
+| `intolerances` | `string[]` | No | Allergies to avoid: dairy, egg, gluten, grain, peanut, seafood, sesame, shellfish, soy, sulfite, tree nut or wheat. |
+| `with_ingredients` | `string[]` | No | Ingredients to use. |
+| `without_ingredients` | `string[]` | No | Ingredients to leave out. |
+| `equipment` | `string[]` | No | One of these tools, such as blender. |
+| `meal_type` | `string` | No | Kind of dish, such as main course, dessert, breakfast or soup. |
+| `max_minutes` | `number` | No | Ready in this many minutes at most. |
+| `nutrients` | `object` | No | Limits for nutrients per serving, such as &#123;"Protein": &#123;"min": 20&#125;, "Calories": &#123;"max": 500&#125;&#125;. Calories are in kcal, the rest in grams, milligrams or micrograms as on a label. |
+| `with_instructions` | `boolean` | No | Only recipes with instructions. |
+| `add_information` | `boolean` | No | Add time, servings, diets, source and more to each recipe. Costs more points. |
+| `add_nutrition` | `boolean` | No | Add nutrition to each recipe. Costs more points. |
+| `add_ingredients` | `boolean` | No | Add which ingredients are used and which are missing. |
+| `sort` | `popularity \| healthiness \| price \| time \| random \| max-used-ingredients \| min-missing-ingredients \| calories \| protein \| total-fat \| carbs \| sugar` | No | What to sort by. Left out, the best matches come first. |
+| `direction` | `asc \| desc` | No | Order of the sort. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+| `offset` | `number` | No | Results to skip, for the next page, up to 900. |
+
+<AccordionGroup>
+<Accordion title="nutrients full type">
+
+```text
+Record<Carbs | Protein | Calories | Fat | Alcohol | Caffeine | Copper | Calcium | Choline | Cholesterol | Fluoride | SaturatedFat | VitaminA | VitaminC | VitaminD | VitaminE | VitaminK | VitaminB1 | VitaminB2 | VitaminB5 | VitaminB3 | VitaminB6 | VitaminB12 | Fiber | Folate | FolicAcid | Iodine | Iron | Magnesium | Manganese | Phosphorus | Potassium | Selenium | Sodium | Sugar | Zinc, {
+  min?: number,
+  max?: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number \| null` | No | — |
+| `number` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  calories?: number | null,
+  carbs?: string | null,
+  fat?: string | null,
+  image?: string | null,
+  imageType?: string | null,
+  protein?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestNames
+
+`recipes.suggestNames`
+
+Complete the first letters of the name of a recipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.suggestNames({ text: 'chick', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | First letters. |
+| `limit` | `number` | No | Results, up to 100. The default is 10. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  imageType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## understandQuery
+
+`recipes.understandQuery`
+
+Take a recipe search such as "salmon with fennel" apart into dishes, ingredients, cuisines and diets.
+
+**Risk:** `read`
+
+```ts
+await corsair.spoonacular.api.recipes.understandQuery({ text: 'salmon with fusilli and no nuts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dishes` | `object[] \| null` | No | — |
+| `ingredients` | `object[] \| null` | No | — |
+| `cuisines` | `string[] \| null` | No | — |
+| `modifiers` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dishes full type">
+
+```text
+{
+  image?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ingredients full type">
+
+```text
+{
+  image?: string | null,
+  include?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
