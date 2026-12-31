@@ -1,4 +1,7 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
+import type { TuyaContext } from '../index';
 import {
 	code,
 	command,
@@ -49,6 +52,8 @@ const details = summary.extend({
 	time_zone_id: z.string().nullish(),
 	bind_space_id: z.string().nullish(),
 });
+const pageSize = 20;
+const maxDevices = 1000;
 const list = z.strictObject({
 	page_size: z
 		.number()
@@ -56,8 +61,12 @@ const list = z.strictObject({
 		.min(1)
 		.max(20)
 		.optional()
-		.describe('Defaults to 20 devices.'),
-	last_id: id.optional().describe('Last device ID on the previous page.'),
+		.describe('Return one page of this many devices instead of every device.'),
+	last_id: id
+		.optional()
+		.describe(
+			'Return one page only: the devices after this ID, the last one on the previous page.',
+		),
 	categories: z.array(id).min(1).max(5).optional(),
 	product_ids: z.array(id).min(1).max(5).optional(),
 });
@@ -65,9 +74,49 @@ function filters(a: z.output<typeof list>) {
 	return {
 		categories: a.categories?.join(','),
 		last_id: a.last_id,
-		page_size: a.page_size ?? 20,
+		page_size: a.page_size ?? pageSize,
 		product_ids: a.product_ids?.join(','),
 	};
+}
+// A 400 says that nothing ran, so an approval for the call stays valid.
+function refusal(message: string) {
+	return new ApiError(
+		{ url: things, method: 'GET' },
+		{
+			url: things,
+			status: 400,
+			ok: false,
+			statusText: 'Bad Request',
+			body: { error: { message } },
+		},
+		message,
+	);
+}
+// Tuya sends at most 20 devices and does not say that there are more, so a
+// home with 25 looks complete at 20. Read on unless the caller asks for a page.
+function everyPage<
+	A extends { page_size?: number; last_id?: string },
+	D extends { id: string },
+	T extends { endpoint: CorsairEndpoint<TuyaContext, A, D[]> },
+>(operation: T): T {
+	const endpoint: CorsairEndpoint<TuyaContext, A, D[]> = async (ctx, args) => {
+		let page = await operation.endpoint(ctx, args);
+		if (args.page_size !== undefined || args.last_id !== undefined) return page;
+		const found = [...page];
+		for (let last = page.at(-1); last && page.length === pageSize; ) {
+			if (found.length >= maxDevices)
+				throw refusal(
+					'More than ' +
+						maxDevices +
+						' Tuya devices. Filter by categories or product_ids, or read pages with page_size and last_id.',
+				);
+			page = await operation.endpoint(ctx, { ...args, last_id: last.id });
+			found.push(...page);
+			last = page.at(-1);
+		}
+		return found;
+	};
+	return { ...operation, endpoint };
 }
 const batch = z.strictObject({ device_ids: z.array(id).min(1).max(20) });
 const definition = z.object({
@@ -183,14 +232,61 @@ const firmware = z.object({
 	can_upgrade: z.boolean().nullish(),
 });
 
+const readModel = op(
+	'read',
+	'Read device-specific properties, access modes, actions and events.',
+	device,
+	model,
+	(a) => ({ path: things + '/' + a.device_id + '/model' }),
+	(result) => {
+		const data = z.object({ model: z.string() }).safeParse(result);
+		if (!data.success) return undefined;
+		try {
+			return JSON.parse(data.data.model);
+		} catch {
+			return undefined;
+		}
+	},
+);
+const sendAction = op(
+	'destructive',
+	'Run an action from devices.model on a physical device. Refuses an action the device does not have. Switches, lights and gates mostly use devices.sendCommands.',
+	device.extend({ code, input_params: z.record(code, z.json()) }),
+	accepted,
+	(a) => ({
+		path: things + '/' + a.device_id + '/shadow/actions',
+		body: { code: a.code, input_params: JSON.stringify(a.input_params) },
+	}),
+	acknowledgement,
+);
+// Tuya answers success to an action the device does not have, and nothing
+// happens. Check the name first, so success means that the device got it.
+const runKnownAction: typeof sendAction.endpoint = async (ctx, args) => {
+	const { services } = await readModel.endpoint(ctx, {
+		device_id: args.device_id,
+	});
+	const known = services.flatMap((service) =>
+		(service.actions ?? []).map((action) => action.code),
+	);
+	if (!known.includes(args.code))
+		throw refusal(
+			'Nothing was sent: this device has no such action. Its actions: ' +
+				(known.slice(0, 5).join(', ') || 'none') +
+				'. Use devices.sendCommands with a code from devices.specification.',
+		);
+	return sendAction.endpoint(ctx, args);
+};
+
 export const devices = {
-	list: op(
-		'read',
-		'List project devices. On a full page pass the final ID as last_id to continue.',
-		list,
-		z.array(listed),
-		(a) => ({ path: things + '/device', query: filters(a) }),
-		visibleFields,
+	list: everyPage(
+		op(
+			'read',
+			'List every project device. With page_size or last_id, return one page of up to 20.',
+			list,
+			z.array(listed),
+			(a) => ({ path: things + '/device', query: filters(a) }),
+			visibleFields,
+		),
 	),
 	get: op(
 		'read',
@@ -232,23 +328,25 @@ export const devices = {
 		}),
 		visibleFields,
 	),
-	inSpaces: op(
-		'read',
-		'List devices in up to five project spaces, optionally including their child spaces.',
-		list.extend({
-			space_ids: z.array(id).min(1).max(5),
-			is_recursion: z.boolean().optional(),
-		}),
-		z.array(listed),
-		(a) => ({
-			path: things + '/space/device',
-			query: {
-				...filters(a),
-				space_ids: a.space_ids.join(','),
-				is_recursion: a.is_recursion,
-			},
-		}),
-		visibleFields,
+	inSpaces: everyPage(
+		op(
+			'read',
+			'List every device in up to five project spaces, optionally including their child spaces. With page_size or last_id, return one page of up to 20.',
+			list.extend({
+				space_ids: z.array(id).min(1).max(5),
+				is_recursion: z.boolean().optional(),
+			}),
+			z.array(listed),
+			(a) => ({
+				path: things + '/space/device',
+				query: {
+					...filters(a),
+					space_ids: a.space_ids.join(','),
+					is_recursion: a.is_recursion,
+				},
+			}),
+			visibleFields,
+		),
 	),
 	state: op(
 		'read',
@@ -298,22 +396,7 @@ export const devices = {
 			body: { commands: a.commands },
 		}),
 	),
-	model: op(
-		'read',
-		'Read device-specific properties, access modes, actions and events.',
-		device,
-		model,
-		(a) => ({ path: things + '/' + a.device_id + '/model' }),
-		(result) => {
-			const data = z.object({ model: z.string() }).safeParse(result);
-			if (!data.success) return undefined;
-			try {
-				return JSON.parse(data.data.model);
-			} catch {
-				return undefined;
-			}
-		},
-	),
+	model: readModel,
 	properties: op(
 		'read',
 		'Read the latest reported property values, optionally filtered by code.',
@@ -377,17 +460,10 @@ export const devices = {
 		}),
 		acknowledgement,
 	),
-	runAction: op(
-		'destructive',
-		'Run an action from devices.model on a physical device.',
-		device.extend({ code, input_params: z.record(code, z.json()) }),
-		accepted,
-		(a) => ({
-			path: things + '/' + a.device_id + '/shadow/actions',
-			body: { code: a.code, input_params: JSON.stringify(a.input_params) },
-		}),
-		acknowledgement,
-	),
+	runAction: {
+		...sendAction,
+		endpoint: runKnownAction,
+	},
 	rename: op(
 		'write',
 		'Change the device name.',
