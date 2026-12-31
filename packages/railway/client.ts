@@ -120,9 +120,13 @@ export class RailwayGraphQLError extends Error {
 	/** The response path of each error (`["project"]`). */
 	readonly paths: string[];
 
-	constructor(messages: string[], codes: string[], paths: string[]) {
+	constructor(
+		messages: string[],
+		codes: string[],
+		paths: string[],
+		status = graphqlStatus(messages),
+	) {
 		const text = messages.join('; ') || 'request failed';
-		const status = graphqlStatus(messages);
 		super(
 			`Railway ${status}: ${text.length > 480 ? `${text.slice(0, 477)}...` : text}`,
 		);
@@ -158,6 +162,29 @@ const SIGN_IN_ACCESS =
 	'This connection signed in with Railway, which gives member access to the workspaces chosen at sign-in. For account, token, billing and workspace admin operations, connect with a Railway API token instead.';
 
 /**
+ * Railway answers a sign-in token it no longer accepts with HTTP 200 and "Not
+ * Authorized", the same words as a missing permission. Its user endpoint tells
+ * them apart: it answers 401 only when the token itself is refused.
+ */
+async function isTokenRefused(key: string): Promise<boolean> {
+	const config = {
+		BASE: RAILWAY_API_BASE,
+		VERSION: '2',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TIMEOUT: RAILWAY_DEFAULT_TIMEOUT_MS,
+		HEADERS: { Accept: 'application/json', ...railwayAuthHeaders(key) },
+	} satisfies OpenAPIConfig;
+	try {
+		await request(config, { method: 'GET', url: '/oauth/me' });
+		return false;
+	} catch (error) {
+		// Anything but a 401 says nothing about the token: the refusal stands.
+		return error instanceof ApiError && error.status === 401;
+	}
+}
+
+/**
  * Sends one GraphQL request, renewing an expired sign-in token once, and
  * returns `data`. A refusal says what a sign-in can't reach.
  */
@@ -167,9 +194,22 @@ export async function makeRailwayRequest(
 	// `unknown` because `data` is parsed by the operation's output schema.
 ): Promise<Record<string, unknown>> {
 	try {
-		return await withRenewal(ctx, (key) =>
-			sendRailwayRequest({ ...ctx, key }, call),
-		);
+		return await withRenewal(ctx, async (key) => {
+			try {
+				return await sendRailwayRequest({ ...ctx, key }, call);
+			} catch (error) {
+				if (
+					isSignedIn(ctx) &&
+					error instanceof RailwayGraphQLError &&
+					error.status === 403 &&
+					(await isTokenRefused(key))
+				) {
+					const { messages, codes, paths } = error;
+					throw new RailwayGraphQLError(messages, codes, paths, 401);
+				}
+				throw error;
+			}
+		});
 	} catch (error) {
 		if (
 			isSignedIn(ctx) &&

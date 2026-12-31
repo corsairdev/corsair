@@ -56,6 +56,21 @@ const denied = () =>
 		data: null,
 		errors: [{ message: 'Not Authorized', path: ['projectDelete'] }],
 	});
+// Railway's own answer to a token it no longer accepts, seen on 2026-12-31.
+const deadToken = () =>
+	Response.json({
+		data: null,
+		errors: [
+			{
+				message: 'Not Authorized',
+				path: ['projectDelete'],
+				extensions: { code: 'INTERNAL_SERVER_ERROR' },
+			},
+		],
+	});
+const invalidToken = () =>
+	Response.json({ error: 'invalid_token' }, { status: 401 });
+const isUserCheck = (request: Sent) => request.url.endsWith('/oauth/me');
 const deleted = () => Response.json({ data: { projectDelete: true } });
 const me = () => Response.json({ data: { me: { id: 'u1', name: 'Ada' } } });
 const whenFresh = (reply: () => Response) => (request: Sent) =>
@@ -112,8 +127,37 @@ describe.each(['managed', 'oauth_2'] as const)('signed in (%s)', (authType) => {
 		expect(renewals).toHaveLength(2);
 	});
 
+	it('renews when Railway calls a dead token "Not Authorized" in a 200', async () => {
+		const { api, sent, renewals } = await connect(authType, (request) => {
+			if (isUserCheck(request)) return invalidToken();
+			return bearer(request) === `Bearer ${FRESH}` ? deleted() : deadToken();
+		});
+		await expect(api.projects.delete({ id: 'p1' })).resolves.toBe(true);
+		expect(sent.map(({ url }) => new URL(url).pathname)).toEqual([
+			'/graphql/v2',
+			'/oauth/me',
+			'/graphql/v2',
+		]);
+		expect(sent[2]?.body).toBe(sent[0]?.body);
+		expect(renewals).toHaveLength(1);
+	});
+
+	it('reports a 401, not missing access, when the renewed token is dead too', async () => {
+		const { api, sent, renewals } = await connect(authType, (request) =>
+			isUserCheck(request) ? invalidToken() : deadToken(),
+		);
+		await expect(api.projects.delete({ id: 'p1' })).rejects.toMatchObject({
+			status: 401,
+			message: 'Railway 401: Not Authorized',
+		});
+		expect(sent).toHaveLength(4);
+		expect(renewals).toHaveLength(1);
+	});
+
 	it('says to use a token when Railway refuses the access', async () => {
-		const { api, sent } = await connect(authType, denied);
+		const { api, sent, renewals } = await connect(authType, (request) =>
+			isUserCheck(request) ? Response.json({ sub: 'u1' }) : denied(),
+		);
 		await expect(api.projects.delete({ id: 'p1' })).rejects.toMatchObject({
 			name: 'RailwayGraphQLError',
 			status: 403,
@@ -121,8 +165,9 @@ describe.each(['managed', 'oauth_2'] as const)('signed in (%s)', (authType) => {
 				/Not Authorized\. .*connect with a Railway API token instead/,
 			),
 		});
-		// A refusal is not an expired token: nothing is sent twice.
-		expect(sent).toHaveLength(1);
+		// The token still works, so the call is not sent twice.
+		expect(sent.filter((request) => !isUserCheck(request))).toHaveLength(1);
+		expect(renewals).toHaveLength(0);
 	});
 });
 
