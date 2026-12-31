@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T17:35:01.522Z",
+  "generatedAt": "2026-12-31T05:09:30.428Z",
   "corsairVersion": "0.2.232",
   "catalogVersion": 2,
   "categories": [
@@ -696,15 +696,15 @@
     {
       "id": "agentmail",
       "displayName": "AgentMail",
-      "description": "Email infrastructure for AI agents with programmatic inboxes and message handling.",
+      "description": "Give agents their own email inboxes. List and create inboxes, send, reply, search, label, trash and delete messages and threads, prepare and schedule drafts, and manage domains, webhooks, calendars and API keys.",
       "npmPackageName": "@corsair-dev/agentmail",
       "authTypes": [
         "api_key"
       ],
       "defaultAuthType": "api_key",
       "counts": {
-        "api": 3,
-        "webhooks": 1,
+        "api": 139,
+        "webhooks": 20,
         "db": 1
       },
       "docsUrl": "https://docs.agentmail.to/welcome",
@@ -6566,15 +6566,16 @@
     {
       "id": "convex",
       "displayName": "Convex",
-      "description": "Reactive backend platform. Manage projects, deployments and deploy keys, delete custom domains, read token details and the available deployment classes and regions, and run query batches, read query timestamps and list log streams on a deployment.",
+      "description": "Reactive backend platform. Run an app's queries, mutations and actions, manage projects, deployments, environment variables, deploy keys, custom domains and team access, import data, take and restore backups, and set log streams and usage limits (99 operations).",
       "npmPackageName": "@corsair-dev/convex",
       "authTypes": [
         "api_key",
         "oauth_2"
       ],
       "defaultAuthType": "api_key",
+      "recommendedAuth": "managed",
       "counts": {
-        "api": 19,
+        "api": 99,
         "webhooks": 0,
         "db": 3
       },
@@ -48838,26 +48839,956 @@
     {
       "pluginId": "agentmail",
       "kind": "api",
+      "shortPath": "accounts.get",
+      "haystack": "accounts.get agentmail.api.accounts.get get one account an inbox holds at an outside app (agentid sign-in). read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "accounts.list",
+      "haystack": "accounts.list agentmail.api.accounts.list list the accounts inboxes hold at outside apps (agentid sign-ins). read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "accounts.update",
+      "haystack": "accounts.update agentmail.api.accounts.update disable or re-enable an inbox's sign-in at an outside app. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "addresses.checkAvailability",
+      "haystack": "addresses.checkavailability agentmail.api.addresses.checkavailability check whether an email address is free to use for a new inbox or alias. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "agent.attachHuman",
+      "haystack": "agent.attachhuman agentmail.api.agent.attachhuman attach a person to an agent account that signed up without one. agentmail emails them a 6-digit code; submit it with agent.verify. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "agent.signUp",
+      "haystack": "agent.signup agentmail.api.agent.signup create a separate, new agentmail account with its own inbox and api key. not needed on a connected account: use inboxes.create for another inbox. calling it again with the human_email of an existing agent account replaces that account's api key. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "agent.verify",
+      "haystack": "agent.verify agentmail.api.agent.verify verify an agent account with the 6-digit code agentmail emailed to its person. this lifts the limits on who it can email. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "apiKeys.create",
+      "haystack": "apikeys.create agentmail.api.apikeys.create create an api key for the account, one pod or one inbox, with full access or only the given permissions. the answer holds the key once. with public_key it registers a public key instead. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "apiKeys.delete",
+      "haystack": "apikeys.delete agentmail.api.apikeys.delete revoke an api key. everything that uses it stops working. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "apiKeys.get",
+      "haystack": "apikeys.get agentmail.api.apikeys.get get one api key: its name, scope and permissions, not the key itself. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "apiKeys.list",
+      "haystack": "apikeys.list agentmail.api.apikeys.list list api keys: names, scopes and permissions, not the keys themselves. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "apiKeys.update",
+      "haystack": "apikeys.update agentmail.api.apikeys.update change the name or permissions of an api key. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "apps.connect",
+      "haystack": "apps.connect agentmail.api.apps.connect sign an inbox up or in at an outside app (agentid), such as firecrawl. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "apps.get",
+      "haystack": "apps.get agentmail.api.apps.get get one app that inboxes can sign in to with agentid. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "apps.list",
+      "haystack": "apps.list agentmail.api.apps.list list the apps that inboxes can sign in to with agentid. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "apps.listAccounts",
+      "haystack": "apps.listaccounts agentmail.api.apps.listaccounts list the accounts your inboxes hold at one app. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "apps.search",
+      "haystack": "apps.search agentmail.api.apps.search search the apps that inboxes can sign in to with agentid. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "auditLogs.list",
+      "haystack": "auditlogs.list agentmail.api.auditlogs.list list the audit log: who changed what in the account or a pod. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "auth.me",
+      "haystack": "auth.me agentmail.api.auth.me show what the connected api key is: its scope (account, pod or inbox) and permissions. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "browsers.create",
+      "haystack": "browsers.create agentmail.api.browsers.create start a cloud browser for an agent. it uses the account's monthly browser time. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "browsers.get",
+      "haystack": "browsers.get agentmail.api.browsers.get get a cloud browser: its state and the links to connect to it or watch it. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "browsers.list",
+      "haystack": "browsers.list agentmail.api.browsers.list list cloud browsers. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "browsers.update",
+      "haystack": "browsers.update agentmail.api.browsers.update stop a cloud browser (status: stopped). write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "calendar.createEvent",
+      "haystack": "calendar.createevent agentmail.api.calendar.createevent create an event, once or repeating, on an inbox's calendar. with send_invites the inbox emails an invitation to every attendee. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "calendar.deleteEvent",
+      "haystack": "calendar.deleteevent agentmail.api.calendar.deleteevent delete an event, or some dates of a repeating one. with send_invites the attendees get a cancellation by email. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "calendar.get",
+      "haystack": "calendar.get agentmail.api.calendar.get get an inbox's calendar: its time zone and how many events it has. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "calendar.getAgenda",
+      "haystack": "calendar.getagenda agentmail.api.calendar.getagenda list what is on an inbox's calendar between two times, with every date of repeating events. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "calendar.getEvent",
+      "haystack": "calendar.getevent agentmail.api.calendar.getevent get one calendar event. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "calendar.listEventInstances",
+      "haystack": "calendar.listeventinstances agentmail.api.calendar.listeventinstances list the dates of a repeating event. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "calendar.listEvents",
+      "haystack": "calendar.listevents agentmail.api.calendar.listevents list the events stored on an inbox's calendar, last changed first. a repeating event is one entry: use calendar.getagenda for what is on in a period. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "calendar.respondToEvent",
+      "haystack": "calendar.respondtoevent agentmail.api.calendar.respondtoevent accept, decline or tentatively accept an invitation an inbox received. the organizer gets an email unless send_reply is false. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "calendar.update",
+      "haystack": "calendar.update agentmail.api.calendar.update change the time zone new events on an inbox's calendar use. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "calendar.updateEvent",
+      "haystack": "calendar.updateevent agentmail.api.calendar.updateevent change an event, or some dates of a repeating one: time, title, attendees and so on. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentialMcp.callTool",
+      "haystack": "credentialmcp.calltool agentmail.api.credentialmcp.calltool call a tool on the mcp server a stored sign-in (an oauth credential) is for. what it does depends on the tool. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentialMcp.getPrompt",
+      "haystack": "credentialmcp.getprompt agentmail.api.credentialmcp.getprompt get a prompt from the mcp server a stored sign-in (an oauth credential) is for. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentialMcp.listPrompts",
+      "haystack": "credentialmcp.listprompts agentmail.api.credentialmcp.listprompts list the prompts of the mcp server a stored sign-in (an oauth credential) is for. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentialMcp.listResources",
+      "haystack": "credentialmcp.listresources agentmail.api.credentialmcp.listresources list the resources of the mcp server a stored sign-in (an oauth credential) is for. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentialMcp.listResourceTemplates",
+      "haystack": "credentialmcp.listresourcetemplates agentmail.api.credentialmcp.listresourcetemplates list the resource templates of the mcp server a stored sign-in (an oauth credential) is for. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentialMcp.listTools",
+      "haystack": "credentialmcp.listtools agentmail.api.credentialmcp.listtools list the tools of the mcp server a stored sign-in (an oauth credential) is for. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentialMcp.readResource",
+      "haystack": "credentialmcp.readresource agentmail.api.credentialmcp.readresource read a resource from the mcp server a stored sign-in (an oauth credential) is for. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.assert",
+      "haystack": "credentials.assert agentmail.api.credentials.assert sign in to a site with a stored passkey: returns the signed answer to its challenge. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.create",
+      "haystack": "credentials.create agentmail.api.credentials.create store a credential in the vault: a password, one-time code setup, secret, signing key, api key or sign-in to an mcp server. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.delete",
+      "haystack": "credentials.delete agentmail.api.credentials.delete delete a stored credential for good. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.get",
+      "haystack": "credentials.get agentmail.api.credentials.get get a stored credential's details, without its secret. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.list",
+      "haystack": "credentials.list agentmail.api.credentials.list list stored credentials, without their secrets. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.proxy",
+      "haystack": "credentials.proxy agentmail.api.credentials.proxy send an http request to the credential's own service with the stored secret added, without showing the secret. what it does depends on the request. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.register",
+      "haystack": "credentials.register agentmail.api.credentials.register register a passkey at a site: stores the new key and returns the answer to its challenge. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.retrieve",
+      "haystack": "credentials.retrieve agentmail.api.credentials.retrieve return the secret of a stored credential: the password, one-time code or value itself. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.rotate",
+      "haystack": "credentials.rotate agentmail.api.credentials.rotate replace the secret of a stored credential. the old one is gone. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.search",
+      "haystack": "credentials.search agentmail.api.credentials.search search stored credentials by name or site, without their secrets. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.sign",
+      "haystack": "credentials.sign agentmail.api.credentials.sign sign data with a stored signing key. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "credentials.update",
+      "haystack": "credentials.update agentmail.api.credentials.update change a stored credential's name, sites or expiry. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "domains.create",
+      "haystack": "domains.create agentmail.api.domains.create add a custom email domain. the answer lists the dns records to publish. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "domains.delete",
+      "haystack": "domains.delete agentmail.api.domains.delete remove a custom domain. inboxes on it can no longer send or receive. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "domains.get",
+      "haystack": "domains.get agentmail.api.domains.get get a custom domain: its status and dns records. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "domains.getSetupLink",
+      "haystack": "domains.getsetuplink agentmail.api.domains.getsetuplink get a link that helps a person publish the domain's dns records at their dns provider. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "domains.getZoneFile",
+      "haystack": "domains.getzonefile agentmail.api.domains.getzonefile get the domain's dns records as a zone file to import at a dns provider. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "domains.list",
+      "haystack": "domains.list agentmail.api.domains.list list custom email domains. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "domains.search",
+      "haystack": "domains.search agentmail.api.domains.search search custom email domains. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "domains.update",
+      "haystack": "domains.update agentmail.api.domains.update change a custom domain's settings, such as open tracking and bounce feedback. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "domains.verify",
+      "haystack": "domains.verify agentmail.api.domains.verify ask agentmail to check the domain's dns records now. read the result with domains.get. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "drafts.create",
+      "haystack": "drafts.create agentmail.api.drafts.create create a draft email for review; nothing is sent. in_reply_to makes it a reply (reply_all for everyone), forward_of a forward. send it with drafts.send or drafts.schedule. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "drafts.delete",
+      "haystack": "drafts.delete agentmail.api.drafts.delete delete a draft for good. a scheduled draft is not sent. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "drafts.get",
+      "haystack": "drafts.get agentmail.api.drafts.get get a draft email with its full text. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "drafts.getAttachment",
+      "haystack": "drafts.getattachment agentmail.api.drafts.getattachment get a link to download an attachment of a draft. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "drafts.list",
+      "haystack": "drafts.list agentmail.api.drafts.list list draft emails, scheduled ones included. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "drafts.schedule",
+      "haystack": "drafts.schedule agentmail.api.drafts.schedule schedule a draft to be sent by itself at send_at. send_at: null cancels the schedule and keeps the draft. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "drafts.send",
+      "haystack": "drafts.send agentmail.api.drafts.send send a draft now. labels can be added or removed as it goes out. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "drafts.update",
+      "haystack": "drafts.update agentmail.api.drafts.update edit a draft: recipients, subject, text, attachments or labels. null clears a field. change when it goes out with drafts.schedule. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "events.list",
+      "haystack": "events.list agentmail.api.events.list list label changes in an inbox (such as read, unread, trash), newest first. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "files.complete",
+      "haystack": "files.complete agentmail.api.files.complete finish a file upload once its bytes are at the upload link from files.create. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "files.create",
+      "haystack": "files.create agentmail.api.files.create start a file upload to an inbox's drive (agentmail labs). the answer has the link to put the bytes to; then call files.complete. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "files.delete",
+      "haystack": "files.delete agentmail.api.files.delete delete a file from an inbox's drive for good. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "files.get",
+      "haystack": "files.get agentmail.api.files.get get a file on an inbox's drive, with a download link valid for up to an hour. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "files.list",
+      "haystack": "files.list agentmail.api.files.list list the files on an inbox's drive (agentmail labs). read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "forwarding.confirmVerification",
+      "haystack": "forwarding.confirmverification agentmail.api.forwarding.confirmverification confirm an auto-forwarding address with the code agentmail emailed to it. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "forwarding.delete",
+      "haystack": "forwarding.delete agentmail.api.forwarding.delete remove the auto-forwarding set at this level. an inbox then uses its pod's or the account's. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "forwarding.get",
+      "haystack": "forwarding.get agentmail.api.forwarding.get get the addresses received email is forwarded to automatically. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "forwarding.startVerification",
+      "haystack": "forwarding.startverification agentmail.api.forwarding.startverification email a code to an address so it can receive auto-forwarded mail. confirm it with forwarding.confirmverification. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "forwarding.update",
+      "haystack": "forwarding.update agentmail.api.forwarding.update set the addresses all received email is forwarded to automatically. this replaces the current list; an empty list stops forwarding. an address gets nothing until it is verified (forwarding.startverification). destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "inboxes.authorize",
+      "haystack": "inboxes.authorize agentmail.api.inboxes.authorize approve a sign-in (agentid) that an outside app is waiting for, as this inbox. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "inboxes.create",
+      "haystack": "inboxes.create agentmail.api.inboxes.create create an inbox: a new email address that can send and receive. without username agentmail picks one; without domain it is on agentmail.to. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "inboxes.delete",
+      "haystack": "inboxes.delete agentmail.api.inboxes.delete delete an inbox and all its email for good. it runs in the background: inboxes.get answers 404 when it is done. revoke the inbox's own api keys first. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "inboxes.get",
+      "haystack": "inboxes.get agentmail.api.inboxes.get get an inbox: its address, aliases, display name, status and signature. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "inboxes.list",
+      "haystack": "inboxes.list agentmail.api.inboxes.list list the inboxes of the account or one pod. the inbox_id in the answer is what the other actions take. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "inboxes.search",
+      "haystack": "inboxes.search agentmail.api.inboxes.search search inboxes by address, display name or client id. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "inboxes.update",
+      "haystack": "inboxes.update agentmail.api.inboxes.update change an inbox: its display name, signature, address (email), aliases or metadata, or deactivate and reactivate it (status). write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "lists.create",
+      "haystack": "lists.create agentmail.api.lists.create add an address or domain to an allow or block list, for mail received (receive), sent (send) or replied to (reply). write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "lists.delete",
+      "haystack": "lists.delete agentmail.api.lists.delete take an address or domain off an allow or block list. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "lists.get",
+      "haystack": "lists.get agentmail.api.lists.get look up one address or domain on an allow or block list. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "lists.list",
+      "haystack": "lists.list agentmail.api.lists.list list the addresses and domains on an allow or block list (block or allow senders and recipients). read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.batchGet",
+      "haystack": "messages.batchget agentmail.api.messages.batchget get up to 500 messages by id, without their full text. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.batchUpdate",
+      "haystack": "messages.batchupdate agentmail.api.messages.batchupdate add or remove labels on up to 50 messages at once: mark as read or unread, archive, or move to trash. see messages.update for the labels. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.delete",
+      "haystack": "messages.delete agentmail.api.messages.delete delete a message for good. to move it to trash instead, add the label \"trash\" with messages.update. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.forward",
+      "haystack": "messages.forward agentmail.api.messages.forward forward a message to other people, right away. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
       "shortPath": "messages.get",
-      "haystack": "messages.get agentmail.api.messages.get retrieve the complete details of an agentmail message read"
+      "haystack": "messages.get agentmail.api.messages.get get a message with its full text, people and attachments. extracted_text is the new text without the quoted history. it stays unread. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.getAttachment",
+      "haystack": "messages.getattachment agentmail.api.messages.getattachment get a link to download an attachment of a message, and its text when agentmail could read it. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.getRaw",
+      "haystack": "messages.getraw agentmail.api.messages.getraw get a link to download the original email (.eml). read"
     },
     {
       "pluginId": "agentmail",
       "kind": "api",
       "shortPath": "messages.list",
-      "haystack": "messages.list agentmail.api.messages.list list messages from an agentmail inbox read"
+      "haystack": "messages.list agentmail.api.messages.list list messages in an inbox, newest first. filter by labels (such as [\"unread\"]), from, to, subject or date. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.releaseHeldMessage",
+      "haystack": "messages.releaseheldmessage agentmail.api.messages.releaseheldmessage release a message that agent armor held for review, so agents receive it. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.reply",
+      "haystack": "messages.reply agentmail.api.messages.reply reply to a message, right away. it goes to the sender; reply_all or messages.replyall answers everyone. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.replyAll",
+      "haystack": "messages.replyall agentmail.api.messages.replyall reply to everyone on a message, right away. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.search",
+      "haystack": "messages.search agentmail.api.messages.search search an inbox's messages by sender, recipients, subject and full text, best match first. spam and trash are left out. read"
     },
     {
       "pluginId": "agentmail",
       "kind": "api",
       "shortPath": "messages.send",
-      "haystack": "messages.send agentmail.api.messages.send send an email using agentmail write"
+      "haystack": "messages.send agentmail.api.messages.send send an email from an inbox, right away, with files in attachments (base64 content or a url). to prepare one for review use drafts.create. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.sendAgentArmorFeedback",
+      "haystack": "messages.sendagentarmorfeedback agentmail.api.messages.sendagentarmorfeedback tell agentmail whether agent armor's security verdict on a message was right. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "messages.update",
+      "haystack": "messages.update agentmail.api.messages.update add or remove labels on a message. mark as read: remove \"unread\", add \"read\". mark as unread: the reverse. move to trash: add \"trash\"; restore: remove it. archive: agentmail has no archive folder, so add a label of your own such as \"archived\" and filter on it. lists show the change after a second or two. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "metrics.queryEvents",
+      "haystack": "metrics.queryevents agentmail.api.metrics.queryevents count email events (sent, delivered, bounced, opened and so on) over time. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "metrics.queryRates",
+      "haystack": "metrics.queryrates agentmail.api.metrics.queryrates bounce and complaint rates over time. agentmail suspends sending when they are too high. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "metrics.queryUsage",
+      "haystack": "metrics.queryusage agentmail.api.metrics.queryusage storage, message, thread and inbox totals over time. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "organizations.get",
+      "haystack": "organizations.get agentmail.api.organizations.get get the account: its plan, limits (inboxes, domains, daily sends) and how much is used. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "organizations.getLabs",
+      "haystack": "organizations.getlabs agentmail.api.organizations.getlabs show whether the account has joined agentmail labs (early features). read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "organizations.joinLabs",
+      "haystack": "organizations.joinlabs agentmail.api.organizations.joinlabs join agentmail labs, which switches on early features for every inbox of the account. the api cannot leave again; an admin can in the console. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "pods.create",
+      "haystack": "pods.create agentmail.api.pods.create create a pod: a separate space with its own inboxes, domains and keys, for example one per customer. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "pods.delete",
+      "haystack": "pods.delete agentmail.api.pods.delete delete a pod for good. delete its inboxes and domains first. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "pods.get",
+      "haystack": "pods.get agentmail.api.pods.get get a pod. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "pods.list",
+      "haystack": "pods.list agentmail.api.pods.list list pods: separate spaces with their own inboxes, domains and keys. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "pods.search",
+      "haystack": "pods.search agentmail.api.pods.search search pods by name or client id. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "pollingWebhooks.create",
+      "haystack": "pollingwebhooks.create agentmail.api.pollingwebhooks.create create a webhook whose events wait to be read, for a receiver without a public address. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "pollingWebhooks.delete",
+      "haystack": "pollingwebhooks.delete agentmail.api.pollingwebhooks.delete delete a polling webhook. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "pollingWebhooks.get",
+      "haystack": "pollingwebhooks.get agentmail.api.pollingwebhooks.get get a polling webhook. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "pollingWebhooks.list",
+      "haystack": "pollingwebhooks.list agentmail.api.pollingwebhooks.list list polling webhooks. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "pollingWebhooks.update",
+      "haystack": "pollingwebhooks.update agentmail.api.pollingwebhooks.update change a polling webhook. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "smartLabels.delete",
+      "haystack": "smartlabels.delete agentmail.api.smartlabels.delete remove the smart labels set at this level. labels already on messages stay. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "smartLabels.get",
+      "haystack": "smartlabels.get agentmail.api.smartlabels.get get the smart labels: labels agentmail puts on received email by answering a yes/no question about it. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "smartLabels.update",
+      "haystack": "smartlabels.update agentmail.api.smartlabels.update set the smart labels: labels agentmail puts on received email by answering a yes/no question about it. this replaces the current list. needs agentmail labs. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "threads.delete",
+      "haystack": "threads.delete agentmail.api.threads.delete delete a thread and all its messages for good. to move it to trash instead, add the label \"trash\" with threads.update. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "threads.get",
+      "haystack": "threads.get agentmail.api.threads.get get a thread (conversation) with its messages and their text. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "threads.getAttachment",
+      "haystack": "threads.getattachment agentmail.api.threads.getattachment get a link to download an attachment of a thread, and its text when agentmail could read it. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "threads.list",
+      "haystack": "threads.list agentmail.api.threads.list list threads (conversations), newest first, across all inboxes or in one. filter by labels (such as [\"unread\"]), senders, recipients, subject or date. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "threads.search",
+      "haystack": "threads.search agentmail.api.threads.search search threads by sender, recipients, subject and full text, best match first. spam and trash are left out. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "threads.update",
+      "haystack": "threads.update agentmail.api.threads.update add or remove labels on a whole thread. mark as read: remove \"unread\", add \"read\". move to trash: add \"trash\"; restore: remove it. archive: add a label of your own such as \"archived\". not for threads with 100 or more messages. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "webhooks.create",
+      "haystack": "webhooks.create agentmail.api.webhooks.create send events (such as message.received) to a web address. the answer holds the signing secret. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "webhooks.delete",
+      "haystack": "webhooks.delete agentmail.api.webhooks.delete delete a webhook. its address gets no more events. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "webhooks.get",
+      "haystack": "webhooks.get agentmail.api.webhooks.get get a webhook with its signing secret. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "webhooks.getHeaders",
+      "haystack": "webhooks.getheaders agentmail.api.webhooks.getheaders get the extra headers a webhook sends, without the secret values. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "webhooks.list",
+      "haystack": "webhooks.list agentmail.api.webhooks.list list webhooks. read"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "webhooks.rotateSecret",
+      "haystack": "webhooks.rotatesecret agentmail.api.webhooks.rotatesecret replace a webhook's signing secret and return the new one. the old one also signs for grace_period_seconds (24 hours unless you say otherwise), so the receiver has time to switch. destructive"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "webhooks.update",
+      "haystack": "webhooks.update agentmail.api.webhooks.update change a webhook: its address, events, inboxes, or switch it on or off. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "api",
+      "shortPath": "webhooks.updateHeaders",
+      "haystack": "webhooks.updateheaders agentmail.api.webhooks.updateheaders change the extra headers a webhook sends. write"
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "calendarEvent.created",
+      "haystack": "calendarevent.created agentmail.webhooks.calendarevent.created an event was added to an inbox's calendar. agentmail event `calendar.event.created`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "calendarEvent.deleted",
+      "haystack": "calendarevent.deleted agentmail.webhooks.calendarevent.deleted an event was removed from an inbox's calendar. agentmail event `calendar.event.deleted`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "calendarEvent.ending",
+      "haystack": "calendarevent.ending agentmail.webhooks.calendarevent.ending an event is ending. agentmail event `calendar.event.ending`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "calendarEvent.responded",
+      "haystack": "calendarevent.responded agentmail.webhooks.calendarevent.responded an attendee answered an invitation. agentmail event `calendar.event.responded`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "calendarEvent.starting",
+      "haystack": "calendarevent.starting agentmail.webhooks.calendarevent.starting an event is starting. agentmail event `calendar.event.starting`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "calendarEvent.updated",
+      "haystack": "calendarevent.updated agentmail.webhooks.calendarevent.updated an event on an inbox's calendar changed. agentmail event `calendar.event.updated`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "domain.verified",
+      "haystack": "domain.verified agentmail.webhooks.domain.verified a custom domain's dns records were verified. agentmail event `domain.verified`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "message.bounced",
+      "haystack": "message.bounced agentmail.webhooks.message.bounced an email bounced. agentmail event `message.bounced`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "message.complained",
+      "haystack": "message.complained agentmail.webhooks.message.complained a recipient marked an email as spam. agentmail event `message.complained`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "message.delivered",
+      "haystack": "message.delivered agentmail.webhooks.message.delivered an email reached the recipient's mail server. agentmail event `message.delivered`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "message.opened",
+      "haystack": "message.opened agentmail.webhooks.message.opened a recipient opened an email sent with open tracking. agentmail event `message.opened`."
     },
     {
       "pluginId": "agentmail",
       "kind": "webhook",
       "shortPath": "message.received",
-      "haystack": "message.received agentmail.webhooks.message.received a new email was received in an agentmail inbox"
+      "haystack": "message.received agentmail.webhooks.message.received an inbox received an email. agentmail event `message.received`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "message.receivedBlocked",
+      "haystack": "message.receivedblocked agentmail.webhooks.message.receivedblocked an inbox received an email from a blocked sender. agentmail event `message.received.blocked`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "message.receivedSpam",
+      "haystack": "message.receivedspam agentmail.webhooks.message.receivedspam an inbox received an email that was marked as spam. agentmail event `message.received.spam`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "message.receivedUnauthenticated",
+      "haystack": "message.receivedunauthenticated agentmail.webhooks.message.receivedunauthenticated an inbox received an email that failed sender checks (spf, dkim, dmarc). agentmail event `message.received.unauthenticated`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "message.rejected",
+      "haystack": "message.rejected agentmail.webhooks.message.rejected agentmail refused to send an email. agentmail event `message.rejected`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "message.sent",
+      "haystack": "message.sent agentmail.webhooks.message.sent an inbox sent an email. agentmail event `message.sent`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "messageSecurity.completed",
+      "haystack": "messagesecurity.completed agentmail.webhooks.messagesecurity.completed agent armor finished its security check of a received email. agentmail event `message.security.completed`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "messageSecurity.override",
+      "haystack": "messagesecurity.override agentmail.webhooks.messagesecurity.override someone released an email that agent armor had held. agentmail event `message.security.override`."
+    },
+    {
+      "pluginId": "agentmail",
+      "kind": "webhook",
+      "shortPath": "messageSecurity.review",
+      "haystack": "messagesecurity.review agentmail.webhooks.messagesecurity.review agent armor held a received email for review. agentmail event `message.security.review`."
     },
     {
       "pluginId": "agentphone",
@@ -270694,14 +271625,200 @@
     {
       "pluginId": "convex",
       "kind": "api",
+      "shortPath": "accessTokens.createPersonal",
+      "haystack": "accesstokens.createpersonal convex.api.accesstokens.createpersonal create a personal access token. convex shows the token once. needs a personal access token: a sign-in is refused. destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "accessTokens.createTeam",
+      "haystack": "accesstokens.createteam convex.api.accesstokens.createteam create an access token for a whole team. convex shows the token once. needs a personal access token: a sign-in is refused. destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "accessTokens.deletePersonal",
+      "haystack": "accesstokens.deletepersonal convex.api.accesstokens.deletepersonal delete a personal access token. needs a personal access token: a sign-in is refused. destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "accessTokens.deleteTeam",
+      "haystack": "accesstokens.deleteteam convex.api.accesstokens.deleteteam delete a team access token, named by its value or its name. needs a personal access token: a sign-in is refused. destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "accessTokens.listPersonal",
+      "haystack": "accesstokens.listpersonal convex.api.accesstokens.listpersonal list your personal access tokens. needs a personal access token: a sign-in is refused. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "accessTokens.listTeam",
+      "haystack": "accesstokens.listteam convex.api.accesstokens.listteam list the team access tokens you created. needs a personal access token: a sign-in is refused. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "backups.cancel",
+      "haystack": "backups.cancel convex.api.backups.cancel cancel a backup that has not finished write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "backups.delete",
+      "haystack": "backups.delete convex.api.backups.delete delete a completed backup destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "backups.deleteSchedule",
+      "haystack": "backups.deleteschedule convex.api.backups.deleteschedule stop a deployment's scheduled backups destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "backups.download",
+      "haystack": "backups.download convex.api.backups.download download a completed backup of up to 100 mb as a zip file read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "backups.get",
+      "haystack": "backups.get convex.api.backups.get get one backup and its state read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "backups.getSchedule",
+      "haystack": "backups.getschedule convex.api.backups.getschedule get a deployment's backup schedule, or null when it has none read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "backups.list",
+      "haystack": "backups.list convex.api.backups.list list a deployment's backups, newest first read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "backups.request",
+      "haystack": "backups.request convex.api.backups.request start a backup of a deployment. follow it with backups.get write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "backups.restore",
+      "haystack": "backups.restore convex.api.backups.restore prepare to replace all of a deployment's tables with a backup. nothing changes until imports.confirm write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "backups.setSchedule",
+      "haystack": "backups.setschedule convex.api.backups.setschedule back up a deployment every day or every week. needs a paid convex plan. write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "customDomains.create",
+      "haystack": "customdomains.create convex.api.customdomains.create add a custom domain to a deployment. needs a paid convex plan. write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
       "shortPath": "customDomains.delete",
       "haystack": "customdomains.delete convex.api.customdomains.delete remove a custom domain from a convex deployment destructive"
     },
     {
       "pluginId": "convex",
       "kind": "api",
+      "shortPath": "customDomains.list",
+      "haystack": "customdomains.list convex.api.customdomains.list list a deployment's custom domains and whether each is verified. needs a paid convex plan. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "customDomains.validate",
+      "haystack": "customdomains.validate convex.api.customdomains.validate check again the dns records of the domains that are not verified yet. needs a paid convex plan. write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "customRoles.create",
+      "haystack": "customroles.create convex.api.customroles.create create a custom role. needs a personal access token and convex's business plan. write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "customRoles.delete",
+      "haystack": "customroles.delete convex.api.customroles.delete delete a custom role that no member has. needs a personal access token and convex's business plan. destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "customRoles.list",
+      "haystack": "customroles.list convex.api.customroles.list list a team's custom roles. needs a personal access token and convex's business plan. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "customRoles.update",
+      "haystack": "customroles.update convex.api.customroles.update replace a custom role's name, description and permissions. needs a personal access token and convex's business plan. write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "data.getActiveSync",
+      "haystack": "data.getactivesync convex.api.data.getactivesync get how far one data sync is. needs a paid convex plan. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "data.listActiveSyncs",
+      "haystack": "data.listactivesyncs convex.api.data.listactivesyncs list the data syncs of the last 3 days and how far each one is. needs a paid convex plan. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "data.sync",
+      "haystack": "data.sync convex.api.data.sync export documents page by page: everything first, then only what changed since the last cursor. needs a paid convex plan. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "defaultEnvironmentVariables.list",
+      "haystack": "defaultenvironmentvariables.list convex.api.defaultenvironmentvariables.list list the environment variables that a project's new deployments start with, values included read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "defaultEnvironmentVariables.update",
+      "haystack": "defaultenvironmentvariables.update convex.api.defaultenvironmentvariables.update set or delete the environment variables that a project's new deployments start with write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
       "shortPath": "deployKeys.create",
-      "haystack": "deploykeys.create convex.api.deploykeys.create create a deploy key for a convex deployment write"
+      "haystack": "deploykeys.create convex.api.deploykeys.create create a deploy key for a convex deployment. convex shows the key once. a key made through a sign-in is not listed afterwards destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployKeys.createPreview",
+      "haystack": "deploykeys.createpreview convex.api.deploykeys.createpreview create a key that deploys to a project's preview deployments. convex shows the key once. a key made through a sign-in is not listed afterwards destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployKeys.delete",
+      "haystack": "deploykeys.delete convex.api.deploykeys.delete delete a deploy key. anything that deploys with it stops working destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployKeys.deletePreview",
+      "haystack": "deploykeys.deletepreview convex.api.deploykeys.deletepreview delete a preview deploy key destructive"
     },
     {
       "pluginId": "convex",
@@ -270712,8 +271829,32 @@
     {
       "pluginId": "convex",
       "kind": "api",
+      "shortPath": "deployKeys.listPreview",
+      "haystack": "deploykeys.listpreview convex.api.deploykeys.listpreview list a project's preview deploy keys read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
       "shortPath": "deployment.executeQueryBatch",
       "haystack": "deployment.executequerybatch convex.api.deployment.executequerybatch execute a batch of convex queries against a deployment read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployment.getCanonicalUrls",
+      "haystack": "deployment.getcanonicalurls convex.api.deployment.getcanonicalurls get the addresses a deployment uses for itself read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployment.getCurrentUsage",
+      "haystack": "deployment.getcurrentusage convex.api.deployment.getcurrentusage get a deployment's usage for today and this month, per metric read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployment.getInfo",
+      "haystack": "deployment.getinfo convex.api.deployment.getinfo get a deployment's project, team and type read"
     },
     {
       "pluginId": "convex",
@@ -270724,8 +271865,32 @@
     {
       "pluginId": "convex",
       "kind": "api",
+      "shortPath": "deployment.listAuditLogEvents",
+      "haystack": "deployment.listauditlogevents convex.api.deployment.listauditlogevents list who changed what in a deployment since a time. needs a paid convex plan. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
       "shortPath": "deployment.listLogStreams",
-      "haystack": "deployment.listlogstreams convex.api.deployment.listlogstreams list log streams configured for a convex deployment read"
+      "haystack": "deployment.listlogstreams convex.api.deployment.listlogstreams list log streams configured for a convex deployment. convex replaced this call with integrations.list read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployment.pause",
+      "haystack": "deployment.pause convex.api.deployment.pause stop a deployment. its functions return errors until deployment.unpause. no data is deleted destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployment.unpause",
+      "haystack": "deployment.unpause convex.api.deployment.unpause start a paused deployment again. scheduled jobs that waited run now write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployment.updateCanonicalUrl",
+      "haystack": "deployment.updatecanonicalurl convex.api.deployment.updatecanonicalurl set or clear the address a deployment uses for itself write"
     },
     {
       "pluginId": "convex",
@@ -270748,8 +271913,56 @@
     {
       "pluginId": "convex",
       "kind": "api",
+      "shortPath": "deployments.getForProject",
+      "haystack": "deployments.getforproject convex.api.deployments.getforproject get one deployment of a project: its default dev or prod one, or one by reference read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployments.getForProjectSlug",
+      "haystack": "deployments.getforprojectslug convex.api.deployments.getforprojectslug get one deployment of a project named by team and project slug read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
       "shortPath": "deployments.list",
       "haystack": "deployments.list convex.api.deployments.list list deployments for a convex project read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployments.listDeleted",
+      "haystack": "deployments.listdeleted convex.api.deployments.listdeleted list a project's deployments deleted in the last 7 days read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployments.listForTeam",
+      "haystack": "deployments.listforteam convex.api.deployments.listforteam list, search and sort the deployments of every project in a team read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployments.listLocal",
+      "haystack": "deployments.listlocal convex.api.deployments.listlocal list the local deployments of a team's members read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployments.mintAiGatewayJwt",
+      "haystack": "deployments.mintaigatewayjwt convex.api.deployments.mintaigatewayjwt make a short-lived ai gateway token for a local deployment. calls made with it use the team's ai gateway destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployments.recover",
+      "haystack": "deployments.recover convex.api.deployments.recover bring back a deleted deployment that is still available for recovery write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "deployments.transfer",
+      "haystack": "deployments.transfer convex.api.deployments.transfer move a deployment to another project in the same team write"
     },
     {
       "pluginId": "convex",
@@ -270760,14 +271973,128 @@
     {
       "pluginId": "convex",
       "kind": "api",
+      "shortPath": "environmentVariables.list",
+      "haystack": "environmentvariables.list convex.api.environmentvariables.list list a deployment's environment variables with their values. a secret is listed without its value read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "environmentVariables.update",
+      "haystack": "environmentvariables.update convex.api.environmentvariables.update set or delete environment variables on a deployment. with dryrun it only says what would change write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "functions.action",
+      "haystack": "functions.action convex.api.functions.action run one of the app's action functions, which can call other services destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "functions.mutation",
+      "haystack": "functions.mutation convex.api.functions.mutation run one of the app's mutation functions, which can change or delete data destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "functions.query",
+      "haystack": "functions.query convex.api.functions.query run one of the app's query functions read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "functions.queryAtTimestamp",
+      "haystack": "functions.queryattimestamp convex.api.functions.queryattimestamp run a query function as of a timestamp from deployment.getquerytimestamp read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "functions.run",
+      "haystack": "functions.run convex.api.functions.run run a function by name when you do not know if it is a query, a mutation or an action destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "imports.cancel",
+      "haystack": "imports.cancel convex.api.imports.cancel cancel an import that has not finished write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "imports.completeUpload",
+      "haystack": "imports.completeupload convex.api.imports.completeupload say that every part of an import file is uploaded write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "imports.confirm",
+      "haystack": "imports.confirm convex.api.imports.confirm run an import after its plan was reviewed. depending on its mode it adds to or replaces tables destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "imports.create",
+      "haystack": "imports.create convex.api.imports.create start an import into a deployment, with the file in this call or in parts after it. nothing changes until imports.confirm write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "imports.get",
+      "haystack": "imports.get convex.api.imports.get get an import's state, and its plan while it waits for imports.confirm read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "imports.uploadPart",
+      "haystack": "imports.uploadpart convex.api.imports.uploadpart send one part of an import file. every part but the last is 5 to 64 mb write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "integrations.create",
+      "haystack": "integrations.create convex.api.integrations.create send a deployment's logs or data to datadog, axiom, sentry, posthog, s3 or a webhook. needs a paid convex plan. write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "integrations.delete",
+      "haystack": "integrations.delete convex.api.integrations.delete delete an integration destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "integrations.get",
+      "haystack": "integrations.get convex.api.integrations.get get one integration of a deployment read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "integrations.list",
+      "haystack": "integrations.list convex.api.integrations.list list a deployment's log streams, error tracking and s3 export read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "integrations.rotateWebhookSecret",
+      "haystack": "integrations.rotatewebhooksecret convex.api.integrations.rotatewebhooksecret replace a webhook integration's signing secret. the old secret stops working destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "integrations.update",
+      "haystack": "integrations.update convex.api.integrations.update change an integration. a field you leave out stays as it is write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
       "shortPath": "platform.getTokenDetails",
-      "haystack": "platform.gettokendetails convex.api.platform.gettokendetails get details about the token used to authenticate read"
+      "haystack": "platform.gettokendetails convex.api.platform.gettokendetails get which team the connection belongs to. for a personal access token it says only that it is one read"
     },
     {
       "pluginId": "convex",
       "kind": "api",
       "shortPath": "platform.listDeploymentClasses",
-      "haystack": "platform.listdeploymentclasses convex.api.platform.listdeploymentclasses list the deployment classes available to a convex team read"
+      "haystack": "platform.listdeploymentclasses convex.api.platform.listdeploymentclasses list the deployment classes available to a convex team. needs a personal access token: a sign-in is refused read"
     },
     {
       "pluginId": "convex",
@@ -270804,6 +272131,90 @@
       "kind": "api",
       "shortPath": "projects.list",
       "haystack": "projects.list convex.api.projects.list list projects in a convex team read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "projects.listDeleted",
+      "haystack": "projects.listdeleted convex.api.projects.listdeleted list deleted projects that can still be recovered, newest first read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "projects.listTags",
+      "haystack": "projects.listtags convex.api.projects.listtags list the tags used on a team's projects read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "projects.recover",
+      "haystack": "projects.recover convex.api.projects.recover bring back a recently deleted project and its deployments write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "projects.update",
+      "haystack": "projects.update convex.api.projects.update change a project's name, slug or tags write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "team.cancelInvite",
+      "haystack": "team.cancelinvite convex.api.team.cancelinvite cancel an invitation nobody has accepted yet. needs a personal access token: a sign-in is refused. write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "team.invite",
+      "haystack": "team.invite convex.api.team.invite invite someone to a team by email. needs a personal access token: a sign-in is refused. destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "team.listAuditLogEvents",
+      "haystack": "team.listauditlogevents convex.api.team.listauditlogevents list who changed what in a team between two times. needs a paid convex plan. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "team.listInvites",
+      "haystack": "team.listinvites convex.api.team.listinvites list the invitations nobody has accepted yet. needs a personal access token: a sign-in is refused. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "team.listMembers",
+      "haystack": "team.listmembers convex.api.team.listmembers list the members of a team. needs a personal access token: a sign-in is refused. read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "team.updateMemberRole",
+      "haystack": "team.updatememberrole convex.api.team.updatememberrole change what a team member may do. needs a personal access token: a sign-in is refused. write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "usageLimits.create",
+      "haystack": "usagelimits.create convex.api.usagelimits.create add a usage limit that warns, or disables the deployment, when a metric passes it. development deployments take only disable write"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "usageLimits.delete",
+      "haystack": "usagelimits.delete convex.api.usagelimits.delete delete a usage limit destructive"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "usageLimits.list",
+      "haystack": "usagelimits.list convex.api.usagelimits.list list a deployment's usage limits read"
+    },
+    {
+      "pluginId": "convex",
+      "kind": "api",
+      "shortPath": "usageLimits.update",
+      "haystack": "usagelimits.update convex.api.usagelimits.update replace a usage limit write"
     },
     {
       "pluginId": "convoloai",
