@@ -21,6 +21,7 @@ import { parse as parseYaml } from 'yaml';
 //     without_key: ready   # public data: the app is added as it is, and a key can come later
 //     without_key: choice  # runs without a key, but people mostly want their own things: the form offers both
 //     needs_key: [account.me, editing.*]  # beside without_key: the operations a key is for, by name or by group
+//     sign_in_runs: [summaries.*]  # a sign-in and a key reach different APIs: these run after a sign-in, the rest with a key
 //     check:
 //       op: models.list              # a free read that needs the key
 //       refused: { status: 403, says: api key not found }  # only when a bad key isn't answered with 401
@@ -91,6 +92,12 @@ export type PluginConnect = {
 	without_key?: 'ready' | 'choice';
 	/** Beside `without_key`: every operation that needs the key, by name or by group (`editing.*`). All others run without. */
 	needs_key?: string[];
+	/**
+	 * For an app whose sign-in and key reach different APIs (Garmin): every operation an account that signed in runs, by
+	 * name or by group (`summaries.*`). It runs no other, and an account with a key runs only the others, so an agent is
+	 * offered the ones that work for the account it has.
+	 */
+	sign_in_runs?: string[];
 	/** `none` says why a key can't be tried. */
 	check?: ConnectCheck | { none: string };
 };
@@ -251,6 +258,7 @@ export function connectProblems(
 				'instead_of_key',
 				'without_key',
 				'needs_key',
+				'sign_in_runs',
 				'check',
 			].includes(key)
 		)
@@ -338,22 +346,41 @@ export function connectProblems(
 				'connect.without_key needs connect.fields.api_key to say what the key is needed_for, or that it is optional when no call reads it',
 			);
 	}
-	const { needs_key } = connect;
+	const { needs_key, sign_in_runs } = connect;
 	if (needs_key !== undefined) {
 		if (without_key === undefined)
 			problems.push(
 				'connect.needs_key goes beside without_key: without it, every operation needs the key',
 			);
-		if (!Array.isArray(needs_key) || needs_key.length === 0)
-			problems.push('connect.needs_key must list operations');
-		else
-			for (const entry of needs_key)
-				if (!plugin.api.some((o) => matchesOperation(entry, o.shortPath)))
-					problems.push(
-						`connect.needs_key: no operation is called ${String(entry)}`,
-					);
+		problems.push(...listProblems('needs_key', needs_key, plugin.api));
+	}
+	if (sign_in_runs !== undefined) {
+		if (!plugin.signIn || asked.size === 0)
+			problems.push(
+				'connect.sign_in_runs is for a plugin with both a sign-in and a key',
+			);
+		problems.push(...listProblems('sign_in_runs', sign_in_runs, plugin.api));
+		const runs = (op: unknown) =>
+			Array.isArray(sign_in_runs) &&
+			sign_in_runs.some((entry) => matchesOperation(entry, String(op)));
+		if (plugin.api.every((o) => runs(o.shortPath)))
+			problems.push('connect.sign_in_runs leaves nothing for a key to run');
+		if (isMap(connect.check) && runs(connect.check.op))
+			problems.push(
+				`connect.check.op "${String(connect.check.op)}" only runs after a sign-in, so it can't try a key`,
+			);
 	}
 	return problems.concat(checkProblems(connect.check, plugin.api));
+}
+
+/** Every entry of a list of operations has to be one the plugin has, or a group of them. */
+// `unknown`: the list is YAML a person wrote.
+function listProblems(name: string, list: unknown, api: Operation[]): string[] {
+	if (!Array.isArray(list) || list.length === 0)
+		return [`connect.${name} must list operations`];
+	return list
+		.filter((entry) => !api.some((o) => matchesOperation(entry, o.shortPath)))
+		.map((entry) => `connect.${name}: no operation is called ${String(entry)}`);
 }
 
 /** A form opens the link in a new tab, so it is a full https address with no sign-in in it. */
