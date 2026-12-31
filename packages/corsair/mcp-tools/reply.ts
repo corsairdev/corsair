@@ -110,11 +110,14 @@ function cleanAddress(value: string, isWebhook: boolean): string {
 // value with a space is not an address. Lower case, so a host name keeps it.
 const TOKEN_MARK = 'zz-corsair-hidden-token-zz';
 
-/** The tokens as they can appear in text: as they are, and encoded for an address. */
+/**
+ * The tokens as they can appear in text: as they are, and encoded for an
+ * address. Longest first, since one can be part of another.
+ */
 const formsOf = (tokens: readonly string[]) =>
-	[...new Set(tokens.flatMap((t) => [t, encodeURIComponent(t)]))].filter(
-		Boolean,
-	);
+	[...new Set(tokens.flatMap((t) => [t, encodeURIComponent(t)]))]
+		.filter(Boolean)
+		.sort((a, b) => b.length - a.length);
 
 const markToken = (value: string, tokens: readonly string[]) =>
 	formsOf(tokens).reduce((v, form) => v.replaceAll(form, TOKEN_MARK), value);

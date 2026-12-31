@@ -4,6 +4,8 @@
  * a list for a person, whose answers live in the plugin's mcp/decisions.json.
  */
 
+import { pointTo } from './json-schema-to-zod.ts';
+
 export type SavedTool = {
 	name: string;
 	title?: string;
@@ -213,13 +215,10 @@ const RISKY_ARGUMENT =
 	/^(?:(?:is )?(?:public|admin|published)|roles?|permissions?|visibility|access level|(?:send|notify)(?: \w+){0,3}|(?:invite|share)(?: \w+){0,3})$/;
 
 /** A definition of the tool's own that `$ref` names. */
-function definitionOf(tool: SavedTool, $ref: unknown): unknown {
-	const [, group, name] =
-		/^#\/(\$defs|definitions)\/([^/]+)$/.exec(String($ref)) ?? [];
-	return group && name
-		? (tool.inputSchema[group] as Record<string, unknown> | undefined)?.[name]
+const definitionOf = (tool: SavedTool, $ref: unknown): unknown =>
+	typeof $ref === 'string'
+		? pointTo(tool.inputSchema as never, $ref)
 		: undefined;
-}
 
 /** A schema with the ones it refers to, joins or chooses between. */
 function partsOf(tool: SavedTool, schema: unknown): Record<string, unknown>[] {

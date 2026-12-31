@@ -243,6 +243,11 @@ test('a plain write with an argument that does more waits for a person', () => {
 	});
 	referred.inputSchema.$defs = { Status: { anyOf: [status.status] } };
 	assert.match(doubt(referred)!, /"Deleted"/);
+	const deep = write('update-ticket', {
+		status: { $ref: '#/$defs/Group/$defs/Status' },
+	});
+	deep.inputSchema.$defs = { Group: { $defs: { Status: status.status } } };
+	assert.match(doubt(deep)!, /"Deleted"/);
 	const nested = write('update-ticket', {
 		data: { type: 'array', items: { properties: status } },
 	});
