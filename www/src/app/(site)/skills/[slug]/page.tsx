@@ -26,11 +26,6 @@ import {
 import { hubMeSkillUrl } from '@/lib/site-links';
 import { socialMetadata } from '@/lib/social-metadata';
 
-/** "Every Monday at 10:00" → "every Monday at 10:00": day names keep their capital. */
-function lowerFirst(text: string): string {
-	return text.charAt(0).toLowerCase() + text.slice(1);
-}
-
 type Params = { params: Promise<{ slug: string }> };
 
 // Skills Hub adds after this build render on first visit; notFound() still rejects unknown slugs.
@@ -81,9 +76,7 @@ function setupSteps(
 		},
 		{
 			title: 'Start it with one prompt',
-			body: skill.schedule
-				? `Copy the prompt into Claude, ChatGPT or any other agent. It runs once and shows you the result. With a Corsair repo it also saves the skill and schedules it: ${lowerFirst(skill.schedule)}.`
-				: 'Copy the prompt into Claude, ChatGPT or any other agent. It runs once and shows you the result, and saves the skill if you have a Corsair repo.',
+			body: 'Copy the prompt into Claude, ChatGPT or any other agent. It runs once and shows you the result, and saves the skill if you have a Corsair repo.',
 		},
 	];
 }
@@ -245,9 +238,7 @@ export default async function SkillPage({ params }: Params) {
 				]}
 			>
 				<p className="mt-5 font-[family-name:var(--font-code)] text-[13px] text-muted-foreground">
-					{skill.schedule
-						? `Runs ${lowerFirst(skill.schedule)}`
-						: 'Runs when you ask'}
+					Runs when you ask
 				</p>
 			</PageHero>
 
