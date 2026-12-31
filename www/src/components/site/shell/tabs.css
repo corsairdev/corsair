@@ -1,0 +1,201 @@
+/* The parts of a page, on one line from edge to edge. It has the paper and the
+   rust underline of every other row of tabs on the site. */
+.ah {
+	--tabs: 62px;
+}
+.ah .tabs {
+	position: sticky;
+	top: 0;
+	z-index: 6;
+	box-sizing: border-box;
+	height: var(--tabs);
+	border-block: 1px solid var(--line);
+	background: var(--background);
+}
+.ah .tabs[data-stuck="true"] {
+	border-top-color: transparent;
+}
+/* The same three parts as the menu above, so the tabs stand on its axis. */
+.ah .tabs > div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 28px;
+	height: 100%;
+}
+.ah .tabs-line {
+	position: relative;
+	grid-column: 2;
+	display: flex;
+	gap: clamp(6px, calc(2.5vw - 16px), 24px);
+	height: calc(100% + 1px);
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.ah .tabs-line::-webkit-scrollbar {
+	display: none;
+}
+.ah .tabs-line a {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 7px;
+	padding-inline: 8px;
+	font-size: var(--t6);
+	font-weight: 600;
+	color: var(--dim);
+	transition: color 140ms;
+}
+.ah .tabs [role="tablist"] {
+	display: contents;
+}
+.ah .tabs-line a::after {
+	content: "";
+	position: absolute;
+	inset: auto 8px 0;
+	height: 3px;
+	background: var(--pen);
+	transform: scaleX(0);
+	transition: transform 260ms var(--settle);
+}
+.ah .tabs-line a:is(:hover, [data-on="true"]) {
+	color: var(--foreground);
+}
+.ah .tabs-line a[data-on="true"]::after {
+	transform: none;
+}
+.ah .tabs-line a:focus-visible {
+	outline: 2px solid var(--pen);
+	outline-offset: -3px;
+}
+.ah .tabs small {
+	font: 500 13px / 1 var(--font-body);
+	font-variant-numeric: tabular-nums;
+	color: var(--dim);
+}
+/* Our mark, the page's subject and its button come in with the bar. */
+.ah .tabs-side {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	font-size: var(--t6);
+	font-weight: 600;
+	visibility: hidden;
+	opacity: 0;
+	transition:
+		opacity 200ms,
+		visibility 200ms;
+}
+.ah .tabs-side:last-child {
+	justify-content: flex-end;
+}
+.ah .tabs[data-stuck="true"] .tabs-side {
+	visibility: visible;
+	opacity: 1;
+}
+.ah .tabs-side > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.ah .tabs-home {
+	flex: none;
+	margin-right: 4px;
+}
+.ah .tabs-home svg {
+	display: block;
+	width: 28px;
+	height: 28px;
+}
+.ah .tabs-side .ae-icon {
+	flex: none;
+	width: 24px;
+	height: 24px;
+}
+.ah .tabs-side .as-start {
+	height: 38px;
+	padding-inline: 18px;
+	background: var(--foreground);
+	color: var(--background);
+}
+.ah .tabs-side .as-start:hover {
+	background: var(--rust);
+	color: #fffaf2;
+}
+/* More tabs to the right: the last one you see fades into the paper. */
+.ah .tabs-line[data-more="true"]::after {
+	content: "";
+	position: sticky;
+	right: 0;
+	z-index: 1;
+	flex: none;
+	width: 52px;
+	margin: 0 0 1px -52px;
+	background: linear-gradient(to left, var(--background) 24%, transparent);
+	pointer-events: none;
+}
+/* A link to a section stops below the tabs. */
+.ah :is(.ah-edition, main):has(.tabs) {
+	--stop: var(--tabs);
+}
+/* Every tab starts at the same height, under the bar's own line. */
+.ah .views > [data-view] > section:first-child > .as-width {
+	padding-top: 72px;
+	border-top: 0;
+}
+/* The opening fills the screen, with the tabs on its lower edge. */
+.ah .views-front {
+	display: grid;
+	align-content: center;
+	min-height: calc(100svh - var(--bar) - var(--tabs) - 72px);
+}
+.ah .views > [data-view] {
+	box-sizing: border-box;
+	min-height: calc(100svh - var(--tabs));
+}
+.ah .views > [data-view] > section:last-of-type,
+.ah .views > [data-view] > section:last-of-type > .as-width {
+	border-bottom: 0;
+}
+@media (scripting: enabled) {
+	.ah .views > [data-on="false"] {
+		display: none;
+	}
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.ah .views > [data-on="true"] {
+		animation: view-in 280ms ease-out;
+	}
+}
+@keyframes view-in {
+	from {
+		opacity: 0;
+	}
+}
+/* No room for more than the tabs. */
+@media (max-width: 1180px) {
+	.ah .tabs > div {
+		grid-template-columns: minmax(0, auto);
+	}
+	.ah .tabs-line {
+		grid-column: 1;
+		margin-inline: -8px;
+	}
+	.ah .tabs-side {
+		display: none;
+	}
+}
+@media (max-width: 820px) {
+	.ah {
+		--tabs: 54px;
+	}
+	.ah .views-front {
+		min-height: 0;
+	}
+}
+/* A plain section after a band has the band's edge already. */
+.ah .as-band + section > :is(.as-faq, .folio, .ae-chapter) {
+	border-top: 0;
+}

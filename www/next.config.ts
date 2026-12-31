@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
 	},
 	// The icon route reads these by a computed path, which the build can't trace.
 	outputFileTracingIncludes: {
+		'/marks/[id]': ['../explorer/icons/*.png'],
+		'/share/[...path]': [
+			'../explorer/icons/*.png',
+			'./src/components/site/share/assets/*',
+			'../explorer/data/catalog.json',
+		],
 		'/plugin-icons/[id]': [
 			'../explorer/icons/**/*',
 			'../explorer/data/icon-manifest.json',

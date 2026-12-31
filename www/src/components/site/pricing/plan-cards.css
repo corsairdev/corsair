@@ -1,0 +1,361 @@
+/* How much you use. The bar is as wide as the plans, so it is full up to the
+   plan that covers the amount. */
+.ah .bl-plans {
+	/* Warm paper, a little darker than the page: the full part of the bar, and
+	   the ring round the plan it fills. */
+	--full: #ecd9c3;
+	--ring: #d8b48d;
+	padding-block: calc(30px + var(--air) * 0.16) calc(72px + var(--air) * 0.2);
+}
+.dark .ah .bl-plans {
+	--full: #5a4433;
+	--ring: #8f6c4e;
+}
+.ah .bl-plans > .st-choices {
+	display: none;
+}
+.ah .bl-cards {
+	position: relative;
+	z-index: 2;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin-top: calc(29px + var(--air) * 0.1);
+}
+/* The lit plan stands in front of the others, and slides along under the
+   handle. A soft ring marks it, in the colour of the full part of the bar. */
+.ah .bl-lit {
+	position: absolute;
+	inset: -7px auto -10px -5px;
+	box-sizing: border-box;
+	width: calc(25% + 10px);
+	border: 1px solid var(--ring);
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--background) 20%, var(--card-lift));
+	box-shadow:
+		0 0 0 5px color-mix(in srgb, var(--full) 72%, transparent),
+		0 20px 34px -20px rgb(60 35 15 / 0.38);
+	transform: translateX(calc((100% - 10px) * var(--lit)));
+	transition: transform 320ms var(--settle);
+	pointer-events: none;
+}
+.dark .ah .bl-lit {
+	box-shadow:
+		0 0 0 5px color-mix(in srgb, var(--full) 72%, transparent),
+		0 20px 34px -16px rgb(0 0 0 / 0.7);
+}
+/* The name is the button, and the whole card is its size. */
+.ah .bl-cards h2 button {
+	padding: 0;
+	font: inherit;
+	letter-spacing: inherit;
+	color: inherit;
+}
+.ah .bl-cards h2 button::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	cursor: pointer;
+}
+.ah .bl-cards h2 button:focus-visible {
+	outline: 0;
+}
+.ah .bl-cards h2 button:focus-visible::after {
+	outline: 2px solid var(--pen);
+	outline-offset: -4px;
+}
+.ah .bl-cards > article > a {
+	position: relative;
+	z-index: 2;
+}
+/* The parts of all four plans share their lines. */
+.ah .bl-cards > article {
+	position: relative;
+	display: grid;
+	grid-row: span 5;
+	grid-template-rows: subgrid;
+	row-gap: 0;
+	padding: calc(18px + var(--air) * 0.06) clamp(18px, 1.9vw, 30px)
+		calc(20px + var(--air) * 0.12);
+}
+.ah .bl-plans h2 {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: var(--t4);
+	letter-spacing: -0.03em;
+}
+.ah .bl-plans .ae-platform {
+	width: 72px;
+}
+.ah .bl-plans p {
+	max-width: none;
+	margin: 0;
+	font-size: var(--t7);
+	line-height: 1.45;
+	color: var(--dim);
+}
+.ah .bl-plans .bl-price {
+	margin-top: 6px;
+	font-size: var(--t2);
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -0.05em;
+	color: var(--foreground);
+}
+.ah .bl-price span {
+	margin-left: 8px;
+	font-size: var(--t7);
+	font-weight: 500;
+	letter-spacing: 0;
+	color: var(--dim);
+}
+.ah .bl-plans article > a {
+	height: 44px;
+	margin-top: 14px;
+}
+.ah .bl-plans ul {
+	display: grid;
+	align-content: start;
+	gap: 7px;
+	margin: 16px 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--t7);
+	line-height: 1.4;
+}
+.ah .bl-plans li {
+	position: relative;
+	padding-left: 22px;
+}
+.ah .bl-plans li strong {
+	font-size: inherit;
+	letter-spacing: 0;
+}
+.ah .bl-plans li::before {
+	content: "";
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 6px;
+	height: 11px;
+	box-sizing: border-box;
+	border: solid var(--pen);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+/* What all four plans have, said once: a board that hangs under them on two
+   rods, each through a ring on its frame. */
+.ah .bl-hang {
+	--rod: calc(32px + var(--air) * 0.1);
+	position: relative;
+	padding-top: var(--rod);
+	border-top: 1px solid var(--line);
+}
+.ah .bl-hang::before,
+.ah .bl-hang::after {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	top: 0;
+	left: 12.5%;
+	width: 11px;
+	height: calc(var(--rod) + 6px);
+	margin-left: -5px;
+	background:
+		radial-gradient(
+			circle,
+			var(--background) 3.4px,
+			var(--foreground) 4px 5px,
+			transparent 5.5px
+		)
+		bottom / 11px 11px no-repeat,
+		linear-gradient(var(--foreground), var(--foreground)) top / 1.5px
+		calc(100% - 10px) no-repeat;
+}
+.ah .bl-hang::after {
+	left: 87.5%;
+}
+/* A sign that points: first who it is for, then what they get. */
+.ah .bl-every {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr);
+	padding: 7px;
+	border: 1.5px solid var(--metal-edge);
+	border-radius: 4px;
+	background: var(--metal);
+	line-height: 1.25;
+	color: var(--on-metal);
+}
+.ah .bl-every h3 {
+	margin: 0;
+	padding: calc(12px + var(--air) * 0.05) 30px calc(12px + var(--air) * 0.05)
+		18px;
+	border-radius: 2px;
+	background: var(--on-metal);
+	color: var(--metal-edge);
+	clip-path: polygon(
+		0 0,
+		calc(100% - 20px) 0,
+		100% 50%,
+		calc(100% - 20px) 100%,
+		0 100%
+	);
+}
+.dark .ah .bl-every h3 {
+	color: #fff;
+}
+.ah .bl-every :is(h3, dd) {
+	font-size: var(--t4);
+	font-variation-settings: var(--sign-weight);
+	line-height: inherit;
+	letter-spacing: -0.03em;
+	font-variant-numeric: tabular-nums;
+}
+.ah .bl-every :is(h3 span, dt) {
+	display: block;
+	font-size: var(--t7);
+	font-variation-settings: "wght" 600;
+	letter-spacing: 0;
+}
+.ah .bl-every h3 span {
+	font-size: 0.875rem;
+	opacity: 0.8;
+}
+.ah .bl-every dl {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr);
+	align-items: center;
+	margin: 0;
+}
+.ah .bl-every dl > div {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr);
+	align-content: center;
+	align-items: center;
+	column-gap: 12px;
+	padding-inline: 18px 6px;
+}
+.ah .bl-every dl > div + div {
+	border-left: 1px solid var(--metal-line);
+}
+.ah .bl-every svg {
+	grid-row: span 2;
+	width: 40px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.ah .bl-every dd {
+	grid-row: 1;
+	grid-column: 2;
+	margin: 0;
+}
+.ah .bl-every dt {
+	color: var(--metal-dim);
+	grid-row: 2;
+	grid-column: 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.ah .bl-cards > [data-lit="true"] .ae-platform g {
+		animation: bl-coin 340ms cubic-bezier(0.33, 0, 0.4, 1) backwards;
+	}
+	.ah .bl-cards > [data-lit="true"] .ae-platform g:nth-child(2) {
+		animation-delay: 110ms;
+	}
+	.ah .bl-cards > [data-lit="true"] .ae-platform g:nth-child(3) {
+		animation-delay: 220ms;
+	}
+	.ah .bl-cards > [data-lit="true"] .ae-platform g:nth-child(4) {
+		animation-delay: 330ms;
+	}
+}
+@media (max-width: 1000px) {
+	/* One plan at a time, so the page keeps its height as they change. */
+	.ah .bl-plans > .st-choices {
+		display: flex;
+		margin-bottom: 18px;
+	}
+	.ah .bl-cards {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.ah .bl-cards h2 button {
+		pointer-events: none;
+	}
+	.ah .bl-lit {
+		inset: -3px -3px -8px;
+		width: auto;
+		transform: none;
+	}
+	.ah .bl-cards > article {
+		grid-area: 1 / 1 / span 5;
+		grid-template-rows: none;
+		align-content: start;
+	}
+	.ah .bl-cards > article[data-lit="false"] {
+		visibility: hidden;
+	}
+	.ah .bl-every {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* The sign points down. */
+	.ah .bl-every h3 {
+		padding: 14px 16px 24px;
+		clip-path: polygon(
+			0 0,
+			100% 0,
+			100% calc(100% - 12px),
+			50% 100%,
+			0 calc(100% - 12px)
+		);
+	}
+	.ah .bl-every dl {
+		padding-block: 14px 10px;
+	}
+}
+@media (max-width: 1240px) {
+	.ah .bl-every dl > div {
+		grid-template-columns: minmax(0, 1fr);
+		padding-inline: 14px 4px;
+	}
+	.ah .bl-every svg {
+		display: none;
+	}
+	.ah .bl-every :is(dt, dd) {
+		grid-column: 1;
+	}
+	.ah .bl-every :is(h3, dd) {
+		font-size: var(--t5);
+	}
+	.ah .bl-every dt {
+		font-size: 0.875rem;
+	}
+}
+@media (max-width: 760px) {
+	.ah .bl-every dl {
+		grid-template-columns: minmax(0, 1fr);
+		padding-block: 4px;
+	}
+	.ah .bl-every dl > div {
+		grid-template-columns: 40px minmax(0, 1fr);
+		padding: 13px 14px;
+	}
+	.ah .bl-every dl > div + div {
+		border-top: 1px solid var(--metal-line);
+		border-left: 0;
+	}
+	.ah .bl-every svg {
+		display: block;
+	}
+	.ah .bl-every :is(dt, dd) {
+		grid-column: 2;
+	}
+}
+@keyframes bl-coin {
+	from {
+		translate: 0 -16px;
+		opacity: 0;
+	}
+}

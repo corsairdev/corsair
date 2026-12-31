@@ -27,7 +27,7 @@ export function BlogCodeBlock({
 
 	return (
 		// Code sits on the departure board, as on the app and client pages.
-		<figure className="my-7 overflow-hidden rounded-md bg-[var(--board)] text-[var(--flap-ink)]">
+		<figure className="my-7 overflow-hidden rounded-[3px] bg-[var(--board)] text-[var(--flap-ink)]">
 			<div className="flex items-center justify-between gap-3 border-b border-[color-mix(in_srgb,var(--flap-ink)_14%,transparent)] px-4 py-2">
 				<figcaption className="!m-0 min-w-0 truncate font-[family-name:var(--font-code)] text-[12.5px] text-[color-mix(in_srgb,var(--flap-ink)_70%,transparent)]">
 					{filename || language}

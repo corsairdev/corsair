@@ -41,6 +41,13 @@ export type BuiltWith = {
 // trusted: every field is checked and normalized here, and a row that isn't a project is dropped. A bad row
 // then costs one card, never the page.
 
+// Pages that went offline after their project was listed, and where to read them now. Remove a line once the
+// list itself has the new address.
+const MOVED: Record<string, string> = {
+	'https://blog.xlap.top/post/tech/2026-08-10/corsair/':
+		'https://github.com/liuchaowen/hugo-blog-papermod/blob/main/content/post/tech/2026-08-10/corsair.md',
+};
+
 const isString = (v: unknown): v is string => typeof v === 'string';
 
 /** Only the strings in a list; anything else in it (a number, an object) is left out. */
@@ -66,7 +73,7 @@ function toProject(row: unknown): BuiltWithProject | null {
 	return {
 		id: o.id,
 		name: o.name,
-		url: o.url,
+		url: MOVED[o.url] ?? o.url,
 		repo: o.repo,
 		description: o.description,
 		category: o.category,
@@ -130,6 +137,7 @@ export async function getBuiltWith(): Promise<BuiltWith | null> {
 	try {
 		const res = await fetch(DATA_URL, {
 			next: { revalidate: BUILT_WITH_REVALIDATE },
+			signal: AbortSignal.timeout(8000),
 		});
 		if (!res.ok) return null;
 		return parseBuiltWith(await res.json());

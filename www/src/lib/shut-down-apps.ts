@@ -1,6 +1,6 @@
 import type { IntegrationFaqItem } from '@/lib/integration-page.types';
 
-type ShutDownApp = {
+export type ShutDownApp = {
 	/** Without the catalog's "(deprecated)". */
 	name: string;
 	metaTitle: string;

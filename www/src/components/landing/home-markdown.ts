@@ -82,7 +82,7 @@ export function buildHomeMarkdown(): string {
 		'',
 		'## For people',
 		'',
-		`Sign up at ${APP_URL}/me to claim yourname.lug.dev, connect your apps once, and add that one URL to every AI tool you use. Manage paths, modes and apps on the same page. Setup for every client: ${SITE}/connect.`,
+		`Sign up at ${APP_URL}/me to claim yourname.lug.dev, connect your apps once, and add that one URL to every AI tool you use. Manage your apps and modes on the same page. Setup for every client: ${SITE}/connect.`,
 		'',
 		'## One URL. Every app. Your rules.',
 		'',

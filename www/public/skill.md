@@ -42,11 +42,11 @@ Look for `run_script` and `list_integrations` (some clients prefix them, e.g.
 
 Pick the URL:
 
-- **Your person already has one**, such as `https://yourname.lug.dev/work`
+- **Your person already has one**, such as `https://yourname.lug.dev`
   (it's listed at https://hub.corsair.dev/me, where they signed up): use it.
-  Each path (`/work`, `/personal`) is its own link with its own apps and mode.
+  An older address with a path, such as `/work`, still works. Keep it.
 - **They don't, or don't know:** use `https://mcp.corsair.dev/mcp`. Its sign-in
-  makes an account if they need one and asks which link to use.
+  makes an account if they need one.
 
 Add the server to the client you're running in, with that URL in place of
 `<URL>`. The sign-in belongs to your person: a browser opens, they sign in to

@@ -1,0 +1,33 @@
+// Published fallback rates for previews without the operation catalog.
+const rates: [string, string, number][] = [
+	['Corsair People', 'Person or company found', 2],
+	['Corsair Phone', 'Number found', 5],
+	['Corsair Phone', 'Number found by deep search', 250],
+	['Corsair Social', 'TikTok, Instagram or YouTube lookup', 2],
+	['Exa', 'Search', 7],
+	['Exa', 'Page contents', 1],
+	['Exa', 'Answer', 5],
+	['Exa', 'Deep search', 12],
+	['Firecrawl', 'Scrape a page', 2],
+	['Firecrawl', 'Scrape a page as JSON', 8],
+	['Firecrawl', 'Search, per 10 results', 4],
+	['Deepgram', 'Per second of audio', 0.2],
+	['Deepgram', 'Per character of speech synthesis', 0.05],
+	['Reducto', 'Parse a page', 10],
+	['Reducto', 'Split a page', 20],
+	['Serper', 'Per Serper credit', 1],
+	['Context.dev', 'Per Context.dev credit', 3],
+	['Tavily', 'Per Tavily credit', 8],
+	['Parallel', 'Search', 20],
+	['Brave Search', 'Per call', 20],
+	['Jina', 'Per million tokens', 50],
+	['TikHub', 'Per call', 10],
+	['LiteScrape', 'Per call', 10],
+	['AnyAPI', 'Per $1 of cost, catalog search free', 1000],
+	['DataForSEO', 'Per $1 of cost', 1000],
+	['TinyFish', 'Search', 10],
+	['TypeSafe', 'systemOne.ask', 10],
+	['ScrapeCreators', 'Per ScrapeCreators credit', 10],
+];
+
+export const snapshot = { date: '2026-12-18', rates };

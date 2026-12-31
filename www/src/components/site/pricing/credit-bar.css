@@ -1,0 +1,129 @@
+.ah .bl-track {
+	--grip: 24px;
+	position: relative;
+	height: 60px;
+}
+.ah .bl-bar {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-sizing: border-box;
+	padding-inline: clamp(16px, 1.9vw, 28px);
+	border: 1.5px solid var(--foreground);
+	border-radius: 4px;
+	/* Where a plan ends. */
+	background:
+		linear-gradient(90deg, transparent calc(100% - 1px), var(--rule) 0) 0 0 /
+		25% 100%,
+		var(--card-paper);
+	--rule: color-mix(in srgb, var(--foreground) 20%, transparent);
+	font-size: var(--t5);
+	font-variation-settings: var(--sign-weight);
+	letter-spacing: -0.02em;
+}
+.ah .bl-bar[data-full] {
+	--rule: color-mix(in srgb, var(--pen) 34%, transparent);
+	background:
+		linear-gradient(90deg, transparent calc(100% - 1px), var(--rule) 0) 0 0 /
+		25% 100%,
+		var(--full);
+	clip-path: inset(0 calc(100% - 100% * var(--at)) 0 0);
+}
+/* The number is what you came for. */
+.ah .bl-bar :is(output, b) {
+	font-size: 1.875rem;
+	letter-spacing: -0.045em;
+	line-height: 1;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	color: var(--pen);
+}
+/* What you drag: the edge of the full part. */
+.ah .bl-track > i {
+	position: absolute;
+	inset: -6px auto;
+	left: calc(100% * var(--at));
+	width: 8px;
+	margin-left: -4px;
+	border-radius: 4px;
+	background: var(--pen);
+	box-shadow: 0 0 0 2px var(--background);
+	pointer-events: none;
+}
+.ah .bl-track input[type="range"] {
+	appearance: none;
+	position: absolute;
+	inset: 0 calc(var(--grip) / -2);
+	display: block;
+	width: calc(100% + var(--grip));
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	opacity: 0;
+	cursor: grab;
+	touch-action: pan-y;
+}
+.ah .bl-track input[type="range"]:active {
+	cursor: grabbing;
+}
+.ah .bl-track input::-webkit-slider-thumb {
+	appearance: none;
+	width: var(--grip);
+	height: 60px;
+}
+.ah .bl-track input::-moz-range-thumb {
+	box-sizing: border-box;
+	width: var(--grip);
+	height: 60px;
+	border: 0;
+}
+.ah .bl-track input:focus-visible + i {
+	outline: 2px solid var(--pen);
+	outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.ah .bl-track:not(:active) > :is(i, [data-full]) {
+		transition:
+			left 320ms var(--settle),
+			clip-path 320ms var(--settle);
+	}
+}
+@media (max-width: 1000px) {
+	.ah .bl-track {
+		margin-bottom: 20px;
+	}
+}
+@media (max-width: 760px) {
+	/* The words stand over the bar, where the handle does not cover them. */
+	.ah .bl-track {
+		height: 78px;
+	}
+	.ah .bl-bar {
+		inset: 46px 0 0;
+		padding: 0;
+	}
+	.ah .bl-bar > * {
+		position: relative;
+		top: -36px;
+	}
+	.ah .bl-bar[data-full] > * {
+		display: none;
+	}
+	.ah .bl-track > i {
+		top: 41px;
+		bottom: -5px;
+	}
+	.ah .bl-track input[type="range"] {
+		top: 34px;
+		height: 56px;
+	}
+}
+@media (max-width: 360px) {
+	.ah .bl-bar {
+		font-size: var(--t8);
+	}
+}

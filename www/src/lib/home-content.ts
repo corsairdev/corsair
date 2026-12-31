@@ -55,7 +55,7 @@ export const PILLARS = [
 		id: 'control',
 		eyebrow: 'Control',
 		title: 'Your rules on every change',
-		body: 'Paths such as /work and /personal give each agent its own apps, and each path has a mode. Corsair checks every action on its side, so a prompt hidden in an email can’t talk its way past it.',
+		body: 'Every agent you add reaches the same apps. A mode decides what agents may do without asking, and an app or account can have a mode of its own. Corsair checks every action on its side, so a prompt hidden in an email can’t talk its way past it.',
 		href: '/security',
 		cta: 'How Corsair keeps it safe',
 	},

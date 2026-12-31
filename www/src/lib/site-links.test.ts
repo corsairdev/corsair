@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+	APP_URL,
 	CURSOR_INSTALL_URL,
+	hubAgentStartUrl,
 	hubLugClaimUrl,
 	hubMcpConnectUrl,
 	hubWwwPluginsLoginUrl,
@@ -29,6 +31,15 @@ describe('hubMcpConnectUrl', () => {
 		assert.equal(url.searchParams.get('plugins'), 'linear');
 		assert.equal(url.searchParams.get('redirect'), '/me?add=linear');
 		assert.equal(url.searchParams.has('title'), false);
+	});
+});
+
+describe('hubAgentStartUrl', () => {
+	it('opens the agent through Hub with the app kept', () => {
+		assert.equal(
+			hubAgentStartUrl('claude', 'Linear'),
+			`${APP_URL}/start/claude?app=linear`,
+		);
 	});
 });
 
