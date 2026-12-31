@@ -1,0 +1,125 @@
+---
+title: "OTI Labs plugin"
+sidebarTitle: "Overview"
+description: "Domain intelligence: WHOIS/RDAP registration, DNS records, SSL certificates, subdomains and email security (SPF, DMARC, DKIM) for any domain, in one call or one part at a time."
+---
+
+Use **OTI Labs** through Corsair: one client, typed API calls.
+
+Keys come from [oti-labs.com/free-api-key](https://oti-labs.com/free-api-key): 1,000 lookups a month for free, and prepaid credits for more. Each `domain.*` call that answers uses one lookup, whichever part you ask for. A failed call, or an answer with nothing in it but an `error`, uses none, and neither does `account.usage`.
+
+- **A 200 can hold a part that failed.** When a part can't be read (no HTTPS on the domain, a registry that doesn't answer), it has an `error` string instead of its data. Check for `error` before reading the fields.
+- **Limits.** 120 requests a minute per key. WHOIS registries have limits of their own, so a long list on one domain ending runs slower.
+- **An unregistered domain is an answer, not an error.** It comes back with `registered: false` and a note.
+
+**What you get:**
+
+- 7 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/otilabs better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/otilabs better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/otilabs better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/otilabs better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { otilabs } from '@corsair-dev/otilabs';
+
+export const corsair = createCorsair({
+	plugins: [
+		otilabs(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the OTI Labs credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+otilabs()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'otilabs',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look up everything about a domain**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.otilabs.api.domain.lookup({ domain: 'example.com' });
+```
+
+
+See the full list on the [API](/plugins/otilabs/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/otilabs/api">
+    Every `otilabs.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
