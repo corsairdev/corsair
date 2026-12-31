@@ -273,6 +273,16 @@ describe('replies', () => {
 		});
 	});
 
+	it('leaves nothing of a token that has the renewed one inside it', async () => {
+		answer = (res, { token }) =>
+			(token === 'old-token-1'
+				? status(401)
+				: sse(textResult('was old-token-1')))(res, {}, 0);
+		await expect(
+			run({ token: 'old-token-1', renew: async () => 'token-1' }),
+		).resolves.toEqual({ text: `was ${HIDDEN}` });
+	});
+
 	it('still cleans an address that has our token in it', async () => {
 		await expect(
 			cleaned({

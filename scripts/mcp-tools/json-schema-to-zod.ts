@@ -115,6 +115,25 @@ const addsShape = (members: Json | undefined): boolean =>
 /** One line: listings and generated comments are read by the line. */
 export const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
+/** What a local `$ref` such as `#/$defs/Note` names. Throws when that isn't there. */
+export function pointTo(root: Json, ref: string): Json {
+	if (ref === '#') return root;
+	if (!ref.startsWith('#/')) throw new Error(`Unsupported $ref ${ref}`);
+	let node: Json | undefined = root;
+	for (const part of ref.slice(2).split('/')) {
+		const key = decodeURIComponent(part)
+			.replaceAll('~1', '/')
+			.replaceAll('~0', '~');
+		node = Array.isArray(node)
+			? node[Number(key)]
+			: isSchema(node)
+				? node[key]
+				: undefined;
+	}
+	if (node === undefined) throw new Error(`$ref ${ref} points nowhere`);
+	return node;
+}
+
 export function jsonSchemaToZod(root: Json, options: Options): ZodSource {
 	const definitions: ZodSource['definitions'] = [];
 	const names = new Map<string, string>();
@@ -140,24 +159,6 @@ export function jsonSchemaToZod(root: Json, options: Options): ZodSource {
 		return text ? `.describe(${quote(text)})` : '';
 	};
 
-	const resolve = (ref: string): Json => {
-		if (ref === '#') return root;
-		if (!ref.startsWith('#/')) throw new Error(`Unsupported $ref ${ref}`);
-		let node: Json | undefined = root;
-		for (const part of ref.slice(2).split('/')) {
-			const key = decodeURIComponent(part)
-				.replaceAll('~1', '/')
-				.replaceAll('~0', '~');
-			node = Array.isArray(node)
-				? node[Number(key)]
-				: isSchema(node)
-					? node[key]
-					: undefined;
-		}
-		if (node === undefined) throw new Error(`$ref ${ref} points nowhere`);
-		return node;
-	};
-
 	const reference = (ref: string): string => {
 		const known = names.get(ref);
 		if (known) {
@@ -176,7 +177,7 @@ export function jsonSchemaToZod(root: Json, options: Options): ZodSource {
 		for (let n = 2; taken.has(name); n++) name = base + n;
 		names.set(ref, name);
 		open.add(ref);
-		const code = convert(resolve(ref), ref);
+		const code = convert(pointTo(root, ref), ref);
 		open.delete(ref);
 		definitions.push({ name, code, recursive: recursive.has(ref) });
 		return name;
