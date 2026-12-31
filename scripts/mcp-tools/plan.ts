@@ -102,15 +102,15 @@ const READING_VERB =
  * Some vendors put the verb last (`notes-delete`), so the last word is tried as
  * the first one too, unless the name starts by reading (`get-order`).
  */
-const has = (name: string, plugin: string, pattern: RegExp) =>
-	[name, operationName(name, plugin)].some((n) => {
-		const said = words(n);
-		const turned =
-			said.length > 1 && !READING_VERB.test(said[0]!)
-				? [said.at(-1), ...said.slice(0, -1)]
-				: said;
-		return pattern.test(said.join(' ')) || pattern.test(turned.join(' '));
-	});
+const has = (name: string, plugin: string, pattern: RegExp) => {
+	const own = words(operationName(name, plugin));
+	const reads = READING_VERB.test(own[0] ?? '');
+	return [words(name), own].some(
+		(said) =>
+			pattern.test(said.join(' ')) ||
+			(!reads && pattern.test([said.at(-1), ...said.slice(0, -1)].join(' '))),
+	);
+};
 
 // Tools that reach other people, spend money or change who may do what. Verbs
 // first, since "list invoices" does none of that.
@@ -237,22 +237,28 @@ function partsOf(tool: SavedTool, schema: unknown): Record<string, unknown>[] {
 	return [...found];
 }
 
-/** Every argument with its schema, also the ones inside objects and lists. */
-function argumentsIn(tool: SavedTool): [path: string, schema: unknown][] {
-	const found: [string, unknown][] = [];
-	const visit = (schema: unknown, at: string, above: unknown[]) => {
+type Argument = { name: string; path: string; schema: unknown };
+
+/**
+ * Every argument, also the ones inside objects and lists. What several of them
+ * share is looked into once: it holds the same names wherever it is used, and a
+ * definition can hold itself.
+ */
+function argumentsIn(tool: SavedTool): Argument[] {
+	const found: Argument[] = [];
+	const seen = new Set<unknown>();
+	const visit = (schema: unknown, at: string) => {
 		for (const part of partsOf(tool, schema)) {
-			// A definition can hold itself.
-			if (above.includes(part)) continue;
-			const inside = [...above, part];
+			if (seen.has(part)) continue;
+			seen.add(part);
 			for (const [name, item] of Object.entries(part.properties ?? {})) {
-				found.push([at + name, item]);
-				visit(item, `${at}${name}.`, inside);
+				found.push({ name, path: at + name, schema: item });
+				visit(item, `${at}${name}.`);
 			}
-			visit(part.items, at, inside);
+			visit(part.items, at);
 		}
 	};
-	visit(tool.inputSchema, '', []);
+	visit(tool.inputSchema, '');
 	return found;
 }
 
@@ -260,8 +266,7 @@ function argumentsIn(tool: SavedTool): [path: string, schema: unknown][] {
 function argumentDoubts(tool: SavedTool, plugin: string): string[] {
 	const required = requiredOf(tool);
 	const doubts: string[] = [];
-	for (const [path, schema] of argumentsIn(tool)) {
-		const name = path.split('.').at(-1)!;
+	for (const { name, path, schema } of argumentsIn(tool)) {
 		const parts = partsOf(tool, schema);
 		const final = parts
 			.flatMap((p) => [...(Array.isArray(p.enum) ? p.enum : []), p.const])

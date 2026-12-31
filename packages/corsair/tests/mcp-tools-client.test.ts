@@ -602,8 +602,19 @@ describe('sending again', () => {
 		answer = sse(textResult('Internal error after commit', true));
 		expect((await failureOf(run(change))).outcomeUnknown).toBe(true);
 		expect((await failureOf(run())).outcomeUnknown).toBe(false);
-		answer = sse(textResult('Too many requests', true));
-		expect((await failureOf(run(change))).outcomeUnknown).toBe(false);
+		answer = sse(textResult('Rate limit while saving the audit record', true));
+		expect(await failureOf(run(change))).toMatchObject({
+			kind: 'rate_limited',
+			outcomeUnknown: true,
+		});
+		// A 401 without the sign-in layer's challenge, then one with it.
+		answer = status(401);
+		await expect(run(change)).rejects.toMatchObject({
+			status: 401,
+			outcomeUnknown: true,
+		});
+		answer = status(401, CHALLENGE);
+		await expect(run(change)).rejects.not.toHaveProperty('outcomeUnknown');
 		answer = sse({ jsonrpc: '2.0', id: 1, result: null });
 		expect((await failureOf(run(change))).kind).toBe('may_have_run');
 		expect((await failureOf(run())).kind).toBe('bad_reply');
