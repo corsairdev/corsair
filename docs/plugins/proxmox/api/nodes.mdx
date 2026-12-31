@@ -1,0 +1,499 @@
+---
+title: "Proxmox VE API: Nodes"
+sidebarTitle: "Nodes"
+description: "Proxmox VE API reference for Nodes: 11 `proxmox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Proxmox VE API reference](/plugins/proxmox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDiskHealth
+
+`nodes.getDiskHealth`
+
+Reads what a disk says about its own health (SMART)
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.nodes.getDiskHealth({ disk: '/dev/sda' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disk` | `string` | Yes | Disk, from nodes.listDisks |
+| `node` | `string` | No | Name of the node. The only one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| number \| null` | No | — |
+| `disk` | `string \| number \| null` | No | — |
+| `attributes` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getMetrics
+
+`nodes.getMetrics`
+
+Reads what a node used over time: processor, memory, disk and network. At most 100 points.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.nodes.getMetrics({ period: 'day' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `hour \| day \| week \| month \| year` | Yes | How far back |
+| `highest` | `boolean` | No | true gives the highest value of each stretch of time, not the mean |
+| `node` | `string` | No | Name of the node. The only one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| number \| null` | No | — |
+| `points` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="points full type">
+
+```text
+{
+  at?: string | number | null,
+  network_out_bytes_per_second?: number | string | null,
+  disk_total_bytes?: number | string | null,
+  cpu_percent?: number | string | null,
+  memory_total_bytes?: number | string | null,
+  swap_used_bytes?: number | string | null,
+  io_wait_percent?: number | string | null,
+  network_in_bytes_per_second?: number | string | null,
+  memory_used_bytes?: number | string | null,
+  disk_used_bytes?: number | string | null,
+  swap_total_bytes?: number | string | null,
+  load?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`nodes.getStatus`
+
+Reads how one node is right now: version, processor, memory, disk and load.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.nodes.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Name of the node. The only one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| number \| null` | No | — |
+| `version` | `string \| number \| null` | No | — |
+| `kernel` | `string \| number \| null` | No | — |
+| `boot_mode` | `string \| number \| null` | No | — |
+| `cpu_model` | `string \| number \| null` | No | — |
+| `sockets` | `number \| string \| null` | No | — |
+| `cores` | `number \| string \| null` | No | — |
+| `threads` | `number \| string \| null` | No | — |
+| `cpu_percent` | `number \| string \| null` | No | — |
+| `io_wait_percent` | `number \| string \| null` | No | — |
+| `load` | `(number \| string)[] \| null` | No | — |
+| `memory_used_bytes` | `number \| string \| null` | No | — |
+| `memory_total_bytes` | `number \| string \| null` | No | — |
+| `swap_used_bytes` | `number \| string \| null` | No | — |
+| `swap_total_bytes` | `number \| string \| null` | No | — |
+| `disk_used_bytes` | `number \| string \| null` | No | — |
+| `disk_total_bytes` | `number \| string \| null` | No | — |
+| `uptime_seconds` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`nodes.list`
+
+Lists the nodes, with their status and what they use.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.nodes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  node?: string | number | null,
+  status?: string | number | null,
+  cores?: number | string | null,
+  cpu_percent?: number | string | null,
+  memory_used_bytes?: number | string | null,
+  memory_total_bytes?: number | string | null,
+  disk_used_bytes?: number | string | null,
+  disk_total_bytes?: number | string | null,
+  uptime_seconds?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCertificates
+
+`nodes.listCertificates`
+
+Lists the certificates of a node, and how long they last.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.nodes.listCertificates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Name of the node. The only one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| number \| null` | No | — |
+| `certificates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="certificates full type">
+
+```text
+{
+  file?: string | number | null,
+  subject?: string | number | null,
+  issuer?: string | number | null,
+  names?: (string | number)[] | null,
+  from?: string | number | null,
+  until?: string | number | null,
+  fingerprint?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDisks
+
+`nodes.listDisks`
+
+Lists the disks in a node, with what they are used for and whether they are healthy.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.nodes.listDisks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Name of the node. The only one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| number \| null` | No | — |
+| `disks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="disks full type">
+
+```text
+{
+  disk?: string | number | null,
+  vendor?: string | number | null,
+  size_bytes?: number | string | null,
+  used_for?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNetworks
+
+`nodes.listNetworks`
+
+Lists the network cards, bridges and VLANs of a node.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.nodes.listNetworks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Name of the node. The only one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| number \| null` | No | — |
+| `networks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="networks full type">
+
+```text
+{
+  name?: string | number | null,
+  type?: string | number | null,
+  active?: boolean | number | string | null,
+  starts_at_boot?: boolean | number | string | null,
+  ports?: (string | number)[] | null,
+  ipv4?: string | number | null,
+  gateway4?: string | number | null,
+  vlan_aware?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServices
+
+`nodes.listServices`
+
+Lists the services of Proxmox VE on a node, and whether they run.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.nodes.listServices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Name of the node. The only one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| number \| null` | No | — |
+| `services` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  service?: string | number | null,
+  description?: string | number | null,
+  active?: string | number | null,
+  state?: string | number | null,
+  starts_at_boot?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUpdates
+
+`nodes.listUpdates`
+
+Lists the updates that wait for a node. Installing them is done on the server itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.nodes.listUpdates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Name of the node. The only one if left out |
+| `contains` | `string` | No | Only packages with this text in the name or the title |
+| `limit` | `number` | No | Most updates to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| number \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `updates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  package?: string | number | null,
+  now?: string | number | null,
+  next?: string | number | null,
+  title?: string | number | null,
+  from?: string | number | null,
+  section?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## readLog
+
+`nodes.readLog`
+
+Reads the last lines of the log of a node. Logins and tokens in them are shown as [hidden]. Times are those of the clock of the node.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.nodes.readLog({ contains: 'error', lines: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Name of the node. The only one if left out |
+| `lines` | `number` | No | How many of the last lines to give, 100 if left out |
+| `contains` | `string` | No | Only lines with this text, among the last 5000 or those of the time given |
+| `program` | `string` | No | Only lines of this program, such as pvedaemon, kernel or sshd |
+| `since` | `string` | No | Only from this time on |
+| `until` | `string` | No | Only up to this time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| number \| null` | No | — |
+| `lines` | `(string \| number)[] \| null` | No | — |
+| `more` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## refreshUpdates
+
+`nodes.refreshUpdates`
+
+Makes a node look for updates now. It installs nothing. It fails when a package source refuses, such as the paid one without a subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.proxmox.api.nodes.refreshUpdates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Name of the node. The only one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,30 +1,39 @@
 displayName: Convex
-description: "Reactive backend platform. Manage projects, deployments and deploy keys, delete custom domains, read token details and the available deployment classes and regions, and run query batches, read query timestamps and list log streams on a deployment."
+description: "Reactive backend platform. Run an app's queries, mutations and actions, manage projects, deployments, environment variables, deploy keys, custom domains and team access, import data, take and restore backups, and set log streams and usage limits (99 operations)."
+recommendedAuth: managed
+authInstructions:
+  managed: People sign in with Convex through Corsair Hub and pick a team. There is no app to register and no token to paste.
+  oauth_2: In Convex, open Team Settings > OAuth Applications and create an app with the redirect URL shown here. Copy its client ID and client secret.
 connect:
+  key_help:
+    url: https://dashboard.convex.dev/team/settings/access-tokens
+    label: Open Access Tokens in Convex
+    steps: "Create a token in your team's settings and paste it here. Convex shows it once. A deploy key doesn't work in this box."
+  fields:
+    api_key: { label: Convex access token }
+    subdomain: { label: Deployment name, optional: true, placeholder: happy-otter-123 }
+    deploy_key: { label: Deploy key, optional: true }
   check:
     op: platform.getTokenDetails
 overviewNote: |
-  Convex is a reactive backend platform for TypeScript apps. This plugin wraps the
-  Convex Management API (https://api.convex.dev/v1) for teams, projects,
-  deployments, deploy keys, and custom domains, plus the deployment-scoped REST
-  API for executing query batches, reading query timestamps, and listing log
-  streams.
+  Three ways to connect:
 
-  Authentication follows the Convex authorization model:
-  - Management API operations authenticate with `Authorization: Bearer <token>`
-    using a Convex personal/team access token. An `api_key` or `oauth_2`
-    connection must therefore store an access token — deploy keys are not
-    accepted as bearer credentials by the Management API.
-  - Deployment-scoped operations require a deployment admin deploy key and
-    authenticate with `Authorization: Convex <key>`. Supply one per call via the
-    `deployKey` input, or store it on the connection as `deploy_key`; the plugin
-    credential (an access token) is not a valid deploy key. The deployment name
-    (subdomain) is resolved from the connection or the `subdomain` option.
-    Connections that only store a deploy key can use deployment-scoped
-    operations, while Management operations require the access token.
+  - **`managed`**: people sign in with Convex through Corsair Hub and pick a team. There is no app to register.
+  - **`oauth_2`**: the same sign-in with your own app from Convex's Team Settings > OAuth Applications. With Hub, set its redirect URL to `https://auth.corsair.dev/oauth/callback`.
+  - **`api_key`** (the default): a team or personal access token.
 
-  Use Corsair permissions for destructive actions such as deleting projects,
-  deployments, or custom domains.
+  A sign-in can do what the person can do in the team they picked, in every project of that team, including deleting projects and deployments. Convex offers no smaller permissions for a team, so use Corsair permissions for the destructive operations. The token doesn't expire, and Convex offers no call that ends it. After a disconnect, the person can remove the access in Convex under Team Settings > Applications > Authorized Applications. That also ends the deploy keys made through the sign-in, which Convex lists nowhere.
+
+  Some operations need a personal access token, because Convex refuses a sign-in there: `team.*` (except the audit log), `customRoles.*`, `accessTokens.*` and `platform.listDeploymentClasses`. Their descriptions say so, and which ones need a paid Convex plan.
+
+  Most Management API operations want the team ID: `platform.getTokenDetails` returns it as `teamId` for a sign-in and for a team access token. With a personal token, take it from the team's settings in the Convex dashboard.
+
+  Calls that go to a deployment itself (`functions`, `deployment`, `environmentVariables`, `usageLimits`, `integrations`, `imports`, `backups` and `data`) take its name in `subdomain` and use the connection's own token. The Management API calls about a deployment take the same name in `deployment_name`. `deployments.list` gives the names. To use a deploy key instead, pass it as `deployKey` or, with `api_key` and `oauth_2`, store it on the connection as `deploy_key`.
+
+  `functions.*` runs the app's own functions by name, for example `messages:list`. `mutation`, `action` and `run` are `destructive`, because what they do is up to the app. A function that fails comes back as `status: "error"` with `errorMessage`, not as an exception.
+
+  An import changes nothing until `imports.confirm`: read its plan with `imports.get` first. `backups.restore` works the same way.
+
 examples:
   read:
     path: projects.list
@@ -32,11 +41,12 @@ examples:
     args:
       team_id: '41'
   write:
-    path: deployKeys.create
-    title: Create a deploy key
+    path: functions.mutation
+    title: Run one of the app's mutations
     args:
-      deployment_name: happy-otter-123
-      name: ci
+      subdomain: happy-otter-123
+      path: messages:send
+      args: { channel: general, text: Hello }
 apiExamples:
   projects.list:
     team_id: '41'
@@ -85,3 +95,17 @@ apiExamples:
     subdomain: happy-otter-123
   deployment.listLogStreams:
     subdomain: happy-otter-123
+  functions.query:
+    call: "{ subdomain: 'happy-otter-123', path: 'messages:list', args: { channel: 'general' } }"
+  functions.mutation:
+    call: "{ subdomain: 'happy-otter-123', path: 'messages:send', args: { channel: 'general', text: 'Hello' } }"
+  functions.action:
+    call: "{ subdomain: 'happy-otter-123', path: 'digest:send', args: {} }"
+  environmentVariables.update:
+    call: "{ subdomain: 'happy-otter-123', changes: [{ name: 'API_URL', value: 'https://api.example.com' }, { name: 'OLD_KEY', value: null }] }"
+  imports.create:
+    call: "{ subdomain: 'happy-otter-123', format: 'csv', mode: 'append', tableName: 'messages', file: 'https://example.com/messages.csv' }"
+  integrations.create:
+    call: "{ subdomain: 'happy-otter-123', integration: { logStreamType: 'webhook', url: 'https://example.com/logs', format: 'json' } }"
+  backups.setSchedule:
+    call: "{ subdomain: 'happy-otter-123', frequency: 'weekly', dayOfWeek: 'monday', hourUtc: 3, minuteUtc: 0 }"

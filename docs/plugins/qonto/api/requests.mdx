@@ -1,0 +1,622 @@
+---
+title: "Qonto API: Requests"
+sidebarTitle: "Requests"
+description: "Qonto API reference for Requests: 6 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFlashCard
+
+`requests.createFlashCard`
+
+Ask a colleague for a flash card: a card with a budget in EUR and a last day. Qonto calls this a beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.requests.createFlashCard({
+	body: {
+		request_flash_card: { payment_lifespan_limit: '250.00', pre_expires_at: '2022-03-15T22:59:59.999Z' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  request_flash_card: {
+    note?: string,
+    payment_lifespan_limit: string,
+    pre_expires_at: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_flash_card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_flash_card full type">
+
+```text
+{
+  id?: number | string | null,
+  request_type?: string | null,
+  status?: string | null,
+  initiator_id?: number | string | null,
+  approver_id?: number | string | null,
+  note?: string | null,
+  declined_note?: string | null,
+  payment_lifespan_limit?: string | null,
+  pre_expires_at?: string | null,
+  currency?: string | null,
+  processed_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransfer
+
+`requests.createTransfer`
+
+Ask a colleague to approve a transfer. The money goes out once they do, in the Qonto app. This is also the way when sepaTransfers.create says a second person has to approve. Only settled means paid: read it with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at requests.list first. The plugin compares what that reply shows with your request, but not the two IBANs, which it does not show.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.requests.createTransfer({
+	body: {
+		request_transfer: {
+			note: 'Invoice of January',
+			credit_iban: 'FR7630006000011234567890189',
+			credit_account_name: 'Acme SAS',
+			credit_account_currency: 'EUR',
+			amount: '12.50',
+			currency: 'EUR',
+			reference: 'Invoice 2026-01',
+		},
+	},
+	idempotency_key: 'example-requests-createTransfer-put-your-own-here',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  request_transfer: {
+    note: string,
+    credit_iban: string,
+    credit_account_name: string,
+    credit_account_currency: string,
+    amount: string,
+    currency: string,
+    reference: string,
+    attachment_ids?: (number | string)[],
+    scheduled_date?: string,
+    recurrence?: weekly | monthly | quarterly | half_yearly | yearly,
+    last_recurrence_date?: string | null,
+    debit_iban?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_transfer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_transfer full type">
+
+```text
+{
+  id?: number | string | null,
+  request_type?: string | null,
+  status?: string | null,
+  initiator_id?: number | string | null,
+  approver_id?: number | string | null,
+  note?: string | null,
+  declined_note?: string | null,
+  creditor_name?: string | null,
+  reference?: string | null,
+  amount?: string | null,
+  currency?: string | null,
+  attachment_ids?: (number | string)[] | null,
+  scheduled_date?: string | null,
+  recurrence?: string | null,
+  last_recurrence_date?: string | null,
+  processed_at?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransfers
+
+`requests.createTransfers`
+
+Ask a colleague to approve up to 400 transfers in one request. Each one of EUR 30,000 or more needs attachment_ids. Only settled means paid: read each one with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at requests.list first. The plugin compares what that reply shows with your request, but not the IBANs and the attachments, which it does not show.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.requests.createTransfers({
+	body: {
+		request_multi_transfer: {
+			note: 'Invoices of January',
+			transfers: [{
+				amount: '12.50',
+				currency: 'EUR',
+				credit_iban: 'FR7630006000011234567890189',
+				credit_account_name: 'Acme SAS',
+				credit_account_currency: 'EUR',
+				reference: 'Invoice 2026-02',
+			}],
+		},
+	},
+	idempotency_key: 'example-requests-createTransfers-put-your-own-here',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  request_multi_transfer: {
+    note: string,
+    transfers: {
+      amount: string,
+      currency: string,
+      credit_iban: string,
+      credit_account_name: string,
+      credit_account_currency: string,
+      reference: string,
+      attachment_ids?: (number | string)[]
+    }[],
+    scheduled_date?: string,
+    debit_iban?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_multi_transfer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_multi_transfer full type">
+
+```text
+{
+  id?: number | string | null,
+  request_type?: string | null,
+  status?: string | null,
+  initiator_id?: number | string | null,
+  approver_id?: number | string | null,
+  note?: string | null,
+  declined_note?: string | null,
+  total_transfers_amount?: string | null,
+  total_transfers_amount_currency?: string | null,
+  total_transfers_count?: number | string | null,
+  scheduled_date?: string | null,
+  processed_at?: string | null,
+  created_at?: string | null,
+  transfers?: {
+    id?: number | string | null,
+    credit_account_name?: string | null,
+    amount?: string | null,
+    currency?: string | null,
+    reference?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVirtualCard
+
+`requests.createVirtualCard`
+
+Ask a colleague for a virtual card with a monthly limit in EUR. Qonto calls this a beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.requests.createVirtualCard({
+	body: {
+		request_virtual_card: { payment_monthly_limit: '5.00' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  request_virtual_card: {
+    note?: string,
+    payment_monthly_limit: string,
+    card_level?: virtual | virtual_partner,
+    card_design?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_virtual_card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_virtual_card full type">
+
+```text
+{
+  id?: number | string | null,
+  request_type?: string | null,
+  status?: string | null,
+  initiator_id?: number | string | null,
+  approver_id?: number | string | null,
+  note?: string | null,
+  declined_note?: string | null,
+  payment_monthly_limit?: string | null,
+  currency?: string | null,
+  processed_at?: string | null,
+  created_at?: string | null,
+  card_level?: string | null,
+  card_design?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decline
+
+`requests.decline`
+
+Decline a request, with a note that says why. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at requests.list first. The plugin compares what that reply shows with your request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.requests.decline({
+	request_type: 'transfers',
+	id: 'a1b2c3',
+	body: { declined_note: 'Contact your manager please' },
+	idempotency_key: 'example-requests-decline-put-your-own-here',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_type` | `flash_cards \| virtual_cards \| transfers \| multi_transfers` | Yes | Type of a request to be declined. |
+| `id` | `number \| string` | Yes | UUID of the request to be processed. |
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  declined_note: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_virtual_card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_virtual_card full type">
+
+```text
+{
+  id?: number | string | null,
+  request_type?: string | null,
+  status?: string | null,
+  initiator_id?: number | string | null,
+  attachment_ids?: (number | string)[] | null,
+  approver_id?: number | string | null,
+  note?: string | null,
+  declined_note?: string | null,
+  creditor_name?: string | null,
+  reference?: string | null,
+  amount?: string | null,
+  currency?: string | null,
+  scheduled_date?: string | null,
+  recurrence?: string | null,
+  last_recurrence_date?: string | null,
+  processed_at?: string | null,
+  created_at?: string | null
+} | {
+  id?: number | string | null,
+  request_type?: string | null,
+  status?: string | null,
+  initiator_id?: number | string | null,
+  approver_id?: number | string | null,
+  note?: string | null,
+  declined_note?: string | null,
+  total_transfers_amount?: string | null,
+  total_transfers_amount_currency?: string | null,
+  total_transfers_count?: number | string | null,
+  scheduled_date?: string | null,
+  processed_at?: string | null,
+  created_at?: string | null
+} | {
+  id?: number | string | null,
+  request_type?: string | null,
+  status?: string | null,
+  initiator_id?: number | string | null,
+  approver_id?: number | string | null,
+  note?: string | null,
+  declined_note?: string | null,
+  payment_lifespan_limit?: string | null,
+  pre_expires_at?: string | null,
+  currency?: string | null,
+  processed_at?: string | null,
+  created_at?: string | null
+} | {
+  id?: number | string | null,
+  request_type?: string | null,
+  status?: string | null,
+  initiator_id?: number | string | null,
+  approver_id?: number | string | null,
+  note?: string | null,
+  declined_note?: string | null,
+  payment_monthly_limit?: string | null,
+  currency?: string | null,
+  processed_at?: string | null,
+  created_at?: string | null,
+  card_level?: string | null,
+  card_design?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`requests.list`
+
+List the requests for transfers and cards that wait for an approval or had one. A person approves them in the Qonto app.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.requests.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(pending \| approved \| canceled \| declined)[]` | No | Requests can be filtered by their `status`. This filter accepts an array of the following statuses: `pending`: a request still waiting for final status. - `approved`: a request that has been approved by approver. Final status. - `declined`: a request that has been declined by approver. Final status. - `canceled`: a request that has been canceled by requester. |
+| `request_type` | `(transfer \| multi_transfer \| flash_card \| virtual_card \| expense_report)[]` | No | Requests can be filtered by their `request_type`. This filter accepts an array of the following statuses: - `flash_card`: a flash card is a non-physical card with a budget and a last day of validity. The card becomes inactive after the budget is totally spent or the last date of validity is past. Above that, transactions will be refused. |
+| `created_at_from` | `string` | No | Requests can be filtered by their `created_at` property. |
+| `processed_at_from` | `string` | No | Requests can be filtered by their `processed_at` property. |
+| `sort_by` | `string` | No | Requests can be sorted by a specific property and order. Property: `processed_at`, `created_at` or `status` Order: `asc` (Ascending) / `desc` (Descending) Do note: Sorting by `status:asc` returns a list of requests with statuses in the following order: `pending`, `approved`, `declined`, `canceled`. The default is created_at:desc. |
+| `page` | `number` | No | Returned page (cf. Pagination). |
+| `per_page` | `number` | No | Number of requests per page (cf. Pagination). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    request_type?: string | null,
+    status?: string | null,
+    initiator_id?: number | string | null,
+    approver_id?: number | string | null,
+    note?: string | null,
+    declined_note?: string | null,
+    payment_lifespan_limit?: string | null,
+    pre_expires_at?: string | null,
+    currency?: string | null,
+    processed_at?: string | null,
+    created_at?: string | null
+  } | {
+    id?: number | string | null,
+    request_type?: string | null,
+    status?: string | null,
+    initiator_id?: number | string | null,
+    approver_id?: number | string | null,
+    note?: string | null,
+    declined_note?: string | null,
+    payment_monthly_limit?: string | null,
+    currency?: string | null,
+    processed_at?: string | null,
+    created_at?: string | null,
+    card_level?: string | null,
+    card_design?: string | null
+  } | {
+    id?: number | string | null,
+    request_type?: string | null,
+    status?: string | null,
+    initiator_id?: number | string | null,
+    approver_id?: number | string | null,
+    note?: string | null,
+    declined_note?: string | null,
+    total_transfers_amount?: string | null,
+    total_transfers_amount_currency?: string | null,
+    total_transfers_count?: number | string | null,
+    scheduled_date?: string | null,
+    processed_at?: string | null,
+    created_at?: string | null
+  } | {
+    id?: number | string | null,
+    request_type?: string | null,
+    status?: string | null,
+    initiator_id?: number | string | null,
+    attachment_ids?: (number | string)[] | null,
+    approver_id?: number | string | null,
+    note?: string | null,
+    declined_note?: string | null,
+    creditor_name?: string | null,
+    reference?: string | null,
+    amount?: string | null,
+    currency?: string | null,
+    scheduled_date?: string | null,
+    recurrence?: string | null,
+    last_recurrence_date?: string | null,
+    processed_at?: string | null,
+    created_at?: string | null
+  } | {
+    id?: number | string | null,
+    request_type?: string | null,
+    status?: string | null,
+    initiator_id?: number | string | null,
+    approver_id?: number | string | null,
+    note?: string | null,
+    declined_note?: string | null,
+    expense_report_id?: number | string | null,
+    amount?: string | null,
+    currency?: string | null,
+    vat_amount?: string | null,
+    attachment_ids?: (number | string)[] | null,
+    items?: {
+      id?: number | string | null,
+      type?: string | null,
+      amount?: string | null,
+      currency?: string | null,
+      vat_amount?: string | null,
+      expense_date?: string | null,
+      merchant_name?: string | null,
+      note?: string | null,
+      attachment_id?: number | string | null,
+      distance_meters?: number | string | null,
+      round_trip?: boolean | null,
+      trip_start_date?: string | null,
+      trip_end_date?: string | null,
+      category_allocations?: {
+        category_id?: number | string | null,
+        amount?: string | null
+      }[] | null
+    }[] | null,
+    processed_at?: string | null,
+    created_at?: string | null
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

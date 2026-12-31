@@ -1,0 +1,337 @@
+---
+title: "Matomo API: Containers"
+sidebarTitle: "Containers"
+description: "Matomo API reference for Containers: 10 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`containers.create`
+
+Create an empty container for a website and return its id.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.containers.create({ idSite: 1, context: 'web', name: 'Website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `context` | `web \| android \| ios` | Yes | Where it runs. This can not be changed later. |
+| `name` | `string` | Yes | Name of the container. |
+| `description` | `string` | No | What it is for. |
+| `ignoreGtmDataLayer` | `boolean` | No | Do not read values that were meant for Google Tag Manager. |
+| `isTagFireLimitAllowedInPreviewMode` | `boolean` | No | Keep to the fire limits in a preview. |
+| `activelySyncGtmDataLayer` | `boolean` | No | Take over new events from Google Tag Manager. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## createDefault
+
+`containers.createDefault`
+
+Create a container that already tracks page views, publish it to live, and return its id. It starts to work where its embed code is on the website.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.containers.createDefault({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`containers.delete`
+
+Delete a container with all its versions and releases. Websites that load it lose its tags.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.containers.delete({ idSite: 1, idContainer: '6OMh6taM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## disablePreview
+
+`containers.disablePreview`
+
+Remove the preview release of a container.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.containers.disablePreview({ idSite: 1, idContainer: '6OMh6taM', idContainerVersion: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | No | Id of the version. Left out, it is the draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## enablePreview
+
+`containers.enablePreview`
+
+Make a preview release of a container, for people who test it. Visitors keep the published version.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.containers.enablePreview({ idSite: 1, idContainer: '6OMh6taM', idContainerVersion: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | No | Id of the version. Left out, it is the draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`containers.get`
+
+Get a container with its draft, versions and releases.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.containers.get({ idSite: 1, idContainer: '6OMh6taM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getEmbedCode
+
+`containers.getEmbedCode`
+
+Get the HTML that loads a container on a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.containers.getEmbedCode({ idSite: 1, idContainer: '6OMh6taM', environment: 'live' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `environment` | `string` | Yes | The environment, such as live, staging or dev. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## getInstallInstructions
+
+`containers.getInstallInstructions`
+
+Get the steps and code to put a container on a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.containers.getInstallInstructions({ idSite: 1, idContainer: '6OMh6taM', environment: 'live' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `environment` | `string` | Yes | The environment, such as live, staging or dev. |
+| `jsFramework` | `react` | No | Give the steps for this framework. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## list
+
+`containers.list`
+
+List the tag containers of a website.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.containers.list({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`containers.update`
+
+Replace the name and settings of a container. If it is published, visitors of the website get the new settings right away. Read it with containers.get first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.containers.update({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	name: 'Website',
+	description: '',
+	ignoreGtmDataLayer: false,
+	isTagFireLimitAllowedInPreviewMode: false,
+	activelySyncGtmDataLayer: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `name` | `string` | Yes | Name of the container. |
+| `description` | `string` | Yes | What it is for. It can be empty. |
+| `ignoreGtmDataLayer` | `boolean` | Yes | Do not read values that were meant for Google Tag Manager. |
+| `isTagFireLimitAllowedInPreviewMode` | `boolean` | Yes | Keep to the fire limits in a preview. |
+| `activelySyncGtmDataLayer` | `boolean` | Yes | Take over new events from Google Tag Manager. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+

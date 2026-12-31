@@ -248,10 +248,14 @@ const TOKEN_CODES = new Set([
 /**
  * Codes that mean the app or token lacks a permission (99991672 "No
  * permission": the app has not enabled a scope the route needs; 99991676
- * "token no permission"; 99991401 "ip %s is denied by app setting": the app's
- * IP allow list). They answer 403.
+ * "token no permission"; 99991679: the user's sign-in didn't include one;
+ * 99991401 "ip %s is denied by app setting": the app's IP allow list). They
+ * answer 403.
  */
-const PERMISSION_CODES = new Set([99991672, 99991676, 99991401]);
+const PERMISSION_CODES = new Set([99991672, 99991676, 99991679, 99991401]);
+
+/** A user token carries only the scopes its sign-in asked for. */
+const SIGN_IN_LACKS_SCOPE = 99991679;
 
 /**
  * The HTTP status a Lark failure stands for. Most routes answer a failure
@@ -449,7 +453,9 @@ export function withoutRequestData(
 			(entry) => !documented.has(entry.text),
 		),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = withScopesFirst(
+		scrubSent(withoutEchoedValues(error.body), sent),
+	);
 	const status = larkStatusFor(error.status, larkCodeOf(error.body));
 	const message = larkErrorMessage(status, statusDescription(status), body);
 	return new ApiError(
@@ -532,6 +538,26 @@ function listed(
 		.filter((part): part is string => typeof part === 'string')
 		.slice(0, 5);
 	return parts.length > 0 ? parts.join('; ') : undefined;
+}
+
+/**
+ * Lark's sentence for a sign-in that lacks a scope names it only after 200
+ * characters, where a caller that shortens a long reason has cut it off, and
+ * doesn't say what to do in the app first. This one says both early.
+ */
+// `unknown` because the body is untrusted provider JSON.
+function withScopesFirst(body: unknown): unknown {
+	const fields = recordOf(body);
+	if (!fields || larkCodeOf(body) !== SIGN_IN_LACKS_SCOPE) return body;
+	const violations = recordOf(fields.error)?.permission_violations;
+	const scopes = (Array.isArray(violations) ? violations : [])
+		.map((entry) => textOf(recordOf(entry)?.subject))
+		.filter((scope): scope is string => scope !== undefined);
+	if (scopes.length === 0) return body;
+	return {
+		...fields,
+		msg: `This sign-in lacks a permission. Turn on one of these user scopes in the Lark app, then sign in to Lark again: ${scopes.join(', ')}`,
+	};
 }
 
 /**

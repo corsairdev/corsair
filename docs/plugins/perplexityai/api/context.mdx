@@ -1,0 +1,137 @@
+---
+title: "Perplexity API: Context"
+sidebarTitle: "Context"
+description: "Perplexity API reference for Context: 1 `perplexityai.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Perplexity API reference](/plugins/perplexityai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## fetch
+
+`context.fetch`
+
+Read 1 to 50 web pages by URL as Markdown, HTML, links or the passages that match a query. One result per URL, in order: check each result's status, since one page can fail while the rest work. $0.001 per page returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.context.fetch({
+	urls: ['https://example.com'],
+	formats: ['markdown'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | 1 to 50 http or https URLs. Your usage tier can lower the maximum. A string that is not an absolute http or https URL does not fail the request: its result has status.type invalid_url. |
+| `formats` | `(markdown \| html \| links \| highlights)[]` | No | What to return besides metadata, which is always returned for a page with content. highlights requires the highlights object. [] returns metadata only. |
+| `highlights` | `object` | No | Highlights settings. Required when formats includes highlights, and allowed only then. |
+| `markdown` | `object` | No | Markdown settings. Allowed only when formats includes markdown or is omitted. |
+| `if_modified_since` | `string` | No | A metadata.last_modified value from an earlier response, in IMF-fixdate form such as Thu, 03 Dec 1992 08:37:20 GMT. Requires exactly one URL and max_age_seconds 0. If the page has not changed since then, its result has status.type not_modified and no content, so keep the content you already have. |
+| `max_age_seconds` | `number` | No | Maximum age of a stored copy to accept, up to 63072000 (two years). 0 always fetches the page live. Cannot be combined with snapshot_as_of. |
+| `cache_only` | `boolean` | No | When true, answer only from stored copies at most max_age_seconds old and never fetch live. A URL without one has status.type no_content. Requires max_age_seconds above 0. Cannot be combined with snapshot_as_of. |
+| `snapshot_as_of` | `string` | No | Return each URL as stored at or before this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 365 days ago. Never fetches live. A URL with no copy stored by that time has status.type no_content, with one exception: when the page is known to be published at or before that time, its earliest stored copy is checked for content later than that time and returned when none is found. |
+| `timeout_ms` | `number` | No | Time budget for the whole request, including highlights and criteria. URLs are fetched in parallel, and a URL that is not fetched in time has status.type crawl_timeout while the rest keep their content. A value too short for the requested highlights, criteria, or snapshot_as_of is rejected with a 400. The response can take slightly longer than this budget. |
+| `criteria` | `object` | No | Decision questions to score each page with, keyed by question ID. 1 to 5 questions. IDs must match [A-Za-z0-9_-]&#123;1,64&#125;, and query is reserved. Scoring never filters, reorders, or drops results. |
+
+<AccordionGroup>
+<Accordion title="highlights full type">
+
+```text
+{
+  query: string,
+  max_tokens_per_url?: number,
+  subqueries?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="markdown full type">
+
+```text
+{
+  inline_links?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="criteria full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID, the same value as the X-Request-Id response header. Include it when you contact support. |
+| `results` | `object[] \| null` | No | One result per input URL, in request order. |
+| `usage` | `object \| null` | No | The number of billed URLs in this request, the criteria scoring tokens when the request has criteria, and the cost at list price. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    url?: string | null,
+    markdown?: string | null,
+    html?: string | null,
+    links?: (string | null)[] | null,
+    highlights?: string | null,
+    metadata?: {
+      source_url?: string | null,
+      title?: string | null,
+      description?: string | null,
+      language?: string | null,
+      author?: string | null,
+      published_date?: string | null,
+      content_type?: string | null,
+      origin?: cached | live | string | null,
+      fetched_at?: string | null,
+      last_modified?: string | null
+    } | null,
+    status?: {
+      type?: ok | not_modified | invalid_url | blocked | bot_challenge | crawl_failed | crawl_timeout | no_text | no_content | transient_error | persistent_error | internal_error | string | null,
+      status_code?: number | null,
+      message?: string | null
+    } | null,
+    criteria?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  fetched_urls?: number | null,
+  cost?: {
+    total_cost?: number | null,
+    currency?: USD | string | null
+  } | null,
+  criteria?: {
+    input_tokens?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

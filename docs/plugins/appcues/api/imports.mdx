@@ -1,0 +1,171 @@
+---
+title: "Appcues API: Imports"
+sidebarTitle: "Imports"
+description: "Appcues API reference for Imports: 3 `appcues.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Appcues API reference](/plugins/appcues/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## events
+
+`imports.events`
+
+Record many events at once. Details go in attributes, or straight in the row. Appcues has no call to take events back. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.imports.events({
+	rows: [{
+		user_id: 'some-id-here',
+		name: 'Clicked thing',
+		timestamp: '2021-07-14T12:34:56Z',
+		color: 'red',
+	}, {
+		user_id: 'another-user-id',
+		name: 'Made purchase',
+		timestamp: '2021-07-14T13:57:22Z',
+		attributes: { method: 'visa' },
+	}, {
+		group_id: 'awesome_people',
+		name: 'Plan Upgrade',
+		timestamp: '2021-07-14T13:57:22Z',
+		attributes: { plan: 'PRO' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  user_id?: string | number,
+  group_id?: string | number,
+  name: string,
+  timestamp: string,
+  attributes?: Record<string, JsonValue>,
+  context?: {
+    url?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `job_url` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## groups
+
+`imports.groups`
+
+Set properties on many groups at once, one row per group. A property that exists is overwritten, and Appcues can't bring the old value back. IDs that don't exist yet create new groups. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.imports.groups({
+	rows: [{ group_id: 'some-id-here', subscription_name: 'PRO' }, { group_id: 'another-group-id', subscription_name: 'TRIAL' }, { group_id: 'a-third-group', subscription_name: 'ENTRY' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  group_id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `job_url` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## profiles
+
+`imports.profiles`
+
+Set properties on many users at once, one row per user. A property that exists is overwritten, and Appcues can't bring the old value back. IDs that don't exist yet create new users. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appcues.api.imports.profiles({
+	rows: [{ user_id: 'some-id-here', email: 'captaincues@appcues.net' }, { user_id: 'another-user-id', first_name: 'Admiral' }, { user_id: 'a-third-user', email: 'example@appcues.net', isAdmin: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  user_id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `job_url` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+

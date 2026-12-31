@@ -14,8 +14,12 @@ export const RAINDROP_API_BASE = 'https://api.raindrop.io/rest/v1';
 
 /** OAuth 2 (https://developer.raindrop.io/v1/authentication/token). */
 export const RAINDROP_OAUTH_AUTH_URL = 'https://raindrop.io/oauth/authorize';
+/**
+ * The documented https://raindrop.io/oauth/access_token answers 307 to this
+ * address, and a code exchange that doesn't follow redirects fails there.
+ */
 export const RAINDROP_OAUTH_TOKEN_URL =
-	'https://raindrop.io/oauth/access_token';
+	'https://api.raindrop.io/v1/oauth/access_token';
 
 export const RAINDROP_DEFAULT_TIMEOUT_MS = 60_000;
 

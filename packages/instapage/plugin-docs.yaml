@@ -1,0 +1,334 @@
+displayName: Instapage
+domain: instapage.com
+description: 'Work with Instapage landing pages: publish them, change their content and SEO, read visits and leads,
+  and manage the team, domains and images behind them.'
+category: marketing
+readmeAuthLine: In Instapage, open [Developers & API > API Keys](https://app.instapage.com/dashboard2/developers/api),
+  create a key of its own for this connection, choose the workspaces and the highest role it may use, and copy it.
+  Editor is enough to build pages, Manager can publish too. Team members first need Developer Access, which only
+  the account owner can turn on.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: From Developers & API > API Keys
+  check:
+    op: workspaces.list
+overviewNote: 'In Instapage, open [Developers & API > API Keys](https://app.instapage.com/dashboard2/developers/api),
+  create a key of its own for this connection, choose the workspaces and the highest role it may use, and copy it.
+  Editor is enough to build pages, Manager can publish too. Team members first need Developer Access, which only
+  the account owner can turn on.
+
+
+  A key reaches only the workspaces chosen for it, and never more than your own role there. Viewers can read but
+  not change. A key can have an end date. After that, or when it is revoked, make a new one. An older personal token
+  works too and reaches everything you can.
+
+
+  Almost every call needs a workspace ID. workspaces.list gives them, and pages.search finds a page in all of them.
+
+
+  Content that is saved or created is not live, unless a publishing of the page is planned.
+
+
+  To change a page, read it with pages.getContent and keep that reply. Change it, look at it with pages.previewContent,
+  and save it with pages.updateContent. Then bring it live: pages.publish for a page that is not live, or pages.changeUrl
+  with its present address for one that is. Everyone sees it then. A running experiment blocks pages.changeUrl.
+
+
+  pages.publish and pages.changeUrl stop when another landing page has the address. They see only pages the key
+  can reach.
+
+
+  Most changes answer with nothing, and publishing is only accepted, not done. Read the record again before you
+  say that it worked.
+
+
+  Dates are seconds since 1970, in UTC. Lists come in pages of 100.
+
+
+  Instapage allows 200 calls a minute, 5 a minute for previews and 5 for variations. It counts them for each IP
+  address too, so people who share the address share the limit. Each plan has a number of calls per day, which starts
+  again at midnight UTC.
+
+
+  The API has no webhooks, so this plugin has no events.
+
+
+  [Instapage API reference](https://devdocs.instapage.com/)'
+examples:
+  read:
+    path: pages.list
+    title: List the published pages of a workspace
+    args:
+      workspaceId: 7068
+      publishStatus: published
+  write:
+    path: groups.create
+    title: Add a group for pages
+    args:
+      workspaceId: 7068
+      name: Spring campaigns
+apiExamples:
+  workspaces.list:
+    args: {}
+  workspaces.create:
+    args:
+      name: New Workspace
+  workspaces.get:
+    args:
+      workspaceId: '7068'
+  workspaces.rename:
+    args:
+      workspaceId: '907068'
+      name: Client pages
+  teamMembers.list:
+    args:
+      workspaceId: '7068'
+  teamMembers.invite:
+    args:
+      workspaceId: '907068'
+      members:
+      - email: user1@example.com
+        accessLevel: viewer
+      - email: user2@example.com
+        accessLevel: manager
+        inheritOwnerContextInPublicApi: true
+  teamMembers.update:
+    args:
+      workspaceId: '907068'
+      members:
+      - email: user1@example.com
+        targetAccessLevel: viewer
+        inheritOwnerContextInPublicApi: true
+  teamMembers.remove:
+    args:
+      workspaceId: '907068'
+      emails:
+      - user1@example.com
+      - user2@example.com
+  pages.list:
+    args:
+      workspaceId: '7068'
+  pages.get:
+    args:
+      workspaceId: '7068'
+      pageId: '9371'
+  pages.setGroup:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+      groupId: 907340
+  pages.delete:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+  pages.search:
+    args: {}
+  pages.publish:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+      publicationMethod: customDomain
+      targetUrl: offer.example.com
+  pages.changeUrl:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+      targetUrl: spring.example.com
+      publicationMethod: customDomain
+  pages.unpublish:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+  pages.create:
+    args:
+      workspaceId: '907068'
+      title: My New Page
+      content:
+      - id: 900101
+        page_blocks:
+        - id: block-1
+        elements:
+        - id: 900001
+          type: headline
+        type: 1
+        variation_name: A
+  pages.getContent:
+    args:
+      workspaceId: '7068'
+      pageId: '9371'
+  pages.updateContent:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+      content:
+      - id: 900101
+        page_blocks:
+        - id: block-1
+        elements:
+        - id: 900001
+          type: headline
+        type: 1
+        variation_name: A
+  pages.listVersions:
+    args:
+      workspaceId: '7068'
+      pageId: '9371'
+  pages.listVariations:
+    args:
+      workspaceId: '7068'
+      pageId: '9371'
+  pages.preview:
+    args:
+      workspaceId: '7068'
+      pageId: '9371'
+  pages.previewContent:
+    args:
+      workspaceId: '7068'
+      pageId: '9371'
+      content:
+      - id: 101
+        page_blocks:
+        - id: block-1
+        elements:
+        - id: 1
+          type: headline
+        type: 1
+        variation_name: A
+  pages.getSeo:
+    args:
+      workspaceId: '7068'
+      pageId: '9371'
+  pages.updateSeo:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+      description: Handmade stools for small spaces.
+  groups.list:
+    args:
+      workspaceId: '7068'
+  groups.create:
+    args:
+      workspaceId: '907068'
+      name: New Group
+  groups.rename:
+    args:
+      workspaceId: '907068'
+      groupId: '907340'
+      name: Spring campaigns
+  groups.delete:
+    args:
+      workspaceId: '907068'
+      groupId: '907340'
+  personalizations.list:
+    args:
+      workspaceId: '7068'
+      pageId: '9371'
+  collections.list:
+    args:
+      workspaceId: '7068'
+  collections.get:
+    args:
+      workspaceId: '7068'
+      collectionId: '11'
+  collections.listPages:
+    args:
+      workspaceId: '7068'
+      collectionId: '11'
+  collections.createPage:
+    args:
+      workspaceId: '907068'
+      collectionId: '900011'
+      name: My New Collection Page Example
+      placeholders:
+      - name: Headline
+        type: text
+        valueObject:
+          textValue: This is an example headline!
+      - name: Hero Image
+        type: image
+        valueObject:
+          mediaIndexId: 902103
+  collections.publishPage:
+    args:
+      workspaceId: '907068'
+      collectionId: '900011'
+      collectionPageId: '900003'
+  collections.unpublishPage:
+    args:
+      workspaceId: '907068'
+      collectionId: '900011'
+      collectionPageId: '900003'
+  collections.deletePage:
+    args:
+      workspaceId: '907068'
+      collectionId: '900011'
+      collectionPageId: '900003'
+  experiments.list:
+    args:
+      workspaceId: '7068'
+  analytics.get:
+    args:
+      workspaceId: '7068'
+  submissions.list:
+    args:
+      workspaceId: '7068'
+  leadNotifications.get:
+    args:
+      workspaceId: '7068'
+      pageId: '9371'
+  leadNotifications.replace:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+      recipients:
+      - recipient1@example.com
+      - recipient2@example.com
+      isBranded: true
+      fromName: Sender name
+      replyTo: no-reply@example.com
+      subject: Lead notification
+  leadNotifications.update:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+      subject: New lead from the spring page
+  leadNotifications.addRecipients:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+      recipients:
+      - recipient1@example.com
+      - recipient2@example.com
+  leadNotifications.removeRecipients:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+      recipients:
+      - recipient1@example.com
+      - recipient2@example.com
+  leadNotifications.sendTest:
+    args:
+      workspaceId: '907068'
+      pageId: '909371'
+  domains.list:
+    args:
+      workspaceId: '7068'
+  images.listFolders:
+    args:
+      workspaceId: '7068'
+  images.list:
+    args:
+      workspaceId: '7068'
+      folderId: upload
+  images.upload:
+    args:
+      workspaceId: '907068'
+      folderId: upload
+      image:
+        base64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOonmcPAALwAVlPd+gmAAAAAElFTkSuQmCC
+        filename: image.png
+        contentType: image/png

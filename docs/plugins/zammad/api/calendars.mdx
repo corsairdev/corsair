@@ -1,0 +1,255 @@
+---
+title: "Zammad API: Calendars"
+sidebarTitle: "Calendars"
+description: "Zammad API reference for Calendars: 5 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calendars.create`
+
+Add a calendar. It has no effect until an SLA uses it.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.calendars.create({
+	name: 'Office',
+	timezone: 'Europe/Berlin',
+	business_hours: {
+		mon: {
+			active: true,
+			timeframes: [['09:00', '17:00']],
+		},
+		tue: {
+			active: true,
+			timeframes: [['09:00', '17:00']],
+		},
+		wed: {
+			active: true,
+			timeframes: [['09:00', '17:00']],
+		},
+		thu: {
+			active: true,
+			timeframes: [['09:00', '17:00']],
+		},
+		fri: {
+			active: true,
+			timeframes: [['09:00', '17:00']],
+		},
+		sat: {
+			active: false,
+			timeframes: [['09:00', '17:00']],
+		},
+		sun: {
+			active: false,
+			timeframes: [['09:00', '17:00']],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `timezone` | `string` | Yes | — |
+| `business_hours` | `Record<string, JsonValue>` | Yes | Hours by day, mon to sun |
+| `public_holidays` | `Record<string, JsonValue>` | No | Holidays by date |
+| `ical_url` | `string` | No | Address of a feed with holidays |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `business_hours` | `JsonValue \| null` | No | — |
+| `default` | `boolean \| number \| string \| null` | No | — |
+| `ical_url` | `string \| number \| null` | No | — |
+| `public_holidays` | `JsonValue \| null` | No | — |
+| `last_log` | `string \| number \| null` | No | — |
+| `last_sync` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`calendars.delete`
+
+Delete a calendar. Zammad refuses this while an SLA uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.calendars.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`calendars.get`
+
+Get one calendar.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.calendars.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `business_hours` | `JsonValue \| null` | No | — |
+| `default` | `boolean \| number \| string \| null` | No | — |
+| `ical_url` | `string \| number \| null` | No | — |
+| `public_holidays` | `JsonValue \| null` | No | — |
+| `last_log` | `string \| number \| null` | No | — |
+| `last_sync` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`calendars.list`
+
+List calendars with business hours and holidays.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.calendars.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  timezone?: string | number | null,
+  business_hours?: JsonValue | null,
+  default?: boolean | number | string | null,
+  ical_url?: string | number | null,
+  public_holidays?: JsonValue | null,
+  last_log?: string | number | null,
+  last_sync?: string | number | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`calendars.update`
+
+Change a calendar. Fields you leave out keep their value. business_hours and public_holidays replace all days. Deadlines of tickets move with it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.calendars.update({ id: '5', timezone: 'Europe/Berlin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `business_hours` | `Record<string, JsonValue>` | No | Hours by day, mon to sun |
+| `public_holidays` | `Record<string, JsonValue>` | No | Holidays by date |
+| `ical_url` | `string` | No | Address of a feed with holidays |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `business_hours` | `JsonValue \| null` | No | — |
+| `default` | `boolean \| number \| string \| null` | No | — |
+| `ical_url` | `string \| number \| null` | No | — |
+| `public_holidays` | `JsonValue \| null` | No | — |
+| `last_log` | `string \| number \| null` | No | — |
+| `last_sync` | `string \| number \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

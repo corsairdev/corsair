@@ -1,0 +1,564 @@
+displayName: Windmill
+domain: windmill.dev
+description: Run scripts and flows on your Windmill server, follow their runs, read logs and results, answer approvals,
+  and manage schedules, HTTP routes, variables, resources, folders and members of a workspace.
+category: developer
+readmeAuthLine: In Windmill, open your user menu > Account settings > Tokens and create a token. It has no admin
+  rights unless you give it those there; managing members, the trash and some settings needs them. The workspace
+  is its id, the short name under Workspace settings. The server address is the one you open Windmill at, such as
+  https://windmill.example.org; for Windmill Cloud it is https://app.windmill.dev. Corsair has to reach it over
+  HTTPS from the internet.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://windmill.example.org
+    workspace:
+      required: true
+      label: Workspace ID
+      placeholder: my-team
+    api_key:
+      required: true
+      label: Token
+      placeholder: From Account settings > Tokens
+  check:
+    op: users.whoami
+overviewNote: 'In Windmill, open your user menu > Account settings > Tokens and create a token. It has no admin
+  rights unless you give it those there; managing members, the trash and some settings needs them. The workspace
+  is its id, the short name under Workspace settings. The server address is the one you open Windmill at, such as
+  https://windmill.example.org; for Windmill Cloud it is https://app.windmill.dev. Corsair has to reach it over
+  HTTPS from the internet.
+
+
+  Tested with Windmill 1.920.0, Community Edition. The token acts as the person who made it, in one workspace; connect
+  again for another workspace. Scripts, flows, schedules, routes, variables, resources and apps have a path: u/<user>/<name>
+  or f/<folder>/<name>. Starting a run gives its id at once: read the outcome with jobs.waitForResult. A deleted
+  script, flow, schedule, route, variable, resource or app stays in the trash for 3 days, where an admin can restore
+  it; folders, groups, resource types, saved inputs, tokens and members are gone for good. Who a script, flow, schedule,
+  route or AI agent runs as stays the same: when it is someone else, only an admin or a member of the group wm_deployers
+  can change it, and others are refused. Values of secrets come back only from variables.getSecret and resources.getWithSecrets.
+  Elsewhere [hidden] stands for passwords, tokens and keys, for fields a resource type calls a password, for logins
+  in addresses, and for links that approve a run without a sign-in; also in arguments, results, logs and code. This
+  is a best effort: a secret under an ordinary name, or in the middle of a text, is shown. [hidden] is refused as
+  a value. An update of a flow, schedule, resource or HTTP route sends the whole item again, so do not change the
+  same one from two places at once. Times are in UTC.
+
+
+  [Windmill API reference](https://app.windmill.dev/openapi.html)'
+examples:
+  read:
+    path: jobs.list
+    title: See what failed
+    args:
+      status: failure
+      per_page: 10
+  write:
+    path: jobs.runScript
+    title: Run a script
+    args:
+      path: f/shop/send_invoice
+      args:
+        order: 1042
+apiExamples:
+  auditLog.get:
+    args:
+      id: 904217
+  auditLog.list:
+    args: {}
+  trash.list:
+    args: {}
+  trash.get:
+    args:
+      id: 904217
+  trash.restore:
+    args:
+      id: 904217
+  trash.delete:
+    args:
+      id: 904217
+  trash.empty:
+    args: {}
+  users.get:
+    args:
+      username: kim
+  users.update:
+    args:
+      username: kim
+      role: developer
+  users.remove:
+    args:
+      username: kim
+  users.previewRemoval:
+    args:
+      username: kim
+  workspaces.list:
+    args: {}
+  users.whoami:
+    args: {}
+  users.invite:
+    args:
+      email: kim@example.org
+      role: developer
+  users.add:
+    args:
+      email: kim@example.org
+      role: developer
+  users.revokeInvite:
+    args:
+      email: kim@example.org
+  users.listInvites:
+    args: {}
+  users.list:
+    args: {}
+  tokens.delete:
+    args:
+      token_prefix: madeup0002
+  tokens.list:
+    args: {}
+  variables.create:
+    args:
+      path: f/shop/mail_key
+      value: sk-example
+      is_secret: true
+  variables.delete:
+    args:
+      path: f/shop/mail_key
+  variables.update:
+    args:
+      path: f/shop/mail_key
+      value: sk-example-2
+  variables.get:
+    args:
+      path: f/shop/mail_key
+  variables.getSecret:
+    args:
+      path: f/shop/mail_key
+  variables.exists:
+    args:
+      path: f/shop/mail_key
+  variables.list:
+    args: {}
+  resources.create:
+    args:
+      path: f/shop/database
+      resource_type: postgresql
+      value:
+        host: db.example.org
+        user: shop
+        password: $var:f/shop/database_password
+  resources.delete:
+    args:
+      path: f/shop/database
+  resources.update:
+    args:
+      path: f/shop/database
+      set:
+        sslmode: require
+  resources.listVersions:
+    args:
+      path: f/shop/database
+  resources.restoreVersion:
+    args:
+      id: 904217
+  resources.get:
+    args:
+      path: f/shop/database
+  resources.getWithSecrets:
+    args:
+      path: f/shop/database
+  resources.exists:
+    args:
+      path: f/shop/database
+  resources.list:
+    args: {}
+  resources.createType:
+    args:
+      name: c_shop_api
+      schema:
+        type: object
+        properties:
+          url:
+            type: string
+  resources.deleteType:
+    args:
+      name: c_shop_api
+  resources.updateType:
+    args:
+      name: c_shop_api
+      schema:
+        type: object
+        properties:
+          url:
+            type: string
+  resources.getType:
+    args:
+      name: c_shop_api
+  resources.listTypes:
+    args: {}
+  scripts.list:
+    args: {}
+  scripts.create:
+    args:
+      path: f/shop/send_invoice
+      summary: Send an invoice
+      language: bun
+      content: "export async function main(order: number) {\n\treturn { order };\n}"
+  scripts.update:
+    args:
+      path: f/shop/send_invoice
+      summary: Send an invoice
+  workers.listTags:
+    args: {}
+  scripts.archive:
+    args:
+      path: f/shop/send_invoice
+  scripts.archiveVersion:
+    args:
+      hash: b35be182dd19cbcc
+  scripts.delete:
+    args:
+      path: f/shop/send_invoice
+  scripts.get:
+    args:
+      path: f/shop/send_invoice
+  scripts.countTriggers:
+    args:
+      path: f/shop/send_invoice
+  scripts.listVersions:
+    args:
+      path: f/shop/send_invoice
+  scripts.setVersionNote:
+    args:
+      hash: b35be182dd19cbcc
+      path: f/shop/send_invoice
+      deployment_msg: Round the total to cents
+  scripts.exists:
+    args:
+      path: f/shop/send_invoice
+  scripts.getVersion:
+    args:
+      hash: b35be182dd19cbcc
+  scripts.getDeploymentStatus:
+    args:
+      hash: b35be182dd19cbcc
+  jobs.runScript:
+    args:
+      path: f/shop/send_invoice
+  approvals.list:
+    args: {}
+  runnables.search:
+    args: {}
+  flows.list:
+    args: {}
+  flows.listVersions:
+    args:
+      path: f/shop/new_order
+  flows.getVersion:
+    args:
+      version: 904217
+  flows.setVersionNote:
+    args:
+      version: 904217
+      deployment_msg: Round the total to cents
+  flows.get:
+    args:
+      path: f/shop/new_order
+  flows.getDeploymentStatus:
+    args:
+      path: f/shop/new_order
+  flows.countTriggers:
+    args:
+      path: f/shop/new_order
+  flows.exists:
+    args:
+      path: f/shop/new_order
+  flows.create:
+    args:
+      path: f/shop/new_order
+      summary: New order
+      value:
+        modules:
+        - id: a
+          summary: Send it
+          value:
+            type: script
+            path: f/shop/send_invoice
+            input_transforms:
+              order:
+                type: javascript
+                expr: flow_input.order
+  flows.update:
+    args:
+      path: f/shop/new_order
+      summary: New order
+  flows.setArchived:
+    args:
+      path: f/shop/new_order
+      archived: true
+  flows.delete:
+    args:
+      path: f/shop/new_order
+  apps.list:
+    args: {}
+  apps.exists:
+    args:
+      path: f/shop/orders
+  apps.get:
+    args:
+      path: f/shop/orders
+  apps.listVersions:
+    args:
+      path: f/shop/orders
+  apps.delete:
+    args:
+      path: f/shop/orders
+  jobs.runFlow:
+    args:
+      path: f/shop/new_order
+  jobs.rerun:
+    args:
+      job_ids:
+      - 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.runScriptVersion:
+    args:
+      hash: b35be182dd19cbcc
+  jobs.runCode:
+    args:
+      content: "export async function main(order: number) {\n\treturn { order };\n}"
+      language: bun
+  jobs.runFlowSteps:
+    args:
+      value:
+        modules:
+        - id: a
+          summary: Send it
+          value:
+            type: script
+            path: f/shop/send_invoice
+            input_transforms:
+              order:
+                type: javascript
+                expr: flow_input.order
+  jobs.listQueue:
+    args: {}
+  jobs.countQueue:
+    args: {}
+  jobs.countCompleted:
+    args: {}
+  jobs.startNow:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.cancelMany:
+    args:
+      job_ids:
+      - 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.listRecent:
+    args: {}
+  jobs.list:
+    args: {}
+  jobs.get:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.getLogs:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.getFlowLogs:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.getFlowResults:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.getArguments:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.getResult:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.waitForResult:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.deleteContent:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.resolve:
+    args:
+      job_ids:
+      - 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.unresolve:
+    args:
+      job_ids:
+      - 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.cancel:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  jobs.forceCancel:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  approvals.answer:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+      approved: true
+  approvals.get:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  schedules.preview:
+    args:
+      schedule: 0 0 9 * * MON-FRI
+      timezone: Europe/Paris
+  schedules.create:
+    args:
+      path: f/shop/weekly_report
+      schedule: 0 0 9 * * MON-FRI
+      timezone: Europe/Paris
+      script_path: f/shop/send_invoice
+      is_flow: false
+      enabled: true
+  schedules.update:
+    args:
+      path: f/shop/weekly_report
+      schedule: 0 0 9 * * MON-FRI
+  schedules.setEnabled:
+    args:
+      path: f/shop/weekly_report
+      enabled: true
+  schedules.delete:
+    args:
+      path: f/shop/weekly_report
+  schedules.get:
+    args:
+      path: f/shop/weekly_report
+  schedules.exists:
+    args:
+      path: f/shop/weekly_report
+  schedules.list:
+    args: {}
+  schedules.listWithRuns:
+    args: {}
+  httpRoutes.create:
+    args:
+      path: f/shop/new_order_route
+      mode: enabled
+      route_path: orders/new
+      script_path: f/shop/send_invoice
+      is_flow: false
+      http_method: post
+      authentication_method: windmill
+  httpRoutes.update:
+    args:
+      path: f/shop/new_order_route
+      route_path: orders/new
+  httpRoutes.delete:
+    args:
+      path: f/shop/new_order_route
+  httpRoutes.get:
+    args:
+      path: f/shop/new_order_route
+  httpRoutes.list:
+    args: {}
+  httpRoutes.exists:
+    args:
+      path: f/shop/new_order_route
+  httpRoutes.checkAddress:
+    args:
+      route_path: orders/new
+      http_method: post
+  httpRoutes.setMode:
+    args:
+      path: f/shop/new_order_route
+      mode: disabled
+  groups.list:
+    args: {}
+  groups.create:
+    args:
+      name: finance
+  groups.update:
+    args:
+      name: finance
+      summary: Everyone who sees invoices
+  groups.delete:
+    args:
+      name: finance
+  groups.get:
+    args:
+      name: finance
+  groups.addUser:
+    args:
+      name: finance
+      username: kim
+  groups.removeUser:
+    args:
+      name: finance
+      username: kim
+  folders.list:
+    args: {}
+  folders.create:
+    args:
+      name: shop
+  folders.update:
+    args:
+      name: shop
+      display_name: Web shop
+  folders.delete:
+    args:
+      name: shop
+  folders.get:
+    args:
+      name: shop
+  folders.getUsage:
+    args:
+      name: shop
+  folders.addOwner:
+    args:
+      name: shop
+      owner: g/finance
+  folders.removeOwner:
+    args:
+      name: shop
+      owner: g/finance
+  workers.list:
+    args: {}
+  workers.getQueue:
+    args: {}
+  sharing.get:
+    args:
+      path: f/shop/send_invoice
+      kind: script
+  sharing.add:
+    args:
+      path: f/shop/send_invoice
+      kind: script
+      owner: g/finance
+      write: false
+  sharing.remove:
+    args:
+      path: f/shop/send_invoice
+      kind: script
+      owner: g/finance
+  inputs.listUsed:
+    args:
+      runnable_id: f/shop/send_invoice
+      runnable_type: ScriptPath
+  inputs.getArguments:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+  inputs.list:
+    args:
+      runnable_id: f/shop/send_invoice
+      runnable_type: ScriptPath
+  inputs.create:
+    args:
+      runnable_id: f/shop/send_invoice
+      runnable_type: ScriptPath
+      name: January run
+      args:
+        order: 1042
+  inputs.update:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7
+      name: January run
+      is_public: false
+  inputs.delete:
+    args:
+      id: 01a2ac95-ca6f-a37a-2759-f193f5c0aca7

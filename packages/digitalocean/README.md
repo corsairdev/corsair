@@ -62,7 +62,7 @@ pnpm add @corsair-dev/digitalocean
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+A DigitalOcean personal access token by default. Use `digitalocean({ authType: 'managed' })` to let people sign in with DigitalOcean through Corsair Hub, or `digitalocean({ authType: 'oauth_2' })` for your own DigitalOcean OAuth app.
 
 ## Webhooks
 

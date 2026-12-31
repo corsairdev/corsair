@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import { call } from '../client';
 import type { CampaignMonitorContext } from '../index';
+import { inputError } from './input-error';
 import * as r from './resources';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,200}$/);
@@ -136,9 +137,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
 		if (!parsed.success)
-			throw new Error(
-				'Invalid Campaign Monitor request. Check the operation parameters.',
-			);
+			throw inputError('Campaign Monitor', input, parsed.error);
 		const result = output.safeParse(await run(ctx.key, parsed.data));
 		if (!result.success)
 			throw new Error(

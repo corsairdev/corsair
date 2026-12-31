@@ -37,6 +37,7 @@ export const VideosEndpoints = {
 };
 
 export const ChannelsEndpoints = {
+	list: Channels.list,
 	getStatistics: Channels.getStatistics,
 	getIdByHandle: Channels.getIdByHandle,
 	getActivities: Channels.getActivities,

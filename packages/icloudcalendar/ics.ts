@@ -740,7 +740,7 @@ function readRule(input: string, start: When, fields: EventFields): ICAL.Recur {
 	const names = parts.map(([name = '']) => name);
 	const until = parts.find(([name]) => name === 'UNTIL')?.[1];
 	const wrong = invalid(
-		'recurrenceRule is not a repeat rule. Examples: FREQ=DAILY;COUNT=5 or FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261231.',
+		'recurrenceRule is not a repeat rule. Examples: FREQ=DAILY;COUNT=5 or FREQ=WEEKLY;BYDAY=MO,WE.',
 	);
 	if (
 		!/^[A-Z\d=;,+-]+$/.test(value) ||
@@ -1004,7 +1004,7 @@ export function updateSeries(file: File, fields: EventFields) {
 				).length)
 		)
 			throw invalid(
-				`Without occurrence, start is the first date of the whole series, now ${format(oldStart)}. To change the hour of every date, send start on that first day. To change one date, send its occurrence. To move the series to other days, send recurrenceRule with start.`,
+				`Without occurrence, start is the series' first date, now ${format(oldStart)}. For another hour, send start on that day; for one date, its occurrence; for other days, recurrenceRule with start.`,
 			);
 	}
 	if (times) {

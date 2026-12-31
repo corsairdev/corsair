@@ -1,0 +1,252 @@
+---
+title: "Convex API: Data"
+sidebarTitle: "Data"
+description: "Convex API reference for Data: 3 `convex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Convex API reference](/plugins/convex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getActiveSync
+
+`data.getActiveSync`
+
+Get how far one data sync is. Needs a paid Convex plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.data.getActiveSync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_id` | `string` | Yes | `syncId` of the sync, as returned by /data/sync |
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `syncId` | `string` | Yes | — |
+| `lastUpdated` | `number` | Yes | — |
+| `status` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  type: snapshotting,
+  numTablesSynced: number,
+  totalTables: number,
+  currentComponent: string,
+  currentTable: string,
+  numDocumentsInCurrentTable: number,
+  totalDocumentsInCurrentTable: number,
+  numDocumentsSynced: number,
+  totalDocuments: number
+} | {
+  type: stale,
+  totalTables: number,
+  numDocumentsSynced: number,
+  syncedTs: number
+} | {
+  type: upToDate,
+  totalTables: number,
+  numDocumentsSynced: number,
+  syncedTs: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActiveSyncs
+
+`data.listActiveSyncs`
+
+List the data syncs of the last 3 days and how far each one is. Needs a paid Convex plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.data.listActiveSyncs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+| `limit` | `number \| null` | No | Maximum number of syncs to return (defaults to 50, capped at 100) |
+| `cursor` | `string \| null` | No | Cursor from a previous response to fetch the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `syncs` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="syncs full type">
+
+```text
+{
+  syncId: string,
+  lastUpdated: number,
+  status: {
+    type: snapshotting,
+    numTablesSynced: number,
+    totalTables: number,
+    currentComponent: string,
+    currentTable: string,
+    numDocumentsInCurrentTable: number,
+    totalDocumentsInCurrentTable: number,
+    numDocumentsSynced: number,
+    totalDocuments: number
+  } | {
+    type: stale,
+    totalTables: number,
+    numDocumentsSynced: number,
+    syncedTs: number
+  } | {
+    type: upToDate,
+    totalTables: number,
+    numDocumentsSynced: number,
+    syncedTs: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`data.sync`
+
+Export documents page by page: everything first, then only what changed since the last cursor. Needs a paid Convex plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.data.sync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous call |
+| `selection` | `object` | No | When set, only sync the selected subset of the data |
+
+<AccordionGroup>
+<Accordion title="selection full type">
+
+```text
+{
+  _other: excluded | included
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object` | Yes | — |
+| `truncates` | `object[]` | Yes | — |
+| `values` | `object[]` | Yes | — |
+| `syncId` | `string` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  type: snapshotting
+} | {
+  type: stale,
+  snapshotTs: number
+} | {
+  type: upToDate,
+  snapshotTs: number
+}
+```
+</Accordion>
+
+<Accordion title="truncates full type">
+
+```text
+{
+  component: string,
+  table: string
+}[]
+```
+</Accordion>
+
+<Accordion title="values full type">
+
+```text
+{
+  component: string,
+  table: string,
+  ts: number,
+  deleted: boolean,
+  value: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

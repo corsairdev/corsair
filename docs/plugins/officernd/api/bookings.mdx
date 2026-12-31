@@ -1,0 +1,945 @@
+---
+title: "OfficeRnD Flex API: Bookings"
+sidebarTitle: "Bookings"
+description: "OfficeRnD Flex API reference for Bookings: 9 `officernd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`bookings.cancel`
+
+Cancel a confirmed booking. The id of a repeating booking can stand for the whole series. A cancellation fee can follow unless skipCancellationPolicy is true. The member is notified unless isSilent is true.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.bookings.cancel({ bookingId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | booking id |
+| `isSilent` | `boolean` | No | Whether to send notifications to the member. If true, a notification will not be sent. If false or not passed at all, the notification will be sent as normal. |
+| `skipCancellationPolicy` | `boolean` | No | Whether to calculate a cancellation fee. If true, the cancellation fee will be skipped. If false or not passed at all, a cancellation fee will be generated based on the cancellation policy for the resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `seriesStart` | `string \| number \| null` | No | — |
+| `seriesEnd` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `resource` | `string \| number \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `isCancelled` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `rate` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `isTentative` | `boolean \| number \| string \| null` | No | — |
+| `isFree` | `boolean \| number \| string \| null` | No | — |
+| `isAccounted` | `boolean \| number \| string \| null` | No | — |
+| `extras` | `Record<string, JsonValue>[] \| null` | No | — |
+| `visitors` | `(string \| number)[] \| null` | No | — |
+| `members` | `(string \| number)[] \| null` | No | — |
+| `serviceSlots` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  rrule?: string | number | null,
+  exdates?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  date?: string | number | null,
+  fee?: string | number | null,
+  extraFees?: (string | number)[] | null,
+  passes?: (string | number)[] | null,
+  credits?: {
+    count?: number | string | null,
+    credit?: string | number | null
+  }[] | null,
+  coins?: {
+    _id?: string | number | null,
+    count?: number | string | null
+  }[] | null,
+  customPrice?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serviceSlots full type">
+
+```text
+{
+  before?: number | string | null,
+  after?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## check
+
+`bookings.check`
+
+Check whether a booking is possible and what it would cost. It returns the charges, fees and credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.bookings.check({
+	resource: '603dfbc260f4054084125d36',
+	start: '2024-10-31T13:00:00.000Z',
+	end: '2024-10-31T13:00:00.000Z',
+	member: '603dfbc260f4054084125d33',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number` | No | The _id of the existing booking which you'd like to edit. This parameter is used only when validating changes to existing bookings. |
+| `resource` | `string \| number` | Yes | The _id of the resource for which the booking is going to be created. |
+| `start` | `string` | Yes | Contains the start date of the booking. |
+| `end` | `string` | Yes | Contains the end date of the booking. |
+| `member` | `string \| number` | No | Contains the _id of the member associated with the booking summary request. |
+| `company` | `string \| number` | No | Contains the _id of the team associated with the booking summary request. |
+| `editFrom` | `string` | No | The date from which the booking occurrences are going to be edited. If no value is provided, fees are calculated from the start date of the booking, and the credits and reaccounting checks use the current date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `seriesStart` | `string \| number \| null` | No | — |
+| `seriesEnd` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `resource` | `string \| number \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `isCancelled` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `rate` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `isTentative` | `boolean \| number \| string \| null` | No | — |
+| `isFree` | `boolean \| number \| string \| null` | No | — |
+| `isAccounted` | `boolean \| number \| string \| null` | No | — |
+| `extras` | `Record<string, JsonValue>[] \| null` | No | — |
+| `visitors` | `(string \| number)[] \| null` | No | — |
+| `members` | `(string \| number)[] \| null` | No | — |
+| `serviceSlots` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  rrule?: string | number | null,
+  exdates?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  date?: string | number | null,
+  fee?: string | number | null,
+  extraFees?: (string | number)[] | null,
+  passes?: (string | number)[] | null,
+  credits?: {
+    count?: number | string | null,
+    credit?: string | number | null
+  }[] | null,
+  coins?: {
+    _id?: string | number | null,
+    count?: number | string | null
+  }[] | null,
+  customPrice?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serviceSlots full type">
+
+```text
+{
+  before?: number | string | null,
+  after?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`bookings.count`
+
+Count bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.bookings.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  key?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`bookings.create`
+
+Book a resource for a member or company. It can create charges. The member is notified unless isSilent is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.bookings.create({
+	start: '2024-10-31T13:00:00.000Z',
+	end: '2024-10-31T13:00:00.000Z',
+	resource: '603dfbc260f4054084125d36',
+	member: '603dfbc260f4054084125d33',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isSilent` | `boolean` | No | Whether to send notifications to the member. If true, a notification will not be sent. If false or not passed at all, the notification will be sent as normal. |
+| `enforceBookingPolicy` | `boolean` | No | Whether to enforce the booking policy and member validation rules for this request. If true, member validations (business hours, min/max duration, future-booking limits, credits-only rule, recurrence span) and booking-policy-driven tentative/approval flagging are applied. If false or not passed at all, the request behaves as it does today, with no additional validation or policy-driven flagging. |
+| `properties` | `Record<string, JsonValue>` | No | An object that contains all custom properties that can be applied to the item. |
+| `start` | `string` | Yes | The start date of the booking. |
+| `end` | `string` | Yes | The end date of the booking. |
+| `resource` | `string \| number` | Yes | The _id of the resource associated with the booking. |
+| `description` | `string` | No | The description of the booking. |
+| `title` | `string` | No | The title of the booking. |
+| `isTentative` | `boolean` | No | Determines whether the booking is confirmed or not. |
+| `serviceSlots` | `Record<string, JsonValue>` | No | Determines whether the booking has buffer slots before and after. |
+| `extras` | `Record<string, JsonValue>[]` | No | Contains all the extra fees associated with the booking. You can enter the id of the one-off that will be used as an extra and its quantity. |
+| `isFree` | `boolean` | No | Determines whether the booking is free or not. |
+| `member` | `string \| number` | No | The _id of the member associated with the booking. |
+| `company` | `string \| number` | No | The _id of the company associated with the booking. |
+| `members` | `(string \| number)[]` | No | An array containing a list of all the _ids of teammates associated with the booking. This is possible if the member associated with the booking is part of a company - these company members can be added here. |
+| `visitors` | `(string \| number)[]` | No | An array containg a list of all the _ids of external visitors associated with the booking. |
+| `recurrence` | `Record<string, JsonValue>` | No | Determines the recurrence rules for the booking. |
+| `source` | `string` | No | Shows where the booking was created |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `seriesStart` | `string \| number \| null` | No | — |
+| `seriesEnd` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `resource` | `string \| number \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `isCancelled` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `rate` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `isTentative` | `boolean \| number \| string \| null` | No | — |
+| `isFree` | `boolean \| number \| string \| null` | No | — |
+| `isAccounted` | `boolean \| number \| string \| null` | No | — |
+| `extras` | `Record<string, JsonValue>[] \| null` | No | — |
+| `visitors` | `(string \| number)[] \| null` | No | — |
+| `members` | `(string \| number)[] \| null` | No | — |
+| `serviceSlots` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  rrule?: string | number | null,
+  exdates?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  date?: string | number | null,
+  fee?: string | number | null,
+  extraFees?: (string | number)[] | null,
+  passes?: (string | number)[] | null,
+  credits?: {
+    count?: number | string | null,
+    credit?: string | number | null
+  }[] | null,
+  coins?: {
+    _id?: string | number | null,
+    count?: number | string | null
+  }[] | null,
+  customPrice?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serviceSlots full type">
+
+```text
+{
+  before?: number | string | null,
+  after?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`bookings.delete`
+
+Delete a booking. The id of a repeating booking can stand for the whole series. The member is notified unless isSilent is true.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.bookings.delete({ bookingId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | booking id |
+| `isSilent` | `boolean` | No | Whether to send notifications to the member. If true, a notification will not be sent. If false or not passed at all, the notification will be sent as normal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `seriesStart` | `string \| number \| null` | No | — |
+| `seriesEnd` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `resource` | `string \| number \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `isCancelled` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `rate` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `isTentative` | `boolean \| number \| string \| null` | No | — |
+| `isFree` | `boolean \| number \| string \| null` | No | — |
+| `isAccounted` | `boolean \| number \| string \| null` | No | — |
+| `extras` | `Record<string, JsonValue>[] \| null` | No | — |
+| `visitors` | `(string \| number)[] \| null` | No | — |
+| `members` | `(string \| number)[] \| null` | No | — |
+| `serviceSlots` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  rrule?: string | number | null,
+  exdates?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  date?: string | number | null,
+  fee?: string | number | null,
+  extraFees?: (string | number)[] | null,
+  passes?: (string | number)[] | null,
+  credits?: {
+    count?: number | string | null,
+    credit?: string | number | null
+  }[] | null,
+  coins?: {
+    _id?: string | number | null,
+    count?: number | string | null
+  }[] | null,
+  customPrice?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serviceSlots full type">
+
+```text
+{
+  before?: number | string | null,
+  after?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bookings.get`
+
+Get one booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.bookings.get({ bookingId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | booking id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `seriesStart` | `string \| number \| null` | No | — |
+| `seriesEnd` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `resource` | `string \| number \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `isCancelled` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `rate` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `isTentative` | `boolean \| number \| string \| null` | No | — |
+| `isFree` | `boolean \| number \| string \| null` | No | — |
+| `isAccounted` | `boolean \| number \| string \| null` | No | — |
+| `extras` | `Record<string, JsonValue>[] \| null` | No | — |
+| `visitors` | `(string \| number)[] \| null` | No | — |
+| `members` | `(string \| number)[] \| null` | No | — |
+| `serviceSlots` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  rrule?: string | number | null,
+  exdates?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  date?: string | number | null,
+  fee?: string | number | null,
+  extraFees?: (string | number)[] | null,
+  passes?: (string | number)[] | null,
+  credits?: {
+    count?: number | string | null,
+    credit?: string | number | null
+  }[] | null,
+  coins?: {
+    _id?: string | number | null,
+    count?: number | string | null
+  }[] | null,
+  customPrice?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serviceSlots full type">
+
+```text
+{
+  before?: number | string | null,
+  after?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bookings.list`
+
+List bookings, with a repeating booking as one record.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.bookings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Filter by the _id of the booking. |
+| `idIn` | `string[]` | No | One or more of these. |
+| `company` | `string \| number` | No | Filter by company id. |
+| `member` | `string \| number` | No | Filter by member id. |
+| `location` | `string \| number` | No | Filter by location id. |
+| `resource` | `string \| number` | No | Filter by single or multiple resource ids. |
+| `seriesStartFrom` | `string` | No | At or after this. |
+| `seriesStartBefore` | `string` | No | Before this. |
+| `seriesEndFrom` | `string` | No | At or after this. |
+| `seriesEndBefore` | `string` | No | Before this. |
+| `reference` | `string` | No | Filter by single or multiple reference numbers. |
+| `isCancelled` | `boolean` | No | Determines whether the whole booking is canceled or not. |
+| `isTentative` | `boolean` | No | Determines whether the booking is tentative (not confirmed) or not. |
+| `modifiedAtFrom` | `string` | No | At or after this. |
+| `modifiedAtBefore` | `string` | No | Before this. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtBefore` | `string` | No | Before this. |
+| `select` | `string` | No | Fields to return, with commas between them. |
+| `cursorNext` | `string` | No | cursorNext of the page before. |
+| `cursorPrev` | `string` | No | cursorPrev of this page, to go one page back. |
+| `limit` | `number` | No | Records per page, at most 50. Default: 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `number \| string \| null` | No | — |
+| `rangeEnd` | `number \| string \| null` | No | — |
+| `cursorNext` | `string \| number \| null` | No | — |
+| `cursorPrev` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  properties?: Record<string, JsonValue> | null,
+  _id?: string | number | null,
+  timezone?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  recurrence?: {
+    rrule?: string | number | null,
+    exdates?: (string | number)[] | null
+  } | null,
+  seriesStart?: string | number | null,
+  seriesEnd?: string | number | null,
+  location?: string | number | null,
+  company?: string | number | null,
+  member?: string | number | null,
+  resource?: string | number | null,
+  fees?: {
+    date?: string | number | null,
+    fee?: string | number | null,
+    extraFees?: (string | number)[] | null,
+    passes?: (string | number)[] | null,
+    credits?: {
+      count?: number | string | null,
+      credit?: string | number | null
+    }[] | null,
+    coins?: {
+      _id?: string | number | null,
+      count?: number | string | null
+    }[] | null,
+    customPrice?: number | string | null
+  }[] | null,
+  reference?: string | number | null,
+  isCancelled?: boolean | number | string | null,
+  title?: string | number | null,
+  rate?: string | number | null,
+  description?: string | number | null,
+  isTentative?: boolean | number | string | null,
+  isFree?: boolean | number | string | null,
+  isAccounted?: boolean | number | string | null,
+  extras?: Record<string, JsonValue>[] | null,
+  visitors?: (string | number)[] | null,
+  members?: (string | number)[] | null,
+  serviceSlots?: {
+    before?: number | string | null,
+    after?: number | string | null
+  } | null,
+  source?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOccurrences
+
+`bookings.listOccurrences`
+
+List every single booking in a period, with repeating ones written out.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.bookings.listOccurrences({ seriesStart: '2025-10-01T00:00:00.000Z', seriesEnd: '2025-12-01T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Filter by the _id of the booking. |
+| `idIn` | `string[]` | No | One or more of these. |
+| `company` | `string \| number` | No | Filter by company id. |
+| `member` | `string \| number` | No | Filter by member id. |
+| `location` | `string \| number` | No | Filter by location id. |
+| `locationIn` | `string[]` | No | One or more of these. |
+| `resource` | `string \| number` | No | Filter by the resource id. |
+| `resourceIn` | `string[]` | No | One or more of these. |
+| `isCancelled` | `boolean` | No | Filter occurrences by whether the underlying booking is canceled or not. |
+| `isTentative` | `boolean` | No | Filter occurrences by the underlying booking's tentative (not confirmed) status. This matches the static tentative field set at booking creation time (e.g. via a booking policy that requires approval); it does not evaluate the dynamic per-occurrence tentative state that is computed at read time from the booking's accounted period. |
+| `seriesStart` | `string` | Yes | Filter bookings based on the start date of the series or standalone booking. For recurring bookings, this refers to the start of the entire series (i.e., the first occurrence). For one-off bookings, it refers to the booking’s own start time. Date comparison filters ($gt, $gte, $lt, $lte) are accepted, but operators are ignored: only the date value is used. |
+| `seriesEnd` | `string` | Yes | Filter bookings based on the end date of the series or standalone booking. For recurring bookings, this refers to the end of the first occurrence (as returned by /bookings) or the end of each instance (in /bookings/occurrences). For one-off bookings, it refers to the booking’s own end time. Date comparison filters ($gt, $gte, $lt, $lte) are accepted, but operators are ignored: only the date value is used. |
+| `select` | `string` | No | Fields to return, with commas between them. |
+| `cursorNext` | `string` | No | cursorNext of the page before. |
+| `cursorPrev` | `string` | No | cursorPrev of this page, to go one page back. |
+| `limit` | `number` | No | Records per page, at most 50. Default: 50. |
+| `sort` | `string` | No | Field and direction, such as createdAt:desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `number \| string \| null` | No | — |
+| `rangeEnd` | `number \| string \| null` | No | — |
+| `cursorNext` | `string \| number \| null` | No | — |
+| `cursorPrev` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  properties?: Record<string, JsonValue> | null,
+  _id?: string | number | null,
+  timezone?: string | number | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  recurrence?: {
+    rrule?: string | number | null,
+    exdates?: (string | number)[] | null
+  } | null,
+  seriesStart?: string | number | null,
+  seriesEnd?: string | number | null,
+  location?: string | number | null,
+  company?: string | number | null,
+  member?: string | number | null,
+  resource?: string | number | null,
+  fees?: {
+    date?: string | number | null,
+    fee?: string | number | null,
+    extraFees?: (string | number)[] | null,
+    passes?: (string | number)[] | null,
+    credits?: {
+      count?: number | string | null,
+      credit?: string | number | null
+    }[] | null,
+    coins?: {
+      _id?: string | number | null,
+      count?: number | string | null
+    }[] | null,
+    customPrice?: number | string | null
+  }[] | null,
+  reference?: string | number | null,
+  isCancelled?: boolean | number | string | null,
+  title?: string | number | null,
+  rate?: string | number | null,
+  description?: string | number | null,
+  isTentative?: boolean | number | string | null,
+  isFree?: boolean | number | string | null,
+  isAccounted?: boolean | number | string | null,
+  extras?: Record<string, JsonValue>[] | null,
+  visitors?: (string | number)[] | null,
+  members?: (string | number)[] | null,
+  serviceSlots?: {
+    before?: number | string | null,
+    after?: number | string | null
+  } | null,
+  source?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null,
+  booking?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bookings.update`
+
+Change a booking. start, end and resource are needed each time, and OfficeRnD does not say what happens to the rest you leave out: read the booking and send isFree, customPrice, extras and recurrence again. The id of a repeating booking can stand for the whole series. The member is notified unless isSilent is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.bookings.update({
+	bookingId: 'abc123',
+	start: '2024-10-31T13:00:00.000Z',
+	end: '2024-10-31T13:00:00.000Z',
+	resource: '603dfbc260f4054084125d36',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | booking id |
+| `isSilent` | `boolean` | No | Whether to send notifications to the member. If true, a notification will not be sent. If false or not passed at all, the notification will be sent as normal. |
+| `enforceBookingPolicy` | `boolean` | No | Whether to enforce the booking policy and member validation rules for this request. If true, member validations (business hours, min/max duration, future-booking limits, credits-only rule, recurrence span) and booking-policy-driven tentative/approval flagging are applied. If false or not passed at all, the request behaves as it does today, with no additional validation or policy-driven flagging. |
+| `properties` | `Record<string, JsonValue>` | No | An object that contains all custom properties that can be applied to the item. |
+| `start` | `string` | Yes | The start date of the booking. |
+| `end` | `string` | Yes | The end date of the booking. |
+| `resource` | `string \| number` | Yes | The _id of the resource associated with the booking. |
+| `description` | `string` | No | The description of the booking. |
+| `title` | `string` | No | The title of the booking. |
+| `isTentative` | `boolean` | No | Determines whether the booking is confirmed or not. |
+| `serviceSlots` | `Record<string, JsonValue>` | No | Determines whether the booking has buffer slots before and after. |
+| `extras` | `Record<string, JsonValue>[]` | No | Contains all the extra fees associated with the booking. You can enter the id of the one-off that will be used as an extra and its quantity. |
+| `isFree` | `boolean` | No | Determines whether the booking is free or not. |
+| `recurrence` | `Record<string, JsonValue>` | No | Determines the recurrence rules for the booking. |
+| `member` | `string \| number` | No | The _id of the member associated with the booking. |
+| `company` | `string \| number` | No | The _id of the company associated with the booking. |
+| `members` | `(string \| number)[]` | No | An array containing a list of all the _ids of teammates associated with the booking. This is possible if the member associated with the booking is part of a company - these company members can be added here. |
+| `visitors` | `(string \| number)[]` | No | An array containg a list of all the _ids of external visitors associated with the booking. |
+| `customPrice` | `number` | No | Used if you want to set a custom price for the booking and ignore the standard rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `_id` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `start` | `string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `seriesStart` | `string \| number \| null` | No | — |
+| `seriesEnd` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `member` | `string \| number \| null` | No | — |
+| `resource` | `string \| number \| null` | No | — |
+| `fees` | `object[] \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `isCancelled` | `boolean \| number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `rate` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `isTentative` | `boolean \| number \| string \| null` | No | — |
+| `isFree` | `boolean \| number \| string \| null` | No | — |
+| `isAccounted` | `boolean \| number \| string \| null` | No | — |
+| `extras` | `Record<string, JsonValue>[] \| null` | No | — |
+| `visitors` | `(string \| number)[] \| null` | No | — |
+| `members` | `(string \| number)[] \| null` | No | — |
+| `serviceSlots` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  rrule?: string | number | null,
+  exdates?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  date?: string | number | null,
+  fee?: string | number | null,
+  extraFees?: (string | number)[] | null,
+  passes?: (string | number)[] | null,
+  credits?: {
+    count?: number | string | null,
+    credit?: string | number | null
+  }[] | null,
+  coins?: {
+    _id?: string | number | null,
+    count?: number | string | null
+  }[] | null,
+  customPrice?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serviceSlots full type">
+
+```text
+{
+  before?: number | string | null,
+  after?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

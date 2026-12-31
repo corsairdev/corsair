@@ -1,0 +1,4971 @@
+{
+  "id": "nginxproxymanager",
+  "displayName": "Nginx Proxy Manager",
+  "description": "Look after Nginx Proxy Manager on your own server: put an app in your network online under a name of yours, send names or paths somewhere else, get and renew certificates, decide who gets in with access lists, open ports, and see in the logs why something does not work.",
+  "npmPackageName": "@corsair-dev/nginxproxymanager",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 60,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url", "username"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://npm.example.org"
+      },
+      "username": {
+        "required": true,
+        "label": "Email",
+        "placeholder": "The one you sign in with"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Password",
+        "placeholder": "The password of this user"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "nginxproxymanager.api.accessLists.create",
+      "shortPath": "accessLists.create",
+      "description": "Makes an access list, which lets only some people or addresses in. It protects nothing until a proxy host uses it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "satisfy_any",
+            "optional": false,
+            "type": "boolean",
+            "description": "true lets in who has a password OR comes from an allowed address. false asks for both, if there are users and rules"
+          },
+          {
+            "key": "pass_auth",
+            "optional": true,
+            "type": "boolean",
+            "description": "true hands the name and the password on to the app behind it. false if left out"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "{ username: string, password: string }[]",
+            "description": "Who gets in with a password"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ directive: allow | deny, address: string | string | string | string }[]",
+            "description": "Rules for addresses. The first one that fits counts, and who fits none is refused"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "satisfy_any",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "pass_auth",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ directive?: string | number | null, address?: string | number | null }[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.accessLists.delete",
+      "shortPath": "accessLists.delete",
+      "description": "Deletes an access list. It is refused while a proxy host uses it, because that host would then be open to everybody.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the access list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Its name, as accessLists.list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.accessLists.get",
+      "shortPath": "accessLists.get",
+      "description": "Reads one access list: its rules in their order, the names of its users, and the proxy hosts that use it. Passwords are never shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the access list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "satisfy_any",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "pass_auth",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ directive?: string | number | null, address?: string | number | null }[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "proxy_hosts",
+            "optional": true,
+            "type": "{ host_id?: number | string | null, domain_names?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "hidden_proxy_hosts",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.accessLists.list",
+      "shortPath": "accessLists.list",
+      "description": "Lists the access lists, by name, with how many proxy hosts use each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the name"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most access lists to give, 100 if left out"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "access_lists",
+            "optional": false,
+            "type": "{ list_id?: number | string | null, name?: string | number | null, satisfy_any?: boolean | number | string | null, pass_auth?: boolean | number | string | null, owner_id?: number | string | null, owner?: string | number | null, created_on?: string | number | null, modified_on?: string | number | null, users?: number | string | null, rules?: number | string | null, proxy_hosts?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.accessLists.removeUser",
+      "shortPath": "accessLists.removeUser",
+      "description": "Removes a user from an access list. When that was the last one, the address rules alone decide, and NO PASSWORD IS ASKED any more.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the access list"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Name, as accessLists.get shows it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "satisfy_any",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "pass_auth",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.accessLists.saveUser",
+      "shortPath": "accessLists.saveUser",
+      "description": "Adds a user to an access list, or gives one a new password. The others stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the access list"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Name to sign in with"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "Password, with 8 characters or more"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.accessLists.setRules",
+      "shortPath": "accessLists.setRules",
+      "description": "Replaces the address rules of an access list. All proxy hosts that use it follow at once. Without rules and with users, a password alone lets in from everywhere.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the access list"
+          },
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "{ directive: allow | deny, address: string | string | string | string }[]",
+            "description": "All rules, in their order. The first one that fits counts, and who fits none is refused. An empty list takes them away, which needs at least one user"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "satisfy_any",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "pass_auth",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ directive?: string | number | null, address?: string | number | null }[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.accessLists.update",
+      "shortPath": "accessLists.update",
+      "description": "Changes the name of an access list, or how its users and rules work together. All proxy hosts that use it follow at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the access list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "satisfy_any",
+            "optional": true,
+            "type": "boolean",
+            "description": "true lets in who has a password OR comes from an allowed address. false asks for both, if there are users and rules"
+          },
+          {
+            "key": "pass_auth",
+            "optional": true,
+            "type": "boolean",
+            "description": "true hands the name and the password on to the app behind it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "satisfy_any",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "pass_auth",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ directive?: string | number | null, address?: string | number | null }[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.account.get",
+      "shortPath": "account.get",
+      "description": "Reads which user is connected and what this user may do. Start here when something is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nickname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "is_disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "{ visibility?: string | number | null, proxy_hosts?: string | number | null, redirection_hosts?: string | number | null, dead_hosts?: string | number | null, streams?: string | number | null, access_lists?: string | number | null, certificates?: string | number | null, proxy_host_ids?: (number | string)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.auditLog.get",
+      "shortPath": "auditLog.get",
+      "description": "Reads one change with the values that were saved. Passwords, keys and logins are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the change, from auditLog.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "object_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "object_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "{ domain_names?: (string | number)[] | null, forward_scheme?: string | number | null, forward_host?: string | number | null, forward_port?: number | string | null, allow_websocket_upgrade?: boolean | number | string | null, block_exploits?: boolean | number | string | null, caching_enabled?: boolean | number | string | null, trust_forwarded_proto?: boolean | number | string | null, ssl_forced?: boolean | number | string | null, http2_support?: boolean | number | string | null, hsts_enabled?: boolean | number | string | null, hsts_subdomains?: boolean | number | string | null, locations?: { path?: string | number | null, forward_scheme?: string | number | null, forward_host?: string | number | null, forward_port?: number | string | null }[] | null, advanced_config?: string | number | null, owner_id?: number | string | null, owner?: string | number | null, created_on?: string | number | null, modified_on?: string | number | null, name?: string | number | null, nickname?: string | number | null, email?: string | number | null, admin?: boolean | number | string | null, is_disabled?: boolean | number | string | null, permissions?: { visibility?: string | number | null, proxy_hosts?: string | number | null, redirection_hosts?: string | number | null, dead_hosts?: string | number | null, streams?: string | number | null, access_lists?: string | number | null, certificates?: string | number | null } | null, satisfy_any?: boolean | number | string | null, pass_auth?: boolean | number | string | null, users?: (string | number)[] | null, rules?: { directive?: string | number | null, address?: string | number | null }[] | null, incoming_port?: number | string | null, forwarding_host?: string | number | null, forwarding_port?: number | string | null, tcp_forwarding?: boolean | number | string | null, udp_forwarding?: boolean | number | string | null, certificate_id?: number | string | null, forward_domain_name?: string | number | null, forward_http_code?: number | string | null, preserve_path?: boolean | number | string | null, from?: string | number | null, expires_on?: string | number | null, dns_provider?: string | number | null, access_list_id?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.auditLog.list",
+      "shortPath": "auditLog.list",
+      "description": "Lists who changed what, newest first. The server gives the last 100 changes only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": true,
+            "type": "created | updated | deleted | enabled | disabled | renewed",
+            "description": "Only this kind of change"
+          },
+          {
+            "key": "object_type",
+            "optional": true,
+            "type": "proxy-host | redirection-host | dead-host | stream | access-list | certificate | user",
+            "description": "Only changes to this kind of thing"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number",
+            "description": "Only what this user did, from users.list"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most changes to give, 50 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ entry_id?: number | string | null, at?: string | number | null, action?: string | number | null, object_type?: string | number | null, object_id?: number | string | null, object?: string | number | null, user_id?: number | string | null, user?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.certificates.addCustom",
+      "shortPath": "certificates.addCustom",
+      "description": "Saves a certificate of your own with its key. No host uses it until you choose it there.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "certificate",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the certificate"
+          },
+          {
+            "key": "certificate_key",
+            "optional": false,
+            "type": "string",
+            "description": "Text of its private key, without a passphrase"
+          },
+          {
+            "key": "intermediate_certificate",
+            "optional": true,
+            "type": "string",
+            "description": "Text of the certificates between it and the root, if you got any"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "expires_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_use",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "covers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.certificates.delete",
+      "shortPath": "certificates.delete",
+      "description": "Deletes a certificate, and REVOKES it if it is from Let's Encrypt. It is refused while a host uses it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the certificate"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Its name, or one of its domain names, as certificates.list shows them. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.certificates.get",
+      "shortPath": "certificates.get",
+      "description": "Reads one certificate, with the hosts that use it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the certificate"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "expires_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_use",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "proxy_hosts",
+            "optional": true,
+            "type": "{ host_id?: number | string | null, domain_names?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.certificates.list",
+      "shortPath": "certificates.list",
+      "description": "Lists the certificates, by name, with their names, end and the hosts that use them. Keys and logins of DNS providers are never shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in a name"
+          },
+          {
+            "key": "expires_within_days",
+            "optional": true,
+            "type": "number",
+            "description": "Only those that end in so many days or have ended"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most certificates to give, 100 if left out"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "certificates",
+            "optional": false,
+            "type": "{ certificate_id?: number | string | null, name?: string | number | null, from?: string | number | null, domain_names?: (string | number)[] | null, expires_on?: string | number | null, in_use?: boolean | number | string | null, owner_id?: number | string | null, owner?: string | number | null, created_on?: string | number | null, modified_on?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.certificates.listDnsProviders",
+      "shortPath": "certificates.listDnsProviders",
+      "description": "Lists the DNS providers that a certificate can be proven with, and what login each needs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the id or the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providers",
+            "optional": false,
+            "type": "{ provider?: string | number | null, name?: string | number | null, credentials?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.certificates.renew",
+      "shortPath": "certificates.renew",
+      "description": "Renews a certificate of Let's Encrypt now. Nginx Proxy Manager does it by itself in the last 30 days, so this is for when that failed. Each one counts for the weekly limit.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the certificate"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "expires_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_use",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "proxy_hosts",
+            "optional": true,
+            "type": "{ host_id?: number | string | null, domain_names?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "dns_provider",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.certificates.replaceCustom",
+      "shortPath": "certificates.replaceCustom",
+      "description": "Puts a new certificate and key in the place of the present ones, for all hosts that use it. The old ones are gone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the certificate"
+          },
+          {
+            "key": "certificate",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the certificate"
+          },
+          {
+            "key": "certificate_key",
+            "optional": false,
+            "type": "string",
+            "description": "Text of its private key, without a passphrase"
+          },
+          {
+            "key": "intermediate_certificate",
+            "optional": true,
+            "type": "string",
+            "description": "Text of the certificates between it and the root, if you got any"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "expires_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_use",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "proxy_hosts",
+            "optional": true,
+            "type": "{ host_id?: number | string | null, domain_names?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "covers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "uncovered_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.certificates.request",
+      "shortPath": "certificates.request",
+      "description": "Gets a certificate from Let's Encrypt for one or more names, which accepts its terms and gives it the email of the connected user. It takes seconds to minutes, and with dns as long as propagation_seconds says, up to an hour. Hosts with these names are OFFLINE meanwhile. The names become public. Let's Encrypt limits how many you get in a week.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_names",
+            "optional": false,
+            "type": "string[]",
+            "description": "Names for it. Without dns they have to lead to this server on port 80. One with needs dns"
+          },
+          {
+            "key": "key_type",
+            "optional": true,
+            "type": "rsa | ecdsa",
+            "description": "Kind of key. ecdsa is smaller, rsa also works with very old devices. rsa if left out"
+          },
+          {
+            "key": "dns",
+            "optional": true,
+            "type": "{ provider: string, credentials: string, propagation_seconds?: number }",
+            "description": "Proves the names with a DNS record, in the place of a visit on port 80. The server then installs a small program for this provider from the internet"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "expires_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_use",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dns_provider",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.defaultSite.get",
+      "shortPath": "defaultSite.get",
+      "description": "Reads what visitors see at a name that no host has.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.defaultSite.set",
+      "shortPath": "defaultSite.set",
+      "description": "Changes what visitors see at a name that no host has: a page, an error, a redirection or HTML of your own.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "404 | 444 | congratulations | redirect | html",
+            "description": "congratulations is the usual page of Nginx Proxy Manager, 404 says not found, 444 closes the connection without an answer, redirect sends visitors to redirect_url, html shows html"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string",
+            "description": "Where to send visitors, for redirect"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "The page, for html. It takes the place of the present one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.logs.listSources",
+      "shortPath": "logs.listSources",
+      "description": "Lists the hosts that have a log.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sources",
+            "optional": false,
+            "type": "{ source?: string | number | null, host_id?: number | string | null, name?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.logs.read",
+      "shortPath": "logs.read",
+      "description": "Reads the last lines of a log: of the server, of the requests for certificates, or of one host. Those of a host show who visited which page, so treat them as personal data. Logins, tokens, email addresses and the values after a ? are shown as [hidden], but not a secret in a path.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "system | certificates | proxy_host | redirection_host | not_found_host | stream",
+            "description": "system is the server itself, certificates the requests for certificates, and the others one host or stream"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number",
+            "description": "Id of the host or stream. The two logs of the server have none"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "access | error",
+            "description": "access has a line for each visit, error what went wrong. access if left out. Only for hosts"
+          },
+          {
+            "key": "lines",
+            "optional": true,
+            "type": "number",
+            "description": "How many of the last lines to look at, 100 if left out"
+          },
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only lines with this text, among those"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "info | warn | error | debug",
+            "description": "Only this level, for system"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lines",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "exists",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.notFoundHosts.create",
+      "shortPath": "notFoundHosts.create",
+      "description": "Makes one or more names show a page saying that nothing is there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_names",
+            "optional": false,
+            "type": "string[]",
+            "description": "Names that visitors use. Their DNS records have to lead to this server"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Certificate for HTTPS, from certificates.list. Without one, only http:// is answered"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean",
+            "description": "true sends visitors of http:// to https://. It needs a certificate"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether HTTP/2 is offered. It needs a certificate"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean",
+            "description": "The same for all names below it, also those on other servers. It needs hsts_enabled"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "certificate",
+            "optional": true,
+            "type": "{ certificate_id?: number | string | null, name?: string | number | null, expires_on?: string | number | null, from?: string | number | null } | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.notFoundHosts.delete",
+      "shortPath": "notFoundHosts.delete",
+      "description": "Deletes a 404 host. notFoundHosts.disable only switches it off.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_name",
+            "optional": false,
+            "type": "string",
+            "description": "One of its names, as the list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.notFoundHosts.disable",
+      "shortPath": "notFoundHosts.disable",
+      "description": "Switches a 404 host off and keeps its settings. Its names then lead to the default page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_name",
+            "optional": false,
+            "type": "string",
+            "description": "One of its names, as the list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.notFoundHosts.enable",
+      "shortPath": "notFoundHosts.enable",
+      "description": "Switches a 404 host on again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_name",
+            "optional": false,
+            "type": "string",
+            "description": "One of its names, as the list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.notFoundHosts.get",
+      "shortPath": "notFoundHosts.get",
+      "description": "Reads one 404 host.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.notFoundHosts.list",
+      "shortPath": "notFoundHosts.list",
+      "description": "Lists the 404 hosts, by name. These are names that only show a page saying that nothing is there.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in a name"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most 404 hosts to give, 100 if left out"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "{ host_id?: number | string | null, domain_names?: (string | number)[] | null, enabled?: boolean | number | string | null, online?: boolean | number | string | null, ssl_forced?: boolean | number | string | null, http2_support?: boolean | number | string | null, hsts_enabled?: boolean | number | string | null, hsts_subdomains?: boolean | number | string | null, owner?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.notFoundHosts.update",
+      "shortPath": "notFoundHosts.update",
+      "description": "Changes a 404 host. Fields left out stay, a list replaces the present one. When nginx refuses the new values, the old ones are put back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names that visitors use. Their DNS records have to lead to this server. They replace the present ones"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Certificate for HTTPS, from certificates.list. null takes it away, and HTTPS with it"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean",
+            "description": "true sends visitors of http:// to https://. It needs a certificate"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether HTTP/2 is offered. It needs a certificate"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean",
+            "description": "The same for all names below it, also those on other servers. It needs hsts_enabled"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.proxyHosts.create",
+      "shortPath": "proxyHosts.create",
+      "description": "Makes a server in your network reachable under a name, at once. Without an access list, EVERYBODY WHO REACHES THIS SERVER GETS TO IT. The DNS record of the name is not made here.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_names",
+            "optional": false,
+            "type": "string[]",
+            "description": "Names that visitors use. Their DNS records have to lead to this server"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": false,
+            "type": "http | https",
+            "description": "How nginx talks to your server, which is http for most apps in a home network"
+          },
+          {
+            "key": "forward_host",
+            "optional": false,
+            "type": "string",
+            "description": "Your server: IP address, or a name that this server can find, such as the name of a container"
+          },
+          {
+            "key": "forward_port",
+            "optional": false,
+            "type": "number",
+            "description": "Port of your server"
+          },
+          {
+            "key": "access_list_id",
+            "optional": false,
+            "type": "number | null",
+            "description": "Access list that decides who gets in, from accessLists.list. null lets EVERYBODY in who reaches this server"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Certificate for HTTPS, from certificates.list. Without one, there is only http://"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean",
+            "description": "true sends visitors of http:// to https://. It needs a certificate"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether HTTP/2 is offered. It needs a certificate"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean",
+            "description": "The same for all names below it, also those on other servers. It needs hsts_enabled"
+          },
+          {
+            "key": "allow_websocket_upgrade",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether WebSockets work, which many apps need, such as Home Assistant. true if left out"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether some usual attacks in addresses are blocked. true if left out"
+          },
+          {
+            "key": "caching_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true keeps copies of pictures, scripts and styles for 30 minutes and gives them to EVERYBODY who asks, also those that your app shows only after a sign-in. Refused together with an access list, which does not hold for them"
+          },
+          {
+            "key": "trust_forwarded_proto",
+            "optional": true,
+            "type": "boolean",
+            "description": "true believes another proxy in front of this server that says whether a visitor used HTTPS"
+          },
+          {
+            "key": "advanced_config",
+            "optional": true,
+            "type": "string",
+            "description": "Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken, and a few such as proxy_hide_header. An empty text takes them away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_host",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "access_list_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "access_list",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "allow_websocket_upgrade",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "caching_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "trust_forwarded_proto",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "advanced_config",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "access_list_open_paths",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.proxyHosts.delete",
+      "shortPath": "proxyHosts.delete",
+      "description": "Deletes a proxy host with all its settings, so its names stop working. proxyHosts.disable only takes it offline.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_name",
+            "optional": false,
+            "type": "string",
+            "description": "One of its names, as the list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.proxyHosts.deleteLocation",
+      "shortPath": "proxyHosts.deleteLocation",
+      "description": "Takes the special rule for one path away, with its own access list and directives. The path then goes where the rest of the host goes, and EVERYBODY gets to it when that has no access list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "everybody",
+            "optional": true,
+            "type": "true",
+            "description": "true says that everybody may get to this path afterwards. Needed when it has an access list and the rest of the host has none"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "The path, letter by letter as proxyHosts.get shows it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "{ path?: string | number | null, forward_scheme?: string | number | null, forward_host?: string | number | null, forward_port?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.proxyHosts.disable",
+      "shortPath": "proxyHosts.disable",
+      "description": "Takes a proxy host offline and keeps its settings. Its names then lead to the default page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_name",
+            "optional": false,
+            "type": "string",
+            "description": "One of its names, as the list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_host",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "allow_websocket_upgrade",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "caching_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "trust_forwarded_proto",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "{ path?: string | number | null, forward_scheme?: string | number | null, forward_host?: string | number | null, forward_port?: number | string | null }[] | null"
+          },
+          {
+            "key": "advanced_config",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "access_list_open_paths",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.proxyHosts.enable",
+      "shortPath": "proxyHosts.enable",
+      "description": "Puts a proxy host that was switched off online again. Without an access list, EVERYBODY WHO REACHES THIS SERVER GETS TO IT, which needs everybody true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_name",
+            "optional": false,
+            "type": "string",
+            "description": "One of its names, as the list shows it. It is refused when it does not belong to the id"
+          },
+          {
+            "key": "everybody",
+            "optional": true,
+            "type": "true",
+            "description": "true says that everybody who reaches this server may get in. Needed when the host, or a part of it, has no access list, or one that lets everybody in"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_host",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "allow_websocket_upgrade",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "caching_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "trust_forwarded_proto",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "{ path?: string | number | null, forward_scheme?: string | number | null, forward_host?: string | number | null, forward_port?: number | string | null }[] | null"
+          },
+          {
+            "key": "advanced_config",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "access_list_open_paths",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.proxyHosts.get",
+      "shortPath": "proxyHosts.get",
+      "description": "Reads one proxy host with its locations and its own nginx directives. Secrets in these are shown as [hidden].",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_host",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "access_list_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "access_list",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "access_list_skipped",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "allow_websocket_upgrade",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "caching_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "trust_forwarded_proto",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "advanced_config",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "access_list_open_paths",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.proxyHosts.list",
+      "shortPath": "proxyHosts.list",
+      "description": "Lists the proxy hosts, by name: which names lead to which server, with their certificate, access list and settings, and whether they are online.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in a name or in the server they lead to"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean",
+            "description": "false gives only those that are switched on but do not work, true only those that work"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most proxy hosts to give, 100 if left out"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "{ host_id?: number | string | null, domain_names?: (string | number)[] | null, enabled?: boolean | number | string | null, online?: boolean | number | string | null, forward_scheme?: string | number | null, forward_host?: string | number | null, forward_port?: number | string | null, allow_websocket_upgrade?: boolean | number | string | null, block_exploits?: boolean | number | string | null, caching_enabled?: boolean | number | string | null, trust_forwarded_proto?: boolean | number | string | null, ssl_forced?: boolean | number | string | null, http2_support?: boolean | number | string | null, hsts_enabled?: boolean | number | string | null, hsts_subdomains?: boolean | number | string | null, owner?: string | number | null, locations?: (string | number)[] | null, has_advanced_config?: boolean | number | string | null, access_list_id?: number | string | null, access_list?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.proxyHosts.saveLocation",
+      "shortPath": "proxyHosts.saveLocation",
+      "description": "Sends one path of a proxy host to another server, or changes where it goes. Other paths stay. When neither the path nor the host has an access list, EVERYBODY WHO REACHES THIS SERVER GETS THERE, which needs access_list_id null. When nginx refuses it, such as for a server name that it cannot find, the old values are put back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "The path. Everything below it goes there too. = /path is this one alone, ~ begins a regular expression, and / is all that has no rule of its own"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "http | https",
+            "description": "How nginx talks to your server, which is http for most apps in a home network. A new path needs it"
+          },
+          {
+            "key": "forward_host",
+            "optional": true,
+            "type": "string",
+            "description": "Your server: IP address, or a name that this server can find, such as the name of a container. A new path needs it"
+          },
+          {
+            "key": "forward_port",
+            "optional": true,
+            "type": "number",
+            "description": "Port of your server. A new path needs it"
+          },
+          {
+            "key": "forward_path",
+            "optional": true,
+            "type": "string | null",
+            "description": "Path on your server that takes the place of this one. null keeps the path as it is"
+          },
+          {
+            "key": "access_list_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Access list that decides who gets in, from accessLists.list. It holds for this path in the place of that of the host. null goes back to that of the host, and lets EVERYBODY in when the host has none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "{ path?: string | number | null, forward_scheme?: string | number | null, forward_host?: string | number | null, forward_port?: number | string | null, forward_path?: string | number | null, access_list_id?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.proxyHosts.update",
+      "shortPath": "proxyHosts.update",
+      "description": "Changes a proxy host. Fields left out stay, a list replaces the present one. When nginx refuses the new values, the old ones are put back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names that visitors use. Their DNS records have to lead to this server. They replace the present ones"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "http | https",
+            "description": "How nginx talks to your server, which is http for most apps in a home network"
+          },
+          {
+            "key": "forward_host",
+            "optional": true,
+            "type": "string",
+            "description": "Your server: IP address, or a name that this server can find, such as the name of a container"
+          },
+          {
+            "key": "forward_port",
+            "optional": true,
+            "type": "number",
+            "description": "Port of your server"
+          },
+          {
+            "key": "access_list_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Access list that decides who gets in, from accessLists.list. null takes it away and lets EVERYBODY in"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Certificate for HTTPS, from certificates.list. null takes it away, and HTTPS with it"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean",
+            "description": "true sends visitors of http:// to https://. It needs a certificate"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether HTTP/2 is offered. It needs a certificate"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean",
+            "description": "The same for all names below it, also those on other servers. It needs hsts_enabled"
+          },
+          {
+            "key": "allow_websocket_upgrade",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether WebSockets work, which many apps need, such as Home Assistant"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether some usual attacks in addresses are blocked"
+          },
+          {
+            "key": "caching_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true keeps copies of pictures, scripts and styles for 30 minutes and gives them to EVERYBODY who asks, also those that your app shows only after a sign-in. Refused together with an access list, which does not hold for them"
+          },
+          {
+            "key": "trust_forwarded_proto",
+            "optional": true,
+            "type": "boolean",
+            "description": "true believes another proxy in front of this server that says whether a visitor used HTTPS"
+          },
+          {
+            "key": "advanced_config",
+            "optional": true,
+            "type": "string",
+            "description": "Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken, and a few such as proxy_hide_header. An empty text takes them away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_host",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "allow_websocket_upgrade",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "caching_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "trust_forwarded_proto",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "{ path?: string | number | null, forward_scheme?: string | number | null, forward_host?: string | number | null, forward_port?: number | string | null }[] | null"
+          },
+          {
+            "key": "advanced_config",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "certificate",
+            "optional": true,
+            "type": "{ certificate_id?: number | string | null, name?: string | number | null, expires_on?: string | number | null, from?: string | number | null } | null"
+          },
+          {
+            "key": "uncovered_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "access_list_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "access_list",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "access_list_open_paths",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "access_list_skipped",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.redirectionHosts.create",
+      "shortPath": "redirectionHosts.create",
+      "description": "Sends visitors of one or more names to another site, at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_names",
+            "optional": false,
+            "type": "string[]",
+            "description": "Names that visitors use. Their DNS records have to lead to this server"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": false,
+            "type": "auto | http | https",
+            "description": "auto keeps the one that the visitor used"
+          },
+          {
+            "key": "forward_domain_name",
+            "optional": false,
+            "type": "string",
+            "description": "Where to send them, such as www.example.org"
+          },
+          {
+            "key": "forward_http_code",
+            "optional": false,
+            "type": "301 | 302 | 303 | 307 | 308",
+            "description": "301 and 308 are for good, and browsers remember them. 302, 303 and 307 are for now"
+          },
+          {
+            "key": "preserve_path",
+            "optional": false,
+            "type": "boolean",
+            "description": "true keeps the path, so /a leads to /a there"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Certificate for HTTPS, from certificates.list. Without one, only http:// is answered"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean",
+            "description": "true sends visitors of http:// to https://. It needs a certificate"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether HTTP/2 is offered. It needs a certificate"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean",
+            "description": "The same for all names below it, also those on other servers. It needs hsts_enabled"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether some usual attacks in addresses are blocked"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_domain_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_http_code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "preserve_path",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "certificate",
+            "optional": true,
+            "type": "{ certificate_id?: number | string | null, name?: string | number | null, expires_on?: string | number | null, from?: string | number | null } | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.redirectionHosts.delete",
+      "shortPath": "redirectionHosts.delete",
+      "description": "Deletes a redirection. redirectionHosts.disable only switches it off.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_name",
+            "optional": false,
+            "type": "string",
+            "description": "One of its names, as the list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.redirectionHosts.disable",
+      "shortPath": "redirectionHosts.disable",
+      "description": "Switches a redirection off and keeps its settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_name",
+            "optional": false,
+            "type": "string",
+            "description": "One of its names, as the list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_domain_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_http_code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "preserve_path",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.redirectionHosts.enable",
+      "shortPath": "redirectionHosts.enable",
+      "description": "Switches a redirection on again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_name",
+            "optional": false,
+            "type": "string",
+            "description": "One of its names, as the list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_domain_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_http_code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "preserve_path",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.redirectionHosts.get",
+      "shortPath": "redirectionHosts.get",
+      "description": "Reads one redirection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_domain_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_http_code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "preserve_path",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.redirectionHosts.list",
+      "shortPath": "redirectionHosts.list",
+      "description": "Lists the redirections, by name: which names send visitors where.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in a name or in the place they lead to"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most redirections to give, 100 if left out"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "{ host_id?: number | string | null, domain_names?: (string | number)[] | null, enabled?: boolean | number | string | null, online?: boolean | number | string | null, forward_scheme?: string | number | null, forward_domain_name?: string | number | null, forward_http_code?: number | string | null, preserve_path?: boolean | number | string | null, block_exploits?: boolean | number | string | null, ssl_forced?: boolean | number | string | null, http2_support?: boolean | number | string | null, hsts_enabled?: boolean | number | string | null, hsts_subdomains?: boolean | number | string | null, owner?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.redirectionHosts.update",
+      "shortPath": "redirectionHosts.update",
+      "description": "Changes a redirection. Fields left out stay, a list replaces the present one. When nginx refuses the new values, the old ones are put back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the host"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names that visitors use. Their DNS records have to lead to this server. They replace the present ones"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "auto | http | https",
+            "description": "auto keeps the one that the visitor used"
+          },
+          {
+            "key": "forward_domain_name",
+            "optional": true,
+            "type": "string",
+            "description": "Where to send them, such as www.example.org"
+          },
+          {
+            "key": "forward_http_code",
+            "optional": true,
+            "type": "301 | 302 | 303 | 307 | 308",
+            "description": "301 and 308 are for good, and browsers remember them. 302, 303 and 307 are for now"
+          },
+          {
+            "key": "preserve_path",
+            "optional": true,
+            "type": "boolean",
+            "description": "true keeps the path, so /a leads to /a there"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Certificate for HTTPS, from certificates.list. null takes it away, and HTTPS with it"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean",
+            "description": "true sends visitors of http:// to https://. It needs a certificate"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether HTTP/2 is offered. It needs a certificate"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean",
+            "description": "The same for all names below it, also those on other servers. It needs hsts_enabled"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether some usual attacks in addresses are blocked"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain_names",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "forward_scheme",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_domain_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forward_http_code",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "preserve_path",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "block_exploits",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ssl_forced",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "http2_support",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hsts_subdomains",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.server.getCounts",
+      "shortPath": "server.getCounts",
+      "description": "Counts the proxy hosts, redirections, streams and 404 hosts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "proxy_hosts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "redirection_hosts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "streams",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "not_found_hosts",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.server.getVersion",
+      "shortPath": "server.getVersion",
+      "description": "Reads the version of Nginx Proxy Manager, and whether there is a newer one. The server asks GitHub for that.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "latest_version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "update_available",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.streams.create",
+      "shortPath": "streams.create",
+      "description": "Opens a port and sends all that comes in to a server in your network, at once and WITHOUT A PASSWORD. With Docker, the container also has to publish the port. online says that nginx accepts it, not that the port was free.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "incoming_port",
+            "optional": false,
+            "type": "number",
+            "description": "Port to open on this server. 80, 81, 443 and 3000 are its own for TCP"
+          },
+          {
+            "key": "forwarding_host",
+            "optional": false,
+            "type": "string | string",
+            "description": "Server to send it to: IP address, or a name that this server can find"
+          },
+          {
+            "key": "forwarding_port",
+            "optional": false,
+            "type": "number",
+            "description": "Port of that server"
+          },
+          {
+            "key": "tcp_forwarding",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether TCP goes through"
+          },
+          {
+            "key": "udp_forwarding",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether UDP goes through"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Certificate for HTTPS, from certificates.list. nginx then speaks TLS on this port. For TCP only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "incoming_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "forwarding_host",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forwarding_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tcp_forwarding",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "udp_forwarding",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.streams.delete",
+      "shortPath": "streams.delete",
+      "description": "Deletes a stream, so its port closes. streams.disable only closes it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the stream"
+          },
+          {
+            "key": "incoming_port",
+            "optional": false,
+            "type": "number",
+            "description": "Its port, as streams.list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.streams.disable",
+      "shortPath": "streams.disable",
+      "description": "Closes the port of a stream and keeps its settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the stream"
+          },
+          {
+            "key": "incoming_port",
+            "optional": false,
+            "type": "number",
+            "description": "Its port, as streams.list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "incoming_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "forwarding_host",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forwarding_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tcp_forwarding",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "udp_forwarding",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.streams.enable",
+      "shortPath": "streams.enable",
+      "description": "Opens the port of a stream again, for everybody who reaches this server and WITHOUT A PASSWORD.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the stream"
+          },
+          {
+            "key": "incoming_port",
+            "optional": false,
+            "type": "number",
+            "description": "Its port, as streams.list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "incoming_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "forwarding_host",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forwarding_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tcp_forwarding",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "udp_forwarding",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.streams.get",
+      "shortPath": "streams.get",
+      "description": "Reads one stream.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the stream"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "incoming_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "forwarding_host",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forwarding_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tcp_forwarding",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "udp_forwarding",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.streams.list",
+      "shortPath": "streams.list",
+      "description": "Lists the streams, by port: which TCP or UDP ports lead to which server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in a port or in the server they lead to"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most streams to give, 100 if left out"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "streams",
+            "optional": false,
+            "type": "{ stream_id?: number | string | null, enabled?: boolean | number | string | null, online?: boolean | number | string | null, incoming_port?: number | string | null, forwarding_host?: string | number | null, forwarding_port?: number | string | null, tcp_forwarding?: boolean | number | string | null, udp_forwarding?: boolean | number | string | null, owner?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.streams.update",
+      "shortPath": "streams.update",
+      "description": "Changes a stream. Fields left out stay. When nginx refuses the new values, the old ones are put back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the stream"
+          },
+          {
+            "key": "incoming_port",
+            "optional": true,
+            "type": "number",
+            "description": "Port to open on this server. 80, 81, 443 and 3000 are its own for TCP"
+          },
+          {
+            "key": "forwarding_host",
+            "optional": true,
+            "type": "string | string",
+            "description": "Server to send it to: IP address, or a name that this server can find"
+          },
+          {
+            "key": "forwarding_port",
+            "optional": true,
+            "type": "number",
+            "description": "Port of that server"
+          },
+          {
+            "key": "tcp_forwarding",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether TCP goes through"
+          },
+          {
+            "key": "udp_forwarding",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether UDP goes through"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Certificate for HTTPS, from certificates.list. null takes it away, and TLS with it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "incoming_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "forwarding_host",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forwarding_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tcp_forwarding",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "udp_forwarding",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "certificate_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "certificate",
+            "optional": true,
+            "type": "{ certificate_id?: number | string | null, name?: string | number | null, expires_on?: string | number | null, from?: string | number | null } | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Deletes a user, who is out at once. The last admin besides the user of Corsair stays. The hosts and certificates of this user stay and go on working.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the user"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email of the user, as users.list shows it. It is refused when it does not belong to the id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.users.get",
+      "shortPath": "users.get",
+      "description": "Reads one user, and whether the sign-in asks for a second factor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the user"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nickname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "is_disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "{ visibility?: string | number | null, proxy_hosts?: string | number | null, redirection_hosts?: string | number | null, dead_hosts?: string | number | null, streams?: string | number | null, access_lists?: string | number | null, certificates?: string | number | null } | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "two_factor",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.users.list",
+      "shortPath": "users.list",
+      "description": "Lists the users of Nginx Proxy Manager, by name, with their role and permissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the name or the email"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most users to give, 100 if left out"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ user_id?: number | string | null, name?: string | number | null, nickname?: string | number | null, email?: string | number | null, admin?: boolean | number | string | null, is_disabled?: boolean | number | string | null, permissions?: { visibility?: string | number | null, proxy_hosts?: string | number | null, redirection_hosts?: string | number | null, dead_hosts?: string | number | null, streams?: string | number | null, access_lists?: string | number | null, certificates?: string | number | null } | null, created_on?: string | number | null, modified_on?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.users.setPermissions",
+      "shortPath": "users.setPermissions",
+      "description": "Changes what a user may see and change. Fields left out stay. It only counts for users who are not admins.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the user"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "user | all",
+            "description": "user shows only what the user has made, and proxy_host_ids. all shows what everybody has made"
+          },
+          {
+            "key": "proxy_hosts",
+            "optional": true,
+            "type": "hidden | view | manage",
+            "description": "What the user may do with proxy hosts. hidden shows nothing"
+          },
+          {
+            "key": "redirection_hosts",
+            "optional": true,
+            "type": "hidden | view | manage",
+            "description": "What the user may do with redirections. hidden shows nothing"
+          },
+          {
+            "key": "dead_hosts",
+            "optional": true,
+            "type": "hidden | view | manage",
+            "description": "What the user may do with 404 hosts. hidden shows nothing"
+          },
+          {
+            "key": "streams",
+            "optional": true,
+            "type": "hidden | view | manage",
+            "description": "What the user may do with streams. hidden shows nothing"
+          },
+          {
+            "key": "access_lists",
+            "optional": true,
+            "type": "hidden | view | manage",
+            "description": "What the user may do with access lists. hidden shows nothing"
+          },
+          {
+            "key": "certificates",
+            "optional": true,
+            "type": "hidden | view | manage",
+            "description": "What the user may do with certificates. hidden shows nothing"
+          },
+          {
+            "key": "proxy_host_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Proxy hosts of others that the user may see too, or change with proxy_hosts manage. They replace the present ones, and only count with visibility user"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nickname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "is_disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "{ visibility?: string | number | null, proxy_hosts?: string | number | null, redirection_hosts?: string | number | null, dead_hosts?: string | number | null, streams?: string | number | null, access_lists?: string | number | null, certificates?: string | number | null, proxy_host_ids?: (number | string)[] | null } | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nginxproxymanager.api.users.update",
+      "shortPath": "users.update",
+      "description": "Changes the name, email or role of a user, or shuts the user out. Fields left out stay. An admin can do everything. A user who is switched off is out at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the user"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New full name"
+          },
+          {
+            "key": "nickname",
+            "optional": true,
+            "type": "string",
+            "description": "New short name"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "New email, which is also the name to sign in with"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean",
+            "description": "true lets the user change EVERYTHING, also users. false goes by the permissions"
+          },
+          {
+            "key": "is_disabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true shuts the user out at once"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nickname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "is_disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_on",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "{ visibility?: string | number | null, proxy_hosts?: string | number | null, redirection_hosts?: string | number | null, dead_hosts?: string | number | null, streams?: string | number | null, access_lists?: string | number | null, certificates?: string | number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -209,6 +209,28 @@ describe('withCampaign', () => {
 	const HUBS = ['https://hub.corsair.dev'];
 	const tags = { utm_source: 'maya_x', utm_campaign: 'jan test' };
 
+	it('tags our own /start, which blog posts link to', () => {
+		const site = ['https://corsair.dev'];
+		const tags = { utm_source: 'video' };
+		const start = 'https://corsair.dev/start';
+		assert.equal(
+			withCampaign(start, HUBS, tags, site),
+			`${start}?utm_source=video`,
+		);
+		assert.equal(
+			withCampaign(`${start}?apps=fal`, HUBS, tags, site),
+			`${start}?apps=fal&utm_source=video`,
+		);
+		// Its own tags win, and another site's /start is not ours.
+		for (const left of [
+			`${start}?utm_source=blog`,
+			'https://example.com/start',
+			'https://corsair.dev/pricing',
+		]) {
+			assert.equal(withCampaign(left, HUBS, tags, site), left);
+		}
+	});
+
 	it('adds the tags to a hub sign-in link', () => {
 		assert.equal(
 			withCampaign(

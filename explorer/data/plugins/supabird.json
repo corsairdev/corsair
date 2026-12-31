@@ -1,0 +1,590 @@
+{
+  "id": "supabird",
+  "displayName": "SupaBird",
+  "description": "Save drafts and schedule social media posts with SupaBird, and read scheduled, published and draft posts.",
+  "npmPackageName": "@corsair-dev/supabird",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "social",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "key_help": {
+      "url": "https://x.supabird.io",
+      "label": "Open SupaBird",
+      "steps": "Open Profile, then API & Apps, create a key and paste it here. SupaBird is a paid app with a free trial."
+    },
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true,
+        "placeholder": "sb_live_..."
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "supabird.api.account.get",
+      "shortPath": "account.get",
+      "description": "Check the connection: the SupaBird account behind the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "x_username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "social_sets_count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "supabird.api.drafts.create",
+      "shortPath": "drafts.create",
+      "description": "Save a draft. Nothing is published or scheduled.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Post text. Give either text or thread."
+          },
+          {
+            "key": "thread",
+            "optional": true,
+            "type": "string[]",
+            "description": "Thread parts in order. Give either text or thread."
+          },
+          {
+            "key": "platform_texts",
+            "optional": true,
+            "type": "{ x?: string, linkedin?: string, threads?: string, bluesky?: string, instagram?: string, tiktok?: string, facebook?: string }",
+            "description": "Text to use on one network instead of the shared text."
+          },
+          {
+            "key": "media_urls",
+            "optional": true,
+            "type": "string[]",
+            "description": "Public image addresses to attach, in order."
+          },
+          {
+            "key": "social_set",
+            "optional": true,
+            "type": "string",
+            "description": "Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several."
+          },
+          {
+            "key": "threads_topic_tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "networks",
+            "optional": true,
+            "type": "(x | linkedin | threads | bluesky | instagram | tiktok | facebook | all)[]",
+            "description": "Where to post. When left out: X only. \"all\" means the networks of the social set that are on for new posts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "schedulable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "social_set",
+            "optional": true,
+            "type": "{ id: string, name: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "supabird.api.drafts.list",
+      "shortPath": "drafts.list",
+      "description": "List drafts that are not scheduled.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set",
+            "optional": true,
+            "type": "string",
+            "description": "Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, content?: string | null, status?: string | null, schedulable?: boolean | null, social_set?: { id: string, name: string } | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "supabird.api.drafts.schedule",
+      "shortPath": "drafts.schedule",
+      "description": "Schedule an existing draft to be published publicly, on the networks saved with it unless networks is given. A long call returns a job_id for jobs.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string",
+            "description": "Future time to publish, with a time zone, at most a year ahead. Give either scheduled_at or next_slot."
+          },
+          {
+            "key": "next_slot",
+            "optional": true,
+            "type": "true",
+            "description": "Publish at the next free posting slot within 8 days."
+          },
+          {
+            "key": "networks",
+            "optional": true,
+            "type": "(x | linkedin | threads | bluesky | instagram | tiktok | facebook | all)[]",
+            "description": "Where to post. When left out: every network saved with the draft (X only if none were saved). \"all\" means the networks of the social set that are on for new posts."
+          },
+          {
+            "key": "platform_texts",
+            "optional": true,
+            "type": "{ x?: string, linkedin?: string, threads?: string, bluesky?: string, instagram?: string, tiktok?: string, facebook?: string }",
+            "description": "Text to use on one network instead of the shared text."
+          },
+          {
+            "key": "threads_topic_tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tiktok",
+            "optional": true,
+            "type": "{ privacy: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY, music_consent: true, commercial?: none | your_brand | branded_content, ai_generated?: boolean }",
+            "description": "Required for TikTok. Ask the user for these, including their agreement to TikTok's Music Usage Confirmation; never choose them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, text?: string | null, status?: string | null, scheduled_at?: string | null, posted_at?: string | null, social_set?: { id: string, name: string } | null } | { job_id: string, status: string }"
+      }
+    },
+    {
+      "path": "supabird.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Check a job that a scheduling call returned. Jobs are kept for one hour.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "running | completed | failed"
+          },
+          {
+            "key": "http_status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "supabird.api.posts.get",
+      "shortPath": "posts.get",
+      "description": "Get one post with its status and its public URL on every network.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "posted_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "social_set",
+            "optional": true,
+            "type": "{ id: string, name: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "supabird.api.posts.listPublished",
+      "shortPath": "posts.listPublished",
+      "description": "List published posts with their public URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set",
+            "optional": true,
+            "type": "string",
+            "description": "Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, text?: string | null, status?: string | null, scheduled_at?: string | null, posted_at?: string | null, social_set?: { id: string, name: string } | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "supabird.api.posts.listScheduled",
+      "shortPath": "posts.listScheduled",
+      "description": "List posts waiting to be published.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "social_set",
+            "optional": true,
+            "type": "string",
+            "description": "Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, text?: string | null, status?: string | null, scheduled_at?: string | null, posted_at?: string | null, social_set?: { id: string, name: string } | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "supabird.api.posts.schedule",
+      "shortPath": "posts.schedule",
+      "description": "Schedule a new post to be published publicly at a time or the next free slot. Use drafts.create unless the user asked to schedule. A long call returns a job_id for jobs.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Post text. Give either text or thread."
+          },
+          {
+            "key": "thread",
+            "optional": true,
+            "type": "string[]",
+            "description": "Thread parts in order. Give either text or thread."
+          },
+          {
+            "key": "platform_texts",
+            "optional": true,
+            "type": "{ x?: string, linkedin?: string, threads?: string, bluesky?: string, instagram?: string, tiktok?: string, facebook?: string }",
+            "description": "Text to use on one network instead of the shared text."
+          },
+          {
+            "key": "media_urls",
+            "optional": true,
+            "type": "string[]",
+            "description": "Public image addresses to attach, in order."
+          },
+          {
+            "key": "social_set",
+            "optional": true,
+            "type": "string",
+            "description": "Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several."
+          },
+          {
+            "key": "threads_topic_tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string",
+            "description": "Future time to publish, with a time zone, at most a year ahead. Give either scheduled_at or next_slot."
+          },
+          {
+            "key": "next_slot",
+            "optional": true,
+            "type": "true",
+            "description": "Publish at the next free posting slot within 8 days."
+          },
+          {
+            "key": "networks",
+            "optional": true,
+            "type": "(x | linkedin | threads | bluesky | instagram | tiktok | facebook | all)[]",
+            "description": "Where to post. When left out: X only, or for a social set its networks that are on for new posts. \"all\" means the networks of the social set that are on for new posts."
+          },
+          {
+            "key": "tiktok",
+            "optional": true,
+            "type": "{ privacy: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY, music_consent: true, commercial?: none | your_brand | branded_content, ai_generated?: boolean }",
+            "description": "Required for TikTok. Ask the user for these, including their agreement to TikTok's Music Usage Confirmation; never choose them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, text?: string | null, status?: string | null, scheduled_at?: string | null, posted_at?: string | null, social_set?: { id: string, name: string } | null } | { job_id: string, status: string }"
+      }
+    },
+    {
+      "path": "supabird.api.posts.unschedule",
+      "shortPath": "posts.unschedule",
+      "description": "Cancel a scheduled post. A post that has not gone out moves back to drafts; a scheduled repost is cancelled.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous_scheduled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "supabird.api.socialSets.list",
+      "shortPath": "socialSets.list",
+      "description": "List social sets and the social accounts connected to each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, is_default?: boolean | null, can_post?: boolean | null, socials?: {}[] | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

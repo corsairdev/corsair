@@ -1,0 +1,711 @@
+---
+title: "ReadMe API: Metrics"
+sidebarTitle: "Metrics"
+description: "ReadMe API reference for Metrics: 15 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPageQuality
+
+`metrics.getPageQuality`
+
+Count the helpful votes and all votes for pages over time. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.getPageQuality({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string[]` | No | Project documentation or normalized API URL path. |
+| `email` | `string[]` | No | Authenticated user's email. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  period?: string | null,
+  total?: number | string | null,
+  positive?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPageReaders
+
+`metrics.getPageReaders`
+
+See who read one page and how often. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.getPageReaders({
+	path: '/docs/getting-started',
+	rangeStart: '2027-01-01',
+	rangeEnd: '2027-01-31',
+	page: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Such as /docs/getting-started. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `page` | `number` | No | From 0. Go on until a page is empty. |
+| `pageSize` | `number` | No | Number of results per page, capped at 100. To retrieve every result, keep incrementing `page` until the list of results in the response is empty. `/v2/pageview/{path}` and `/v2/thumb/{path}` respond with a 404 instead of an empty list once `page` is past the last page. The default is 30. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `breakdown` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="breakdown full type">
+
+```text
+Record<string, {
+  email?: string | null,
+  count?: number | string | null,
+  company?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPageViewChange
+
+`metrics.getPageViewChange`
+
+Compare page views with the period before, in percent. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.getPageViewChange({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalDelta` | `number \| string \| null` | No | — |
+| `uniqueDelta` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getPageVotes
+
+`metrics.getPageVotes`
+
+Read the votes and comments on one page. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.getPageVotes({
+	path: '/docs/getting-started',
+	rangeStart: '2027-01-01',
+	rangeEnd: '2027-01-31',
+	page: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Such as /docs/getting-started. |
+| `email` | `string[]` | No | Authenticated user's email. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `page` | `number` | No | From 0. Go on until a page is empty. |
+| `pageSize` | `number` | No | Number of results per page, capped at 100. To retrieve every result, keep incrementing `page` until the list of results in the response is empty. `/v2/pageview/{path}` and `/v2/thumb/{path}` respond with a 404 instead of an empty list once `page` is past the last page. The default is 30. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `breakdown` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="breakdown full type">
+
+```text
+Record<string, {
+  email?: string | null,
+  vote?: number | string | null,
+  createdAt?: string | null,
+  company?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSearchTerm
+
+`metrics.getSearchTerm`
+
+See who searched for some words and how often. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.getSearchTerm({
+	searchTerm: 'rate limit',
+	rangeStart: '2027-01-01',
+	rangeEnd: '2027-01-31',
+	page: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerm` | `string` | Yes | Search term |
+| `email` | `string[]` | No | Authenticated user's email. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `page` | `number` | No | From 0. Go on until a page is empty. |
+| `pageSize` | `number` | No | Number of results per page, capped at 100. To retrieve every result, keep incrementing `page` until the list of results in the response is empty. `/v2/pageview/{path}` and `/v2/thumb/{path}` respond with a 404 instead of an empty list once `page` is past the last page. The default is 30. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `breakdown` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="breakdown full type">
+
+```text
+Record<string, {
+  email?: string | null,
+  count?: number | string | null,
+  company?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotalPageViews
+
+`metrics.getTotalPageViews`
+
+Count the page views of the docs. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.getTotalPageViews({ rangeLength: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getUniquePageViews
+
+`metrics.getUniquePageViews`
+
+Count the unique page views of the docs. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.getUniquePageViews({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unique` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listBestPages
+
+`metrics.listBestPages`
+
+List the pages with the most helpful votes. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.listBestPages({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31', page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string[]` | No | Project documentation or normalized API URL path. |
+| `email` | `string[]` | No | Authenticated user's email. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `page` | `number` | No | From 0. Go on until a page is empty. |
+| `pageSize` | `number` | No | Number of results per page, capped at 100. To retrieve every result, keep incrementing `page` until the list of results in the response is empty. `/v2/pageview/{path}` and `/v2/thumb/{path}` respond with a 404 instead of an empty list once `page` is past the last page. The default is 30. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  path?: string | null,
+  total?: number | string | null,
+  positive?: number | string | null,
+  difference?: number | string | null,
+  average?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPageComments
+
+`metrics.listPageComments`
+
+List what readers wrote when they voted on a page. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.listPageComments({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31', page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string[]` | No | Project documentation or normalized API URL path. |
+| `email` | `string[]` | No | Authenticated user's email. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `page` | `number` | No | From 0. Go on until a page is empty. |
+| `pageSize` | `number` | No | Number of results per page, capped at 100. To retrieve every result, keep incrementing `page` until the list of results in the response is empty. `/v2/pageview/{path}` and `/v2/thumb/{path}` respond with a 404 instead of an empty list once `page` is past the last page. The default is 30. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  vote?: number | string | null,
+  comment?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPageViewsOverTime
+
+`metrics.listPageViewsOverTime`
+
+Count page views for each hour, day, week or month. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.listPageViewsOverTime({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+Record<string, {
+  createdAt?: string | null,
+  count?: number | string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSearches
+
+`metrics.listSearches`
+
+List what readers searched for and which result they opened. link null means that they opened none. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.listSearches({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31', page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerm` | `string[]` | No | Term used in a documentation search. |
+| `email` | `string[]` | No | Authenticated user's email. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `page` | `number` | No | From 0. Go on until a page is empty. |
+| `pageSize` | `number` | No | Number of results per page, capped at 100. To retrieve every result, keep incrementing `page` until the list of results in the response is empty. `/v2/pageview/{path}` and `/v2/thumb/{path}` respond with a 404 instead of an empty list once `page` is past the last page. The default is 30. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="searches full type">
+
+```text
+{
+  searchTerm?: string | null,
+  link?: string | null,
+  email?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopPages
+
+`metrics.listTopPages`
+
+List the pages with the most views. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.listTopPages({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31', page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string[]` | No | Authenticated user's email. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `page` | `number` | No | From 0. Go on until a page is empty. |
+| `pageSize` | `number` | No | Number of results per page, capped at 100. To retrieve every result, keep incrementing `page` until the list of results in the response is empty. `/v2/pageview/{path}` and `/v2/thumb/{path}` respond with a 404 instead of an empty list once `page` is past the last page. The default is 30. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topPageviews` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="topPageviews full type">
+
+```text
+Record<string, {
+  path?: string | null,
+  count?: number | string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopReaders
+
+`metrics.listTopReaders`
+
+List the signed-in readers with the most page views, by email address. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.listTopReaders({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31', page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `page` | `number` | No | From 0. Go on until a page is empty. |
+| `pageSize` | `number` | No | Number of results per page, capped at 100. To retrieve every result, keep incrementing `page` until the list of results in the response is empty. `/v2/pageview/{path}` and `/v2/thumb/{path}` respond with a 404 instead of an empty list once `page` is past the last page. The default is 30. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+Record<string, {
+  email?: string | null,
+  count?: number | string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopSearches
+
+`metrics.listTopSearches`
+
+List the words readers search for most. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.listTopSearches({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31', page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string[]` | No | Authenticated user's email. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `page` | `number` | No | From 0. Go on until a page is empty. |
+| `pageSize` | `number` | No | Number of results per page, capped at 100. To retrieve every result, keep incrementing `page` until the list of results in the response is empty. `/v2/pageview/{path}` and `/v2/thumb/{path}` respond with a 404 instead of an empty list once `page` is past the last page. The default is 30. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  searchTerm?: number | string | null,
+  count?: number | string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorstPages
+
+`metrics.listWorstPages`
+
+List the pages with the most votes for not helpful. Only on the Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.metrics.listWorstPages({ rangeStart: '2027-01-01', rangeEnd: '2027-01-31', page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string[]` | No | Project documentation or normalized API URL path. |
+| `email` | `string[]` | No | Authenticated user's email. |
+| `rangeLength` | `number` | No | How many of resolution to look at, up to today, when there are no dates. The default is 30. |
+| `resolution` | `hour \| day \| week \| month` | No | Relative time interval of data buckets. The default is day. |
+| `rangeStart` | `string` | No | First day. |
+| `rangeEnd` | `string` | No | Last day. |
+| `page` | `number` | No | From 0. Go on until a page is empty. |
+| `pageSize` | `number` | No | Number of results per page, capped at 100. To retrieve every result, keep incrementing `page` until the list of results in the response is empty. `/v2/pageview/{path}` and `/v2/thumb/{path}` respond with a 404 instead of an empty list once `page` is past the last page. The default is 30. |
+| `timezone` | `string` | No | Such as Europe/Berlin. The default is UTC. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  path?: string | null,
+  total?: number | string | null,
+  positive?: number | string | null,
+  difference?: number | string | null,
+  average?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

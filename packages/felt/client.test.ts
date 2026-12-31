@@ -403,3 +403,122 @@ describe('makeFeltRequest paths and timeouts', () => {
 		expect(mockRequest.mock.calls[1]?.[0].TIMEOUT).toBeUndefined();
 	});
 });
+
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+const outside = (text: string, times: number): string =>
+	times ? outside(JSON.parse(`"${text}"`), times - 1) : text;
+const hide = (text: string, known: string[] = []) =>
+	sanitizeErrorMessage(text, known);
+const PASSWORDS = [
+	'open sesame',
+	'prefix,SecretTail9',
+	'a"SECRETTAIL',
+	"a'SECRETTAIL",
+	'ends\\',
+	'',
+	'[REDACTED]',
+];
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	it.each(PASSWORDS)(
+		'hides all of the password %j and nothing else',
+		(password) => {
+			const record = { user: 'bob', password, id: 1 };
+			const shown = hide(inside(JSON.stringify(record), times));
+			expect(JSON.parse(outside(shown, times))).toEqual({
+				...record,
+				password: '[REDACTED]',
+			});
+			expect(hide(shown)).toBe(shown);
+		},
+	);
+
+	it.each(PASSWORDS)(
+		'hides the known password %j beside a known part of its name',
+		(password) => {
+			const text = inside(
+				JSON.stringify({ user: 'bob', password, id: 1 }),
+				times,
+			);
+			const shown = hide(text, ['word', password]);
+			expect(JSON.parse(outside(shown, times))).toEqual({
+				user: 'bob',
+				'pass[REDACTED]': '[REDACTED]',
+				id: 1,
+			});
+			expect(hide(shown, ['word', password])).toBe(shown);
+		},
+	);
+});
+
+describe.each([0, 1, 2])(
+	'a known password in JSON escaped %i times',
+	(times) => {
+		it.each(['open sesame', 'prefix,SecretTail9'])(
+			'goes whole: %s',
+			(secret) => {
+				const text = inside(`{"log":"no password=${secret}"}`, times);
+				expect(sanitizeErrorMessage(text, ['open', secret])).toBe(
+					inside('{"log":"no password=[REDACTED]"}', times),
+				);
+			},
+		);
+	},
+);
+
+it('hides a known password with a space in an address', () => {
+	expect(sanitizeErrorMessage('no /open%20sesame/1', 'open sesame')).toBe(
+		'no /[REDACTED]/1',
+	);
+});
+
+describe.each([0, 1])(
+	'a known part of a name in JSON escaped %i times',
+	(times) => {
+		it.each(['word', 'password', 'Bear'])(
+			'leaves no other secret: %s',
+			(known) => {
+				const text = `{"log":"password=hunter2 authorization: Bearer hunter3", "token":"hunter4"}`;
+				const shown = hide(inside(text, times), [known]);
+				expect(shown).not.toContain('hunter');
+				expect(hide(shown, [known])).toBe(shown);
+			},
+		);
+	},
+);
+
+it.each([
+	['one, 12 times', Array<string>(12).fill('E')],
+	['one, 200 times', Array<string>(200).fill('E')],
+	['all its letters', [...'[REDACTED]']],
+])(
+	'keeps the marker whole when known secrets are in it: %s',
+	(_name, known) => {
+		const line = 'password=foo RED eyJhbGci.eyJzdWIi.c2ln token: foo ';
+		for (const text of ['password=foo', line, line.repeat(5000)]) {
+			const before = process.cpuUsage();
+			const shown = hide(text, known);
+			expect(process.cpuUsage(before).user).toBeLessThan(2_000_000);
+			expect(shown.length).toBeLessThanOrEqual(
+				text.length * '[REDACTED]'.length,
+			);
+			expect(
+				shown.replaceAll('[REDACTED]', '').replaceAll('[REDACTED_JWT]', ''),
+			).not.toMatch(/foo|[[\]]/);
+			expect(hide(shown, known)).toBe(shown);
+		}
+	},
+);
+
+it('hides known secrets that overlap, and very long ones', () => {
+	expect(hide('no 12345678 here', ['123456', '345678'])).toBe(
+		'no [REDACTED] here',
+	);
+	const long = 'a "long" one\n'.repeat(5000);
+	expect(hide(`no ${long} here`, [long])).toBe('no [REDACTED] here');
+	expect(hide(JSON.stringify({ note: long }), [long])).toBe(
+		'{"note":"[REDACTED]"}',
+	);
+});

@@ -1,0 +1,437 @@
+---
+title: "ReadMe API: Custom Pages"
+sidebarTitle: "Custom Pages"
+description: "ReadMe API reference for Custom Pages: 5 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customPages.create`
+
+Create a custom page. It is public unless privacy.view is anyone_with_link. HTML in it runs in the browser of every reader. On stable or another public version, readers see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.customPages.create({
+	branch: '2.0_new-guide',
+	body: {
+		title: 'Changelog archive',
+		content: { body: '# Archive', type: 'markdown' },
+		privacy: { view: 'anyone_with_link' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `body` | `object` | Yes | — |
+| `prefer` | `handling=strict` | No | Refuse a slug that is taken. Without it ReadMe adds a number to the slug. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appearance?: {
+    fullscreen?: boolean
+  },
+  content?: {
+    body?: string | null,
+    type?: markdown | html
+  },
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri: string | null
+    },
+    keywords?: string | null,
+    title?: string | null
+  },
+  privacy?: {
+    view?: public | anyone_with_link
+  },
+  slug?: string,
+  title: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appearance?: {
+    fullscreen?: boolean | null
+  } | null,
+  content?: {
+    body?: string | null,
+    type?: string | null
+  } | null,
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri?: string | null,
+      url?: string | null
+    } | null,
+    keywords?: string | null,
+    title?: string | null
+  } | null,
+  privacy?: {
+    view?: string | null
+  } | null,
+  slug?: string | null,
+  title?: string | null,
+  href?: {
+    hub?: string | null
+  } | null,
+  links?: {
+    project?: string | null
+  } | null,
+  processing_status?: {
+    operation?: string | null,
+    source?: string | null,
+    status?: string | null,
+    has_older_translation?: boolean | null
+  } | null,
+  renderable?: {
+    status?: boolean | null,
+    error?: string | null,
+    message?: string | null
+  } | null,
+  updated_at?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customPages.delete`
+
+Delete a custom page. On stable or another public version, readers see it at once. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.customPages.delete({ branch: '2.0_new-guide', slug: 'getting-started' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `slug` | `number \| string` | Yes | A URL-safe representation of the resource. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`customPages.get`
+
+Read one custom page.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.customPages.get({ branch: '2.0_new-guide', slug: 'getting-started' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `slug` | `number \| string` | Yes | A URL-safe representation of the resource. |
+| `expand_reusable_content` | `boolean` | No | Whether to replace any reusable content tags in the page body with the content of the blocks they point at. Defaults to `false`, which returns the tags as they were authored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appearance?: {
+    fullscreen?: boolean | null
+  } | null,
+  content?: {
+    body?: string | null,
+    type?: string | null
+  } | null,
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri?: string | null,
+      url?: string | null
+    } | null,
+    keywords?: string | null,
+    title?: string | null
+  } | null,
+  privacy?: {
+    view?: string | null
+  } | null,
+  slug?: string | null,
+  title?: string | null,
+  href?: {
+    hub?: string | null
+  } | null,
+  links?: {
+    project?: string | null
+  } | null,
+  processing_status?: {
+    operation?: string | null,
+    source?: string | null,
+    status?: string | null,
+    has_older_translation?: boolean | null
+  } | null,
+  renderable?: {
+    status?: boolean | null,
+    error?: string | null,
+    message?: string | null
+  } | null,
+  updated_at?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customPages.list`
+
+List the custom pages: pages outside the sidebar, in Markdown or HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.customPages.list({ branch: '2.0_new-guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appearance?: {
+    fullscreen?: boolean | null
+  } | null,
+  content?: {
+    body?: string | null,
+    type?: string | null
+  } | null,
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri?: string | null,
+      url?: string | null
+    } | null,
+    keywords?: string | null,
+    title?: string | null
+  } | null,
+  privacy?: {
+    view?: string | null
+  } | null,
+  slug?: string | null,
+  title?: string | null,
+  href?: {
+    hub?: string | null
+  } | null,
+  links?: {
+    project?: string | null
+  } | null,
+  processing_status?: {
+    operation?: string | null,
+    source?: string | null,
+    status?: string | null,
+    has_older_translation?: boolean | null
+  } | null,
+  renderable?: {
+    status?: boolean | null,
+    error?: string | null,
+    message?: string | null
+  } | null,
+  updated_at?: string | null,
+  uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customPages.update`
+
+Change a custom page. Fields you leave out stay. HTML in it runs in the browser of every reader. On stable or another public version, readers see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.customPages.update({
+	branch: '2.0_new-guide',
+	slug: 'getting-started',
+	body: { title: 'Older changes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `slug` | `number \| string` | Yes | A URL-safe representation of the resource. |
+| `body` | `object` | Yes | — |
+| `prefer` | `handling=strict` | No | Refuse a slug that is taken. Without it ReadMe adds a number to the slug. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appearance?: {
+    fullscreen?: boolean
+  },
+  content?: {
+    body?: string | null,
+    type?: markdown | html
+  },
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri: string | null
+    },
+    keywords?: string | null,
+    title?: string | null
+  },
+  privacy?: {
+    view?: public | anyone_with_link
+  },
+  slug?: string,
+  title?: string | null,
+  should_redirect?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appearance?: {
+    fullscreen?: boolean | null
+  } | null,
+  content?: {
+    body?: string | null,
+    type?: string | null
+  } | null,
+  metadata?: {
+    description?: string | null,
+    image?: {
+      uri?: string | null,
+      url?: string | null
+    } | null,
+    keywords?: string | null,
+    title?: string | null
+  } | null,
+  privacy?: {
+    view?: string | null
+  } | null,
+  slug?: string | null,
+  title?: string | null,
+  href?: {
+    hub?: string | null
+  } | null,
+  links?: {
+    project?: string | null
+  } | null,
+  processing_status?: {
+    operation?: string | null,
+    source?: string | null,
+    status?: string | null,
+    has_older_translation?: boolean | null
+  } | null,
+  renderable?: {
+    status?: boolean | null,
+    error?: string | null,
+    message?: string | null
+  } | null,
+  updated_at?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

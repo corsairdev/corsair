@@ -1,0 +1,2191 @@
+---
+title: "Teamwork Desk webhooks"
+sidebarTitle: "Webhooks"
+description: "Teamwork Desk incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Teamwork Desk plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/teamworkdesk/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `agent`
+  - `created` (`agent.created`)
+  - `deleted` (`agent.deleted`)
+  - `updated` (`agent.updated`)
+- `customer`
+  - `created` (`customer.created`)
+  - `deleted` (`customer.deleted`)
+  - `updated` (`customer.updated`)
+- `inbox`
+  - `created` (`inbox.created`)
+  - `deleted` (`inbox.deleted`)
+  - `updated` (`inbox.updated`)
+- `message`
+  - `deleted` (`message.deleted`)
+  - `edited` (`message.edited`)
+- `tag`
+  - `created` (`tag.created`)
+  - `deleted` (`tag.deleted`)
+  - `updated` (`tag.updated`)
+- `ticket`
+  - `agentReplied` (`ticket.agentReplied`)
+  - `assigned` (`ticket.assigned`)
+  - `created` (`ticket.created`)
+  - `customerReplied` (`ticket.customerReplied`)
+  - `deleted` (`ticket.deleted`)
+  - `merged` (`ticket.merged`)
+  - `moved` (`ticket.moved`)
+  - `noteAdded` (`ticket.noteAdded`)
+  - `priorityChanged` (`ticket.priorityChanged`)
+  - `ratingAdded` (`ticket.ratingAdded`)
+  - `statusChanged` (`ticket.statusChanged`)
+  - `tagAdded` (`ticket.tagAdded`)
+  - `tagRemoved` (`ticket.tagRemoved`)
+  - `unassigned` (`ticket.unassigned`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Agent
+
+### Created
+
+`agent.created`
+
+An agent was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `agent.created` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        agent: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`agent.deleted`
+
+An agent was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `agent.deleted` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        agent: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`agent.updated`
+
+An agent was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `agent.updated` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        agent: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Customer
+
+### Created
+
+`customer.created`
+
+A customer was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `customer.created` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        customer: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`customer.deleted`
+
+A customer was deleted, and their tickets with them.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `customer.deleted` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        customer: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`customer.updated`
+
+A customer was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `customer.edited` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        customer: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Inbox
+
+### Created
+
+`inbox.created`
+
+An inbox was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `inbox.created` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        inbox: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`inbox.deleted`
+
+An inbox was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `inbox.deleted` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        inbox: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`inbox.updated`
+
+An inbox was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `inbox.edited` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        inbox: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message
+
+### Deleted
+
+`message.deleted`
+
+A message or note was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `thread.deleted` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        message: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Edited
+
+`message.edited`
+
+A message or note was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `thread.edited` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        message: {
+            edited: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tag
+
+### Created
+
+`tag.created`
+
+A tag was added to the site.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `tag.created` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        tag: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`tag.deleted`
+
+A tag was deleted from the site.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `tag.deleted` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        tag: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`tag.updated`
+
+A tag was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `tag.edited` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        tag: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Ticket
+
+### Agent Replied
+
+`ticket.agentReplied`
+
+An agent replied to a ticket.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.agent.reply` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            agentReplied: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Assigned
+
+`ticket.assigned`
+
+A ticket was given to an agent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.assigned` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            assigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`ticket.created`
+
+A ticket was created, by a customer or by an agent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.created` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Customer Replied
+
+`ticket.customerReplied`
+
+A customer replied to a ticket.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.customer.reply` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            customerReplied: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`ticket.deleted`
+
+A ticket was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.deleted` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Merged
+
+`ticket.merged`
+
+A ticket was merged into another.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.merged` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            merged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Moved
+
+`ticket.moved`
+
+A ticket moved to another inbox.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.moved` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            moved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Note Added
+
+`ticket.noteAdded`
+
+Somebody added a note to a ticket.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.note` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            noteAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Priority Changed
+
+`ticket.priorityChanged`
+
+A ticket got another priority.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.priority` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            priorityChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rating Added
+
+`ticket.ratingAdded`
+
+A customer rated the answer to a ticket.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.happiness.added` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            ratingAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`ticket.statusChanged`
+
+A ticket got another status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.status` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Added
+
+`ticket.tagAdded`
+
+A ticket got a tag.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.tag.added` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            tagAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Removed
+
+`ticket.tagRemoved`
+
+A tag was taken off a ticket.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.tag.removed` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            tagRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unassigned
+
+`ticket.unassigned`
+
+A ticket has no agent any more.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ticket.unassigned` | Yes | — |
+| `deliveryId` | `string` | No | — |
+| `creatorId` | `number` | No | — |
+| `ticketId` | `number` | No | — |
+| `messageId` | `number` | No | — |
+| `messageKind` | `string` | No | — |
+| `customerId` | `number` | No | — |
+| `agentId` | `number` | No | — |
+| `inboxId` | `number` | No | — |
+| `oldInboxId` | `number` | No | — |
+| `tagId` | `number` | No | — |
+| `statusId` | `number` | No | — |
+| `statusName` | `string` | No | — |
+| `priorityId` | `number` | No | — |
+| `mergedIntoTicketId` | `number` | No | — |
+| `rating` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: ticket.created | ticket.assigned | ticket.unassigned | ticket.customer.reply | ticket.agent.reply | ticket.note | ticket.status | ticket.priority | ticket.moved | ticket.merged | ticket.deleted | ticket.tag.added | ticket.tag.removed | ticket.happiness.added | thread.edited | thread.deleted | customer.created | customer.edited | customer.deleted | agent.created | agent.updated | agent.deleted | inbox.created | inbox.edited | inbox.deleted | tag.created | tag.edited | tag.deleted,
+  deliveryId?: string,
+  creatorId?: number,
+  ticketId?: number,
+  messageId?: number,
+  messageKind?: string,
+  customerId?: number,
+  agentId?: number,
+  inboxId?: number,
+  oldInboxId?: number,
+  tagId?: number,
+  statusId?: number,
+  statusName?: string,
+  priorityId?: number,
+  mergedIntoTicketId?: number,
+  rating?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+teamworkdesk({
+    webhookHooks: {
+        ticket: {
+            unassigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

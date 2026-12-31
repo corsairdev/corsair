@@ -1,0 +1,124 @@
+---
+title: "ScrapingRabbit plugin"
+sidebarTitle: "Overview"
+description: "Read public web data as JSON, from YouTube transcripts and TikTok or Instagram profiles to Google results and Google Maps places and reviews."
+---
+
+Use **ScrapingRabbit** through Corsair: one client, typed API calls.
+
+- **Credits.** Each successful call costs 10 credits, and `google.searchLight` costs 25. Failed calls and "not found" are free. An empty result still counts as a successful call. `account.credits` is free.
+- **Rate limit.** Plans allow 10 (free) to 300 calls a minute. A 429 is thrown at once instead of being retried, because the daily credit limit you can set also answers 429 and lasts until midnight UTC. `error.retryAfter` holds the wait in milliseconds.
+- **Slow sources.** Most calls take a few seconds. A Google search, place or reviews call can take up to 70 seconds, and a failed one is tried once more, so an error can take about 2.5 minutes to arrive.
+- **Nothing is stored.** Every call reads the public page as it is now, and no result is written to your database.
+
+**What you get:**
+
+- 8 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/scrapingrabbit better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/scrapingrabbit better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/scrapingrabbit better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/scrapingrabbit better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { scrapingrabbit } from '@corsair-dev/scrapingrabbit';
+
+export const corsair = createCorsair({
+	plugins: [
+		scrapingrabbit(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the ScrapingRabbit credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+scrapingrabbit()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'scrapingrabbit',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get the transcript of a video**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.scrapingrabbit.api.youtube.transcript({ url: 'https://www.youtube.com/watch?v=iG9CE55wbtY', format: 'text' });
+```
+
+
+See the full list on the [API](/plugins/scrapingrabbit/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/scrapingrabbit/api">
+    Every `scrapingrabbit.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

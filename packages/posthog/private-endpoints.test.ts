@@ -27,6 +27,10 @@ import {
 	notebooksCreate,
 	propertyDefinitionsList,
 } from './endpoints/data';
+import {
+	errorTrackingIssuesEvents,
+	errorTrackingIssuesGet,
+} from './endpoints/errors';
 // Imported after the mock so endpoint modules get the stubbed logger.
 import { eventCreate, trackPage } from './endpoints/events';
 import {
@@ -590,6 +594,96 @@ describe('PostHog query-backed reads', () => {
 	});
 });
 
+describe('PostHog error tracking', () => {
+	const ctx = ctxFor({
+		key: PHX,
+		projectId: '5',
+		host: 'https://us.posthog.com',
+	});
+	const id = '01a047c8-0000-7000-8000-000000000001';
+
+	it('sends only the id when nothing else is asked for', async () => {
+		const calls = mockFetch(() => ({
+			status: 200,
+			body: fixture('errorTrackingIssuesGet'),
+		}));
+		await errorTrackingIssuesGet(ctx, { id });
+		expect(jsonBody(calls[0]!)).toEqual({ issueId: id });
+	});
+
+	it('sends the range and the flags of one error as given', async () => {
+		const calls = mockFetch(() => ({
+			status: 200,
+			body: fixture('errorTrackingIssuesGet'),
+		}));
+		await errorTrackingIssuesGet(ctx, {
+			id,
+			date_from: '-30d',
+			date_to: '-1d',
+			filter_test_accounts: false,
+			breakdown: true,
+		});
+		expect(jsonBody(calls[0]!)).toEqual({
+			issueId: id,
+			dateRange: { date_from: '-30d', date_to: '-1d' },
+			filterTestAccounts: false,
+			includeBreakdown: true,
+		});
+	});
+
+	it('asks for the stack trace unless told what to include', async () => {
+		const calls = mockFetch(() => ({
+			status: 200,
+			body: fixture('errorTrackingIssuesEvents'),
+		}));
+		await errorTrackingIssuesEvents(ctx, { id });
+		expect(jsonBody(calls[0]!)).toEqual({
+			issueId: id,
+			include: [
+				'exception',
+				'stacktrace',
+				'environment',
+				'navigation',
+				'correlation',
+			],
+		});
+	});
+
+	it('sends every filter of the occurrences, and gives the next page', async () => {
+		const calls = mockFetch(() => ({
+			status: 200,
+			body: {
+				...(fixture('errorTrackingIssuesEvents') as object),
+				hasMore: true,
+				nextOffset: 40,
+			},
+		}));
+		const result = await errorTrackingIssuesEvents(ctx, {
+			id,
+			date_to: '2026-12-01',
+			filter_test_accounts: false,
+			search: 'pricing',
+			order_direction: 'ASC',
+			limit: 20,
+			offset: 20,
+			include: ['exception'],
+			only_app_frames: false,
+		});
+		expect(jsonBody(calls[0]!)).toEqual({
+			issueId: id,
+			dateRange: { date_to: '2026-12-01' },
+			filterTestAccounts: false,
+			searchQuery: 'pricing',
+			orderDirection: 'ASC',
+			limit: 20,
+			offset: 20,
+			include: ['exception'],
+			onlyAppFrames: false,
+		});
+		expect(result).toMatchObject({ hasMore: true, nextOffset: 40 });
+	});
+});
+
 describe('PostHog writes', () => {
 	const ctx = ctxFor({
 		key: PHX,
@@ -778,6 +872,27 @@ describe('PostHog sends each action to the right place', () => {
 		['query.run', { query: 'select 1' }, 'POST', `${P}/query/`, 'query'],
 		['events.list', {}, 'POST', `${P}/query/`, 'query'],
 		['errorTracking.issuesList', {}, 'POST', `${P}/query/`, 'query'],
+		[
+			'errorTracking.issuesGet',
+			{ id: '01a047c8-0000-7000-8000-000000000001' },
+			'POST',
+			`${P}/error_tracking/query/issue/`,
+			'issueId',
+		],
+		[
+			'errorTracking.issuesEvents',
+			{ id: '01a047c8-0000-7000-8000-000000000001' },
+			'POST',
+			`${P}/error_tracking/query/issue_events/`,
+			'include',
+		],
+		[
+			'errorTracking.issuesUpdate',
+			{ id: '01a047c8-0000-7000-8000-000000000001', status: 'resolved' },
+			'PATCH',
+			`${P}/error_tracking/issues/01a047c8-0000-7000-8000-000000000001/`,
+			'status',
+		],
 		['webAnalytics.overview', {}, 'POST', `${P}/query/`, 'query'],
 		[
 			'webAnalytics.stats',
@@ -835,6 +950,7 @@ describe('PostHog sends each action to the right place', () => {
 		],
 		['cohorts.list', {}, 'GET', `${P}/cohorts/`],
 		['cohorts.get', { id: 1 }, 'GET', `${P}/cohorts/1/`],
+		['cohorts.persons', { id: 1 }, 'GET', `${P}/cohorts/1/persons/`],
 		['cohorts.create', { name: 'n' }, 'POST', `${P}/cohorts/`, 'name'],
 		[
 			'cohorts.update',
@@ -940,6 +1056,37 @@ describe('PostHog sends each action to the right place', () => {
 			`${E}/session_recordings/r1/`,
 		],
 		[
+			'sessionRecordings.snapshots',
+			{ id: 'r1' },
+			'GET',
+			`${E}/session_recordings/r1/snapshots/`,
+		],
+		[
+			'sessionRecordings.timeline',
+			{ id: 'r1' },
+			'GET',
+			`${E}/session_recordings/r1/snapshots/`,
+		],
+		[
+			'sessionRecordings.consoleLogs',
+			{ id: 'r1', level: 'error' },
+			'GET',
+			`${P}/session_recordings/r1/console_logs/`,
+		],
+		[
+			'sessionRecordings.summarize',
+			{ id: 'r1' },
+			'POST',
+			`${P}/vision/scanners/inline_scan/`,
+			'session_ids',
+		],
+		[
+			'sessionRecordings.summaries',
+			{ id: 'r1' },
+			'GET',
+			`${P}/vision/observations/`,
+		],
+		[
 			'sessionRecordingPlaylists.list',
 			{},
 			'GET',
@@ -995,10 +1142,14 @@ describe('PostHog sends each action to the right place', () => {
 			const name = `${group}${action[0]!.toUpperCase()}${action.slice(1)}`;
 			// alerts.get has no recording (the project has no alerts); every other
 			// action must have one, so a missing file fails here.
+			// The timeline is made here, not by PostHog: with no parts stored yet it
+			// stops after asking for them. replay.test.ts covers the rest.
 			const body =
 				operation === 'alerts.get'
 					? { id: 'a1', name: 'Signups dropped', enabled: true }
-					: fixture(name);
+					: operation === 'sessionRecordings.timeline'
+						? { sources: [] }
+						: fixture(name);
 			const calls = mockFetch(() => ({ status: 200, body }));
 			const handler = tree[group]?.[action];
 			expect(handler).toBeDefined();
@@ -1048,6 +1199,10 @@ describe('PostHog retries', () => {
 	it('marks creates and captures as not safe to resend', () => {
 		expect(isNonIdempotent('insights.create')).toBe(true);
 		expect(isNonIdempotent('notebooks.create')).toBe(true);
+		expect(isNonIdempotent('sessionRecordings.summarize')).toBe(true);
+		expect(isNonIdempotent('errorTracking.issuesUpdate')).toBe(true);
+		expect(isNonIdempotent('errorTracking.issuesEvents')).toBe(false);
+		expect(isNonIdempotent('sessionRecordings.summaries')).toBe(false);
 		expect(isNonIdempotent('events.eventCreate')).toBe(true);
 		expect(isNonIdempotent('events.trackPage')).toBe(true);
 		expect(isNonIdempotent('insights.update')).toBe(false);
@@ -1068,6 +1223,11 @@ describe('PostHog retries', () => {
 		).toBe(0);
 		expect(
 			(await handle(serverError, context('events.identityCreate'))).maxRetries,
+		).toBe(0);
+		// A second try could pay for a second scan.
+		expect(
+			(await handle(serverError, context('sessionRecordings.summarize')))
+				.maxRetries,
 		).toBe(0);
 	});
 

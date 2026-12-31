@@ -6,6 +6,7 @@ import { operations } from './routes';
 export const ouraEndpointsNested = {
 	dailyActivity: {
 		get: operation('dailyActivity.get'),
+		list: Summary.getActivity,
 	},
 	dailyCardiovascularAge: {
 		get: operation('dailyCardiovascularAge.get'),
@@ -13,6 +14,7 @@ export const ouraEndpointsNested = {
 	},
 	dailyReadiness: {
 		get: operation('dailyReadiness.get'),
+		list: Summary.getReadiness,
 	},
 	dailyResilience: {
 		get: operation('dailyResilience.get'),
@@ -20,6 +22,7 @@ export const ouraEndpointsNested = {
 	},
 	dailySleep: {
 		get: operation('dailySleep.get'),
+		list: Summary.getSleep,
 	},
 	dailySpO2: {
 		get: operation('dailySpO2.get'),

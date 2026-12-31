@@ -1,0 +1,249 @@
+---
+title: "Hasura API: Graphql"
+sidebarTitle: "Graphql"
+description: "Hasura API reference for Graphql: 5 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## explain
+
+`graphql.explain`
+
+Shows the SQL a GraphQL query becomes and how the database plans to run it, without running it. Useful for a slow query.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.graphql.explain({ query: '{ article(where: { status: { _eq: "draft" } }) { id } }' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | GraphQL query, such as &#123; article(limit: 5) &#123; id title &#125; &#125;. graphql.listFields shows what there is |
+| `variables` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>>` | No | Values of the variables in it |
+| `operationName` | `string` | No | Which operation to run, where the document holds several |
+| `role` | `string` | No | Act as this role, to see what its people see. Left out, as administrator |
+| `session` | `Record<string, string>` | No | Session values the role needs, such as &#123;"x-hasura-user-id":"5"&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plans` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```text
+{
+  field?: string | number | null,
+  sql?: string | number | null,
+  plan?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getType
+
+`graphql.getType`
+
+Shows a GraphQL type: its fields, the input it takes or the values it allows.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.graphql.getType({ name: 'article_bool_exp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the type, such as article or article_bool_exp |
+| `role` | `string` | No | Act as this role, to see what its people see. Left out, as administrator |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `kind` | `string` | Yes | — |
+| `fields` | `object[] \| null` | No | — |
+| `values` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  type?: string | number | null,
+  description?: string | number | null,
+  arguments?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`graphql.listFields`
+
+Lists what can be asked for in GraphQL, with arguments and types. As a role, only what that role may use.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.graphql.listFields({ kind: 'query', search: 'article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `query \| mutation \| subscription` | Yes | Kind of operation |
+| `search` | `string` | No | Only fields with this text in the name |
+| `role` | `string` | No | Act as this role, to see what its people see. Left out, as administrator |
+| `limit` | `number` | No | Fields on one page. Left out, 50 |
+| `offset` | `number` | No | How many fields to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  type?: string | number | null,
+  description?: string | number | null,
+  arguments?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mutate
+
+`graphql.mutate`
+
+Runs a GraphQL mutation. It can change or delete any number of rows, call remote services and start actions. rows.update and rows.delete stop at a number of rows.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.graphql.mutate({
+	mutation: 'mutation ($id: Int!, $title: String!) { update_article_by_pk(pk_columns: { id: $id }, _set: { title: $title }) { id title } }',
+	variables: { id: 900001, title: 'Opening hours' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mutation` | `string` | Yes | GraphQL mutation. graphql.listFields shows what there is |
+| `variables` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>>` | No | Values of the variables in it |
+| `operationName` | `string` | No | Which operation to run, where the document holds several |
+| `role` | `string` | No | Act as this role, to see what its people see. Left out, as administrator |
+| `session` | `Record<string, string>` | No | Session values the role needs, such as &#123;"x-hasura-user-id":"5"&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`graphql.query`
+
+Runs a GraphQL query over everything Hasura offers: every kind of database, remote services and actions. As a role, it shows what people with that role get. Actions, functions and other services that the setup offers as queries do what they were made for, which can be more than reading.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.graphql.query({
+	query: 'query ($n: Int!) { article(limit: $n) { id title } }',
+	variables: { n: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | GraphQL query, such as &#123; article(limit: 5) &#123; id title &#125; &#125;. graphql.listFields shows what there is |
+| `variables` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>>` | No | Values of the variables in it |
+| `operationName` | `string` | No | Which operation to run, where the document holds several |
+| `role` | `string` | No | Act as this role, to see what its people see. Left out, as administrator |
+| `session` | `Record<string, string>` | No | Session values the role needs, such as &#123;"x-hasura-user-id":"5"&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

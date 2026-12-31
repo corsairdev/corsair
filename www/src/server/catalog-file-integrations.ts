@@ -12,14 +12,13 @@ type CatalogFilePlugin = {
 	description?: string;
 	npmPackageName: string;
 	authTypes: IntegrationAuthType[];
-	defaultAuthType?: IntegrationAuthType;
 	counts: { api: number; webhooks: number; db: number };
 	deprecated?: true;
 };
 
 /**
  * The integrations list from the checked-in catalog, for when there is no
- * database (local runs, preview builds), as /start already does. Same shape
+ * database (local runs, preview builds). Same shape
  * and order as the database list, without deprecated plugins.
  */
 export async function catalogFileIntegrations(): Promise<
@@ -44,7 +43,6 @@ export async function catalogFileIntegrations(): Promise<
 				description: p.description ?? '',
 				npmPackageName: p.npmPackageName,
 				authTypes: p.authTypes,
-				defaultAuthType: p.defaultAuthType ?? p.authTypes[0] ?? 'api_key',
 				counts: p.counts,
 				totalOperations: p.counts.api + p.counts.webhooks + p.counts.db,
 			}))

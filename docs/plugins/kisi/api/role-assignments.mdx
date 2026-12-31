@@ -1,0 +1,693 @@
+---
+title: "Kisi API: Role Assignments"
+sidebarTitle: "Role Assignments"
+description: "Kisi API reference for Role Assignments: 5 `kisi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roleAssignments.create`
+
+Give a person, team or guest a role in the organization, a place or an access group. A role in the organization or a place reaches all its doors and has no end: use a group for access that ends. In a group, valid_until null means that it never expires. Kisi can email the person: notify says so. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.roleAssignments.create({
+	applies_to_type: 'Group',
+	applies_to_id: 1234,
+	assignee_type: 'User',
+	assignee_id: 5678,
+	role_id: 'group_basic',
+	notify: true,
+	valid_from: '2027-01-04T09:00:00Z',
+	valid_until: '2027-01-05T17:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applies_to_type` | `Organization \| Place \| Group` | Yes | — |
+| `applies_to_id` | `string \| number` | Yes | The applies_to ID of the role assignment |
+| `assignee_type` | `User \| Team \| Guest` | Yes | The assignee type of the role assignment |
+| `assignee_id` | `string \| number` | Yes | The assignee ID of the role assignment |
+| `role_id` | `string \| number` | Yes | The role ID of the role assignment. |
+| `notify` | `boolean` | Yes | Whether Kisi emails the person about this role. |
+| `valid_from` | `string \| null` | No | When the access starts. Only for a Group. |
+| `valid_until` | `string \| null` | No | When the access ends, with a time zone. Only for a Group, and required there. Give null for no end: the access then never expires. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `role_id` | `string \| number \| null` | No | — |
+| `notify` | `boolean \| number \| string \| null` | No | — |
+| `applies_to_type` | `string \| number \| null` | No | — |
+| `applies_to_id` | `string \| number \| null` | No | — |
+| `applies_to` | `object \| null` | No | — |
+| `assignee_type` | `string \| number \| null` | No | — |
+| `assignee_id` | `string \| number \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `created_by_type` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `assignee_team_id` | `string \| number \| null` | No | — |
+| `assignee_team` | `object \| null` | No | — |
+| `guest_id` | `string \| number \| null` | No | — |
+| `guest` | `object \| null` | No | — |
+| `issued_by_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `scope` | `string \| number \| null` | No | — |
+| `organization_id` | `string \| number \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `place_id` | `string \| number \| null` | No | — |
+| `place` | `object \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `valid_from` | `string \| number \| null` | No | — |
+| `valid_until` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applies_to full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  domain?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee_team full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  domain?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="place full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`roleAssignments.delete`
+
+Take a role away. The access that came with it ends.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kisi.api.roleAssignments.delete({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`roleAssignments.get`
+
+Get one role assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.roleAssignments.get({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `role_id` | `string \| number \| null` | No | — |
+| `notify` | `boolean \| number \| string \| null` | No | — |
+| `applies_to_type` | `string \| number \| null` | No | — |
+| `applies_to_id` | `string \| number \| null` | No | — |
+| `applies_to` | `object \| null` | No | — |
+| `assignee_type` | `string \| number \| null` | No | — |
+| `assignee_id` | `string \| number \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `created_by_type` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `assignee_team_id` | `string \| number \| null` | No | — |
+| `assignee_team` | `object \| null` | No | — |
+| `guest_id` | `string \| number \| null` | No | — |
+| `guest` | `object \| null` | No | — |
+| `issued_by_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `scope` | `string \| number \| null` | No | — |
+| `organization_id` | `string \| number \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `place_id` | `string \| number \| null` | No | — |
+| `place` | `object \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `valid_from` | `string \| number \| null` | No | — |
+| `valid_until` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applies_to full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  domain?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee_team full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone_number?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  domain?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="place full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roleAssignments.list`
+
+List who has which role in the organization, a place or an access group.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.roleAssignments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | Filter by object IDs |
+| `query` | `string` | No | Filter by a freetext string. Properties searched: user.email, user.name |
+| `limit` | `number` | No | The number of rows, at most 250. The plugin asks for 250 when you give none. Defaults to 250. |
+| `offset` | `number` | No | The number of objects to offset |
+| `role_id` | `string \| number` | No | Filter by role ID |
+| `assignee_type` | `User \| Team \| Guest` | No | Filter by assignee type |
+| `assignee_id` | `string \| number` | No | Filter by assignee ID. Must be used with assignee_type |
+| `applies_to_type` | `Organization \| Place \| Group` | No | Filter by applies to type |
+| `applies_to_id` | `string \| number` | No | Filter by applies to ID. Must be used with applies_to_type |
+| `sort` | `user.name \| -user.name` | No | Sort the results. Prepend - to sort in reverse order. user.name - sort by user name, alphabetically |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    role_id?: string | number | null,
+    notify?: boolean | number | string | null,
+    applies_to_type?: string | number | null,
+    applies_to_id?: string | number | null,
+    applies_to?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null,
+      domain?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    assignee_type?: string | number | null,
+    assignee_id?: string | number | null,
+    assignee?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      email?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null,
+      phone_number?: string | number | null
+    } | null,
+    created_by_type?: string | number | null,
+    created_by_id?: string | number | null,
+    user_id?: string | number | null,
+    user?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      email?: string | number | null,
+      name?: string | number | null
+    } | null,
+    assignee_team_id?: string | number | null,
+    assignee_team?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    guest_id?: string | number | null,
+    guest?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null,
+      phone_number?: string | number | null
+    } | null,
+    issued_by_id?: string | number | null,
+    type?: string | number | null,
+    scope?: string | number | null,
+    organization_id?: string | number | null,
+    organization?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null,
+      domain?: string | number | null
+    } | null
+  } | {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    role_id?: string | number | null,
+    notify?: boolean | number | string | null,
+    applies_to_type?: string | number | null,
+    applies_to_id?: string | number | null,
+    applies_to?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null,
+      domain?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    assignee_type?: string | number | null,
+    assignee_id?: string | number | null,
+    assignee?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      email?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null,
+      phone_number?: string | number | null
+    } | null,
+    created_by_type?: string | number | null,
+    created_by_id?: string | number | null,
+    user_id?: string | number | null,
+    user?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      email?: string | number | null,
+      name?: string | number | null
+    } | null,
+    assignee_team_id?: string | number | null,
+    assignee_team?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    guest_id?: string | number | null,
+    guest?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null,
+      phone_number?: string | number | null
+    } | null,
+    issued_by_id?: string | number | null,
+    type?: string | number | null,
+    scope?: string | number | null,
+    place_id?: string | number | null,
+    place?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    role_id?: string | number | null,
+    notify?: boolean | number | string | null,
+    applies_to_type?: string | number | null,
+    applies_to_id?: string | number | null,
+    applies_to?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null,
+      domain?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    assignee_type?: string | number | null,
+    assignee_id?: string | number | null,
+    assignee?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      email?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null,
+      phone_number?: string | number | null
+    } | null,
+    created_by_type?: string | number | null,
+    created_by_id?: string | number | null,
+    user_id?: string | number | null,
+    user?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      email?: string | number | null,
+      name?: string | number | null
+    } | null,
+    assignee_team_id?: string | number | null,
+    assignee_team?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    guest_id?: string | number | null,
+    guest?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null,
+      phone_number?: string | number | null
+    } | null,
+    issued_by_id?: string | number | null,
+    type?: string | number | null,
+    scope?: string | number | null,
+    group_id?: string | number | null,
+    group?: {
+      id?: string | number | null,
+      resource_type?: string | number | null,
+      name?: string | number | null
+    } | null,
+    valid_from?: string | number | null,
+    valid_until?: string | number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`roleAssignments.update`
+
+Change the role in an assignment. Its dates cannot be changed: to change when it ends, delete it and create a new one. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.roleAssignments.update({ id: 5678, role_id: 'group_basic' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+| `role_id` | `string \| number` | Yes | The role ID of the role assignment. |
+
+
+
+**Output:** `null`
+
+
+---
+

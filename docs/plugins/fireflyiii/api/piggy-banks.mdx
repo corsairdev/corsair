@@ -1,0 +1,494 @@
+---
+title: "Firefly III API: Piggy Banks"
+sidebarTitle: "Piggy Banks"
+description: "Firefly III API reference for Piggy Banks: 8 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`piggyBanks.create`
+
+Adds a piggy bank, to set money of one or more accounts aside for a goal.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireflyiii.api.piggyBanks.create({
+	name: 'New bike',
+	target_amount: '900.00',
+	start_date: '2027-01-01',
+	accounts: [{ account_id: '900002', current_amount: '100.00' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `target_amount` | `string` | Yes | Goal. 0 is no goal |
+| `start_date` | `string` | Yes | Day you begin |
+| `target_date` | `string \| null` | No | Day you want to have it. null takes it away |
+| `notes` | `string \| null` | No | Notes. Markdown works. null takes it away |
+| `object_group_title` | `string` | No | Name of the group to sort it into. An unknown name makes a new group. An empty text takes it out of its group |
+| `currency_code` | `string` | No | Currency. If left out, the primary one. The accounts have to use the same |
+| `accounts` | `object[]` | Yes | Asset or liability accounts the money is in |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id: string | number,
+  current_amount?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `percentage` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `target_date` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `object_group_id` | `string \| number \| null` | No | — |
+| `object_group_order` | `number \| string \| null` | No | — |
+| `object_group_title` | `string \| number \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `target_amount` | `string \| number \| null` | No | — |
+| `current_amount` | `string \| number \| null` | No | — |
+| `left_to_save` | `string \| number \| null` | No | — |
+| `save_per_month` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | number | null,
+  name?: string | number | null,
+  current_amount?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`piggyBanks.delete`
+
+Deletes a piggy bank with its history, notes and attachments. The money stays in the accounts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.piggyBanks.delete({ piggyBankId: '900005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `piggyBankId` | `string \| number` | Yes | Id of the piggy bank, from piggyBanks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`piggyBanks.get`
+
+Reads one piggy bank, with the amount saved from each account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.piggyBanks.get({ piggyBankId: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `piggyBankId` | `string \| number` | Yes | Id of the piggy bank, from piggyBanks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `percentage` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `object_group_id` | `string \| number \| null` | No | — |
+| `object_group_order` | `number \| string \| null` | No | — |
+| `object_group_title` | `string \| number \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `target_amount` | `string \| number \| null` | No | — |
+| `current_amount` | `string \| number \| null` | No | — |
+| `left_to_save` | `string \| number \| null` | No | — |
+| `save_per_month` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | number | null,
+  name?: string | number | null,
+  current_amount?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`piggyBanks.list`
+
+Lists piggy banks with their goal and what is in them.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.piggyBanks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  name?: string | number | null,
+  percentage?: number | string | null,
+  start_date?: string | number | null,
+  order?: number | string | null,
+  active?: boolean | number | string | null,
+  notes?: string | number | null,
+  object_group_id?: string | number | null,
+  object_group_order?: number | string | null,
+  object_group_title?: string | number | null,
+  accounts?: {
+    account_id?: string | number | null,
+    name?: string | number | null,
+    current_amount?: string | number | null
+  }[] | null,
+  currency_code?: string | number | null,
+  target_amount?: string | number | null,
+  current_amount?: string | number | null,
+  left_to_save?: string | number | null,
+  save_per_month?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`piggyBanks.listEvents`
+
+Lists when money went into and out of a piggy bank.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.piggyBanks.listEvents({ piggyBankId: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `piggyBankId` | `string \| number` | Yes | Id of the piggy bank, from piggyBanks.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  amount?: string | number | null,
+  has_currency_setting?: boolean | number | string | null,
+  currency_code?: string | number | null,
+  transaction_journal_id?: string | number | null,
+  transaction_group_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAccount
+
+`piggyBanks.removeAccount`
+
+Unlinks an account from a piggy bank. What was saved from it is no longer counted. Other accounts keep their amount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.piggyBanks.removeAccount({ piggyBankId: '900005', accountId: '900002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `piggyBankId` | `string \| number` | Yes | Id of the piggy bank, from piggyBanks.list |
+| `accountId` | `string \| number` | Yes | Account to unlink, from piggyBanks.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `percentage` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `target_date` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `object_group_id` | `string \| number \| null` | No | — |
+| `object_group_order` | `number \| string \| null` | No | — |
+| `object_group_title` | `string \| number \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `target_amount` | `string \| number \| null` | No | — |
+| `current_amount` | `string \| number \| null` | No | — |
+| `left_to_save` | `string \| number \| null` | No | — |
+| `save_per_month` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | number | null,
+  name?: string | number | null,
+  current_amount?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSaved
+
+`piggyBanks.setSaved`
+
+Sets how much of one account is saved in a piggy bank, to put money in or take it out. No money moves between accounts. Other accounts keep their amount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.piggyBanks.setSaved({ piggyBankId: '900005', accountId: '900002', current_amount: '250.00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `piggyBankId` | `string \| number` | Yes | Id of the piggy bank, from piggyBanks.list |
+| `accountId` | `string \| number` | Yes | Account the money is in, from accounts.list |
+| `current_amount` | `string` | Yes | What is saved from this account from now on, not what is added |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `percentage` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `target_date` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `object_group_id` | `string \| number \| null` | No | — |
+| `object_group_order` | `number \| string \| null` | No | — |
+| `object_group_title` | `string \| number \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `target_amount` | `string \| number \| null` | No | — |
+| `current_amount` | `string \| number \| null` | No | — |
+| `left_to_save` | `string \| number \| null` | No | — |
+| `save_per_month` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | number | null,
+  name?: string | number | null,
+  current_amount?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`piggyBanks.update`
+
+Changes the name, goal, dates or notes of a piggy bank. Fields left out stay. A goal below what is saved lowers the saved amount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.piggyBanks.update({ piggyBankId: '900005', notes: 'Paid by card' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `piggyBankId` | `string \| number` | Yes | Id of the piggy bank, from piggyBanks.list |
+| `name` | `string` | No | Name |
+| `target_amount` | `string` | No | Goal. 0 is no goal |
+| `start_date` | `string` | No | Day you begin |
+| `target_date` | `string \| null` | No | Day you want to have it. null takes it away |
+| `notes` | `string \| null` | No | Notes. Markdown works. null takes it away |
+| `object_group_title` | `string` | No | Name of the group to sort it into. An unknown name makes a new group. An empty text takes it out of its group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `percentage` | `number \| string \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `target_date` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `object_group_id` | `string \| number \| null` | No | — |
+| `object_group_order` | `number \| string \| null` | No | — |
+| `object_group_title` | `string \| number \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `target_amount` | `string \| number \| null` | No | — |
+| `current_amount` | `string \| number \| null` | No | — |
+| `left_to_save` | `string \| number \| null` | No | — |
+| `save_per_month` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | number | null,
+  name?: string | number | null,
+  current_amount?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

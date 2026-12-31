@@ -1,0 +1,701 @@
+---
+title: "Convex API: Deployments"
+sidebarTitle: "Deployments"
+description: "Convex API reference for Deployments: 13 `convex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Convex API reference](/plugins/convex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deployments.create`
+
+Create a new deployment for a Convex project
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.deployments.create({ project_id: '123', type: 'prod', region: 'aws-us-east-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `type` | `dev \| prod \| preview \| custom` | Yes | — |
+| `class` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `expiresAt` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `name` | `string` | Yes | — |
+| `createTime` | `number` | Yes | — |
+| `lastDeployTime` | `number \| null` | No | — |
+| `deploymentType` | `dev \| prod \| preview \| custom` | Yes | — |
+| `projectId` | `number` | Yes | — |
+| `creator` | `number \| null` | No | — |
+| `previewIdentifier` | `string \| null` | No | — |
+| `region` | `string` | No | — |
+| `isDefault` | `boolean` | No | — |
+| `reference` | `string` | No | — |
+| `dashboardEditConfirmation` | `boolean \| null` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `expiresAt` | `number \| null` | No | — |
+| `class` | `string` | No | — |
+| `sendLogsToClient` | `boolean \| null` | No | — |
+| `kind` | `cloud \| local` | Yes | — |
+| `port` | `number` | No | — |
+| `deviceName` | `string` | No | — |
+| `isActive` | `boolean` | No | — |
+
+
+
+---
+
+## delete
+
+`deployments.delete`
+
+Delete a Convex deployment and all of its data and files
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.convex.api.deployments.delete({ deployment_name: 'happy-otter-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`deployments.get`
+
+Get details about a Convex cloud deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployments.get({ deployment_name: 'happy-otter-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `name` | `string` | Yes | — |
+| `createTime` | `number` | Yes | — |
+| `lastDeployTime` | `number \| null` | No | — |
+| `deploymentType` | `dev \| prod \| preview \| custom` | Yes | — |
+| `projectId` | `number` | Yes | — |
+| `creator` | `number \| null` | No | — |
+| `previewIdentifier` | `string \| null` | No | — |
+| `region` | `string` | No | — |
+| `isDefault` | `boolean` | No | — |
+| `reference` | `string` | No | — |
+| `dashboardEditConfirmation` | `boolean \| null` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `expiresAt` | `number \| null` | No | — |
+| `class` | `string` | No | — |
+| `sendLogsToClient` | `boolean \| null` | No | — |
+| `kind` | `cloud \| local` | Yes | — |
+| `port` | `number` | No | — |
+| `deviceName` | `string` | No | — |
+| `isActive` | `boolean` | No | — |
+
+
+
+---
+
+## getForProject
+
+`deployments.getForProject`
+
+Get one deployment of a project: its default dev or prod one, or one by reference
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployments.getForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project's number |
+| `reference` | `string \| null` | No | The reference of the deployment to retrieve |
+| `defaultProd` | `boolean \| null` | No | If true, retrieve the default production deployment |
+| `defaultDev` | `boolean \| null` | No | If true, retrieve the default dev deployment for the calling user |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  createTime: number,
+  lastDeployTime?: number | null,
+  deploymentType: string,
+  projectId: number,
+  creator?: number | null,
+  previewIdentifier?: string | null,
+  region: string,
+  isDefault: boolean,
+  reference: string,
+  dashboardEditConfirmation?: boolean | null,
+  deploymentUrl: string,
+  expiresAt?: number | null,
+  class: string,
+  sendLogsToClient?: boolean | null,
+  kind: cloud
+} | {
+  name: string,
+  createTime: number,
+  deploymentType: string,
+  projectId: number,
+  creator: number,
+  previewIdentifier?: string | null,
+  port: number,
+  deviceName: string,
+  isActive: boolean,
+  kind: local
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getForProjectSlug
+
+`deployments.getForProjectSlug`
+
+Get one deployment of a project named by team and project slug
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployments.getForProjectSlug({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id_or_slug` | `string` | Yes | The team's number or slug |
+| `project_slug` | `string` | Yes | The project's slug |
+| `reference` | `string \| null` | No | The reference of the deployment to retrieve |
+| `defaultProd` | `boolean \| null` | No | If true, retrieve the default production deployment |
+| `defaultDev` | `boolean \| null` | No | If true, retrieve the default dev deployment for the calling user |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  createTime: number,
+  lastDeployTime?: number | null,
+  deploymentType: string,
+  projectId: number,
+  creator?: number | null,
+  previewIdentifier?: string | null,
+  region: string,
+  isDefault: boolean,
+  reference: string,
+  dashboardEditConfirmation?: boolean | null,
+  deploymentUrl: string,
+  expiresAt?: number | null,
+  class: string,
+  sendLogsToClient?: boolean | null,
+  kind: cloud
+} | {
+  name: string,
+  createTime: number,
+  deploymentType: string,
+  projectId: number,
+  creator: number,
+  previewIdentifier?: string | null,
+  port: number,
+  deviceName: string,
+  isActive: boolean,
+  kind: local
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`deployments.list`
+
+List deployments for a Convex project
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployments.list({ project_id: '123', deploymentType: 'prod' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `includeLocal` | `boolean` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `deploymentType` | `dev \| prod \| preview \| custom` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number,
+  name: string,
+  createTime: number,
+  lastDeployTime?: number | null,
+  deploymentType: dev | prod | preview | custom,
+  projectId: number,
+  creator?: number | null,
+  previewIdentifier?: string | null,
+  region?: string,
+  isDefault?: boolean,
+  reference?: string,
+  dashboardEditConfirmation?: boolean | null,
+  deploymentUrl?: string,
+  expiresAt?: number | null,
+  class?: string,
+  sendLogsToClient?: boolean | null,
+  kind: cloud | local,
+  port?: number,
+  deviceName?: string,
+  isActive?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeleted
+
+`deployments.listDeleted`
+
+List a project's deployments deleted in the last 7 days
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployments.listDeleted({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project's number |
+| `cursor` | `string \| null` | No | Cursor from the previous page |
+| `limit` | `number \| null` | No | Maximum number of deployments to return (1–100, defaults to 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  deploymentType: string,
+  reference: string,
+  isDefault: boolean,
+  creator?: number | null,
+  deletedAt: number,
+  recoverableUntil: number,
+  unrecoverableReason?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForTeam
+
+`deployments.listForTeam`
+
+List, search and sort the deployments of every project in a team
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployments.listForTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `cursor` | `string` | No | Cursor for pagination |
+| `limit` | `number` | No | Max results per page (default: 100, max: 100) |
+| `sortBy` | `string` | No | Sort field: createTime, lastDeployTime, reference |
+| `sortOrder` | `string` | No | Sort order: asc, desc |
+| `deploymentType` | `string` | No | Filter by type: dev, prod, preview, custom |
+| `q` | `string` | No | Search by deployment name or reference |
+| `projectId` | `number` | No | Filter by project ID |
+| `creator` | `number` | No | Filter by creator member ID |
+| `isDefault` | `boolean` | No | Filter by default deployment status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id: number,
+    name: string,
+    createTime: number,
+    lastDeployTime?: number | null,
+    deploymentType: string,
+    projectId: number,
+    creator?: number | null,
+    previewIdentifier?: string | null,
+    region: string,
+    isDefault: boolean,
+    reference: string,
+    dashboardEditConfirmation?: boolean | null,
+    deploymentUrl: string,
+    expiresAt?: number | null,
+    class: string,
+    sendLogsToClient?: boolean | null,
+    kind: cloud
+  } | {
+    name: string,
+    createTime: number,
+    deploymentType: string,
+    projectId: number,
+    creator: number,
+    previewIdentifier?: string | null,
+    port: number,
+    deviceName: string,
+    isActive: boolean,
+    kind: local
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocal
+
+`deployments.listLocal`
+
+List the local deployments of a team's members
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployments.listLocal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id: number,
+    name: string,
+    createTime: number,
+    lastDeployTime?: number | null,
+    deploymentType: string,
+    projectId: number,
+    creator?: number | null,
+    previewIdentifier?: string | null,
+    region: string,
+    isDefault: boolean,
+    reference: string,
+    dashboardEditConfirmation?: boolean | null,
+    deploymentUrl: string,
+    expiresAt?: number | null,
+    class: string,
+    sendLogsToClient?: boolean | null,
+    kind: cloud
+  } | {
+    name: string,
+    createTime: number,
+    deploymentType: string,
+    projectId: number,
+    creator: number,
+    previewIdentifier?: string | null,
+    port: number,
+    deviceName: string,
+    isActive: boolean,
+    kind: local
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mintAiGatewayJwt
+
+`deployments.mintAiGatewayJwt`
+
+Make a short-lived AI gateway token for a local deployment. Calls made with it use the team's AI gateway
+
+**Risk:** `destructive`
+
+```ts
+await corsair.convex.api.deployments.mintAiGatewayJwt({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_name` | `string` | Yes | The deployment's name, for example happy-otter-123 |
+| `attribution` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attribution full type">
+
+```text
+{
+  componentPath?: string | null,
+  functionName?: string | null,
+  functionType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+---
+
+## recover
+
+`deployments.recover`
+
+Bring back a deleted deployment that is still available for recovery
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.deployments.recover({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `deployment_name` | `string` | Yes | The deployment's name, for example happy-otter-123 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## transfer
+
+`deployments.transfer`
+
+Move a deployment to another project in the same team
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.deployments.transfer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_name` | `string` | Yes | The deployment's name, for example happy-otter-123 |
+| `destinationProjectId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`deployments.update`
+
+Update properties of an existing Convex deployment
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.deployments.update({ deployment_name: 'happy-otter-123', reference: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_name` | `string` | Yes | — |
+| `reference` | `string \| null` | No | — |
+| `dashboardEditConfirmation` | `boolean \| null` | No | — |
+| `expiresAt` | `number \| null` | No | — |
+| `sendLogsToClient` | `boolean \| null` | No | — |
+| `class` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `deploymentType` | `dev \| prod \| preview \| custom \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

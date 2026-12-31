@@ -1,0 +1,169 @@
+---
+title: "Redash API: Widgets"
+sidebarTitle: "Widgets"
+description: "Redash API reference for Widgets: 3 `redash.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redash API reference](/plugins/redash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`widgets.add`
+
+Puts a visualization or a text on a dashboard. Everybody who can open the dashboard sees it at once, with a public link anybody. Without column and row it goes to the first free place.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.widgets.add({
+	dashboardId: 900003,
+	queryId: 900012,
+	visualizationId: 900021,
+	width: 6,
+	height: 8,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+| `queryId` | `number` | No | For a visualization: id of its query |
+| `visualizationId` | `number` | No | Id of the visualization, from queries.get. The one of type TABLE shows the rows |
+| `text` | `string` | No | For a text: what it says, in Markdown |
+| `width` | `number` | No | Width, of 12 |
+| `height` | `number` | No | Height in rows of 50 pixels |
+| `column` | `number` | No | Left edge, 0 to 11 |
+| `row` | `number` | No | Top edge in rows, from 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="widget full type">
+
+```text
+{
+  id: number,
+  kind: string,
+  text?: string | number | null,
+  column?: number | string | null,
+  row?: number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  visualization?: {
+    id: number,
+    type?: string | number | null,
+    name?: string | number | null,
+    queryId?: number | string | null,
+    queryName?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`widgets.remove`
+
+Takes a widget off a dashboard. A text is lost, a visualization stays with its query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.widgets.remove({ widgetId: 900030, dashboardId: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetId` | `number` | Yes | Id of the widget, from dashboards.get |
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`widgets.update`
+
+Moves or resizes a widget, or changes its text. What is left out stays. Widgets it would cover move down when somebody opens the dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.widgets.update({ widgetId: 900030, dashboardId: 900003, width: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetId` | `number` | Yes | Id of the widget, from dashboards.get |
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+| `text` | `string` | No | New text, in Markdown. Only for a text |
+| `width` | `number` | No | Width, of 12 |
+| `height` | `number` | No | Height in rows of 50 pixels |
+| `column` | `number` | No | Left edge, 0 to 11 |
+| `row` | `number` | No | Top edge in rows, from 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="widget full type">
+
+```text
+{
+  id: number,
+  kind: string,
+  text?: string | number | null,
+  column?: number | string | null,
+  row?: number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  visualization?: {
+    id: number,
+    type?: string | number | null,
+    name?: string | number | null,
+    queryId?: number | string | null,
+    queryName?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1317 @@
+{
+  "id": "icloudmail",
+  "displayName": "iCloud Mail",
+  "description": "Read, search, send and answer email in Apple's iCloud Mail, work on drafts, and file messages in folders.",
+  "npmPackageName": "@corsair-dev/icloudmail",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 22,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "email",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "email"]
+    }
+  ],
+  "connect": {
+    "key_help": {
+      "url": "https://account.apple.com",
+      "label": "Open your Apple Account",
+      "steps": "Under Sign-In and Security choose App-Specific Passwords, generate one and paste it here with your iCloud Mail address, which ends in @icloud.com, @me.com or @mac.com. If you sign in to Apple with another email, that one won't work here, and neither will your normal Apple password. Not in the list? Turn on two-factor authentication first.",
+      "guide": {
+        "url": "https://support.apple.com/102654",
+        "label": "Apple's guide"
+      }
+    },
+    "fields": {
+      "email": {
+        "required": true,
+        "label": "iCloud Mail address",
+        "placeholder": "you@icloud.com",
+        "example": "ana@icloud.com"
+      },
+      "api_key": {
+        "required": true,
+        "label": "App-specific password",
+        "placeholder": "abcd-efgh-ijkl-mnop",
+        "example": "abcd-efgh-ijkl-mnop"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "icloudmail.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the connected address, the owner's name and the inbox's message counts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The name on the last mail the owner sent."
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "number",
+            "description": "Messages in the inbox."
+          },
+          {
+            "key": "unread",
+            "optional": false,
+            "type": "number",
+            "description": "Unread messages in the inbox."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.drafts.create",
+      "shortPath": "drafts.create",
+      "description": "Save a draft in the Drafts mailbox for the owner to check and send, new or as an answer to a message",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The message as plain text."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "The message as HTML. Without text, a plain text version is made from it."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Files to attach, 19 MB together: a fileId or a link each."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before."
+          },
+          {
+            "key": "fromName",
+            "optional": true,
+            "type": "string",
+            "description": "The name recipients see (default: the one on the last mail sent)."
+          },
+          {
+            "key": "replyTo",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Where answers should go, when not to the sender."
+          },
+          {
+            "key": "replyToMessageId",
+            "optional": true,
+            "type": "string",
+            "description": "Make it an answer to this message. The quoted text comes from it, and so do to and subject unless you give your own. Your cc is added."
+          },
+          {
+            "key": "replyAll",
+            "optional": true,
+            "type": "boolean",
+            "description": "With replyToMessageId: answer everyone on the message."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The draft, for drafts.update, drafts.send and messages.get."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.drafts.delete",
+      "shortPath": "drafts.delete",
+      "description": "Throw a draft away. It goes to the trash",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The draft."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.drafts.send",
+      "shortPath": "drafts.send",
+      "description": "Send a draft as it is and take it out of Drafts",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The draft."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string",
+            "description": "The copy in the Sent mailbox, when it was saved."
+          },
+          {
+            "key": "internetMessageId",
+            "optional": false,
+            "type": "string",
+            "description": "The Message-ID header, the same for every recipient."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]",
+            "description": "Every address it was sent to, cc and bcc included."
+          },
+          {
+            "key": "rejected",
+            "optional": true,
+            "type": "string[]",
+            "description": "Addresses iCloud refused. The others still got it."
+          },
+          {
+            "key": "savedToSent",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the copy in Sent is confirmed. The message went out either way."
+          },
+          {
+            "key": "draftKept",
+            "optional": true,
+            "type": "boolean",
+            "description": "It was sent, but is still in Drafts. With savedToSent false it is the only copy, so keep it. Otherwise delete it. It can not be sent again. When this is missing, the draft is gone or could not be checked."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.drafts.update",
+      "shortPath": "drafts.update",
+      "description": "Change a draft. Only what you give changes; a new text or html replaces the whole message",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The draft."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The message as plain text."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "The message as HTML. Without text, a plain text version is made from it."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "The files the draft should have from now on, instead of those it has. Leave out to keep them."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before."
+          },
+          {
+            "key": "fromName",
+            "optional": true,
+            "type": "string",
+            "description": "The name recipients see (default: the one on the last mail sent)."
+          },
+          {
+            "key": "replyTo",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Where answers should go, when not to the sender."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The draft, for drafts.update, drafts.send and messages.get."
+          },
+          {
+            "key": "oldDraftKept",
+            "optional": true,
+            "type": "boolean",
+            "description": "The draft from before the change is still there too."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.mailboxes.create",
+      "shortPath": "mailboxes.create",
+      "description": "Add a mailbox (folder)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "The name, or \"Parent/Name\" to put it inside another."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.mailboxes.delete",
+      "shortPath": "mailboxes.delete",
+      "description": "Delete a mailbox (folder) and every message in it, for good. Move the messages out first to keep them",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mailbox",
+            "optional": false,
+            "type": "string",
+            "description": "Its path, from mailboxes.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.mailboxes.list",
+      "shortPath": "mailboxes.list",
+      "description": "List the mailboxes (folders) with their message counts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mailboxes",
+            "optional": false,
+            "type": "{ path: string, name: string, role?: inbox | sent | drafts | trash | junk | archive, messages?: number, unread?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.mailboxes.rename",
+      "shortPath": "mailboxes.rename",
+      "description": "Rename a mailbox (folder) or move it into another. Ids of the messages in it change",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mailbox",
+            "optional": false,
+            "type": "string",
+            "description": "Its path now."
+          },
+          {
+            "key": "newPath",
+            "optional": false,
+            "type": "string",
+            "description": "The new path. Another parent moves it there."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.delete",
+      "shortPath": "messages.delete",
+      "description": "Delete messages for good, on all the owner's devices. messages.trash can be undone; this can not",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 100 message ids. They may be in different mailboxes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "number",
+            "description": "How many messages were changed."
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "string[]",
+            "description": "Ids of messages that are no longer there."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.export",
+      "shortPath": "messages.export",
+      "description": "Get a whole message as an .eml file, to keep or hand to another app",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The message id, from messages.list or messages.search. It changes when the message moves to another mailbox."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.forward",
+      "shortPath": "messages.forward",
+      "description": "Send a message on to someone else, with its attachments",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The message id, from messages.list or messages.search. It changes when the message moves to another mailbox."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The message as plain text."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "The message as HTML. Without text, a plain text version is made from it."
+          },
+          {
+            "key": "withAttachments",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send the message's files along (default true)."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "More files to attach."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before."
+          },
+          {
+            "key": "fromName",
+            "optional": true,
+            "type": "string",
+            "description": "The name recipients see (default: the one on the last mail sent)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string",
+            "description": "The copy in the Sent mailbox, when it was saved."
+          },
+          {
+            "key": "internetMessageId",
+            "optional": false,
+            "type": "string",
+            "description": "The Message-ID header, the same for every recipient."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]",
+            "description": "Every address it was sent to, cc and bcc included."
+          },
+          {
+            "key": "rejected",
+            "optional": true,
+            "type": "string[]",
+            "description": "Addresses iCloud refused. The others still got it."
+          },
+          {
+            "key": "savedToSent",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the copy in Sent is confirmed. The message went out either way."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.get",
+      "shortPath": "messages.get",
+      "description": "Read a message: its full text, people and list of attachments. It stays unread",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The message id, from messages.list or messages.search. It changes when the message moves to another mailbox."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also return the HTML version (default false)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Pass it as messageId to the other operations."
+          },
+          {
+            "key": "mailbox",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "{ name?: string, email: string }"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "{ name?: string, email: string }[]"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "{ name?: string, email: string }[]"
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "When it arrived."
+          },
+          {
+            "key": "unread",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "flagged",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "answered",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "{ name?: string, email: string }[]"
+          },
+          {
+            "key": "replyTo",
+            "optional": true,
+            "type": "{ name?: string, email: string }[]"
+          },
+          {
+            "key": "internetMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The whole message as plain text."
+          },
+          {
+            "key": "textCut",
+            "optional": true,
+            "type": "boolean",
+            "description": "The message is longer than this. messages.export has all of it."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attachments",
+            "optional": false,
+            "type": "{ attachmentId: string, filename: string, contentType: string, size: number, inline?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.getAttachment",
+      "shortPath": "messages.getAttachment",
+      "description": "Get one file attached to a message",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The message id, from messages.list or messages.search. It changes when the message moves to another mailbox."
+          },
+          {
+            "key": "attachmentId",
+            "optional": false,
+            "type": "string",
+            "description": "From messages.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.getThread",
+      "shortPath": "messages.getThread",
+      "description": "List the whole conversation a message belongs to, the owner's own answers included",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The message id, from messages.list or messages.search. It changes when the message moves to another mailbox."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ id: string, mailbox: string, from?: { name?: string, email: string }, to: { name?: string, email: string }[], cc?: { name?: string, email: string }[], subject: string, date?: string, unread: boolean, flagged: boolean, answered: boolean, attachments: number, preview?: string }[]",
+            "description": "The conversation, oldest first: from the inbox, sent mail, the archive and the mailbox the message is in."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List the messages of a mailbox, newest first, with sender, subject and first words. Default: the inbox",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mailbox",
+            "optional": true,
+            "type": "string",
+            "description": "inbox, sent, drafts, trash, junk or archive, or a path from mailboxes.list."
+          },
+          {
+            "key": "unread",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for unread only, false for read only."
+          },
+          {
+            "key": "flagged",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for flagged only."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most messages to return (default 25, at most 100)."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor from the last page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ id: string, mailbox: string, from?: { name?: string, email: string }, to: { name?: string, email: string }[], cc?: { name?: string, email: string }[], subject: string, date?: string, unread: boolean, flagged: boolean, answered: boolean, attachments: number, preview?: string }[]",
+            "description": "Newest in the mailbox first."
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.move",
+      "shortPath": "messages.move",
+      "description": "Move messages to another mailbox: archive them, file them in a folder, or take them out of junk or trash",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 100 message ids. They may be in different mailboxes."
+          },
+          {
+            "key": "mailbox",
+            "optional": false,
+            "type": "string",
+            "description": "Where to: inbox, archive, junk and so on, or a path from mailboxes.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "number",
+            "description": "How many messages were changed."
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "string[]",
+            "description": "Ids of messages that are no longer there."
+          },
+          {
+            "key": "mailbox",
+            "optional": false,
+            "type": "string",
+            "description": "Where they are now."
+          },
+          {
+            "key": "moved",
+            "optional": false,
+            "type": "{ messageId: string, newMessageId: string }[]",
+            "description": "The id each message has now, as far as iCloud says."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.reply",
+      "shortPath": "messages.reply",
+      "description": "Answer a message, or everyone on it, in the same conversation",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string",
+            "description": "The message id, from messages.list or messages.search. It changes when the message moves to another mailbox."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The message as plain text."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "The message as HTML. Without text, a plain text version is made from it."
+          },
+          {
+            "key": "replyAll",
+            "optional": true,
+            "type": "boolean",
+            "description": "Answer everyone on the message (default false)."
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "boolean",
+            "description": "Put the message answered below the answer (default true)."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "More people to copy."
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Files to attach, 19 MB together: a fileId or a link each."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before."
+          },
+          {
+            "key": "fromName",
+            "optional": true,
+            "type": "string",
+            "description": "The name recipients see (default: the one on the last mail sent)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string",
+            "description": "The copy in the Sent mailbox, when it was saved."
+          },
+          {
+            "key": "internetMessageId",
+            "optional": false,
+            "type": "string",
+            "description": "The Message-ID header, the same for every recipient."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]",
+            "description": "Every address it was sent to, cc and bcc included."
+          },
+          {
+            "key": "rejected",
+            "optional": true,
+            "type": "string[]",
+            "description": "Addresses iCloud refused. The others still got it."
+          },
+          {
+            "key": "savedToSent",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the copy in Sent is confirmed. The message went out either way."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.search",
+      "shortPath": "messages.search",
+      "description": "Find messages by words, sender, recipient, subject, date or state, in one mailbox or in all but trash and junk",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mailbox",
+            "optional": true,
+            "type": "string",
+            "description": "Search only here: inbox, sent, archive and so on, or a path from mailboxes.list (default: everywhere but trash and junk)."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Words the message has, all of them, in any order. iCloud matches whole words only (\"invoice\" does not find \"invoices\"), and skips words like \"the\" and numbers of one or two digits."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the sender's name or address."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Part of a recipient's name or address."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Words of the subject, or parts of them."
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Received on this day or later, as YYYY-MM-DD."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Received before this day, as YYYY-MM-DD."
+          },
+          {
+            "key": "unread",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "flagged",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most messages to return (default 25, at most 100)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ id: string, mailbox: string, from?: { name?: string, email: string }, to: { name?: string, email: string }[], cc?: { name?: string, email: string }[], subject: string, date?: string, unread: boolean, flagged: boolean, answered: boolean, attachments: number, preview?: string }[]",
+            "description": "Newest first."
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number",
+            "description": "How many matched. When it is more than returned, narrow the search or set before to go further back."
+          },
+          {
+            "key": "notSearched",
+            "optional": true,
+            "type": "string[]",
+            "description": "Mailboxes left out, because the account has too many."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send an email from the iCloud Mail address. A copy goes to the Sent mailbox",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "One address or a list: \"ana@example.com\" or \"Ana Silva <ana@example.com>\"."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The message as plain text."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "The message as HTML. Without text, a plain text version is made from it."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Files to attach, 19 MB together: a fileId or a link each."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before."
+          },
+          {
+            "key": "fromName",
+            "optional": true,
+            "type": "string",
+            "description": "The name recipients see (default: the one on the last mail sent)."
+          },
+          {
+            "key": "replyTo",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Where answers should go, when not to the sender."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string",
+            "description": "The copy in the Sent mailbox, when it was saved."
+          },
+          {
+            "key": "internetMessageId",
+            "optional": false,
+            "type": "string",
+            "description": "The Message-ID header, the same for every recipient."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]",
+            "description": "Every address it was sent to, cc and bcc included."
+          },
+          {
+            "key": "rejected",
+            "optional": true,
+            "type": "string[]",
+            "description": "Addresses iCloud refused. The others still got it."
+          },
+          {
+            "key": "savedToSent",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the copy in Sent is confirmed. The message went out either way."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.trash",
+      "shortPath": "messages.trash",
+      "description": "Move messages to the trash. iCloud empties it after 30 days, and messages.move takes them out again",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 100 message ids. They may be in different mailboxes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "number",
+            "description": "How many messages were changed."
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "string[]",
+            "description": "Ids of messages that are no longer there."
+          },
+          {
+            "key": "mailbox",
+            "optional": false,
+            "type": "string",
+            "description": "Where they are now."
+          },
+          {
+            "key": "moved",
+            "optional": false,
+            "type": "{ messageId: string, newMessageId: string }[]",
+            "description": "The id each message has now, as far as iCloud says."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudmail.api.messages.update",
+      "shortPath": "messages.update",
+      "description": "Mark messages as read or unread, or flag and unflag them",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 100 message ids. They may be in different mailboxes."
+          },
+          {
+            "key": "unread",
+            "optional": true,
+            "type": "boolean",
+            "description": "false marks them as read."
+          },
+          {
+            "key": "flagged",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "number",
+            "description": "How many messages were changed."
+          },
+          {
+            "key": "missing",
+            "optional": true,
+            "type": "string[]",
+            "description": "Ids of messages that are no longer there."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

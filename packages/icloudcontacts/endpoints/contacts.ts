@@ -47,6 +47,12 @@ const invalid = (message: string) =>
 	new ICloudContactsError(message, 'invalid');
 const read = ({ card, ...place }: Stored) => describe(card, place);
 
+/** A file from the caller. It is read before anything goes to iCloud, so one that can't be read is a refusal. */
+const readFile: typeof resolveFileInput = (input, options) =>
+	resolveFileInput(input, options).catch((error) => {
+		throw invalid(error.message);
+	});
+
 /** A group is stored as a card too, and must not be edited as if it were a person. */
 function person(stored: Stored): Stored {
 	if (isGroup(stored.card))
@@ -285,7 +291,7 @@ export const contacts = {
 		riskLevel: 'write',
 		description: "Set or replace a contact's photo",
 		run: async (key, { contactId, etag, photo }) => {
-			const { bytes } = await resolveFileInput(photo, {
+			const { bytes } = await readFile(photo, {
 				maxBytes: MAX_PHOTO_BYTES,
 				fallbackName: 'photo',
 			});
@@ -368,7 +374,7 @@ export const contacts = {
 		description:
 			'Add the contacts of a .vcf file. Each becomes a new contact, even when the person is there already. leftOut names what could not come along',
 		run: async (key, { file }) => {
-			const { bytes } = await resolveFileInput(file, {
+			const { bytes } = await readFile(file, {
 				maxBytes: MAX_IMPORT_BYTES,
 				fallbackName: 'contacts.vcf',
 			});
@@ -391,7 +397,7 @@ export const contacts = {
 				reason: string;
 				contactId: string | null;
 			}[] = [];
-			let refusal: ApiError | ICloudContactsError | undefined;
+			let refusal: ApiError | undefined;
 			const add = async (card: Card) => {
 				const uid = randomUUID().toUpperCase();
 				const contactId = `${uid}.vcf`;
@@ -400,11 +406,7 @@ export const contacts = {
 					await save(key, 'contacts.import', contactId, made, null);
 					imported.push({ contactId, name: callIt(made), leftOut });
 				} catch (error) {
-					if (
-						!(error instanceof ApiError) &&
-						!(error instanceof ICloudContactsError)
-					)
-						throw error;
+					if (!(error instanceof ApiError)) throw error;
 					refusal ??= error;
 					failed.push({
 						name: callIt(card),

@@ -1,0 +1,5464 @@
+{
+  "id": "langflow",
+  "displayName": "Langflow",
+  "description": "Work with your own Langflow server: run flows, look into what they did, change their settings, put them on a schedule, test them against datasets, and manage files, chats, projects and people.",
+  "npmPackageName": "@corsair-dev/langflow",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 87,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://langflow.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "sk-..., from Settings > Langflow API Keys"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "langflow.api.account.get",
+      "shortPath": "account.get",
+      "description": "Shows whom the connected key belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "is_superuser",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "create_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_login_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.connections.checkHealth",
+      "shortPath": "connections.checkHealth",
+      "description": "Checks now whether a connected account still works.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Account, from connections.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ownership_mode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "provider_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status_reason",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "health",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "granted_scopes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "executing_identity",
+            "optional": true,
+            "type": "{ identity?: string | number | null } | null"
+          },
+          {
+            "key": "allow_non_interactive",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_credentials",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "health_checked_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.connections.delete",
+      "shortPath": "connections.delete",
+      "description": "Deletes a connected account. Flows and triggers that use it stop working.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connection_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Account, from connections.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "langflow.api.connections.list",
+      "shortPath": "connections.list",
+      "description": "Lists the accounts of other apps that flows can use, with their state. Their keys are not shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "string",
+            "description": "Only this app, such as slack or google"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, owner_id?: string | number | null, ownership_mode?: string | number | null, provider_key?: string | number | null, name?: string | number | null, display_name?: string | number | null, status?: string | number | null, health?: string | number | null, granted_scopes?: JsonValue[] | null, executing_identity?: { identity?: string | number | null } | null, allow_non_interactive?: boolean | number | string | null, has_credentials?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "langflow.api.datasets.addItems",
+      "shortPath": "datasets.addItems",
+      "description": "Adds items at the end of a dataset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ input: string, expected_output?: string }[]",
+            "description": "Items to add"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, position?: number | string | null, input?: string | number | null, expected_output?: string | number | null, source?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "langflow.api.datasets.create",
+      "shortPath": "datasets.create",
+      "description": "Makes an empty dataset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name, which no other dataset has"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "item_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.datasets.delete",
+      "shortPath": "datasets.delete",
+      "description": "Deletes a dataset with its items. Evaluations that use it can no longer run.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "langflow.api.datasets.deleteItems",
+      "shortPath": "datasets.deleteItems",
+      "description": "Deletes items of a dataset.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Items, from datasets.listItems"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.datasets.duplicate",
+      "shortPath": "datasets.duplicate",
+      "description": "Makes a copy of a dataset with its items.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "item_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.datasets.exportCsv",
+      "shortPath": "datasets.exportCsv",
+      "description": "Gives a dataset as a CSV file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.datasets.get",
+      "shortPath": "datasets.get",
+      "description": "Gives one dataset with the number of its items.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "item_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.datasets.importCsv",
+      "shortPath": "datasets.importCsv",
+      "description": "Adds the lines of a CSV file to a dataset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A CSV file with a header line"
+          },
+          {
+            "key": "input_column",
+            "optional": false,
+            "type": "string",
+            "description": "Column with the question"
+          },
+          {
+            "key": "expected_column",
+            "optional": true,
+            "type": "string",
+            "description": "Column with the good answer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "imported",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "skipped",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.datasets.list",
+      "shortPath": "datasets.list",
+      "description": "Lists datasets: questions with good answers to test flows with.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the name"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to give, from 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, revision?: number | string | null, item_count?: number | string | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.datasets.listItems",
+      "shortPath": "datasets.listItems",
+      "description": "Lists the items of a dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the name"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to give, from 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, position?: number | string | null, input?: string | number | null, source?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, expected_output?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.datasets.previewImport",
+      "shortPath": "datasets.previewImport",
+      "description": "Shows the columns and first lines of a CSV file, without saving anything.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A CSV file with a header line"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "(string | number)[][] | null"
+          },
+          {
+            "key": "total_rows",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.datasets.update",
+      "shortPath": "datasets.update",
+      "description": "Renames a dataset or changes its description. Fields left out stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name, which no other dataset has"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty text clears it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "item_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.datasets.updateItem",
+      "shortPath": "datasets.updateItem",
+      "description": "Changes an item. The text before is gone. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Item, from datasets.listItems"
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "string",
+            "description": "New question"
+          },
+          {
+            "key": "expected_output",
+            "optional": true,
+            "type": "string",
+            "description": "New good answer"
+          },
+          {
+            "key": "clear_expected_output",
+            "optional": true,
+            "type": "boolean",
+            "description": "true takes the good answer away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expected_output",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluationRuns.cancel",
+      "shortPath": "evaluationRuns.cancel",
+      "description": "Stops a run. The results until then stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Run, from evaluationRuns.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "evaluation_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_version_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_version_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flow_version_source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "failed_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "passed_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "finished_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluationRuns.exportCsv",
+      "shortPath": "evaluationRuns.exportCsv",
+      "description": "Gives the results of a run as a CSV file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Run, from evaluationRuns.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluationRuns.get",
+      "shortPath": "evaluationRuns.get",
+      "description": "Gives one run with how far it is and its scores.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Run, from evaluationRuns.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "evaluation_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_version_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_version_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flow_version_source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "failed_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "passed_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "finished_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluationRuns.list",
+      "shortPath": "evaluationRuns.list",
+      "description": "Lists the runs of an evaluation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluation_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluation, from evaluations.list"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to give, from 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, evaluation_id?: string | number | null, status?: string | number | null, flow_id?: string | number | null, flow_name?: string | number | null, flow_version_id?: string | number | null, flow_version_number?: number | string | null, flow_version_source?: string | number | null, dataset_id?: string | number | null, dataset_name?: string | number | null, dataset_revision?: number | string | null, config?: Record<string, JsonValue> | null, total_items?: number | string | null, completed_items?: number | string | null, failed_items?: number | string | null, passed_items?: number | string | null, summary?: Record<string, JsonValue> | null, estimate?: Record<string, JsonValue> | null, started_at?: string | number | null, finished_at?: string | number | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluationRuns.listResults",
+      "shortPath": "evaluationRuns.listResults",
+      "description": "Lists the results of a run, item by item.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Run, from evaluationRuns.list"
+          },
+          {
+            "key": "passed",
+            "optional": true,
+            "type": "boolean",
+            "description": "true gives only items that passed, false only the others"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to give, from 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, position?: number | string | null, input?: string | number | null, expected_output?: string | number | null, actual_output?: string | number | null, output_truncated?: boolean | number | string | null, scores?: Record<string, JsonValue> | null, passed?: boolean | number | string | null, duration_ms?: number | string | null, trace_id?: string | number | null, preview?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluations.check",
+      "shortPath": "evaluations.check",
+      "description": "Says whether a flow can be evaluated, and lists its outputs and models.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "output_vertex_id",
+            "optional": true,
+            "type": "string",
+            "description": "Output to check, when the flow has several"
+          },
+          {
+            "key": "flow_version_id",
+            "optional": true,
+            "type": "string",
+            "description": "Version of the flow"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocking",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "output_vertices",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null }[] | null"
+          },
+          {
+            "key": "model_pickers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluations.create",
+      "shortPath": "evaluations.create",
+      "description": "Sets up a test of a flow against a dataset. Nothing runs until evaluations.start.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name. Left out, one is made from the flow"
+          },
+          {
+            "key": "scorers",
+            "optional": false,
+            "type": "{ type: exact_match | contains | similarity | llm_judge, name: string, weight?: number, config?: Record<string, JsonValue> }[]",
+            "description": "How to judge the answers"
+          },
+          {
+            "key": "pass_threshold",
+            "optional": true,
+            "type": "number",
+            "description": "Score an item needs to pass, from 0 to 1. Left out, 0.5"
+          },
+          {
+            "key": "output_vertex_id",
+            "optional": true,
+            "type": "string",
+            "description": "Component whose output is judged, from evaluations.check. Needed when the flow has several"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scorers",
+            "optional": true,
+            "type": "{ type?: string | number | null, name?: string | number | null, weight?: number | string | null, config?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "pass_threshold",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluations.delete",
+      "shortPath": "evaluations.delete",
+      "description": "Deletes an evaluation with all its runs and results.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluation_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluation, from evaluations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "langflow.api.evaluations.estimate",
+      "shortPath": "evaluations.estimate",
+      "description": "Estimates the model calls, tokens and cost of a run in US dollars, without running anything.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "scorers",
+            "optional": true,
+            "type": "{ type: exact_match | contains | similarity | llm_judge, name: string, weight?: number, config?: Record<string, JsonValue> }[]",
+            "description": "The scorers you plan to use"
+          },
+          {
+            "key": "model_overrides",
+            "optional": true,
+            "type": "{ node_id: string, field: string, value: Record<string, JsonValue>[] }[]",
+            "description": "Other models to use in this run only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "basis",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "llm_calls",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "judge_calls",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flow_tokens_low",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flow_tokens_high",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "judge_tokens_low",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "judge_tokens_high",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tokens_low",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tokens_high",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cost_low",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cost_high",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unpriced_models",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "has_agent",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluations.get",
+      "shortPath": "evaluations.get",
+      "description": "Gives one evaluation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluation_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluation, from evaluations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scorers",
+            "optional": true,
+            "type": "{ type?: string | number | null, name?: string | number | null, weight?: number | string | null, config?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "pass_threshold",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_run",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluations.list",
+      "shortPath": "evaluations.list",
+      "description": "Lists evaluations with their last result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string",
+            "description": "Project, from projects.list"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to give, from 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, project_id?: string | number | null, flow_id?: string | number | null, flow_name?: string | number | null, dataset_id?: string | number | null, dataset_name?: string | number | null, scorers?: { type?: string | number | null, name?: string | number | null, weight?: number | string | null, config?: Record<string, JsonValue> | null }[] | null, pass_threshold?: number | string | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluations.start",
+      "shortPath": "evaluations.start",
+      "description": "Starts a run: the flow really runs once for every item of the dataset, with everything it does and costs. See evaluations.estimate first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluation_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluation, from evaluations.list"
+          },
+          {
+            "key": "model_overrides",
+            "optional": true,
+            "type": "{ node_id: string, field: string, value: Record<string, JsonValue>[] }[]",
+            "description": "Other models to use in this run only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "evaluation_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_version_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_version_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flow_version_source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "failed_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "passed_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.evaluations.update",
+      "shortPath": "evaluations.update",
+      "description": "Changes an evaluation. Fields left out stay, and runs that are done keep their results.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluation_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluation, from evaluations.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "dataset_id",
+            "optional": true,
+            "type": "string",
+            "description": "Other dataset, from datasets.list"
+          },
+          {
+            "key": "scorers",
+            "optional": true,
+            "type": "{ type: exact_match | contains | similarity | llm_judge, name: string, weight?: number, config?: Record<string, JsonValue> }[]",
+            "description": "New scorers, in place of all the old ones"
+          },
+          {
+            "key": "pass_threshold",
+            "optional": true,
+            "type": "number",
+            "description": "Score an item needs to pass, from 0 to 1"
+          },
+          {
+            "key": "output_vertex_id",
+            "optional": true,
+            "type": "string",
+            "description": "Component whose output is judged, from evaluations.check"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dataset_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scorers",
+            "optional": true,
+            "type": "{ type?: string | number | null, name?: string | number | null, weight?: number | string | null, config?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "pass_threshold",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Deletes a file for good. Flows that read it fail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "File, from files.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "detail",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.files.download",
+      "shortPath": "files.download",
+      "description": "Gives a file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "File, from files.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.files.list",
+      "shortPath": "files.list",
+      "description": "Lists the files you uploaded, all at once.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, user_id?: string | number | null, name?: string | number | null, path?: string | number | null, size?: number | string | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "langflow.api.files.rename",
+      "shortPath": "files.rename",
+      "description": "Changes the name shown for a file. Its path stays, so flows still find it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "File, from files.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "New name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Uploads a file for flows to read, up to 100 MB. Its path goes into files of runs.start, or into the path setting of a file component.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file. When there is one with its name, a number is added"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.create",
+      "shortPath": "flows.create",
+      "description": "Makes a new private flow, empty or from what flows.export gives. It runs only when something starts it. Components bring their Python code along, which then runs on the server and can read global variables. Keys and passwords have to be added in Langflow.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name. When there is one with it, a number is added"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it does"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ nodes: Record<string, JsonValue>[], edges: Record<string, JsonValue>[] }",
+            "description": "The flow itself, from data in flows.export. Empty lists make an empty flow"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "Project to put it in, from projects.list. Left out, the default one"
+          },
+          {
+            "key": "endpoint_name",
+            "optional": true,
+            "type": "string",
+            "description": "Short name for its address. When it is taken, a number is added"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_component",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "mcp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "access_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "a2a_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version_token",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.delete",
+      "shortPath": "flows.delete",
+      "description": "Deletes a flow for good, with its chats, schedules and history, even when it is locked. Apps that call it stop working.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Flow, from flows.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.deleteBuilds",
+      "shortPath": "flows.deleteBuilds",
+      "description": "Clears what the components of a flow last gave. The flow stays as it is.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "langflow.api.flows.export",
+      "shortPath": "flows.export",
+      "description": "Gives the whole flow as Langflow stores it, to keep or to make a copy with flows.create. Keys and passwords are left out. It can be large.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_component",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "last_modified_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "a2a_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "anonymous_access_revoked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "mcp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "version_token",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.get",
+      "shortPath": "flows.get",
+      "description": "Shows a flow: its settings, its components with their ids and values, and how they are connected. Code, keys and passwords are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Flow, from flows.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_component",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "mcp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "access_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "a2a_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version_token",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, name?: string | number | null, values?: Record<string, JsonValue> | null, hidden?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "connections",
+            "optional": true,
+            "type": "{ from?: string | number | null, output?: string | number | null, to?: string | number | null, setting?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.list",
+      "shortPath": "flows.list",
+      "description": "Lists flows with name, project and address, without what is inside them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only flows of this project, from projects.list"
+          },
+          {
+            "key": "flow_type",
+            "optional": true,
+            "type": "workflow | agent",
+            "description": "Only flows of this type"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to give, from 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ name?: string | number | null, description?: string | number | null, is_component?: boolean | number | string | null, updated_at?: string | number | null, mcp_enabled?: boolean | number | string | null, access_type?: string | number | null, flow_type?: string | number | null, a2a_enabled?: boolean | number | string | null, id?: string | number | null, folder_id?: string | number | null, endpoint_name?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.listBuilds",
+      "shortPath": "flows.listBuilds",
+      "description": "Shows what each component of a flow last gave, and whether it worked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vertex_builds",
+            "optional": false,
+            "type": "Record<string, { timestamp?: string | number | null, id?: string | number | null, data?: Record<string, JsonValue> | null, artifacts?: Record<string, JsonValue> | null, params?: string | number | null, valid?: boolean | number | string | null, flow_id?: string | number | null, job_id?: string | number | null, build_id?: string | number | null }[]>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.listTransactions",
+      "shortPath": "flows.listTransactions",
+      "description": "Lists what went in and out of each component of a flow, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to give, from 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, timestamp?: string | number | null, vertex_id?: string | number | null, inputs?: Record<string, JsonValue> | null, outputs?: Record<string, JsonValue> | null, status?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.setAccess",
+      "shortPath": "flows.setAccess",
+      "description": "Makes a flow public or private. A public one can be used by anyone who has the link, with all it does and costs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "access_type",
+            "optional": false,
+            "type": "PRIVATE | PUBLIC",
+            "description": "PUBLIC lets anyone with the link chat with the flow without signing in, on your cost. PRIVATE takes that back"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_component",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "mcp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "access_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "a2a_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version_token",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.setMcp",
+      "shortPath": "flows.setMcp",
+      "description": "Offers a flow as a tool to MCP clients, or takes it away. Clients that reach the address of its project can then run it. On a server that signs everyone in by itself, that address can work without any key.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "mcp_enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true offers the flow as a tool to the MCP clients of its project, false takes it away"
+          },
+          {
+            "key": "action_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the tool"
+          },
+          {
+            "key": "action_description",
+            "optional": true,
+            "type": "string",
+            "description": "What the tool does, for the model that picks it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_component",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "mcp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "action_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action_description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "access_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "a2a_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version_token",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.update",
+      "shortPath": "flows.update",
+      "description": "Changes the name, description, project, address or lock of a flow. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name, which none of your flows has"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty text clears it"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "Project to move it to, from projects.list"
+          },
+          {
+            "key": "endpoint_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "New short name for its address, which apps may be using. null takes it away"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean",
+            "description": "true stops changes to the flow in the editor and here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_component",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "mcp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "access_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "a2a_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version_token",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.flows.updateComponent",
+      "shortPath": "flows.updateComponent",
+      "description": "Changes settings of one component in a flow, such as a prompt or a model name, for everyone who uses the flow. The rest of the flow stays. A setting fed by a connection keeps coming from there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "component_id",
+            "optional": false,
+            "type": "string",
+            "description": "Component, from flows.get"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Settings to change, by the names in flows.get, with their new values. Keys, passwords, global variables, logins inside an address, code and MCP servers cannot be set here. A new address for a model or service gets the key stored beside it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_component",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "mcp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "access_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flow_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "a2a_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version_token",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.messages.delete",
+      "shortPath": "messages.delete",
+      "description": "Deletes chat messages for good. Ids that are not there are skipped without a word.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Messages, from messages.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "langflow.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "Lists chat messages of your flows, of one flow or one chat.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this chat, from sessions.list"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "User | Machine",
+            "description": "User gives what people wrote, Machine what the flows answered"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "timestamp | sender | sender_name | session_id",
+            "description": "What to sort by. Left out, the time"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "Left out, ASC"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, the newest 100. offset leads on"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Records to leave out at the start"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, flow_id?: string | number | null, timestamp?: string | number | null, sender?: string | number | null, sender_name?: string | number | null, session_id?: string | number | null, context_id?: string | number | null, text?: string | number | null, files?: JsonValue | null, edit?: boolean | number | string | null, properties?: Record<string, JsonValue> | null, category?: string | number | null, content_blocks?: JsonValue | null, session_metadata?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "langflow.api.messages.update",
+      "shortPath": "messages.update",
+      "description": "Changes the text of a chat message. The flow remembers the new text, and the message is marked as edited.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Message, from messages.list"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "New text"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sender_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "context_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "edit",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content_blocks",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "session_metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "run_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Makes an empty project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name. When there is one with it, a number is added"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Deletes a project for good, with its evaluations and every flow in it, also those of other people, and their chats and history.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, from projects.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "langflow.api.projects.export",
+      "shortPath": "projects.export",
+      "description": "Gives a project with its flows as a zip file. Keys and passwords are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, from projects.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Gives one project with a page of its flows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, from projects.list"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to give, from 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "{ name?: string | number | null, description?: string | number | null, id?: string | number | null } | null"
+          },
+          {
+            "key": "flows",
+            "optional": true,
+            "type": "{ items?: { name?: string | number | null, is_component?: boolean | number | string | null, updated_at?: string | number | null, webhook?: boolean | number | string | null, locked?: boolean | number | string | null, mcp_enabled?: boolean | number | string | null, access_type?: string | number | null, flow_type?: string | number | null, a2a_enabled?: boolean | number | string | null, id?: string | number | null, user_id?: string | number | null, folder_id?: string | number | null, version_token?: string | number | null }[] | null, total?: number | string | null, page?: number | string | null, size?: number | string | null, pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.projects.import",
+      "shortPath": "projects.import",
+      "description": "Makes a new project from a file of projects.export, with its flows and their code. A file with a flow that is public or offered to MCP clients, agents or webhooks is refused without keep_sharing. Flows keep their ids, so those that are on the server already are refused. Keys and passwords have to be added in Langflow.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A project file from projects.export, by link or in base64. Its JSON form, with folder_name and flows, also goes in as a file"
+          },
+          {
+            "key": "keep_sharing",
+            "optional": true,
+            "type": "boolean",
+            "description": "true lets flows of the file be public at once, or tools for MCP clients, agents for others and open to webhooks, as the file says. They can then run at your cost"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | number | null, description?: string | number | null, is_component?: boolean | number | string | null, updated_at?: string | number | null, webhook?: boolean | number | string | null, locked?: boolean | number | string | null, mcp_enabled?: boolean | number | string | null, action_name?: string | number | null, action_description?: string | number | null, access_type?: string | number | null, flow_type?: string | number | null, a2a_enabled?: boolean | number | string | null, id?: string | number | null, user_id?: string | number | null, folder_id?: string | number | null, version_token?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "langflow.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Lists projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | number | null, description?: string | number | null, id?: string | number | null, owner_username?: string | number | null, is_owner?: boolean | number | string | null }[]"
+      }
+    },
+    {
+      "path": "langflow.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Renames a project or changes its description. The address its MCP clients use follows the name. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, from projects.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name, which none of your projects has"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty text clears it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.runs.get",
+      "shortPath": "runs.get",
+      "description": "Gives the state of a run from runs.start, and its answer when it is done. A failed run comes back with status failed and the reason.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "Run, from runs.start"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "globals",
+            "optional": true,
+            "type": "Record<string, string | number> | null"
+          },
+          {
+            "key": "outputs",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "human_request",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.runs.listPending",
+      "shortPath": "runs.listPending",
+      "description": "Lists runs of a flow that wait for a person to decide something.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ job_id?: string | number | null, flow_id?: string | number | null, created_at?: string | number | null, request_id?: string | number | null, kind?: string | number | null, prompt?: string | number | null, options?: { action_id?: string | number | null, label?: string | number | null }[] | null, allowed_decisions?: (string | number)[] | null }[]"
+      }
+    },
+    {
+      "path": "langflow.api.runs.resume",
+      "shortPath": "runs.resume",
+      "description": "Answers the question a run waits for, and the run goes on with whatever it does next.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Run, from runs.start"
+          },
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "The question, from runs.listPending"
+          },
+          {
+            "key": "action_id",
+            "optional": false,
+            "type": "string",
+            "description": "The answer, one of allowed_decisions of the question"
+          },
+          {
+            "key": "args",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Only for the answer edit: what the tool gets, in place of what the agent had chosen"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Only for the answers reject and respond: words for the agent"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.runs.run",
+      "shortPath": "runs.run",
+      "description": "Runs a flow and waits for its answer. The flow can call models that cost money, run code on the server, send messages and change things elsewhere. Use runs.start for one that takes longer than two minutes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "input_value",
+            "optional": false,
+            "type": "string",
+            "description": "What to say to the flow"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string",
+            "description": "Chat this belongs to. Any text you choose. Runs with the same one share their memory. Left out, all runs of the flow share one chat"
+          },
+          {
+            "key": "tweaks",
+            "optional": true,
+            "type": "Record<string, Record<string, JsonValue>>",
+            "description": "Settings for this run only: component id, then setting and value. flows.get shows the ids and settings. A name the flow does not have is refused, and so are keys, global variables, code and MCP servers. A new address for a model or service gets the key stored beside it"
+          },
+          {
+            "key": "output_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Components whose output you want as the answer, by id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "outputs",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "has_errors",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.runs.start",
+      "shortPath": "runs.start",
+      "description": "Starts a flow and comes back at once with the id of the run, for runs.get. The flow can call models that cost money, run code on the server, send messages and change things elsewhere.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "input_value",
+            "optional": false,
+            "type": "string",
+            "description": "What to say to the flow"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string",
+            "description": "Chat this belongs to. Any text you choose. Runs with the same one share their memory. Left out, all runs of the flow share one chat"
+          },
+          {
+            "key": "tweaks",
+            "optional": true,
+            "type": "Record<string, Record<string, JsonValue>>",
+            "description": "Settings for this run only: component id, then setting and value. flows.get shows the ids and settings. A name the flow does not have is refused, and so are keys, global variables, code and MCP servers. A new address for a model or service gets the key stored beside it"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "string[]",
+            "description": "Files to add, by the path that files.upload and files.list give"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Any text you choose. A second start with the same one gives the first run back"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.runs.stop",
+      "shortPath": "runs.stop",
+      "description": "Stops a run. What it did until then stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "Run, from runs.start"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.server.getVersion",
+      "shortPath": "server.getVersion",
+      "description": "Gives the version of the Langflow server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "main_version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "package",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.sessions.delete",
+      "shortPath": "sessions.delete",
+      "description": "Deletes a whole chat for good, in every flow of yours that has it, and what memory bases kept from it. A session that is not there is no error.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Only this chat, from sessions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "langflow.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "Lists the chats of your flows by their session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, the newest 100. offset leads on"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Records to leave out at the start"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number)[]"
+      }
+    },
+    {
+      "path": "langflow.api.sessions.rename",
+      "shortPath": "sessions.rename",
+      "description": "Gives a chat another session. When there is a chat with it already, the two become one and cannot be parted again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "old_session_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Chat, from sessions.list"
+          },
+          {
+            "key": "new_session_id",
+            "optional": false,
+            "type": "string",
+            "description": "Its new session"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, flow_id?: string | number | null, timestamp?: string | number | null, sender?: string | number | null, sender_name?: string | number | null, session_id?: string | number | null, context_id?: string | number | null, text?: string | number | null, files?: JsonValue | null, edit?: boolean | number | string | null, properties?: Record<string, JsonValue> | null, category?: string | number | null, content_blocks?: JsonValue | null, session_metadata?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "langflow.api.traces.delete",
+      "shortPath": "traces.delete",
+      "description": "Deletes the record of one run.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Run, from traces.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "langflow.api.traces.deleteAll",
+      "shortPath": "traces.deleteAll",
+      "description": "Deletes the records of all runs of a flow.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "langflow.api.traces.get",
+      "shortPath": "traces.get",
+      "description": "Gives one run with every step, its time, tokens and errors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Run, from traces.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "totalLatencyMs",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalTokens",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sessionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "spans",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null, status?: string | number | null, startTime?: string | number | null, endTime?: string | number | null, latencyMs?: number | string | null, inputs?: Record<string, JsonValue> | null, outputs?: Record<string, JsonValue> | null, children?: JsonValue[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.traces.list",
+      "shortPath": "traces.list",
+      "description": "Lists runs of your flows with state, time and tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this chat, from sessions.list"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "unset | ok | error",
+            "description": "Only runs that ended this way. unset is still running"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Only runs with this text in the name or session"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only runs that began at this time or later"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only runs that began before this time"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to give, from 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traces",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, status?: string | number | null, startTime?: string | number | null, totalLatencyMs?: number | string | null, totalTokens?: number | string | null, flowId?: string | number | null, sessionId?: string | number | null, input?: Record<string, JsonValue> | null, output?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.triggers.createSchedule",
+      "shortPath": "triggers.createSchedule",
+      "description": "Runs a flow at fixed times from now on, each time with everything the flow does and costs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{ cron?: string, interval_minutes?: number, run_at?: string, timezone: string, catchup_policy?: coalesce | skip }",
+            "description": "When to run. Give one of cron, interval_minutes and run_at"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "paused | active",
+            "description": "active starts right away, paused waits for triggers.enable"
+          },
+          {
+            "key": "max_attempts",
+            "optional": true,
+            "type": "number",
+            "description": "Tries for one run before it counts as failed. Left out, 5"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "binding_target",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "session_policy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "concurrency_limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "max_attempts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "allowed_actions",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "blocked_actions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.triggers.delete",
+      "shortPath": "triggers.delete",
+      "description": "Deletes a trigger with its events.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Trigger, from triggers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "langflow.api.triggers.disable",
+      "shortPath": "triggers.disable",
+      "description": "Turns a trigger off. The flow no longer runs by itself until triggers.enable.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Trigger, from triggers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "binding_target",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "session_policy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "concurrency_limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "max_attempts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_fire_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_fired_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "allowed_actions",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "blocked_actions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.triggers.enable",
+      "shortPath": "triggers.enable",
+      "description": "Turns a trigger on. From then on it runs its flow.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Trigger, from triggers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "binding_target",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "session_policy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "concurrency_limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "max_attempts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_fire_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "allowed_actions",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "blocked_actions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.triggers.get",
+      "shortPath": "triggers.get",
+      "description": "Gives one trigger with its times, state and last error.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Trigger, from triggers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "binding_target",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "session_policy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "concurrency_limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "max_attempts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "allowed_actions",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "blocked_actions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.triggers.list",
+      "shortPath": "triggers.list",
+      "description": "Lists what starts your flows: schedules, webhooks and events of other apps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string",
+            "description": "Flow, from flows.list"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "pending | active | paused | expired | needs_reconnect | error | dead",
+            "description": "Only triggers in this state"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Records to leave out at the start"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, flow_id?: string | number | null, user_id?: string | number | null, name?: string | number | null, kind?: string | number | null, config?: Record<string, JsonValue> | null, state?: string | number | null, binding_target?: string | number | null, session_policy?: string | number | null, concurrency_limit?: number | string | null, max_attempts?: number | string | null, created_at?: string | number | null, updated_at?: string | number | null, allowed_actions?: (string | number)[] | null, blocked_actions?: Record<string, JsonValue> | null, flow_name?: string | number | null, next_fire_at?: string | number | null, last_fired_at?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "langflow.api.triggers.listEvents",
+      "shortPath": "triggers.listEvents",
+      "description": "Lists the times a trigger fired, with the result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Trigger, from triggers.list"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Records to leave out at the start"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "failed | skipped | replays | tests",
+            "description": "Only failed or skipped events, only replays, or only tests"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, trigger_id?: string | number | null, dedupe_key?: string | number | null, state?: string | number | null, attempt?: number | string | null, available_at?: string | number | null, payload?: Record<string, JsonValue> | null, created_at?: string | number | null, updated_at?: string | number | null, session_id?: string | number | null, job_id?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "langflow.api.triggers.replay",
+      "shortPath": "triggers.replay",
+      "description": "Runs the flow again for an earlier event, with everything it does and costs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Trigger, from triggers.list"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Event to run again, from triggers.listEvents"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trigger_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dedupe_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "attempt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "available_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "replay_of_event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.triggers.test",
+      "shortPath": "triggers.test",
+      "description": "Fires a trigger once as a test, even one that is turned off. The flow really runs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Trigger, from triggers.list"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Data to hand to the flow, as the real event would"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trigger_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dedupe_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "attempt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "available_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.triggers.updateSchedule",
+      "shortPath": "triggers.updateSchedule",
+      "description": "Changes the name, times or tries of a schedule. Another kind of trigger is refused. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Trigger, from triggers.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ cron?: string, interval_minutes?: number, run_at?: string, timezone: string, catchup_policy?: coalesce | skip }",
+            "description": "New times, in place of the old ones. Give one of cron, interval_minutes and run_at"
+          },
+          {
+            "key": "max_attempts",
+            "optional": true,
+            "type": "number",
+            "description": "Tries for one run before it counts as failed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "binding_target",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "session_policy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "concurrency_limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "max_attempts",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "allowed_actions",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "blocked_actions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.users.create",
+      "shortPath": "users.create",
+      "description": "Adds a person who can sign in with a password you choose. Whether they are active at once depends on the server.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Name to sign in with, which nobody else has"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "First password, which you choose. No reply shows it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "is_superuser",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "create_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Deletes a person for good, with everything they have: flows, files, chats and keys. It goes on in the background after the reply.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Person, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.users.get",
+      "shortPath": "users.get",
+      "description": "Gives one person. Needs the key of an administrator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Person, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "is_superuser",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "create_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.users.list",
+      "shortPath": "users.list",
+      "description": "Lists the people on the server. Needs the key of an administrator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Records to leave out at the start"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, 10"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id?: string | number | null, username?: string | number | null, is_active?: boolean | number | string | null, is_superuser?: boolean | number | string | null, create_at?: string | number | null, updated_at?: string | number | null }[]"
+          },
+          {
+            "key": "deletion_requests",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.users.setSuperuser",
+      "shortPath": "users.setSuperuser",
+      "description": "Gives a person control over the whole server, or takes it away.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Person, from users.list"
+          },
+          {
+            "key": "is_superuser",
+            "optional": false,
+            "type": "boolean",
+            "description": "true gives control over the whole server, false takes it away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "is_superuser",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "create_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "langflow.api.users.update",
+      "shortPath": "users.update",
+      "description": "Changes the sign-in name of a person or locks them out. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Person, from users.list"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "New name to sign in with, which nobody else has"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean",
+            "description": "false locks the person out and stops their keys, true lets them in"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "is_superuser",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "create_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,154 @@
+---
+title: "AgentMail API: Accounts"
+sidebarTitle: "Accounts"
+description: "AgentMail API reference for Accounts: 3 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`accounts.get`
+
+Get one account an inbox holds at an outside app (AgentID sign-in).
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.accounts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `account_id` | `string` | Yes | ID of account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | ID of account. |
+| `app_id` | `string \| null` | No | ID of app. |
+| `app_name` | `string \| null` | No | Display name of app. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `pod_id` | `string \| null` | No | ID of pod. |
+| `organization_id` | `string \| null` | No | ID of organization. |
+| `first_signed_in_at` | `string \| null` | No | Time of first sign-in at app. |
+| `last_signed_in_at` | `string \| null` | No | Time of most recent sign-in at app. |
+| `sign_in_count` | `number \| null` | No | Number of sign-ins at app. |
+| `status` | `disabled \| string \| null` | No | Present only while the account is disabled. Absent means the inbox may sign in. |
+| `disabled_at` | `string \| null` | No | Time at which the account was disabled. Present only while `status` is `disabled`. |
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List the accounts inboxes hold at outside apps (AgentID sign-ins).
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `ascending` | `boolean` | No | Sort in ascending temporal order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+(
+  {
+    account_id?: string | null,
+    app_id?: string | null,
+    app_name?: string | null,
+    inbox_id?: string | null,
+    pod_id?: string | null,
+    organization_id?: string | null,
+    first_signed_in_at?: string | null,
+    last_signed_in_at?: string | null,
+    sign_in_count?: number | null,
+    status?: disabled | string | null,
+    disabled_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Disable or re-enable an inbox's sign-in at an outside app.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.accounts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | ID of account. |
+| `status` | `enabled \| disabled` | No | Status to set. `disabled` stops the inbox from signing in at the app; `enabled` re-enables it. An enabled account reads back with no `status`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | ID of account. |
+| `app_id` | `string \| null` | No | ID of app. |
+| `app_name` | `string \| null` | No | Display name of app. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `pod_id` | `string \| null` | No | ID of pod. |
+| `organization_id` | `string \| null` | No | ID of organization. |
+| `first_signed_in_at` | `string \| null` | No | Time of first sign-in at app. |
+| `last_signed_in_at` | `string \| null` | No | Time of most recent sign-in at app. |
+| `sign_in_count` | `number \| null` | No | Number of sign-ins at app. |
+| `status` | `disabled \| string \| null` | No | Present only while the account is disabled. Absent means the inbox may sign in. |
+| `disabled_at` | `string \| null` | No | Time at which the account was disabled. Present only while `status` is `disabled`. |
+
+
+
+---
+

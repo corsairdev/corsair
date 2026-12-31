@@ -37,9 +37,13 @@ export type ExpensifyPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof expensifyEndpointsNested>;
 };
 
-/** Store the credential pair or OAuth token together as an encrypted key. */
+/**
+ * `api_key` holds the partner user secret, `partner_user_id` the ID that goes
+ * with it. A connection saved before the two had their own fields holds both,
+ * or an OAuth token, as JSON in `api_key`.
+ */
 export const expensifyAuthConfig = {
-	api_key: {},
+	api_key: { account: ['partner_user_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type ExpensifyContext = CorsairPluginContext<
@@ -133,7 +137,20 @@ export function expensify<const T extends ExpensifyPluginOptions>(
 		keyBuilder: async (ctx: ExpensifyKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			const saved = await tryGetStoredKey(async () => ctx.keys?.get_api_key());
-			if (saved) return JSON.stringify(decodeCredential(saved));
+			if (saved?.trimStart().startsWith('{'))
+				return JSON.stringify(decodeCredential(saved));
+			if (saved) {
+				const savedID = await tryGetStoredKey(async () =>
+					ctx.keys?.get_partner_user_id(),
+				);
+				// Never complete a saved secret with the ID from the options: they
+				// belong to different accounts.
+				if (!savedID) throw new AuthMissingError('expensify', 'api_key');
+				return JSON.stringify({
+					partnerUserID: savedID,
+					partnerUserSecret: saved,
+				});
+			}
 			if (ctx.tenantId !== 'default')
 				throw new AuthMissingError('expensify', 'api_key');
 			const { authToken, partnerUserID, partnerUserSecret } = options;

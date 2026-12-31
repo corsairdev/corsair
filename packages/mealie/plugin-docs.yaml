@@ -1,0 +1,537 @@
+displayName: Mealie
+domain: mealie.io
+description: 'Keep the recipes, meal plan and shopping lists of your own Mealie server: find what to cook, import
+  recipes from web pages, plan the week, turn recipes into a shopping list, and keep foods, units, tags and cookbooks
+  tidy.'
+category: home
+readmeAuthLine: In Mealie, open your profile, choose API Tokens (under Advanced features, which you may have to
+  switch on in your user settings), and make a token for Corsair. The server address is the one you open Mealie
+  at, such as https://mealie.example.org. Corsair has to reach your own server over HTTPS, with a certificate it
+  can check. For Corsair Cloud, that means from the internet, so a server at home or inside a company network needs
+  an address there, for example through a tunnel or an HTTPS proxy.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://mealie.example.org
+    api_key:
+      required: true
+      label: API token
+      placeholder: From your profile > API Tokens
+  check:
+    op: users.getMe
+overviewNote: 'In Mealie, open your profile, choose API Tokens (under Advanced features, which you may have to switch
+  on in your user settings), and make a token for Corsair. The server address is the one you open Mealie at, such
+  as https://mealie.example.org. Corsair has to reach your own server over HTTPS, with a certificate it can check.
+  For Corsair Cloud, that means from the internet, so a server at home or inside a company network needs an address
+  there, for example through a tunnel or an HTTPS proxy.
+
+
+  Made for Mealie 3.33 and later. The token can do what its user can. Changing a shopping item, a cookbook, a meal
+  plan entry and the like reads the record first and sends it back whole, so a change someone else makes at that
+  very moment can be undone. Importing from an address makes the Mealie server open that address itself. Signing
+  in, passwords, tokens, invitations, webhooks, notifications, calendar links, AI providers and server administration
+  are left out, and so are the free extra fields other programs keep with recipes and foods.
+
+
+  [Mealie API reference](https://docs.mealie.io/)'
+examples:
+  read:
+    path: mealPlans.list
+    title: See what is planned this week
+    args:
+      start_date: '2027-01-04'
+      end_date: '2027-01-10'
+  write:
+    path: shoppingItems.create
+    title: Put something on the shopping list
+    args:
+      shoppingListId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      items:
+      - note: Oat milk
+        quantity: 2
+apiExamples:
+  server.getInfo:
+    args: {}
+  users.getMe:
+    args: {}
+  ratings.list:
+    args: {}
+  ratings.get:
+    args:
+      recipeId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  favorites.list:
+    args: {}
+  ratings.set:
+    args:
+      recipe: pancakes
+      rating: 4.5
+  favorites.add:
+    args:
+      recipe: pancakes
+  favorites.remove:
+    args:
+      recipe: pancakes
+  cookbooks.list:
+    args: {}
+  cookbooks.create:
+    args:
+      name: Quick dinners
+      queryFilterString: tags.name = "Quick"
+  cookbooks.get:
+    args:
+      cookbookId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  cookbooks.update:
+    args:
+      cookbookId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      description: Ready in half an hour
+  cookbooks.setPublic:
+    args:
+      cookbookId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      public: false
+  cookbooks.delete:
+    args:
+      cookbookId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  cookbooks.exportPdf:
+    args:
+      cookbookId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  household.get:
+    args: {}
+  recipes.getLastMade:
+    args:
+      recipe: pancakes
+  household.listMembers:
+    args: {}
+  household.getPreferences:
+    args: {}
+  household.updatePreferences:
+    args:
+      firstDayOfWeek: 1
+  household.getStatistics:
+    args: {}
+  shoppingLists.list:
+    args: {}
+  shoppingLists.create:
+    args:
+      name: Week 2
+  shoppingLists.get:
+    args:
+      shoppingListId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  shoppingLists.rename:
+    args:
+      shoppingListId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      name: Example list
+  shoppingLists.delete:
+    args:
+      shoppingListId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  shoppingLists.addRecipes:
+    args:
+      shoppingListId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      recipes:
+      - recipeId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+        recipeIncrementQuantity: 2
+  shoppingLists.removeRecipe:
+    args:
+      shoppingListId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      recipeId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  shoppingItems.list:
+    args:
+      shoppingListId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  shoppingItems.setChecked:
+    args:
+      ids:
+      - 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      checked: true
+  shoppingItems.delete:
+    args:
+      ids:
+      - 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  shoppingItems.create:
+    args:
+      shoppingListId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      items:
+      - note: Oat milk
+        quantity: 2
+  shoppingItems.get:
+    args:
+      itemId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  shoppingItems.update:
+    args:
+      itemId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      note: Oat milk
+  mealPlanRules.list:
+    args: {}
+  mealPlanRules.create:
+    args:
+      day: friday
+      entryType: dinner
+      queryFilterString: tags.name = "Quick"
+  mealPlanRules.get:
+    args:
+      ruleId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  mealPlanRules.update:
+    args:
+      ruleId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      day: friday
+  mealPlanRules.delete:
+    args:
+      ruleId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  mealPlans.list:
+    args: {}
+  mealPlans.create:
+    args:
+      date: '2027-01-08'
+      entryType: dinner
+      recipeId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  mealPlans.listToday:
+    args: {}
+  mealPlans.createRandom:
+    args:
+      date: '2027-01-08'
+      entryType: dinner
+  mealPlans.reorder:
+    args:
+      date: '2027-01-08'
+      entryIds:
+      - 900012
+      - 900009
+  mealPlans.get:
+    args:
+      entryId: 12
+  mealPlans.update:
+    args:
+      entryId: 900012
+      date: '2027-01-08'
+  mealPlans.delete:
+    args:
+      entryId: 900012
+  group.listHouseholds:
+    args: {}
+  group.get:
+    args: {}
+  group.listMembers:
+    args: {}
+  group.getStorage:
+    args: {}
+  reports.list:
+    args: {}
+  reports.get:
+    args:
+      reportId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  reports.delete:
+    args:
+      reportId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  labels.list:
+    args: {}
+  labels.create:
+    args:
+      name: Bakery
+  labels.listUnused:
+    args: {}
+  labels.merge:
+    args:
+      fromId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      toId: c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34
+  labels.get:
+    args:
+      labelId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  labels.update:
+    args:
+      labelId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      color: '#7B9E3F'
+  labels.delete:
+    args:
+      labelId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  recipes.exportPdf:
+    args:
+      recipe: pancakes
+  recipes.previewUrl:
+    args:
+      url: https://example.org/recipes/pancakes
+  recipes.createFromData:
+    args:
+      name: Pancakes
+      recipeIngredient:
+      - 250 g flour
+      - 2 eggs
+      - 500 ml milk
+      recipeInstructions:
+      - Mix everything.
+      - Fry thin pancakes.
+  recipes.createFromUrl:
+    args:
+      url: https://example.org/recipes/pancakes
+  recipes.createFromUrls:
+    args:
+      urls:
+      - https://example.org/recipes/pancakes
+      - https://example.org/recipes/apple-pie
+  recipes.list:
+    args: {}
+  recipes.create:
+    args:
+      name: Pancakes
+  recipes.suggest:
+    args:
+      foods:
+      - 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  recipes.get:
+    args:
+      recipe: pancakes
+  recipes.update:
+    args:
+      recipe: pancakes
+      description: Thin ones, for four
+  recipes.setIngredients:
+    args:
+      recipe: pancakes
+      ingredients:
+      - quantity: 250
+        unitId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+        foodId: c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34
+        note: sifted
+      - note: a pinch of salt
+  recipes.setInstructions:
+    args:
+      recipe: pancakes
+      instructions:
+      - text: Mix the flour with the milk.
+      - text: Fry in a little butter.
+        durationSeconds: 600
+  recipes.setNotes:
+    args:
+      recipe: pancakes
+      notes:
+      - title: Tip
+        text: Let the batter rest.
+  recipes.setOrganizers:
+    args:
+      recipe: pancakes
+      categoryIds:
+      - 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  recipes.setSettings:
+    args:
+      recipe: pancakes
+      showNutrition: true
+  recipes.delete:
+    args:
+      recipe: pancakes
+  recipes.duplicate:
+    args:
+      recipe: pancakes
+      name: Pancakes with apple
+  recipes.setLastMade:
+    args:
+      recipe: pancakes
+      timestamp: '2027-01-08T18:30:00Z'
+  recipes.setImageFromUrl:
+    args:
+      recipe: pancakes
+      url: https://example.org/pancakes.jpg
+  recipes.uploadImage:
+    args:
+      recipe: pancakes
+      image:
+        base64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOonmcPAALwAVlPd+gmAAAAAElFTkSuQmCC
+        filename: soup.png
+        contentType: image/png
+  recipes.deleteImage:
+    args:
+      recipe: pancakes
+  recipes.addAsset:
+    args:
+      recipe: pancakes
+      name: Original recipe
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  recipes.addAssetFromUrl:
+    args:
+      recipe: pancakes
+      url: https://example.org/pancakes.pdf
+  comments.listForRecipe:
+    args:
+      recipe: pancakes
+  recipes.addTags:
+    args:
+      recipes:
+      - pancakes
+      - apple-pie
+      tagIds:
+      - 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  recipes.addCategories:
+    args:
+      recipes:
+      - pancakes
+      - apple-pie
+      categoryIds:
+      - 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  recipes.deleteMany:
+    args:
+      recipes:
+      - pancakes
+      - apple-pie
+  timeline.list:
+    args: {}
+  timeline.create:
+    args:
+      recipeId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      subject: Cooked for the birthday
+  timeline.get:
+    args:
+      eventId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  timeline.update:
+    args:
+      eventId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      subject: Cooked for the party
+  timeline.delete:
+    args:
+      eventId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  categories.list:
+    args: {}
+  categories.create:
+    args:
+      name: Breakfast
+  categories.listUnused:
+    args: {}
+  categories.merge:
+    args:
+      fromId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      toId: c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34
+  categories.get:
+    args:
+      categoryId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  categories.rename:
+    args:
+      categoryId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      name: Example category
+  categories.delete:
+    args:
+      categoryId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  tags.list:
+    args: {}
+  tags.create:
+    args:
+      name: Quick
+  tags.listUnused:
+    args: {}
+  tags.merge:
+    args:
+      fromId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      toId: c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34
+  tags.get:
+    args:
+      tagId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  tags.rename:
+    args:
+      tagId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      name: Example tag
+  tags.delete:
+    args:
+      tagId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  tools.list:
+    args: {}
+  tools.create:
+    args:
+      name: Blender
+  tools.listUnused:
+    args: {}
+  tools.merge:
+    args:
+      fromId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      toId: c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34
+  tools.get:
+    args:
+      toolId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  tools.update:
+    args:
+      toolId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      householdsWithTool:
+      - family
+  tools.delete:
+    args:
+      toolId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  shareLinks.list:
+    args: {}
+  shareLinks.create:
+    args:
+      recipeId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      expiresAt: '2027-02-01T00:00:00Z'
+  shareLinks.get:
+    args:
+      shareId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  shareLinks.delete:
+    args:
+      shareId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  comments.list:
+    args: {}
+  comments.create:
+    args:
+      recipeId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      text: Works with oat milk too.
+  comments.get:
+    args:
+      commentId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  comments.update:
+    args:
+      commentId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      text: Works with oat and soy milk.
+  comments.delete:
+    args:
+      commentId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  ingredients.parse:
+    args:
+      ingredients:
+      - 2 cups flour, sifted
+      - 1 pinch of salt
+  foods.list:
+    args: {}
+  foods.create:
+    args:
+      name: flour
+  foods.listUnused:
+    args: {}
+  foods.merge:
+    args:
+      fromFood: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      toFood: c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34
+  foods.get:
+    args:
+      foodId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  foods.update:
+    args:
+      foodId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      description: Plain wheat flour
+  foods.delete:
+    args:
+      foodId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  units.list:
+    args: {}
+  units.create:
+    args:
+      name: tablespoon
+  units.merge:
+    args:
+      fromUnit: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      toUnit: c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34
+  units.get:
+    args:
+      unitId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  units.update:
+    args:
+      unitId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      description: A level spoon
+  units.delete:
+    args:
+      unitId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+  recipes.getImage:
+    args:
+      recipeId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      file: min-original.webp
+  recipes.getAsset:
+    args:
+      recipeId: 5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10
+      file: original-recipe.pdf

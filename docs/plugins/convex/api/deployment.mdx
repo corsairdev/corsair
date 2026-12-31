@@ -1,0 +1,457 @@
+---
+title: "Convex API: Deployment"
+sidebarTitle: "Deployment"
+description: "Convex API reference for Deployment: 10 `convex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Convex API reference](/plugins/convex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## executeQueryBatch
+
+`deployment.executeQueryBatch`
+
+Execute a batch of Convex queries against a deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployment.executeQueryBatch({
+	subdomain: 'happy-otter-123',
+	queries: [{
+		path: 'messages:list',
+		args: { channel: 'general' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+| `queries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  path: string,
+  args: Record<string, JsonValue>,
+  format?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    status: success,
+    value: JsonValue,
+    logLines?: string[]
+  } | {
+    status: error,
+    errorMessage: string,
+    errorData?: JsonValue,
+    logLines?: string[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCanonicalUrls
+
+`deployment.getCanonicalUrls`
+
+Get the addresses a deployment uses for itself
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployment.getCanonicalUrls({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `convexCloudUrl` | `string` | Yes | — |
+| `convexSiteUrl` | `string` | Yes | — |
+
+
+
+---
+
+## getCurrentUsage
+
+`deployment.getCurrentUsage`
+
+Get a deployment's usage for today and this month, per metric
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployment.getCurrentUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object` | Yes | — |
+| `seedStatus` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+Record<string, {
+  unit: string,
+  usage: {
+    current_day: number,
+    current_month: number
+  }
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInfo
+
+`deployment.getInfo`
+
+Get a deployment's project, team and type
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployment.getInfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  teamId: number,
+  projectId: number,
+  projectName?: string | null,
+  projectSlug?: string | null,
+  id: number,
+  deploymentType: string,
+  reference?: string | null,
+  kind: cloud
+} | {
+  kind: selfHosted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getQueryTimestamp
+
+`deployment.getQueryTimestamp`
+
+Get the current query timestamp for a Convex deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployment.getQueryTimestamp({ subdomain: 'happy-otter-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ts` | `string` | Yes | — |
+
+
+
+---
+
+## listAuditLogEvents
+
+`deployment.listAuditLogEvents`
+
+List who changed what in a deployment since a time. Needs a paid Convex plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployment.listAuditLogEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+| `from` | `number` | Yes | Only return events on or after this time, in milliseconds since epoch |
+| `limit` | `number \| null` | No | Maximum number of events to return (defaults to 15, capped at 100) |
+| `cursor` | `string \| null` | No | Cursor from a previous response to fetch the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  actor: {
+    kind: system
+  } | {
+    member_id: number,
+    kind: member
+  } | {
+    member_id?: number | null,
+    token_id: number,
+    client_id?: string | null,
+    kind: token
+  },
+  action: string,
+  createTime: number,
+  metadata: JsonValue,
+  clientIp?: string | null,
+  clientUserAgent?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogStreams
+
+`deployment.listLogStreams`
+
+List log streams configured for a Convex deployment. Convex replaced this call with integrations.list
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployment.listLogStreams({ subdomain: 'happy-otter-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  logStreamType: datadog | webhook | axiom | sentry | postHogLogs | postHogErrorTracking | s3Export,
+  status: {
+    type: pending | restarting | failed | active | deleting,
+    reason?: string
+  },
+  topics?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pause
+
+`deployment.pause`
+
+Stop a deployment. Its functions return errors until deployment.unpause. No data is deleted
+
+**Risk:** `destructive`
+
+```ts
+await corsair.convex.api.deployment.pause({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## unpause
+
+`deployment.unpause`
+
+Start a paused deployment again. Scheduled jobs that waited run now
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.deployment.unpause({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateCanonicalUrl
+
+`deployment.updateCanonicalUrl`
+
+Set or clear the address a deployment uses for itself
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.deployment.updateCanonicalUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+| `requestDestination` | `convexCloud \| convexSite` | Yes | Whether to update the canonical URL for convex.cloud or convex.site |
+| `url` | `string \| null` | No | The new canonical URL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

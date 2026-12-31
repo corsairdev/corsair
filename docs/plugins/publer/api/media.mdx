@@ -1,0 +1,585 @@
+---
+title: "Publer API: Media"
+sidebarTitle: "Media"
+description: "Publer API reference for Media: 10 `publer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Publer API reference](/plugins/publer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFolder
+
+`media.createFolder`
+
+Create a folder in the media library.
+
+**Risk:** `write`
+
+```ts
+await corsair.publer.api.media.createFolder({
+	body: { name: 'Campaigns' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  parent_folder_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_folder_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`media.get`
+
+Get one media item and the networks it fits.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.media.get({ id: '6810dec617eae6d55d7a5e5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the media item |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `caption` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `favorite` | `boolean \| null` | No | — |
+| `in_library` | `boolean \| null` | No | — |
+| `width` | `number \| string \| null` | No | — |
+| `height` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `thumbnails` | `object[] \| null` | No | — |
+| `validity` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thumbnails full type">
+
+```text
+{
+  id?: string | number | null,
+  small?: string | null,
+  real?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFromUrl
+
+`media.importFromUrl`
+
+Import files from public links to use in posts. Runs in the background: check jobs.get with the returned job_id. The job result holds the media IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.publer.api.media.importFromUrl({
+	body: {
+		media: [{ url: 'https://example.com/photo.jpg', name: 'photo.jpg' }],
+		type: 'single',
+		in_library: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  media: {
+    url: string,
+    name: string,
+    caption?: string,
+    source?: string
+  }[],
+  type: single | bulk,
+  in_library?: boolean,
+  folder_id?: string,
+  direct_upload?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`media.list`
+
+List the media library, 20 items a page. Only items saved to the library are here. Without folder_id you get the items that are in no folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.media.list({
+	page: 0,
+	types: ['photo'],
+	used: [true, false],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Specific media IDs to retrieve. If provided, pagination and other filters are ignored |
+| `page` | `number` | No | Page number for pagination (0-based) |
+| `types` | `(photo \| video \| gif)[]` | No | Filter by media types. Defaults to ["photo","video","gif"]. |
+| `used` | `boolean[]` | No | Filter by used status. Defaults to [true,false]. |
+| `source` | `(canva \| vista \| postnitro \| contentdrips \| openai \| favorites)[]` | No | Filter by source |
+| `search` | `string` | No | Search term to filter media by name or caption |
+| `folder_id` | `string \| number` | No | Restrict results to one folder. Omit for items not filed in any folder. |
+| `labels` | `string[]` | No | Filter by label IDs |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  name?: string | null,
+  caption?: string | null,
+  path?: string | null,
+  thumbnails?: {
+    id?: string | number | null,
+    small?: string | null,
+    real?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  favorite?: boolean | null,
+  in_library?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFolders
+
+`media.listFolders`
+
+List the folders of the media library, or the folders inside one.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.media.listFolders({ parent_folder_id: '665f1a2b3c4d5e6f7a8b9c0d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_folder_id` | `string \| number` | No | Return the direct children of this folder. Omit to return root-level folders. |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[]` | Yes | — |
+| `previous_folders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  parent_folder_id?: string | number | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="previous_folders full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveToFolder
+
+`media.moveToFolder`
+
+Move media items into a folder, or out of all folders if you leave out the folder ID. The reply lists what was moved: items you may not change are skipped.
+
+**Risk:** `write`
+
+```ts
+await corsair.publer.api.media.moveToFolder({
+	id: '665f1a2b3c4d5e6f7a8b9c0d',
+	media_ids: ['6810dec617eae6d55d7a5e5b'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Destination folder ID. Pass a non-ID value (or omit) to move items to the library root. |
+| `media_ids` | `string[]` | Yes | IDs of the media items to move |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_ids` | `(string \| null)[] \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## removeFolder
+
+`media.removeFolder`
+
+Delete an empty folder of the media library.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.publer.api.media.removeFolder({ id: '665f1a2b3c4d5e6f7a8b9c0d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the folder |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`media.update`
+
+Change the name, caption, folder, labels or favorite mark of a media item. A labels list replaces the old one.
+
+**Risk:** `write`
+
+```ts
+await corsair.publer.api.media.update({
+	id: '6810dec617eae6d55d7a5e5b',
+	body: {
+		media: { name: 'Spring hero', favorite: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the media item |
+| `body` | `object` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  media: {
+    name?: string,
+    caption?: string,
+    favorite?: boolean,
+    folder_id?: string | number,
+    labels?: {
+      id?: string | number,
+      name?: string,
+      color?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `caption` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `favorite` | `boolean \| null` | No | — |
+| `in_library` | `boolean \| null` | No | — |
+| `width` | `number \| string \| null` | No | — |
+| `height` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `thumbnails` | `object[] \| null` | No | — |
+| `validity` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thumbnails full type">
+
+```text
+{
+  id?: string | number | null,
+  small?: string | null,
+  real?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFolder
+
+`media.updateFolder`
+
+Rename a folder or move it into another one.
+
+**Risk:** `write`
+
+```ts
+await corsair.publer.api.media.updateFolder({
+	id: '665f1a2b3c4d5e6f7a8b9c0d',
+	body: { name: 'Campaigns 2027' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the folder |
+| `body` | `object` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  parent_folder_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_folder_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`media.upload`
+
+Upload a file to use in posts. Use the returned ID in the media list of a post.
+
+**Risk:** `write`
+
+```ts
+await corsair.publer.api.media.upload({
+	file: { base64: 'iVBORw0KGgo=', filename: 'product.png', contentType: 'image/png' },
+	in_library: true,
+	folder_id: '665f1a2b3c4d5e6f7a8b9c0d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | Photo, video, GIF or PDF, up to 200 MB. |
+| `in_library` | `boolean` | No | Also save it to the media library. It can be used in a post either way. |
+| `folder_id` | `string` | No | Library folder to save it in. Needs in_library. |
+| `direct_upload` | `boolean` | No | Wait for the final address of the file. This is slower. |
+| `source` | `string` | No | Where the file comes from. |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `path` | `string \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `validity` | `Record<string, JsonValue> \| null` | No | — |
+| `width` | `number \| string \| null` | No | — |
+| `height` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `caption` | `string \| null` | No | — |
+
+
+
+---
+

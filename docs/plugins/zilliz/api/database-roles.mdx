@@ -1,0 +1,358 @@
+---
+title: "Zilliz API: Database Roles"
+sidebarTitle: "Database Roles"
+description: "Zilliz API reference for Database Roles: 7 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`databaseRoles.create`
+
+Create an empty role in the cluster.
+
+**Risk:** `write`
+
+```ts
+await corsair.zilliz.api.databaseRoles.create({
+	body: { roleName: 'my_role' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roleName: string,
+  description?: string,
+  dbName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## get
+
+`databaseRoles.get`
+
+Get one role of the cluster with its privileges.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.databaseRoles.get({
+	body: { roleName: 'db_admin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roleName: string,
+  dbName?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object_type?: string | null,
+  privilege?: string | null,
+  object_name?: string | null,
+  grantor?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grant
+
+`databaseRoles.grant`
+
+Give a cluster role a privilege or privilege group on a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.databaseRoles.grant({
+	body: {
+		roleName: 'my_role',
+		privilege: 'Insert',
+		dbName: 'my_database',
+		collectionName: 'my_collection',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roleName: string,
+  privilege: string,
+  dbName?: string,
+  collectionName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## list
+
+`databaseRoles.list`
+
+List the roles of the connected cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.databaseRoles.list({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `(string \| null)[]` | Yes | — |
+
+
+
+---
+
+## remove
+
+`databaseRoles.remove`
+
+Delete a cluster role. force also deletes one that still has privileges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.databaseRoles.remove({
+	body: { roleName: 'admin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roleName: string,
+  dbName?: string,
+  force?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## revoke
+
+`databaseRoles.revoke`
+
+Take a privilege or privilege group from a cluster role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.databaseRoles.revoke({
+	body: {
+		roleName: 'my_role',
+		privilege: 'Insert',
+		dbName: 'my_database',
+		collectionName: 'my_collection',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roleName: string,
+  privilege: string,
+  dbName?: string,
+  collectionName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## update
+
+`databaseRoles.update`
+
+Change the description of a cluster role.
+
+**Risk:** `write`
+
+```ts
+await corsair.zilliz.api.databaseRoles.update({
+	body: { roleName: 'my_role', description: 'Grants read-only access to analytics collections.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roleName: string,
+  description?: string,
+  dbName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+

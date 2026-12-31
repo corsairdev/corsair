@@ -1,0 +1,856 @@
+{
+  "id": "wpforms",
+  "displayName": "WPForms",
+  "description": "Build WPForms forms on your WordPress site, change their fields and texts, and read the entries people send in.",
+  "npmPackageName": "@corsair-dev/wpforms",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "forms",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "site_url", "username"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "site_url": {
+        "required": true,
+        "label": "Site address",
+        "placeholder": "https://bakery.example.org"
+      },
+      "username": {
+        "required": true,
+        "label": "WordPress username",
+        "placeholder": "robin"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Application password",
+        "placeholder": "From Users > Profile > Application Passwords"
+      }
+    },
+    "check": {
+      "op": "forms.list",
+      "args": {
+        "limit": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "wpforms.api.entries.get",
+      "shortPath": "entries.get",
+      "description": "Gives one entry with its answers and the IP address it came from. Needs WPForms Pro.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the entry, from entries.list or entries.search"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves the answers out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "viewed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "starred",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, value?: JsonValue | null, type?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wpforms.api.entries.list",
+      "shortPath": "entries.list",
+      "description": "Lists the entries of a form, the completed ones unless status says otherwise. Needs WPForms Pro.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "partial | abandoned | spam | trash",
+            "description": "Entries that are unfinished, spam or in the trash. Left out, only completed ones"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "read | unread | starred",
+            "description": "Only these"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "boolean",
+            "description": "true gives the answers as well"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 100. Left out, 20"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ id?: string | number | null, form_id?: string | number | null, date?: string | number | null, modified?: string | number | null, status?: string | number | null, viewed?: boolean | number | string | null, starred?: boolean | number | string | null, ip_address?: string | number | null, fields?: { id?: string | number | null, name?: string | number | null, value?: JsonValue | null, type?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wpforms.api.entries.search",
+      "shortPath": "entries.search",
+      "description": "Finds entries in one form or in all of them, by words, by the answer to one field or by date. Needs WPForms Pro.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only entries of this form, from forms.list"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for in all answers"
+          },
+          {
+            "key": "field_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only look at the answer to this field, with field_value"
+          },
+          {
+            "key": "field_value",
+            "optional": true,
+            "type": "string",
+            "description": "The exact answer"
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "First day"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "Last day"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "partial | abandoned | spam | trash",
+            "description": "Entries that are unfinished, spam or in the trash. Left out, only completed ones"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "read | unread | starred",
+            "description": "Only these"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves the answers out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 100. Left out, 20"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of the page"
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "entry_id | date | status",
+            "description": "Left out, date"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "Left out, DESC: the newest first"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ id?: string | number | null, form_id?: string | number | null, date?: string | number | null, modified?: string | number | null, status?: string | number | null, viewed?: boolean | number | string | null, starred?: boolean | number | string | null, ip_address?: string | number | null, fields?: { id?: string | number | null, name?: string | number | null, value?: JsonValue | null, type?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wpforms.api.fields.add",
+      "shortPath": "fields.add",
+      "description": "Adds a field at the end of a form. If the form is on a page, visitors see the change at once. If the WordPress user may not save unfiltered HTML (site administrators in a multisite network, or sites that switch it off), WPForms removes the HTML from the whole form with each change. It also takes backslashes out of the whole form, as its form builder does.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Type of the field, from fields.listTypes"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "Name above the field. HTML is taken out"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text below the field"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it has to be filled in"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "small | medium | large",
+            "description": "Width"
+          },
+          {
+            "key": "label_hide",
+            "optional": true,
+            "type": "boolean",
+            "description": "true hides the label"
+          },
+          {
+            "key": "placeholder",
+            "optional": true,
+            "type": "string",
+            "description": "Text shown while a text, textarea, email, number or phone field is empty"
+          },
+          {
+            "key": "default_value",
+            "optional": true,
+            "type": "string",
+            "description": "What a text, textarea, email, number or phone field starts with. An email field takes an address or a smart tag such as {user_email}. Anything else is saved as empty there"
+          },
+          {
+            "key": "choices",
+            "optional": true,
+            "type": "{ label: string, value?: string }[]",
+            "description": "The choices of a select, radio or checkbox field, in order. Left out, WPForms puts in three samples such as First Choice. They cannot be read back here"
+          },
+          {
+            "key": "input_columns",
+            "optional": true,
+            "type": "2 | 3 | \"\" | inline",
+            "description": "Layout of radio and checkbox choices: 2 or 3 columns, inline for one line, or empty for one below the other"
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "classic | modern",
+            "description": "Look of a select or file-upload field"
+          },
+          {
+            "key": "extensions",
+            "optional": true,
+            "type": "string",
+            "description": "File types a file-upload field takes, separated by commas"
+          },
+          {
+            "key": "max_size",
+            "optional": true,
+            "type": "number",
+            "description": "Largest file of a file-upload field, in MB"
+          },
+          {
+            "key": "min_size",
+            "optional": true,
+            "type": "number",
+            "description": "Smallest file of a file-upload field, in MB. Needs a recent WPForms"
+          },
+          {
+            "key": "max_file_number",
+            "optional": true,
+            "type": "number",
+            "description": "How many files a file-upload field takes"
+          },
+          {
+            "key": "media_library",
+            "optional": true,
+            "type": "boolean",
+            "description": "true puts the files of a file-upload field into the media library, where anyone with the address of a file can open it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "field_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wpforms.api.fields.listTypes",
+      "shortPath": "fields.listTypes",
+      "description": "Lists the types of field this site can add, with the properties of each, and the form settings that can be changed. WPForms Pro has more types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field_types",
+            "optional": false,
+            "type": "{ type?: string | number | null, label?: string | number | null, properties?: { key?: string | number | null, schema?: JsonValue | null }[] | null, required_props?: (string | number)[] | null }[]"
+          },
+          {
+            "key": "form_settings",
+            "optional": false,
+            "type": "{ key?: string | number | null, schema?: JsonValue | null, description?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wpforms.api.fields.update",
+      "shortPath": "fields.update",
+      "description": "Changes a field. What you leave out stays. Properties this type of field does not have come back in ignored. If the form is on a page, visitors see the change at once. If the WordPress user may not save unfiltered HTML (site administrators in a multisite network, or sites that switch it off), WPForms removes the HTML from the whole form with each change. It also takes backslashes out of the whole form, as its form builder does.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "field_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the field, from forms.get"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "Name above the field. HTML is taken out"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text below the field"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it has to be filled in"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "small | medium | large",
+            "description": "Width"
+          },
+          {
+            "key": "label_hide",
+            "optional": true,
+            "type": "boolean",
+            "description": "true hides the label"
+          },
+          {
+            "key": "placeholder",
+            "optional": true,
+            "type": "string",
+            "description": "Text shown while a text, textarea, email, number or phone field is empty"
+          },
+          {
+            "key": "default_value",
+            "optional": true,
+            "type": "string",
+            "description": "What a text, textarea, email, number or phone field starts with. An email field takes an address or a smart tag such as {user_email}. Anything else is saved as empty there"
+          },
+          {
+            "key": "choices",
+            "optional": true,
+            "type": "{ label: string, value?: string }[]",
+            "description": "The whole new list of choices, in order. WPForms goes by place in the list: a choice keeps the picture, the preselection and the rules of the one that was at its place, a value left out becomes empty, and choices beyond the end of the list are gone. When choices were deleted in the form builder before, the places no longer match, so look at the pictures and the preselection in WordPress afterwards"
+          },
+          {
+            "key": "input_columns",
+            "optional": true,
+            "type": "2 | 3 | \"\" | inline",
+            "description": "Layout of radio and checkbox choices: 2 or 3 columns, inline for one line, or empty for one below the other"
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "classic | modern",
+            "description": "Look of a select or file-upload field"
+          },
+          {
+            "key": "extensions",
+            "optional": true,
+            "type": "string",
+            "description": "File types a file-upload field takes, separated by commas"
+          },
+          {
+            "key": "max_size",
+            "optional": true,
+            "type": "number",
+            "description": "Largest file of a file-upload field, in MB"
+          },
+          {
+            "key": "min_size",
+            "optional": true,
+            "type": "number",
+            "description": "Smallest file of a file-upload field, in MB. Needs a recent WPForms"
+          },
+          {
+            "key": "max_file_number",
+            "optional": true,
+            "type": "number",
+            "description": "How many files a file-upload field takes"
+          },
+          {
+            "key": "media_library",
+            "optional": true,
+            "type": "boolean",
+            "description": "true puts the files of a file-upload field into the media library, where anyone with the address of a file can open it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "field_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "ignored",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wpforms.api.forms.create",
+      "shortPath": "forms.create",
+      "description": "Creates a form with its fields. Nobody sees it until someone puts it on a page. From then on WPForms emails each entry to the administrator of the site. Its spam protection is off, and notifications are set in WordPress.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Title of the form. HTML is taken out"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ type: string, label?: string, description?: string, required?: boolean, size?: small | medium | large, label_hide?: boolean, placeholder?: string, default_value?: string, choices?: { label: string, value?: string }[], input_columns?: 2 | 3 | \"\" | inline, style?: classic | modern, extensions?: string, max_size?: number, min_size?: number, max_file_number?: number }[]",
+            "description": "The fields, in order"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ form_title?: string, form_desc?: string, submit_text?: string }",
+            "description": "Texts of the form. A form_title here wins over title"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wpforms.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Gives one form with its fields and its main settings. Choices, placeholders, default values and notifications are not in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves the fields out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ form_title?: string | number | null, form_desc?: string | number | null, submit_text?: string | number | null, ajax_submit?: boolean | number | string | null, honeypot?: boolean | number | string | null, antispam?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, label?: string | number | null, description?: string | number | null, required?: boolean | number | string | null, size?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wpforms.api.forms.getStats",
+      "shortPath": "forms.getStats",
+      "description": "Counts the entries of a form, all, unread and starred. Without WPForms Pro entries_available is false and there are no numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "total_entries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unread_entries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "starred_entries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "entries_available",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wpforms.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "Lists the forms you can see, with their titles and dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "publish | draft | trash",
+            "description": "Left out, publish: the forms that are in use"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 100. Left out, 20"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "forms",
+            "optional": false,
+            "type": "{ id?: string | number | null, title?: string | number | null, status?: string | number | null, created?: string | number | null, modified?: string | number | null, author?: number | string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "wpforms.api.forms.updateSettings",
+      "shortPath": "forms.updateSettings",
+      "description": "Changes the title, the description or the button text of a form. What you leave out stays. If the form is on a page, visitors see the change at once. If the WordPress user may not save unfiltered HTML (site administrators in a multisite network, or sites that switch it off), WPForms removes the HTML from the whole form with each change. It also takes backslashes out of the whole form, as its form builder does.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "{ form_title?: string, form_desc?: string, submit_text?: string }",
+            "description": "What to change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "ignored",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

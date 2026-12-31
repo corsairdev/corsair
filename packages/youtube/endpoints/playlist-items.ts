@@ -1,6 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeYoutubeRequest } from '../client';
+import { makeYoutubeRequest, YoutubeAPIError } from '../client';
 import type { YoutubeEndpoints } from '../index';
+import { found } from './refusal';
 import type { YoutubeEndpointOutputs } from './types';
 
 export const add: YoutubeEndpoints['playlistItemsAdd'] = async (ctx, input) => {
@@ -95,16 +96,53 @@ export const update: YoutubeEndpoints['playlistItemsUpdate'] = async (
 	ctx,
 	input,
 ) => {
-	const response = await makeYoutubeRequest<
-		YoutubeEndpointOutputs['playlistItemsUpdate']
+	const read = await makeYoutubeRequest<
+		YoutubeEndpointOutputs['playlistItemsList']
 	>('/playlistItems', ctx.key, {
-		method: 'PUT',
-		query: { part: input.part ?? 'snippet,contentDetails' },
-		body: {
-			id: input.id,
-			snippet: input.snippet,
-			...(input.contentDetails && { contentDetails: input.contentDetails }),
-		},
+		method: 'GET',
+		query: { id: input.id, part: 'snippet,contentDetails' },
+	});
+	const current = found(read.items, `playlist item ${input.id}`);
+	const part =
+		input.part ?? (input.contentDetails ? 'snippet,contentDetails' : 'snippet');
+	const send = (position: number | undefined) =>
+		makeYoutubeRequest<YoutubeEndpointOutputs['playlistItemsUpdate']>(
+			'/playlistItems',
+			ctx.key,
+			{
+				method: 'PUT',
+				query: { part },
+				body: {
+					id: input.id,
+					snippet: {
+						playlistId: input.snippet.playlistId,
+						resourceId: input.snippet.resourceId ?? current.snippet?.resourceId,
+						position,
+					},
+					// YouTube clears a note left out of this part.
+					...(part.includes('contentDetails') && {
+						contentDetails: {
+							note: current.contentDetails?.note,
+							...input.contentDetails,
+						},
+					}),
+				},
+			},
+		);
+
+	// Without a position YouTube moves the video to the top of the playlist. A
+	// playlist that sorts itself refuses any position, so there it goes without.
+	const response = await send(
+		input.snippet.position ?? current.snippet?.position,
+	).catch((error) => {
+		if (
+			input.snippet.position === undefined &&
+			error instanceof YoutubeAPIError &&
+			error.code === 'manualSortRequired'
+		) {
+			return send(undefined);
+		}
+		throw error;
 	});
 
 	if (response.id && ctx.db.playlistItems) {

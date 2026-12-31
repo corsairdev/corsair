@@ -1,0 +1,101 @@
+---
+title: "WeTravel API: Availability"
+sidebarTitle: "Availability"
+description: "WeTravel API reference for Availability: 1 `wetravel.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [WeTravel API reference](/plugins/wetravel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`availability.list`
+
+See which dates of trips and payment links can be booked and how many places are left, for up to 100 days and 100 products.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.availability.list({
+	product_ids: ['4255559840', '4255559911'],
+	departure_date_gte: '2027-06-01',
+	departure_date_lte: '2027-06-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_ids` | `(string \| number)[]` | Yes | The products to check, 1 to 100. A product id is the trip's or payment link's uuid. Repeat the parameter once for each id: product_ids[]=4255559840&product_ids[]=4255559911. |
+| `departure_date_gte` | `string` | Yes | The first day of your range, as YYYY-MM-DD. Dates that are over still come back, with status past. |
+| `departure_date_lte` | `string` | Yes | The last day of your range, as YYYY-MM-DD. On or after departure_date[gte], and at most 99 days after it. For one day, send the same date in both. |
+| `page` | `number` | No | Which page of products to return, 1 to 100. |
+| `per_page` | `number` | No | How many products to put on each page, 1 to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availabilities` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="availabilities full type">
+
+```text
+{
+  product_id?: string | number | null,
+  status?: string | number | null,
+  waitlist_enabled?: boolean | number | string | null,
+  first_available_departure_date?: string | number | null,
+  last_available_departure_date?: string | number | null,
+  options?: {
+    type?: string | number | null,
+    option_id?: string | number | null,
+    name?: string | number | null,
+    status?: string | number | null
+  }[] | null,
+  departures?: {
+    departure_date?: string | number | null,
+    status?: string | number | null,
+    available_count?: number | string | null,
+    options?: {
+      type?: string | number | null,
+      option_id?: string | number | null,
+      name?: string | number | null,
+      quantity_rules?: {
+        min?: number | string | null,
+        max?: number | string | null,
+        increment?: number | string | null
+      } | null,
+      status?: string | number | null,
+      deadline_date?: string | number | null,
+      available_count?: number | string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  has_next?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

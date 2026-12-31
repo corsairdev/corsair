@@ -1,6 +1,6 @@
 # @corsair-dev/dictionary
 
-Merriam-Webster Dictionary plugin for Corsair.
+Deprecated: use @corsair-dev/merriamwebsterdict, which looks up the same words with the same key and returns more about each. Kept so existing connections keep working.
 
 ## Install
 

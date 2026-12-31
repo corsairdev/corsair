@@ -5,6 +5,7 @@ import { postLastModified } from '@/lib/blog-seo';
 import { indexableClientPageParams } from '@/lib/client-pages';
 import { getComboCanonicalUrls } from '@/lib/combined-integrations';
 import { COMPARE_SLUGS } from '@/lib/compare-pages';
+import { connectFactsLastModified } from '@/lib/connect-facts';
 import { getGatewayContent } from '@/lib/gateway-content';
 import {
 	integrationsPageCount,
@@ -104,6 +105,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		})),
 		...integrationIds.map((id) => ({
 			url: `https://corsair.dev/integrations/${id}`,
+			lastModified: connectFactsLastModified(id),
 			changeFrequency: 'weekly' as const,
 			priority: 0.8,
 		})),

@@ -1,0 +1,367 @@
+---
+title: "Qonto API: Bank Accounts"
+sidebarTitle: "Bank Accounts"
+description: "Qonto API reference for Bank Accounts: 6 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## close
+
+`bankAccounts.close`
+
+Close a business account for good. Its balance has to be zero and nothing may be pending. The main account cannot be closed. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. The reply can still show the old state: read it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.bankAccounts.close({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the business account to close |
+| `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply. |
+| `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sca_required: true,
+  sca_session_token: string,
+  next: string
+} | {
+  bank_account?: {
+    id?: number | string | null,
+    name?: string | null,
+    organization_id?: number | string | null,
+    status?: string | null,
+    main?: boolean | null,
+    iban?: string | null,
+    bic?: string | null,
+    currency?: string | null,
+    balance?: string | null,
+    balance_cents?: number | string | null,
+    authorized_balance?: string | null,
+    authorized_balance_cents?: number | string | null,
+    updated_at?: string | null,
+    is_external_account?: boolean | null,
+    account_number?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`bankAccounts.create`
+
+Open another business account with its own IBAN. The price plan decides how many are possible. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at bankAccounts.list first. The plugin compares what that reply shows with your request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.bankAccounts.create({
+	body: {
+		bank_account: { name: 'Secondary business account' },
+	},
+	idempotency_key: 'example-bankAccounts-create-put-your-own-here',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bank_account: {
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bank_account full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  organization_id?: number | string | null,
+  status?: string | null,
+  main?: boolean | null,
+  iban?: string | null,
+  bic?: string | null,
+  currency?: string | null,
+  balance?: string | null,
+  balance_cents?: number | string | null,
+  authorized_balance?: string | null,
+  authorized_balance_cents?: number | string | null,
+  updated_at?: string | null,
+  is_external_account?: boolean | null,
+  account_number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadIbanCertificate
+
+`bankAccounts.downloadIbanCertificate`
+
+Download the IBAN certificate of a business account as a PDF. The account has to be active and the company checks done.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.bankAccounts.downloadIbanCertificate({ id: '4d5418bb-bd0d-4df4-865c-c07afab8bb48', locale: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `locale` | `en \| fr \| it \| de \| es \| pt \| nl` | No | Language of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`bankAccounts.get`
+
+Read one business account with its balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.bankAccounts.get({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the business account to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bank_account full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  organization_id?: number | string | null,
+  status?: string | null,
+  main?: boolean | null,
+  iban?: string | null,
+  bic?: string | null,
+  currency?: string | null,
+  balance?: string | null,
+  balance_cents?: number | string | null,
+  authorized_balance?: string | null,
+  authorized_balance_cents?: number | string | null,
+  updated_at?: string | null,
+  is_external_account?: boolean | null,
+  account_number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bankAccounts.list`
+
+List the business accounts with their balances. People who are not owner or admin may see only some fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.bankAccounts.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. Must be greater than 0. The default is 1. |
+| `per_page` | `number` | No | Number of business accounts per page. Must be between 1 and 100. The default is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bank_accounts full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  organization_id?: number | string | null,
+  status?: string | null,
+  main?: boolean | null,
+  iban?: string | null,
+  bic?: string | null,
+  currency?: string | null,
+  balance?: string | null,
+  balance_cents?: number | string | null,
+  authorized_balance?: string | null,
+  authorized_balance_cents?: number | string | null,
+  updated_at?: string | null,
+  is_external_account?: boolean | null,
+  account_number?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`bankAccounts.rename`
+
+Rename a business account.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.bankAccounts.rename({
+	id: 'a1b2c3',
+	body: {
+		bank_account: { name: 'Michael Scott' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the business account to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bank_account: {
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bank_account full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  organization_id?: number | string | null,
+  status?: string | null,
+  main?: boolean | null,
+  iban?: string | null,
+  bic?: string | null,
+  currency?: string | null,
+  balance?: string | null,
+  balance_cents?: number | string | null,
+  authorized_balance?: string | null,
+  authorized_balance_cents?: number | string | null,
+  updated_at?: string | null,
+  is_external_account?: boolean | null,
+  account_number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

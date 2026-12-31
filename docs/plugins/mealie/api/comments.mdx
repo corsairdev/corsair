@@ -1,0 +1,289 @@
+---
+title: "Mealie API: Comments"
+sidebarTitle: "Comments"
+description: "Mealie API reference for Comments: 6 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Writes a comment on a recipe in the name of the user of the token. All who can see the recipe can read it.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.comments.create({ recipeId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', text: 'Works with oat milk too.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipeId` | `string` | Yes | Recipe, by its id from recipes.list |
+| `text` | `string` | Yes | Text of the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `recipeId` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  username?: string | number | null,
+  fullName?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Deletes a comment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.comments.delete({ commentId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `string` | Yes | Id of the comment, from comments.listForRecipe |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`comments.get`
+
+Reads one comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.comments.get({ commentId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `string` | Yes | Id of the comment, from comments.listForRecipe |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `recipeId` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  username?: string | number | null,
+  fullName?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Lists the comments on all recipes, 50 at a time if perPage is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.comments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+| `orderBy` | `created_at \| updated_at` | No | Order of the records |
+| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  recipeId?: string | number | null,
+  text?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  userId?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    username?: string | number | null,
+    fullName?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForRecipe
+
+`comments.listForRecipe`
+
+Lists the comments on a recipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.comments.listForRecipe({ recipe: 'pancakes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  recipeId?: string | number | null,
+  text?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  userId?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    username?: string | number | null,
+    fullName?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`comments.update`
+
+Replaces the text of a comment. Only its writer or an administrator may.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.comments.update({ commentId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', text: 'Works with oat and soy milk.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `string` | Yes | Id of the comment, from comments.listForRecipe |
+| `text` | `string` | Yes | New text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `recipeId` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  username?: string | number | null,
+  fullName?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

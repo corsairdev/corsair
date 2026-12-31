@@ -76,7 +76,12 @@ export async function makeYoutubeRequest<T>(
 		return response;
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw new YoutubeAPIError(error.message, error.status, error.retryAfter);
+			throw new YoutubeAPIError(
+				error.message,
+				error.status,
+				error.retryAfter,
+				error.body?.error?.errors?.[0]?.reason,
+			);
 		}
 		if (error instanceof Error) {
 			throw new YoutubeAPIError(error.message);
