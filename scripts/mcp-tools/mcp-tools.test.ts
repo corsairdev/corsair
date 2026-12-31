@@ -190,6 +190,7 @@ test('risk levels come from complete marks; the rest waits for a person', () => 
 			tool('demo-delete-all', READ),
 			tool('notes-delete', READ),
 			tool('get-order', READ),
+			tool('demo-find-order', READ),
 			tool('send-email'),
 			tool('update-role'),
 			tool('add-note', undefined, { description: 'Notifies every follower.' }),
@@ -204,6 +205,7 @@ test('risk levels come from complete marks; the rest waits for a person', () => 
 			['createNote', 'write'],
 			['archiveNote', 'destructive'],
 			['getOrder', 'read'],
+			['findOrder', 'read'],
 		],
 	);
 	assert.deepEqual(
@@ -245,6 +247,16 @@ test('a plain write with an argument that does more waits for a person', () => {
 		data: { type: 'array', items: { properties: status } },
 	});
 	assert.match(doubt(nested)!, /"data\.status" can be "Deleted"/);
+	assert.match(doubt(write('update-x', { 'access.level': {} }))!, /access/);
+	// Definitions that use the next one twice: 2^40 ways through, 41 places.
+	const shared = write('update-x', { a: { $ref: '#/$defs/D0' } });
+	shared.inputSchema.$defs = Object.fromEntries(
+		Array.from({ length: 41 }, (_, i) => {
+			const next = i < 40 ? { $ref: `#/$defs/D${i + 1}` } : status.status;
+			return [`D${i}`, { properties: { b: next, c: next } }];
+		}),
+	);
+	assert.match(doubt(shared)!, /"Deleted"/);
 	assert.match(doubt(write('update-user', { role: {} }))!, /change access/);
 	assert.match(
 		doubt(write('update-event', { sendUpdates: {} }))!,
