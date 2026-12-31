@@ -301,20 +301,16 @@ describe('the local copy of messages', () => {
 				findByEntityId: async (id: string) => rows.get(id) ?? null,
 				search: async ({
 					data,
-					limit,
-					offset = 0,
 				}: {
 					data: { thread_id?: string; inbox_id?: string };
-					limit: number;
-					offset?: number;
 				}) =>
-					[...rows.values()]
-						.filter((row) =>
-							data.inbox_id
-								? row.data.inbox_id === data.inbox_id
-								: row.data.thread_id === data.thread_id,
-						)
-						.slice(offset, offset + limit),
+					[...rows.values()].filter((row) =>
+						data.inbox_id
+							? row.data.inbox_id === data.inbox_id
+							: row.data.thread_id === data.thread_id,
+					),
+				list: async ({ limit, offset }: { limit: number; offset: number }) =>
+					[...rows.values()].slice(offset, offset + limit),
 				deleteByEntityId: async (id: string) => rows.delete(id),
 			},
 		};
@@ -341,7 +337,6 @@ describe('the local copy of messages', () => {
 	it('follows a change to a whole thread, and only that thread', async () => {
 		const { rows, messages } = table();
 		const ctx = context({ db: { messages } });
-		// More than one page of saved messages.
 		const thread = Array.from({ length: 150 }, (_, i) => ({
 			...message,
 			message_id: `<${i}@x>`,
@@ -367,6 +362,27 @@ describe('the local copy of messages', () => {
 		answer('', 204);
 		await call('threads.delete', { thread_id: 't' }, ctx);
 		expect([...rows.keys()]).toEqual(['<o@x>']);
+	});
+
+	it('reaches every saved message when a search of encrypted rows gives up', async () => {
+		const { rows, messages } = table();
+		messages.search = async () => {
+			throw new Error('opened 5000 rows (maxScanRows) without finishing');
+		};
+		const ctx = context({ db: { messages } });
+		answer({
+			count: 1200,
+			messages: Array.from({ length: 1200 }, (_, i) => ({
+				...message,
+				message_id: `<${i}@x>`,
+				thread_id: i % 2 ? 't' : 'other',
+			})),
+		});
+		await call('messages.list', { inbox_id: 'a' }, ctx);
+		answer('', 204);
+		await call('threads.delete', { thread_id: 't' }, ctx);
+		expect(rows.size).toBe(600);
+		expect(rows.has('<1199@x>')).toBe(false);
 	});
 
 	it("forgets a deleted inbox's messages, and no other inbox's", async () => {

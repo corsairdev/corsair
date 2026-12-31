@@ -10,8 +10,10 @@ type MessageTable = {
 	findByEntityId: (id: string) => Promise<{ data: AgentMailMessage } | null>;
 	search: (options: {
 		data: { thread_id: string } | { inbox_id: string };
+	}) => Promise<{ data: AgentMailMessage }[]>;
+	list: (options: {
 		limit: number;
-		offset?: number;
+		offset: number;
 	}) => Promise<{ data: AgentMailMessage }[]>;
 	deleteByEntityId: (id: string) => Promise<boolean>;
 };
@@ -29,22 +31,35 @@ export async function saveMessage(
 	return saved?.id ?? '';
 }
 
-const PAGE = 100;
+const PAGE = 500;
+/** Reading more than this could outlast the call, whose own work is done. */
+const MAX_ROWS = 20_000;
 
-/** The saved messages of a thread or an inbox. */
+/**
+ * The saved messages of a thread or an inbox. With encryption at rest a search
+ * opens a limited number of rows and throws past it, so a large mailbox is
+ * read page by page instead. A thread id is enough: AgentMail has one route
+ * for a thread across the whole account, so no two threads share an id.
+ */
 async function savedOf(
 	table: MessageTable,
 	data: { thread_id: string } | { inbox_id: string },
-) {
-	const all: AgentMailMessage[] = [];
-	for (;;) {
-		const page = await table.search({
-			data,
-			limit: PAGE,
-			offset: all.length,
-		});
-		all.push(...page.map((row) => row.data));
-		if (page.length < PAGE) return all;
+): Promise<AgentMailMessage[]> {
+	try {
+		return (await table.search({ data })).map((row) => row.data);
+	} catch {
+		const [[field, value] = []] = Object.entries(data);
+		const found: AgentMailMessage[] = [];
+		for (let offset = 0; offset < MAX_ROWS; offset += PAGE) {
+			const page = await table.list({ limit: PAGE, offset });
+			found.push(
+				...page
+					.map((row) => row.data)
+					.filter((row) => row[field as 'thread_id' | 'inbox_id'] === value),
+			);
+			if (page.length < PAGE) break;
+		}
+		return found;
 	}
 }
 
