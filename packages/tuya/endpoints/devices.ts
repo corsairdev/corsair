@@ -53,6 +53,25 @@ const details = summary.extend({
 	time_zone_id: z.string().nullish(),
 	bind_space_id: z.string().nullish(),
 });
+// Tuya keeps the product's default in `name`, like "Wi-Fi Curtain Switch", and
+// puts the name from the Tuya app in the custom one. People ask for a device by
+// the name they gave it, so return that as `name`.
+function withAppNames(result: unknown): unknown {
+	const visible = visibleFields(result);
+	return Array.isArray(visible) ? visible.map(appName) : appName(visible);
+}
+function appName(item: unknown): unknown {
+	const parsed = z
+		.looseObject({
+			customName: z.string().nullish(),
+			custom_name: z.string().nullish(),
+		})
+		.safeParse(item);
+	if (!parsed.success) return item;
+	const name =
+		parsed.data.customName?.trim() || parsed.data.custom_name?.trim();
+	return name ? { ...parsed.data, name } : item;
+}
 const pageSize = 20;
 const maxDevices = 1000;
 const list = z.strictObject({
@@ -308,20 +327,20 @@ export const devices = {
 	list: everyPage(
 		op(
 			'read',
-			'List every project device. With page_size or last_id, return one page of up to 20.',
+			'List every project device. `name` is the name from the Tuya app. With page_size or last_id, return one page of up to 20.',
 			list,
 			z.array(listed),
 			(a) => ({ path: things + '/device', query: filters(a) }),
-			visibleFields,
+			withAppNames,
 		),
 	),
 	get: op(
 		'read',
-		'Get a device, its product, space and online state.',
+		'Get a device, its product, space and online state. `name` is the name from the Tuya app.',
 		device,
 		details,
 		deviceDetails,
-		visibleFields,
+		withAppNames,
 	),
 	// Disclosure is irreversible. Each operation has its own permission even
 	// though Tuya serves these fields and ordinary details on the same GET.
@@ -353,7 +372,7 @@ export const devices = {
 			path: things + '/batch',
 			query: { device_ids: a.device_ids.join(',') },
 		}),
-		visibleFields,
+		withAppNames,
 	),
 	inSpaces: everyPage(
 		op(
@@ -372,7 +391,7 @@ export const devices = {
 					is_recursion: a.is_recursion,
 				},
 			}),
-			visibleFields,
+			withAppNames,
 		),
 	),
 	state: op(

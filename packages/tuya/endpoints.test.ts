@@ -315,6 +315,30 @@ it('allows the live empty queue response and both report log formats', async () 
 		}),
 	).resolves.toEqual(reports);
 });
+it('names a device as the Tuya app does, not after its product', async () => {
+	const device = { id: 'gate', name: 'Wi-Fi Curtain Switch', category: 'clkg' };
+	const listed = { ...device, isOnline: true, customName: 'Garage gate' };
+	const detail = { ...device, is_online: true, custom_name: 'Garage gate' };
+	const unnamed = { ...device, isOnline: true, customName: '' };
+	stub(
+		token(),
+		reply([listed, unnamed]),
+		reply([listed]),
+		reply(detail),
+		reply([detail]),
+	);
+	const { devices } = project().api;
+	const all = await devices.list({});
+	expect(all.map((item) => item.name)).toEqual([
+		'Garage gate',
+		'Wi-Fi Curtain Switch',
+	]);
+	const [inSpace] = await devices.inSpaces({ space_ids: ['7'] });
+	expect(inSpace?.name).toBe('Garage gate');
+	expect((await devices.get({ device_id: 'gate' })).name).toBe('Garage gate');
+	const [batched] = await devices.batchGet({ device_ids: ['gate'] });
+	expect(batched?.name).toBe('Garage gate');
+});
 describe('device lists longer than one page', () => {
 	const page = (from: number, count: number) =>
 		Array.from({ length: count }, (_, i) => ({

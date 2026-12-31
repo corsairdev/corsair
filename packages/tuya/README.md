@@ -27,9 +27,9 @@ pnpm add @corsair-dev/tuya
 | `devices.firmware` | `tuya.api.devices.firmware` | `read` | Check firmware versions and available updates. |
 | `devices.firmwareProgress` | `tuya.api.devices.firmwareProgress` | `read` | Read firmware update progress on a channel. |
 | `devices.functions` | `tuya.api.devices.functions` | `read` | List standard commands supported by one device. |
-| `devices.get` | `tuya.api.devices.get` | `read` | Get a device, its product, space and online state. |
+| `devices.get` | `tuya.api.devices.get` | `read` | Get a device, its product, space and online state. `name` is the name from the Tuya app. |
 | `devices.inSpaces` | `tuya.api.devices.inSpaces` | `read` | List every device in up to five project spaces, optionally including their child spaces. With page_size or last_id, return one page of up to 20. |
-| `devices.list` | `tuya.api.devices.list` | `read` | List every project device. With page_size or last_id, return one page of up to 20. |
+| `devices.list` | `tuya.api.devices.list` | `read` | List every project device. `name` is the name from the Tuya app. With page_size or last_id, return one page of up to 20. |
 | `devices.logs` | `tuya.api.devices.logs` | `read` | Read device events. Types include online (1), offline (2), commands (5) and reports (7). Use query_type 1 for the free edition or 2 for paid. |
 | `devices.model` | `tuya.api.devices.model` | `read` | Read device-specific properties, access modes, actions and events. |
 | `devices.properties` | `tuya.api.devices.properties` | `read` | Read the latest reported property values, optionally filtered by code. |
