@@ -33,3 +33,17 @@ describe('makeSpotifyRequest body forwarding', () => {
 		expect(mockRequest.mock.calls[0]?.[1].body).toBeUndefined();
 	});
 });
+
+describe('makeSpotifyRequest query forwarding', () => {
+	beforeEach(() => mockRequest.mockClear());
+
+	it.each(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const)(
+		'sends the query on %s',
+		async (method) => {
+			const query = { device_id: 'device-1' };
+			await makeSpotifyRequest('me/player', 'token', { method, query });
+
+			expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({ method, query });
+		},
+	);
+});
