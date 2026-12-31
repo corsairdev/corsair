@@ -314,9 +314,10 @@ describe('replies', () => {
 				],
 			}),
 		);
+		const full = Object.freeze(new Error('The store is full'));
 		setFileSink(
 			() => () => {
-				throw new Error('The store is full');
+				throw full;
 			},
 			{ everyFile: true },
 		);
@@ -325,7 +326,8 @@ describe('replies', () => {
 				message: 'The store is full',
 				outcomeUnknown: true,
 			});
-			await expect(run()).rejects.not.toHaveProperty('outcomeUnknown');
+			// The read after it gets the store's own error, unmarked.
+			await expect(run()).rejects.toBe(full);
 		} finally {
 			setFileSink(() => undefined);
 		}

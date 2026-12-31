@@ -343,11 +343,17 @@ async function attempt(
 	try {
 		output = readReply(result, secrets);
 	} catch (error) {
+		if (call.readOnly) throw error;
 		// The tool is done. A file of its answer the host couldn't keep must not
-		// make core run the change again.
-		throw call.readOnly || !(error instanceof Error)
-			? error
-			: Object.assign(error, { outcomeUnknown: true });
+		// make core run the change again. A new error, since the host may throw
+		// the same one for another call.
+		throw Object.assign(
+			new Error(
+				error instanceof Error ? error.message : 'The reply was not kept',
+				{ cause: error },
+			),
+			{ outcomeUnknown: true },
+		);
 	}
 	const said = hiddenFailure(output, call.readOnly);
 	if (said !== undefined) {

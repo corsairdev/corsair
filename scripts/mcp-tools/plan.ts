@@ -309,6 +309,8 @@ export const riskSigns = (tool: SavedTool, plugin: string): string =>
 			),
 		].sort(),
 		argumentDoubts(tool, plugin),
+		// A change that needs no argument waits for a decision (planTools).
+		alwaysRequired(tool).size === 0,
 	]);
 
 /** The arguments every call must give: named at the top or in an `allOf`. */
