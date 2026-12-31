@@ -245,11 +245,15 @@ describe('replies', () => {
 				a: 'https://h.test/?a=tok-123456&api_key=other',
 				b: 'https://bob:pw@h.test/tok-123456',
 				c: 'https://h.test/files/tok-123456/1',
+				d: 'https://h.test/?refresh_token=other',
+				'tok-123456': 1,
 			}),
 		).resolves.toEqual({
 			a: `https://h.test/?${HIDDEN}`,
 			b: `https://h.test/${HIDDEN}`,
 			c: `https://h.test/files/${HIDDEN}/1`,
+			d: `https://h.test/?${HIDDEN}`,
+			[HIDDEN]: 1,
 		});
 	});
 
@@ -262,12 +266,21 @@ describe('replies', () => {
 						mimeType: 'text/plain',
 						data: Buffer.from('a tok-123456 b tok-123456').toString('base64'),
 					},
+					{
+						type: 'resource',
+						resource: {
+							uri: 'https://h.test/tok-123456.bin',
+							mimeType: 'x/tok-123456',
+							blob: Buffer.from([0, 1, 2]).toString('base64'),
+						},
+					},
 				],
 			}),
 		);
 		const { files } = await run({ token: 'tok-123456' });
 		expect(files).toMatchObject([
 			{ text: 'a ********** b **********', byteLength: 25 },
+			{ filename: `${HIDDEN}.bin`, contentType: 'application/octet-stream' },
 		]);
 	});
 
@@ -462,6 +475,22 @@ describe('sending again', () => {
 		expect(seen.map((s) => s.token)).toEqual(['tok', 'fresh']);
 	});
 
+	it('keeps one deadline over the renewal and both attempts', async () => {
+		answer = status(401);
+		const renew = () =>
+			new Promise<string>((done) => setTimeout(() => done('fresh'), 1_000));
+		await expect(run({ renew }, { timeoutMs: 100 })).rejects.toMatchObject({
+			name: 'TimeoutError',
+		});
+		expect(seen).toHaveLength(1);
+	});
+
+	it('sends the token only over https, or to this machine', async () => {
+		await expect(run({}, { url: 'http://mcp.demo.test/mcp' })).rejects.toThrow(
+			'must be https',
+		);
+	});
+
 	it('gives up after one renewal', async () => {
 		const renew = jest.fn(async () => 'fresh');
 		answer = status(401, CHALLENGE);
@@ -524,6 +553,16 @@ describe('sending again', () => {
 		const broke = await failureOf(run(change));
 		expect(broke).toMatchObject({ kind: 'may_have_run', outcomeUnknown: true });
 		expect((await failureOf(run())).kind).toBe('refused');
+		answer = sse({
+			jsonrpc: '2.0',
+			id: 1,
+			error: { code: -32603, message: 'Missing audit record after commit' },
+		});
+		expect(await failureOf(run(change))).toMatchObject({
+			kind: 'bad_input',
+			outcomeUnknown: true,
+		});
+		expect((await failureOf(run())).outcomeUnknown).toBe(false);
 		answer = sse({ jsonrpc: '2.0', id: 1, result: null });
 		expect((await failureOf(run(change))).kind).toBe('may_have_run');
 		expect((await failureOf(run())).kind).toBe('bad_reply');
