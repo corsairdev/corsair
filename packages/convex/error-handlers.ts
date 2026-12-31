@@ -74,7 +74,11 @@ export const errorHandlers = {
 			}
 			return false;
 		},
-		handler: async () => ({ maxRetries: 2 }),
+		// Convex may have run a call that ends in a server error, so only a read
+		// is sent again: a second try could create or change something twice.
+		handler: async (error: Error) => ({
+			maxRetries: error instanceof ConvexAPIError && error.repeatable ? 2 : 0,
+		}),
 	},
 	DEFAULT: {
 		match: () => true,

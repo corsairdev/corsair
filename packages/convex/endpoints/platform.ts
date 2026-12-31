@@ -1,7 +1,31 @@
 import { logEventFromContext } from 'corsair/core';
 import type { ConvexEndpoints } from '..';
-import { makeConvexRequest } from '../client';
+import { ConvexAPIError, makeConvexRequest } from '../client';
 import type { ConvexEndpointOutputs } from './types';
+
+/**
+ * `/token_details` answers for team tokens and sign-ins only. It refuses a
+ * personal access token with this code, and a deploy key pasted without its
+ * prefix too, so a call that takes nothing but a personal token tells which.
+ */
+async function personalToken(
+	key: string,
+	refusal: unknown,
+): Promise<ConvexEndpointOutputs['tokenDetails']> {
+	if (
+		!(refusal instanceof ConvexAPIError) ||
+		refusal.code !== 'NotOAuthTeamToken'
+	)
+		throw refusal;
+	try {
+		await makeConvexRequest('/list_personal_access_tokens', key, {
+			query: { limit: 1 },
+		});
+	} catch {
+		throw refusal;
+	}
+	return { type: 'personalToken' };
+}
 
 export const getTokenDetails: ConvexEndpoints['tokenDetails'] = async (
 	ctx,
@@ -9,7 +33,9 @@ export const getTokenDetails: ConvexEndpoints['tokenDetails'] = async (
 ) => {
 	const response = await makeConvexRequest<
 		ConvexEndpointOutputs['tokenDetails']
-	>('/token_details', ctx.key, { method: 'GET' });
+	>('/token_details', ctx.key, { method: 'GET' }).catch((refusal: unknown) =>
+		personalToken(ctx.key, refusal),
+	);
 
 	await logEventFromContext(
 		ctx,

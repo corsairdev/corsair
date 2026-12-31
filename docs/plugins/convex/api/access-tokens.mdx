@@ -1,0 +1,253 @@
+---
+title: "Convex API: Access Tokens"
+sidebarTitle: "Access Tokens"
+description: "Convex API reference for Access Tokens: 6 `convex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Convex API reference](/plugins/convex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPersonal
+
+`accessTokens.createPersonal`
+
+Create a personal access token. Convex shows the token once. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.convex.api.accessTokens.createPersonal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name for the personal access token |
+| `expiresAt` | `number \| null` | No | Timestamp in milliseconds when this personal access token will expire |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessToken` | `string` | Yes | — |
+
+
+
+---
+
+## createTeam
+
+`accessTokens.createTeam`
+
+Create an access token for a whole team. Convex shows the token once. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.convex.api.accessTokens.createTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `name` | `string \| null` | No | Name for the access token |
+| `expiresAt` | `number \| null` | No | Timestamp in milliseconds when this token will expire |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessToken` | `string` | Yes | — |
+| `tokenType` | `string` | Yes | — |
+
+
+
+---
+
+## deletePersonal
+
+`accessTokens.deletePersonal`
+
+Delete a personal access token. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.convex.api.accessTokens.deletePersonal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The token to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## deleteTeam
+
+`accessTokens.deleteTeam`
+
+Delete a team access token, named by its value or its name. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.convex.api.accessTokens.deleteTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `id` | `string` | Yes | The token to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## listPersonal
+
+`accessTokens.listPersonal`
+
+List your personal access tokens. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.accessTokens.listPersonal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for pagination |
+| `limit` | `number` | No | Maximum number of tokens to return (default 10, max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  creationTime: number,
+  lastUsedTime?: number | null,
+  expiresAt?: number | null,
+  ssoTeamId?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTeam
+
+`accessTokens.listTeam`
+
+List the team access tokens you created. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.accessTokens.listTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `cursor` | `string` | No | Cursor for pagination |
+| `limit` | `number` | No | Maximum number of tokens to return (default 10, max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  creationTime: number,
+  lastUsedTime?: number | null,
+  expiresAt?: number | null,
+  creator?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

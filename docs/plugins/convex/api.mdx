@@ -8,826 +8,222 @@ description: "API reference for the Convex plugin in Corsair: every `convex.api.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+Convex has 99 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Access Tokens
+
+Reference: [Access Tokens](/plugins/convex/api/access-tokens)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`accessTokens.createPersonal`](/plugins/convex/api/access-tokens#createpersonal) | `destructive` | Create a personal access token. |
+| [`accessTokens.createTeam`](/plugins/convex/api/access-tokens#createteam) | `destructive` | Create an access token for a whole team. |
+| [`accessTokens.deletePersonal`](/plugins/convex/api/access-tokens#deletepersonal) | `destructive` · irreversible | Delete a personal access token. |
+| [`accessTokens.deleteTeam`](/plugins/convex/api/access-tokens#deleteteam) | `destructive` · irreversible | Delete a team access token, named by its value or its name. |
+| [`accessTokens.listPersonal`](/plugins/convex/api/access-tokens#listpersonal) | `read` | List your personal access tokens. |
+| [`accessTokens.listTeam`](/plugins/convex/api/access-tokens#listteam) | `read` | List the team access tokens you created. |
+
+## Backups
+
+Reference: [Backups](/plugins/convex/api/backups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`backups.cancel`](/plugins/convex/api/backups#cancel) | `write` | Cancel a backup that has not finished |
+| [`backups.delete`](/plugins/convex/api/backups#delete) | `destructive` · irreversible | Delete a completed backup |
+| [`backups.deleteSchedule`](/plugins/convex/api/backups#deleteschedule) | `destructive` | Stop a deployment's scheduled backups |
+| [`backups.download`](/plugins/convex/api/backups#download) | `read` | Download a completed backup as a zip file |
+| [`backups.get`](/plugins/convex/api/backups#get) | `read` | Get one backup and its state |
+| [`backups.getSchedule`](/plugins/convex/api/backups#getschedule) | `read` | Get a deployment's backup schedule, or null when it has none |
+| [`backups.list`](/plugins/convex/api/backups#list) | `read` | List a deployment's backups, newest first |
+| [`backups.request`](/plugins/convex/api/backups#request) | `write` | Start a backup of a deployment. |
+| [`backups.restore`](/plugins/convex/api/backups#restore) | `write` | Prepare to replace all of a deployment's tables with a backup. |
+| [`backups.setSchedule`](/plugins/convex/api/backups#setschedule) | `write` | Back up a deployment every day or every week. |
+
 ## Custom Domains
 
-### delete
+Reference: [Custom Domains](/plugins/convex/api/custom-domains)
 
-`customDomains.delete`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customDomains.create`](/plugins/convex/api/custom-domains#create) | `write` | Add a custom domain to a deployment. |
+| [`customDomains.delete`](/plugins/convex/api/custom-domains#delete) | `destructive` · irreversible | Remove a custom domain from a Convex deployment |
+| [`customDomains.list`](/plugins/convex/api/custom-domains#list) | `read` | List a deployment's custom domains and whether each is verified. |
+| [`customDomains.validate`](/plugins/convex/api/custom-domains#validate) | `write` | Check again the DNS records of the domains that are not verified yet. |
 
-Remove a custom domain from a Convex deployment
+## Custom Roles
 
-**Risk:** `destructive` · **Irreversible**
+Reference: [Custom Roles](/plugins/convex/api/custom-roles)
 
-```ts
-await corsair.convex.api.customDomains.delete({ deployment_name: 'happy-otter-123', requestDestination: 'convexSite', domain: 'api.example.com' });
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customRoles.create`](/plugins/convex/api/custom-roles#create) | `write` | Create a custom role. |
+| [`customRoles.delete`](/plugins/convex/api/custom-roles#delete) | `destructive` · irreversible | Delete a custom role that no member has. |
+| [`customRoles.list`](/plugins/convex/api/custom-roles#list) | `read` | List a team's custom roles. |
+| [`customRoles.update`](/plugins/convex/api/custom-roles#update) | `write` | Replace a custom role's name, description and permissions. |
 
-**Input**
+## Data
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deployment_name` | `string` | Yes | — |
-| `requestDestination` | `convexCloud \| convexSite` | Yes | — |
-| `domain` | `string` | Yes | — |
+Reference: [Data](/plugins/convex/api/data)
 
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`data.getActiveSync`](/plugins/convex/api/data#getactivesync) | `read` | Get how far one data sync is. |
+| [`data.listActiveSyncs`](/plugins/convex/api/data#listactivesyncs) | `read` | List the data syncs of the last 3 days and how far each one is. |
+| [`data.sync`](/plugins/convex/api/data#sync) | `read` | Export documents page by page: everything first, then only what changed since the last cursor. |
 
+## Default Environment Variables
 
-**Output**
+Reference: [Default Environment Variables](/plugins/convex/api/default-environment-variables)
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean` | Yes | — |
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`defaultEnvironmentVariables.list`](/plugins/convex/api/default-environment-variables#list) | `read` | List the environment variables that a project's new deployments start with, values included |
+| [`defaultEnvironmentVariables.update`](/plugins/convex/api/default-environment-variables#update) | `write` | Set or delete the environment variables that a project's new deployments start with |
 
 ## Deploy Keys
 
-### create
+Reference: [Deploy Keys](/plugins/convex/api/deploy-keys)
 
-`deployKeys.create`
-
-Create a deploy key for a Convex deployment
-
-**Risk:** `write`
-
-```ts
-await corsair.convex.api.deployKeys.create({
-	deployment_name: 'happy-otter-123',
-	name: 'ci',
-	allowedActions: ['deployment:deploy'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deployment_name` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `allowedActions` | `(deployment:deploy \| deployment:env:view \| deployment:env:write \| deployment:pause \| deployment:unpause \| deployment:logs:view \| deployment:metrics:view \| deployment:integrations:view \| deployment:integrations:write \| deployment:data:view \| deployment:data:write \| deployment:backups:view \| deployment:backups:create \| deployment:backups:download \| deployment:backups:delete \| deployment:backups:import \| deployment:functions:actAsUser \| deployment:functions:runInternalQueries \| deployment:functions:runInternalMutations \| deployment:functions:runInternalActions \| deployment:functions:runTestQuery \| deployment:auditLog:view \| deployment:usageLimits:view \| deployment:usageLimits:write \| deployment:usage:view \| deployment:aiGateway:use)[]` | No | — |
-| `expiresAt` | `number \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deployKey` | `string` | Yes | — |
-
-
-
----
-
-### list
-
-`deployKeys.list`
-
-List deploy keys for a Convex deployment
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.deployKeys.list({ deployment_name: 'happy-otter-123' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deployment_name` | `string` | Yes | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id: number,
-  name: string,
-  creationTime: number,
-  lastUsedTime?: number | null,
-  expiresAt?: number | null,
-  creator?: number | null,
-  managedBy?: vercel | {
-    oauthApp: string
-  } | null,
-  allowedActions: string[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`deployKeys.create`](/plugins/convex/api/deploy-keys#create) | `destructive` | Create a deploy key for a Convex deployment. |
+| [`deployKeys.createPreview`](/plugins/convex/api/deploy-keys#createpreview) | `destructive` | Create a key that deploys to a project's preview deployments. |
+| [`deployKeys.delete`](/plugins/convex/api/deploy-keys#delete) | `destructive` · irreversible | Delete a deploy key. |
+| [`deployKeys.deletePreview`](/plugins/convex/api/deploy-keys#deletepreview) | `destructive` · irreversible | Delete a preview deploy key |
+| [`deployKeys.list`](/plugins/convex/api/deploy-keys#list) | `read` | List deploy keys for a Convex deployment |
+| [`deployKeys.listPreview`](/plugins/convex/api/deploy-keys#listpreview) | `read` | List a project's preview deploy keys |
 
 ## Deployment
 
-### executeQueryBatch
+Reference: [Deployment](/plugins/convex/api/deployment)
 
-`deployment.executeQueryBatch`
-
-Execute a batch of Convex queries against a deployment
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.deployment.executeQueryBatch({
-	subdomain: 'happy-otter-123',
-	queries: [{
-		path: 'messages:list',
-		args: { channel: 'general' },
-	}],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subdomain` | `string` | No | — |
-| `deploymentUrl` | `string` | No | — |
-| `deployKey` | `string` | No | — |
-| `queries` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="queries full type">
-
-```text
-{
-  path: string,
-  args: Record<string, JsonValue>,
-  format?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `results` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```text
-(
-  {
-    status: success,
-    value: JsonValue,
-    logLines?: string[]
-  } | {
-    status: error,
-    errorMessage: string,
-    errorData?: JsonValue,
-    logLines?: string[]
-  }
-)[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getQueryTimestamp
-
-`deployment.getQueryTimestamp`
-
-Get the current query timestamp for a Convex deployment
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.deployment.getQueryTimestamp({ subdomain: 'happy-otter-123' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subdomain` | `string` | No | — |
-| `deploymentUrl` | `string` | No | — |
-| `deployKey` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ts` | `string` | Yes | — |
-
-
-
----
-
-### listLogStreams
-
-`deployment.listLogStreams`
-
-List log streams configured for a Convex deployment
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.deployment.listLogStreams({ subdomain: 'happy-otter-123' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `subdomain` | `string` | No | — |
-| `deploymentUrl` | `string` | No | — |
-| `deployKey` | `string` | No | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id: string,
-  logStreamType: datadog | webhook | axiom | sentry | postHogLogs | postHogErrorTracking | s3Export,
-  status: {
-    type: pending | restarting | failed | active | deleting,
-    reason?: string
-  },
-  topics?: string[] | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`deployment.executeQueryBatch`](/plugins/convex/api/deployment#executequerybatch) | `read` | Execute a batch of Convex queries against a deployment |
+| [`deployment.getCanonicalUrls`](/plugins/convex/api/deployment#getcanonicalurls) | `read` | Get the addresses a deployment uses for itself |
+| [`deployment.getCurrentUsage`](/plugins/convex/api/deployment#getcurrentusage) | `read` | Get a deployment's usage for today and this month, per metric |
+| [`deployment.getInfo`](/plugins/convex/api/deployment#getinfo) | `read` | Get a deployment's project, team and type |
+| [`deployment.getQueryTimestamp`](/plugins/convex/api/deployment#getquerytimestamp) | `read` | Get the current query timestamp for a Convex deployment |
+| [`deployment.listAuditLogEvents`](/plugins/convex/api/deployment#listauditlogevents) | `read` | List who changed what in a deployment since a time. |
+| [`deployment.listLogStreams`](/plugins/convex/api/deployment#listlogstreams) | `read` | List log streams configured for a Convex deployment. |
+| [`deployment.pause`](/plugins/convex/api/deployment#pause) | `destructive` | Stop a deployment. |
+| [`deployment.unpause`](/plugins/convex/api/deployment#unpause) | `write` | Start a paused deployment again. |
+| [`deployment.updateCanonicalUrl`](/plugins/convex/api/deployment#updatecanonicalurl) | `write` | Set or clear the address a deployment uses for itself |
 
 ## Deployments
 
-### create
-
-`deployments.create`
-
-Create a new deployment for a Convex project
-
-**Risk:** `write`
-
-```ts
-await corsair.convex.api.deployments.create({ project_id: '123', type: 'prod', region: 'aws-us-east-1' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `type` | `dev \| prod \| preview \| custom` | Yes | — |
-| `class` | `string \| null` | No | — |
-| `region` | `string \| null` | No | — |
-| `reference` | `string \| null` | No | — |
-| `isDefault` | `boolean \| null` | No | — |
-| `expiresAt` | `number \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | No | — |
-| `name` | `string` | Yes | — |
-| `createTime` | `number` | Yes | — |
-| `lastDeployTime` | `number \| null` | No | — |
-| `deploymentType` | `dev \| prod \| preview \| custom` | Yes | — |
-| `projectId` | `number` | Yes | — |
-| `creator` | `number \| null` | No | — |
-| `previewIdentifier` | `string \| null` | No | — |
-| `region` | `string` | No | — |
-| `isDefault` | `boolean` | No | — |
-| `reference` | `string` | No | — |
-| `dashboardEditConfirmation` | `boolean \| null` | No | — |
-| `deploymentUrl` | `string` | No | — |
-| `expiresAt` | `number \| null` | No | — |
-| `class` | `string` | No | — |
-| `sendLogsToClient` | `boolean \| null` | No | — |
-| `kind` | `cloud \| local` | Yes | — |
-| `port` | `number` | No | — |
-| `deviceName` | `string` | No | — |
-| `isActive` | `boolean` | No | — |
-
-
-
----
-
-### delete
-
-`deployments.delete`
-
-Delete a Convex deployment and all of its data and files
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.convex.api.deployments.delete({ deployment_name: 'happy-otter-123' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deployment_name` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean` | Yes | — |
-
-
-
----
-
-### get
-
-`deployments.get`
-
-Get details about a Convex cloud deployment
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.deployments.get({ deployment_name: 'happy-otter-123' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deployment_name` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | No | — |
-| `name` | `string` | Yes | — |
-| `createTime` | `number` | Yes | — |
-| `lastDeployTime` | `number \| null` | No | — |
-| `deploymentType` | `dev \| prod \| preview \| custom` | Yes | — |
-| `projectId` | `number` | Yes | — |
-| `creator` | `number \| null` | No | — |
-| `previewIdentifier` | `string \| null` | No | — |
-| `region` | `string` | No | — |
-| `isDefault` | `boolean` | No | — |
-| `reference` | `string` | No | — |
-| `dashboardEditConfirmation` | `boolean \| null` | No | — |
-| `deploymentUrl` | `string` | No | — |
-| `expiresAt` | `number \| null` | No | — |
-| `class` | `string` | No | — |
-| `sendLogsToClient` | `boolean \| null` | No | — |
-| `kind` | `cloud \| local` | Yes | — |
-| `port` | `number` | No | — |
-| `deviceName` | `string` | No | — |
-| `isActive` | `boolean` | No | — |
-
-
-
----
-
-### list
-
-`deployments.list`
-
-List deployments for a Convex project
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.deployments.list({ project_id: '123', deploymentType: 'prod' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `includeLocal` | `boolean` | No | — |
-| `isDefault` | `boolean \| null` | No | — |
-| `deploymentType` | `dev \| prod \| preview \| custom` | No | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: number,
-  name: string,
-  createTime: number,
-  lastDeployTime?: number | null,
-  deploymentType: dev | prod | preview | custom,
-  projectId: number,
-  creator?: number | null,
-  previewIdentifier?: string | null,
-  region?: string,
-  isDefault?: boolean,
-  reference?: string,
-  dashboardEditConfirmation?: boolean | null,
-  deploymentUrl?: string,
-  expiresAt?: number | null,
-  class?: string,
-  sendLogsToClient?: boolean | null,
-  kind: cloud | local,
-  port?: number,
-  deviceName?: string,
-  isActive?: boolean
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### update
-
-`deployments.update`
-
-Update properties of an existing Convex deployment
-
-**Risk:** `write`
-
-```ts
-await corsair.convex.api.deployments.update({ deployment_name: 'happy-otter-123', reference: 'staging' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deployment_name` | `string` | Yes | — |
-| `reference` | `string \| null` | No | — |
-| `dashboardEditConfirmation` | `boolean \| null` | No | — |
-| `expiresAt` | `number \| null` | No | — |
-| `sendLogsToClient` | `boolean \| null` | No | — |
-| `class` | `string \| null` | No | — |
-| `isDefault` | `boolean \| null` | No | — |
-| `deploymentType` | `dev \| prod \| preview \| custom \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean` | Yes | — |
-
-
-
----
+Reference: [Deployments](/plugins/convex/api/deployments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`deployments.create`](/plugins/convex/api/deployments#create) | `write` | Create a new deployment for a Convex project |
+| [`deployments.delete`](/plugins/convex/api/deployments#delete) | `destructive` · irreversible | Delete a Convex deployment and all of its data and files |
+| [`deployments.get`](/plugins/convex/api/deployments#get) | `read` | Get details about a Convex cloud deployment |
+| [`deployments.getForProject`](/plugins/convex/api/deployments#getforproject) | `read` | Get one deployment of a project: its default dev or prod one, or one by reference |
+| [`deployments.getForProjectSlug`](/plugins/convex/api/deployments#getforprojectslug) | `read` | Get one deployment of a project named by team and project slug |
+| [`deployments.list`](/plugins/convex/api/deployments#list) | `read` | List deployments for a Convex project |
+| [`deployments.listDeleted`](/plugins/convex/api/deployments#listdeleted) | `read` | List a project's deployments deleted in the last 7 days |
+| [`deployments.listForTeam`](/plugins/convex/api/deployments#listforteam) | `read` | List, search and sort the deployments of every project in a team |
+| [`deployments.listLocal`](/plugins/convex/api/deployments#listlocal) | `read` | List the local deployments of a team's members |
+| [`deployments.mintAiGatewayJwt`](/plugins/convex/api/deployments#mintaigatewayjwt) | `destructive` | Make a short-lived AI gateway token for a local deployment. |
+| [`deployments.recover`](/plugins/convex/api/deployments#recover) | `write` | Bring back a deleted deployment that is still available for recovery |
+| [`deployments.transfer`](/plugins/convex/api/deployments#transfer) | `write` | Move a deployment to another project in the same team |
+| [`deployments.update`](/plugins/convex/api/deployments#update) | `write` | Update properties of an existing Convex deployment |
+
+## Environment Variables
+
+Reference: [Environment Variables](/plugins/convex/api/environment-variables)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`environmentVariables.list`](/plugins/convex/api/environment-variables#list) | `read` | List a deployment's environment variables with their values. |
+| [`environmentVariables.update`](/plugins/convex/api/environment-variables#update) | `write` | Set or delete environment variables on a deployment. |
+
+## Functions
+
+Reference: [Functions](/plugins/convex/api/functions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`functions.action`](/plugins/convex/api/functions#action) | `write` | Run one of the app's action functions, which can call other services |
+| [`functions.mutation`](/plugins/convex/api/functions#mutation) | `write` | Run one of the app's mutation functions, which can change or delete data |
+| [`functions.query`](/plugins/convex/api/functions#query) | `read` | Run one of the app's query functions |
+| [`functions.queryAtTimestamp`](/plugins/convex/api/functions#queryattimestamp) | `read` | Run a query function as of a timestamp from deployment.getQueryTimestamp |
+| [`functions.run`](/plugins/convex/api/functions#run) | `write` | Run a function by name when you do not know if it is a query, a mutation or an action |
+
+## Imports
+
+Reference: [Imports](/plugins/convex/api/imports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`imports.cancel`](/plugins/convex/api/imports#cancel) | `write` | Cancel an import that has not finished |
+| [`imports.completeUpload`](/plugins/convex/api/imports#completeupload) | `write` | Say that every part of an import file is uploaded |
+| [`imports.confirm`](/plugins/convex/api/imports#confirm) | `destructive` · irreversible | Run an import after its plan was reviewed. |
+| [`imports.create`](/plugins/convex/api/imports#create) | `write` | Start an import into a deployment, with the file in this call or in parts after it. |
+| [`imports.get`](/plugins/convex/api/imports#get) | `read` | Get an import's state, and its plan while it waits for imports.confirm |
+| [`imports.uploadPart`](/plugins/convex/api/imports#uploadpart) | `write` | Send one part of an import file. |
+
+## Integrations
+
+Reference: [Integrations](/plugins/convex/api/integrations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`integrations.create`](/plugins/convex/api/integrations#create) | `write` | Send a deployment's logs or data to Datadog, Axiom, Sentry, PostHog, S3 or a webhook. |
+| [`integrations.delete`](/plugins/convex/api/integrations#delete) | `destructive` · irreversible | Delete an integration |
+| [`integrations.get`](/plugins/convex/api/integrations#get) | `read` | Get one integration of a deployment |
+| [`integrations.list`](/plugins/convex/api/integrations#list) | `read` | List a deployment's log streams, error tracking and S3 export |
+| [`integrations.rotateWebhookSecret`](/plugins/convex/api/integrations#rotatewebhooksecret) | `destructive` · irreversible | Replace a webhook integration's signing secret. |
+| [`integrations.update`](/plugins/convex/api/integrations#update) | `write` | Change an integration. |
 
 ## Platform
 
-### getTokenDetails
+Reference: [Platform](/plugins/convex/api/platform)
 
-`platform.getTokenDetails`
-
-Get details about the token used to authenticate
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.platform.getTokenDetails({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-| `teamId` | `number` | No | — |
-| `projectId` | `number` | No | — |
-| `name` | `string` | Yes | — |
-| `createTime` | `number` | Yes | — |
-| `type` | `teamToken \| projectToken` | Yes | — |
-
-
-
----
-
-### listDeploymentClasses
-
-`platform.listDeploymentClasses`
-
-List the deployment classes available to a Convex team
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.platform.listDeploymentClasses({ team_id: '41' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `team_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  type: string,
-  available: boolean
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### listDeploymentRegions
-
-`platform.listDeploymentRegions`
-
-List the deployment regions available to a Convex team
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.platform.listDeploymentRegions({ team_id: '41' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `team_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  name: string,
-  displayName: string,
-  available: boolean
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`platform.getTokenDetails`](/plugins/convex/api/platform#gettokendetails) | `read` | Get which team the connection belongs to. |
+| [`platform.listDeploymentClasses`](/plugins/convex/api/platform#listdeploymentclasses) | `read` | List the deployment classes available to a Convex team. |
+| [`platform.listDeploymentRegions`](/plugins/convex/api/platform#listdeploymentregions) | `read` | List the deployment regions available to a Convex team |
 
 ## Projects
 
-### create
-
-`projects.create`
-
-Create a new Convex project, optionally provisioning a deployment
-
-**Risk:** `write`
-
-```ts
-await corsair.convex.api.projects.create({ team_id: '41', projectName: 'My App', deploymentType: 'dev' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `team_id` | `string` | Yes | — |
-| `projectName` | `string` | Yes | — |
-| `deploymentType` | `dev \| prod \| preview \| custom \| null` | No | — |
-| `deploymentClass` | `string \| null` | No | — |
-| `deploymentRegion` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projectId` | `number` | Yes | — |
-| `id` | `number` | Yes | — |
-| `slug` | `string` | Yes | — |
-| `deploymentName` | `string \| null` | No | — |
-| `deploymentUrl` | `string \| null` | No | — |
-
-
-
----
-
-### delete
-
-`projects.delete`
-
-Delete a Convex project and all of its deployments
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.convex.api.projects.delete({ project_id: '123' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean` | Yes | — |
-
-
-
----
-
-### getById
-
-`projects.getById`
-
-Get a Convex project by its ID
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.projects.getById({ project_id: '123' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-| `name` | `string` | Yes | — |
-| `slug` | `string` | Yes | — |
-| `teamId` | `number` | Yes | — |
-| `teamSlug` | `string` | Yes | — |
-| `createTime` | `number` | Yes | — |
-| `prodDeploymentName` | `string \| null` | No | — |
-| `devDeploymentName` | `string \| null` | No | — |
-
-
-
----
-
-### getBySlug
-
-`projects.getBySlug`
-
-Get a Convex project by team identifier and project slug
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.projects.getBySlug({ team_id_or_slug: 'acme', project_slug: 'my-app' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `team_id_or_slug` | `string` | Yes | — |
-| `project_slug` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-| `name` | `string` | Yes | — |
-| `slug` | `string` | Yes | — |
-| `teamId` | `number` | Yes | — |
-| `teamSlug` | `string` | Yes | — |
-| `createTime` | `number` | Yes | — |
-| `prodDeploymentName` | `string \| null` | No | — |
-| `devDeploymentName` | `string \| null` | No | — |
-
-
-
----
-
-### list
-
-`projects.list`
-
-List projects in a Convex team
-
-**Risk:** `read`
-
-```ts
-await corsair.convex.api.projects.list({ team_id: '41', limit: 20 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `team_id` | `string` | Yes | — |
-| `cursor` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `q` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  id: number,
-  name: string,
-  slug: string,
-  teamId: number,
-  teamSlug: string,
-  createTime: number,
-  prodDeploymentName?: string | null,
-  devDeploymentName?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```text
-{
-  hasMore: boolean,
-  nextCursor?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
+Reference: [Projects](/plugins/convex/api/projects)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`projects.create`](/plugins/convex/api/projects#create) | `write` | Create a new Convex project, optionally provisioning a deployment |
+| [`projects.delete`](/plugins/convex/api/projects#delete) | `destructive` · irreversible | Delete a Convex project and all of its deployments |
+| [`projects.getById`](/plugins/convex/api/projects#getbyid) | `read` | Get a Convex project by its ID |
+| [`projects.getBySlug`](/plugins/convex/api/projects#getbyslug) | `read` | Get a Convex project by team identifier and project slug |
+| [`projects.list`](/plugins/convex/api/projects#list) | `read` | List projects in a Convex team |
+| [`projects.listDeleted`](/plugins/convex/api/projects#listdeleted) | `read` | List deleted projects that can still be recovered, newest first |
+| [`projects.listTags`](/plugins/convex/api/projects#listtags) | `read` | List the tags used on a team's projects |
+| [`projects.recover`](/plugins/convex/api/projects#recover) | `write` | Bring back a recently deleted project and its deployments |
+| [`projects.update`](/plugins/convex/api/projects#update) | `write` | Change a project's name, slug or tags |
+
+## Team
+
+Reference: [Team](/plugins/convex/api/team)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`team.cancelInvite`](/plugins/convex/api/team#cancelinvite) | `write` | Cancel an invitation nobody has accepted yet. |
+| [`team.invite`](/plugins/convex/api/team#invite) | `write` | Invite someone to a team by email. |
+| [`team.listAuditLogEvents`](/plugins/convex/api/team#listauditlogevents) | `read` | List who changed what in a team between two times. |
+| [`team.listInvites`](/plugins/convex/api/team#listinvites) | `read` | List the invitations nobody has accepted yet. |
+| [`team.listMembers`](/plugins/convex/api/team#listmembers) | `read` | List the members of a team. |
+| [`team.updateMemberRole`](/plugins/convex/api/team#updatememberrole) | `write` | Change what a team member may do. |
+
+## Usage Limits
+
+Reference: [Usage Limits](/plugins/convex/api/usage-limits)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`usageLimits.create`](/plugins/convex/api/usage-limits#create) | `write` | Add a usage limit that warns, or disables the deployment, when a metric passes it. |
+| [`usageLimits.delete`](/plugins/convex/api/usage-limits#delete) | `destructive` | Delete a usage limit |
+| [`usageLimits.list`](/plugins/convex/api/usage-limits#list) | `read` | List a deployment's usage limits |
+| [`usageLimits.update`](/plugins/convex/api/usage-limits#update) | `write` | Replace a usage limit |

@@ -8,6 +8,7 @@ export const list: ConvexEndpoints['projectsList'] = async (ctx, input) => {
 	if (input.cursor !== undefined) query.cursor = input.cursor;
 	if (input.limit !== undefined) query.limit = input.limit;
 	if (input.q !== undefined) query.q = input.q;
+	if (input.tag !== undefined) query.tag = input.tag;
 
 	const response = await makeConvexRequest<
 		ConvexEndpointOutputs['projectsList']

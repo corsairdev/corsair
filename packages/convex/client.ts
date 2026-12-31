@@ -8,12 +8,19 @@ const ConvexErrorBodySchema = z.object({
 	code: z.string().optional(),
 });
 
+/**
+ * A refusal from Convex, or from this plugin before anything was sent. Those
+ * carry 400: core then knows that nothing ran, and Corsair Cloud passes the
+ * message on. An error with no status is one where no answer came back.
+ */
 export class ConvexAPIError extends Error {
 	constructor(
 		message: string,
 		public readonly status?: number,
 		public readonly code?: string,
 		public readonly retryAfter?: number,
+		/** Whether the call only read, so sending it again changes nothing. */
+		public readonly repeatable = false,
 	) {
 		super(message);
 		this.name = 'ConvexAPIError';
@@ -22,7 +29,7 @@ export class ConvexAPIError extends Error {
 
 export function assertPathSegment(value: string): void {
 	if (!value || /[/\\?#]/.test(value) || value.includes('..')) {
-		throw new ConvexAPIError('Invalid Convex path parameter');
+		throw new ConvexAPIError('Invalid Convex path parameter', 400);
 	}
 }
 
@@ -47,6 +54,11 @@ export interface ConvexRequestOptions {
 	 * Management API `Authorization: Bearer <token>` (default).
 	 */
 	authScheme?: 'bearer' | 'convex';
+	/** A call that only reads. GET is one by default. */
+	repeatable?: boolean;
+	timeoutMs?: number;
+	/** `binary`: a file comes back as `{ bytes, contentType }`. */
+	responseType?: 'binary';
 }
 
 /**
@@ -74,6 +86,7 @@ export async function makeConvexRequest<T>(
 	if (!apiKey) {
 		throw new ConvexAPIError(
 			'No Convex access token is configured on this connection. Connect Convex, or store a personal/team access token.',
+			400,
 		);
 	}
 	const {
@@ -83,6 +96,9 @@ export async function makeConvexRequest<T>(
 		path,
 		baseUrl,
 		authScheme = 'bearer',
+		repeatable = method === 'GET',
+		timeoutMs,
+		responseType,
 	} = options;
 	for (const value of Object.values(path ?? {})) {
 		assertPathSegment(value);
@@ -94,13 +110,14 @@ export async function makeConvexRequest<T>(
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		ENCODE_PATH: encodeURIComponent,
+		...(timeoutMs ? { TIMEOUT: timeoutMs } : {}),
 		HEADERS: {
-			'Content-Type': 'application/json',
 			Authorization:
 				authScheme === 'convex' ? `Convex ${apiKey}` : `Bearer ${apiKey}`,
 		},
 	};
 
+	const isFile = body instanceof FormData || body instanceof Blob;
 	const requestOptions: ApiRequestOptions = {
 		method,
 		url: endpoint,
@@ -109,8 +126,9 @@ export async function makeConvexRequest<T>(
 			method === 'POST' || method === 'PUT' || method === 'PATCH'
 				? body
 				: undefined,
-		mediaType: 'application/json; charset=utf-8',
+		mediaType: isFile ? undefined : 'application/json; charset=utf-8',
 		query: method === 'GET' ? query : undefined,
+		...(responseType ? { responseType } : {}),
 	};
 
 	try {
@@ -124,11 +142,10 @@ export async function makeConvexRequest<T>(
 				error.status,
 				body?.code,
 				error.retryAfter,
+				repeatable,
 			);
 		}
-		if (error instanceof Error) {
-			throw new ConvexAPIError(error.message);
-		}
-		throw new ConvexAPIError('Unknown Convex error');
+		// No answer came back (a timeout, a lost connection): pass it on as it is.
+		throw error;
 	}
 }

@@ -1,0 +1,282 @@
+---
+title: "Convex API: Team"
+sidebarTitle: "Team"
+description: "Convex API reference for Team: 6 `convex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Convex API reference](/plugins/convex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelInvite
+
+`team.cancelInvite`
+
+Cancel an invitation nobody has accepted yet. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.team.cancelInvite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## invite
+
+`team.invite`
+
+Invite someone to a team by email. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.team.invite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `email` | `string` | Yes | — |
+| `role` | `admin \| developer \| custom` | Yes | Role to assign when the invitation is accepted |
+| `customRoles` | `number[] \| null` | No | Custom roles to attach when `role` is `custom` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## listAuditLogEvents
+
+`team.listAuditLogEvents`
+
+List who changed what in a team between two times. Needs a paid Convex plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.team.listAuditLogEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `from` | `number` | Yes | Start of the time range, in milliseconds since epoch |
+| `to` | `number` | Yes | End of the time range, in milliseconds since epoch |
+| `memberId` | `number \| null` | No | Only return events performed by this member |
+| `action` | `team:join \| team:create \| team:update \| team:delete \| project:create \| project:transfer \| project:receive \| project:update \| project:delete \| project:recover \| defaultEnvironmentVariable:create \| defaultEnvironmentVariable:update \| defaultEnvironmentVariable:delete \| deployment:create \| deployment:delete \| deployment:recover \| member:invite \| member:cancelInvitation \| member:remove \| member:updateRole \| project:updateMemberRole \| billing:paymentMethod:update \| billing:contact:update \| billing:address:update \| billing:taxId:update \| billing:subscription:create \| billing:subscription:resume \| billing:subscription:cancel \| billing:subscription:changePlan \| team:token:create \| team:token:update \| team:token:delete \| team:token:view \| project:token:create \| project:token:update \| project:token:delete \| project:token:view \| deployment:token:create \| deployment:token:update \| deployment:token:delete \| deployment:token:view \| member:token:createWithSsoAccess \| team:domain:create \| team:domain:delete \| deployment:customDomain:create \| deployment:customDomain:delete \| team:wildcardDomain:create \| team:wildcardDomain:delete \| deployment:backups:create \| deployment:backups:import \| deployment:backups:configureSchedule \| deployment:backups:disableSchedule \| deployment:backups:delete \| team:disableExceedingSpendingLimits \| billing:spendingLimit:update \| team:applyReferralCode \| oauthApplication:create \| oauthApplication:update \| oauthApplication:delete \| oauthApplication:verify \| oauthApplication:generateClientSecret \| integration:workos:team:create \| integration:workos:environment:create \| integration:workos:environment:delete \| integration:workos:environment:retrieveCredentials \| integration:workos:team:disconnect \| integration:workos:team:inviteMember \| integration:workos:projectEnvironment:create \| integration:workos:projectEnvironment:delete \| integration:workos:projectEnvironment:retrieveCredentials \| sso:enable \| sso:disable \| sso:update \| member:loginWithSso \| directorySync:enable \| directorySync:disable \| directorySync:updateGroupMapping \| directorySync:deleteGroupMapping \| deployment:transfer \| deployment:receive \| deployment:update \| customRole:create \| customRole:update \| customRole:delete \| agent:authorize \| agent:delete \| deployment:backups:configurePeriodic \| deployment:backups:disablePeriodic` | No | — |
+| `limit` | `number \| null` | No | Maximum number of events to return (1-100, defaults to 15) |
+| `cursor` | `string \| null` | No | Cursor from a previous response to fetch the next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  teamId: number,
+  actor: {
+    kind: system
+  } | {
+    member_id: number,
+    kind: member
+  } | {
+    member_id?: number | null,
+    token_id: number,
+    client_id?: string | null,
+    kind: token
+  } | {
+    client_id: string,
+    kind: integration
+  },
+  action: string,
+  createTime: number,
+  metadata: JsonValue,
+  clientIp?: string | null,
+  clientUserAgent?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvites
+
+`team.listInvites`
+
+List the invitations nobody has accepted yet. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.team.listInvites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  email: string,
+  expired: boolean,
+  role: string,
+  customRoles?: {
+    id: number,
+    name: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`team.listMembers`
+
+List the members of a team. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.team.listMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `directorySynced` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  email: string,
+  role: string,
+  customRoles?: {
+    id: number,
+    name: string
+  }[] | null,
+  directoryManaged?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMemberRole
+
+`team.updateMemberRole`
+
+Change what a team member may do. Needs a personal access token: a sign-in is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.team.updateMemberRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `memberId` | `number` | Yes | — |
+| `role` | `admin \| developer \| custom \| null` | No | — |
+| `customRoles` | `number[] \| null` | No | Replace the member's custom roles |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

@@ -9,6 +9,7 @@ function normalizeSubdomain(subdomain: string): string {
 	if (!CONVEX_SUBDOMAIN_PATTERN.test(normalized)) {
 		throw new ConvexAPIError(
 			`Invalid Convex deployment name "${subdomain}": only lowercase letters, digits, hyphens, and dots are allowed`,
+			400,
 		);
 	}
 	return normalized;
@@ -19,28 +20,28 @@ function resolveConvexCloudUrl(raw: string): string {
 	try {
 		parsed = new URL(raw);
 	} catch {
-		throw new ConvexAPIError('Invalid Convex deployment URL');
+		throw new ConvexAPIError('Invalid Convex deployment URL', 400);
 	}
 	if (parsed.protocol !== 'https:') {
-		throw new ConvexAPIError('Invalid Convex deployment URL');
+		throw new ConvexAPIError('Invalid Convex deployment URL', 400);
 	}
 	if (parsed.username || parsed.password || parsed.port) {
-		throw new ConvexAPIError('Invalid Convex deployment URL');
+		throw new ConvexAPIError('Invalid Convex deployment URL', 400);
 	}
 	if (parsed.search || parsed.hash) {
-		throw new ConvexAPIError('Invalid Convex deployment URL');
+		throw new ConvexAPIError('Invalid Convex deployment URL', 400);
 	}
 	const hostname = parsed.hostname.toLowerCase();
 	if (!hostname.endsWith('.convex.cloud')) {
-		throw new ConvexAPIError('Invalid Convex deployment URL');
+		throw new ConvexAPIError('Invalid Convex deployment URL', 400);
 	}
 	const labels = hostname.slice(0, -'.convex.cloud'.length);
 	if (!CONVEX_SUBDOMAIN_PATTERN.test(labels)) {
-		throw new ConvexAPIError('Invalid Convex deployment URL');
+		throw new ConvexAPIError('Invalid Convex deployment URL', 400);
 	}
 	const path = parsed.pathname.replace(/\/+$/, '');
 	if (path !== '' && path !== '/api') {
-		throw new ConvexAPIError('Invalid Convex deployment URL');
+		throw new ConvexAPIError('Invalid Convex deployment URL', 400);
 	}
 	return `https://${hostname}/api`;
 }
@@ -53,7 +54,7 @@ async function storedField(
 	return ctx.keys && getter in ctx.keys ? ctx.keys[getter]() : undefined;
 }
 
-async function resolveDeploymentUrl(
+export async function resolveDeploymentUrl(
 	ctx: ConvexContext,
 	inputSubdomain: string | undefined,
 	inputDeploymentUrl?: string,
@@ -69,6 +70,7 @@ async function resolveDeploymentUrl(
 	if (!subdomain) {
 		throw new ConvexAPIError(
 			'Convex deployment name (subdomain) is required for this call. deployments.list gives the names',
+			400,
 		);
 	}
 	return `https://${normalizeSubdomain(subdomain)}.convex.cloud/api`;
@@ -79,7 +81,7 @@ async function resolveDeploymentUrl(
  * team tokens and sign-ins on a deployment too.
  * https://docs.convex.dev/deployment-platform-api
  */
-async function resolveDeployKey(
+export async function resolveDeployKey(
 	ctx: ConvexContext,
 	inputDeployKey: string | undefined,
 ): Promise<string> {
@@ -88,6 +90,7 @@ async function resolveDeployKey(
 	if (!deployKey) {
 		throw new ConvexAPIError(
 			'This call needs access to the deployment: connect Convex, or pass a deploy key in deployKey',
+			400,
 		);
 	}
 	return deployKey;
@@ -110,6 +113,7 @@ export const executeQueryBatch: ConvexEndpoints['executeQueryBatch'] = async (
 		method: 'POST',
 		baseUrl,
 		authScheme: 'convex',
+		repeatable: true,
 		body: {
 			queries: input.queries.map((query) => ({
 				path: query.path,
@@ -145,6 +149,7 @@ export const getQueryTimestamp: ConvexEndpoints['queryTimestamp'] = async (
 		method: 'POST',
 		baseUrl,
 		authScheme: 'convex',
+		repeatable: true,
 	});
 
 	await logEventFromContext(

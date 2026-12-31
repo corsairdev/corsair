@@ -1,0 +1,252 @@
+---
+title: "Convex API: Imports"
+sidebarTitle: "Imports"
+description: "Convex API reference for Imports: 6 `convex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Convex API reference](/plugins/convex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`imports.cancel`
+
+Cancel an import that has not finished
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.imports.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Import job ID |
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## completeUpload
+
+`imports.completeUpload`
+
+Say that every part of an import file is uploaded
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.imports.completeUpload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Import job ID |
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+| `partCount` | `number` | Yes | — |
+| `totalBytes` | `number` | Yes | Combined size of all parts in bytes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## confirm
+
+`imports.confirm`
+
+Run an import after its plan was reviewed. Depending on its mode it adds to or replaces tables
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.convex.api.imports.confirm({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Import job ID |
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`imports.create`
+
+Start an import into a deployment, with the file in this call or in parts after it. Nothing changes until imports.confirm
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.imports.create({ subdomain: 'happy-otter-123', format: 'csv', mode: 'append', tableName: 'messages', file: 'https://example.com/messages.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+| `format` | `csv \| jsonLines \| zip` | Yes | — |
+| `mode` | `append \| replace \| replaceAll \| requireEmpty` | No | What to do with data that is already there. requireEmpty, the default, stops when a table has documents |
+| `tableName` | `string` | No | The table to import into. Leave it out for a zip |
+| `componentPath` | `string` | No | The component to import into. The app itself by default |
+| `file` | `string \| object` | No | The file, up to 64 MB. Leave it out to send it with imports.uploadPart |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`imports.get`
+
+Get an import's state, and its plan while it waits for imports.confirm
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.imports.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Import job ID |
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+
+
+
+---
+
+## uploadPart
+
+`imports.uploadPart`
+
+Send one part of an import file. Every part but the last is 5 to 64 MB
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.imports.uploadPart({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | No | — |
+| `deploymentUrl` | `string` | No | — |
+| `deployKey` | `string` | No | — |
+| `id` | `string` | Yes | The importId from imports.create |
+| `number` | `number` | Yes | Where the part goes in the file, from 1 |
+| `file` | `string \| object` | Yes | The part |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

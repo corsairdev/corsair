@@ -20,7 +20,7 @@ export const CONVEX_SUBDOMAIN_PATTERN =
 
 const ConvexIdSchema = z.number().int().nonnegative();
 
-const SafePathSegmentSchema = z.coerce
+export const SafePathSegmentSchema = z.coerce
 	.string()
 	.min(1)
 	.refine((value) => !/[/\\?#]/.test(value) && !value.includes('..'), {
@@ -29,7 +29,7 @@ const SafePathSegmentSchema = z.coerce
 
 const DeploymentUrlSchema = z.string().url().optional();
 
-const DeploymentScopedLocationSchema = {
+export const DeploymentScopedLocationSchema = {
 	subdomain: z
 		.string()
 		.regex(CONVEX_SUBDOMAIN_PATTERN, 'Invalid Convex deployment name')
@@ -103,6 +103,9 @@ const DeployKeyActionSchema = z.enum([
 	'deployment:usageLimits:write',
 	'deployment:usage:view',
 	'deployment:aiGateway:use',
+	'deployment:backups:configureSchedule',
+	'deployment:backups:disableSchedule',
+	'deployment:integrations:createIdentityToken',
 ]);
 
 const RequestDestinationSchema = z.enum(['convexCloud', 'convexSite']);
@@ -114,6 +117,7 @@ const ProjectsListInputSchema = z.object({
 	cursor: z.string().optional(),
 	limit: z.number().int().min(1).max(100).optional(),
 	q: z.string().optional(),
+	tag: z.string().optional(),
 });
 
 const ProjectGetByIdInputSchema = z.object({
@@ -131,6 +135,7 @@ const ProjectCreateInputSchema = z.object({
 	deploymentType: DeploymentTypeSchema.nullable().optional(),
 	deploymentClass: z.string().nullable().optional(),
 	deploymentRegion: z.string().nullable().optional(),
+	tags: z.array(z.string()).optional(),
 });
 
 const ProjectDeleteInputSchema = z.object({
@@ -236,7 +241,7 @@ const ProjectCreateResponseSchema = z
 	.passthrough();
 
 // Convex returns an empty 200 body for these operations.
-const EmptyResponseSchema = z.object({ success: z.boolean() });
+export const EmptyResponseSchema = z.object({ success: z.boolean() });
 
 const ProjectDeleteResponseSchema = EmptyResponseSchema;
 
@@ -262,12 +267,12 @@ const CustomDomainDeleteResponseSchema = EmptyResponseSchema;
 
 const TokenDetailsResponseSchema = z
 	.object({
-		id: ConvexIdSchema,
+		id: ConvexIdSchema.optional(),
 		teamId: ConvexIdSchema.optional(),
 		projectId: ConvexIdSchema.optional(),
-		name: z.string(),
-		createTime: z.number(),
-		type: z.enum(['teamToken', 'projectToken']),
+		name: z.string().optional(),
+		createTime: z.number().optional(),
+		type: z.enum(['teamToken', 'projectToken', 'personalToken']),
 	})
 	.passthrough();
 
