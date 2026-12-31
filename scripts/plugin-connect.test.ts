@@ -190,6 +190,15 @@ it('takes sign_in_runs only where a sign-in and a key each run something', () =>
 		said(['me.get'], { check: { op: 'me.get' } })[0]!,
 		/can't try a key/,
 	);
+	// A group in one list and an operation of it in the other still clash.
+	const withKey = (needs_key: string[]) =>
+		said(['items.*'], {
+			without_key: 'choice',
+			fields: { api_key: { needed_for: 'items' } },
+			needs_key,
+		});
+	assert.match(withKey(['items.get'])[0]!, /both list items.get$/);
+	assert.deepEqual(withKey(['me.get']), []);
 	const keyOnly = { ...plugin, signIn: false };
 	assert.match(
 		connectProblems({ sign_in_runs: ['items.*'] }, keyOnly)[0]!,

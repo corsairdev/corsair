@@ -363,6 +363,17 @@ export function connectProblems(
 		const runs = (op: unknown) =>
 			Array.isArray(sign_in_runs) &&
 			sign_in_runs.some((entry) => matchesOperation(entry, String(op)));
+		// needs_key says a key runs it, sign_in_runs that a key can't.
+		const both = plugin.api.filter(
+			(o) =>
+				runs(o.shortPath) &&
+				Array.isArray(needs_key) &&
+				needs_key.some((entry) => matchesOperation(entry, o.shortPath)),
+		);
+		if (both.length > 0)
+			problems.push(
+				`connect.needs_key and connect.sign_in_runs both list ${both.map((o) => o.shortPath).join(', ')}`,
+			);
 		if (plugin.api.every((o) => runs(o.shortPath)))
 			problems.push('connect.sign_in_runs leaves nothing for a key to run');
 		if (isMap(connect.check) && runs(connect.check.op))
