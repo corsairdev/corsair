@@ -1,28 +1,21 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
+const status = (error: Error) =>
+	error instanceof ApiError ? error.status : undefined;
+
 export const errorHandlers = {
+	// The client already waited and retried a read.
 	RATE_LIMIT_ERROR: {
-		match: (error: Error) => {
-			if (error instanceof ApiError && error.status === 429) return true;
-			const msg = error.message.toLowerCase();
-			// Avoid matching bare "429" inside ids/timestamps.
-			return msg.includes('rate_limited') || msg.includes('rate limit');
-		},
-		handler: async (error: Error) => {
-			let retryAfterMs: number | undefined;
-			if (error instanceof ApiError && error.retryAfter !== undefined) {
-				retryAfterMs = error.retryAfter;
-			}
-			return { maxRetries: 5, headersRetryAfterMs: retryAfterMs };
-		},
+		match: (error: Error) => status(error) === 429,
+		handler: async (error: Error) => ({
+			maxRetries: 0,
+			headersRetryAfterMs:
+				error instanceof ApiError ? error.retryAfter : undefined,
+		}),
 	},
 	AUTH_ERROR: {
-		match: (error: Error) => {
-			if (error instanceof ApiError && error.status === 401) return true;
-			const msg = error.message.toLowerCase();
-			return msg.includes('unauthorized') || msg.includes('invalid_auth');
-		},
+		match: (error: Error) => status(error) === 401 || status(error) === 403,
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	DEFAULT: {

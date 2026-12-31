@@ -1,94 +1,5 @@
-import type {
-	CorsairWebhookMatcher,
-	RawWebhookRequest,
-	WebhookRequest,
-} from 'corsair/core';
+import type { WebhookRequest } from 'corsair/core';
 import crypto from 'crypto';
-import { z } from 'zod';
-
-const AttachmentSchema = z
-	.object({
-		attachment_id: z.string(),
-		size: z.number(),
-		filename: z.string().optional(),
-		content_type: z.string().optional(),
-		content_disposition: z.string().optional(),
-		content_id: z.string().optional(),
-	})
-	.loose();
-
-const MessageSchema = z
-	.object({
-		inbox_id: z.string(),
-		thread_id: z.string(),
-		message_id: z.string(),
-		labels: z.array(z.string()),
-		timestamp: z.string(),
-		from: z.string(),
-		to: z.array(z.string()),
-		size: z.number(),
-		updated_at: z.string(),
-		created_at: z.string(),
-		reply_to: z.array(z.string()).optional(),
-		cc: z.array(z.string()).optional(),
-		bcc: z.array(z.string()).optional(),
-		subject: z.string().optional(),
-		preview: z.string().optional(),
-		text: z.string().optional(),
-		html: z.string().optional(),
-		extracted_text: z.string().optional(),
-		extracted_html: z.string().optional(),
-		attachments: z.array(AttachmentSchema).optional(),
-		in_reply_to: z.string().optional(),
-		references: z.array(z.string()).optional(),
-		headers: z.record(z.string(), z.string()).optional(),
-	})
-	.loose();
-
-const ThreadSchema = z
-	.object({
-		inbox_id: z.string(),
-		thread_id: z.string(),
-		labels: z.array(z.string()),
-		timestamp: z.string(),
-		senders: z.array(z.string()),
-		recipients: z.array(z.string()),
-		last_message_id: z.string(),
-		message_count: z.number(),
-		size: z.number(),
-		updated_at: z.string(),
-		created_at: z.string(),
-		received_timestamp: z.string().optional(),
-		sent_timestamp: z.string().optional(),
-		subject: z.string().optional(),
-		preview: z.string().optional(),
-		attachments: z.array(AttachmentSchema).optional(),
-	})
-	.loose();
-
-export const AgentMailWebhookPayloadSchema = z
-	.object({
-		type: z.literal('event'),
-		event_type: z.string(),
-		event_id: z.string(),
-	})
-	.loose();
-
-export type AgentMailWebhookPayload = z.infer<
-	typeof AgentMailWebhookPayloadSchema
->;
-
-export const MessageReceivedEventSchema = AgentMailWebhookPayloadSchema.extend({
-	event_type: z.literal('message.received'),
-	message: MessageSchema,
-	thread: ThreadSchema,
-});
-
-export type MessageReceivedEvent = z.infer<typeof MessageReceivedEventSchema>;
-
-export type AgentMailWebhookOutputs = {
-	messageReceived: MessageReceivedEvent;
-};
 
 // `body` is unknown because webhook transport may deliver a raw JSON string or
 // an already-parsed object; neither shape is knowable at the type boundary.
@@ -114,30 +25,6 @@ export function parseBody(body: unknown): Record<string, unknown> | null {
 	}
 	// Already-parsed webhook body; narrowed by typeof/Array checks above.
 	return body as Record<string, unknown>;
-}
-
-export function createAgentMailMatch(eventType: string): CorsairWebhookMatcher {
-	return (request: RawWebhookRequest) => {
-		const parsedBody = parseBody(request.body);
-		return parsedBody !== null && parsedBody.event_type === eventType;
-	};
-}
-
-/** Plugin-level matcher: Svix header + AgentMail event shape (string or object body). */
-export function matchAgentMailPluginWebhook(
-	request: RawWebhookRequest,
-): boolean {
-	const hasSvixSignature = Object.keys(request.headers).some(
-		(key) => key.toLowerCase() === 'svix-signature',
-	);
-	if (!hasSvixSignature) return false;
-
-	const payload = parseBody(request.body);
-	return (
-		payload !== null &&
-		payload.type === 'event' &&
-		payload.event_type === 'message.received'
-	);
 }
 
 function getHeader(
@@ -166,7 +53,7 @@ function extractSvixSignatures(signatureHeader: string): string[] {
 }
 
 export function verifyAgentMailWebhookSignature(
-	// Request payload remains unknown until MessageReceivedEventSchema.parse;
+	// The payload stays unknown until its event schema has checked it;
 	// signature verification only needs headers + rawBody.
 	request: WebhookRequest<unknown>,
 	secret?: string,

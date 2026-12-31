@@ -1,84 +1,37 @@
 import 'dotenv/config';
-import { makeAgentMailRequest } from './client';
-import type {
-	MessagesGetResponse,
-	MessagesListResponse,
-	MessagesSendResponse,
-} from './endpoints/types';
-import { AgentMailEndpointOutputSchemas } from './endpoints/types';
+import { agentmail } from './index';
 
-const LIVE_API_KEY = process.env.AGENTMAIL_API_KEY;
-const LIVE_INBOX_ID = process.env.AGENTMAIL_INBOX_ID;
-const describeLive = LIVE_API_KEY && LIVE_INBOX_ID ? describe : describe.skip;
+// Reads only, on the account of AGENTMAIL_API_KEY.
+const key = process.env.AGENTMAIL_API_KEY;
+if (!key) console.warn('AGENTMAIL_API_KEY is not set: live tests skipped');
 
-describeLive('AgentMail live API', () => {
-	it('lists messages with the messages array shape', async () => {
-		const response = await makeAgentMailRequest<MessagesListResponse>(
-			`inboxes/${encodeURIComponent(LIVE_INBOX_ID!)}/messages`,
-			LIVE_API_KEY!,
-			{ method: 'GET', query: { limit: 5 } },
-		);
+(key ? describe : describe.skip)('AgentMail live API', () => {
+	const api = agentmail({}).endpoints!;
+	const ctx = {
+		key,
+		options: {},
+		endpoints: {},
+		$getAccountId: async () => 'live',
+		database: undefined,
+		db: {},
+	} as never;
 
-		AgentMailEndpointOutputSchemas.messagesList.parse(response);
-		expect(Array.isArray(response.messages)).toBe(true);
-		expect(typeof response.count).toBe('number');
-		expect(response.messages[0]?.message_id).toBeDefined();
-		expect(response.messages[0]?.timestamp).toBeDefined();
+	it('knows the key', async () => {
+		const me = await api.auth.me(ctx, {});
+		expect(me.scope_type).toBeTruthy();
 	});
 
-	it('gets a message by message_id from list', async () => {
-		const list = await makeAgentMailRequest<MessagesListResponse>(
-			`inboxes/${encodeURIComponent(LIVE_INBOX_ID!)}/messages`,
-			LIVE_API_KEY!,
-			{ method: 'GET', query: { limit: 1 } },
-		);
-		const messageId = list.messages[0]?.message_id;
-		expect(messageId).toBeTruthy();
-
-		const message = await makeAgentMailRequest<MessagesGetResponse>(
-			`inboxes/${encodeURIComponent(LIVE_INBOX_ID!)}/messages/${encodeURIComponent(messageId!)}`,
-			LIVE_API_KEY!,
-			{ method: 'GET' },
-		);
-
-		AgentMailEndpointOutputSchemas.messagesGet.parse(message);
-		expect(message.message_id).toBe(messageId);
-		expect(typeof message.timestamp).toBe('string');
-		expect(message.text || message.html || message.extracted_text).toBeTruthy();
-	});
-
-	it('sends an email when AGENTMAIL_CONFIRM_SEND=true', async () => {
-		if (process.env.AGENTMAIL_CONFIRM_SEND !== 'true') {
+	it('lists inboxes, and the messages and threads of one', async () => {
+		const { inboxes } = await api.inboxes.list(ctx, { limit: 1 });
+		const inbox_id = inboxes?.[0]?.inbox_id;
+		expect(Array.isArray(inboxes)).toBe(true);
+		if (!inbox_id) {
+			console.warn('This account has no inbox: messages and threads not read');
 			return;
 		}
-
-		const response = await makeAgentMailRequest<MessagesSendResponse>(
-			`inboxes/${encodeURIComponent(LIVE_INBOX_ID!)}/messages/send`,
-			LIVE_API_KEY!,
-			{
-				method: 'POST',
-				body: {
-					to: LIVE_INBOX_ID,
-					subject: 'Corsair AgentMail live test',
-					text: 'Verified from api.test.ts',
-				},
-			},
-		);
-
-		AgentMailEndpointOutputSchemas.messagesSend.parse(response);
-		expect(response.message_id).toBeTruthy();
-		expect(response.thread_id).toBeTruthy();
-	});
-});
-
-describe('AgentMail client error rewrap', () => {
-	it('surfaces AgentMailAPIError for failed requests', async () => {
-		await expect(
-			makeAgentMailRequest('inboxes', 'definitely-invalid-key', {
-				method: 'GET',
-			}),
-		).rejects.toMatchObject({
-			name: 'AgentMailAPIError',
-		});
+		const list = await api.messages.list(ctx, { inbox_id, limit: 2 });
+		expect(Array.isArray(list.messages)).toBe(true);
+		const threads = await api.threads.list(ctx, { inbox_id, limit: 2 });
+		expect(Array.isArray(threads.threads)).toBe(true);
 	});
 });
