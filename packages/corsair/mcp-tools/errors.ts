@@ -106,8 +106,8 @@ export function toolFailure(input: {
 	code?: number;
 	/** The tool's argument names. */
 	argumentNames: readonly string[];
-	/** Set when the server broke during a change, whatever its words say. */
-	outcomeUnknown?: boolean;
+	/** A change had started when it failed, so part of it may have been made. */
+	midway?: boolean;
 }): McpToolAPIError {
 	const said = input.said ?? '';
 	const kind =
@@ -120,7 +120,9 @@ export function toolFailure(input: {
 	return failure(input.appName, input.tool, kind, {
 		named,
 		code: input.code,
-		outcomeUnknown: input.outcomeUnknown,
+		// These two are said before a tool does anything.
+		outcomeUnknown:
+			input.midway && kind !== 'rate_limited' && kind !== 'tool_gone',
 	});
 }
 

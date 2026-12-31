@@ -20,15 +20,7 @@ it('lists the operations of both ways once, and names the ones a sign-in runs', 
 	});
 });
 
-it('names them one by one where a key runs some too, and changes nothing without a second way', () => {
-	assert.deepEqual(
-		listBothWays(
-			ops('notes.search', 'mcp.getNote'),
-			ops('mcp.searchNotes', 'mcp.getNote'),
-			undefined,
-		).connect,
-		{ sign_in_runs: ['mcp.searchNotes'] },
-	);
+it('changes nothing without a second way', () => {
 	const key = ops('notes.search');
 	assert.deepEqual(listBothWays(key, undefined, undefined), {
 		api: key,

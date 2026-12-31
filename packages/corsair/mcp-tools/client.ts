@@ -227,6 +227,8 @@ async function attempt(
 	call: McpToolCall,
 	token: string,
 	deadline: number,
+	/** Every token of this call: none may show in what it returns. */
+	secrets: readonly string[],
 ): Promise<McpToolOutput> {
 	const session: Session = {
 		token,
@@ -306,7 +308,7 @@ async function attempt(
 			said: typeof message === 'string' ? message : undefined,
 			code: typeof code === 'number' ? code : undefined,
 			argumentNames,
-			outcomeUnknown: broke,
+			midway: broke,
 		});
 		if (broke && failed.kind === 'refused') {
 			throw failure(server.appName, call.tool, 'may_have_run', { code });
@@ -330,9 +332,10 @@ async function attempt(
 			tool: call.tool,
 			said: textOf(content),
 			argumentNames,
+			midway: !call.readOnly,
 		});
 	}
-	const output = readReply(result, token);
+	const output = readReply(result, secrets);
 	const said = hiddenFailure(output, call.readOnly);
 	if (said !== undefined) {
 		throw toolFailure({
@@ -340,6 +343,7 @@ async function attempt(
 			tool: call.tool,
 			said,
 			argumentNames,
+			midway: !call.readOnly,
 		});
 	}
 	return output;
@@ -383,7 +387,7 @@ export async function callMcpTool(
 	// One for the whole call: both attempts, and the renewal between them.
 	const deadline = Date.now() + (server.timeoutMs ?? DEFAULT_TIMEOUT_MS);
 	try {
-		return await attempt(server, call, call.token, deadline);
+		return await attempt(server, call, call.token, deadline, [call.token]);
 	} catch (error) {
 		if (!(error instanceof Refused)) throw error;
 		if (
@@ -396,7 +400,7 @@ export async function callMcpTool(
 	}
 	const fresh = await within(call.renew(), deadline);
 	try {
-		return await attempt(server, call, fresh, deadline);
+		return await attempt(server, call, fresh, deadline, [fresh, call.token]);
 	} catch (error) {
 		throw error instanceof Refused ? error.error : error;
 	}

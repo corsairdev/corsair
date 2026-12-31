@@ -239,6 +239,40 @@ describe('replies', () => {
 		});
 	});
 
+	it('hides a credential that is a number, and no other number', async () => {
+		await expect(
+			cleaned({ password: 123456, secret: { value: 654321, port: 5432 } }),
+		).resolves.toEqual({
+			password: HIDDEN,
+			secret: { value: HIDDEN, port: 5432 },
+		});
+	});
+
+	it('hides the token a renewal replaced too, also encoded in a file', async () => {
+		const old = 'old/tok+1=';
+		answer = (res, { token }) =>
+			(token === old
+				? status(401)
+				: sse(
+						result({
+							content: [
+								{ type: 'text', text: `was ${old}, is fresh-1` },
+								{
+									type: 'image',
+									mimeType: 'text/plain',
+									data: Buffer.from(encodeURIComponent(old)).toString('base64'),
+								},
+							],
+						}),
+					))(res, {}, 0);
+		await expect(
+			run({ token: old, renew: async () => 'fresh-1' }),
+		).resolves.toMatchObject({
+			text: `was ${HIDDEN}, is ${HIDDEN}`,
+			files: [{ text: '*'.repeat(encodeURIComponent(old).length) }],
+		});
+	});
+
 	it('still cleans an address that has our token in it', async () => {
 		await expect(
 			cleaned({
@@ -477,11 +511,12 @@ describe('sending again', () => {
 
 	it('keeps one deadline over the renewal and both attempts', async () => {
 		answer = status(401);
-		const renew = () =>
-			new Promise<string>((done) => setTimeout(() => done('fresh'), 1_000));
+		// Never done: only the deadline can end the call.
+		const renew = jest.fn(() => new Promise<string>(() => {}));
 		await expect(run({ renew }, { timeoutMs: 100 })).rejects.toMatchObject({
 			name: 'TimeoutError',
 		});
+		expect(renew).toHaveBeenCalledTimes(1);
 		expect(seen).toHaveLength(1);
 	});
 
@@ -563,6 +598,12 @@ describe('sending again', () => {
 			outcomeUnknown: true,
 		});
 		expect((await failureOf(run())).outcomeUnknown).toBe(false);
+		// The same said inside a result.
+		answer = sse(textResult('Internal error after commit', true));
+		expect((await failureOf(run(change))).outcomeUnknown).toBe(true);
+		expect((await failureOf(run())).outcomeUnknown).toBe(false);
+		answer = sse(textResult('Too many requests', true));
+		expect((await failureOf(run(change))).outcomeUnknown).toBe(false);
 		answer = sse({ jsonrpc: '2.0', id: 1, result: null });
 		expect((await failureOf(run(change))).kind).toBe('may_have_run');
 		expect((await failureOf(run())).kind).toBe('bad_reply');

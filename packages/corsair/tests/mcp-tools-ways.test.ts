@@ -41,7 +41,7 @@ const key = {
 const ways = { appName: 'Demo', key, signIn };
 
 // Cast: a made-up id, so no real plugin's operations leak in.
-const demo = (authType: 'api_key' | 'managed', withKey?: string[]) =>
+const demo = (authType: 'api_key' | 'managed') =>
 	({
 		id: 'demo',
 		options: {
@@ -50,7 +50,7 @@ const demo = (authType: 'api_key' | 'managed', withKey?: string[]) =>
 		},
 		schema: { version: '1', entities: {} },
 		keyBuilder: async () => 'tok',
-		...pickWay(authType, { ...ways, ...(withKey ? { withKey } : {}) }),
+		...pickWay(authType, ways),
 	}) as unknown as CorsairPlugin;
 
 type Api = Record<string, Record<string, (args: unknown) => Promise<unknown>>>;
@@ -155,24 +155,6 @@ describe('what each way offers', () => {
 				op: 'notes.search',
 			}),
 		).rejects.toMatchObject({ status: 400, code: 'operation_locked' });
-	});
-
-	it('can give a key chosen tools as well', async () => {
-		const plugin = demo('api_key', ['searchNotes']);
-		expect(listOperations([plugin], { plugin: 'demo' })).toEqual([
-			'demo.api.notes.search',
-			'demo.api.mcp.searchNotes',
-		]);
-		expect(plugin.lockedEndpoints?.paths).toEqual(['mcp.deleteComment']);
-		expect(demo('managed', ['searchNotes']).lockedEndpoints?.paths).toEqual([
-			'notes.search',
-		]);
-		await expect(
-			api(plugin).mcp!.searchNotes!({ query: 'a' }),
-		).resolves.toEqual({
-			data: { results: [] },
-		});
-		expect(() => demo('api_key', ['nope'])).toThrow('No MCP tool named nope');
 	});
 
 	it("keeps 'mcp' for tools", () => {

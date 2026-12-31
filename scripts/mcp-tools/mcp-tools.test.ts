@@ -188,6 +188,8 @@ test('risk levels come from complete marks; the rest waits for a person', () => 
 			tool('both', { readOnlyHint: true, destructiveHint: true }),
 			tool('delete-all', READ),
 			tool('demo-delete-all', READ),
+			tool('notes-delete', READ),
+			tool('get-order', READ),
 			tool('send-email'),
 			tool('update-role'),
 			tool('add-note', undefined, { description: 'Notifies every follower.' }),
@@ -201,6 +203,7 @@ test('risk levels come from complete marks; the rest waits for a person', () => 
 			['getNote', 'read'],
 			['createNote', 'write'],
 			['archiveNote', 'destructive'],
+			['getOrder', 'read'],
 		],
 	);
 	assert.deepEqual(
@@ -211,6 +214,7 @@ test('risk levels come from complete marks; the rest waits for a person', () => 
 			'both',
 			'delete-all',
 			'demo-delete-all',
+			'notes-delete',
 			'send-email',
 			'update-role',
 			'add-note',
@@ -237,6 +241,10 @@ test('a plain write with an argument that does more waits for a person', () => {
 	});
 	referred.inputSchema.$defs = { Status: { anyOf: [status.status] } };
 	assert.match(doubt(referred)!, /"Deleted"/);
+	const nested = write('update-ticket', {
+		data: { type: 'array', items: { properties: status } },
+	});
+	assert.match(doubt(nested)!, /"data\.status" can be "Deleted"/);
 	assert.match(doubt(write('update-user', { role: {} }))!, /change access/);
 	assert.match(
 		doubt(write('update-event', { sendUpdates: {} }))!,
@@ -292,13 +300,8 @@ test('decisions settle a doubt, need a why, and may not outlive their tool', () 
 		planTools(list(tool('a-b')), {
 			risk: { gone: { level: 'read', why: 'x' } },
 			leftOut: { 'a-b': '' },
-			withKey: ['nope'],
 		}).stale,
-		[
-			'risk: no tool "gone"',
-			'leftOut: "a-b" says no why',
-			'withKey: no operation "nope"',
-		],
+		['risk: no tool "gone"', 'leftOut: "a-b" says no why'],
 	);
 	const clash = planTools(list(tool('get_x', READ), tool('get-x', READ)), {});
 	assert.match(clash.open[0]!.why, /already get_x/);
