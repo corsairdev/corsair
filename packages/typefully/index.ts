@@ -25,7 +25,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { TypefullySchema } from './schema';
-import { signInToken } from './signin';
+import { isSignedIn, signInToken } from './signin';
 import {
 	matchTypefullyWebhook,
 	protectTypefullyWebhookHooks,
@@ -190,11 +190,13 @@ export function typefully<const T extends TypefullyPluginOptions>(
 					resolveManagedAccessToken(ctx, 'typefully'),
 				);
 			}
-			if (isDefaultTenant && options.key) return options.key;
+			// Core leaves out ctx.authType without a database, so the options decide.
+			if (isDefaultTenant && options.key && !isSignedIn(options))
+				return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('typefully', 'api_key');
+			if (!storedKey) throw new AuthMissingError('typefully', options.authType);
 			return storedKey;
 		},
 	} satisfies InternalTypefullyPlugin;
