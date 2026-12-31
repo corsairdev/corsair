@@ -83,6 +83,7 @@ const CHECKED = new Set([
 	'additionalProperties',
 	'items',
 	'prefixItems',
+	'additionalItems',
 	'minItems',
 	'maxItems',
 	'minLength',
@@ -160,10 +161,13 @@ export function jsonSchemaToZod(root: Json, options: Options): ZodSource {
 	};
 
 	const reference = (ref: string): string => {
-		const known = names.get(ref);
+		// One used where schemas apply together lets the others' fields through, so
+		// it is a definition of its own beside the strict one.
+		const use = joined ? `${ref} joined` : ref;
+		const known = names.get(use);
 		if (known) {
-			if (!open.has(ref)) return known;
-			recursive.add(ref);
+			if (!open.has(use)) return known;
+			recursive.add(use);
 			return `z.lazy(() => ${known})`;
 		}
 		const words = (ref.split('/').pop() || 'root').match(/[A-Za-z0-9]+/g) ?? [
@@ -175,11 +179,11 @@ export function jsonSchemaToZod(root: Json, options: Options): ZodSource {
 		const taken = new Set([...names.values(), ...(options.taken ?? [])]);
 		let name = base;
 		for (let n = 2; taken.has(name); n++) name = base + n;
-		names.set(ref, name);
-		open.add(ref);
+		names.set(use, name);
+		open.add(use);
 		const code = convert(pointTo(root, ref), ref);
-		open.delete(ref);
-		definitions.push({ name, code, recursive: recursive.has(ref) });
+		open.delete(use);
+		definitions.push({ name, code, recursive: recursive.has(use) });
 		return name;
 	};
 
@@ -243,17 +247,19 @@ export function jsonSchemaToZod(root: Json, options: Options): ZodSource {
 		return code;
 	};
 	const array = (schema: Schema, at: string): string => {
-		if (Array.isArray(schema.prefixItems)) {
+		// Before 2020 a tuple was a list under `items`, and `additionalItems` the rest.
+		const older = Array.isArray(schema.items);
+		const tuple = older ? schema.items : schema.prefixItems;
+		if (Array.isArray(tuple)) {
 			// JSON Schema lets a tuple be shorter than its items unless minItems says.
 			const least = typeof schema.minItems === 'number' ? schema.minItems : 0;
-			const items = schema.prefixItems.map(
+			const items = tuple.map(
 				(s, i) =>
-					`${convert(s, `${at}/prefixItems/${i}`)}${i < least ? '' : '.optional()'}`,
+					`${convert(s, `${at}/${older ? 'items' : 'prefixItems'}/${i}`)}${i < least ? '' : '.optional()'}`,
 			);
+			const more = older ? schema.additionalItems : schema.items;
 			const rest =
-				schema.items === false
-					? ''
-					: `.rest(${convert(schema.items ?? true, `${at}/items`)})`;
+				more === false ? '' : `.rest(${convert(more ?? true, `${at}/items`)})`;
 			return `z.tuple([${items.join(', ')}])${rest}`;
 		}
 		let code = `z.array(${convert(schema.items ?? true, `${at}/items`)})`;
