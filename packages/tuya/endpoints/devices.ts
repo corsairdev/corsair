@@ -104,14 +104,14 @@ function everyPage<
 		if (args.page_size !== undefined || args.last_id !== undefined) return page;
 		const found = [...page];
 		for (let last = page.at(-1); last && page.length === pageSize; ) {
-			if (found.length >= maxDevices)
+			page = await operation.endpoint(ctx, { ...args, last_id: last.id });
+			found.push(...page);
+			if (found.length > maxDevices)
 				throw refusal(
 					'More than ' +
 						maxDevices +
 						' Tuya devices. Filter by categories or product_ids, or read pages with page_size and last_id.',
 				);
-			page = await operation.endpoint(ctx, { ...args, last_id: last.id });
-			found.push(...page);
 			last = page.at(-1);
 		}
 		return found;
@@ -262,19 +262,21 @@ const sendAction = op(
 // Tuya answers success to an action the device does not have, and nothing
 // happens. Check the name first, so success means that the device got it.
 const runKnownAction: typeof sendAction.endpoint = async (ctx, args) => {
-	const { services } = await readModel.endpoint(ctx, {
-		device_id: args.device_id,
-	});
+	const input = sendAction.input.safeParse(args);
+	// The action's own check names the wrong field, before any request.
+	if (!input.success) return sendAction.endpoint(ctx, args);
+	const { device_id, code } = input.data;
+	const { services } = await readModel.endpoint(ctx, { device_id });
 	const known = services.flatMap((service) =>
 		(service.actions ?? []).map((action) => action.code),
 	);
-	if (!known.includes(args.code))
+	if (!known.includes(code))
 		throw refusal(
 			'Nothing was sent: this device has no such action. Its actions: ' +
 				(known.slice(0, 5).join(', ') || 'none') +
 				'. Use devices.sendCommands with a code from devices.specification.',
 		);
-	return sendAction.endpoint(ctx, args);
+	return sendAction.endpoint(ctx, input.data);
 };
 
 export const devices = {

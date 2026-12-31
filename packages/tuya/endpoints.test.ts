@@ -370,12 +370,14 @@ describe('device lists longer than one page', () => {
 			Response.json({ success: false, code: 500 }),
 		);
 		await expect(project().api.devices.list({})).rejects.toThrow(/Tuya 500/);
-		jest.restoreAllMocks();
-		stub(
-			token(),
-			...Array.from({ length: 50 }, (_, i) => reply(page(i * 20 + 1, 20))),
-		);
-		await expect(project().api.devices.list({})).rejects.toThrow(
+	});
+	it('returns 1,000 devices and refuses more', async () => {
+		const full = () =>
+			Array.from({ length: 50 }, (_, i) => reply(page(i * 20 + 1, 20)));
+		stub(token(), ...full(), reply([]), ...full(), reply(page(1001, 1)));
+		const { devices } = project().api;
+		await expect(devices.list({})).resolves.toHaveLength(1000);
+		await expect(devices.list({})).rejects.toThrow(
 			/More than 1000 Tuya devices/,
 		);
 	});
@@ -394,6 +396,17 @@ it('refuses an action the device does not have, because Tuya answers success to 
 		'GET',
 		'GET',
 	]);
+});
+it('checks the arguments of an action before it reads the model', async () => {
+	const f = stub(token(), model('set_mode'), reply({}));
+	const { devices } = project().api;
+	const action = { device_id: 'plug', code: ' set_mode ', input_params: {} };
+	await expect(
+		devices.runAction({ ...action, device_id: '../other' }),
+	).rejects.toThrow('Invalid Tuya input. Check device_id.');
+	expect(f).not.toHaveBeenCalled();
+	await expect(devices.runAction(action)).resolves.toEqual({ success: true });
+	expect(JSON.parse(String(f.mock.calls[2]![1]?.body)).code).toBe('set_mode');
 });
 it('reads a device with no history in the period as an empty list', async () => {
 	// Tuya sends only the paging flag then: no device ID and no logs.
