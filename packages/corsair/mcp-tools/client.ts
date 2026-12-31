@@ -59,6 +59,7 @@ type RpcReply = {
 	error?: { code?: unknown; message?: unknown };
 };
 
+// unknown below: the same JSON, before a check says what it is.
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -160,6 +161,7 @@ async function post(
 	server: McpServer,
 	session: Session,
 	tool: string,
+	// unknown: a JSON-RPC request, whose params differ by method.
 	message: Record<string, unknown>,
 ): Promise<Response> {
 	const config = DEFAULT_RATE_LIMIT_CONFIG;
@@ -335,7 +337,16 @@ async function attempt(
 			midway: !call.readOnly,
 		});
 	}
-	const output = readReply(result, secrets);
+	let output: McpToolOutput;
+	try {
+		output = readReply(result, secrets);
+	} catch (error) {
+		// The tool is done. A file of its answer the host couldn't keep must not
+		// make core run the change again.
+		throw call.readOnly || !(error instanceof Error)
+			? error
+			: Object.assign(error, { outcomeUnknown: true });
+	}
 	const said = hiddenFailure(output, call.readOnly);
 	if (said !== undefined) {
 		throw toolFailure({

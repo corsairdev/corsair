@@ -45,6 +45,7 @@ export function emitTools(
 	for (const { saved, name, riskLevel, irreversible } of plan.tools) {
 		const typeName = name.charAt(0).toUpperCase() + name.slice(1);
 		const convert = (
+			// unknown: the vendor's JSON Schema, which jsonSchemaToZod reads.
 			schema: unknown,
 			prefix: string,
 			side: 'input' | 'output',

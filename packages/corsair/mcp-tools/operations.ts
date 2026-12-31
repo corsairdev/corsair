@@ -61,6 +61,7 @@ export type McpOperations<T extends McpToolTable> = {
 
 // Event history names the operation. Of the arguments only a page's size and
 // place are kept: the rest is the user's content.
+// unknown: each tool has its own arguments, and only numbers are kept.
 function pagingOnly(args: Record<string, unknown>): Record<string, unknown> {
 	return Object.fromEntries(
 		Object.entries(args).filter(
@@ -145,6 +146,7 @@ export type WayOf<Options, Key, SignIn> = Options extends {
 	? SignIn
 	: Key;
 
+// unknown: as in OperationSet, a node is a group or a function of its own type.
 /** The dot-notation path of every operation in a tree of endpoints. */
 function pathsOf(tree: Record<string, unknown>, prefix = ''): string[] {
 	return Object.entries(tree).flatMap(([name, node]) => {

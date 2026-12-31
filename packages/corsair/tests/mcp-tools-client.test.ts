@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { ApiError } from '../async-core/ApiError';
+import { setFileSink } from '../async-core/files';
 import { withoutRequestRetries } from '../async-core/request';
 import type { McpServer, McpToolCall } from '../mcp-tools';
 import { callMcpTool, McpToolAPIError } from '../mcp-tools';
@@ -299,6 +300,35 @@ describe('replies', () => {
 			d: `https://h.test/?${HIDDEN}`,
 			[HIDDEN]: 1,
 		});
+	});
+
+	it('never repeats a change whose returned file the host could not keep', async () => {
+		answer = sse(
+			result({
+				content: [
+					{
+						type: 'image',
+						mimeType: 'image/png',
+						data: Buffer.from('png').toString('base64'),
+					},
+				],
+			}),
+		);
+		setFileSink(
+			() => () => {
+				throw new Error('The store is full');
+			},
+			{ everyFile: true },
+		);
+		try {
+			await expect(run({ readOnly: false })).rejects.toMatchObject({
+				message: 'The store is full',
+				outcomeUnknown: true,
+			});
+			await expect(run()).rejects.not.toHaveProperty('outcomeUnknown');
+		} finally {
+			setFileSink(() => undefined);
+		}
 	});
 
 	it('blanks our token in a file, and changes nothing else in it', async () => {
