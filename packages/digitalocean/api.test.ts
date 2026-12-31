@@ -61,7 +61,11 @@ describe('DigitalOcean plugin shape', () => {
 	it('supports api key auth configuration', () => {
 		const plugin = digitalocean();
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig).toEqual({ api_key: {} });
+		expect(plugin.authConfig).toEqual({
+			api_key: {},
+			oauth_2: {},
+			managed: {},
+		});
 	});
 });
 

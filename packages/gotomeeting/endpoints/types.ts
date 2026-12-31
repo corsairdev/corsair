@@ -8,6 +8,8 @@ const segment = z
 // Opaque vendor metadata can hold any JSON value. Route-specific fields are typed separately.
 const json = z.json();
 const identifier = z.union([z.string().min(1), z.number().int()]);
+// GoTo sends an empty text for a key it has none for.
+const reportedKey = z.union([z.string(), z.number().int()]);
 const longKey = z.union([
 	z.number().int().nonnegative(),
 	z
@@ -893,7 +895,10 @@ export const gotomeetingEndpointOutputSchemas = {
 			.nullish(),
 		accounts: z
 			.array(
-				z.looseObject({ id: identifier.nullish(), key: identifier.nullish() }),
+				z.looseObject({
+					id: reportedKey.nullish(),
+					key: reportedKey.nullish(),
+				}),
 			)
 			.nullish(),
 	}),
@@ -906,17 +911,17 @@ export const gotomeetingEndpointOutputSchemas = {
 			subject: z.string().nullish(),
 			endTime: z.string().nullish(),
 			conferenceCallInfo: z.string().nullish(),
-			organizerkey: identifier.nullish(),
+			organizerkey: reportedKey.nullish(),
 			startTime: z.string().nullish(),
-			meetingInstanceKey: identifier.nullish(),
+			meetingInstanceKey: reportedKey.nullish(),
 			duration: z.number().nullish(),
-			newMeetingId: identifier.nullish(),
+			newMeetingId: reportedKey.nullish(),
 			email: z.string().nullish(),
 			joinTime: z.string().nullish(),
 			name: z.string().nullish(),
 			leaveTime: z.string().nullish(),
 			attendeeEmail: z.string().nullish(),
-			meetingId: identifier.nullish(),
+			meetingId: reportedKey.nullish(),
 			meetingType: z.string().nullish(),
 			firstName: z.string().nullish(),
 			newStartTime: z.array(z.string()).nullish(),
@@ -929,13 +934,13 @@ export const gotomeetingEndpointOutputSchemas = {
 			lastName: z.string().nullish(),
 			duration: z.string().nullish(),
 			numAttendees: z.string().nullish(),
-			accountKey: identifier.nullish(),
+			accountKey: reportedKey.nullish(),
 			email: z.string().nullish(),
-			sessionId: identifier.nullish(),
+			sessionId: reportedKey.nullish(),
 			subject: z.string().nullish(),
 			locale: z.string().nullish(),
-			organizerKey: identifier.nullish(),
-			meetingId: identifier.nullish(),
+			organizerKey: reportedKey.nullish(),
+			meetingId: reportedKey.nullish(),
 			meetingType: z.string().nullish(),
 			firstName: z.string().nullish(),
 			endTime: z.string().nullish(),
@@ -945,7 +950,7 @@ export const gotomeetingEndpointOutputSchemas = {
 					transcriptUrl: z.string().nullish(),
 					aiSummaryUrl: z.string().nullish(),
 					recordingName: z.string().nullish(),
-					recordingId: identifier.nullish(),
+					recordingId: reportedKey.nullish(),
 					downloadUrl: z.string().nullish(),
 					fileSize: z.number().nullish(),
 					shareUrl: z.string().nullish(),
@@ -958,14 +963,14 @@ export const gotomeetingEndpointOutputSchemas = {
 			startTime: z.string().nullish(),
 			endTime: z.string().nullish(),
 			lastName: z.string().nullish(),
-			accountKey: identifier.nullish(),
+			accountKey: reportedKey.nullish(),
 			passwordRequired: z.string().nullish(),
 			email: z.string().nullish(),
 			status: z.string().nullish(),
 			subject: z.string().nullish(),
 			locale: z.string().nullish(),
-			organizerKey: identifier.nullish(),
-			meetingId: identifier.nullish(),
+			organizerKey: reportedKey.nullish(),
+			meetingId: reportedKey.nullish(),
 			meetingType: z.string().nullish(),
 			firstName: z.string().nullish(),
 			conferenceCallInfo: z.string().nullish(),
@@ -984,16 +989,16 @@ export const gotomeetingEndpointOutputSchemas = {
 			subject: z.string().nullish(),
 			endTime: z.string().nullish(),
 			conferenceCallInfo: z.string().nullish(),
-			organizerkey: identifier.nullish(),
+			organizerkey: reportedKey.nullish(),
 			startTime: z.string().nullish(),
-			meetingInstanceKey: identifier.nullish(),
+			meetingInstanceKey: reportedKey.nullish(),
 			duration: z.number().nullish(),
 			joinTime: z.string().nullish(),
 			email: z.string().nullish(),
 			leaveTime: z.string().nullish(),
 			attendeeEmail: z.string().nullish(),
-			organizerKey: identifier.nullish(),
-			meetingId: identifier.nullish(),
+			organizerKey: reportedKey.nullish(),
+			meetingId: reportedKey.nullish(),
 			meetingType: z.string().nullish(),
 			firstName: z.string().nullish(),
 		}),
@@ -1005,12 +1010,12 @@ export const gotomeetingEndpointOutputSchemas = {
 			lastName: z.string().nullish(),
 			duration: z.string().nullish(),
 			numAttendees: z.string().nullish(),
-			accountKey: identifier.nullish(),
+			accountKey: reportedKey.nullish(),
 			email: z.string().nullish(),
 			subject: z.string().nullish(),
 			locale: z.string().nullish(),
-			organizerKey: identifier.nullish(),
-			meetingId: identifier.or(z.literal('')).nullish(),
+			organizerKey: reportedKey.nullish(),
+			meetingId: reportedKey.nullish(),
 			meetingType: z.string().nullish(),
 			firstName: z.string().nullish(),
 			groupName: z.string().nullish(),
@@ -1021,14 +1026,14 @@ export const gotomeetingEndpointOutputSchemas = {
 			startTime: z.string().nullish(),
 			endTime: z.string().nullish(),
 			lastName: z.string().nullish(),
-			accountKey: identifier.nullish(),
+			accountKey: reportedKey.nullish(),
 			passwordRequired: z.string().nullish(),
 			email: z.string().nullish(),
 			status: z.string().nullish(),
 			subject: z.string().nullish(),
 			locale: z.string().nullish(),
-			organizerKey: identifier.nullish(),
-			meetingId: identifier.nullish(),
+			organizerKey: reportedKey.nullish(),
+			meetingId: reportedKey.nullish(),
 			meetingType: z.string().nullish(),
 			firstName: z.string().nullish(),
 			groupName: z.string().nullish(),
@@ -1041,13 +1046,13 @@ export const gotomeetingEndpointOutputSchemas = {
 			lastName: z.string().nullish(),
 			duration: z.string().nullish(),
 			numAttendees: z.string().nullish(),
-			accountKey: identifier.nullish(),
+			accountKey: reportedKey.nullish(),
 			email: z.string().nullish(),
-			sessionId: identifier.nullish(),
+			sessionId: reportedKey.nullish(),
 			subject: z.string().nullish(),
 			locale: z.string().nullish(),
-			organizerKey: identifier.nullish(),
-			meetingId: identifier.nullish(),
+			organizerKey: reportedKey.nullish(),
+			meetingId: reportedKey.nullish(),
 			meetingType: z.string().nullish(),
 			firstName: z.string().nullish(),
 			endTime: z.string().nullish(),
@@ -1057,7 +1062,7 @@ export const gotomeetingEndpointOutputSchemas = {
 					transcriptUrl: z.string().nullish(),
 					aiSummaryUrl: z.string().nullish(),
 					recordingName: z.string().nullish(),
-					recordingId: identifier.nullish(),
+					recordingId: reportedKey.nullish(),
 					downloadUrl: z.string().nullish(),
 					fileSize: z.number().nullish(),
 					shareUrl: z.string().nullish(),
@@ -1071,13 +1076,13 @@ export const gotomeetingEndpointOutputSchemas = {
 			lastName: z.string().nullish(),
 			duration: z.string().nullish(),
 			numAttendees: z.string().nullish(),
-			accountKey: identifier.nullish(),
+			accountKey: reportedKey.nullish(),
 			email: z.string().nullish(),
-			sessionId: identifier.nullish(),
+			sessionId: reportedKey.nullish(),
 			subject: z.string().nullish(),
 			locale: z.string().nullish(),
-			organizerKey: identifier.nullish(),
-			meetingId: identifier.nullish(),
+			organizerKey: reportedKey.nullish(),
+			meetingId: reportedKey.nullish(),
 			meetingType: z.string().nullish(),
 			firstName: z.string().nullish(),
 			endTime: z.string().nullish(),
@@ -1087,7 +1092,7 @@ export const gotomeetingEndpointOutputSchemas = {
 					transcriptUrl: z.string().nullish(),
 					aiSummaryUrl: z.string().nullish(),
 					recordingName: z.string().nullish(),
-					recordingId: identifier.nullish(),
+					recordingId: reportedKey.nullish(),
 					downloadUrl: z.string().nullish(),
 					fileSize: z.number().nullish(),
 					shareUrl: z.string().nullish(),
@@ -1100,14 +1105,14 @@ export const gotomeetingEndpointOutputSchemas = {
 			startTime: z.string().nullish(),
 			endTime: z.string().nullish(),
 			lastName: z.string().nullish(),
-			accountKey: identifier.nullish(),
+			accountKey: reportedKey.nullish(),
 			passwordRequired: z.string().nullish(),
 			email: z.string().nullish(),
 			status: z.string().nullish(),
 			subject: z.string().nullish(),
 			locale: z.string().nullish(),
-			organizerKey: identifier.nullish(),
-			meetingId: identifier.nullish(),
+			organizerKey: reportedKey.nullish(),
+			meetingId: reportedKey.nullish(),
 			meetingType: z.string().nullish(),
 			firstName: z.string().nullish(),
 			conferenceCallInfo: z.string().nullish(),
@@ -1118,9 +1123,9 @@ export const gotomeetingEndpointOutputSchemas = {
 		.array(
 			z.looseObject({
 				joinURL: z.string().nullish(),
-				meetingid: identifier.nullish(),
+				meetingid: reportedKey.nullish(),
 				maxParticipants: z.number().nullish(),
-				uniqueMeetingId: identifier.nullish(),
+				uniqueMeetingId: reportedKey.nullish(),
 				conferenceCallInfo: z.string().nullish(),
 			}),
 		)
@@ -1129,9 +1134,9 @@ export const gotomeetingEndpointOutputSchemas = {
 		.array(
 			z.looseObject({
 				joinURL: z.string().nullish(),
-				meetingid: identifier.nullish(),
+				meetingid: reportedKey.nullish(),
 				maxParticipants: z.number().nullish(),
-				uniqueMeetingId: identifier.nullish(),
+				uniqueMeetingId: reportedKey.nullish(),
 				conferenceCallInfo: z.string().nullish(),
 			}),
 		)
@@ -1148,10 +1153,10 @@ export const gotomeetingEndpointOutputSchemas = {
 				subject: z.string().nullish(),
 				conferenceCallInfo: z.string().nullish(),
 				maxParticipants: z.number().nullish(),
-				meetingId: identifier.nullish(),
-				meetingKey: identifier.nullish(),
+				meetingId: reportedKey.nullish(),
+				meetingKey: reportedKey.nullish(),
 				meetingType: z.string().nullish(),
-				uniqueMeetingId: identifier.nullish(),
+				uniqueMeetingId: reportedKey.nullish(),
 				coorganizerKeys: z.array(identifier).nullish(),
 				joinURL: z.string().nullish(),
 			}),
@@ -1165,10 +1170,10 @@ export const gotomeetingEndpointOutputSchemas = {
 				subject: z.string().nullish(),
 				conferenceCallInfo: z.string().nullish(),
 				maxParticipants: z.number().nullish(),
-				meetingId: identifier.nullish(),
-				meetingKey: identifier.nullish(),
+				meetingId: reportedKey.nullish(),
+				meetingKey: reportedKey.nullish(),
 				meetingType: z.string().nullish(),
-				uniqueMeetingId: identifier.nullish(),
+				uniqueMeetingId: reportedKey.nullish(),
 				coorganizerKeys: z.array(identifier).nullish(),
 				joinURL: z.string().nullish(),
 			}),
@@ -1188,25 +1193,25 @@ export const gotomeetingEndpointOutputSchemas = {
 			subject: z.string().nullish(),
 			endTime: z.string().nullish(),
 			conferenceCallInfo: z.string().nullish(),
-			organizerkey: identifier.nullish(),
+			organizerkey: reportedKey.nullish(),
 			startTime: z.string().nullish(),
-			meetingInstanceKey: identifier.nullish(),
+			meetingInstanceKey: reportedKey.nullish(),
 			duration: z.number().nullish(),
 			email: z.string().nullish(),
 			joinTime: z.string().nullish(),
 			name: z.string().nullish(),
 			leaveTime: z.string().nullish(),
 			attendeeEmail: z.string().nullish(),
-			meetingId: identifier.nullish(),
+			meetingId: reportedKey.nullish(),
 			meetingType: z.string().nullish(),
 			firstName: z.string().nullish(),
 		}),
 	),
 	'meetings.profile': z.array(
 		z.looseObject({
-			userKey: identifier.nullish(),
-			meetingId: identifier.nullish(),
-			profileId: identifier.nullish(),
+			userKey: reportedKey.nullish(),
+			meetingId: reportedKey.nullish(),
+			profileId: reportedKey.nullish(),
 			theme: z.string().nullish(),
 			showMeetMePage: z.boolean().nullish(),
 		}),
@@ -1216,10 +1221,10 @@ export const gotomeetingEndpointOutputSchemas = {
 			_embedded: z.looseObject({
 				webinars: z.array(
 					z.looseObject({
-						webinarKey: identifier.nullish(),
-						webinarID: identifier.nullish(),
-						organizerKey: identifier.nullish(),
-						accountKey: identifier.nullish(),
+						webinarKey: reportedKey.nullish(),
+						webinarID: reportedKey.nullish(),
+						organizerKey: reportedKey.nullish(),
+						accountKey: reportedKey.nullish(),
 						subject: z.string().nullish(),
 						description: z.string().nullish(),
 						times: z
@@ -1256,22 +1261,22 @@ export const gotomeetingEndpointOutputSchemas = {
 			_embedded: z.looseObject({
 				sessionInfoResources: z.array(
 					z.looseObject({
-						sessionKey: identifier.nullish(),
-						webinarKey: identifier.nullish(),
+						sessionKey: reportedKey.nullish(),
+						webinarKey: reportedKey.nullish(),
 						webinarName: z.string().nullish(),
 						startTime: z.string().nullish(),
 						endTime: z.string().nullish(),
 						registrantsAttended: z.number().nullish(),
 						registrantCount: z.number().nullish(),
-						accountKey: identifier.nullish(),
-						creatingOrganizerKey: identifier.nullish(),
+						accountKey: reportedKey.nullish(),
+						creatingOrganizerKey: reportedKey.nullish(),
 						creatingOrganizerName: z.string().nullish(),
-						startingOrganizerKey: identifier.nullish(),
+						startingOrganizerKey: reportedKey.nullish(),
 						startingOrganizerName: z.string().nullish(),
 						totalPollCount: z.number().nullish(),
 						timeZone: z.string().nullish(),
 						experienceType: z.string().nullish(),
-						webinarID: identifier.nullish(),
+						webinarID: reportedKey.nullish(),
 						webinarType: z.number().nullish(),
 						numRegLinkClicks: z.number().nullish(),
 						numOpenedInvitations: z.number().nullish(),
@@ -1295,10 +1300,10 @@ export const gotomeetingEndpointOutputSchemas = {
 			_embedded: z.looseObject({
 				webinars: z.array(
 					z.looseObject({
-						webinarKey: identifier.nullish(),
-						webinarID: identifier.nullish(),
-						organizerKey: identifier.nullish(),
-						accountKey: identifier.nullish(),
+						webinarKey: reportedKey.nullish(),
+						webinarID: reportedKey.nullish(),
+						organizerKey: reportedKey.nullish(),
+						accountKey: reportedKey.nullish(),
 						subject: z.string().nullish(),
 						description: z.string().nullish(),
 						times: z
@@ -1332,15 +1337,15 @@ export const gotomeetingEndpointOutputSchemas = {
 		.refine((value) => Object.keys(value).length > 0),
 	'webinars.create': z
 		.looseObject({
-			webinarKey: identifier.nullish(),
-			recurrenceKey: identifier.nullish(),
+			webinarKey: reportedKey.nullish(),
+			recurrenceKey: reportedKey.nullish(),
 		})
 		.refine((value) => Object.keys(value).length > 0)
 		.nullable(),
 	'webinars.schedule': z
 		.looseObject({
-			webinarKey: identifier.nullish(),
-			recurrenceKey: identifier.nullish(),
+			webinarKey: reportedKey.nullish(),
+			recurrenceKey: reportedKey.nullish(),
 		})
 		.refine((value) => Object.keys(value).length > 0)
 		.nullable(),
@@ -1358,9 +1363,9 @@ export const gotomeetingEndpointOutputSchemas = {
 			description: z.string().nullish(),
 			subject: z.string().nullish(),
 			inSession: z.boolean().nullish(),
-			organizerKey: identifier.nullish(),
-			webinarKey: identifier.nullish(),
-			webinarID: identifier.nullish(),
+			organizerKey: reportedKey.nullish(),
+			webinarKey: reportedKey.nullish(),
+			webinarID: reportedKey.nullish(),
 			timeZone: z.string().nullish(),
 			registrationUrl: z.string().nullish(),
 			experienceType: z.string().nullish(),
@@ -1368,7 +1373,7 @@ export const gotomeetingEndpointOutputSchemas = {
 				.array(
 					z.looseObject({
 						email: z.string().nullish(),
-						organizerKey: identifier.nullish(),
+						organizerKey: reportedKey.nullish(),
 					}),
 				)
 				.nullish(),
@@ -1380,11 +1385,11 @@ export const gotomeetingEndpointOutputSchemas = {
 	),
 	'webinars.get': z
 		.looseObject({
-			webinarKey: identifier.nullish(),
-			webinarID: identifier.nullish(),
+			webinarKey: reportedKey.nullish(),
+			webinarID: reportedKey.nullish(),
 			subject: z.string().nullish(),
 			description: z.string().nullish(),
-			organizerKey: identifier.nullish(),
+			organizerKey: reportedKey.nullish(),
 			organizerEmail: z.string().nullish(),
 			organizerName: z.string().nullish(),
 			times: z
@@ -1403,7 +1408,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			numberOfRegistrants: z.number().nullish(),
 			registrationLimit: z.number().nullish(),
 			locale: z.string().nullish(),
-			accountKey: identifier.nullish(),
+			accountKey: reportedKey.nullish(),
 			recurrencePeriod: z.string().nullish(),
 			experienceType: z.string().nullish(),
 			isPasswordProtected: z.boolean().nullish(),
@@ -1416,8 +1421,8 @@ export const gotomeetingEndpointOutputSchemas = {
 			_embedded: z.looseObject({
 				attendeeParticipationResponses: z.array(
 					z.looseObject({
-						registrantKey: identifier.nullish(),
-						sessionKey: identifier.nullish(),
+						registrantKey: reportedKey.nullish(),
+						sessionKey: reportedKey.nullish(),
 						email: z.string().nullish(),
 						attendanceTimeInSeconds: z.number().nullish(),
 						attendance: json.nullish(),
@@ -1440,7 +1445,7 @@ export const gotomeetingEndpointOutputSchemas = {
 		z.looseObject({
 			joinLink: z.string().nullish(),
 			email: z.string().nullish(),
-			memberKey: identifier.nullish(),
+			memberKey: reportedKey.nullish(),
 			external: z.boolean().nullish(),
 			surname: z.string().nullish(),
 			givenName: z.string().nullish(),
@@ -1451,7 +1456,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			z.looseObject({
 				joinLink: z.string().nullish(),
 				email: z.string().nullish(),
-				memberKey: identifier.nullish(),
+				memberKey: reportedKey.nullish(),
 				external: z.boolean().nullish(),
 				surname: z.string().nullish(),
 				givenName: z.string().nullish(),
@@ -1472,7 +1477,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			lastName: z.string().nullish(),
 			email: z.string().nullish(),
 			name: z.string().nullish(),
-			panelistId: identifier.nullish(),
+			panelistId: reportedKey.nullish(),
 			firstName: z.string().nullish(),
 		}),
 	),
@@ -1482,7 +1487,7 @@ export const gotomeetingEndpointOutputSchemas = {
 				name: z.string().nullish(),
 				email: z.string().nullish(),
 				joinLink: z.string().nullish(),
-				panelistKey: identifier.nullish(),
+				panelistKey: reportedKey.nullish(),
 			}),
 		)
 		.nullable(),
@@ -1521,8 +1526,8 @@ export const gotomeetingEndpointOutputSchemas = {
 			sessionInfo: z
 				.looseObject({
 					webinarName: z.string().nullish(),
-					webinarId: identifier.nullish(),
-					sessionKey: identifier.nullish(),
+					webinarId: reportedKey.nullish(),
+					sessionKey: reportedKey.nullish(),
 					timeZone: z.string().nullish(),
 					experienceType: z.string().nullish(),
 					recurrencePeriod: z.string().nullish(),
@@ -1556,12 +1561,12 @@ export const gotomeetingEndpointOutputSchemas = {
 		.looseObject({ startUrl: z.string().nullish() })
 		.refine((value) => Object.keys(value).length > 0),
 	'webinars.copy': z
-		.looseObject({ webinarKey: identifier.nullish() })
+		.looseObject({ webinarKey: reportedKey.nullish() })
 		.refine((value) => Object.keys(value).length > 0)
 		.nullable(),
 	'registrants.register': z
 		.looseObject({
-			registrantKey: identifier.nullish(),
+			registrantKey: reportedKey.nullish(),
 			joinUrl: z.string().nullish(),
 		})
 		.refine((value) => Object.keys(value).length > 0)
@@ -1572,7 +1577,7 @@ export const gotomeetingEndpointOutputSchemas = {
 				lastName: z.string().nullish(),
 				email: z.string().nullish(),
 				firstName: z.string().nullish(),
-				registrantKey: identifier.nullish(),
+				registrantKey: reportedKey.nullish(),
 				registrationDate: z.string().nullish(),
 				status: z.string().nullish(),
 				joinUrl: z.string().nullish(),
@@ -1585,7 +1590,7 @@ export const gotomeetingEndpointOutputSchemas = {
 					lastName: z.string().nullish(),
 					email: z.string().nullish(),
 					firstName: z.string().nullish(),
-					registrantKey: identifier.nullish(),
+					registrantKey: reportedKey.nullish(),
 					registrationDate: z.string().nullish(),
 					status: z.string().nullish(),
 					joinUrl: z.string().nullish(),
@@ -1604,7 +1609,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			lastName: z.string().nullish(),
 			email: z.string().nullish(),
 			firstName: z.string().nullish(),
-			registrantKey: identifier.nullish(),
+			registrantKey: reportedKey.nullish(),
 			registrationDate: z.string().nullish(),
 			source: z.string().nullish(),
 			status: z.string().nullish(),
@@ -1642,7 +1647,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			questions: z
 				.array(
 					z.looseObject({
-						questionKey: identifier.nullish(),
+						questionKey: reportedKey.nullish(),
 						question: z.string().nullish(),
 						required: z.boolean().nullish(),
 						type: z.string().nullish(),
@@ -1668,22 +1673,22 @@ export const gotomeetingEndpointOutputSchemas = {
 			_embedded: z.looseObject({
 				sessionInfoResources: z.array(
 					z.looseObject({
-						sessionKey: identifier.nullish(),
-						webinarKey: identifier.nullish(),
+						sessionKey: reportedKey.nullish(),
+						webinarKey: reportedKey.nullish(),
 						webinarName: z.string().nullish(),
 						startTime: z.string().nullish(),
 						endTime: z.string().nullish(),
 						registrantsAttended: z.number().nullish(),
 						registrantCount: z.number().nullish(),
-						accountKey: identifier.nullish(),
-						creatingOrganizerKey: identifier.nullish(),
+						accountKey: reportedKey.nullish(),
+						creatingOrganizerKey: reportedKey.nullish(),
 						creatingOrganizerName: z.string().nullish(),
-						startingOrganizerKey: identifier.nullish(),
+						startingOrganizerKey: reportedKey.nullish(),
 						startingOrganizerName: z.string().nullish(),
 						totalPollCount: z.number().nullish(),
 						timeZone: z.string().nullish(),
 						experienceType: z.string().nullish(),
-						webinarID: identifier.nullish(),
+						webinarID: reportedKey.nullish(),
 						webinarType: z.number().nullish(),
 						numRegLinkClicks: z.number().nullish(),
 						numOpenedInvitations: z.number().nullish(),
@@ -1704,12 +1709,12 @@ export const gotomeetingEndpointOutputSchemas = {
 		.refine((value) => Object.keys(value).length > 0),
 	'webinarSessions.get': z.array(
 		z.looseObject({
-			registrantKey: identifier.nullish(),
+			registrantKey: reportedKey.nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
 			email: z.string().nullish(),
 			attendanceTimeInSeconds: z.number().nullish(),
-			sessionKey: identifier.nullish(),
+			sessionKey: reportedKey.nullish(),
 			attendance: z
 				.array(
 					z.looseObject({
@@ -1722,12 +1727,12 @@ export const gotomeetingEndpointOutputSchemas = {
 	),
 	'webinarSessions.attendees': z.array(
 		z.looseObject({
-			registrantKey: identifier.nullish(),
+			registrantKey: reportedKey.nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
 			email: z.string().nullish(),
 			attendanceTimeInSeconds: z.number().nullish(),
-			sessionKey: identifier.nullish(),
+			sessionKey: reportedKey.nullish(),
 			attendance: z
 				.array(
 					z.looseObject({
@@ -1743,7 +1748,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			lastName: z.string().nullish(),
 			email: z.string().nullish(),
 			firstName: z.string().nullish(),
-			registrantKey: identifier.nullish(),
+			registrantKey: reportedKey.nullish(),
 			registrationDate: z.string().nullish(),
 			status: z.string().nullish(),
 			joinUrl: z.string().nullish(),
@@ -1772,7 +1777,7 @@ export const gotomeetingEndpointOutputSchemas = {
 				.nullish(),
 			question: z.string().nullish(),
 			askedBy: z.string().nullish(),
-			askerKey: identifier.nullish(),
+			askerKey: reportedKey.nullish(),
 			dateAsked: z.string().nullish(),
 		}),
 	),
@@ -1788,8 +1793,8 @@ export const gotomeetingEndpointOutputSchemas = {
 			sessionInfo: z
 				.looseObject({
 					webinarName: z.string().nullish(),
-					webinarId: identifier.nullish(),
-					sessionKey: identifier.nullish(),
+					webinarId: reportedKey.nullish(),
+					sessionKey: reportedKey.nullish(),
 					timeZone: z.string().nullish(),
 					experienceType: z.string().nullish(),
 					recurrencePeriod: z.string().nullish(),
@@ -1848,7 +1853,7 @@ export const gotomeetingEndpointOutputSchemas = {
 				.nullish(),
 			question: z.string().nullish(),
 			askedBy: z.string().nullish(),
-			askerKey: identifier.nullish(),
+			askerKey: reportedKey.nullish(),
 			dateAsked: z.string().nullish(),
 		}),
 	),
@@ -1874,16 +1879,16 @@ export const gotomeetingEndpointOutputSchemas = {
 				recordingAssets: z.array(
 					z.looseObject({
 						name: z.string().nullish(),
-						recordingAssetKey: identifier.nullish(),
+						recordingAssetKey: reportedKey.nullish(),
 						productName: z.string().nullish(),
 						createTime: z.string().nullish(),
-						creatorKey: identifier.nullish(),
-						accountKey: identifier.nullish(),
+						creatorKey: reportedKey.nullish(),
+						accountKey: reportedKey.nullish(),
 						totalReferenceCount: z.number().nullish(),
 						mp4DownloadUrl: z.string().nullish(),
 						transcriptDownloadUrl: z.string().nullish(),
 						recordingShareUrl: z.string().nullish(),
-						webinarKey: identifier.nullish(),
+						webinarKey: reportedKey.nullish(),
 					}),
 				),
 			}),
@@ -1903,16 +1908,16 @@ export const gotomeetingEndpointOutputSchemas = {
 				recordingAssets: z.array(
 					z.looseObject({
 						name: z.string().nullish(),
-						recordingAssetKey: identifier.nullish(),
+						recordingAssetKey: reportedKey.nullish(),
 						productName: z.string().nullish(),
 						createTime: z.string().nullish(),
-						creatorKey: identifier.nullish(),
-						accountKey: identifier.nullish(),
+						creatorKey: reportedKey.nullish(),
+						accountKey: reportedKey.nullish(),
 						totalReferenceCount: z.number().nullish(),
 						mp4DownloadUrl: z.string().nullish(),
 						transcriptDownloadUrl: z.string().nullish(),
 						recordingShareUrl: z.string().nullish(),
-						webinarKey: identifier.nullish(),
+						webinarKey: reportedKey.nullish(),
 					}),
 				),
 			}),
@@ -1931,16 +1936,16 @@ export const gotomeetingEndpointOutputSchemas = {
 			data: z.array(
 				z.looseObject({
 					name: z.string().nullish(),
-					recordingAssetKey: identifier.nullish(),
+					recordingAssetKey: reportedKey.nullish(),
 					productName: z.string().nullish(),
 					createTime: z.string().nullish(),
-					creatorKey: identifier.nullish(),
-					accountKey: identifier.nullish(),
+					creatorKey: reportedKey.nullish(),
+					accountKey: reportedKey.nullish(),
 					totalReferenceCount: z.number().nullish(),
 					mp4DownloadUrl: z.string().nullish(),
 					transcriptDownloadUrl: z.string().nullish(),
 					recordingShareUrl: z.string().nullish(),
-					webinarKey: identifier.nullish(),
+					webinarKey: reportedKey.nullish(),
 				}),
 			),
 			total: z.number().nullish(),
@@ -1950,7 +1955,7 @@ export const gotomeetingEndpointOutputSchemas = {
 		.refine((value) => Object.keys(value).length > 0),
 	'webinarHooks.createSigningKey': z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reportedKey.nullish(),
 			value: z.string().nullish(),
 			validFrom: z.string().nullish(),
 		})
@@ -1965,7 +1970,7 @@ export const gotomeetingEndpointOutputSchemas = {
 						eventName: z.string().nullish(),
 						eventVersion: z.string().nullish(),
 						product: z.string().nullish(),
-						webhookKey: identifier.nullish(),
+						webhookKey: reportedKey.nullish(),
 						state: z.string().nullish(),
 						createTime: z.string().nullish(),
 					}),
@@ -1979,7 +1984,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			eventName: z.string().nullish(),
 			eventVersion: z.string().nullish(),
 			product: z.string().nullish(),
-			webhookKey: identifier.nullish(),
+			webhookKey: reportedKey.nullish(),
 			state: z.string().nullish(),
 			createTime: z.string().nullish(),
 		})
@@ -1993,8 +1998,8 @@ export const gotomeetingEndpointOutputSchemas = {
 						eventName: z.string().nullish(),
 						eventVersion: z.string().nullish(),
 						product: z.string().nullish(),
-						webhookKey: identifier.nullish(),
-						userSubscriptionKey: identifier.nullish(),
+						webhookKey: reportedKey.nullish(),
+						userSubscriptionKey: reportedKey.nullish(),
 						userSubscriptionState: z.string().nullish(),
 						activationState: z.string().nullish(),
 						createTime: z.string().nullish(),
@@ -2009,18 +2014,18 @@ export const gotomeetingEndpointOutputSchemas = {
 			eventName: z.string().nullish(),
 			eventVersion: z.string().nullish(),
 			product: z.string().nullish(),
-			webhookKey: identifier.nullish(),
-			userSubscriptionKey: identifier.nullish(),
+			webhookKey: reportedKey.nullish(),
+			userSubscriptionKey: reportedKey.nullish(),
 			userSubscriptionState: z.string().nullish(),
 			activationState: z.string().nullish(),
 			createTime: z.string().nullish(),
 		})
 		.refine((value) => Object.keys(value).length > 0),
-	'trainings.create': identifier.or(z.literal('')).nullable(),
-	'trainings.schedule': identifier.or(z.literal('')).nullable(),
+	'trainings.create': reportedKey.nullable(),
+	'trainings.schedule': reportedKey.nullable(),
 	'trainings.list': z.array(
 		z.looseObject({
-			trainingId: identifier.nullish(),
+			trainingId: reportedKey.nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			timeZone: z.string().nullish(),
@@ -2035,14 +2040,14 @@ export const gotomeetingEndpointOutputSchemas = {
 			organizers: z
 				.array(
 					z.looseObject({
-						organizerKey: identifier.nullish(),
+						organizerKey: reportedKey.nullish(),
 						email: z.string().nullish(),
 						givenName: z.string().nullish(),
 						surname: z.string().nullish(),
 					}),
 				)
 				.nullish(),
-			creatorKey: identifier.nullish(),
+			creatorKey: reportedKey.nullish(),
 			registrationSettings: z
 				.looseObject({
 					disableConfirmationEmail: z
@@ -2051,12 +2056,12 @@ export const gotomeetingEndpointOutputSchemas = {
 					disableWebRegistration: z.union([z.boolean(), z.string()]).nullish(),
 				})
 				.nullish(),
-			trainingKey: identifier.nullish(),
+			trainingKey: reportedKey.nullish(),
 		}),
 	),
 	'trainings.get': z
 		.looseObject({
-			trainingId: identifier.nullish(),
+			trainingId: reportedKey.nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			timeZone: z.string().nullish(),
@@ -2071,14 +2076,14 @@ export const gotomeetingEndpointOutputSchemas = {
 			organizers: z
 				.array(
 					z.looseObject({
-						organizerKey: identifier.nullish(),
+						organizerKey: reportedKey.nullish(),
 						email: z.string().nullish(),
 						givenName: z.string().nullish(),
 						surname: z.string().nullish(),
 					}),
 				)
 				.nullish(),
-			creatorKey: identifier.nullish(),
+			creatorKey: reportedKey.nullish(),
 			registrationSettings: z
 				.looseObject({
 					disableConfirmationEmail: z
@@ -2087,7 +2092,7 @@ export const gotomeetingEndpointOutputSchemas = {
 					disableWebRegistration: z.union([z.boolean(), z.string()]).nullish(),
 				})
 				.nullish(),
-			trainingKey: identifier.nullish(),
+			trainingKey: reportedKey.nullish(),
 		})
 		.refine((value) => Object.keys(value).length > 0),
 	'trainings.cancel': z.null(),
@@ -2095,7 +2100,7 @@ export const gotomeetingEndpointOutputSchemas = {
 	'trainings.updateDetails': z.null(),
 	'trainings.organizers': z.array(
 		z.looseObject({
-			organizerKey: identifier.nullish(),
+			organizerKey: reportedKey.nullish(),
 			email: z.string().nullish(),
 			givenName: z.string().nullish(),
 			surname: z.string().nullish(),
@@ -2107,7 +2112,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			recordingList: z
 				.array(
 					z.looseObject({
-						recordingId: identifier.nullish(),
+						recordingId: reportedKey.nullish(),
 						name: z.string().nullish(),
 						description: z.string().nullish(),
 						registrationUrl: z.string().nullish(),
@@ -2117,7 +2122,7 @@ export const gotomeetingEndpointOutputSchemas = {
 					}),
 				)
 				.nullish(),
-			trainingKey: identifier.nullish(),
+			trainingKey: reportedKey.nullish(),
 		})
 		.refine((value) => Object.keys(value).length > 0),
 	'trainingRecordings.downloadUrl': z.url({ protocol: /^https$/ }),
@@ -2125,7 +2130,7 @@ export const gotomeetingEndpointOutputSchemas = {
 		.looseObject({
 			joinUrl: z.string().nullish(),
 			confirmationUrl: z.string().nullish(),
-			registrantKey: identifier.nullish(),
+			registrantKey: reportedKey.nullish(),
 		})
 		.refine((value) => Object.keys(value).length > 0)
 		.nullable(),
@@ -2138,7 +2143,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			registrationDate: z.string().nullish(),
 			joinUrl: z.string().nullish(),
 			confirmationUrl: z.string().nullish(),
-			registrantKey: identifier.nullish(),
+			registrantKey: reportedKey.nullish(),
 			timeZone: z.string().nullish(),
 			address: z.string().nullish(),
 			city: z.string().nullish(),
@@ -2169,7 +2174,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			registrationDate: z.string().nullish(),
 			joinUrl: z.string().nullish(),
 			confirmationUrl: z.string().nullish(),
-			registrantKey: identifier.nullish(),
+			registrantKey: reportedKey.nullish(),
 			timeZone: z.string().nullish(),
 			address: z.string().nullish(),
 			city: z.string().nullish(),
@@ -2206,7 +2211,7 @@ export const gotomeetingEndpointOutputSchemas = {
 		.nullable(),
 	'trainingReports.sessions': z.array(
 		z.looseObject({
-			sessionKey: identifier.nullish(),
+			sessionKey: reportedKey.nullish(),
 			trainingName: z.string().nullish(),
 			sessionStartTime: z.string().nullish(),
 			sessionEndTime: z.string().nullish(),
@@ -2215,7 +2220,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			organizers: z
 				.array(
 					z.looseObject({
-						organizerKey: identifier.nullish(),
+						organizerKey: reportedKey.nullish(),
 						email: z.string().nullish(),
 						givenName: z.string().nullish(),
 						surname: z.string().nullish(),
@@ -2243,7 +2248,7 @@ export const gotomeetingEndpointOutputSchemas = {
 	),
 	'trainingReports.sessionsByTraining': z.array(
 		z.looseObject({
-			sessionKey: identifier.nullish(),
+			sessionKey: reportedKey.nullish(),
 			trainingName: z.string().nullish(),
 			sessionStartTime: z.string().nullish(),
 			sessionEndTime: z.string().nullish(),
@@ -2252,7 +2257,7 @@ export const gotomeetingEndpointOutputSchemas = {
 			organizers: z
 				.array(
 					z.looseObject({
-						organizerKey: identifier.nullish(),
+						organizerKey: reportedKey.nullish(),
 						email: z.string().nullish(),
 						givenName: z.string().nullish(),
 						surname: z.string().nullish(),
@@ -2265,7 +2270,7 @@ export const gotomeetingEndpointOutputSchemas = {
 		.looseObject({
 			items: z.array(
 				z.looseObject({
-					questionnaireKey: identifier.nullish(),
+					questionnaireKey: reportedKey.nullish(),
 					questionnaireValue: z.string().nullish(),
 					questionnaireName: z.string().nullish(),
 					createdBy: z.string().nullish(),
@@ -2282,7 +2287,7 @@ export const gotomeetingEndpointOutputSchemas = {
 		.looseObject({
 			items: z.array(
 				z.looseObject({
-					questionnaireKey: identifier.nullish(),
+					questionnaireKey: reportedKey.nullish(),
 					questionnaireValue: z.string().nullish(),
 					questionnaireName: z.string().nullish(),
 					createdBy: z.string().nullish(),
@@ -2299,7 +2304,7 @@ export const gotomeetingEndpointOutputSchemas = {
 		.looseObject({
 			items: z.array(
 				z.looseObject({
-					questionnaireKey: identifier.nullish(),
+					questionnaireKey: reportedKey.nullish(),
 					questionnaireValue: z.string().nullish(),
 					questionnaireName: z.string().nullish(),
 					createdBy: z.string().nullish(),
@@ -2316,11 +2321,11 @@ export const gotomeetingEndpointOutputSchemas = {
 		.looseObject({
 			items: z.array(
 				z.looseObject({
-					questionKey: identifier.nullish(),
+					questionKey: reportedKey.nullish(),
 					questionVersion: z.string().nullish(),
 					questionText: z.string().nullish(),
 					questionType: z.string().nullish(),
-					userKey: identifier.nullish(),
+					userKey: reportedKey.nullish(),
 					deliveryTime: z.string().nullish(),
 					answer: z
 						.looseObject({
@@ -2342,11 +2347,11 @@ export const gotomeetingEndpointOutputSchemas = {
 		.looseObject({
 			items: z.array(
 				z.looseObject({
-					questionKey: identifier.nullish(),
+					questionKey: reportedKey.nullish(),
 					questionVersion: z.string().nullish(),
 					questionText: z.string().nullish(),
 					questionType: z.string().nullish(),
-					userKey: identifier.nullish(),
+					userKey: reportedKey.nullish(),
 					deliveryTime: z.string().nullish(),
 					answer: z.looseObject({ selectedOptions: json.nullish() }).nullish(),
 				}),
@@ -2362,11 +2367,11 @@ export const gotomeetingEndpointOutputSchemas = {
 		.looseObject({
 			items: z.array(
 				z.looseObject({
-					questionKey: identifier.nullish(),
+					questionKey: reportedKey.nullish(),
 					questionVersion: z.string().nullish(),
 					questionText: z.string().nullish(),
 					questionType: z.string().nullish(),
-					userKey: identifier.nullish(),
+					userKey: reportedKey.nullish(),
 					deliveryTime: z.string().nullish(),
 					answer: z
 						.looseObject({

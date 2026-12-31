@@ -1,0 +1,204 @@
+---
+title: "Publer API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Publer API reference for Workspaces: 4 `publer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Publer API reference](/plugins/publer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`workspaces.get`
+
+Get one workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.workspaces.get({ id: '6810dec617eae6d55d7a5e5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID of the workspace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `owner` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `members` | `Record<string, JsonValue>[] \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `picture` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  picture?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+List the workspaces of this key with their members and plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.workspaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  owner?: {
+    id?: string | number | null,
+    email?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    picture?: string | null
+  } | null,
+  name?: string | null,
+  members?: Record<string, JsonValue>[] | null,
+  plan?: string | null,
+  picture?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMediaOptions
+
+`workspaces.listMediaOptions`
+
+List the albums and watermarks that accounts can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.workspaces.listMediaOptions({
+	workspace_id: 'ws1',
+	accounts: ['66db83154e299efa19a2d8eb'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | ID of the workspace to retrieve media options from |
+| `accounts` | `string[]` | Yes | Array of account IDs to filter media options by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  albums?: {
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  watermarks?: {
+    id?: string | number | null,
+    name?: string | null,
+    opacity?: number | string | null,
+    size?: number | string | null,
+    position?: string | null,
+    default?: boolean | null,
+    image?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSignatures
+
+`workspaces.listSignatures`
+
+List the saved signatures of accounts, to use in posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.workspaces.listSignatures({
+	workspace_id: 'ws1',
+	accounts: ['66db83154e299efa19a2d8eb'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | ID of the workspace to retrieve signatures from |
+| `accounts` | `string[]` | Yes | Array of account IDs to filter signatures by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  account_id?: string | number | null,
+  signatures?: {
+    id?: string | number | null,
+    label?: string | null,
+    text?: string | null,
+    default?: boolean | null,
+    in_photo_captions?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

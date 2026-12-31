@@ -1,0 +1,340 @@
+---
+title: "Skilljar API: Enrollments"
+sidebarTitle: "Enrollments"
+description: "Skilljar API reference for Enrollments: 4 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`enrollments.create`
+
+Enroll a student in a course, without a payment. They have to be a member of the domain, see members.add. Skilljar can email them, as the course is set up. Emails that go out some days later count from the date you give, so a date in the past can send them at once. A repeat with the same enrolled_at makes no second enrollment, and with another one it can.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.enrollments.create({
+	domain_name: 'learn.example.com',
+	published_course_id: 'p3f8w2n6hc5',
+	user: { id: 'u7k2m9x4qz1' },
+	enrolled_at: '2027-01-15T09:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_course_id` | `string` | Yes | Published course ID, from publishedCourses.list |
+| `user` | `object` | Yes | The student, as id from members.list |
+| `enrolled_at` | `string` | Yes | When the enrollment begins. Give the present time to begin now |
+| `expires_at` | `string` | No | When it ends. Never if left out |
+| `active` | `boolean` | No | false saves it without giving access |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `feedback` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  order_id?: string | number | null,
+  offer_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  purchase_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  purchase_state?: string | number | null,
+  payment_processor?: string | number | null,
+  purchase_id?: string | number | null,
+  purchased_at?: string | number | null,
+  tax_price_cents?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`enrollments.get`
+
+Get one enrollment in a course.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.enrollments.get({ domain_name: 'learn.example.com', published_course_id: 'p3f8w2n6hc5', enrollment_id: 'e8r3t6y1ui9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_course_id` | `string` | Yes | Published course ID, from publishedCourses.list |
+| `enrollment_id` | `string` | Yes | Enrollment ID, from enrollments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `feedback` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  order_id?: string | number | null,
+  offer_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  purchase_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  purchase_state?: string | number | null,
+  payment_processor?: string | number | null,
+  purchase_id?: string | number | null,
+  purchased_at?: string | number | null,
+  tax_price_cents?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`enrollments.list`
+
+List the students enrolled in a course, with dates, whether the enrollment is active and what they paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.enrollments.list({ domain_name: 'learn.example.com', published_course_id: 'p3f8w2n6hc5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_course_id` | `string` | Yes | Published course ID, from publishedCourses.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null,
+  enrolled_at?: string | number | null,
+  expires_at?: string | number | null,
+  active?: boolean | number | string | null,
+  purchase?: {
+    order_id?: string | number | null,
+    offer_price?: {
+      amount?: string | number | null,
+      currency_code?: string | number | null
+    } | null,
+    purchase_price?: {
+      amount?: string | number | null,
+      currency_code?: string | number | null
+    } | null,
+    quantity?: number | string | null,
+    purchase_state?: string | number | null,
+    payment_processor?: string | number | null,
+    purchase_id?: string | number | null,
+    purchased_at?: string | number | null,
+    tax_price_cents?: number | string | null
+  } | null,
+  rating?: number | string | null,
+  feedback?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`enrollments.update`
+
+Switch an enrollment in a course on or off, or change when it ends. active false takes the student out of it. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.enrollments.update({
+	domain_name: 'learn.example.com',
+	published_course_id: 'p3f8w2n6hc5',
+	enrollment_id: 'e8r3t6y1ui9',
+	expires_at: '2027-06-30T23:59:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_course_id` | `string` | Yes | Published course ID, from publishedCourses.list |
+| `enrollment_id` | `string` | Yes | Enrollment ID, from enrollments.list |
+| `active` | `boolean` | No | false takes away access |
+| `expires_at` | `string \| null` | No | When it ends. null for never |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `feedback` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  order_id?: string | number | null,
+  offer_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  purchase_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  purchase_state?: string | number | null,
+  payment_processor?: string | number | null,
+  purchase_id?: string | number | null,
+  purchased_at?: string | number | null,
+  tax_price_cents?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

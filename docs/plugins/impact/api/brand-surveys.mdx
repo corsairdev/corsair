@@ -1,0 +1,534 @@
+---
+title: "impact.com API: Brand Surveys"
+sidebarTitle: "Brand Surveys"
+description: "impact.com API reference for Brand Surveys: 7 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`brandSurveys.create`
+
+Create a survey for the partners of a program. It is open to all of them unless RestrictToPartners or RestrictToGroups is set, and from today unless StartDate is set. Each question needs a custom field, from brandCustomFields.create.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandSurveys.create({
+	ProgramId: 'example-program-id',
+	body: {
+		Name: 'Name',
+		Questions: [{ Question: 'Question', CustomFieldId: 999999999 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Description?: string,
+  StartDate?: string,
+  EndDate?: string,
+  Timezone?: string,
+  CoverImageUrl?: string,
+  RestrictToPartners?: number[],
+  RestrictToGroups?: string[],
+  Questions: {
+    Question: string,
+    CustomFieldId: number | string,
+    ResponseRequired?: boolean,
+    ResponseEditable?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `CoverImageUrl` | `string \| null` | No | — |
+| `QuestionsCount` | `number \| string \| null` | No | — |
+| `ResponsesCount` | `number \| string \| null` | No | — |
+| `CreatedDate` | `string \| null` | No | — |
+| `UpdatedDate` | `string \| null` | No | — |
+| `Questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Questions full type">
+
+```text
+{
+  Id?: number | string | null,
+  Question?: string | null,
+  CustomFieldId?: number | string | null,
+  ResponseRequired?: boolean | null,
+  ResponseEditable?: boolean | null,
+  Rank?: number | string | null,
+  CustomField?: {
+    Id?: number | string | null,
+    Name?: string | null,
+    Description?: string | null,
+    DisplayType?: string | null,
+    Enumerations?: {
+      Id?: number | string | null,
+      Value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`brandSurveys.delete`
+
+Archive a survey with its questions. Partners no longer see it, and all answers can be lost: the help center of impact.com says that they are deleted. Save them first with brandSurveys.listResponses. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandSurveys.delete({ ProgramId: 'example-program-id', SurveyId: 'example-survey-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `SurveyId` | `number \| string` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`brandSurveys.get`
+
+Read one survey with its questions.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandSurveys.get({ ProgramId: '1017', SurveyId: '81' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `SurveyId` | `number \| string` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `CoverImageUrl` | `string \| null` | No | — |
+| `QuestionsCount` | `number \| string \| null` | No | — |
+| `ResponsesCount` | `number \| string \| null` | No | — |
+| `CreatedDate` | `string \| null` | No | — |
+| `UpdatedDate` | `string \| null` | No | — |
+| `Questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Questions full type">
+
+```text
+{
+  Id?: number | string | null,
+  Question?: string | null,
+  CustomFieldId?: number | string | null,
+  ResponseRequired?: boolean | null,
+  ResponseEditable?: boolean | null,
+  Rank?: number | string | null,
+  CustomField?: {
+    Id?: number | string | null,
+    Name?: string | null,
+    Description?: string | null,
+    DisplayType?: string | null,
+    Enumerations?: {
+      Id?: number | string | null,
+      Value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brandSurveys.list`
+
+List the surveys for partners of a program. Deleted ones are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandSurveys.list({ ProgramId: '1017', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `Query` | `string` | No | Filter surveys by name. |
+| `Status` | `Active \| Upcoming \| Expired` | No | Filter by survey status. |
+| `PartnerIds` | `number[]` | No | Filter surveys whose access is restricted to one or more of the given partner IDs. Does not filter by which partners responded. |
+| `PublisherGroups` | `string[]` | No | Filter to surveys whose access is restricted to one or more of the given publisher group names. Does not filter by which partners responded. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Surveys` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Surveys full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  Status?: string | null,
+  CoverImageUrl?: string | null,
+  QuestionsCount?: number | string | null,
+  ResponsesCount?: number | string | null,
+  CreatedDate?: string | null,
+  UpdatedDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResponses
+
+`brandSurveys.listResponses`
+
+List the newest answer of each person to each question.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandSurveys.listResponses({ ProgramId: '1017', SurveyId: '81', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `SurveyId` | `number \| string` | Yes | — |
+| `PartnerIds` | `number[]` | No | Filter responses by one or more partner IDs. |
+| `QuestionIds` | `number[]` | No | Filter responses by one or more question IDs. |
+| `DateFrom` | `string` | No | Filter responses from this date (ISO 8601, e.g. 2026-01-01). |
+| `DateTo` | `string` | No | Filter responses up to this date (ISO 8601, e.g. 2026-06-30). |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Responses` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Responses full type">
+
+```text
+{
+  Id?: number | string | null,
+  QuestionId?: number | string | null,
+  Question?: string | null,
+  PartnerId?: number | string | null,
+  PartnerName?: string | null,
+  UserId?: number | string | null,
+  UserEmail?: string | null,
+  ResponseValue?: string | null,
+  ResponseDate?: string | null,
+  CustomFieldId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCover
+
+`brandSurveys.setCover`
+
+Upload the picture at the top of a survey. Partners see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandSurveys.setCover({
+	ProgramId: 'example-program-id',
+	SurveyId: 'example-survey-id',
+	body: {
+		CoverImageFile: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'cover.png', contentType: 'image/png' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `SurveyId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CoverImageFile: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Body` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  Status?: string | null,
+  CoverImageUrl?: string | null,
+  QuestionsCount?: number | string | null,
+  ResponsesCount?: number | string | null,
+  CreatedDate?: string | null,
+  UpdatedDate?: string | null,
+  Questions?: {
+    Id?: number | string | null,
+    Question?: string | null,
+    CustomFieldId?: number | string | null,
+    ResponseRequired?: boolean | null,
+    ResponseEditable?: boolean | null,
+    Rank?: number | string | null,
+    CustomField?: {
+      Id?: number | string | null,
+      Name?: string | null,
+      Description?: string | null,
+      DisplayType?: string | null,
+      Enumerations?: {
+        Id?: JsonValue | null,
+        Value?: JsonValue | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`brandSurveys.update`
+
+Change a survey that has no answers yet. Fields you leave out stay. A question with an Id is changed, one without is added.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandSurveys.update({
+	ProgramId: 'example-program-id',
+	SurveyId: 'example-survey-id',
+	body: { Name: 'About your site' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `SurveyId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name?: string,
+  Description?: string,
+  StartDate?: string,
+  EndDate?: string,
+  Timezone?: string,
+  CoverImageUrl?: string,
+  RestrictToPartners?: number[],
+  RestrictToGroups?: string[],
+  Questions?: {
+    Id?: number | string,
+    Question?: string,
+    CustomFieldId?: number | string,
+    ResponseRequired?: boolean,
+    ResponseEditable?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `CoverImageUrl` | `string \| null` | No | — |
+| `QuestionsCount` | `number \| string \| null` | No | — |
+| `ResponsesCount` | `number \| string \| null` | No | — |
+| `CreatedDate` | `string \| null` | No | — |
+| `UpdatedDate` | `string \| null` | No | — |
+| `Questions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Questions full type">
+
+```text
+{
+  Id?: number | string | null,
+  Question?: string | null,
+  CustomFieldId?: number | string | null,
+  ResponseRequired?: boolean | null,
+  ResponseEditable?: boolean | null,
+  Rank?: number | string | null,
+  CustomField?: {
+    Id?: number | string | null,
+    Name?: string | null,
+    Description?: string | null,
+    DisplayType?: string | null,
+    Enumerations?: {
+      Id?: number | string | null,
+      Value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

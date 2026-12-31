@@ -4,11 +4,18 @@ import {
 	estimateInputTokens as chatEstimateInputTokens,
 } from './chat';
 import {
+	download as filesDownload,
 	list as filesList,
 	remove as filesRemove,
 	retrieve as filesRetrieve,
+	upload as filesUpload,
 } from './files';
-import { generate as imageGenerate } from './image';
+import {
+	contextIr as imageContextIr,
+	edit as imageEdit,
+	generate as imageGenerate,
+	generateH3 as imageGenerateH3,
+} from './image';
 import {
 	list as modelsList,
 	listAnthropic as modelsListAnthropic,
@@ -24,6 +31,7 @@ import {
 	createAsyncTask as speechCreateAsyncTask,
 	queryAsyncTask as speechQueryAsyncTask,
 	t2a as speechT2a,
+	transcribe as speechTranscribe,
 } from './speech';
 import {
 	cancelOrDeleteV2 as videoCancelOrDeleteV2,
@@ -52,6 +60,7 @@ export const Chat = {
 
 export const Speech = {
 	t2a: speechT2a,
+	transcribe: speechTranscribe,
 	createAsyncTask: speechCreateAsyncTask,
 	queryAsyncTask: speechQueryAsyncTask,
 };
@@ -71,6 +80,9 @@ export const Music = {
 
 export const Image = {
 	generate: imageGenerate,
+	generateH3: imageGenerateH3,
+	edit: imageEdit,
+	contextIr: imageContextIr,
 };
 
 export const Video = {
@@ -88,6 +100,8 @@ export const Video = {
 
 export const Files = {
 	list: filesList,
+	upload: filesUpload,
+	download: filesDownload,
 	retrieve: filesRetrieve,
 	delete: filesRemove,
 };

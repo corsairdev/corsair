@@ -1,0 +1,57 @@
+---
+title: "RescueTime API: Data"
+sidebarTitle: "Data"
+description: "RescueTime API reference for Data: 1 `rescuetime.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`data.query`
+
+Ask how time was spent, by category, app, site, document or productivity, for any period. rows holds the numbers, and row_headers names their columns.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.data.query({
+	perspective: 'interval',
+	restrict_kind: 'productivity',
+	resolution_time: 'hour',
+	restrict_begin: '2020-01-01',
+	restrict_end: '2020-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perspective` | `rank \| interval` | No | rank sorts by time spent, interval goes along the calendar. |
+| `resolution_time` | `month \| week \| day \| hour \| minute` | No | Size of each step with interval. minute means five minutes. |
+| `restrict_begin` | `string` | No | First day. |
+| `restrict_end` | `string` | No | Last day. |
+| `restrict_kind` | `overview \| category \| activity \| productivity \| efficiency \| document` | No | What to group by: top-level groups, categories, apps and sites, productivity, or single documents and pages. efficiency only works with interval. |
+| `restrict_thing` | `string` | No | Only this group, category, app or site, by its exact name. A site goes without www. |
+| `restrict_thingy` | `string` | No | Only this document or page inside restrict_thing. |
+| `restrict_source_type` | `computers \| mobile \| offline` | No | — |
+| `restrict_schedule_id` | `number` | No | Only time inside this schedule, from schedules.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `string \| null` | No | — |
+| `row_headers` | `string[]` | Yes | — |
+| `rows` | `JsonValue[][]` | Yes | — |
+
+
+
+---
+

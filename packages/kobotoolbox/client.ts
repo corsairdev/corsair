@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
 import { ApiError } from 'corsair/http';
@@ -12,6 +13,12 @@ import type { KoboToolboxContext } from './index';
  * the `Authorization` header.
  */
 export const KOBOTOOLBOX_API_BASE = 'https://kf.kobotoolbox.org/api/v2';
+
+/** The two public servers. Each has its own accounts, and refuses a key of the other with 401. */
+const PUBLIC_API_BASES = [
+	KOBOTOOLBOX_API_BASE,
+	'https://eu.kobotoolbox.org/api/v2',
+] as const;
 
 export const KOBOTOOLBOX_DEFAULT_TIMEOUT_MS = 60_000;
 
@@ -91,7 +98,88 @@ function retryAfter(response: Response): number | undefined {
 	return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
 }
 
-/** Send credentials only to the configured KoboToolbox HTTPS host. */
+// By a hash of the key, so no key stays in memory here. A promise, so calls made together share one lookup.
+const servers = new Map<string, Promise<string>>();
+const MAX_SERVERS = 1000;
+// For each server, so a lookup takes 10 seconds at most.
+const LOOKUP_TIMEOUT_MS = 5_000;
+
+const hashOf = (key: string) => createHash('sha256').update(key).digest('hex');
+
+/**
+ * Nothing in a key says which server it is from, so this asks both with a bare
+ * read. No call with a form, an answer or a filter goes out before a server has
+ * accepted the key.
+ */
+async function findPublicServer(key: string): Promise<string> {
+	const refused: number[] = [];
+	let wait: number | undefined;
+	for (const base of PUBLIC_API_BASES) {
+		const status = await fetch(`${base}/assets/?limit=1`, {
+			headers: { Accept: 'application/json', Authorization: `Token ${key}` },
+			redirect: 'error',
+			credentials: 'omit',
+			signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
+		}).then(
+			(response) => {
+				// Only the status counts, so a body that fails to close changes nothing.
+				response.body?.cancel().catch(() => undefined);
+				const asked =
+					response.status === 429 ? retryAfter(response) : undefined;
+				if (asked !== undefined) wait = Math.max(wait ?? 0, asked);
+				return response.status;
+			},
+			() => 0,
+		);
+		// 403 and 404 come after the key was accepted. A 429 can come before.
+		if ((status >= 200 && status < 300) || status === 403 || status === 404)
+			return base;
+		refused.push(status);
+	}
+	const request = { method: 'GET', url: '/assets/' } as const;
+	const [status, statusText, detail] = refused.every((code) => code === 401)
+		? ([
+				401,
+				'Unauthorized',
+				'Neither the Global nor the EU server of KoboToolbox knows this key.',
+			] as const)
+		: refused.includes(429)
+			? ([
+					429,
+					'Too Many Requests',
+					'KoboToolbox gets too many requests right now, so the server of this key could not be found. Try again in a minute.',
+				] as const)
+			: ([
+					503,
+					'Service Unavailable',
+					'A KoboToolbox server did not answer, so the server of this key could not be found.',
+				] as const);
+	throw new ApiError(
+		request,
+		{ url: '/assets/', status, statusText, ok: false, body: { detail } },
+		`KoboToolbox ${status}: ${detail}`,
+		{ retryAfter: status === 429 ? wait : undefined },
+	);
+}
+
+function publicServerOf(key: string): Promise<string> {
+	const id = hashOf(key);
+	const known = servers.get(id);
+	if (known) return known;
+	if (servers.size >= MAX_SERVERS) servers.clear();
+	// A bare read, so it waits out a 429 like any other, before a write too.
+	const lookup = withCappedRateLimitWaits(
+		() => findPublicServer(key),
+		KOBOTOOLBOX_RATE_LIMIT_CONFIG,
+	);
+	servers.set(id, lookup);
+	lookup.catch(() => {
+		if (servers.get(id) === lookup) servers.delete(id);
+	});
+	return lookup;
+}
+
+/** Send credentials only to KoboToolbox's own servers, or to the configured HTTPS host. */
 export async function makeKoboToolboxRequest(
 	ctx: KoboToolboxCallContext,
 	options: KoboToolboxRequest,
@@ -107,10 +195,13 @@ export async function makeKoboToolboxRequest(
 		(ctx.tenantId ?? 'default') === 'default'
 			? ctx.options.apiOrigin
 			: undefined;
-	const host = apiBase(
-		stored || option,
-		ctx.options.allowedPrivateOrigins ?? [],
-	);
+	const configured = stored || option;
+	const lookup = configured
+		? Promise.resolve(
+				apiBase(configured, ctx.options.allowedPrivateOrigins ?? []),
+			)
+		: publicServerOf(key);
+	const host = await lookup;
 	const url = new URL(host + path);
 	for (const [name, value] of Object.entries(options.query ?? {})) {
 		for (const item of Array.isArray(value) ? value : [value])
@@ -170,6 +261,11 @@ export async function makeKoboToolboxRequest(
 					'KoboToolbox request failed',
 					{ retryAfter: retryAfter(result) },
 				);
+				// The key was replaced or revoked: look for its server again next time.
+				// Unless another call has already done so since.
+				const id = hashOf(key);
+				if (result.status === 401 && servers.get(id) === lookup)
+					servers.delete(id);
 				throw withoutRequestData(error, key, host);
 			}
 			return {
@@ -247,11 +343,7 @@ function originOf(value: string): string {
 	throw new Error('Expected a KoboToolbox HTTPS origin without a path');
 }
 
-function apiBase(
-	configured: string | undefined,
-	allowedPrivateOrigins: readonly string[],
-) {
-	if (!configured) return KOBOTOOLBOX_API_BASE;
+function apiBase(configured: string, allowedPrivateOrigins: readonly string[]) {
 	const origin = originOf(configured);
 	if (
 		origin !== 'https://kf.kobotoolbox.org' &&

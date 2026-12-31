@@ -1,4 +1,5 @@
 import type { SavedList, SavedTool } from './plan.ts';
+import { riskSigns } from './plan.ts';
 
 export type Difference = {
 	tool: string;
@@ -31,7 +32,13 @@ function shape(value: unknown, inNames = false): unknown {
 					? [...value[k]].sort()
 					: shape(
 							value[k],
-							!inNames && ['properties', '$defs', 'definitions'].includes(k),
+							!inNames &&
+								[
+									'properties',
+									'patternProperties',
+									'$defs',
+									'definitions',
+								].includes(k),
 						),
 			]),
 	);
@@ -45,6 +52,17 @@ const required = (tool: SavedTool): string[] =>
 	Array.isArray(tool.inputSchema.required)
 		? tool.inputSchema.required.map(String)
 		: [];
+
+const besideArguments = (tool: SavedTool): Json => {
+	const {
+		properties: _p,
+		required: _r,
+		$defs: _d,
+		definitions: _o,
+		...rest
+	} = tool.inputSchema;
+	return rest;
+};
 
 function inputChanges(was: SavedTool, now: SavedTool): Difference[] {
 	const out: Difference[] = [];
@@ -65,16 +83,24 @@ function inputChanges(was: SavedTool, now: SavedTool): Difference[] {
 		if (!required(was).includes(key))
 			add('breaking', `argument ${key} is now required`);
 	}
-	// Something outside the top-level arguments: a definition, a condition.
-	if (out.length === 0 && !same(was.inputSchema, now.inputSchema)) {
-		add('breaking', 'the input changed');
+	for (const group of ['$defs', 'definitions']) {
+		const [a, b] = [was.inputSchema[group], now.inputSchema[group]];
+		if (!isObject(a)) continue;
+		for (const name of Object.keys(a)) {
+			// One that is gone shows where it was used.
+			if (isObject(b) && Object.hasOwn(b, name) && !same(a[name], b[name]))
+				add('breaking', `the definition ${name} changed`);
+		}
 	}
+	// What stands beside the arguments: a condition, whether others are welcome.
+	if (!same(besideArguments(was), besideArguments(now)))
+		add('breaking', 'a rule for the whole input changed');
 	return out;
 }
 
 /** What a vendor changed between the saved list and a fresh one. */
 export function compareTools(
-	saved: Pick<SavedList, 'tools'>,
+	saved: Pick<SavedList, 'tools' | 'plugin'>,
 	fresh: Pick<SavedList, 'tools'>,
 ): Difference[] {
 	const out: Difference[] = [];
@@ -87,15 +113,28 @@ export function compareTools(
 			continue;
 		}
 		out.push(...inputChanges(before, after));
+		let marked = false;
 		for (const hint of ['readOnlyHint', 'destructiveHint'] as const) {
 			const [a, b] = [before.annotations?.[hint], after.annotations?.[hint]];
-			if (a !== b)
-				out.push({
-					tool,
-					weight: 'breaking',
-					what: `${hint} went from ${a} to ${b}`,
-				});
+			if (a === b) continue;
+			marked = true;
+			out.push({
+				tool,
+				weight: 'breaking',
+				what: `${hint} went from ${a} to ${b}`,
+			});
 		}
+		// A plain write that now says it notifies people keeps its old level until
+		// someone looks, so new words count when they change what they warn of.
+		if (
+			!marked &&
+			riskSigns(before, saved.plugin) !== riskSigns(after, saved.plugin)
+		)
+			out.push({
+				tool,
+				weight: 'breaking',
+				what: 'its words or arguments say something else about its risk: settle it again',
+			});
 		if (!same(before.outputSchema, after.outputSchema))
 			out.push({ tool, weight: 'minor', what: 'the output schema changed' });
 		if (before.description !== after.description)

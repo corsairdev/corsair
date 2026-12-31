@@ -661,6 +661,17 @@ describe('what CodeRabbit found', () => {
 			imported: [{ name: 'New One' }],
 			failed: [],
 		});
+		// One too long to read back is in doubt, not refused, when iCloud keeps less of it.
+		icloud.queue.push((sent) =>
+			lost(true)({ ...sent, body: vcf('y', 'Long One') }),
+		);
+		const dates = Array.from({ length: 600 }, () => 'ANNIVERSARY:2001-02-03');
+		expect(
+			await api.contacts.import(one(vcf('y', 'Long One', ...dates))),
+		).toMatchObject({
+			imported: [],
+			failed: [{ name: 'Long One', contactId: expect.any(String) }],
+		});
 		// An older card under the same uid is not the one that was being written.
 		icloud.put('person-0001.vcf', vcf('person-0001', 'Older'));
 		icloud.queue.push(lost(false));
@@ -746,6 +757,39 @@ it('marks what cannot be undone as destructive', () => {
 	expect(Object.keys(iCloudContactsEndpointSchemas)).toHaveLength(
 		levels.length,
 	);
+});
+
+it('says why with a status, so a refusal does not use up an approval', async () => {
+	const refused = async (call: Promise<object>, status: number) => {
+		const error = await call.catch((thrown) => thrown);
+		expect(error).toBeInstanceOf(ApiError);
+		// Hub reads the words from here, and shows 200 characters.
+		expect(error.body.error.message).toBe(error.message);
+		expect(error.message.length).toBeLessThanOrEqual(200);
+		expect(error.status).toBe(status);
+	};
+	await refused(api.contacts.get({ contactId: '..' }), 400);
+	const file = { base64: '!' };
+	await refused(api.contacts.import({ file }), 400);
+	await refused(
+		api.contacts.updatePhoto({ contactId: 'a.vcf', photo: file }),
+		400,
+	);
+	await refused(api.contacts.get({ contactId: 'nope.vcf' }), 404);
+	jest.mocked(fetch).mockRejectedValue(new TypeError('fetch failed'));
+	await refused(api.contacts.delete({ contactId: 'nope.vcf' }), 504);
+});
+
+it('says a wrong password was refused where Hub looks for it', async () => {
+	icloud.queue.push(() => new Response('Unauthorized', { status: 401 }));
+	await expect(api.groups.list({})).rejects.toMatchObject({
+		status: 401,
+		body: {
+			error: {
+				message: expect.stringMatching(/^.{0,40}refused the sign-in.{0,160}$/),
+			},
+		},
+	});
 });
 
 it('refuses input that does not fit, naming the field and not the value', async () => {

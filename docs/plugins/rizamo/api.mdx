@@ -1,0 +1,3722 @@
+---
+title: "Rizamo API reference"
+sidebarTitle: "API"
+description: "API reference for the Rizamo plugin in Corsair: every `rizamo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### getTiktokCreatorInfo
+
+`accounts.getTiktokCreatorInfo`
+
+Read what a TikTok account allows. TikTok wants the person to choose who sees the post and whether to allow comments, Duet and Stitch before every post.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.accounts.getTiktokCreatorInfo({ id: 'acc_01m43kdrr0ebxa6wpz9f3zmaqa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The TikTok account's id (`acc_`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `nickname` | `string \| null` | Yes | The creator's name on TikTok: show it, so the person knows which account posts. |
+| `username` | `string \| null` | Yes | — |
+| `avatarUrl` | `string \| null` | Yes | — |
+| `privacyLevels` | `(everyone \| friends \| followers \| only_me)[]` | Yes | Who can see a photo post: the person picks one, with no default. |
+| `commentDisabled` | `boolean` | Yes | The account turned comments off: posts must set `disableComments` to true. |
+| `duetDisabled` | `boolean` | Yes | The account turned Duet off: videos must set `disableDuet` to true. |
+| `stitchDisabled` | `boolean` | Yes | The account turned Stitch off: videos must set `disableStitch` to true. |
+| `maxVideoSeconds` | `number \| null` | Yes | The longest video this account may post, in seconds. |
+
+
+
+---
+
+### list
+
+`accounts.list`
+
+List the connected social accounts, with the network, status and post formats of each.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.accounts.list({ profileId: 'prof_01m40k9k80fxd8cvng8derm7g9', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | No | Only this profile's (`prof_`): one brand or client, from `profiles.list`. A profile you do not reach is refused as not found. |
+| `status` | `connected \| expiring \| disconnected` | No | connected: works. expiring: reconnect before `reconnectBy`. disconnected: the network revoked access; reconnect to publish again. |
+| `limit` | `number` | No | How many to return. Left out: every account. |
+| `cursor` | `string` | No | `nextCursor` from the page before, with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | Null on the last page, and without `limit`. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  profileId: string,
+  network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+  handle: string,
+  name: string,
+  status: connected | expiring | disconnected,
+  billing: active | awaiting_payment | paused,
+  followers: number,
+  avatarUrl: string | null,
+  connectionId: string,
+  login: facebook | instagram | tiktok | threads | youtube | linkedin | google | bluesky | pinterest | telegram | x | discord | mastodon | slack,
+  reconnectBy: string | null,
+  capabilities: (publish | delete_posts | edit_posts | comments | messages | reviews | mentions | analytics | story_insights | music | long_posts)[],
+  formats: (feed | carousel | reel | story | video | short | photo | document | pin | event | offer)[],
+  textLimit: number | null,
+  messagesOff: boolean,
+  mentionsNeedLogin: boolean,
+  x: {
+    reads: boolean,
+    replies: boolean,
+    mentions: boolean
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDiscordChannels
+
+`accounts.listDiscordChannels`
+
+List a Discord account's channels and whether a post can go to each. A Discord post names one in `options.discord.channelId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.accounts.listDiscordChannels({ id: 'acc_01m9d4q7x2c8rbn3w5t6kpz1vh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Discord account's id (`acc_`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `items` | `object[]` | Yes | The server's text, announcement, forum and media channels, in the order Discord's app shows them, those Rizamo cannot post to included with why. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  kind: text | announcement | forum | media,
+  category: string | null,
+  canPost: boolean,
+  problem: string | null,
+  note: string | null,
+  tags: {
+    id: string,
+    name: string,
+    emoji: string | null
+  }[],
+  requiresTag: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Analytics
+
+### getOverview
+
+`analytics.getOverview`
+
+Read views, reach, engagements and followers for a period against the one before, by day and by network, with the top posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.analytics.getOverview({ days: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | The last this many complete days, up to yesterday in `timeZone`: today is not over, so it is left out. 30 when neither this nor `from` is given. |
+| `from` | `string` | No | Instead of `days`: the first day, such as 2026-10-01. |
+| `to` | `string` | No | With `from`: the last day, yesterday when left out (today when `from` is today). Up to 365 days in all. |
+| `profileId` | `string` | No | Only this profile's (`prof_`): one brand or client, from `profiles.list`. A profile you do not reach is refused as not found. |
+| `timeZone` | `string` | No | The time zone the days are in. Left out: the profile's with `profileId`; else the one every profile in reach shares, or UTC when they differ. |
+| `fields` | `Record<string, string>` | No | Only posts made in Rizamo whose custom fields have these values, for example `fields[campaign]=Winter menu`: posts made in the networks' own apps have no fields, so they are left out, and so are followers. |
+| `attribution` | `received \| publish` | No | received (the default): what arrived in the period, on posts of any age, on the day it arrived. publish: the posts published in the period, with their numbers so far, on the day each went out. |
+| `interval` | `day \| week \| month` | No | How `series` groups the days: day (the default), week (ISO weeks, Monday to Sunday) or month (calendar months). A week's or month's point counts its days as `kpis` counts a period's, from `date` to `to`, and the first and last can hold fewer days. Week or month keeps a long period short. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The period's first day, in `timeZone`. |
+| `to` | `string` | Yes | Its last day: yesterday, the last complete day in `timeZone`, unless `to` was given. |
+| `timeZone` | `string` | Yes | The time zone the days are in. |
+| `attribution` | `received \| publish` | Yes | received (the default): what arrived in the period, on posts of any age, on the day it arrived. publish: the posts published in the period, with their numbers so far, on the day each went out. |
+| `previous` | `object` | Yes | The period compared against: as many days, right before. |
+| `kpis` | `object` | Yes | — |
+| `accountMetrics` | `object` | Yes | — |
+| `google` | `object` | No | Google Business Profile's own numbers, apart from every other network's, as Google asks: by Google's day, which come up to 6 days late (the last days fill in later). Missing when no Google Business Profile location is in reach. Google gives no numbers per post. |
+| `series` | `object[]` | Yes | Every day of the period, or with `interval` week or month every ISO week or calendar month, cut to the period. |
+| `combined` | `object[]` | Yes | — |
+| `byNetwork` | `object[]` | Yes | — |
+| `topPosts` | `object[]` | Yes | Up to 10 posts published in the period and still on their network, by their views so far; then posts whose network gives no views, by engagements. Every post of the period: `analytics.listPosts`. |
+| `notes` | `object[]` | Yes | Why a number is missing or partial, such as a Facebook Page read without insights, or an account that needs a new login. |
+
+<AccordionGroup>
+<Accordion title="previous full type">
+
+```text
+{
+  from: string,
+  to: string
+}
+```
+</Accordion>
+
+<Accordion title="kpis full type">
+
+```text
+{
+  views: {
+    value?: number,
+    previous?: number
+  },
+  reach: {
+    value?: number,
+    previous?: number
+  },
+  engagements: {
+    value?: number,
+    previous?: number
+  },
+  engagementRate: {
+    value?: number,
+    previous?: number
+  },
+  posts: {
+    value: number,
+    previous?: number
+  },
+  followers: {
+    value?: number,
+    change?: number,
+    previous?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="accountMetrics full type">
+
+```text
+Record<string, {
+  value?: number,
+  previous?: number
+}>
+```
+</Accordion>
+
+<Accordion title="google full type">
+
+```text
+{
+  metrics: Record<string, {
+    value?: number,
+    previous?: number
+  }>,
+  locations: {
+    accountId: string,
+    metrics: Record<string, number>,
+    rating?: number,
+    reviewCount?: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  date: string,
+  to?: string,
+  views?: number,
+  engagements?: number,
+  followers?: number,
+  accountReach?: number,
+  accountsEngaged?: number,
+  byNetwork?: {
+    network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+    views?: number,
+    engagements?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="combined full type">
+
+```text
+{
+  from: string,
+  to: string,
+  views?: number,
+  engagements?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="byNetwork full type">
+
+```text
+{
+  network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+  views?: number,
+  engagements?: number,
+  posts: number,
+  followers?: number,
+  accountReach?: number,
+  accountsEngaged?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="topPosts full type">
+
+```text
+{
+  networkPostId: string,
+  postId: string | null,
+  accountId: string,
+  network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+  format: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  caption: string | null,
+  url: string | null,
+  thumbnailUrl: string | null,
+  publishedAt: string,
+  deletedAt: string | null,
+  metricsAt: string | null,
+  views?: number,
+  reach?: number,
+  engagements?: number,
+  engagementRate?: number,
+  metrics: Record<string, number | null> | null,
+  masked: string[],
+  metricsUnavailable: string | null,
+  details?: {
+    skip_rate?: number,
+    completion_rate?: number,
+    avg_view_percentage?: number,
+    traffic_sources?: {
+      source: string,
+      percent?: number,
+      views?: number
+    }[],
+    viewer_types?: {
+      type: new | returning | followers | non_followers,
+      percent?: number,
+      views?: number
+    }[],
+    retention?: {
+      unit: second | fraction,
+      points: {
+        at: number,
+        percent: number
+      }[]
+    },
+    viewer_demographics?: {
+      age: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      gender: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      country: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      city: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      industry?: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      jobFunction?: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      seniority?: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      companySize?: {
+        value: string,
+        count: number,
+        percent?: number
+      }[]
+    },
+    poll?: {
+      answer: string,
+      percent: number
+    }[],
+    poll_closes_at?: string
+  } | null,
+  detailsAt?: Record<string, string> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  accountId: string | null,
+  metric: string | null,
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPosts
+
+`analytics.listPosts`
+
+List how each post of a period did, sorted by views, reach, engagements, engagement rate or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.analytics.listPosts({ days: 30, sort: 'engagements', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | The last this many complete days, up to yesterday in `timeZone`: today is not over, so it is left out. 30 when neither this nor `from` is given. |
+| `from` | `string` | No | Instead of `days`: the first day, such as 2026-10-01. |
+| `to` | `string` | No | With `from`: the last day, yesterday when left out (today when `from` is today). Up to 365 days in all. |
+| `profileId` | `string` | No | Only this profile's (`prof_`): one brand or client, from `profiles.list`. A profile you do not reach is refused as not found. |
+| `timeZone` | `string` | No | The time zone the days are in. Left out: the profile's with `profileId`; else the one every profile in reach shares, or UTC when they differ. |
+| `fields` | `Record<string, string>` | No | Only posts made in Rizamo whose custom fields have these values, for example `fields[campaign]=Winter menu`: posts made in the networks' own apps have no fields, so they are left out, and so are followers. |
+| `sort` | `views \| reach \| engagements \| engagementRate \| publishedAt` | No | What to sort by. Posts without that number (a network that does not give it, one it hides, one not read yet) come last. |
+| `order` | `desc \| asc` | No | desc (the default): the highest first. asc: the lowest first. |
+| `limit` | `number` | No | How many to return, up to 100: 25 when left out. |
+| `offset` | `number` | No | How many to skip: the next page starts at `offset` plus `limit`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `timeZone` | `string` | Yes | The time zone the days are in. |
+| `total` | `number` | Yes | How many posts the period has in all. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  networkPostId: string,
+  postId: string | null,
+  accountId: string,
+  network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+  format: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  caption: string | null,
+  url: string | null,
+  thumbnailUrl: string | null,
+  publishedAt: string,
+  deletedAt: string | null,
+  metricsAt: string | null,
+  views?: number,
+  reach?: number,
+  engagements?: number,
+  engagementRate?: number,
+  metrics: Record<string, number | null> | null,
+  masked: string[],
+  metricsUnavailable: string | null,
+  details?: {
+    skip_rate?: number,
+    completion_rate?: number,
+    avg_view_percentage?: number,
+    traffic_sources?: {
+      source: string,
+      percent?: number,
+      views?: number
+    }[],
+    viewer_types?: {
+      type: new | returning | followers | non_followers,
+      percent?: number,
+      views?: number
+    }[],
+    retention?: {
+      unit: second | fraction,
+      points: {
+        at: number,
+        percent: number
+      }[]
+    },
+    viewer_demographics?: {
+      age: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      gender: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      country: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      city: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      industry?: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      jobFunction?: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      seniority?: {
+        value: string,
+        count: number,
+        percent?: number
+      }[],
+      companySize?: {
+        value: string,
+        count: number,
+        percent?: number
+      }[]
+    },
+    poll?: {
+      answer: string,
+      percent: number
+    }[],
+    poll_closes_at?: string
+  } | null,
+  detailsAt?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Media
+
+### create
+
+`media.create`
+
+Add an image, video or PDF to put on a post, from a public link or as an upload. Files no post uses are deleted after 7 days.
+
+**Risk:** `write`
+
+```ts
+await corsair.rizamo.api.media.create({ url: 'https://example.com/latte.jpg', alt: 'A spiced orange latte' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | Import: a public http or https address. Rizamo downloads the file during this call; `contentType` and `size` are then ignored. |
+| `contentType` | `image/jpeg \| image/png \| image/webp \| video/mp4 \| video/quicktime \| application/pdf` | No | Upload: the file's type, such as image/jpeg or video/mp4, with `size`. |
+| `size` | `number` | No | Upload: the file's bytes, up to 4 GB. With `contentType`. |
+| `alt` | `string` | No | Describes the image for people who cannot see it. |
+| `profileId` | `string` | No | Optional: a profile you reach, which the media joins at once. Left out, the media is yours (the person, key or agent that added it) until a post uses it, and then joins that post's profile. |
+| `idempotencyKey` | `string` | No | Sent as the `Idempotency-Key` header: for 24 hours a repeat with the same key and input gets the first answer instead of running again. Also lets the plugin retry the call when Rizamo cannot be reached. Use a new one, such as a UUID, for each new request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object` | Yes | — |
+| `upload` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  type: image | video | document,
+  url: string | null,
+  alt: string,
+  status: uploading | ready | failed,
+  contentType: string,
+  size: number,
+  width: number | null,
+  height: number | null,
+  duration: number | null,
+  pages: number | null,
+  profileId: string | null
+}
+```
+</Accordion>
+
+<Accordion title="upload full type">
+
+```text
+{
+  parts: {
+    url: string,
+    method: PUT,
+    headers: Record<string, string>,
+    size: number
+  }[],
+  complete: {
+    url: string,
+    method: POST
+  } | null,
+  expiresAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`media.get`
+
+Read a file and whether it is ready to go on a post.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.media.get({ id: 'med_01m48vn2c0emgvm8bkwtj1hayp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The media's id (`med_`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `image \| video \| document` | Yes | document: a PDF, which LinkedIn publishes as a document post. |
+| `url` | `string \| null` | Yes | A link that expires after a few hours: get the media again for a fresh one. Null until the file is uploaded. |
+| `alt` | `string` | Yes | — |
+| `status` | `uploading \| ready \| failed` | Yes | uploading: waiting for its file. Only ready media can go on a post. |
+| `contentType` | `string` | Yes | — |
+| `size` | `number` | Yes | Bytes, once uploaded. |
+| `width` | `number \| null` | Yes | Pixels, as shown: read from the file once it is uploaded. |
+| `height` | `number \| null` | Yes | — |
+| `duration` | `number \| null` | Yes | Seconds, for video. |
+| `pages` | `number \| null` | Yes | Pages, for a PDF: read from the file once it is uploaded. Null when they could not be read. |
+| `profileId` | `string \| null` | Yes | The profile it belongs to: the one it was added for, or else the first post that used it. Null until then, when only whoever added it and people who reach every profile reach it. Keys and people limited to some profiles reach their own media and their profiles'. |
+
+
+
+---
+
+## Posts
+
+### create
+
+`posts.create`
+
+Create a post for one or more accounts: a draft, or scheduled for a time or the next free time in the queue. A scheduled post publishes on its own. An X post is paid from the prepaid balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rizamo.api.posts.create({
+	profileId: 'prof_01m40k9k80fxd8cvng8derm7g9',
+	text: 'Winter menu is here. Open from 8 tomorrow.',
+	targets: [{ accountId: 'acc_01m423bp00fz39kp5pc7m42tsw', format: 'feed' }],
+	mediaIds: ['med_01m48vn2c0emgvm8bkwtj1hayp'],
+	status: 'scheduled',
+	queue: true,
+	idempotencyKey: '4f1f2c1e-6a51-4a39-9a55-0d6a0a0f4a3e',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | The profile (`prof_`) the post is for: the brand whose accounts it goes to. |
+| `text` | `string` | Yes | The caption, on every target that has no text of its own. A draft may have none; to go out, each target needs a text or a file (or for Facebook a `link`). |
+| `targets` | `object[]` | Yes | Where the post goes, up to 100. Each target is one account and format: one Instagram account can take a reel and a story of the same post. |
+| `mediaIds` | `string[]` | No | Its files (`med_`, from `media.create`), in order: on every target that has none of its own. |
+| `chain` | `object[]` | No | More posts after the first, each published as a reply to the one before: a thread on Threads (up to 24 more). Networks that publish chains get every part; the others get the first post alone. |
+| `scheduledAt` | `string \| null` | No | When it goes out, with `status` scheduled: exact with `Z` or an offset, else a local time in `timeZone` or the profile's. Never with `queue: true`. |
+| `timeZone` | `string` | No | Reads a `scheduledAt` without an offset; the profile's time zone when left out. |
+| `fields` | `Record<string, string \| number \| boolean \| string[] \| null>` | No | Custom field values by key (set up in Rizamo), such as `{ "campaign": "Winter menu" }`. |
+| `status` | `draft \| scheduled` | No | draft (the default) never publishes. scheduled needs a future `scheduledAt`, or `queue: true`. |
+| `queue` | `boolean` | No | Schedules it at the next time of its profile's queue (`profiles.getQueue`) when none of its accounts has a post then and none would pass its network's daily cap, up to 90 days ahead. Instead of `scheduledAt`, never with it; `status` becomes scheduled, and the answer's `scheduledAt` is the time it took. A queue with no times answers `queue_empty`, one with none free `queue_full`. |
+| `idempotencyKey` | `string` | No | Sent as the `Idempotency-Key` header: for 24 hours a repeat with the same key and input gets the first answer instead of running again. Also lets the plugin retry the call when Rizamo cannot be reached. Use a new one, such as a UUID, for each new request. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  accountId: string,
+  format?: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  text?: string | null,
+  mediaIds?: string[] | null,
+  options?: {
+    instagram?: {
+      shareToFeed?: boolean,
+      coverUrl?: string,
+      coverMediaId?: string,
+      coverOffsetMs?: number,
+      collaborators?: string[],
+      locationId?: string,
+      fit?: fill | crop,
+      music?: {
+        audioId: string,
+        volume?: number,
+        videoVolume?: number
+      },
+      isAiGenerated?: boolean,
+      userTags?: {
+        username: string,
+        x?: number,
+        y?: number,
+        mediaIndex?: number
+      }[],
+      paidPartnership?: {
+        sponsors?: string[]
+      },
+      trialReel?: manual | performance,
+      poll?: {
+        options: string[],
+        extendedDuration?: boolean
+      }
+    },
+    facebook?: {
+      link?: string,
+      callToAction?: {
+        type: learn_more | sign_up | book_travel | download | install_app | use_app | listen_music | watch_more | watch_video
+      },
+      locationId?: string,
+      isAiGenerated?: boolean,
+      thumbnailMediaId?: string
+    },
+    tiktok?: {
+      disableComments?: boolean,
+      disableDuet?: boolean,
+      disableStitch?: boolean,
+      isYourBrand?: boolean,
+      isBrandedContent?: boolean,
+      isAiGenerated?: boolean,
+      privacyLevel?: everyone | friends | followers | only_me,
+      title?: string,
+      autoAddMusic?: boolean,
+      music?: {
+        trackId: string,
+        volume?: number,
+        videoVolume?: number,
+        startMs?: number,
+        endMs?: number
+      },
+      coverOffsetMs?: number,
+      coverMediaId?: string,
+      coverIndex?: number,
+      draft?: boolean,
+      consent?: true
+    },
+    threads?: {
+      linkAttachment?: string,
+      poll?: {
+        options: string[]
+      },
+      topicTag?: string,
+      replyControl?: everyone | accounts_you_follow | mentioned_only | parent_post_author_only | followers_only,
+      quotePostId?: string,
+      isAiGenerated?: boolean
+    },
+    linkedin?: {
+      title?: string,
+      poll?: {
+        question: string,
+        options: string[],
+        days?: 1 | 3 | 7 | 14
+      },
+      thumbnailMediaId?: string,
+      visibility?: public | connections,
+      disableComments?: boolean,
+      disableReshare?: boolean,
+      reshareOf?: string,
+      callToAction?: {
+        label: learn_more | sign_up | register | apply | download | subscribe | join | attend | request_demo | see_more | view_quote | buy_now | shop_now
+      }
+    },
+    youtube?: {
+      title?: string,
+      privacy?: public | unlisted | private,
+      madeForKids?: boolean,
+      tags?: string[],
+      categoryId?: string,
+      publishAt?: string,
+      isAiGenerated?: boolean,
+      paidProductPlacement?: boolean,
+      thumbnailMediaId?: string,
+      notifySubscribers?: boolean,
+      license?: youtube | creativeCommon,
+      embeddable?: boolean
+    },
+    google?: {
+      callToAction?: {
+        type: book | order | shop | learn_more | sign_up | call,
+        url?: string
+      },
+      title?: string,
+      startsAt?: string,
+      endsAt?: string,
+      couponCode?: string,
+      redeemUrl?: string,
+      terms?: string
+    },
+    bluesky?: {
+      linkCard?: boolean
+    },
+    telegram?: {
+      format?: html,
+      silent?: boolean,
+      linkPreview?: boolean,
+      topicId?: number,
+      protectContent?: boolean
+    },
+    x?: {
+      whoCanReply?: everyone | following | mentioned | subscribers | verified,
+      poll?: {
+        options: string[],
+        minutes: number
+      },
+      madeWithAi?: boolean,
+      paidPartnership?: boolean
+    },
+    discord?: {
+      channelId?: string,
+      title?: string,
+      tagIds?: string[],
+      threadName?: string,
+      poll?: {
+        question: string,
+        answers: string[],
+        hours?: number,
+        multiple?: boolean
+      },
+      silent?: boolean,
+      linkPreview?: boolean,
+      crosspost?: boolean,
+      username?: string,
+      pictureUrl?: string
+    },
+    mastodon?: {
+      poll?: {
+        options: string[],
+        minutes: number,
+        multiple?: boolean,
+        hideTotals?: boolean
+      },
+      contentWarning?: string,
+      sensitive?: boolean,
+      visibility?: public | unlisted | followers,
+      language?: string
+    }
+  },
+  firstComment?: string | null,
+  chain?: {
+    text: string,
+    mediaIds?: string[]
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="chain full type">
+
+```text
+{
+  text: string,
+  mediaIds?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `profileId` | `string` | Yes | — |
+| `status` | `draft \| scheduled \| published \| partially_published \| failed` | Yes | partially_published: some targets went out and others failed, or a target's chain stopped partway (its `chainResults` say where); each target has its own status. |
+| `text` | `string` | Yes | — |
+| `media` | `object[]` | Yes | — |
+| `chain` | `object[]` | Yes | More posts after this one, each published as a reply to the one before: a thread on Threads. Networks that publish chains get every part; the others get the first post alone. Empty for a single post. |
+| `targets` | `object[]` | Yes | — |
+| `scheduledAt` | `string \| null` | Yes | — |
+| `queued` | `boolean` | Yes | It took `scheduledAt` from its profile's queue (`queue: true`): the time stays as it was given when the queue's times change. |
+| `publishedAt` | `string \| null` | Yes | — |
+| `createdBy` | `object` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `fields` | `Record<string, string \| number \| boolean \| string[] \| null>` | Yes | — |
+| `metrics` | `object \| null` | Yes | The totals of the post's targets on their networks, from each network post's latest numbers: a number is there when at least one network gives a value it does not hide. |
+| `deletedAt` | `string \| null` | Yes | It can be restored in Rizamo for 30 days. After that it goes for good, unless a target is still live on its network. |
+| `sharedUntil` | `string \| null` | Yes | When its preview links stop working, while it is shared. Null when it is not. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  type: image | video | document,
+  url: string | null,
+  alt: string,
+  status: uploading | ready | failed,
+  contentType: string,
+  size: number,
+  width: number | null,
+  height: number | null,
+  duration: number | null,
+  pages: number | null,
+  profileId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="chain full type">
+
+```text
+{
+  text: string,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  accountId: string,
+  network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+  format: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  text: string | null,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[] | null,
+  options: {
+    instagram?: {
+      shareToFeed?: boolean,
+      coverUrl?: string,
+      coverMediaId?: string,
+      coverOffsetMs?: number,
+      collaborators?: string[],
+      locationId?: string,
+      fit?: fill | crop,
+      music?: {
+        audioId: string,
+        volume?: number,
+        videoVolume?: number
+      },
+      isAiGenerated?: boolean,
+      userTags?: {
+        username: string,
+        x?: number,
+        y?: number,
+        mediaIndex?: number
+      }[],
+      paidPartnership?: {
+        sponsors?: string[]
+      },
+      trialReel?: manual | performance,
+      poll?: {
+        options: string[],
+        extendedDuration?: boolean
+      }
+    },
+    facebook?: {
+      link?: string,
+      callToAction?: {
+        type: learn_more | sign_up | book_travel | download | install_app | use_app | listen_music | watch_more | watch_video
+      },
+      locationId?: string,
+      isAiGenerated?: boolean,
+      thumbnailMediaId?: string
+    },
+    tiktok?: {
+      disableComments?: boolean,
+      disableDuet?: boolean,
+      disableStitch?: boolean,
+      isYourBrand?: boolean,
+      isBrandedContent?: boolean,
+      isAiGenerated?: boolean,
+      privacyLevel?: everyone | friends | followers | only_me,
+      title?: string,
+      autoAddMusic?: boolean,
+      music?: {
+        trackId: string,
+        volume?: number,
+        videoVolume?: number,
+        startMs?: number,
+        endMs?: number
+      },
+      coverOffsetMs?: number,
+      coverMediaId?: string,
+      coverIndex?: number,
+      draft?: boolean,
+      consent?: true
+    },
+    threads?: {
+      linkAttachment?: string,
+      poll?: {
+        options: string[]
+      },
+      topicTag?: string,
+      replyControl?: everyone | accounts_you_follow | mentioned_only | parent_post_author_only | followers_only,
+      quotePostId?: string,
+      isAiGenerated?: boolean
+    },
+    linkedin?: {
+      title?: string,
+      poll?: {
+        question: string,
+        options: string[],
+        days?: 1 | 3 | 7 | 14
+      },
+      thumbnailMediaId?: string,
+      visibility?: public | connections,
+      disableComments?: boolean,
+      disableReshare?: boolean,
+      reshareOf?: string,
+      callToAction?: {
+        label: learn_more | sign_up | register | apply | download | subscribe | join | attend | request_demo | see_more | view_quote | buy_now | shop_now
+      }
+    },
+    youtube?: {
+      title?: string,
+      privacy?: public | unlisted | private,
+      madeForKids?: boolean,
+      tags?: string[],
+      categoryId?: string,
+      publishAt?: string,
+      isAiGenerated?: boolean,
+      paidProductPlacement?: boolean,
+      thumbnailMediaId?: string,
+      notifySubscribers?: boolean,
+      license?: youtube | creativeCommon,
+      embeddable?: boolean
+    },
+    google?: {
+      callToAction?: {
+        type: book | order | shop | learn_more | sign_up | call,
+        url?: string
+      },
+      title?: string,
+      startsAt?: string,
+      endsAt?: string,
+      couponCode?: string,
+      redeemUrl?: string,
+      terms?: string
+    },
+    bluesky?: {
+      linkCard?: boolean
+    },
+    telegram?: {
+      format?: html,
+      silent?: boolean,
+      linkPreview?: boolean,
+      topicId?: number,
+      protectContent?: boolean
+    },
+    x?: {
+      whoCanReply?: everyone | following | mentioned | subscribers | verified,
+      poll?: {
+        options: string[],
+        minutes: number
+      },
+      madeWithAi?: boolean,
+      paidPartnership?: boolean
+    },
+    discord?: {
+      channelId?: string,
+      title?: string,
+      tagIds?: string[],
+      threadName?: string,
+      poll?: {
+        question: string,
+        answers: string[],
+        hours?: number,
+        multiple?: boolean
+      },
+      silent?: boolean,
+      linkPreview?: boolean,
+      crosspost?: boolean,
+      username?: string,
+      pictureUrl?: string
+    },
+    mastodon?: {
+      poll?: {
+        options: string[],
+        minutes: number,
+        multiple?: boolean,
+        hideTotals?: boolean
+      },
+      contentWarning?: string,
+      sensitive?: boolean,
+      visibility?: public | unlisted | followers,
+      language?: string
+    }
+  },
+  firstComment: string | null,
+  chain: {
+    text: string,
+    media: {
+      id: string,
+      type: image | video | document,
+      url: string | null,
+      alt: string,
+      status: uploading | ready | failed,
+      contentType: string,
+      size: number,
+      width: number | null,
+      height: number | null,
+      duration: number | null,
+      pages: number | null,
+      profileId: string | null
+    }[]
+  }[] | null,
+  chainResults: {
+    status: published | failed | unknown,
+    url: string | null,
+    error: string | null
+  }[],
+  changes: {
+    mediaId: string,
+    kinds: (format | size | width | fill | crop | fps | faststart)[],
+    message: string
+  }[],
+  scheduledAt: string | null,
+  status: pending | publishing | published | failed | unknown,
+  url: string | null,
+  error: string | null,
+  waiting: string | null,
+  removal: removed | not_supported | failed | kept | null,
+  accountRemoved: {
+    handle: string,
+    at: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  type: agent,
+  agent: claude | chatgpt | claudecode | cursor | codex | gemini | perplexity | openclaw | hermes | antigravity | vscode | lovable | muse | okou | n8n | make | zapier | null,
+  name: string,
+  agentId?: string,
+  onBehalfOf?: {
+    userId: string,
+    name: string
+  }
+} | {
+  type: user,
+  userId: string,
+  name: string,
+  initials: string
+} | {
+  type: api_key,
+  keyId: string,
+  name: string
+} | {
+  type: automation,
+  automationId: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  views?: number,
+  reach?: number,
+  impressions?: number,
+  engagements?: number,
+  likes?: number,
+  comments?: number,
+  shares?: number,
+  saves?: number,
+  clicks?: number,
+  follows?: number,
+  profileVisits?: number,
+  engagementRate?: number,
+  masked?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`posts.delete`
+
+Delete a post, and take it off the networks that allow it. Rizamo keeps its copy for 30 days, but what left a network does not come back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rizamo.api.posts.delete({ id: 'post_01m48w5q8xe5rtv3h2k9d7n4cb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The post's id (`post_`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `profileId` | `string` | Yes | — |
+| `status` | `draft \| scheduled \| published \| partially_published \| failed` | Yes | partially_published: some targets went out and others failed, or a target's chain stopped partway (its `chainResults` say where); each target has its own status. |
+| `text` | `string` | Yes | — |
+| `media` | `object[]` | Yes | — |
+| `chain` | `object[]` | Yes | More posts after this one, each published as a reply to the one before: a thread on Threads. Networks that publish chains get every part; the others get the first post alone. Empty for a single post. |
+| `targets` | `object[]` | Yes | — |
+| `scheduledAt` | `string \| null` | Yes | — |
+| `queued` | `boolean` | Yes | It took `scheduledAt` from its profile's queue (`queue: true`): the time stays as it was given when the queue's times change. |
+| `publishedAt` | `string \| null` | Yes | — |
+| `createdBy` | `object` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `fields` | `Record<string, string \| number \| boolean \| string[] \| null>` | Yes | — |
+| `metrics` | `object \| null` | Yes | The totals of the post's targets on their networks, from each network post's latest numbers: a number is there when at least one network gives a value it does not hide. |
+| `deletedAt` | `string \| null` | Yes | It can be restored in Rizamo for 30 days. After that it goes for good, unless a target is still live on its network. |
+| `sharedUntil` | `string \| null` | Yes | When its preview links stop working, while it is shared. Null when it is not. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  type: image | video | document,
+  url: string | null,
+  alt: string,
+  status: uploading | ready | failed,
+  contentType: string,
+  size: number,
+  width: number | null,
+  height: number | null,
+  duration: number | null,
+  pages: number | null,
+  profileId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="chain full type">
+
+```text
+{
+  text: string,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  accountId: string,
+  network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+  format: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  text: string | null,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[] | null,
+  options: {
+    instagram?: {
+      shareToFeed?: boolean,
+      coverUrl?: string,
+      coverMediaId?: string,
+      coverOffsetMs?: number,
+      collaborators?: string[],
+      locationId?: string,
+      fit?: fill | crop,
+      music?: {
+        audioId: string,
+        volume?: number,
+        videoVolume?: number
+      },
+      isAiGenerated?: boolean,
+      userTags?: {
+        username: string,
+        x?: number,
+        y?: number,
+        mediaIndex?: number
+      }[],
+      paidPartnership?: {
+        sponsors?: string[]
+      },
+      trialReel?: manual | performance,
+      poll?: {
+        options: string[],
+        extendedDuration?: boolean
+      }
+    },
+    facebook?: {
+      link?: string,
+      callToAction?: {
+        type: learn_more | sign_up | book_travel | download | install_app | use_app | listen_music | watch_more | watch_video
+      },
+      locationId?: string,
+      isAiGenerated?: boolean,
+      thumbnailMediaId?: string
+    },
+    tiktok?: {
+      disableComments?: boolean,
+      disableDuet?: boolean,
+      disableStitch?: boolean,
+      isYourBrand?: boolean,
+      isBrandedContent?: boolean,
+      isAiGenerated?: boolean,
+      privacyLevel?: everyone | friends | followers | only_me,
+      title?: string,
+      autoAddMusic?: boolean,
+      music?: {
+        trackId: string,
+        volume?: number,
+        videoVolume?: number,
+        startMs?: number,
+        endMs?: number
+      },
+      coverOffsetMs?: number,
+      coverMediaId?: string,
+      coverIndex?: number,
+      draft?: boolean,
+      consent?: true
+    },
+    threads?: {
+      linkAttachment?: string,
+      poll?: {
+        options: string[]
+      },
+      topicTag?: string,
+      replyControl?: everyone | accounts_you_follow | mentioned_only | parent_post_author_only | followers_only,
+      quotePostId?: string,
+      isAiGenerated?: boolean
+    },
+    linkedin?: {
+      title?: string,
+      poll?: {
+        question: string,
+        options: string[],
+        days?: 1 | 3 | 7 | 14
+      },
+      thumbnailMediaId?: string,
+      visibility?: public | connections,
+      disableComments?: boolean,
+      disableReshare?: boolean,
+      reshareOf?: string,
+      callToAction?: {
+        label: learn_more | sign_up | register | apply | download | subscribe | join | attend | request_demo | see_more | view_quote | buy_now | shop_now
+      }
+    },
+    youtube?: {
+      title?: string,
+      privacy?: public | unlisted | private,
+      madeForKids?: boolean,
+      tags?: string[],
+      categoryId?: string,
+      publishAt?: string,
+      isAiGenerated?: boolean,
+      paidProductPlacement?: boolean,
+      thumbnailMediaId?: string,
+      notifySubscribers?: boolean,
+      license?: youtube | creativeCommon,
+      embeddable?: boolean
+    },
+    google?: {
+      callToAction?: {
+        type: book | order | shop | learn_more | sign_up | call,
+        url?: string
+      },
+      title?: string,
+      startsAt?: string,
+      endsAt?: string,
+      couponCode?: string,
+      redeemUrl?: string,
+      terms?: string
+    },
+    bluesky?: {
+      linkCard?: boolean
+    },
+    telegram?: {
+      format?: html,
+      silent?: boolean,
+      linkPreview?: boolean,
+      topicId?: number,
+      protectContent?: boolean
+    },
+    x?: {
+      whoCanReply?: everyone | following | mentioned | subscribers | verified,
+      poll?: {
+        options: string[],
+        minutes: number
+      },
+      madeWithAi?: boolean,
+      paidPartnership?: boolean
+    },
+    discord?: {
+      channelId?: string,
+      title?: string,
+      tagIds?: string[],
+      threadName?: string,
+      poll?: {
+        question: string,
+        answers: string[],
+        hours?: number,
+        multiple?: boolean
+      },
+      silent?: boolean,
+      linkPreview?: boolean,
+      crosspost?: boolean,
+      username?: string,
+      pictureUrl?: string
+    },
+    mastodon?: {
+      poll?: {
+        options: string[],
+        minutes: number,
+        multiple?: boolean,
+        hideTotals?: boolean
+      },
+      contentWarning?: string,
+      sensitive?: boolean,
+      visibility?: public | unlisted | followers,
+      language?: string
+    }
+  },
+  firstComment: string | null,
+  chain: {
+    text: string,
+    media: {
+      id: string,
+      type: image | video | document,
+      url: string | null,
+      alt: string,
+      status: uploading | ready | failed,
+      contentType: string,
+      size: number,
+      width: number | null,
+      height: number | null,
+      duration: number | null,
+      pages: number | null,
+      profileId: string | null
+    }[]
+  }[] | null,
+  chainResults: {
+    status: published | failed | unknown,
+    url: string | null,
+    error: string | null
+  }[],
+  changes: {
+    mediaId: string,
+    kinds: (format | size | width | fill | crop | fps | faststart)[],
+    message: string
+  }[],
+  scheduledAt: string | null,
+  status: pending | publishing | published | failed | unknown,
+  url: string | null,
+  error: string | null,
+  waiting: string | null,
+  removal: removed | not_supported | failed | kept | null,
+  accountRemoved: {
+    handle: string,
+    at: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  type: agent,
+  agent: claude | chatgpt | claudecode | cursor | codex | gemini | perplexity | openclaw | hermes | antigravity | vscode | lovable | muse | okou | n8n | make | zapier | null,
+  name: string,
+  agentId?: string,
+  onBehalfOf?: {
+    userId: string,
+    name: string
+  }
+} | {
+  type: user,
+  userId: string,
+  name: string,
+  initials: string
+} | {
+  type: api_key,
+  keyId: string,
+  name: string
+} | {
+  type: automation,
+  automationId: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  views?: number,
+  reach?: number,
+  impressions?: number,
+  engagements?: number,
+  likes?: number,
+  comments?: number,
+  shares?: number,
+  saves?: number,
+  clicks?: number,
+  follows?: number,
+  profileVisits?: number,
+  engagementRate?: number,
+  masked?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`posts.get`
+
+Read a post with the status, link and error of each account it goes to.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.posts.get({ id: 'post_01m48w5q8xe5rtv3h2k9d7n4cb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The post's id (`post_`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `profileId` | `string` | Yes | — |
+| `status` | `draft \| scheduled \| published \| partially_published \| failed` | Yes | partially_published: some targets went out and others failed, or a target's chain stopped partway (its `chainResults` say where); each target has its own status. |
+| `text` | `string` | Yes | — |
+| `media` | `object[]` | Yes | — |
+| `chain` | `object[]` | Yes | More posts after this one, each published as a reply to the one before: a thread on Threads. Networks that publish chains get every part; the others get the first post alone. Empty for a single post. |
+| `targets` | `object[]` | Yes | — |
+| `scheduledAt` | `string \| null` | Yes | — |
+| `queued` | `boolean` | Yes | It took `scheduledAt` from its profile's queue (`queue: true`): the time stays as it was given when the queue's times change. |
+| `publishedAt` | `string \| null` | Yes | — |
+| `createdBy` | `object` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `fields` | `Record<string, string \| number \| boolean \| string[] \| null>` | Yes | — |
+| `metrics` | `object \| null` | Yes | The totals of the post's targets on their networks, from each network post's latest numbers: a number is there when at least one network gives a value it does not hide. |
+| `deletedAt` | `string \| null` | Yes | It can be restored in Rizamo for 30 days. After that it goes for good, unless a target is still live on its network. |
+| `sharedUntil` | `string \| null` | Yes | When its preview links stop working, while it is shared. Null when it is not. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  type: image | video | document,
+  url: string | null,
+  alt: string,
+  status: uploading | ready | failed,
+  contentType: string,
+  size: number,
+  width: number | null,
+  height: number | null,
+  duration: number | null,
+  pages: number | null,
+  profileId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="chain full type">
+
+```text
+{
+  text: string,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  accountId: string,
+  network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+  format: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  text: string | null,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[] | null,
+  options: {
+    instagram?: {
+      shareToFeed?: boolean,
+      coverUrl?: string,
+      coverMediaId?: string,
+      coverOffsetMs?: number,
+      collaborators?: string[],
+      locationId?: string,
+      fit?: fill | crop,
+      music?: {
+        audioId: string,
+        volume?: number,
+        videoVolume?: number
+      },
+      isAiGenerated?: boolean,
+      userTags?: {
+        username: string,
+        x?: number,
+        y?: number,
+        mediaIndex?: number
+      }[],
+      paidPartnership?: {
+        sponsors?: string[]
+      },
+      trialReel?: manual | performance,
+      poll?: {
+        options: string[],
+        extendedDuration?: boolean
+      }
+    },
+    facebook?: {
+      link?: string,
+      callToAction?: {
+        type: learn_more | sign_up | book_travel | download | install_app | use_app | listen_music | watch_more | watch_video
+      },
+      locationId?: string,
+      isAiGenerated?: boolean,
+      thumbnailMediaId?: string
+    },
+    tiktok?: {
+      disableComments?: boolean,
+      disableDuet?: boolean,
+      disableStitch?: boolean,
+      isYourBrand?: boolean,
+      isBrandedContent?: boolean,
+      isAiGenerated?: boolean,
+      privacyLevel?: everyone | friends | followers | only_me,
+      title?: string,
+      autoAddMusic?: boolean,
+      music?: {
+        trackId: string,
+        volume?: number,
+        videoVolume?: number,
+        startMs?: number,
+        endMs?: number
+      },
+      coverOffsetMs?: number,
+      coverMediaId?: string,
+      coverIndex?: number,
+      draft?: boolean,
+      consent?: true
+    },
+    threads?: {
+      linkAttachment?: string,
+      poll?: {
+        options: string[]
+      },
+      topicTag?: string,
+      replyControl?: everyone | accounts_you_follow | mentioned_only | parent_post_author_only | followers_only,
+      quotePostId?: string,
+      isAiGenerated?: boolean
+    },
+    linkedin?: {
+      title?: string,
+      poll?: {
+        question: string,
+        options: string[],
+        days?: 1 | 3 | 7 | 14
+      },
+      thumbnailMediaId?: string,
+      visibility?: public | connections,
+      disableComments?: boolean,
+      disableReshare?: boolean,
+      reshareOf?: string,
+      callToAction?: {
+        label: learn_more | sign_up | register | apply | download | subscribe | join | attend | request_demo | see_more | view_quote | buy_now | shop_now
+      }
+    },
+    youtube?: {
+      title?: string,
+      privacy?: public | unlisted | private,
+      madeForKids?: boolean,
+      tags?: string[],
+      categoryId?: string,
+      publishAt?: string,
+      isAiGenerated?: boolean,
+      paidProductPlacement?: boolean,
+      thumbnailMediaId?: string,
+      notifySubscribers?: boolean,
+      license?: youtube | creativeCommon,
+      embeddable?: boolean
+    },
+    google?: {
+      callToAction?: {
+        type: book | order | shop | learn_more | sign_up | call,
+        url?: string
+      },
+      title?: string,
+      startsAt?: string,
+      endsAt?: string,
+      couponCode?: string,
+      redeemUrl?: string,
+      terms?: string
+    },
+    bluesky?: {
+      linkCard?: boolean
+    },
+    telegram?: {
+      format?: html,
+      silent?: boolean,
+      linkPreview?: boolean,
+      topicId?: number,
+      protectContent?: boolean
+    },
+    x?: {
+      whoCanReply?: everyone | following | mentioned | subscribers | verified,
+      poll?: {
+        options: string[],
+        minutes: number
+      },
+      madeWithAi?: boolean,
+      paidPartnership?: boolean
+    },
+    discord?: {
+      channelId?: string,
+      title?: string,
+      tagIds?: string[],
+      threadName?: string,
+      poll?: {
+        question: string,
+        answers: string[],
+        hours?: number,
+        multiple?: boolean
+      },
+      silent?: boolean,
+      linkPreview?: boolean,
+      crosspost?: boolean,
+      username?: string,
+      pictureUrl?: string
+    },
+    mastodon?: {
+      poll?: {
+        options: string[],
+        minutes: number,
+        multiple?: boolean,
+        hideTotals?: boolean
+      },
+      contentWarning?: string,
+      sensitive?: boolean,
+      visibility?: public | unlisted | followers,
+      language?: string
+    }
+  },
+  firstComment: string | null,
+  chain: {
+    text: string,
+    media: {
+      id: string,
+      type: image | video | document,
+      url: string | null,
+      alt: string,
+      status: uploading | ready | failed,
+      contentType: string,
+      size: number,
+      width: number | null,
+      height: number | null,
+      duration: number | null,
+      pages: number | null,
+      profileId: string | null
+    }[]
+  }[] | null,
+  chainResults: {
+    status: published | failed | unknown,
+    url: string | null,
+    error: string | null
+  }[],
+  changes: {
+    mediaId: string,
+    kinds: (format | size | width | fill | crop | fps | faststart)[],
+    message: string
+  }[],
+  scheduledAt: string | null,
+  status: pending | publishing | published | failed | unknown,
+  url: string | null,
+  error: string | null,
+  waiting: string | null,
+  removal: removed | not_supported | failed | kept | null,
+  accountRemoved: {
+    handle: string,
+    at: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  type: agent,
+  agent: claude | chatgpt | claudecode | cursor | codex | gemini | perplexity | openclaw | hermes | antigravity | vscode | lovable | muse | okou | n8n | make | zapier | null,
+  name: string,
+  agentId?: string,
+  onBehalfOf?: {
+    userId: string,
+    name: string
+  }
+} | {
+  type: user,
+  userId: string,
+  name: string,
+  initials: string
+} | {
+  type: api_key,
+  keyId: string,
+  name: string
+} | {
+  type: automation,
+  automationId: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  views?: number,
+  reach?: number,
+  impressions?: number,
+  engagements?: number,
+  likes?: number,
+  comments?: number,
+  shares?: number,
+  saves?: number,
+  clicks?: number,
+  follows?: number,
+  profileVisits?: number,
+  engagementRate?: number,
+  masked?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`posts.list`
+
+List posts by status, profile, account, time or text, a page at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.posts.list({ status: 'scheduled', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `draft \| scheduled \| published \| partially_published \| failed` | No | Only posts with this status. |
+| `profileId` | `string` | No | Only this profile's (`prof_`): one brand or client, from `profiles.list`. A profile you do not reach is refused as not found. |
+| `accountId` | `string` | No | Posts with a target on this account (`acc_`). |
+| `from` | `string` | No | Posts whose time is this or later. A post's time is its `scheduledAt` (when it goes or went out; publishing now sets it), or its `createdAt` when it has none, such as a draft with no date. Inclusive. |
+| `to` | `string` | No | Posts whose time, as for `from`, is this or earlier. Inclusive. |
+| `q` | `string` | No | Posts whose text has this, in any case. |
+| `fields` | `Record<string, string>` | No | Only posts whose custom fields have these values, for example `fields[campaign]=Winter menu`. A multi_select field matches when it has the value. |
+| `deleted` | `exclude \| include \| only` | No | Deleted posts are left out unless asked: `only` lists the ones that can still be restored. |
+| `order` | `desc \| asc` | No | `desc`, the latest first, or `asc`, the earliest first: with `from` and `to`, `asc` reads a period forward. |
+| `cursor` | `string` | No | `nextCursor` from the page before, with the same filters and `order`. |
+| `limit` | `number` | No | How many to return, up to 200: 100 when left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | Null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  profileId: string,
+  status: draft | scheduled | published | partially_published | failed,
+  text: string,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[],
+  chain: {
+    text: string,
+    media: {
+      id: string,
+      type: image | video | document,
+      url: string | null,
+      alt: string,
+      status: uploading | ready | failed,
+      contentType: string,
+      size: number,
+      width: number | null,
+      height: number | null,
+      duration: number | null,
+      pages: number | null,
+      profileId: string | null
+    }[]
+  }[],
+  targets: {
+    accountId: string,
+    network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+    format: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+    text: string | null,
+    media: {
+      id: string,
+      type: image | video | document,
+      url: string | null,
+      alt: string,
+      status: uploading | ready | failed,
+      contentType: string,
+      size: number,
+      width: number | null,
+      height: number | null,
+      duration: number | null,
+      pages: number | null,
+      profileId: string | null
+    }[] | null,
+    options: {
+      instagram?: {
+        shareToFeed?: boolean,
+        coverUrl?: string,
+        coverMediaId?: string,
+        coverOffsetMs?: number,
+        collaborators?: string[],
+        locationId?: string,
+        fit?: fill | crop,
+        music?: {
+          audioId: string,
+          volume?: number,
+          videoVolume?: number
+        },
+        isAiGenerated?: boolean,
+        userTags?: {
+          username: string,
+          x?: number,
+          y?: number,
+          mediaIndex?: number
+        }[],
+        paidPartnership?: {
+          sponsors?: string[]
+        },
+        trialReel?: manual | performance,
+        poll?: {
+          options: string[],
+          extendedDuration?: boolean
+        }
+      },
+      facebook?: {
+        link?: string,
+        callToAction?: {
+          type: learn_more | sign_up | book_travel | download | install_app | use_app | listen_music | watch_more | watch_video
+        },
+        locationId?: string,
+        isAiGenerated?: boolean,
+        thumbnailMediaId?: string
+      },
+      tiktok?: {
+        disableComments?: boolean,
+        disableDuet?: boolean,
+        disableStitch?: boolean,
+        isYourBrand?: boolean,
+        isBrandedContent?: boolean,
+        isAiGenerated?: boolean,
+        privacyLevel?: everyone | friends | followers | only_me,
+        title?: string,
+        autoAddMusic?: boolean,
+        music?: {
+          trackId: string,
+          volume?: number,
+          videoVolume?: number,
+          startMs?: number,
+          endMs?: number
+        },
+        coverOffsetMs?: number,
+        coverMediaId?: string,
+        coverIndex?: number,
+        draft?: boolean,
+        consent?: true
+      },
+      threads?: {
+        linkAttachment?: string,
+        poll?: {
+          options: string[]
+        },
+        topicTag?: string,
+        replyControl?: everyone | accounts_you_follow | mentioned_only | parent_post_author_only | followers_only,
+        quotePostId?: string,
+        isAiGenerated?: boolean
+      },
+      linkedin?: {
+        title?: string,
+        poll?: {
+          question: string,
+          options: string[],
+          days?: 1 | 3 | 7 | 14
+        },
+        thumbnailMediaId?: string,
+        visibility?: public | connections,
+        disableComments?: boolean,
+        disableReshare?: boolean,
+        reshareOf?: string,
+        callToAction?: {
+          label: learn_more | sign_up | register | apply | download | subscribe | join | attend | request_demo | see_more | view_quote | buy_now | shop_now
+        }
+      },
+      youtube?: {
+        title?: string,
+        privacy?: public | unlisted | private,
+        madeForKids?: boolean,
+        tags?: string[],
+        categoryId?: string,
+        publishAt?: string,
+        isAiGenerated?: boolean,
+        paidProductPlacement?: boolean,
+        thumbnailMediaId?: string,
+        notifySubscribers?: boolean,
+        license?: youtube | creativeCommon,
+        embeddable?: boolean
+      },
+      google?: {
+        callToAction?: {
+          type: book | order | shop | learn_more | sign_up | call,
+          url?: string
+        },
+        title?: string,
+        startsAt?: string,
+        endsAt?: string,
+        couponCode?: string,
+        redeemUrl?: string,
+        terms?: string
+      },
+      bluesky?: {
+        linkCard?: boolean
+      },
+      telegram?: {
+        format?: html,
+        silent?: boolean,
+        linkPreview?: boolean,
+        topicId?: number,
+        protectContent?: boolean
+      },
+      x?: {
+        whoCanReply?: everyone | following | mentioned | subscribers | verified,
+        poll?: {
+          options: string[],
+          minutes: number
+        },
+        madeWithAi?: boolean,
+        paidPartnership?: boolean
+      },
+      discord?: {
+        channelId?: string,
+        title?: string,
+        tagIds?: string[],
+        threadName?: string,
+        poll?: {
+          question: string,
+          answers: string[],
+          hours?: number,
+          multiple?: boolean
+        },
+        silent?: boolean,
+        linkPreview?: boolean,
+        crosspost?: boolean,
+        username?: string,
+        pictureUrl?: string
+      },
+      mastodon?: {
+        poll?: {
+          options: string[],
+          minutes: number,
+          multiple?: boolean,
+          hideTotals?: boolean
+        },
+        contentWarning?: string,
+        sensitive?: boolean,
+        visibility?: public | unlisted | followers,
+        language?: string
+      }
+    },
+    firstComment: string | null,
+    chain: {
+      text: string,
+      media: {
+        id: string,
+        type: image | video | document,
+        url: string | null,
+        alt: string,
+        status: uploading | ready | failed,
+        contentType: string,
+        size: number,
+        width: number | null,
+        height: number | null,
+        duration: number | null,
+        pages: number | null,
+        profileId: string | null
+      }[]
+    }[] | null,
+    chainResults: {
+      status: published | failed | unknown,
+      url: string | null,
+      error: string | null
+    }[],
+    changes: {
+      mediaId: string,
+      kinds: (format | size | width | fill | crop | fps | faststart)[],
+      message: string
+    }[],
+    scheduledAt: string | null,
+    status: pending | publishing | published | failed | unknown,
+    url: string | null,
+    error: string | null,
+    waiting: string | null,
+    removal: removed | not_supported | failed | kept | null,
+    accountRemoved: {
+      handle: string,
+      at: string
+    } | null
+  }[],
+  scheduledAt: string | null,
+  queued: boolean,
+  publishedAt: string | null,
+  createdBy: {
+    type: agent,
+    agent: claude | chatgpt | claudecode | cursor | codex | gemini | perplexity | openclaw | hermes | antigravity | vscode | lovable | muse | okou | n8n | make | zapier | null,
+    name: string,
+    agentId?: string,
+    onBehalfOf?: {
+      userId: string,
+      name: string
+    }
+  } | {
+    type: user,
+    userId: string,
+    name: string,
+    initials: string
+  } | {
+    type: api_key,
+    keyId: string,
+    name: string
+  } | {
+    type: automation,
+    automationId: string,
+    name: string
+  },
+  createdAt: string,
+  updatedAt: string,
+  fields: Record<string, string | number | boolean | string[] | null>,
+  metrics: {
+    views?: number,
+    reach?: number,
+    impressions?: number,
+    engagements?: number,
+    likes?: number,
+    comments?: number,
+    shares?: number,
+    saves?: number,
+    clicks?: number,
+    follows?: number,
+    profileVisits?: number,
+    engagementRate?: number,
+    masked?: string[]
+  } | null,
+  deletedAt: string | null,
+  sharedUntil: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`posts.publish`
+
+Publish a post now, to every account where it is not live yet. Networks work in the background: follow it with `posts.get`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rizamo.api.posts.publish({ id: 'post_01m48w5q8xe5rtv3h2k9d7n4cb', idempotencyKey: '9b2f7f0e-3a0d-4d0c-8a53-52a1c1b7d9f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The post's id (`post_`). |
+| `idempotencyKey` | `string` | No | Sent as the `Idempotency-Key` header: for 24 hours a repeat with the same key and input gets the first answer instead of running again. Also lets the plugin retry the call when Rizamo cannot be reached. Use a new one, such as a UUID, for each new request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `profileId` | `string` | Yes | — |
+| `status` | `draft \| scheduled \| published \| partially_published \| failed` | Yes | partially_published: some targets went out and others failed, or a target's chain stopped partway (its `chainResults` say where); each target has its own status. |
+| `text` | `string` | Yes | — |
+| `media` | `object[]` | Yes | — |
+| `chain` | `object[]` | Yes | More posts after this one, each published as a reply to the one before: a thread on Threads. Networks that publish chains get every part; the others get the first post alone. Empty for a single post. |
+| `targets` | `object[]` | Yes | — |
+| `scheduledAt` | `string \| null` | Yes | — |
+| `queued` | `boolean` | Yes | It took `scheduledAt` from its profile's queue (`queue: true`): the time stays as it was given when the queue's times change. |
+| `publishedAt` | `string \| null` | Yes | — |
+| `createdBy` | `object` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `fields` | `Record<string, string \| number \| boolean \| string[] \| null>` | Yes | — |
+| `metrics` | `object \| null` | Yes | The totals of the post's targets on their networks, from each network post's latest numbers: a number is there when at least one network gives a value it does not hide. |
+| `deletedAt` | `string \| null` | Yes | It can be restored in Rizamo for 30 days. After that it goes for good, unless a target is still live on its network. |
+| `sharedUntil` | `string \| null` | Yes | When its preview links stop working, while it is shared. Null when it is not. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  type: image | video | document,
+  url: string | null,
+  alt: string,
+  status: uploading | ready | failed,
+  contentType: string,
+  size: number,
+  width: number | null,
+  height: number | null,
+  duration: number | null,
+  pages: number | null,
+  profileId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="chain full type">
+
+```text
+{
+  text: string,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  accountId: string,
+  network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+  format: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  text: string | null,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[] | null,
+  options: {
+    instagram?: {
+      shareToFeed?: boolean,
+      coverUrl?: string,
+      coverMediaId?: string,
+      coverOffsetMs?: number,
+      collaborators?: string[],
+      locationId?: string,
+      fit?: fill | crop,
+      music?: {
+        audioId: string,
+        volume?: number,
+        videoVolume?: number
+      },
+      isAiGenerated?: boolean,
+      userTags?: {
+        username: string,
+        x?: number,
+        y?: number,
+        mediaIndex?: number
+      }[],
+      paidPartnership?: {
+        sponsors?: string[]
+      },
+      trialReel?: manual | performance,
+      poll?: {
+        options: string[],
+        extendedDuration?: boolean
+      }
+    },
+    facebook?: {
+      link?: string,
+      callToAction?: {
+        type: learn_more | sign_up | book_travel | download | install_app | use_app | listen_music | watch_more | watch_video
+      },
+      locationId?: string,
+      isAiGenerated?: boolean,
+      thumbnailMediaId?: string
+    },
+    tiktok?: {
+      disableComments?: boolean,
+      disableDuet?: boolean,
+      disableStitch?: boolean,
+      isYourBrand?: boolean,
+      isBrandedContent?: boolean,
+      isAiGenerated?: boolean,
+      privacyLevel?: everyone | friends | followers | only_me,
+      title?: string,
+      autoAddMusic?: boolean,
+      music?: {
+        trackId: string,
+        volume?: number,
+        videoVolume?: number,
+        startMs?: number,
+        endMs?: number
+      },
+      coverOffsetMs?: number,
+      coverMediaId?: string,
+      coverIndex?: number,
+      draft?: boolean,
+      consent?: true
+    },
+    threads?: {
+      linkAttachment?: string,
+      poll?: {
+        options: string[]
+      },
+      topicTag?: string,
+      replyControl?: everyone | accounts_you_follow | mentioned_only | parent_post_author_only | followers_only,
+      quotePostId?: string,
+      isAiGenerated?: boolean
+    },
+    linkedin?: {
+      title?: string,
+      poll?: {
+        question: string,
+        options: string[],
+        days?: 1 | 3 | 7 | 14
+      },
+      thumbnailMediaId?: string,
+      visibility?: public | connections,
+      disableComments?: boolean,
+      disableReshare?: boolean,
+      reshareOf?: string,
+      callToAction?: {
+        label: learn_more | sign_up | register | apply | download | subscribe | join | attend | request_demo | see_more | view_quote | buy_now | shop_now
+      }
+    },
+    youtube?: {
+      title?: string,
+      privacy?: public | unlisted | private,
+      madeForKids?: boolean,
+      tags?: string[],
+      categoryId?: string,
+      publishAt?: string,
+      isAiGenerated?: boolean,
+      paidProductPlacement?: boolean,
+      thumbnailMediaId?: string,
+      notifySubscribers?: boolean,
+      license?: youtube | creativeCommon,
+      embeddable?: boolean
+    },
+    google?: {
+      callToAction?: {
+        type: book | order | shop | learn_more | sign_up | call,
+        url?: string
+      },
+      title?: string,
+      startsAt?: string,
+      endsAt?: string,
+      couponCode?: string,
+      redeemUrl?: string,
+      terms?: string
+    },
+    bluesky?: {
+      linkCard?: boolean
+    },
+    telegram?: {
+      format?: html,
+      silent?: boolean,
+      linkPreview?: boolean,
+      topicId?: number,
+      protectContent?: boolean
+    },
+    x?: {
+      whoCanReply?: everyone | following | mentioned | subscribers | verified,
+      poll?: {
+        options: string[],
+        minutes: number
+      },
+      madeWithAi?: boolean,
+      paidPartnership?: boolean
+    },
+    discord?: {
+      channelId?: string,
+      title?: string,
+      tagIds?: string[],
+      threadName?: string,
+      poll?: {
+        question: string,
+        answers: string[],
+        hours?: number,
+        multiple?: boolean
+      },
+      silent?: boolean,
+      linkPreview?: boolean,
+      crosspost?: boolean,
+      username?: string,
+      pictureUrl?: string
+    },
+    mastodon?: {
+      poll?: {
+        options: string[],
+        minutes: number,
+        multiple?: boolean,
+        hideTotals?: boolean
+      },
+      contentWarning?: string,
+      sensitive?: boolean,
+      visibility?: public | unlisted | followers,
+      language?: string
+    }
+  },
+  firstComment: string | null,
+  chain: {
+    text: string,
+    media: {
+      id: string,
+      type: image | video | document,
+      url: string | null,
+      alt: string,
+      status: uploading | ready | failed,
+      contentType: string,
+      size: number,
+      width: number | null,
+      height: number | null,
+      duration: number | null,
+      pages: number | null,
+      profileId: string | null
+    }[]
+  }[] | null,
+  chainResults: {
+    status: published | failed | unknown,
+    url: string | null,
+    error: string | null
+  }[],
+  changes: {
+    mediaId: string,
+    kinds: (format | size | width | fill | crop | fps | faststart)[],
+    message: string
+  }[],
+  scheduledAt: string | null,
+  status: pending | publishing | published | failed | unknown,
+  url: string | null,
+  error: string | null,
+  waiting: string | null,
+  removal: removed | not_supported | failed | kept | null,
+  accountRemoved: {
+    handle: string,
+    at: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  type: agent,
+  agent: claude | chatgpt | claudecode | cursor | codex | gemini | perplexity | openclaw | hermes | antigravity | vscode | lovable | muse | okou | n8n | make | zapier | null,
+  name: string,
+  agentId?: string,
+  onBehalfOf?: {
+    userId: string,
+    name: string
+  }
+} | {
+  type: user,
+  userId: string,
+  name: string,
+  initials: string
+} | {
+  type: api_key,
+  keyId: string,
+  name: string
+} | {
+  type: automation,
+  automationId: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  views?: number,
+  reach?: number,
+  impressions?: number,
+  engagements?: number,
+  likes?: number,
+  comments?: number,
+  shares?: number,
+  saves?: number,
+  clicks?: number,
+  follows?: number,
+  profileVisits?: number,
+  engagementRate?: number,
+  masked?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`posts.update`
+
+Change a post, schedule a draft or move a scheduled post back to draft. With `applyToPublished` it also edits posts already live.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rizamo.api.posts.update({ id: 'post_01m48w5q8xe5rtv3h2k9d7n4cb', scheduledAt: '2027-01-15T10:30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The post's id (`post_`). |
+| `text` | `string` | No | The new caption, on every target that has no text of its own. |
+| `mediaIds` | `string[]` | No | Its files (`med_`, from `media.create`), in order: on every target that has none of its own. |
+| `chain` | `object[]` | No | The chain as it should be: targets not live yet take it. A live target's chain does not change. |
+| `status` | `draft \| scheduled` | No | scheduled schedules a draft (with a future `scheduledAt`, or `queue: true`); draft moves a scheduled post back. |
+| `scheduledAt` | `string \| null` | No | A new time: exact with `Z` or an offset, else a local time in `timeZone` or the profile's. Null takes a draft's time away. Never with `queue: true`. |
+| `queue` | `boolean` | No | Schedules it at the next time of its profile's queue (`profiles.getQueue`) when none of its accounts has a post then and none would pass its network's daily cap, up to 90 days ahead. Instead of `scheduledAt`, never with it; `status` becomes scheduled, and the answer's `scheduledAt` is the time it took. A queue with no times answers `queue_empty`, one with none free `queue_full`. |
+| `timeZone` | `string` | No | Reads a `scheduledAt` without an offset; the profile's time zone when left out. |
+| `fields` | `Record<string, string \| number \| boolean \| string[] \| null>` | No | Custom field values by key (set up in Rizamo), such as `{ "campaign": "Winter menu" }`. |
+| `targets` | `object[]` | No | The targets as they should be. Pending ones not listed are dropped and new ones added; live ones stay and change only with `applyToPublished`. |
+| `applyToPublished` | `boolean` | No | Also edit targets already live, where the network allows it. Each one's result is in `edits`. |
+
+<AccordionGroup>
+<Accordion title="chain full type">
+
+```text
+{
+  text: string,
+  mediaIds?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  accountId: string,
+  format?: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  text?: string | null,
+  mediaIds?: string[] | null,
+  options?: {
+    instagram?: {
+      shareToFeed?: boolean,
+      coverUrl?: string,
+      coverMediaId?: string,
+      coverOffsetMs?: number,
+      collaborators?: string[],
+      locationId?: string,
+      fit?: fill | crop,
+      music?: {
+        audioId: string,
+        volume?: number,
+        videoVolume?: number
+      },
+      isAiGenerated?: boolean,
+      userTags?: {
+        username: string,
+        x?: number,
+        y?: number,
+        mediaIndex?: number
+      }[],
+      paidPartnership?: {
+        sponsors?: string[]
+      },
+      trialReel?: manual | performance,
+      poll?: {
+        options: string[],
+        extendedDuration?: boolean
+      }
+    },
+    facebook?: {
+      link?: string,
+      callToAction?: {
+        type: learn_more | sign_up | book_travel | download | install_app | use_app | listen_music | watch_more | watch_video
+      },
+      locationId?: string,
+      isAiGenerated?: boolean,
+      thumbnailMediaId?: string
+    },
+    tiktok?: {
+      disableComments?: boolean,
+      disableDuet?: boolean,
+      disableStitch?: boolean,
+      isYourBrand?: boolean,
+      isBrandedContent?: boolean,
+      isAiGenerated?: boolean,
+      privacyLevel?: everyone | friends | followers | only_me,
+      title?: string,
+      autoAddMusic?: boolean,
+      music?: {
+        trackId: string,
+        volume?: number,
+        videoVolume?: number,
+        startMs?: number,
+        endMs?: number
+      },
+      coverOffsetMs?: number,
+      coverMediaId?: string,
+      coverIndex?: number,
+      draft?: boolean,
+      consent?: true
+    },
+    threads?: {
+      linkAttachment?: string,
+      poll?: {
+        options: string[]
+      },
+      topicTag?: string,
+      replyControl?: everyone | accounts_you_follow | mentioned_only | parent_post_author_only | followers_only,
+      quotePostId?: string,
+      isAiGenerated?: boolean
+    },
+    linkedin?: {
+      title?: string,
+      poll?: {
+        question: string,
+        options: string[],
+        days?: 1 | 3 | 7 | 14
+      },
+      thumbnailMediaId?: string,
+      visibility?: public | connections,
+      disableComments?: boolean,
+      disableReshare?: boolean,
+      reshareOf?: string,
+      callToAction?: {
+        label: learn_more | sign_up | register | apply | download | subscribe | join | attend | request_demo | see_more | view_quote | buy_now | shop_now
+      }
+    },
+    youtube?: {
+      title?: string,
+      privacy?: public | unlisted | private,
+      madeForKids?: boolean,
+      tags?: string[],
+      categoryId?: string,
+      publishAt?: string,
+      isAiGenerated?: boolean,
+      paidProductPlacement?: boolean,
+      thumbnailMediaId?: string,
+      notifySubscribers?: boolean,
+      license?: youtube | creativeCommon,
+      embeddable?: boolean
+    },
+    google?: {
+      callToAction?: {
+        type: book | order | shop | learn_more | sign_up | call,
+        url?: string
+      },
+      title?: string,
+      startsAt?: string,
+      endsAt?: string,
+      couponCode?: string,
+      redeemUrl?: string,
+      terms?: string
+    },
+    bluesky?: {
+      linkCard?: boolean
+    },
+    telegram?: {
+      format?: html,
+      silent?: boolean,
+      linkPreview?: boolean,
+      topicId?: number,
+      protectContent?: boolean
+    },
+    x?: {
+      whoCanReply?: everyone | following | mentioned | subscribers | verified,
+      poll?: {
+        options: string[],
+        minutes: number
+      },
+      madeWithAi?: boolean,
+      paidPartnership?: boolean
+    },
+    discord?: {
+      channelId?: string,
+      title?: string,
+      tagIds?: string[],
+      threadName?: string,
+      poll?: {
+        question: string,
+        answers: string[],
+        hours?: number,
+        multiple?: boolean
+      },
+      silent?: boolean,
+      linkPreview?: boolean,
+      crosspost?: boolean,
+      username?: string,
+      pictureUrl?: string
+    },
+    mastodon?: {
+      poll?: {
+        options: string[],
+        minutes: number,
+        multiple?: boolean,
+        hideTotals?: boolean
+      },
+      contentWarning?: string,
+      sensitive?: boolean,
+      visibility?: public | unlisted | followers,
+      language?: string
+    }
+  },
+  firstComment?: string | null,
+  chain?: {
+    text: string,
+    mediaIds?: string[]
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `profileId` | `string` | Yes | — |
+| `status` | `draft \| scheduled \| published \| partially_published \| failed` | Yes | partially_published: some targets went out and others failed, or a target's chain stopped partway (its `chainResults` say where); each target has its own status. |
+| `text` | `string` | Yes | — |
+| `media` | `object[]` | Yes | — |
+| `chain` | `object[]` | Yes | More posts after this one, each published as a reply to the one before: a thread on Threads. Networks that publish chains get every part; the others get the first post alone. Empty for a single post. |
+| `targets` | `object[]` | Yes | — |
+| `scheduledAt` | `string \| null` | Yes | — |
+| `queued` | `boolean` | Yes | It took `scheduledAt` from its profile's queue (`queue: true`): the time stays as it was given when the queue's times change. |
+| `publishedAt` | `string \| null` | Yes | — |
+| `createdBy` | `object` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `fields` | `Record<string, string \| number \| boolean \| string[] \| null>` | Yes | — |
+| `metrics` | `object \| null` | Yes | The totals of the post's targets on their networks, from each network post's latest numbers: a number is there when at least one network gives a value it does not hide. |
+| `deletedAt` | `string \| null` | Yes | It can be restored in Rizamo for 30 days. After that it goes for good, unless a target is still live on its network. |
+| `sharedUntil` | `string \| null` | Yes | When its preview links stop working, while it is shared. Null when it is not. |
+| `edits` | `object[]` | Yes | When the text, media or targets change: one per target whose version differs from the one it had. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  type: image | video | document,
+  url: string | null,
+  alt: string,
+  status: uploading | ready | failed,
+  contentType: string,
+  size: number,
+  width: number | null,
+  height: number | null,
+  duration: number | null,
+  pages: number | null,
+  profileId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="chain full type">
+
+```text
+{
+  text: string,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  accountId: string,
+  network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+  format: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  text: string | null,
+  media: {
+    id: string,
+    type: image | video | document,
+    url: string | null,
+    alt: string,
+    status: uploading | ready | failed,
+    contentType: string,
+    size: number,
+    width: number | null,
+    height: number | null,
+    duration: number | null,
+    pages: number | null,
+    profileId: string | null
+  }[] | null,
+  options: {
+    instagram?: {
+      shareToFeed?: boolean,
+      coverUrl?: string,
+      coverMediaId?: string,
+      coverOffsetMs?: number,
+      collaborators?: string[],
+      locationId?: string,
+      fit?: fill | crop,
+      music?: {
+        audioId: string,
+        volume?: number,
+        videoVolume?: number
+      },
+      isAiGenerated?: boolean,
+      userTags?: {
+        username: string,
+        x?: number,
+        y?: number,
+        mediaIndex?: number
+      }[],
+      paidPartnership?: {
+        sponsors?: string[]
+      },
+      trialReel?: manual | performance,
+      poll?: {
+        options: string[],
+        extendedDuration?: boolean
+      }
+    },
+    facebook?: {
+      link?: string,
+      callToAction?: {
+        type: learn_more | sign_up | book_travel | download | install_app | use_app | listen_music | watch_more | watch_video
+      },
+      locationId?: string,
+      isAiGenerated?: boolean,
+      thumbnailMediaId?: string
+    },
+    tiktok?: {
+      disableComments?: boolean,
+      disableDuet?: boolean,
+      disableStitch?: boolean,
+      isYourBrand?: boolean,
+      isBrandedContent?: boolean,
+      isAiGenerated?: boolean,
+      privacyLevel?: everyone | friends | followers | only_me,
+      title?: string,
+      autoAddMusic?: boolean,
+      music?: {
+        trackId: string,
+        volume?: number,
+        videoVolume?: number,
+        startMs?: number,
+        endMs?: number
+      },
+      coverOffsetMs?: number,
+      coverMediaId?: string,
+      coverIndex?: number,
+      draft?: boolean,
+      consent?: true
+    },
+    threads?: {
+      linkAttachment?: string,
+      poll?: {
+        options: string[]
+      },
+      topicTag?: string,
+      replyControl?: everyone | accounts_you_follow | mentioned_only | parent_post_author_only | followers_only,
+      quotePostId?: string,
+      isAiGenerated?: boolean
+    },
+    linkedin?: {
+      title?: string,
+      poll?: {
+        question: string,
+        options: string[],
+        days?: 1 | 3 | 7 | 14
+      },
+      thumbnailMediaId?: string,
+      visibility?: public | connections,
+      disableComments?: boolean,
+      disableReshare?: boolean,
+      reshareOf?: string,
+      callToAction?: {
+        label: learn_more | sign_up | register | apply | download | subscribe | join | attend | request_demo | see_more | view_quote | buy_now | shop_now
+      }
+    },
+    youtube?: {
+      title?: string,
+      privacy?: public | unlisted | private,
+      madeForKids?: boolean,
+      tags?: string[],
+      categoryId?: string,
+      publishAt?: string,
+      isAiGenerated?: boolean,
+      paidProductPlacement?: boolean,
+      thumbnailMediaId?: string,
+      notifySubscribers?: boolean,
+      license?: youtube | creativeCommon,
+      embeddable?: boolean
+    },
+    google?: {
+      callToAction?: {
+        type: book | order | shop | learn_more | sign_up | call,
+        url?: string
+      },
+      title?: string,
+      startsAt?: string,
+      endsAt?: string,
+      couponCode?: string,
+      redeemUrl?: string,
+      terms?: string
+    },
+    bluesky?: {
+      linkCard?: boolean
+    },
+    telegram?: {
+      format?: html,
+      silent?: boolean,
+      linkPreview?: boolean,
+      topicId?: number,
+      protectContent?: boolean
+    },
+    x?: {
+      whoCanReply?: everyone | following | mentioned | subscribers | verified,
+      poll?: {
+        options: string[],
+        minutes: number
+      },
+      madeWithAi?: boolean,
+      paidPartnership?: boolean
+    },
+    discord?: {
+      channelId?: string,
+      title?: string,
+      tagIds?: string[],
+      threadName?: string,
+      poll?: {
+        question: string,
+        answers: string[],
+        hours?: number,
+        multiple?: boolean
+      },
+      silent?: boolean,
+      linkPreview?: boolean,
+      crosspost?: boolean,
+      username?: string,
+      pictureUrl?: string
+    },
+    mastodon?: {
+      poll?: {
+        options: string[],
+        minutes: number,
+        multiple?: boolean,
+        hideTotals?: boolean
+      },
+      contentWarning?: string,
+      sensitive?: boolean,
+      visibility?: public | unlisted | followers,
+      language?: string
+    }
+  },
+  firstComment: string | null,
+  chain: {
+    text: string,
+    media: {
+      id: string,
+      type: image | video | document,
+      url: string | null,
+      alt: string,
+      status: uploading | ready | failed,
+      contentType: string,
+      size: number,
+      width: number | null,
+      height: number | null,
+      duration: number | null,
+      pages: number | null,
+      profileId: string | null
+    }[]
+  }[] | null,
+  chainResults: {
+    status: published | failed | unknown,
+    url: string | null,
+    error: string | null
+  }[],
+  changes: {
+    mediaId: string,
+    kinds: (format | size | width | fill | crop | fps | faststart)[],
+    message: string
+  }[],
+  scheduledAt: string | null,
+  status: pending | publishing | published | failed | unknown,
+  url: string | null,
+  error: string | null,
+  waiting: string | null,
+  removal: removed | not_supported | failed | kept | null,
+  accountRemoved: {
+    handle: string,
+    at: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  type: agent,
+  agent: claude | chatgpt | claudecode | cursor | codex | gemini | perplexity | openclaw | hermes | antigravity | vscode | lovable | muse | okou | n8n | make | zapier | null,
+  name: string,
+  agentId?: string,
+  onBehalfOf?: {
+    userId: string,
+    name: string
+  }
+} | {
+  type: user,
+  userId: string,
+  name: string,
+  initials: string
+} | {
+  type: api_key,
+  keyId: string,
+  name: string
+} | {
+  type: automation,
+  automationId: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  views?: number,
+  reach?: number,
+  impressions?: number,
+  engagements?: number,
+  likes?: number,
+  comments?: number,
+  shares?: number,
+  saves?: number,
+  clicks?: number,
+  follows?: number,
+  profileVisits?: number,
+  engagementRate?: number,
+  masked?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="edits full type">
+
+```text
+{
+  accountId: string,
+  format: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  result: applied | not_supported | skipped | failed,
+  error: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### validate
+
+`posts.validate`
+
+Check a post against the rules of every network it goes to, without creating it.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.posts.validate({
+	profileId: 'prof_01m40k9k80fxd8cvng8derm7g9',
+	text: 'Winter menu is here. Open from 8 tomorrow.',
+	targets: [{ accountId: 'acc_01m423bp00fz39kp5pc7m42tsw', format: 'feed' }],
+	mediaIds: ['med_01m48vn2c0emgvm8bkwtj1hayp'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | The profile (`prof_`) the post is for: the brand whose accounts it goes to. |
+| `text` | `string` | Yes | The caption, on every target that has no text of its own. A draft may have none; to go out, each target needs a text or a file (or for Facebook a `link`). |
+| `targets` | `object[]` | Yes | Where the post goes, up to 100. Each target is one account and format: one Instagram account can take a reel and a story of the same post. |
+| `mediaIds` | `string[]` | No | Its files (`med_`, from `media.create`), in order: on every target that has none of its own. |
+| `chain` | `object[]` | No | More posts after the first, each published as a reply to the one before: a thread on Threads (up to 24 more). Networks that publish chains get every part; the others get the first post alone. |
+| `scheduledAt` | `string \| null` | No | When it goes out, with `status` scheduled: exact with `Z` or an offset, else a local time in `timeZone` or the profile's. Never with `queue: true`. |
+| `timeZone` | `string` | No | Reads a `scheduledAt` without an offset; the profile's time zone when left out. |
+| `fields` | `Record<string, string \| number \| boolean \| string[] \| null>` | No | Custom field values by key (set up in Rizamo), such as `{ "campaign": "Winter menu" }`. |
+| `status` | `draft \| scheduled` | No | draft (the default) never publishes. scheduled needs a future `scheduledAt`, or `queue: true`. |
+| `queue` | `boolean` | No | Schedules it at the next time of its profile's queue (`profiles.getQueue`) when none of its accounts has a post then and none would pass its network's daily cap, up to 90 days ahead. Instead of `scheduledAt`, never with it; `status` becomes scheduled, and the answer's `scheduledAt` is the time it took. A queue with no times answers `queue_empty`, one with none free `queue_full`. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  accountId: string,
+  format?: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  text?: string | null,
+  mediaIds?: string[] | null,
+  options?: {
+    instagram?: {
+      shareToFeed?: boolean,
+      coverUrl?: string,
+      coverMediaId?: string,
+      coverOffsetMs?: number,
+      collaborators?: string[],
+      locationId?: string,
+      fit?: fill | crop,
+      music?: {
+        audioId: string,
+        volume?: number,
+        videoVolume?: number
+      },
+      isAiGenerated?: boolean,
+      userTags?: {
+        username: string,
+        x?: number,
+        y?: number,
+        mediaIndex?: number
+      }[],
+      paidPartnership?: {
+        sponsors?: string[]
+      },
+      trialReel?: manual | performance,
+      poll?: {
+        options: string[],
+        extendedDuration?: boolean
+      }
+    },
+    facebook?: {
+      link?: string,
+      callToAction?: {
+        type: learn_more | sign_up | book_travel | download | install_app | use_app | listen_music | watch_more | watch_video
+      },
+      locationId?: string,
+      isAiGenerated?: boolean,
+      thumbnailMediaId?: string
+    },
+    tiktok?: {
+      disableComments?: boolean,
+      disableDuet?: boolean,
+      disableStitch?: boolean,
+      isYourBrand?: boolean,
+      isBrandedContent?: boolean,
+      isAiGenerated?: boolean,
+      privacyLevel?: everyone | friends | followers | only_me,
+      title?: string,
+      autoAddMusic?: boolean,
+      music?: {
+        trackId: string,
+        volume?: number,
+        videoVolume?: number,
+        startMs?: number,
+        endMs?: number
+      },
+      coverOffsetMs?: number,
+      coverMediaId?: string,
+      coverIndex?: number,
+      draft?: boolean,
+      consent?: true
+    },
+    threads?: {
+      linkAttachment?: string,
+      poll?: {
+        options: string[]
+      },
+      topicTag?: string,
+      replyControl?: everyone | accounts_you_follow | mentioned_only | parent_post_author_only | followers_only,
+      quotePostId?: string,
+      isAiGenerated?: boolean
+    },
+    linkedin?: {
+      title?: string,
+      poll?: {
+        question: string,
+        options: string[],
+        days?: 1 | 3 | 7 | 14
+      },
+      thumbnailMediaId?: string,
+      visibility?: public | connections,
+      disableComments?: boolean,
+      disableReshare?: boolean,
+      reshareOf?: string,
+      callToAction?: {
+        label: learn_more | sign_up | register | apply | download | subscribe | join | attend | request_demo | see_more | view_quote | buy_now | shop_now
+      }
+    },
+    youtube?: {
+      title?: string,
+      privacy?: public | unlisted | private,
+      madeForKids?: boolean,
+      tags?: string[],
+      categoryId?: string,
+      publishAt?: string,
+      isAiGenerated?: boolean,
+      paidProductPlacement?: boolean,
+      thumbnailMediaId?: string,
+      notifySubscribers?: boolean,
+      license?: youtube | creativeCommon,
+      embeddable?: boolean
+    },
+    google?: {
+      callToAction?: {
+        type: book | order | shop | learn_more | sign_up | call,
+        url?: string
+      },
+      title?: string,
+      startsAt?: string,
+      endsAt?: string,
+      couponCode?: string,
+      redeemUrl?: string,
+      terms?: string
+    },
+    bluesky?: {
+      linkCard?: boolean
+    },
+    telegram?: {
+      format?: html,
+      silent?: boolean,
+      linkPreview?: boolean,
+      topicId?: number,
+      protectContent?: boolean
+    },
+    x?: {
+      whoCanReply?: everyone | following | mentioned | subscribers | verified,
+      poll?: {
+        options: string[],
+        minutes: number
+      },
+      madeWithAi?: boolean,
+      paidPartnership?: boolean
+    },
+    discord?: {
+      channelId?: string,
+      title?: string,
+      tagIds?: string[],
+      threadName?: string,
+      poll?: {
+        question: string,
+        answers: string[],
+        hours?: number,
+        multiple?: boolean
+      },
+      silent?: boolean,
+      linkPreview?: boolean,
+      crosspost?: boolean,
+      username?: string,
+      pictureUrl?: string
+    },
+    mastodon?: {
+      poll?: {
+        options: string[],
+        minutes: number,
+        multiple?: boolean,
+        hideTotals?: boolean
+      },
+      contentWarning?: string,
+      sensitive?: boolean,
+      visibility?: public | unlisted | followers,
+      language?: string
+    }
+  },
+  firstComment?: string | null,
+  chain?: {
+    text: string,
+    mediaIds?: string[]
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="chain full type">
+
+```text
+{
+  text: string,
+  mediaIds?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | True when there are no problems: creating it would work. |
+| `problems` | `object[]` | Yes | — |
+| `warnings` | `object[]` | Yes | — |
+| `targets` | `object[]` | Yes | — |
+| `scheduledAt` | `string \| null` | Yes | When it would go out: its `scheduledAt` in UTC, or with `queue: true` the time its profile's queue would give it now (another post can take it first). Null without either. |
+
+<AccordionGroup>
+<Accordion title="problems full type">
+
+```text
+{
+  accountId: string | null,
+  message: string
+}[]
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  accountId: string | null,
+  message: string
+}[]
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  accountId: string,
+  network: instagram | facebook | threads | linkedin | tiktok | youtube | x | pinterest | google | bluesky | telegram | discord | mastodon | slack,
+  format: feed | carousel | reel | story | video | short | photo | document | pin | event | offer,
+  changes: {
+    mediaId: string,
+    kinds: (format | size | width | fill | crop | fps | faststart)[],
+    message: string
+  }[],
+  cost: {
+    usd: number,
+    message: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Profiles
+
+### getQueue
+
+`profiles.getQueue`
+
+Read a profile's weekly posting times, its next free ones and the posts already queued.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.profiles.getQueue({ id: 'prof_01m40k9k80fxd8cvng8derm7g9', count: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The profile's id (`prof_`). |
+| `count` | `number` | No | How many free times to list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `timeZone` | `string` | Yes | The profile's time zone, which the slots are read in. |
+| `slots` | `object[]` | Yes | Its posting times, Monday first, each day's in order. |
+| `next` | `object[]` | Yes | The next posting times free for at least one of the profile's accounts, to show what is open. Never copy one into `scheduledAt` to take it: two callers would take the same one. Create the post with `queue: true` instead. |
+| `posts` | `object[]` | No | The queued posts still to go out, soonest first, the next 100 at most, with their accounts (`posts.get` has the rest). Left out for a key or agent without `posts:read`: the queue's own read scope is `accounts:read`. |
+
+<AccordionGroup>
+<Accordion title="slots full type">
+
+```text
+{
+  weekday: mon | tue | wed | thu | fri | sat | sun,
+  time: string
+}[]
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  at: string,
+  accountIds: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="posts full type">
+
+```text
+{
+  id: string,
+  scheduledAt: string,
+  accountIds: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`profiles.list`
+
+List the profiles: one per brand or client, each with its own accounts, queue and time zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.rizamo.api.profiles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string,
+  initials: string,
+  timeZone: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

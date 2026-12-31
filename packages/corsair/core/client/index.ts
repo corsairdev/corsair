@@ -807,7 +807,8 @@ export function buildCorsairClient<
 		});
 		bindLockedEndpoints(boundTree, plugin.id, plugin.lockedEndpoints);
 
-		if (Object.keys(boundTree).length > 0) {
+		// Own names, not keys: a locked operation is on the tree but not enumerable.
+		if (Object.getOwnPropertyNames(boundTree).length > 0) {
 			apiUnsafe[plugin.id]!.api = boundTree;
 		}
 

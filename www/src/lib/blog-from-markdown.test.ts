@@ -72,6 +72,17 @@ describe('blocksFromMarkdown', () => {
 			}
 	});
 
+	it('gives back a bare address without added backslashes', () => {
+		const text = 'See https://x.com/_corsair and https://x.com/a_*b*_ there.';
+		const span = { _key: 'b0s0', _type: 'span', marks: [], text };
+		const pulled = portableTextToMarkdown(
+			[{ _type: 'block', children: [span] }],
+			{ forEditing: true },
+		);
+		const [block] = blocksFromMarkdown(pulled) as PortableBlock[];
+		assert.deepEqual(block?.children, [span]);
+	});
+
 	it('refuses a line break in a heading, which could not be edited later', () => {
 		assert.throws(() => blocksFromMarkdown('one  \ntwo\n---'), /line break/);
 		const [heading] = blocksFromMarkdown('one\ntwo\n---') as PortableBlock[];

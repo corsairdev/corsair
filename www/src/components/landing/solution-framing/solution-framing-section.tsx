@@ -10,8 +10,8 @@ const PILLAR_VISUALS = {
 const SOLUTION_PILLARS = [
 	{
 		id: 'permissions',
-		title: 'Permissions that protect you by default.',
-		body: 'Set a permission mode per integration. Destructive actions require explicit approval before they execute. Your users get a review link, not a surprise.',
+		title: 'Permissions you set per integration.',
+		body: 'Pick a mode for each one: most plugins run every call until you do. In cautious mode, destructive actions need explicit approval before they execute. Your users get a review link, not a surprise.',
 	},
 	{
 		id: 'self-host',

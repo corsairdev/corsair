@@ -1,0 +1,849 @@
+---
+title: "Teable API: Views"
+sidebarTitle: "Views"
+description: "Teable API reference for Views: 16 `teable.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teable API reference](/plugins/teable/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`views.create`
+
+Create a view. It starts private to the project: views.share makes a public link.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.views.create({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	body: {
+		type: 'kanban',
+		name: 'Board',
+		options: { stackFieldId: 'fldR8kT2pVqXyZ1aBcD' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: grid | calendar | kanban | form | gallery,
+  name?: string,
+  description?: string,
+  filter?: {
+    conjunction: and | or,
+    filterSet: (
+      {
+        fieldId: string,
+        operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+        value?: JsonValue,
+        isSymbol?: boolean
+      } | {
+        conjunction: and | or,
+        filterSet: (
+          {
+            fieldId: string,
+            operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+            value?: JsonValue,
+            isSymbol?: boolean
+          } | {
+            conjunction: and | or,
+            filterSet: {
+              fieldId: string,
+              operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+              value?: JsonValue,
+              isSymbol?: boolean
+            }[]
+          }
+        )[]
+      }
+    )[]
+  },
+  sort?: {
+    sortObjs: {
+      fieldId: string,
+      order: asc | desc
+    }[]
+  },
+  group?: {
+    fieldId: string,
+    order: asc | desc
+  }[],
+  options?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `sort` | `JsonValue \| null` | No | — |
+| `filter` | `JsonValue \| null` | No | — |
+| `group` | `JsonValue \| null` | No | — |
+| `isLocked` | `boolean \| null` | No | — |
+| `shareId` | `number \| string \| null` | No | — |
+| `enableShare` | `boolean \| null` | No | — |
+| `shareMeta` | `object \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `lastModifiedBy` | `string \| null` | No | — |
+| `createdTime` | `string \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `columnMeta` | `JsonValue \| null` | No | — |
+| `pluginId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shareMeta full type">
+
+```text
+{
+  allowCopy?: boolean | null,
+  includeHiddenField?: boolean | null,
+  password?: string | null,
+  includeRecords?: boolean | null,
+  submit?: {
+    requireLogin?: boolean | null
+  } | null,
+  allowEdit?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`views.delete`
+
+Delete a view. The records stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.views.delete({ tableId: 'tblR8kT2pVqXyZ1aBcD', viewId: 'viwR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## duplicate
+
+`views.duplicate`
+
+Copy a view. The copy has no public link, even if the original has one.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.views.duplicate({ tableId: 'tblR8kT2pVqXyZ1aBcD', viewId: 'viwR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `sort` | `JsonValue \| null` | No | — |
+| `filter` | `JsonValue \| null` | No | — |
+| `group` | `JsonValue \| null` | No | — |
+| `isLocked` | `boolean \| null` | No | — |
+| `shareId` | `number \| string \| null` | No | — |
+| `enableShare` | `boolean \| null` | No | — |
+| `shareMeta` | `object \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `lastModifiedBy` | `string \| null` | No | — |
+| `createdTime` | `string \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `columnMeta` | `JsonValue \| null` | No | — |
+| `pluginId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shareMeta full type">
+
+```text
+{
+  allowCopy?: boolean | null,
+  includeHiddenField?: boolean | null,
+  password?: string | null,
+  includeRecords?: boolean | null,
+  submit?: {
+    requireLogin?: boolean | null
+  } | null,
+  allowEdit?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`views.get`
+
+Read one view with its filter, sort, grouping and columns.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.views.get({ tableId: 'tblR8kT2pVqXyZ1aBcD', viewId: 'viwR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `sort` | `JsonValue \| null` | No | — |
+| `filter` | `JsonValue \| null` | No | — |
+| `group` | `JsonValue \| null` | No | — |
+| `isLocked` | `boolean \| null` | No | — |
+| `shareId` | `number \| string \| null` | No | — |
+| `enableShare` | `boolean \| null` | No | — |
+| `shareMeta` | `object \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `lastModifiedBy` | `string \| null` | No | — |
+| `createdTime` | `string \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `columnMeta` | `JsonValue \| null` | No | — |
+| `pluginId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shareMeta full type">
+
+```text
+{
+  allowCopy?: boolean | null,
+  includeHiddenField?: boolean | null,
+  password?: string | null,
+  includeRecords?: boolean | null,
+  submit?: {
+    requireLogin?: boolean | null
+  } | null,
+  allowEdit?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`views.list`
+
+List the views of a table.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.views.list({ tableId: 'tblR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  description?: string | null,
+  order?: number | string | null,
+  options?: JsonValue | null,
+  sort?: JsonValue | null,
+  filter?: JsonValue | null,
+  group?: JsonValue | null,
+  isLocked?: boolean | null,
+  shareId?: number | string | null,
+  enableShare?: boolean | null,
+  shareMeta?: {
+    allowCopy?: boolean | null,
+    includeHiddenField?: boolean | null,
+    password?: string | null,
+    includeRecords?: boolean | null,
+    submit?: {
+      requireLogin?: boolean | null
+    } | null,
+    allowEdit?: boolean | null
+  } | null,
+  createdBy?: string | null,
+  lastModifiedBy?: string | null,
+  createdTime?: string | null,
+  lastModifiedTime?: string | null,
+  columnMeta?: JsonValue | null,
+  pluginId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refreshShare
+
+`views.refreshShare`
+
+Give the public link of a view a new address. Everyone needs the new link, and the old one should stop working. Check that it does if that is why you change it. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.views.refreshShare({ tableId: 'tblR8kT2pVqXyZ1aBcD', viewId: 'viwR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`views.rename`
+
+Change the name of a view.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.views.rename({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	viewId: 'viwR8kT2pVqXyZ1aBcD',
+	body: { name: 'My board' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setColumns
+
+`views.setColumns`
+
+Show, hide, order or resize fields in a view. A field you make visible also appears on a public link to the view.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.views.setColumns({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	viewId: 'viwR8kT2pVqXyZ1aBcD',
+	body: [{
+		fieldId: 'fldR8kT2pVqXyZ1aBcD',
+		columnMeta: { hidden: true },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fieldId: string,
+  columnMeta: {
+    order?: number,
+    width?: number,
+    hidden?: boolean,
+    visible?: boolean,
+    required?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setDescription
+
+`views.setDescription`
+
+Change the description of a view.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.views.setDescription({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	viewId: 'viwR8kT2pVqXyZ1aBcD',
+	body: { description: 'Open work only' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setFilter
+
+`views.setFilter`
+
+Replace the filter of a view. null removes it, which shows every record. People who use the view, and a public link to it, see the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.views.setFilter({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	viewId: 'viwR8kT2pVqXyZ1aBcD',
+	body: {
+		filter: {
+			conjunction: 'and',
+			filterSet: [{ fieldId: 'fldR8kT2pVqXyZ1aBcD', operator: 'is', value: 'Todo' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter: {
+    conjunction: and | or,
+    filterSet: (
+      {
+        fieldId: string,
+        operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+        value?: JsonValue,
+        isSymbol?: boolean
+      } | {
+        conjunction: and | or,
+        filterSet: (
+          {
+            fieldId: string,
+            operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+            value?: JsonValue,
+            isSymbol?: boolean
+          } | {
+            conjunction: and | or,
+            filterSet: {
+              fieldId: string,
+              operator: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty | isGreater | isGreaterEqual | isLess | isLessEqual | isAnyOf | isNoneOf | hasAnyOf | hasAllOf | isNotExactly | hasNoneOf | isExactly | isWithIn | isBefore | isAfter | isOnOrBefore | isOnOrAfter,
+              value?: JsonValue,
+              isSymbol?: boolean
+            }[]
+          }
+        )[]
+      }
+    )[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setGrouping
+
+`views.setGrouping`
+
+Replace the grouping of a view. null removes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.views.setGrouping({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	viewId: 'viwR8kT2pVqXyZ1aBcD',
+	body: {
+		group: [{ fieldId: 'fldR8kT2pVqXyZ1aBcD', order: 'asc' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  group: {
+    fieldId: string,
+    order: asc | desc
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setLocked
+
+`views.setLocked`
+
+Lock a view so that others cannot change its setup, or unlock one that someone locked on purpose.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.views.setLocked({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	viewId: 'viwR8kT2pVqXyZ1aBcD',
+	body: { isLocked: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  isLocked: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setSort
+
+`views.setSort`
+
+Replace the sort of a view. null removes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.views.setSort({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	viewId: 'viwR8kT2pVqXyZ1aBcD',
+	body: {
+		sort: {
+			sortObjs: [{ fieldId: 'fldR8kT2pVqXyZ1aBcD', order: 'asc' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sort: {
+    sortObjs: {
+      fieldId: string,
+      order: asc | desc
+    }[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## share
+
+`views.share`
+
+Make a public link for a view. Anyone with the link can see its records. The page is https://app.teable.ai/share/ followed by the shareId and /view. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.views.share({ tableId: 'tblR8kT2pVqXyZ1aBcD', viewId: 'viwR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## unshare
+
+`views.unshare`
+
+Turn off the public link of a view. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.views.unshare({ tableId: 'tblR8kT2pVqXyZ1aBcD', viewId: 'viwR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateShare
+
+`views.updateShare`
+
+Change what the public link of a view allows. Settings you leave out stay, the password too: the plugin reads them first, because Teable would clear them. Teable can not refuse an outdated change, so two changes at the same moment can undo each other: make one at a time, and look at the result with views.get when others work on the link. includeHiddenField shows hidden fields to anyone with the link. Without a password, anyone with the link can open it. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.views.updateShare({
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	viewId: 'viwR8kT2pVqXyZ1aBcD',
+	body: { allowCopy: false, includeHiddenField: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `number \| string` | Yes | — |
+| `viewId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  allowCopy?: boolean,
+  allowEdit?: boolean,
+  includeHiddenField?: boolean,
+  includeRecords?: boolean,
+  password?: string | null,
+  submit?: {
+    requireLogin: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

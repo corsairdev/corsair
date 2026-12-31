@@ -3,7 +3,7 @@ import {
 	buildAudioUrl,
 	etymologyTexts,
 	lookupWord,
-	resolveMerriamWebsterDictReference,
+	referenceName,
 } from '../client';
 import type { MerriamWebsterDictEndpoints } from '../index';
 import type { MerriamWebsterDictEntry, MWRawEntry } from './types';
@@ -16,15 +16,20 @@ import {
 function toMerriamWebsterDictEntry(entry: MWRawEntry): MerriamWebsterDictEntry {
 	const pronunciation = entry.hwi?.prs?.[0];
 	const etymology = etymologyTexts(entry.et);
+	const some = (lists: string[][] | undefined) =>
+		lists?.length ? lists : undefined;
 	return {
 		id: entry.meta.id,
 		headword: entry.hwi?.hw ?? entry.meta.id,
 		partOfSpeech: entry.fl,
-		pronunciation: pronunciation?.mw,
+		pronunciation: pronunciation?.mw ?? pronunciation?.ipa,
 		audioUrl: pronunciation?.sound
-			? buildAudioUrl(pronunciation.sound.audio)
+			? buildAudioUrl(pronunciation.sound.audio, entry.meta.lang === 'es')
 			: undefined,
 		shortDefinitions: entry.shortdef,
+		synonyms: some(entry.meta.syns),
+		antonyms: some(entry.meta.ants),
+		language: entry.meta.lang,
 		etymology: etymology.length > 0 ? etymology : undefined,
 		stems: entry.meta.stems,
 		offensive: entry.meta.offensive,
@@ -75,10 +80,12 @@ export const get: MerriamWebsterDictEndpoints['wordsGet'] = async (
 	rawInput,
 ) => {
 	const input = MerriamWebsterDictEndpointInputSchemas.wordsGet.parse(rawInput);
-	const reference = resolveMerriamWebsterDictReference(ctx.options.reference);
-
-	const raw = await lookupWord(input.word, ctx.key, reference);
-	const parsed = MWLookupResponseSchema.parse(raw);
+	const { reference, body } = await lookupWord(
+		input.word,
+		ctx.key,
+		ctx.options.reference,
+	);
+	const parsed = MWLookupResponseSchema.parse(body);
 
 	const suggestions = parsed.filter(
 		(item): item is string => typeof item === 'string',
@@ -99,6 +106,7 @@ export const get: MerriamWebsterDictEndpoints['wordsGet'] = async (
 
 	return MerriamWebsterDictEndpointOutputSchemas.wordsGet.parse({
 		found: entries.length > 0,
+		dictionary: referenceName(reference),
 		entries,
 		suggestions,
 	});

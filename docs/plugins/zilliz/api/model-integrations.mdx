@@ -1,0 +1,384 @@
+---
+title: "Zilliz API: Model Integrations"
+sidebarTitle: "Model Integrations"
+description: "Zilliz API reference for Model Integrations: 6 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`modelIntegrations.create`
+
+Save an AI model provider and its key, so functions can use it. Its use is billed to that key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.modelIntegrations.create({
+	body: {
+		projectId: 'proj-xxxxxxxxxxxxxxxxxxxxxx',
+		name: 'openai-prod',
+		description: 'OpenAI embedding key',
+		provider: 'openai',
+		config: { apiKey: 'sk-example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectId: string | number,
+  name: string,
+  description?: string,
+  provider: openai | cohere | voyageai | siliconflow | azure_openai | bedrock | vertexai | TEI | dashscope | zilliz | huggingface | unknown,
+  config: {
+    apiKey?: string,
+    hfProvider?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  integrationId?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  projectId?: string | number | null,
+  provider?: string | null,
+  status?: string | null,
+  createTime?: string | null,
+  config?: {
+    apiKey?: string | null,
+    hfProvider?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`modelIntegrations.get`
+
+Get one AI model provider. Its key is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.modelIntegrations.get({ integrationId: 'integ-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string \| number` | Yes | ID of the model integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  integrationId?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  projectId?: string | number | null,
+  provider?: string | null,
+  status?: string | null,
+  createTime?: string | null,
+  config?: {
+    apiKey?: string | null,
+    hfProvider?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`modelIntegrations.list`
+
+List the AI model providers that functions can use. Their keys are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.modelIntegrations.list({ projectId: 'proj-0123456789abcdef01234', currentPage: 1, pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | Target project ID. |
+| `provider` | `string` | No | Optional provider filter (openai, cohere, voyageai, siliconflow, or huggingface). |
+| `currentPage` | `number` | Yes | 1-based page number. |
+| `pageSize` | `number` | Yes | Maximum number of items per page (1 to 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  modelIntegrations?: {
+    integrationId?: string | number | null,
+    name?: string | null,
+    description?: string | null,
+    projectId?: string | number | null,
+    provider?: string | null,
+    status?: string | null,
+    createTime?: string | null,
+    config?: {
+      apiKey?: string | null,
+      hfProvider?: string | null
+    } | null
+  }[] | null,
+  count?: number | string | null,
+  currentPage?: number | string | null,
+  pageSize?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`modelIntegrations.remove`
+
+Delete an AI model provider. Functions that use it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.modelIntegrations.remove({ integrationId: 'integ-0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string \| number` | Yes | ID of the model integration to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  integrationId?: string | number | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`modelIntegrations.update`
+
+Change an AI model provider's name, description or key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.modelIntegrations.update({
+	integrationId: 'integ-0123456789abcdef',
+	body: {
+		name: 'openai-prod-v2',
+		description: 'Rotated OpenAI key',
+		config: { apiKey: 'sk-new-example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string \| number` | Yes | ID of the model integration to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  config?: {
+    apiKey?: string,
+    hfProvider?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  integrationId?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  projectId?: string | number | null,
+  provider?: string | null,
+  status?: string | null,
+  createTime?: string | null,
+  config?: {
+    apiKey?: string | null,
+    hfProvider?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`modelIntegrations.validate`
+
+Check that an AI model provider accepts a key.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.modelIntegrations.validate({
+	body: {
+		projectId: 'proj-xxxxxxxxxxxxxxxxxxxxxx',
+		provider: 'openai',
+		config: { apiKey: 'sk-example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectId: string | number,
+  provider: openai | cohere | voyageai | siliconflow | azure_openai | bedrock | vertexai | TEI | dashscope | zilliz | huggingface | unknown,
+  config: {
+    apiKey?: string,
+    hfProvider?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  validated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

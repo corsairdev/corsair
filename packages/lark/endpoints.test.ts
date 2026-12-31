@@ -733,6 +733,35 @@ describe('errors', () => {
 		);
 	});
 
+	it('names the missing scope early when a sign-in lacks one (99991679), and what to do', async () => {
+		// Lark's answer on 2026-12-28 to a user token signed in with offline_access alone.
+		reply(400, {
+			code: 99991679,
+			msg: 'Unauthorized. You do not have permission to perform the requested operation on the resource. Please request user re-authorization and try again. required one of these privileges under the user identity: [mail:user_mailbox.message:readonly]',
+			error: {
+				log_id: '20261228151512A5CA',
+				permission_violations: [
+					{
+						type: 'action_privilege_required',
+						subject: 'mail:user_mailbox.message:readonly',
+					},
+				],
+			},
+		});
+		const error = (await endpointFor('mailMessages.list')(
+			ctx(),
+			args('mailMessages.list'),
+		).catch((e: unknown) => e)) as ApiError;
+		expect(error.status).toBe(403);
+		const said =
+			'This sign-in lacks a permission. Turn on one of these user scopes in the Lark app, then sign in to Lark again: mail:user_mailbox.message:readonly';
+		expect(error.body).toMatchObject({ code: 99991679, msg: said });
+		expect(said.length).toBeLessThan(200);
+		expect(error.message).toBe(
+			`Lark 403: ${said} (code 99991679). needs one of: mail:user_mailbox.message:readonly. log_id 20261228151512A5CA`,
+		);
+	});
+
 	it('reads a refused token (99991663 "tenant token invalid") as 401', async () => {
 		reply(400, { code: 99991663, msg: 'tenant token invalid' });
 		const error = (await endpointFor('messages.list')(

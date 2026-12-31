@@ -1,7 +1,7 @@
 ---
 title: "Housecall Pro API: Jobs"
 sidebarTitle: "Jobs"
-description: "Housecall Pro API reference for Jobs: 7 `housecallpro.api.*` operations with input and output types."
+description: "Housecall Pro API reference for Jobs: 9 `housecallpro.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -36,6 +36,7 @@ await corsair.housecallpro.api.jobs.create({
 {
   customer_id: string,
   address_id: string,
+  invoice_number?: number,
   assigned_employee_ids?: string[],
   line_items?: {
     name: string,
@@ -43,14 +44,31 @@ await corsair.housecallpro.api.jobs.create({
     quantity?: number,
     unit_price?: number,
     unit_cost?: number,
-    taxable?: boolean
+    taxable?: boolean,
+    pricing_form?: {
+      id: string,
+      fields?: {
+        id: string,
+        value?: number,
+        options?: {
+          id: string
+        }[]
+      }[]
+    }
   }[],
   notes?: string,
   tags?: string[],
   lead_source?: string,
+  job_fields?: {
+    job_type_id?: string,
+    business_unit_id?: string
+  },
   schedule?: {
-    scheduled_start: string,
-    scheduled_end: string
+    scheduled_start?: string,
+    scheduled_end?: string,
+    arrival_window?: number,
+    anytime?: boolean,
+    anytime_start_date?: string
   }
 }
 ```
@@ -353,6 +371,129 @@ await corsair.housecallpro.api.jobs.list({
 
 ---
 
+## lock
+
+`jobs.lock`
+
+Lock a job against changes. The API has no action to unlock it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.jobs.lock({ job_id: 'ref_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `invoice_number` | `string \| number \| null` | No | — |
+| `work_status` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  id: string,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lockRange
+
+`jobs.lockRange`
+
+Lock every job that starts or was completed in a time range. The API has no action to unlock them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.jobs.lockRange({
+	body: {
+		starting_at: '2030-04-01T00:00:00Z',
+		ending_at: '2030-04-30T00:00:00Z',
+		statuses: ['completed'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  starting_at: string,
+  ending_at: string,
+  statuses: (scheduled | in_progress | completed)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## schedule
 
 `jobs.schedule`
@@ -456,3 +597,4 @@ await corsair.housecallpro.api.jobs.unschedule({ job_id: 'ref_123' });
 
 
 ---
+

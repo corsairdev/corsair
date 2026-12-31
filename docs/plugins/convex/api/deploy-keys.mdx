@@ -1,0 +1,238 @@
+---
+title: "Convex API: Deploy Keys"
+sidebarTitle: "Deploy Keys"
+description: "Convex API reference for Deploy Keys: 6 `convex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Convex API reference](/plugins/convex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deployKeys.create`
+
+Create a deploy key for a Convex deployment. Convex shows the key once. A key made through a sign-in is not listed afterwards
+
+**Risk:** `destructive`
+
+```ts
+await corsair.convex.api.deployKeys.create({
+	deployment_name: 'happy-otter-123',
+	name: 'ci',
+	allowedActions: ['deployment:deploy'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_name` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `allowedActions` | `(deployment:deploy \| deployment:env:view \| deployment:env:write \| deployment:pause \| deployment:unpause \| deployment:logs:view \| deployment:metrics:view \| deployment:integrations:view \| deployment:integrations:write \| deployment:data:view \| deployment:data:write \| deployment:backups:view \| deployment:backups:create \| deployment:backups:download \| deployment:backups:delete \| deployment:backups:import \| deployment:functions:actAsUser \| deployment:functions:runInternalQueries \| deployment:functions:runInternalMutations \| deployment:functions:runInternalActions \| deployment:functions:runTestQuery \| deployment:auditLog:view \| deployment:usageLimits:view \| deployment:usageLimits:write \| deployment:usage:view \| deployment:aiGateway:use \| deployment:backups:configureSchedule \| deployment:backups:disableSchedule \| deployment:integrations:createIdentityToken)[]` | No | — |
+| `expiresAt` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployKey` | `string` | Yes | — |
+
+
+
+---
+
+## createPreview
+
+`deployKeys.createPreview`
+
+Create a key that deploys to a project's preview deployments. Convex shows the key once. A key made through a sign-in is not listed afterwards
+
+**Risk:** `destructive`
+
+```ts
+await corsair.convex.api.deployKeys.createPreview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project's number |
+| `name` | `string` | Yes | Name for the preview deploy key |
+| `expiresAt` | `number \| null` | No | Timestamp in milliseconds when this preview deploy key will expire |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `previewDeployKey` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`deployKeys.delete`
+
+Delete a deploy key. Anything that deploys with it stops working
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.convex.api.deployKeys.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_name` | `string` | Yes | The deployment's name, for example happy-otter-123 |
+| `id` | `string` | Yes | The token to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## deletePreview
+
+`deployKeys.deletePreview`
+
+Delete a preview deploy key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.convex.api.deployKeys.deletePreview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project's number |
+| `id` | `string` | Yes | The token to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`deployKeys.list`
+
+List deploy keys for a Convex deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployKeys.list({ deployment_name: 'happy-otter-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_name` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  creationTime: number,
+  lastUsedTime?: number | null,
+  expiresAt?: number | null,
+  creator?: number | null,
+  managedBy?: vercel | {
+    oauthApp: string
+  } | null,
+  allowedActions: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPreview
+
+`deployKeys.listPreview`
+
+List a project's preview deploy keys
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.deployKeys.listPreview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project's number |
+| `includeManaged` | `boolean` | No | If true, include managed preview deploy keys (e.g., created by external integrations like Vercel) in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  creationTime: number,
+  lastUsedTime?: number | null,
+  expiresAt?: number | null,
+  creator?: number | null,
+  managedBy?: vercel | {
+    oauthApp: string
+  } | agent | null,
+  allowedActions: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

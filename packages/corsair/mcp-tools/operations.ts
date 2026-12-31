@@ -165,6 +165,16 @@ function only(set: OperationSet, names: readonly string[]): OperationSet {
 	};
 }
 
+/** The dot-notation path of every operation in a tree of endpoints. */
+function pathsOf(tree: Record<string, unknown>, prefix = ''): string[] {
+	return Object.entries(tree).flatMap(([name, node]) => {
+		if (typeof node === 'function') return [`${prefix}${name}`];
+		return node && typeof node === 'object'
+			? pathsOf(node as Record<string, unknown>, `${prefix}${name}.`)
+			: [];
+	});
+}
+
 /**
  * The operations a connection can run, and the ones only the other way has. A
  * sign-in is `managed`; any other auth type gets the key's operations, as before
@@ -199,6 +209,8 @@ export function pickWay(
 		: ways.key;
 	const signedIn = authType === 'managed';
 	const [here, other] = signedIn ? [ways.signIn, key] : [key, ways.signIn];
+	// From the endpoints, since a plugin may leave some out of its metadata.
+	const available = new Set(pathsOf(here.endpoints));
 	return {
 		endpoints: here.endpoints,
 		endpointMeta: here.endpointMeta,
@@ -206,9 +218,7 @@ export function pickWay(
 		lockedEndpoints: {
 			appName: ways.appName,
 			needs: signedIn ? 'api_key' : 'sign_in',
-			paths: Object.keys(other.endpointMeta).filter(
-				(path) => !Object.hasOwn(here.endpointMeta, path),
-			),
+			paths: pathsOf(other.endpoints).filter((path) => !available.has(path)),
 		},
 	};
 }

@@ -107,8 +107,13 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+/** A GET with a body can't go through fetch: get-with-body.test.ts has it. */
+const throughFetch = bamboohrOperations.filter(
+	(o) => o.method !== 'GET' || o.request === 'none',
+);
+
 describe('every operation', () => {
-	it.each(bamboohrOperations.map((o) => [o.id, o] as const))(
+	it.each(throughFetch.map((o) => [o.id, o] as const))(
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);

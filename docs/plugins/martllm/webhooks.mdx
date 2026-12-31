@@ -1,0 +1,420 @@
+---
+title: "MartLLM webhooks"
+sidebarTitle: "Webhooks"
+description: "MartLLM incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The MartLLM plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/martllm/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `jobs`
+  - `canceled` (`jobs.canceled`)
+  - `expired` (`jobs.expired`)
+  - `failed` (`jobs.failed`)
+  - `succeeded` (`jobs.succeeded`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Jobs
+
+### Canceled
+
+`jobs.canceled`
+
+A job was stopped on request; nothing was charged.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `canceled` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+martllm({
+    webhookHooks: {
+        jobs: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`jobs.expired`
+
+A job did not finish in time; nothing was charged.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+martllm({
+    webhookHooks: {
+        jobs: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`jobs.failed`
+
+A job failed; nothing was charged. error.message says why.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `failed` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+martllm({
+    webhookHooks: {
+        jobs: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`jobs.succeeded`
+
+A job finished and was billed: results[].url holds the files and usage.cost_usd the final cost.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `succeeded` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+martllm({
+    webhookHooks: {
+        jobs: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

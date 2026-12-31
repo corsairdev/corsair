@@ -1,13 +1,146 @@
 ---
 title: "Housecall Pro API: Estimates"
 sidebarTitle: "Estimates"
-description: "Housecall Pro API reference for Estimates: 2 `housecallpro.api.*` operations with input and output types."
+description: "Housecall Pro API reference for Estimates: 3 `housecallpro.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Housecall Pro API reference](/plugins/housecallpro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## create
+
+`estimates.create`
+
+Create an estimate with its options and line items. Prices are in cents. Housecall Pro has no field for the date of the estimate itself, such as a past date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.estimates.create({
+	body: {
+		customer_id: 'cus_1',
+		address_id: 'adr_1',
+		note: 'Panel upgrade',
+		options: [{
+			name: 'Panel upgrade',
+			line_items: [{ name: '200 amp panel', quantity: 1, unit_price: 250000 }],
+		}],
+		schedule: { start_time: '2030-04-09T14:00:00Z', end_time: '2030-04-09T15:00:00Z', notify_customer: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  address_id?: string,
+  address?: {
+    street?: string,
+    street_line_2?: string,
+    city?: string,
+    state?: string,
+    zip?: string
+  },
+  estimate_number?: number,
+  note?: string,
+  message?: string,
+  lead_source?: string,
+  assigned_employee_ids?: string[],
+  options?: {
+    name?: string,
+    tags?: string[],
+    line_items?: {
+      name: string,
+      description?: string,
+      quantity?: number,
+      unit_price?: number,
+      unit_cost?: number,
+      pricing_form?: {
+        id: string,
+        fields?: {
+          id: string,
+          value?: number,
+          options?: {
+            id: string
+          }[]
+        }[]
+      }
+    }[]
+  }[],
+  tax?: {
+    taxable: boolean,
+    tax_rate?: number,
+    tax_name?: string
+  },
+  schedule?: {
+    start_time: string,
+    end_time?: string,
+    arrival_window_in_minutes?: number,
+    notify_customer: boolean
+  },
+  estimate_fields?: {
+    job_type_id?: string,
+    business_unit_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimate_number` | `string \| number \| null` | No | — |
+| `work_status` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  option_number?: string | number | null,
+  total_amount?: number | string | null,
+  approval_status?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## get
 
@@ -38,6 +171,7 @@ await corsair.housecallpro.api.estimates.get({ estimate_id: 'ref_123' });
 | `estimate_number` | `string \| number \| null` | No | — |
 | `work_status` | `string \| null` | No | — |
 | `customer` | `object \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="customer full type">
@@ -49,6 +183,20 @@ await corsair.housecallpro.api.estimates.get({ estimate_id: 'ref_123' });
   last_name?: string | null,
   email?: string | null
 } | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  option_number?: string | number | null,
+  total_amount?: number | string | null,
+  approval_status?: string | null,
+  status?: string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -114,7 +262,15 @@ await corsair.housecallpro.api.estimates.list({ page: 1, page_size: 10 });
     first_name?: string | null,
     last_name?: string | null,
     email?: string | null
-  } | null
+  } | null,
+  options?: {
+    id: string,
+    name?: string | null,
+    option_number?: string | number | null,
+    total_amount?: number | string | null,
+    approval_status?: string | null,
+    status?: string | null
+  }[] | null
 }[]
 ```
 </Accordion>
@@ -123,3 +279,4 @@ await corsair.housecallpro.api.estimates.list({ page: 1, page_size: 10 });
 
 
 ---
+

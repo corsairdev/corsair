@@ -71,12 +71,40 @@ function graphError(body: unknown): { message?: unknown } {
 	return typeof error === 'object' && error !== null ? error : {};
 }
 
+/**
+ * Graph's error with a message that says what to do. Its status, code and
+ * request id stay, for whoever has to trace it. The message goes in the body
+ * too, because core reads the reason people see from there. `cause` has
+ * Graph's own words. Neither has the document that was being saved.
+ */
+export function reworded(error: ApiError, message: string): ApiError {
+	const { body: _document, ...sent } = error.request;
+	// unknown: whatever Graph, or a proxy in front of it, answered with.
+	const again = (body: unknown, says: string) =>
+		new ApiError(
+			sent,
+			{
+				url: error.url,
+				ok: false,
+				status: error.status,
+				statusText: error.statusText,
+				body,
+			},
+			says,
+		);
+	const plain = again(
+		{ ...error.body, error: { ...graphError(error.body), message } },
+		message,
+	);
+	plain.cause = again(error.body, error.message);
+	return plain;
+}
+
 /** The same error in plain words when the account has no OneDrive, and unchanged otherwise. */
 // unknown: it takes what a catch clause caught, which can be any value, and hands it back.
 function explained(error: unknown): unknown {
 	if (!(error instanceof ApiError)) return error;
-	const detail = graphError(error.body);
-	const { message } = detail;
+	const { message } = graphError(error.body);
 	const known = NO_ONEDRIVE.find(
 		({ status, says }) =>
 			error.status === status &&
@@ -84,20 +112,7 @@ function explained(error: unknown): unknown {
 			says.test(message),
 	);
 	if (!known) return error;
-	const plain = new ApiError(
-		error.request,
-		{
-			url: error.url,
-			ok: false,
-			status: error.status,
-			statusText: error.statusText,
-			// Graph's code and request id stay, for whoever has to trace it.
-			body: { ...error.body, error: { ...detail, message: known.message } },
-		},
-		known.message,
-	);
-	plain.cause = error;
-	return plain;
+	return reworded(error, known.message);
 }
 
 export async function makeWordRequest<T>(

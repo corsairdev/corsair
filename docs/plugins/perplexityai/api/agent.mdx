@@ -1,0 +1,2466 @@
+---
+title: "Perplexity API: Agent"
+sidebarTitle: "Agent"
+description: "Perplexity API reference for Agent: 11 `perplexityai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Perplexity API reference](/plugins/perplexityai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ask
+
+`agent.ask`
+
+Ask Perplexity a question and get an answer with web sources in seconds. Set effort: fast for one fact, low for everyday questions. It searches and reads the web and can't act on it. For deep research use agent.research. Billed per token and per search. Perplexity keeps the answer unless store is false.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.agent.ask({ input: 'What changed in the latest TypeScript release?', effort: 'low' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string \| object[]` | Yes | The question: a text, or a list of messages (and results of your own functions). |
+| `instructions` | `string` | No | System instructions for the model |
+| `effort` | `string` | No | How much research to do: fast (one fact, about a second) or low (everyday questions, a few seconds). Needed when model is not given. For more use agent.research. |
+| `model` | `string` | No | Model ID in provider/model format (e.g., "openai/gpt-5.6-terra", "anthropic/claude-sonnet-5-5"). If models is also provided, models takes precedence. Required if neither models nor effort is provided. |
+| `models` | `string[]` | No | Model fallback chain. Each model is in provider/model format. Models are tried in order until one succeeds. Max 5 models allowed. If set, takes precedence over single model field. The response.model will reflect the model that actually succeeded. |
+| `tools` | `object[]` | No | Tools the model may use: web_search, image_search, finance_search, people_search, fetch_url, file_search, or your own function. An effort brings its own; a list here replaces them. |
+| `tool_choice` | `none \| auto \| required \| object` | No | Tool choice strategy. Use `{"type":"image_search"}` to force image search. |
+| `response_format` | `object` | No | Specifies the desired output format for the model response |
+| `previous_response_id` | `string` | No | OpenAI-compatible previous response id for multi-turn response chains. When set, the new response continues from the completed prior response's saved state. The prior response must belong to the same account and have completed. |
+| `store` | `boolean` | No | OpenAI-compatible storage toggle. When false, the response is hidden from later retrieve calls, and the echoed response reports `store: false`. It can still be used as a `previous_response_id` continuation source. |
+| `max_steps` | `number` | No | Maximum number of research loop steps. If provided, overrides the effort level's max_steps value. For requests that specify model or models without an effort level, the default is 1. Set max_steps to at least 3 when using finance_search with a direct model so the agent has enough steps to initialize and run the tool. Must be &gt;= 1 if specified. Maximum allowed is 500. |
+| `max_output_tokens` | `number` | No | Optional total output-token budget across the run, including for Anthropic models. When neither the request nor its effort level or saved profile supplies a budget, each generation can produce up to 128,000 output tokens, capped by the model's supported limit. |
+| `reasoning` | `object` | No | — |
+| `language_preference` | `string` | No | ISO 639-1 language code for response language |
+| `temperature` | `number` | No | OpenAI-compatible sampling temperature forwarded to generation. |
+| `top_p` | `number` | No | OpenAI-compatible nucleus sampling parameter forwarded to generation. |
+| `metadata` | `object` | No | Key-value pairs to attach to the request. You can send a maximum of 16 pairs. A key has a maximum of 64 characters. A value is a string with a maximum of 512 characters. The response returns the same pairs in `metadata`. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | (
+  {
+    content: string | {
+      image_url?: string,
+      text?: string,
+      prompt_cache_breakpoint?: {
+        mode: explicit
+      },
+      type: input_text | input_image | input_file,
+      filename?: string,
+      file_data?: string,
+      file_url?: string
+    }[],
+    role: user | assistant | system | developer,
+    type: message
+  } | {
+    arguments: string,
+    call_id: string,
+    name: string,
+    thought_signature?: string,
+    type: function_call,
+    caller?: {
+      caller_id: string,
+      type: program
+    }
+  } | {
+    id?: string | null,
+    call_id: string,
+    name?: string,
+    output: string | (
+      {
+        text: string,
+        type: input_text
+      } | {
+        detail?: low | high | auto | null,
+        image_url: string,
+        type: input_image
+      }
+    )[],
+    status?: in_progress | completed | incomplete | null,
+    thought_signature?: string,
+    type: function_call_output,
+    caller?: {
+      caller_id: string,
+      type: program
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    filters?: {
+      search_domain_filter?: string[],
+      last_updated_after_filter?: string,
+      last_updated_before_filter?: string,
+      search_after_date_filter?: string,
+      search_before_date_filter?: string,
+      search_recency_filter?: hour | day | week | month | year,
+      snapshot_as_of?: string
+    },
+    search_type?: web | fast,
+    max_results?: number,
+    max_tokens?: number,
+    max_tokens_per_page?: number,
+    type: web_search,
+    user_location?: {
+      city?: string,
+      country?: string,
+      latitude?: number,
+      longitude?: number,
+      region?: string
+    },
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    type: image_search,
+    max_results?: number,
+    filters?: {
+      domain_filter?: string[],
+      format_filter?: (bmp | gif | jpeg | png | webp | svg)[],
+      safe_search?: boolean
+    },
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    type: finance_search,
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    type: people_search,
+    max_tokens?: number,
+    max_tokens_per_page?: number,
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    max_urls?: number,
+    type: fetch_url,
+    filters?: {
+      snapshot_as_of?: string
+    },
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    description: string,
+    name: string,
+    parameters?: {
+    },
+    strict?: boolean,
+    type: function,
+    allowed_callers?: (direct | programmatic)[],
+    output_schema?: {
+    }
+  } | {
+    allowed_callers?: (direct | programmatic)[],
+    type: file_search,
+    namespaces?: (string | {
+      namespace: string,
+      permission?: read
+    })[],
+    vector_store_ids?: string[],
+    max_num_results?: number,
+    filters?: {
+    },
+    ranking_options?: {
+      ranker?: string,
+      score_threshold?: number,
+      hybrid_search?: {
+        dense_weight?: number,
+        lexical_weight?: number,
+        embedding_weight?: number,
+        text_weight?: number
+      }
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+none | auto | required | {
+}
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  json_schema?: {
+    description?: string,
+    name?: string,
+    schema: {
+    },
+    strict?: boolean
+  },
+  type: json_schema
+}
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: none | minimal | low | medium | high | xhigh | max
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | For agent.getAnswer, agent.get and previous_response_id. |
+| `status` | `completed \| failed \| incomplete \| in_progress \| queued \| cancelled \| string \| null` | No | Status of a response or output item |
+| `answer` | `string \| null \| null` | No | The text, or JSON text when response_format asked for it. [web:3] cites the source with id web:3, and so does [3] with effort fast. null while it is still running, or when it wrote nothing. Cut short when status is incomplete. |
+| `sources` | `object[] \| null` | No | The pages the answer cites, or the first 50 found when it cites none. |
+| `sources_found` | `number \| null` | No | How many pages the search found. agent.get has all of them, with their text. |
+| `calls` | `object[] \| null` | No | Calls to your own functions, or MCP approvals, that the run stopped for. |
+| `model` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | Token usage and cost information for a Responses API request |
+| `error` | `object \| null` | No | Error information returned when a request fails |
+| `incomplete_details` | `object \| null` | No | Details about why a response stopped before it was complete. |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    url?: string | null,
+    date?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="calls full type">
+
+```text
+(
+  {
+    content?: (any | null)[] | null,
+    id?: string | null,
+    role?: assistant | string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    type?: message | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: search_results | string | null
+  } | {
+    error?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    type?: image_search_results | string | null
+  } | {
+    contents?: (any | null)[] | null,
+    type?: fetch_url_results | string | null
+  } | {
+    categories?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    tickers?: (string | null)[] | null,
+    type?: finance_results | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: people_search_results | string | null
+  } | {
+    arguments?: string | null,
+    call_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    thought_signature?: string | null,
+    type?: function_call | string | null,
+    caller?: any | null
+  } | {
+    type?: sandbox_results | string | null,
+    code?: string | null,
+    stdout?: string | null,
+    stderr?: string | null,
+    exit_code?: number | null,
+    duration_ms?: number | null,
+    status?: completed | timed_out | failed | string | null
+  } | {
+    type?: sandbox_write_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    size_bytes?: number | null,
+    error?: string | null
+  } | {
+    type?: sandbox_read_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    content?: string | null,
+    start_line?: number | null,
+    total_lines?: number | null,
+    error?: string | null
+  } | {
+    type?: share_file | string | null,
+    call_id?: string | null,
+    file_id?: string | null,
+    filename?: string | null,
+    size_bytes?: number | null,
+    url?: string | null,
+    error?: string | null
+  } | {
+    type?: skill_loaded | string | null,
+    name?: string | null
+  } | {
+    type?: mcp_list_tools | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    tools?: (any | null)[] | null,
+    error?: string | null
+  } | {
+    type?: mcp_call | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    output?: string | null,
+    error?: string | null | null,
+    approval_request_id?: string | null | null
+  } | {
+    type?: mcp_approval_request | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    thought_signature?: string | null
+  } | {
+    type?: tool_search_output | string | null,
+    id?: string | null,
+    call_id?: string | null | null,
+    execution?: string | null,
+    arguments?: string | null,
+    tools?: (any | null)[] | null,
+    status?: string | null
+  } | {
+    call_id?: string | null,
+    code?: string | null,
+    fingerprint?: string | null,
+    id?: string | null,
+    type?: program | string | null
+  } | {
+    call_id?: string | null,
+    id?: string | null,
+    result?: string | null,
+    status?: completed | incomplete | string | null,
+    type?: program_output | string | null
+  } | {
+    type?: file_search_call | string | null,
+    id?: string | null,
+    status?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null | null,
+    filters?: {
+    } | null,
+    errors?: (any | null)[] | null,
+    action?: string | null,
+    arguments?: string | null,
+    answers?: (any | null)[] | null,
+    error?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost?: {
+    cache_creation_cost?: number | null,
+    cache_read_cost?: number | null,
+    currency?: USD | string | null,
+    input_cost?: number | null,
+    output_cost?: number | null,
+    tool_calls_cost?: number | null,
+    tool_calls_cost_details?: {
+    } | null,
+    total_cost?: number | null
+  } | null,
+  input_tokens?: number | null,
+  input_tokens_details?: {
+    cache_creation_input_tokens?: number | null,
+    cache_read_input_tokens?: number | null
+  } | null,
+  output_tokens?: number | null,
+  tool_calls_details?: {
+  } | null,
+  total_tokens?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`agent.cancel`
+
+Stop an agent run that is still going. It stops shortly after: agent.getAnswer then says cancelled. Work already done is billed. A finished run answers 400.
+
+**Risk:** `write`
+
+```ts
+await corsair.perplexityai.api.agent.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Response id (`resp_<...>`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_id` | `string \| null` | No | The response id (`resp_<...>`). |
+| `status` | `cancelling \| string \| null` | No | Always `cancelling` - the cancel was accepted and the run stops asynchronously. An already-terminal run returns `400` instead, so no terminal status appears here. |
+
+
+
+---
+
+## cancelChild
+
+`agent.cancelChild`
+
+Stop one child agent of a multi-agent run. The rest goes on.
+
+**Risk:** `write`
+
+```ts
+await corsair.perplexityai.api.agent.cancelChild({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Parent response id (`resp_<...>`) |
+| `agent` | `string` | Yes | Child agent id (`sub_<...>`) from the `response.agent.spawned` event, or the `response_id` of one follow-up assignment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | The child agent id (`sub_<...>`). |
+| `status` | `cancelling \| string \| null` | No | Always `cancelling` - the cancel was accepted and the child stops asynchronously. An already-terminal child returns `400` instead, so no terminal status appears here. |
+
+
+
+---
+
+## create
+
+`agent.create`
+
+Run a Perplexity agent with any tool. Unlike agent.ask and agent.research it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to connectors and MCP servers run without asking unless require_approval is "always". effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars, so it comes back at once as a job: wait for the job, or read agent.getAnswer again while status is queued or in_progress. With background false or store false it waits for the answer instead. If a call fails without an id, the run may still be going, and Perplexity has no list to find it: don't start it again without asking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.perplexityai.api.agent.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string \| object[]` | Yes | Input content - either a string or array of input items |
+| `background` | `boolean` | No | Run the response asynchronously. With `stream: false`, the request returns immediately with `status: "queued"`; poll `GET /v1/responses/{id}` until the response reaches a terminal status. Background runs are durable, so you can also stream them and reconnect after a drop. |
+| `instructions` | `string` | No | System instructions for the model |
+| `include` | `file_search_call.results[]` | No | Extra output data to include in the response. |
+| `language_preference` | `string` | No | ISO 639-1 language code for response language |
+| `max_output_tokens` | `number` | No | Optional total output-token budget across the run, including for Anthropic models. When neither the request nor its effort level or saved profile supplies a budget, each generation can produce up to 128,000 output tokens, capped by the model's supported limit. |
+| `max_steps` | `number` | No | Maximum number of research loop steps. If provided, overrides the effort level's max_steps value. For requests that specify model or models without an effort level, the default is 1. Set max_steps to at least 3 when using finance_search with a direct model so the agent has enough steps to initialize and run the tool. Must be &gt;= 1 if specified. Maximum allowed is 500. |
+| `model` | `string` | No | Model ID in provider/model format (e.g., "openai/gpt-5.6-terra", "anthropic/claude-sonnet-5-5"). If models is also provided, models takes precedence. Required if neither models nor effort is provided. |
+| `models` | `string[]` | No | Model fallback chain. Each model is in provider/model format. Models are tried in order until one succeeds. Max 5 models allowed. If set, takes precedence over single model field. The response.model will reflect the model that actually succeeded. |
+| `effort` | `string` | No | Effort to run, as `name`, `name@latest`, or `name@<version>` (e.g., "fast", "low", "fast@2026-09-29.0"). An effort level is a pre-configured model with system prompt and search parameters. `name` and `name@latest` run the active version. `name@<version>` runs that exact version. An `effort` value returned on a response pins that configuration only when it carries a version. A returned value without a version runs the active version. Versions are opaque: do not parse, order, or calculate them. |
+| `profile` | `object` | No | Saved, versioned configuration to run with. The version is resolved when the request is admitted. Cannot be combined with effort. |
+| `previous_response_id` | `string` | No | OpenAI-compatible previous response id for multi-turn response chains. When set, the new response continues from the completed prior response's saved state. The prior response must belong to the same account and have completed. |
+| `prompt_cache_key` | `string` | No | Stable key for prompt cache affinity. Send the same key on requests that share a prompt prefix, including retries and multi-turn conversations, so later requests can read the cached prefix. The key is scoped to your account and does not affect model routing. See [Prompt Caching](https://docs.perplexity.ai/docs/agent-api/prompt-caching). |
+| `prompt_cache_options` | `object` | No | Prompt cache options. `implicit` (default) keeps the default cache breakpoints and provider automatic caching. `explicit` turns both off, so only `input_text` parts marked with `prompt_cache_breakpoint` are cached; with no marks, the request makes no cache writes. See [Prompt Caching](https://docs.perplexity.ai/docs/agent-api/prompt-caching). |
+| `reasoning` | `object` | No | — |
+| `response_format` | `object` | No | Specifies the desired output format for the model response |
+| `store` | `boolean` | No | OpenAI-compatible storage toggle. When false, the response is hidden from later retrieve calls, and the echoed response reports `store: false`. It can still be used as a `previous_response_id` continuation source. |
+| `tools` | `object[]` | No | Tools available to the model |
+| `tool_choice` | `none \| auto \| required \| object` | No | Tool choice strategy. Use `{"type":"image_search"}` to force image search. |
+| `skills` | `object[]` | No | Built-in, request-scoped inline, and organization-owned custom skills available to the model. Skill metadata is disclosed to the model up front; full instructions are loaded on demand through the load_skill tool. Selecting any skill enables the sandbox tool for the request. Requests with skills run on the durable backend and skills are not echoed back on Response objects. |
+| `temperature` | `number` | No | OpenAI-compatible sampling temperature forwarded to generation. |
+| `top_p` | `number` | No | OpenAI-compatible nucleus sampling parameter forwarded to generation. |
+| `metadata` | `object` | No | Key-value pairs to attach to the request. You can send a maximum of 16 pairs. A key has a maximum of 64 characters. A value is a string with a maximum of 512 characters. The response returns the same pairs in `metadata`. |
+| `safety_identifier` | `string` | No | A stable identifier for your end user. It has a maximum of 64 characters. The response returns the same value in `safety_identifier`. |
+| `user` | `string` | No | An identifier for your end user. The response returns the same value in `user`. |
+| `truncation` | `auto \| disabled \| null` | No | Set the truncation mode to `auto` or `disabled`. If you omit this field or send `null`, the response returns an empty string. An empty string is not a valid request value. |
+| `multi_agent` | `object` | No | Server-hosted delegation. Set `enabled` to `true` and the agent gets a `spawn_agent` tool that starts child agents with their own model, tools, and budgets. Children cannot delegate. Omit to keep the effort level's behavior; `enabled: false` also turns off children that an effort level adds. Cannot be combined with `tool_choice.allowed_tools`. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | (
+  {
+    content: string | any[],
+    role: user | assistant | system | developer,
+    type: message
+  } | {
+    id?: string | null,
+    call_id: string,
+    name?: string,
+    output: string | (
+      {
+        text: string,
+        type: input_text
+      } | {
+        detail?: low | high | auto | null,
+        image_url: string,
+        type: input_image
+      }
+    )[],
+    status?: in_progress | completed | incomplete | null,
+    thought_signature?: string,
+    type: function_call_output,
+    caller?: {
+      caller_id: string,
+      type: program
+    }
+  } | {
+    arguments: string,
+    call_id: string,
+    name: string,
+    thought_signature?: string,
+    type: function_call,
+    caller?: {
+      caller_id: string,
+      type: program
+    }
+  } | {
+    type: mcp_approval_response,
+    approval_request_id: string,
+    approve: boolean,
+    reason?: string | null,
+    id?: string | null
+  } | {
+    type: mcp_approval_request,
+    id: string,
+    server_label: string,
+    connector_id?: string,
+    name: string,
+    arguments: string,
+    thought_signature?: string
+  } | {
+    type: mcp_call,
+    id: string,
+    server_label: string,
+    connector_id?: string,
+    name: string,
+    arguments: string,
+    output?: string,
+    error?: string | null,
+    approval_request_id?: string | null
+  } | {
+    type: mcp_list_tools,
+    id?: string,
+    server_label?: string,
+    tools?: {
+      name: string,
+      description?: string,
+      input_schema: {
+      },
+      annotations?: {
+        read_only?: boolean
+      } | null
+    }[],
+    error?: string | null
+  } | {
+    call_id: string,
+    code: string,
+    fingerprint: string,
+    id: string,
+    type: program
+  } | {
+    call_id: string,
+    id: string,
+    result: string,
+    status: completed | incomplete,
+    type: program_output
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  id: string,
+  type: custom,
+  version?: string
+}
+```
+</Accordion>
+
+<Accordion title="prompt_cache_options full type">
+
+```text
+{
+  mode?: implicit | explicit,
+  ttl?: string
+}
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: none | minimal | low | medium | high | xhigh | max
+}
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  json_schema?: {
+    description?: string,
+    name?: string,
+    schema: {
+    },
+    strict?: boolean
+  },
+  type: json_schema
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    filters?: {
+      search_domain_filter?: string[],
+      last_updated_after_filter?: string,
+      last_updated_before_filter?: string,
+      search_after_date_filter?: string,
+      search_before_date_filter?: string,
+      search_recency_filter?: hour | day | week | month | year,
+      snapshot_as_of?: string
+    },
+    search_type?: web | fast,
+    max_results?: number,
+    max_tokens?: number,
+    max_tokens_per_page?: number,
+    type: web_search,
+    user_location?: {
+      city?: string,
+      country?: string,
+      latitude?: number,
+      longitude?: number,
+      region?: string
+    },
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    type: image_search,
+    max_results?: number,
+    filters?: {
+      domain_filter?: string[],
+      format_filter?: (bmp | gif | jpeg | png | webp | svg)[],
+      safe_search?: boolean
+    },
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    type: finance_search,
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    type: people_search,
+    max_tokens?: number,
+    max_tokens_per_page?: number,
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    max_urls?: number,
+    type: fetch_url,
+    filters?: {
+      snapshot_as_of?: string
+    },
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    description: string,
+    name: string,
+    parameters?: {
+    },
+    strict?: boolean,
+    type: function,
+    allowed_callers?: (direct | programmatic)[],
+    output_schema?: {
+    }
+  } | {
+    type: sandbox,
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    type: mcp,
+    server_label: string,
+    server_url: string,
+    authorization?: string,
+    headers?: {
+    },
+    allowed_tools?: string[],
+    defer_loading?: boolean,
+    require_approval?: always | never | {
+      always?: any | null,
+      never?: any | null
+    } | null,
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    type: connector,
+    id: string,
+    server_label: string,
+    server_description?: string,
+    allowed_tools?: string[],
+    require_approval?: always | never | {
+      always?: any | null,
+      never?: any | null
+    } | null
+  } | {
+    type: programmatic_tool_calling
+  } | {
+    type: browser,
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    allowed_callers?: (direct | programmatic)[],
+    type: file_search,
+    namespaces?: (string | {
+      namespace: string,
+      permission?: read | read_write
+    })[],
+    vector_store_ids?: string[],
+    max_num_results?: number,
+    filters?: {
+    },
+    ranking_options?: {
+      ranker?: string,
+      score_threshold?: number,
+      hybrid_search?: {
+        dense_weight?: number,
+        lexical_weight?: number,
+        embedding_weight?: number,
+        text_weight?: number
+      }
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+none | auto | required | {
+}
+```
+</Accordion>
+
+<Accordion title="skills full type">
+
+```text
+(
+  {
+    type: builtin,
+    name: office | office/docx | office/pdf | office/pptx | office/xlsx
+  } | {
+    type: inline,
+    name: string,
+    description: string,
+    instructions: string
+  } | {
+    type: custom,
+    id: string,
+    version?: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="multi_agent full type">
+
+```text
+{
+  model?: string,
+  instructions?: string,
+  tools?: (web_search | fetch_url | sandbox | finance_search)[],
+  reasoning_effort?: none | minimal | low | medium | high | xhigh | max,
+  max_steps?: number,
+  max_output_tokens?: number,
+  enabled: boolean,
+  max_concurrent_agents?: number,
+  max_agents?: number,
+  predefined_agents?: {
+    model?: string,
+    instructions?: string,
+    tools?: (web_search | fetch_url | sandbox | finance_search)[],
+    reasoning_effort?: none | minimal | low | medium | high | xhigh | max,
+    max_steps?: number,
+    max_output_tokens?: number,
+    name: string,
+    description: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| null` | No | Unix timestamp when the response was created |
+| `error` | `object \| null` | No | Error details if the response failed |
+| `id` | `string \| null` | No | Unique identifier for the response |
+| `incomplete_details` | `object \| null` | No | Details about why the response stopped before it was complete. Set when `status` is `incomplete` or `cancelled`. `null` when `status` is `in_progress` or `completed`. |
+| `model` | `string \| null` | No | Model used for generation |
+| `effort` | `string \| null` | No | Effort and version that ran this response, as `name@<version>` (e.g., "fast@2026-09-29.0"). Present only when the request used an effort level. Streams resumed with `starting_after` omit it. For an alias, this is the effort and version that the alias selects. Send a value with a version as the request `effort` to run that configuration again. A released version can receive bug-fix patches, so sending it back runs that version as currently patched. |
+| `object` | `response \| string \| null` | No | Object type identifier |
+| `output` | `object[] \| null` | No | Array of output items (messages, search results, tool calls) |
+| `status` | `completed \| failed \| incomplete \| in_progress \| queued \| cancelled \| string \| null` | No | Status of the response |
+| `usage` | `object \| null` | No | Token usage and cost information |
+| `background` | `boolean \| null` | No | The `background` value from the request. `false` when the request does not set it. |
+| `completed_at` | `number \| null \| null` | No | Unix timestamp. For a completed response, the value is equal to `created_at`. The value is `null` when the `status` is `queued`, `in_progress`, `incomplete`, or `cancelled`. |
+| `frequency_penalty` | `number \| null` | No | The API returns `0`. |
+| `instructions` | `string \| null \| null` | No | The `instructions` value from the request, or `null`. |
+| `max_output_tokens` | `number \| null \| null` | No | The `max_output_tokens` value from the request, or `null`. |
+| `metadata` | `object \| null` | No | The `metadata` object from the request. An empty object when the request does not set it. |
+| `presence_penalty` | `number \| null` | No | The API returns `0`. |
+| `prompt_cache_options` | `object \| null` | No | An object with the `mode` value from `prompt_cache_options` in the request. The response does not return `ttl`. Present only when the request sets `prompt_cache_options.mode`. |
+| `reasoning` | `object \| null` | No | Has the `effort` value from `reasoning` in the request. The value is `null` when the request does not have `reasoning`. |
+| `safety_identifier` | `string \| null \| null` | No | The `safety_identifier` value from the request, or `null`. |
+| `service_tier` | `string \| null` | No | The service tier of the response. See [Service tiers](https://docs.perplexity.ai/docs/agent-api/models#service-tiers). |
+| `store` | `boolean \| null` | No | The `store` setting applied to this response. |
+| `temperature` | `number \| null` | No | The `temperature` value from the request. `1` when the request does not set it. |
+| `tools` | `object[] \| null` | No | The tools that the model can use for this response. |
+| `top_p` | `number \| null` | No | The `top_p` value from the request. `1` when the request does not set it. |
+| `truncation` | `string \| null` | No | The `truncation` value from the request, or an empty string if you omitted it or sent `null`. |
+| `user` | `string \| null \| null` | No | The `user` value from the request, or `null`. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+  reason?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+    content?: (any | null)[] | null,
+    id?: string | null,
+    role?: assistant | string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    type?: message | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: search_results | string | null
+  } | {
+    error?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    type?: image_search_results | string | null
+  } | {
+    contents?: (any | null)[] | null,
+    type?: fetch_url_results | string | null
+  } | {
+    categories?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    tickers?: (string | null)[] | null,
+    type?: finance_results | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: people_search_results | string | null
+  } | {
+    arguments?: string | null,
+    call_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    thought_signature?: string | null,
+    type?: function_call | string | null,
+    caller?: any | null
+  } | {
+    type?: sandbox_results | string | null,
+    code?: string | null,
+    stdout?: string | null,
+    stderr?: string | null,
+    exit_code?: number | null,
+    duration_ms?: number | null,
+    status?: completed | timed_out | failed | string | null
+  } | {
+    type?: sandbox_write_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    size_bytes?: number | null,
+    error?: string | null
+  } | {
+    type?: sandbox_read_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    content?: string | null,
+    start_line?: number | null,
+    total_lines?: number | null,
+    error?: string | null
+  } | {
+    type?: share_file | string | null,
+    call_id?: string | null,
+    file_id?: string | null,
+    filename?: string | null,
+    size_bytes?: number | null,
+    url?: string | null,
+    error?: string | null
+  } | {
+    type?: skill_loaded | string | null,
+    name?: string | null
+  } | {
+    type?: mcp_list_tools | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    tools?: (any | null)[] | null,
+    error?: string | null
+  } | {
+    type?: mcp_call | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    output?: string | null,
+    error?: string | null | null,
+    approval_request_id?: string | null | null
+  } | {
+    type?: mcp_approval_request | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    thought_signature?: string | null
+  } | {
+    type?: tool_search_output | string | null,
+    id?: string | null,
+    call_id?: string | null | null,
+    execution?: string | null,
+    arguments?: string | null,
+    tools?: (any | null)[] | null,
+    status?: string | null
+  } | {
+    call_id?: string | null,
+    code?: string | null,
+    fingerprint?: string | null,
+    id?: string | null,
+    type?: program | string | null
+  } | {
+    call_id?: string | null,
+    id?: string | null,
+    result?: string | null,
+    status?: completed | incomplete | string | null,
+    type?: program_output | string | null
+  } | {
+    type?: file_search_call | string | null,
+    id?: string | null,
+    status?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null | null,
+    filters?: {
+    } | null,
+    errors?: (any | null)[] | null,
+    action?: string | null,
+    arguments?: string | null,
+    answers?: (any | null)[] | null,
+    error?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost?: {
+    cache_creation_cost?: number | null,
+    cache_read_cost?: number | null,
+    currency?: USD | string | null,
+    input_cost?: number | null,
+    output_cost?: number | null,
+    tool_calls_cost?: number | null,
+    tool_calls_cost_details?: {
+    } | null,
+    total_cost?: number | null
+  } | null,
+  input_tokens?: number | null,
+  input_tokens_details?: {
+    cache_creation_input_tokens?: number | null,
+    cache_read_input_tokens?: number | null
+  } | null,
+  output_tokens?: number | null,
+  tool_calls_details?: {
+  } | null,
+  total_tokens?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="prompt_cache_options full type">
+
+```text
+{
+  mode?: implicit | explicit | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLiveView
+
+`agent.createLiveView`
+
+Make a link that shows the browser of a running agent live. Anyone with the link can watch, without signing in, for one hour. Each call makes a new link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.perplexityai.api.agent.createLiveView({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Response id (`resp_<...>`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The link to the viewer page. The text after `#` is a token for this response. |
+| `expires_at` | `number \| null` | No | The time when the link expires, in Unix seconds. This time is one hour after the request for the link. |
+
+
+
+---
+
+## downloadFile
+
+`agent.downloadFile`
+
+Download a file an agent run shared (file_id from agent.listFiles).
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.agent.downloadFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Response id (`resp_<...>`) |
+| `file_id` | `string` | Yes | File id from the file list endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`agent.get`
+
+Get the whole record of an agent run by id: every search result with its text, each tool call and the answer. Often over 100,000 characters, so to read an answer use agent.getAnswer. Runs made with store false can't be read.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.agent.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Response id (`resp_<...>`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| null` | No | Unix timestamp when the response was created |
+| `error` | `object \| null` | No | Error details if the response failed |
+| `id` | `string \| null` | No | Unique identifier for the response |
+| `incomplete_details` | `object \| null` | No | Details about why the response stopped before it was complete. Set when `status` is `incomplete` or `cancelled`. `null` when `status` is `in_progress` or `completed`. |
+| `model` | `string \| null` | No | Model used for generation |
+| `effort` | `string \| null` | No | Effort and version that ran this response, as `name@<version>` (e.g., "fast@2026-09-29.0"). Present only when the request used an effort level. Streams resumed with `starting_after` omit it. For an alias, this is the effort and version that the alias selects. Send a value with a version as the request `effort` to run that configuration again. A released version can receive bug-fix patches, so sending it back runs that version as currently patched. |
+| `object` | `response \| string \| null` | No | Object type identifier |
+| `output` | `object[] \| null` | No | Array of output items (messages, search results, tool calls) |
+| `status` | `completed \| failed \| incomplete \| in_progress \| queued \| cancelled \| string \| null` | No | Status of the response |
+| `usage` | `object \| null` | No | Token usage and cost information |
+| `background` | `boolean \| null` | No | The `background` value from the request. `false` when the request does not set it. |
+| `completed_at` | `number \| null \| null` | No | Unix timestamp. For a completed response, the value is equal to `created_at`. The value is `null` when the `status` is `queued`, `in_progress`, `incomplete`, or `cancelled`. |
+| `frequency_penalty` | `number \| null` | No | The API returns `0`. |
+| `instructions` | `string \| null \| null` | No | The `instructions` value from the request, or `null`. |
+| `max_output_tokens` | `number \| null \| null` | No | The `max_output_tokens` value from the request, or `null`. |
+| `metadata` | `object \| null` | No | The `metadata` object from the request. An empty object when the request does not set it. |
+| `presence_penalty` | `number \| null` | No | The API returns `0`. |
+| `prompt_cache_options` | `object \| null` | No | An object with the `mode` value from `prompt_cache_options` in the request. The response does not return `ttl`. Present only when the request sets `prompt_cache_options.mode`. |
+| `reasoning` | `object \| null` | No | Has the `effort` value from `reasoning` in the request. The value is `null` when the request does not have `reasoning`. |
+| `safety_identifier` | `string \| null \| null` | No | The `safety_identifier` value from the request, or `null`. |
+| `service_tier` | `string \| null` | No | The service tier of the response. See [Service tiers](https://docs.perplexity.ai/docs/agent-api/models#service-tiers). |
+| `store` | `boolean \| null` | No | The `store` setting applied to this response. |
+| `temperature` | `number \| null` | No | The `temperature` value from the request. `1` when the request does not set it. |
+| `tools` | `object[] \| null` | No | The tools that the model can use for this response. |
+| `top_p` | `number \| null` | No | The `top_p` value from the request. `1` when the request does not set it. |
+| `truncation` | `string \| null` | No | The `truncation` value from the request, or an empty string if you omitted it or sent `null`. |
+| `user` | `string \| null \| null` | No | The `user` value from the request, or `null`. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+  reason?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+    content?: (any | null)[] | null,
+    id?: string | null,
+    role?: assistant | string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    type?: message | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: search_results | string | null
+  } | {
+    error?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    type?: image_search_results | string | null
+  } | {
+    contents?: (any | null)[] | null,
+    type?: fetch_url_results | string | null
+  } | {
+    categories?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    tickers?: (string | null)[] | null,
+    type?: finance_results | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: people_search_results | string | null
+  } | {
+    arguments?: string | null,
+    call_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    thought_signature?: string | null,
+    type?: function_call | string | null,
+    caller?: any | null
+  } | {
+    type?: sandbox_results | string | null,
+    code?: string | null,
+    stdout?: string | null,
+    stderr?: string | null,
+    exit_code?: number | null,
+    duration_ms?: number | null,
+    status?: completed | timed_out | failed | string | null
+  } | {
+    type?: sandbox_write_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    size_bytes?: number | null,
+    error?: string | null
+  } | {
+    type?: sandbox_read_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    content?: string | null,
+    start_line?: number | null,
+    total_lines?: number | null,
+    error?: string | null
+  } | {
+    type?: share_file | string | null,
+    call_id?: string | null,
+    file_id?: string | null,
+    filename?: string | null,
+    size_bytes?: number | null,
+    url?: string | null,
+    error?: string | null
+  } | {
+    type?: skill_loaded | string | null,
+    name?: string | null
+  } | {
+    type?: mcp_list_tools | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    tools?: (any | null)[] | null,
+    error?: string | null
+  } | {
+    type?: mcp_call | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    output?: string | null,
+    error?: string | null | null,
+    approval_request_id?: string | null | null
+  } | {
+    type?: mcp_approval_request | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    thought_signature?: string | null
+  } | {
+    type?: tool_search_output | string | null,
+    id?: string | null,
+    call_id?: string | null | null,
+    execution?: string | null,
+    arguments?: string | null,
+    tools?: (any | null)[] | null,
+    status?: string | null
+  } | {
+    call_id?: string | null,
+    code?: string | null,
+    fingerprint?: string | null,
+    id?: string | null,
+    type?: program | string | null
+  } | {
+    call_id?: string | null,
+    id?: string | null,
+    result?: string | null,
+    status?: completed | incomplete | string | null,
+    type?: program_output | string | null
+  } | {
+    type?: file_search_call | string | null,
+    id?: string | null,
+    status?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null | null,
+    filters?: {
+    } | null,
+    errors?: (any | null)[] | null,
+    action?: string | null,
+    arguments?: string | null,
+    answers?: (any | null)[] | null,
+    error?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost?: {
+    cache_creation_cost?: number | null,
+    cache_read_cost?: number | null,
+    currency?: USD | string | null,
+    input_cost?: number | null,
+    output_cost?: number | null,
+    tool_calls_cost?: number | null,
+    tool_calls_cost_details?: {
+    } | null,
+    total_cost?: number | null
+  } | null,
+  input_tokens?: number | null,
+  input_tokens_details?: {
+    cache_creation_input_tokens?: number | null,
+    cache_read_input_tokens?: number | null
+  } | null,
+  output_tokens?: number | null,
+  tool_calls_details?: {
+  } | null,
+  total_tokens?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="prompt_cache_options full type">
+
+```text
+{
+  mode?: implicit | explicit | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnswer
+
+`agent.getAnswer`
+
+Read the answer or report of an agent run by id: its status, the text, the pages it cites and what it cost. answer is null while it is queued or in_progress: ask again later. agent.get has the whole record.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.agent.getAnswer({ id: 'resp_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Response id (`resp_<...>`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | For agent.getAnswer, agent.get and previous_response_id. |
+| `status` | `completed \| failed \| incomplete \| in_progress \| queued \| cancelled \| string \| null` | No | Status of a response or output item |
+| `answer` | `string \| null \| null` | No | The text, or JSON text when response_format asked for it. [web:3] cites the source with id web:3, and so does [3] with effort fast. null while it is still running, or when it wrote nothing. Cut short when status is incomplete. |
+| `sources` | `object[] \| null` | No | The pages the answer cites, or the first 50 found when it cites none. |
+| `sources_found` | `number \| null` | No | How many pages the search found. agent.get has all of them, with their text. |
+| `calls` | `object[] \| null` | No | Calls to your own functions, or MCP approvals, that the run stopped for. |
+| `model` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | Token usage and cost information for a Responses API request |
+| `error` | `object \| null` | No | Error information returned when a request fails |
+| `incomplete_details` | `object \| null` | No | Details about why a response stopped before it was complete. |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    url?: string | null,
+    date?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="calls full type">
+
+```text
+(
+  {
+    content?: (any | null)[] | null,
+    id?: string | null,
+    role?: assistant | string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    type?: message | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: search_results | string | null
+  } | {
+    error?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    type?: image_search_results | string | null
+  } | {
+    contents?: (any | null)[] | null,
+    type?: fetch_url_results | string | null
+  } | {
+    categories?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    tickers?: (string | null)[] | null,
+    type?: finance_results | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: people_search_results | string | null
+  } | {
+    arguments?: string | null,
+    call_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    thought_signature?: string | null,
+    type?: function_call | string | null,
+    caller?: any | null
+  } | {
+    type?: sandbox_results | string | null,
+    code?: string | null,
+    stdout?: string | null,
+    stderr?: string | null,
+    exit_code?: number | null,
+    duration_ms?: number | null,
+    status?: completed | timed_out | failed | string | null
+  } | {
+    type?: sandbox_write_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    size_bytes?: number | null,
+    error?: string | null
+  } | {
+    type?: sandbox_read_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    content?: string | null,
+    start_line?: number | null,
+    total_lines?: number | null,
+    error?: string | null
+  } | {
+    type?: share_file | string | null,
+    call_id?: string | null,
+    file_id?: string | null,
+    filename?: string | null,
+    size_bytes?: number | null,
+    url?: string | null,
+    error?: string | null
+  } | {
+    type?: skill_loaded | string | null,
+    name?: string | null
+  } | {
+    type?: mcp_list_tools | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    tools?: (any | null)[] | null,
+    error?: string | null
+  } | {
+    type?: mcp_call | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    output?: string | null,
+    error?: string | null | null,
+    approval_request_id?: string | null | null
+  } | {
+    type?: mcp_approval_request | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    thought_signature?: string | null
+  } | {
+    type?: tool_search_output | string | null,
+    id?: string | null,
+    call_id?: string | null | null,
+    execution?: string | null,
+    arguments?: string | null,
+    tools?: (any | null)[] | null,
+    status?: string | null
+  } | {
+    call_id?: string | null,
+    code?: string | null,
+    fingerprint?: string | null,
+    id?: string | null,
+    type?: program | string | null
+  } | {
+    call_id?: string | null,
+    id?: string | null,
+    result?: string | null,
+    status?: completed | incomplete | string | null,
+    type?: program_output | string | null
+  } | {
+    type?: file_search_call | string | null,
+    id?: string | null,
+    status?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null | null,
+    filters?: {
+    } | null,
+    errors?: (any | null)[] | null,
+    action?: string | null,
+    arguments?: string | null,
+    answers?: (any | null)[] | null,
+    error?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost?: {
+    cache_creation_cost?: number | null,
+    cache_read_cost?: number | null,
+    currency?: USD | string | null,
+    input_cost?: number | null,
+    output_cost?: number | null,
+    tool_calls_cost?: number | null,
+    tool_calls_cost_details?: {
+    } | null,
+    total_cost?: number | null
+  } | null,
+  input_tokens?: number | null,
+  input_tokens_details?: {
+    cache_creation_input_tokens?: number | null,
+    cache_read_input_tokens?: number | null
+  } | null,
+  output_tokens?: number | null,
+  tool_calls_details?: {
+  } | null,
+  total_tokens?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChild
+
+`agent.getChild`
+
+Get one child agent of a multi-agent run: its status and output.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.agent.getChild({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Parent response id (`resp_<...>`) |
+| `agent` | `string` | Yes | Child agent id (`sub_<...>`) from the `response.agent.spawned` event, or the `response_id` of one follow-up assignment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| null` | No | Unix timestamp when the response was created |
+| `error` | `object \| null` | No | Error details if the response failed |
+| `id` | `string \| null` | No | Unique identifier for the response |
+| `incomplete_details` | `object \| null` | No | Details about why the response stopped before it was complete. Set when `status` is `incomplete` or `cancelled`. `null` when `status` is `in_progress` or `completed`. |
+| `model` | `string \| null` | No | Model used for generation |
+| `effort` | `string \| null` | No | Effort and version that ran this response, as `name@<version>` (e.g., "fast@2026-09-29.0"). Present only when the request used an effort level. Streams resumed with `starting_after` omit it. For an alias, this is the effort and version that the alias selects. Send a value with a version as the request `effort` to run that configuration again. A released version can receive bug-fix patches, so sending it back runs that version as currently patched. |
+| `object` | `response \| string \| null` | No | Object type identifier |
+| `output` | `object[] \| null` | No | Array of output items (messages, search results, tool calls) |
+| `status` | `completed \| failed \| incomplete \| in_progress \| queued \| cancelled \| string \| null` | No | Status of the response |
+| `usage` | `object \| null` | No | Token usage and cost information |
+| `background` | `boolean \| null` | No | The `background` value from the request. `false` when the request does not set it. |
+| `completed_at` | `number \| null \| null` | No | Unix timestamp. For a completed response, the value is equal to `created_at`. The value is `null` when the `status` is `queued`, `in_progress`, `incomplete`, or `cancelled`. |
+| `frequency_penalty` | `number \| null` | No | The API returns `0`. |
+| `instructions` | `string \| null \| null` | No | The `instructions` value from the request, or `null`. |
+| `max_output_tokens` | `number \| null \| null` | No | The `max_output_tokens` value from the request, or `null`. |
+| `metadata` | `object \| null` | No | The `metadata` object from the request. An empty object when the request does not set it. |
+| `presence_penalty` | `number \| null` | No | The API returns `0`. |
+| `prompt_cache_options` | `object \| null` | No | An object with the `mode` value from `prompt_cache_options` in the request. The response does not return `ttl`. Present only when the request sets `prompt_cache_options.mode`. |
+| `reasoning` | `object \| null` | No | Has the `effort` value from `reasoning` in the request. The value is `null` when the request does not have `reasoning`. |
+| `safety_identifier` | `string \| null \| null` | No | The `safety_identifier` value from the request, or `null`. |
+| `service_tier` | `string \| null` | No | The service tier of the response. See [Service tiers](https://docs.perplexity.ai/docs/agent-api/models#service-tiers). |
+| `store` | `boolean \| null` | No | The `store` setting applied to this response. |
+| `temperature` | `number \| null` | No | The `temperature` value from the request. `1` when the request does not set it. |
+| `tools` | `object[] \| null` | No | The tools that the model can use for this response. |
+| `top_p` | `number \| null` | No | The `top_p` value from the request. `1` when the request does not set it. |
+| `truncation` | `string \| null` | No | The `truncation` value from the request, or an empty string if you omitted it or sent `null`. |
+| `user` | `string \| null \| null` | No | The `user` value from the request, or `null`. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+  reason?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+    content?: (any | null)[] | null,
+    id?: string | null,
+    role?: assistant | string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    type?: message | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: search_results | string | null
+  } | {
+    error?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    type?: image_search_results | string | null
+  } | {
+    contents?: (any | null)[] | null,
+    type?: fetch_url_results | string | null
+  } | {
+    categories?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    tickers?: (string | null)[] | null,
+    type?: finance_results | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: people_search_results | string | null
+  } | {
+    arguments?: string | null,
+    call_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    thought_signature?: string | null,
+    type?: function_call | string | null,
+    caller?: any | null
+  } | {
+    type?: sandbox_results | string | null,
+    code?: string | null,
+    stdout?: string | null,
+    stderr?: string | null,
+    exit_code?: number | null,
+    duration_ms?: number | null,
+    status?: completed | timed_out | failed | string | null
+  } | {
+    type?: sandbox_write_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    size_bytes?: number | null,
+    error?: string | null
+  } | {
+    type?: sandbox_read_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    content?: string | null,
+    start_line?: number | null,
+    total_lines?: number | null,
+    error?: string | null
+  } | {
+    type?: share_file | string | null,
+    call_id?: string | null,
+    file_id?: string | null,
+    filename?: string | null,
+    size_bytes?: number | null,
+    url?: string | null,
+    error?: string | null
+  } | {
+    type?: skill_loaded | string | null,
+    name?: string | null
+  } | {
+    type?: mcp_list_tools | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    tools?: (any | null)[] | null,
+    error?: string | null
+  } | {
+    type?: mcp_call | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    output?: string | null,
+    error?: string | null | null,
+    approval_request_id?: string | null | null
+  } | {
+    type?: mcp_approval_request | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    thought_signature?: string | null
+  } | {
+    type?: tool_search_output | string | null,
+    id?: string | null,
+    call_id?: string | null | null,
+    execution?: string | null,
+    arguments?: string | null,
+    tools?: (any | null)[] | null,
+    status?: string | null
+  } | {
+    call_id?: string | null,
+    code?: string | null,
+    fingerprint?: string | null,
+    id?: string | null,
+    type?: program | string | null
+  } | {
+    call_id?: string | null,
+    id?: string | null,
+    result?: string | null,
+    status?: completed | incomplete | string | null,
+    type?: program_output | string | null
+  } | {
+    type?: file_search_call | string | null,
+    id?: string | null,
+    status?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null | null,
+    filters?: {
+    } | null,
+    errors?: (any | null)[] | null,
+    action?: string | null,
+    arguments?: string | null,
+    answers?: (any | null)[] | null,
+    error?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost?: {
+    cache_creation_cost?: number | null,
+    cache_read_cost?: number | null,
+    currency?: USD | string | null,
+    input_cost?: number | null,
+    output_cost?: number | null,
+    tool_calls_cost?: number | null,
+    tool_calls_cost_details?: {
+    } | null,
+    total_cost?: number | null
+  } | null,
+  input_tokens?: number | null,
+  input_tokens_details?: {
+    cache_creation_input_tokens?: number | null,
+    cache_read_input_tokens?: number | null
+  } | null,
+  output_tokens?: number | null,
+  tool_calls_details?: {
+  } | null,
+  total_tokens?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="prompt_cache_options full type">
+
+```text
+{
+  mode?: implicit | explicit | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`agent.listFiles`
+
+List the files an agent run made in its sandbox and shared.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.agent.listFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Response id (`resp_<...>`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `list`. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    object?: string | null,
+    filename?: string | null,
+    bytes?: number | null,
+    created_at?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## research
+
+`agent.research`
+
+Do deep research on a question: many searches, reading the pages, then a report with sources. It takes one to several minutes, so it comes back at once as a job: wait for the job, or read agent.getAnswer again while status is queued or in_progress. Don't start it twice. It searches and reads the web and can't act on it. A report usually costs 2 to 30 cents, more with a large model or more steps.
+
+**Risk:** `write`
+
+```ts
+await corsair.perplexityai.api.agent.research({ input: 'Compare the five most used vector databases: speed, price and limits.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string \| object[]` | Yes | The question: a text, or a list of messages (and results of your own functions). |
+| `instructions` | `string` | No | System instructions for the model |
+| `effort` | `string` | No | medium (the default when model is not given) or low. high, xhigh and ultra can act on websites, so they are in agent.create. |
+| `model` | `string` | No | Model ID in provider/model format (e.g., "openai/gpt-5.6-terra", "anthropic/claude-sonnet-5-5"). If models is also provided, models takes precedence. Required if neither models nor effort is provided. |
+| `tools` | `object[]` | No | Where to look: web_search (with filters for domains and dates), fetch_url, finance_search, people_search or file_search. The web and its pages when left out. |
+| `max_steps` | `number` | No | How many rounds of searching and reading it may do: 30 when left out. More is deeper, slower and costs more. |
+| `response_format` | `object` | No | Specifies the desired output format for the model response |
+| `previous_response_id` | `string` | No | OpenAI-compatible previous response id for multi-turn response chains. When set, the new response continues from the completed prior response's saved state. The prior response must belong to the same account and have completed. |
+| `max_output_tokens` | `number` | No | Optional total output-token budget across the run, including for Anthropic models. When neither the request nor its effort level or saved profile supplies a budget, each generation can produce up to 128,000 output tokens, capped by the model's supported limit. |
+| `reasoning` | `object` | No | — |
+| `language_preference` | `string` | No | ISO 639-1 language code for response language |
+| `metadata` | `object` | No | Key-value pairs to attach to the request. You can send a maximum of 16 pairs. A key has a maximum of 64 characters. A value is a string with a maximum of 512 characters. The response returns the same pairs in `metadata`. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | (
+  {
+    content: string | {
+      image_url?: string,
+      text?: string,
+      prompt_cache_breakpoint?: {
+        mode: explicit
+      },
+      type: input_text | input_image | input_file,
+      filename?: string,
+      file_data?: string,
+      file_url?: string
+    }[],
+    role: user | assistant | system | developer,
+    type: message
+  } | {
+    arguments: string,
+    call_id: string,
+    name: string,
+    thought_signature?: string,
+    type: function_call,
+    caller?: {
+      caller_id: string,
+      type: program
+    }
+  } | {
+    id?: string | null,
+    call_id: string,
+    name?: string,
+    output: string | (
+      {
+        text: string,
+        type: input_text
+      } | {
+        detail?: low | high | auto | null,
+        image_url: string,
+        type: input_image
+      }
+    )[],
+    status?: in_progress | completed | incomplete | null,
+    thought_signature?: string,
+    type: function_call_output,
+    caller?: {
+      caller_id: string,
+      type: program
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    filters?: {
+      search_domain_filter?: string[],
+      last_updated_after_filter?: string,
+      last_updated_before_filter?: string,
+      search_after_date_filter?: string,
+      search_before_date_filter?: string,
+      search_recency_filter?: hour | day | week | month | year,
+      snapshot_as_of?: string
+    },
+    search_type?: web | fast,
+    max_results?: number,
+    max_tokens?: number,
+    max_tokens_per_page?: number,
+    type: web_search,
+    user_location?: {
+      city?: string,
+      country?: string,
+      latitude?: number,
+      longitude?: number,
+      region?: string
+    },
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    type: finance_search,
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    type: people_search,
+    max_tokens?: number,
+    max_tokens_per_page?: number,
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    max_urls?: number,
+    type: fetch_url,
+    filters?: {
+      snapshot_as_of?: string
+    },
+    allowed_callers?: (direct | programmatic)[]
+  } | {
+    allowed_callers?: (direct | programmatic)[],
+    type: file_search,
+    namespaces?: (string | {
+      namespace: string,
+      permission?: read
+    })[],
+    vector_store_ids?: string[],
+    max_num_results?: number,
+    filters?: {
+    },
+    ranking_options?: {
+      ranker?: string,
+      score_threshold?: number,
+      hybrid_search?: {
+        dense_weight?: number,
+        lexical_weight?: number,
+        embedding_weight?: number,
+        text_weight?: number
+      }
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  json_schema?: {
+    description?: string,
+    name?: string,
+    schema: {
+    },
+    strict?: boolean
+  },
+  type: json_schema
+}
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: none | minimal | low | medium | high | xhigh | max
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | For agent.getAnswer, agent.get and previous_response_id. |
+| `status` | `completed \| failed \| incomplete \| in_progress \| queued \| cancelled \| string \| null` | No | Status of a response or output item |
+| `answer` | `string \| null \| null` | No | The text, or JSON text when response_format asked for it. [web:3] cites the source with id web:3, and so does [3] with effort fast. null while it is still running, or when it wrote nothing. Cut short when status is incomplete. |
+| `sources` | `object[] \| null` | No | The pages the answer cites, or the first 50 found when it cites none. |
+| `sources_found` | `number \| null` | No | How many pages the search found. agent.get has all of them, with their text. |
+| `calls` | `object[] \| null` | No | Calls to your own functions, or MCP approvals, that the run stopped for. |
+| `model` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | Token usage and cost information for a Responses API request |
+| `error` | `object \| null` | No | Error information returned when a request fails |
+| `incomplete_details` | `object \| null` | No | Details about why a response stopped before it was complete. |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+(
+  {
+    id?: string | null,
+    title?: string | null,
+    url?: string | null,
+    date?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="calls full type">
+
+```text
+(
+  {
+    content?: (any | null)[] | null,
+    id?: string | null,
+    role?: assistant | string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    type?: message | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: search_results | string | null
+  } | {
+    error?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    type?: image_search_results | string | null
+  } | {
+    contents?: (any | null)[] | null,
+    type?: fetch_url_results | string | null
+  } | {
+    categories?: (string | null)[] | null,
+    results?: (any | null)[] | null,
+    tickers?: (string | null)[] | null,
+    type?: finance_results | string | null
+  } | {
+    queries?: (string | null)[] | null | null,
+    results?: (any | null)[] | null | null,
+    type?: people_search_results | string | null
+  } | {
+    arguments?: string | null,
+    call_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null,
+    thought_signature?: string | null,
+    type?: function_call | string | null,
+    caller?: any | null
+  } | {
+    type?: sandbox_results | string | null,
+    code?: string | null,
+    stdout?: string | null,
+    stderr?: string | null,
+    exit_code?: number | null,
+    duration_ms?: number | null,
+    status?: completed | timed_out | failed | string | null
+  } | {
+    type?: sandbox_write_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    size_bytes?: number | null,
+    error?: string | null
+  } | {
+    type?: sandbox_read_file | string | null,
+    call_id?: string | null,
+    file_path?: string | null,
+    content?: string | null,
+    start_line?: number | null,
+    total_lines?: number | null,
+    error?: string | null
+  } | {
+    type?: share_file | string | null,
+    call_id?: string | null,
+    file_id?: string | null,
+    filename?: string | null,
+    size_bytes?: number | null,
+    url?: string | null,
+    error?: string | null
+  } | {
+    type?: skill_loaded | string | null,
+    name?: string | null
+  } | {
+    type?: mcp_list_tools | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    tools?: (any | null)[] | null,
+    error?: string | null
+  } | {
+    type?: mcp_call | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    output?: string | null,
+    error?: string | null | null,
+    approval_request_id?: string | null | null
+  } | {
+    type?: mcp_approval_request | string | null,
+    id?: string | null,
+    server_label?: string | null,
+    connector_id?: string | null,
+    name?: string | null,
+    arguments?: string | null,
+    thought_signature?: string | null
+  } | {
+    type?: tool_search_output | string | null,
+    id?: string | null,
+    call_id?: string | null | null,
+    execution?: string | null,
+    arguments?: string | null,
+    tools?: (any | null)[] | null,
+    status?: string | null
+  } | {
+    call_id?: string | null,
+    code?: string | null,
+    fingerprint?: string | null,
+    id?: string | null,
+    type?: program | string | null
+  } | {
+    call_id?: string | null,
+    id?: string | null,
+    result?: string | null,
+    status?: completed | incomplete | string | null,
+    type?: program_output | string | null
+  } | {
+    type?: file_search_call | string | null,
+    id?: string | null,
+    status?: string | null,
+    queries?: (string | null)[] | null,
+    results?: (any | null)[] | null | null,
+    filters?: {
+    } | null,
+    errors?: (any | null)[] | null,
+    action?: string | null,
+    arguments?: string | null,
+    answers?: (any | null)[] | null,
+    error?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost?: {
+    cache_creation_cost?: number | null,
+    cache_read_cost?: number | null,
+    currency?: USD | string | null,
+    input_cost?: number | null,
+    output_cost?: number | null,
+    tool_calls_cost?: number | null,
+    tool_calls_cost_details?: {
+    } | null,
+    total_cost?: number | null
+  } | null,
+  input_tokens?: number | null,
+  input_tokens_details?: {
+    cache_creation_input_tokens?: number | null,
+    cache_read_input_tokens?: number | null
+  } | null,
+  output_tokens?: number | null,
+  tool_calls_details?: {
+  } | null,
+  total_tokens?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

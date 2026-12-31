@@ -1,0 +1,147 @@
+---
+title: "Qonto API: Payees"
+sidebarTitle: "Payees"
+description: "Qonto API reference for Payees: 2 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## verify
+
+`payees.verify`
+
+Check whether a name belongs to an IBAN, before a transfer. The reply has the proof_token that sepaTransfers.create needs, valid for 23 hours, also when the name does not match. When the bank of the payee does not answer, the match_result is NAME_NOT_CHECKED: the token works, but nobody checked the name. Qonto limits checks without a transfer after them.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.payees.verify({
+	body: { iban: 'FR7616958000014849440866435', beneficiary_name: 'Default Match Person' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  iban: string,
+  beneficiary_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `match_result` | `string \| null` | No | — |
+| `matched_name` | `string \| null` | No | — |
+| `proof_token` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="proof_token full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyMany
+
+`payees.verifyMany`
+
+Check up to 400 names and IBANs before a bulk transfer. The proof_token works only for exactly these IBANs. Read the result of each one: with an error_code the name was not checked.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.payees.verifyMany({
+	body: {
+		requests: [{ id: 'req_001', beneficiary_name: 'John Doe', iban: 'FR1420041010050500013M02606' }, { id: 'req_002', beneficiary_name: 'Jane Smith', iban: 'GB82WEST12345698765432' }, { id: 'req_003', beneficiary_name: 'ACME Corp', iban: 'DE89370400440532013000' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requests: {
+    id: number | string,
+    beneficiary_name: string,
+    iban: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proof_token` | `object \| null` | No | — |
+| `requests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proof_token full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```text
+{
+  id?: number | string | null,
+  beneficiary_name?: string | null,
+  iban?: string | null,
+  response?: {
+    match_result?: string | null,
+    matched_name?: string | null
+  } | null,
+  error?: {
+    code?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

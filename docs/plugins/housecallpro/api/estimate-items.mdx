@@ -1,13 +1,92 @@
 ---
 title: "Housecall Pro API: Estimate Items"
 sidebarTitle: "Estimate Items"
-description: "Housecall Pro API reference for Estimate Items: 1 `housecallpro.api.*` operation with input and output types."
+description: "Housecall Pro API reference for Estimate Items: 2 `housecallpro.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Housecall Pro API reference](/plugins/housecallpro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## bulkUpdate
+
+`estimateItems.bulkUpdate`
+
+Change the line items of an estimate option. A line item without an ID is added as new. Send every line item to keep: the docs do not say what happens to the ones left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.estimateItems.bulkUpdate({
+	estimate_id: 'ref_123',
+	option_id: 'ref_123',
+	body: {
+		line_items: [{
+			id: 'item_1',
+			name: '200 amp panel',
+			quantity: 1,
+			unit_price: 260000,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | — |
+| `option_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  line_items: {
+    name: string,
+    description?: string,
+    quantity?: number,
+    unit_price?: number,
+    unit_cost?: number,
+    taxable?: boolean,
+    id?: string,
+    kind?: materials | labor | fixed gratuity | fixed discount | percent discount,
+    service_item_id?: string,
+    service_item_type?: market_place | organizational | pricebook_material
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  quantity?: number | string | null,
+  unit_price?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## list
 
@@ -66,3 +145,4 @@ await corsair.housecallpro.api.estimateItems.list({
 
 
 ---
+

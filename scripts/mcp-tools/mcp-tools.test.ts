@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { compareTools } from './compare.ts';
 import { emitTools } from './emit.ts';
+import { fetchTools } from './fetch.ts';
 import { jsonSchemaToZod } from './json-schema-to-zod.ts';
 import type { Decisions, SavedList, SavedTool } from './plan.ts';
 import { operationName, planTools } from './plan.ts';
@@ -186,6 +187,7 @@ test('risk levels come from complete marks; the rest waits for a person', () => 
 			tool('half', { readOnlyHint: false }),
 			tool('both', { readOnlyHint: true, destructiveHint: true }),
 			tool('delete-all', READ),
+			tool('demo-delete-all', READ),
 			tool('send-email'),
 			tool('update-role'),
 			tool('add-note', undefined, { description: 'Notifies every follower.' }),
@@ -208,6 +210,7 @@ test('risk levels come from complete marks; the rest waits for a person', () => 
 			'half',
 			'both',
 			'delete-all',
+			'demo-delete-all',
 			'send-email',
 			'update-role',
 			'add-note',
@@ -311,6 +314,13 @@ test('an argument can be dropped from every tool, unless one needs it', () => {
 		planTools(tools, { dropArguments: { id: 'x', gone: 'x' } }).stale,
 		['dropArguments: get-x requires "id"', 'dropArguments: no argument "gone"'],
 	);
+	const { required, ...rest } = inputSchema;
+	const composed = list(
+		tool('get-x', READ, { inputSchema: { ...rest, allOf: [{ required }] } }),
+	);
+	assert.deepEqual(planTools(composed, { dropArguments: { id: 'x' } }).stale, [
+		'dropArguments: get-x requires "id"',
+	]);
 });
 
 test('a description names the operations, not the tools', () => {
@@ -353,7 +363,7 @@ test('compare tells what breaks a call from what does not', () => {
 		},
 	);
 	assert.deepEqual(
-		compareTools({ tools: [before, tool('b')] }, { tools: [after, tool('c')] }),
+		compareTools(list(before, tool('b')), { tools: [after, tool('c')] }),
 		[
 			{ tool: 'a', weight: 'breaking', what: 'argument n is gone' },
 			{ tool: 'a', weight: 'minor', what: 'new optional argument extra' },
@@ -368,7 +378,101 @@ test('compare tells what breaks a call from what does not', () => {
 			{ tool: 'c', weight: 'minor', what: 'new tool' },
 		],
 	);
-	assert.deepEqual(compareTools({ tools: [before] }, { tools: [before] }), []);
+	assert.deepEqual(compareTools(list(before), { tools: [before] }), []);
+});
+
+test('compare sees a tightened definition, a pattern called title, and new risk', () => {
+	const shaped = (inputSchema: object, description = 'Adds a note.') =>
+		tool('add-note', undefined, {
+			description,
+			inputSchema: { type: 'object', required: ['id'], ...inputSchema },
+		});
+	const changes = (before: SavedTool, after: SavedTool) =>
+		compareTools(list(before), { tools: [after] }).map(
+			(d) => `${d.weight}: ${d.what}`,
+		);
+	const id = { $ref: '#/$defs/ID' };
+	assert.deepEqual(
+		changes(
+			shaped({
+				properties: { id },
+				$defs: { ID: { type: 'string', maxLength: 10 } },
+			}),
+			shaped({
+				properties: { id, extra: { $ref: '#/$defs/New' } },
+				$defs: { ID: { type: 'string', maxLength: 2 }, New: {} },
+			}),
+		),
+		[
+			'minor: new optional argument extra',
+			'breaking: the definition ID changed',
+		],
+	);
+	const patterned = (type: string) =>
+		shaped({ properties: { id: {} }, patternProperties: { title: { type } } });
+	assert.deepEqual(changes(patterned('string'), patterned('number')), [
+		'breaking: a rule for the whole input changed',
+	]);
+	const plain = { properties: { id: {} } };
+	assert.deepEqual(
+		changes(shaped(plain), shaped(plain, 'Adds a note and notifies the team.')),
+		[
+			'breaking: its words or arguments say something else about its risk: settle it again',
+			'minor: the description changed',
+		],
+	);
+});
+
+test('two tools may not share a definition by the accident of its name', () => {
+	const using = (name: string, part: string, type: string) =>
+		tool(name, READ, {
+			inputSchema: {
+				type: 'object',
+				properties: { id: { $ref: `#/$defs/${part}` } },
+				$defs: { [part]: { type } },
+			},
+		});
+	const tools = list(
+		using('get-a', 'B', 'string'),
+		using('get', 'AB', 'number'),
+	);
+	const { code } = emitTools(tools, planTools(tools, {}), {});
+	assert.match(code, /const GetAB = z\.string\(\)/);
+	assert.match(code, /const GetAB2 = z\.number\(\)/);
+});
+
+test('text limits count characters as JSON Schema does', () => {
+	assert.equal(
+		zod({ type: 'string', minLength: 1, maxLength: 3, pattern: '^.*$' }).code,
+		`z.string().min(1).regex(new RegExp("^.*$", 'u')).refine((s) => [...s].length <= 3, "At most 3 characters").describe("At most 3 characters")`,
+	);
+});
+
+test('the saved list is read from the address typed, and the reply before the stream ends', async () => {
+	const real = globalThis.fetch;
+	const line = (id: number, result: object) =>
+		`event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id, result })}\n\n`;
+	globalThis.fetch = (async (_url: string, init: RequestInit) => {
+		const { id, method } = JSON.parse(String(init.body));
+		if (id === undefined) return new Response(null, { status: 202 });
+		const result = method === 'tools/list' ? { tools: [tool('get-x')] } : {};
+		// Never closed: the answer has to be enough.
+		return new Response(
+			new ReadableStream({
+				start: (c) => c.enqueue(new TextEncoder().encode(line(id, result))),
+			}),
+			{ headers: { 'content-type': 'text/event-stream' } },
+		);
+	}) as typeof fetch;
+	try {
+		const tools = await fetchTools('https://mcp.demo.test/mcp', 't');
+		assert.deepEqual(
+			tools.map((t) => t.name),
+			['get-x'],
+		);
+	} finally {
+		globalThis.fetch = real;
+	}
 });
 
 test("every plugin's mcp/tools.ts is what its list and decisions give", (t) => {

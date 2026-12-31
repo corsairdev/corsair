@@ -1,0 +1,421 @@
+{
+  "id": "netapi",
+  "displayName": "NetAPI",
+  "description": "Check domains, URLs and IPs against the NetAPI compromised feeds, read Top 1M ranks, and look up domain DNS and registration data or the domains on an IP.",
+  "npmPackageName": "@corsair-dev/netapi",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 4,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "key_help": {
+      "url": "https://netapi.com/dashboard/settings/",
+      "label": "Open your NetAPI settings",
+      "steps": "Sign in or create a free account, then copy the API token and paste it here."
+    },
+    "fields": {
+      "api_key": {
+        "label": "NetAPI token",
+        "needed_for": "domain and IP lookups and higher limits"
+      }
+    },
+    "without_key": "choice",
+    "needs_key": ["domains.lookup", "ips.lookup"],
+    "check": {
+      "op": "compromised.check",
+      "args": {
+        "value": "example.com"
+      },
+      "refused": {
+        "status": 403,
+        "says": "Incorrect token"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "netapi.api.compromised.check",
+      "shortPath": "compromised.check",
+      "description": "Check a domain, host, URL or IPv4 address against the NetAPI compromised domain and IP feeds. No key needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string",
+            "description": "A domain, host name, URL or IPv4 address. Parent domains of a host are tried too"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "listed_now",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "listed_ever",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "matched_value",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "block_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "threat_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrar",
+            "optional": true,
+            "type": "{ id: number, name: string, brand_name?: string | null, page?: string | null } | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ page: string, current: string, all_time: string } | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "netapi.api.domains.lookup",
+      "shortPath": "domains.lookup",
+      "description": "Look up DNS, hosting IP and network, registrar, registration and expiry dates, Top 1M rank and compromised status of a domain. Needs a NetAPI token (a free account gives 50 lookups a day).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "A registered domain such as example.com, without scheme, path or subdomain"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tld",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "found",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "dns",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "dns_provider",
+            "optional": true,
+            "type": "{ name: string, page?: string | null, domains?: number | null } | null"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ip_country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "network",
+            "optional": true,
+            "type": "{ asn: number, name?: string | null } | null"
+          },
+          {
+            "key": "ip_domains",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "registered_on",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_on",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrar",
+            "optional": true,
+            "type": "{ id: number, name: string, brand_name?: string | null, page?: string | null } | null"
+          },
+          {
+            "key": "whois_checked_on",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "in_compromised_feed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "top1m_rank",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "adult_list",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zone_page",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "netapi.api.domains.rank",
+      "shortPath": "domains.rank",
+      "description": "Read a domain's position in the NetAPI Top 1M and in its TLD. No key needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "A registered domain such as example.com. A leading www. is dropped, any other subdomain is looked up as it is and is usually not in the list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "in_top_1m",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "rank",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "snapshot_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tld",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rank_in_tld",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tld_sites_in_top_1m",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ top_1m: string, csv: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "netapi.api.ips.lookup",
+      "shortPath": "ips.lookup",
+      "description": "List the domains hosted on an IPv4 address (reverse IP) with registrar, dates, rank and compromised status, plus the network and /24. Needs a NetAPI token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string",
+            "description": "An IPv4 address"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Domains per page, 1 to 1000. Default 100"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of `limit` domains, from 1. Pages reach the first 1,000 domains of the address, or the first 100 on a free account, also when `total` is higher"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "found",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "network",
+            "optional": true,
+            "type": "{ asn: number, name?: string | null } | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subnet",
+            "optional": true,
+            "type": "{ network: string, domains?: number | null, domains_capped?: boolean | null, addresses?: number | null } | null"
+          },
+          {
+            "key": "domains",
+            "optional": false,
+            "type": "{ domain: string, hostname?: string | null, dns?: string[] | null, registrar?: string | null, registered_on?: string | null, expires_on?: string | null, top1m_rank?: number | null, in_compromised_feed?: boolean | null, last_checked_on?: string | null }[]"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

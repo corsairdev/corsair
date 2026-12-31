@@ -1,0 +1,360 @@
+---
+title: "Zilliz API: Partitions"
+sidebarTitle: "Partitions"
+description: "Zilliz API reference for Partitions: 7 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`partitions.create`
+
+Create a partition in a collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.zilliz.api.partitions.create({
+	body: { partitionName: 'january', collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  partitionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## exists
+
+`partitions.exists`
+
+Check whether a partition exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.partitions.exists({
+	body: { partitionName: 'january', collectionName: 'test_collection' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  partitionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  has?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`partitions.getStats`
+
+Count the rows of a partition.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.partitions.getStats({
+	body: { partitionName: 'january', collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  partitionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rowCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`partitions.list`
+
+List the partitions of a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.partitions.list({
+	body: { collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `(string \| null)[]` | Yes | — |
+
+
+
+---
+
+## load
+
+`partitions.load`
+
+Load partitions into memory so they can be searched.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.partitions.load({
+	body: {
+		collectionName: 'medium_articles',
+		partitionNames: ['partition_1', 'partition_2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  partitionNames: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## release
+
+`partitions.release`
+
+Take partitions out of memory. Searches on them fail until they are loaded.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.partitions.release({
+	body: {
+		partitionNames: ['_default', 'january'],
+		collectionName: 'quick_setup',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  partitionNames: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## remove
+
+`partitions.remove`
+
+Delete a partition with all its data. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.partitions.remove({
+	body: { partitionName: 'january', collectionName: 'quick_setup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dbName?: string,
+  collectionName: string,
+  partitionName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+

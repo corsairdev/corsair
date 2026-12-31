@@ -1,0 +1,339 @@
+---
+title: "Hasura API: Event Triggers"
+sidebarTitle: "Event Triggers"
+description: "Hasura API reference for Event Triggers: 7 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`eventTriggers.create`
+
+Has Hasura send every new, changed or deleted row of a table to an address, from now on. Only for Postgres databases.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.eventTriggers.create({
+	name: 'article_added',
+	table: { schema: 'shop', name: 'article' },
+	webhook: 'https://backend.example.org/article-added',
+	insert: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `name` | `string` | Yes | Name |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `webhook` | `string` | Yes | Address Hasura calls. An environment variable of Hasura can stand in it, such as &#123;&#123;BACKEND&#125;&#125;/hook |
+| `insert` | `boolean` | No | true for new rows |
+| `update` | `all \| string[]` | No | For changed rows: all, or the columns whose change counts |
+| `delete` | `boolean` | No | true for deleted rows |
+| `manual` | `boolean` | No | true allows eventTriggers.run |
+| `headers` | `object[]` | No | Headers Hasura sends along. A secret is best kept in an environment variable of Hasura and named in env |
+| `retries` | `number` | No | How often Hasura tries again when the address does not answer with success. Left out, 0 |
+| `timeoutSeconds` | `number` | No | Seconds Hasura waits for an answer. Left out, 60 |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value?: string,
+  env?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## delete
+
+`eventTriggers.delete`
+
+Deletes an event trigger. Changes no longer call its address, and what waits is not sent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.eventTriggers.delete({ name: 'article_added' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `name` | `string` | Yes | Name of the event trigger, from eventTriggers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## getEvent
+
+`eventTriggers.getEvent`
+
+Shows one event and every attempt to deliver it, with what the service answered. An answer can repeat a key, so it is there only when the call sent no header of its own and no key in its address. Otherwise response_length tells how long it was. more tells that 1,000 were read and there can be others.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.eventTriggers.getEvent({ eventId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `eventId` | `string` | Yes | Id of the event, from eventTriggers.listEvents |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+| `attempts` | `object[]` | Yes | — |
+| `more` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  created_at?: string | number | null,
+  delivered?: boolean | number | string | null,
+  error?: boolean | number | string | null,
+  tries?: number | string | null,
+  next_retry_at?: string | number | null,
+  operation?: string | number | null,
+  data?: JsonValue | null
+}
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: number | string | null,
+  created_at?: string | number | null,
+  response?: string | number | null,
+  response_length?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`eventTriggers.list`
+
+Lists the event triggers: which change in which table calls which service. Header values and the paths of addresses are left out, because they can hold keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.eventTriggers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventTriggers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventTriggers full type">
+
+```text
+{
+  name: string,
+  table: {
+    schema: string,
+    name: string
+  },
+  webhook?: string | number | null,
+  on: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`eventTriggers.listEvents`
+
+Lists what an event trigger sent or still has to send, newest first, with the rows in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.eventTriggers.listEvents({ name: 'article_added', status: 'pending', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `name` | `string` | Yes | Name of the event trigger, from eventTriggers.list |
+| `status` | `pending \| processed` | No | pending waits, processed was delivered or given up. error in the answer tells which |
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `offset` | `number` | No | How many records to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id: string,
+  created_at?: string | number | null,
+  delivered?: boolean | number | string | null,
+  error?: boolean | number | string | null,
+  tries?: number | string | null,
+  next_retry_at?: string | number | null,
+  operation?: string | number | null,
+  data?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redeliver
+
+`eventTriggers.redeliver`
+
+Sends an event to its address once more. The service may do its work a second time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.eventTriggers.redeliver({ eventId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `eventId` | `string` | Yes | Id of the event, from eventTriggers.listEvents |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queued` | `true` | Yes | — |
+
+
+
+---
+
+## run
+
+`eventTriggers.run`
+
+Calls the address of an event trigger with values you give, as if a row had come in. Only for one that was made with manual.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.eventTriggers.run({
+	name: 'article_added',
+	row: { id: 900001, title: 'Opening hours' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `name` | `string` | Yes | Name of the event trigger, from eventTriggers.list |
+| `row` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>>` | Yes | The row to send |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+

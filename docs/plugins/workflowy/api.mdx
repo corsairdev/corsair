@@ -1,0 +1,522 @@
+---
+title: "Workflowy API reference"
+sidebarTitle: "API"
+description: "API reference for the Workflowy plugin in Corsair: every `workflowy.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Nodes
+
+### complete
+
+`nodes.complete`
+
+Mark a bullet as completed. For a mirror, the original is completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.workflowy.api.nodes.complete({ id: '6ed4b9ca-256c-bf2e-bd70-d8754237b505' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+
+
+
+---
+
+### create
+
+`nodes.create`
+
+Add a bullet. An empty line in the name starts a child bullet under the first one. Markdown works: **bold**, [text](address), # heading, - [ ] to-do, [2027-01-15] for a date. A calendar day is made if it is not there yet. If the place is shared, everyone it is shared with sees it.
+
+**Risk:** `write`
+
+```ts
+await corsair.workflowy.api.nodes.create({
+	body: { parent_id: 'inbox', name: 'Hello API', position: 'top' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  parent_id?: string,
+  name: string,
+  note?: string,
+  layoutMode?: bullets | todo | h1 | h2 | h3 | code-block | quote-block,
+  position?: top | bottom | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`nodes.delete`
+
+Permanently delete a bullet with everything under it. This cannot be undone. If it is a mirror, the original stays. It is refused as long as it, or any bullet under it, still has mirrors: delete those first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workflowy.api.nodes.delete({ id: '6ed4b9ca-256c-bf2e-bd70-d8754237b505' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+
+
+
+---
+
+### deleteMirror
+
+`nodes.deleteMirror`
+
+Remove a mirror. The original bullet stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workflowy.api.nodes.deleteMirror({ id: 'ee1ac4c4-775e-1983-ae98-a8eeb92b1aca' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+
+
+
+---
+
+### export
+
+`nodes.export`
+
+Read every bullet of the outline as one flat list. parent_id and priority give the tree. The reply can be very large, and Workflowy allows this once a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.workflowy.api.nodes.export({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  parent_id?: string | null,
+  name?: string | null,
+  note?: string | null,
+  priority?: number | null,
+  completed?: boolean | null,
+  data?: {
+    layoutMode?: string | null,
+    mirror?: {
+      origin_id?: string | null,
+      mirror_ids?: string[] | null
+    } | null
+  } | null,
+  createdAt?: number | null,
+  modifiedAt?: number | null,
+  completedAt?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`nodes.get`
+
+Read one bullet with its note and state. The ID can also be a word such as today, or a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.workflowy.api.nodes.get({ id: '6ed4b9ca-256c-bf2e-bd70-d8754237b505' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="node full type">
+
+```text
+{
+  id: string,
+  parent_id?: string | null,
+  name?: string | null,
+  note?: string | null,
+  priority?: number | null,
+  completed?: boolean | null,
+  data?: {
+    layoutMode?: string | null,
+    mirror?: {
+      origin_id?: string | null,
+      mirror_ids?: string[] | null
+    } | null
+  } | null,
+  createdAt?: number | null,
+  modifiedAt?: number | null,
+  completedAt?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`nodes.list`
+
+List the bullets directly under a node, or at the top level. They come in no order: sort them by priority. A date without a node yet gives "not found". A mirror can contain itself, so skip IDs you have already read.
+
+**Risk:** `read`
+
+```ts
+await corsair.workflowy.api.nodes.list({ parent_id: 'inbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_id` | `string` | No | A node ID, its address, a shortcut, inbox, today, tomorrow, next_week, a date such as 2027-01-15, or None for the top level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  parent_id?: string | null,
+  name?: string | null,
+  note?: string | null,
+  priority?: number | null,
+  completed?: boolean | null,
+  data?: {
+    layoutMode?: string | null,
+    mirror?: {
+      origin_id?: string | null,
+      mirror_ids?: string[] | null
+    } | null
+  } | null,
+  createdAt?: number | null,
+  modifiedAt?: number | null,
+  completedAt?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### mirror
+
+`nodes.mirror`
+
+Put a live copy of a bullet in another place. Editing one changes all of them. If the new place is shared, everyone it is shared with sees the bullet and all that is under it.
+
+**Risk:** `write`
+
+```ts
+await corsair.workflowy.api.nodes.mirror({
+	id: '6ed4b9ca-256c-bf2e-bd70-d8754237b505',
+	body: { parent_id: '5b401959-4740-4e1a-905a-62a961daa8c9', position: 'top' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  parent_id: string,
+  position?: top | bottom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string` | Yes | — |
+| `origin_id` | `string` | Yes | — |
+
+
+
+---
+
+### move
+
+`nodes.move`
+
+Move a bullet with everything under it. Without position it goes to the top. It cannot go under itself, and under a mirror it goes under the original. If the new place is shared, everyone it is shared with sees the bullet and all that is under it.
+
+**Risk:** `write`
+
+```ts
+await corsair.workflowy.api.nodes.move({
+	id: '6ed4b9ca-256c-bf2e-bd70-d8754237b505',
+	body: { parent_id: 'inbox', position: 'top' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  parent_id: string,
+  position?: top | bottom | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+
+
+
+---
+
+### uncomplete
+
+`nodes.uncomplete`
+
+Mark a completed bullet as open again.
+
+**Risk:** `write`
+
+```ts
+await corsair.workflowy.api.nodes.uncomplete({ id: '6ed4b9ca-256c-bf2e-bd70-d8754237b505' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+
+
+
+---
+
+### update
+
+`nodes.update`
+
+Change the text, note or layout of a bullet. What you leave out stays, and new text replaces the old. The name takes HTML: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;, &lt;code&gt; and &lt;a&gt;. A change to a mirror changes the original and every other mirror.
+
+**Risk:** `write`
+
+```ts
+await corsair.workflowy.api.nodes.update({
+	id: '6ed4b9ca-256c-bf2e-bd70-d8754237b505',
+	body: { name: 'Updated node title' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  note?: string,
+  layoutMode?: bullets | todo | h1 | h2 | h3 | code-block | quote-block
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ok` | Yes | — |
+
+
+
+---
+
+## Targets
+
+### list
+
+`targets.list`
+
+List the shortcuts of the account, and built-in places such as the inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.workflowy.api.targets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  key: string,
+  type: string,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

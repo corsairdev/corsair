@@ -1,0 +1,267 @@
+---
+title: "Inngest API: Snapshots"
+sidebarTitle: "Snapshots"
+description: "Inngest API reference for Snapshots: 4 `inngest.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Inngest API reference](/plugins/inngest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`snapshots.create`
+
+Save a sandbox as a snapshot that can start new ones.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.snapshots.create({
+	sandboxId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { name: 'ready' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  compatibilityId?: string | number | null,
+  createdAt?: string | null,
+  diskPackCount?: number | string | null,
+  error?: string | null,
+  expiresAt?: string | null,
+  id?: string | number | null,
+  memoryPackCount?: number | string | null,
+  name?: string | null,
+  resources?: {
+    memoryMb?: number | string | null,
+    vcpu?: number | string | null
+  } | null,
+  sourceImageId?: string | number | null,
+  status?: string | null,
+  storedBytes?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`snapshots.get`
+
+Get one sandbox snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.snapshots.get({ snapshotId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshotId` | `string \| number` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  compatibilityId?: string | number | null,
+  createdAt?: string | null,
+  diskPackCount?: number | string | null,
+  error?: string | null,
+  expiresAt?: string | null,
+  id?: string | number | null,
+  memoryPackCount?: number | string | null,
+  name?: string | null,
+  resources?: {
+    memoryMb?: number | string | null,
+    vcpu?: number | string | null
+  } | null,
+  sourceImageId?: string | number | null,
+  status?: string | null,
+  storedBytes?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`snapshots.list`
+
+List sandbox snapshots.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.snapshots.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `name` | `string` | No | Only snapshots with exactly this name, newest first. |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  compatibilityId?: string | number | null,
+  createdAt?: string | null,
+  diskPackCount?: number | string | null,
+  error?: string | null,
+  expiresAt?: string | null,
+  id?: string | number | null,
+  memoryPackCount?: number | string | null,
+  name?: string | null,
+  resources?: {
+    memoryMb?: number | string | null,
+    vcpu?: number | string | null
+  } | null,
+  sourceImageId?: string | number | null,
+  status?: string | null,
+  storedBytes?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  fetchedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`snapshots.remove`
+
+Delete a sandbox snapshot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.snapshots.remove({ snapshotId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshotId` | `string \| number` | Yes | — |
+| `env` | `string` | No | The environment or branch name, such as production or staging. When you leave it out: production, or the own environment of a signing key. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

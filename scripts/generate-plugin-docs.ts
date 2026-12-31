@@ -69,6 +69,7 @@ import {
 } from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
 import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
+import { needsKey } from './plugin-connect.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 import { readShutDownOn } from './shut-down-date.mjs';
 import { signInOperations } from './sign-in-way.ts';
@@ -100,6 +101,8 @@ type PluginDocsFile = {
 			{ required?: boolean; optional?: boolean; needed_for?: string }
 		>;
 		instead_of_key?: string[];
+		without_key?: 'ready' | 'choice';
+		needs_key?: string[];
 	};
 	displayName?: string;
 	/** Category id (scripts/plugin-categories.json); wins over that file's map. */
@@ -524,6 +527,19 @@ function authTypeCredentialInstructions(
 			const alternatives =
 				authType === 'api_key' ? connect?.instead_of_key : undefined;
 			const primary = connect?.fields?.[authType];
+			if (connect?.without_key) {
+				const link = 'See [API key auth](/concepts/api-key).';
+				if (!primary?.needed_for)
+					return `Public reads run without a key, and no call uses one. ${link}`;
+				// Packagist changes need a username beside the token, though its reads need neither.
+				const beside = Object.entries(connect.fields ?? {})
+					.filter(([, config]) => config?.required || config?.needed_for)
+					.map(([field]) => field);
+				const stored = [fields([authType, ...beside])]
+					.concat(alternatives?.length ? fields(alternatives) : [])
+					.join(' or ');
+				return `Public reads run without a key. For ${escapeMdxText(primary.needed_for)}, store ${stored} for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. ${link}`;
+			}
 			const usePrimary = !primary?.optional && !primary?.needed_for;
 			const credentials = alternatives?.length
 				? [
@@ -1246,8 +1262,17 @@ export function buildMainMdx(opts: {
 
 	const bullets: string[] = [];
 	if (data.api.length > 0) {
+		const free = data.api.filter(
+			(ep) => !needsKey(docsConfig.connect, ep.shortPath),
+		).length;
 		bullets.push(
-			`${data.api.length} typed API operations${signInCount ? ' with an API key' : ''}`,
+			`${data.api.length} typed API operations${signInCount ? ' with an API key' : ''}${
+				free === 0
+					? ''
+					: free === data.api.length
+						? ', all of them without a key'
+						: `, ${free} of them without a key`
+			}`,
 		);
 	}
 	if (signInCount) {
@@ -1279,7 +1304,8 @@ export function buildMainMdx(opts: {
 
 	const setupPluginCall = pluginFactorySnippet(
 		exportKey,
-		recommendedAuth,
+		// The examples below are the key's operations, which a sign-in may not have.
+		signInCount ? 'api_key' : recommendedAuth,
 		defaultAuthType,
 		'\t\t',
 		factoryOptions,
@@ -1821,11 +1847,16 @@ function renderApiEndpoint(
 	apiExamples: PluginDocsFile['apiExamples'],
 	apiNotes: PluginDocsFile['apiNotes'],
 	headingLevel: '##' | '###',
+	connect: PluginDocsFile['connect'],
 ): string {
 	const method = methodKey(ep.shortPath);
 	const risk =
 		ep.riskLevel !== undefined
-			? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}`
+			? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}${
+					connect?.without_key
+						? ` · **Key:** ${needsKey(connect, ep.shortPath) ? 'needed' : 'not needed'}`
+						: ''
+				}`
 			: '';
 	const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
 	const [, ...pathParts] = ep.path.split('.');
@@ -1879,6 +1910,10 @@ const API_REFERENCE: ReferenceKind = {
 	group: resourceTitle,
 };
 
+/** On every generated sign-in page, and how the generator knows one as its own. */
+const SIGN_IN_PAGE_SAYS =
+	'which reaches its MCP server. Connected with an API key';
+
 /** The operations a sign-in has in place of the ones in `api.mdx`. */
 export const signInReference = (
 	pluginId: string,
@@ -1888,7 +1923,7 @@ export const signInReference = (
 	heading: 'operations with a sign-in',
 	sidebar: 'With a sign-in',
 	info: `<Info>
-These operations work when ${escapeMdxText(title)} is connected with a **sign-in**, which reaches its MCP server. Connected with an API key, it has the operations in the [API reference](/plugins/${pluginId}/api) instead.
+These operations work when ${escapeMdxText(title)} is connected with a **sign-in**, ${SIGN_IN_PAGE_SAYS}, it has the operations in the [API reference](/plugins/${pluginId}/api) instead.
 </Info>`,
 	group: (name) => (name === 'mcp' ? 'Tools' : resourceTitle(name)),
 });
@@ -1901,6 +1936,7 @@ export function buildApiMdx(
 	apiNotes?: PluginDocsFile['apiNotes'],
 	limits: ApiPageLimits = API_PAGE_LIMITS,
 	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
+	connect?: PluginDocsFile['connect'],
 	kind: ReferenceKind = API_REFERENCE,
 ): SplitDocsOutput {
 	const byGroup = new Map<string, typeof data.api>();
@@ -1929,7 +1965,7 @@ export function buildApiMdx(
 		sections.push('');
 		for (const ep of byGroup.get(g)!) {
 			sections.push(
-				renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '###'),
+				renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '###', connect),
 			);
 		}
 	}
@@ -1962,7 +1998,14 @@ ${sections.join('\n')}
 				return {
 					group: g,
 					method: methodKey(ep.shortPath),
-					text: renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '##'),
+					text: renderApiEndpoint(
+						pluginId,
+						ep,
+						apiExamples,
+						apiNotes,
+						'##',
+						connect,
+					),
 				};
 			}),
 		),
@@ -2765,7 +2808,7 @@ export async function generatePluginDocsForEntry(
 		titleFromPackageDir(packageDir) ??
 		humanizePluginId(pluginId);
 	const entrySource = readFileSync(entryPath, 'utf8');
-	const { offeredAuthTypes, connectProblems } = await import(
+	const { offeredAuthTypes, offersSignIn, connectProblems } = await import(
 		'./plugin-connect.ts'
 	);
 	const authTypes = longestAuthUnion(offeredAuthTypes(entrySource));
@@ -2839,7 +2882,14 @@ export async function generatePluginDocsForEntry(
 				],
 			}));
 		configErrors.push(
-			...connectProblems(docsConfig.connect, { auth, api: docData.api }),
+			...connectProblems(docsConfig.connect, {
+				auth,
+				api: docData.api,
+				signIn: offersSignIn(
+					entrySource,
+					selectedMethod ? [selectedMethod] : [],
+				),
+			}),
 		);
 	}
 	let signIn: Awaited<ReturnType<typeof signInOperations>>;
@@ -2913,6 +2963,9 @@ export async function generatePluginDocsForEntry(
 		docData,
 		docsConfig.apiExamples,
 		docsConfig.apiNotes,
+		undefined,
+		undefined,
+		docsConfig.connect,
 	);
 	writeFileSync(join(outDir, 'api.mdx'), apiDocs.index, 'utf8');
 	writeSubpages(join(outDir, 'api'), apiDocs.pages);
@@ -2925,14 +2978,20 @@ export async function generatePluginDocsForEntry(
 				{ ...docData, api: signIn },
 				undefined,
 				undefined,
-				API_PAGE_LIMITS,
-				SPLIT_PAGE_LIMITS,
+				undefined,
+				undefined,
+				undefined,
 				signInReference(pluginId, title),
 			)
 		: undefined;
+	// A page someone wrote by hand under this name is not ours to delete.
+	const ours =
+		existsSync(signInPath) &&
+		readFileSync(signInPath, 'utf8').includes(SIGN_IN_PAGE_SAYS);
 	if (signInDocs) writeFileSync(signInPath, signInDocs.index, 'utf8');
-	else if (existsSync(signInPath)) unlinkSync(signInPath);
-	writeSubpages(join(outDir, 'sign-in'), signInDocs?.pages ?? []);
+	else if (ours) unlinkSync(signInPath);
+	if (signInDocs || ours)
+		writeSubpages(join(outDir, 'sign-in'), signInDocs?.pages ?? []);
 
 	writeFileSync(
 		join(outDir, 'database.mdx'),

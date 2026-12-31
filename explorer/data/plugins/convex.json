@@ -1,12 +1,13 @@
 {
   "id": "convex",
   "displayName": "Convex",
-  "description": "Reactive backend platform. Manage projects, deployments and deploy keys, delete custom domains, read token details and the available deployment classes and regions, and run query batches, read query timestamps and list log streams on a deployment.",
+  "description": "Reactive backend platform. Run an app's queries, mutations and actions, manage projects, deployments, environment variables, deploy keys, custom domains and team access, import data, take and restore backups, and set log streams and usage limits (99 operations).",
   "npmPackageName": "@corsair-dev/convex",
   "authTypes": ["api_key", "oauth_2"],
   "defaultAuthType": "api_key",
+  "recommendedAuth": "managed",
   "counts": {
-    "api": 19,
+    "api": 99,
     "webhooks": 0,
     "db": 3
   },
@@ -38,11 +39,770 @@
     }
   ],
   "connect": {
+    "key_help": {
+      "url": "https://dashboard.convex.dev/team/settings/access-tokens",
+      "label": "Open Access Tokens in Convex",
+      "steps": "Create a token in your team's settings and paste it here. Convex shows it once. A deploy key doesn't work in this box."
+    },
+    "fields": {
+      "api_key": {
+        "label": "Convex access token"
+      },
+      "subdomain": {
+        "label": "Deployment name",
+        "optional": true,
+        "placeholder": "happy-otter-123"
+      },
+      "deploy_key": {
+        "label": "Deploy key",
+        "optional": true
+      }
+    },
     "check": {
       "op": "platform.getTokenDetails"
     }
   },
   "api": [
+    {
+      "path": "convex.api.accessTokens.createPersonal",
+      "shortPath": "accessTokens.createPersonal",
+      "description": "Create a personal access token. Convex shows the token once. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name for the personal access token"
+          },
+          {
+            "key": "expiresAt",
+            "optional": true,
+            "type": "number | null",
+            "description": "Timestamp in milliseconds when this personal access token will expire"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessToken",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.accessTokens.createTeam",
+      "shortPath": "accessTokens.createTeam",
+      "description": "Create an access token for a whole team. Convex shows the token once. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name for the access token"
+          },
+          {
+            "key": "expiresAt",
+            "optional": true,
+            "type": "number | null",
+            "description": "Timestamp in milliseconds when this token will expire"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accessToken",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tokenType",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.accessTokens.deletePersonal",
+      "shortPath": "accessTokens.deletePersonal",
+      "description": "Delete a personal access token. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The token to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.accessTokens.deleteTeam",
+      "shortPath": "accessTokens.deleteTeam",
+      "description": "Delete a team access token, named by its value or its name. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The token to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.accessTokens.listPersonal",
+      "shortPath": "accessTokens.listPersonal",
+      "description": "List your personal access tokens. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of tokens to return (default 10, max 100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, name: string, creationTime: number, lastUsedTime?: number | null, expiresAt?: number | null, ssoTeamId?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.accessTokens.listTeam",
+      "shortPath": "accessTokens.listTeam",
+      "description": "List the team access tokens you created. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of tokens to return (default 10, max 100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, name: string, creationTime: number, lastUsedTime?: number | null, expiresAt?: number | null, creator?: number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.backups.cancel",
+      "shortPath": "backups.cancel",
+      "description": "Cancel a backup that has not finished",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Backup ID"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.backups.delete",
+      "shortPath": "backups.delete",
+      "description": "Delete a completed backup",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Backup ID"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.backups.deleteSchedule",
+      "shortPath": "backups.deleteSchedule",
+      "description": "Stop a deployment's scheduled backups",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.backups.download",
+      "shortPath": "backups.download",
+      "description": "Download a completed backup of up to 100 MB as a zip file",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The backup ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.backups.get",
+      "shortPath": "backups.get",
+      "description": "Get one backup and its state",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Backup ID"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, expirationTime: number, state: requested } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number, expirationTime: number, progressMessage: string | null, state: inProgress } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number, completedTime: number, expirationTime: number, sizeBytes: number, state: complete } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number, failedTime: number, error?: { message: string }, state: failed } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number | null, canceledTime: number, state: canceled }"
+      }
+    },
+    {
+      "path": "convex.api.backups.getSchedule",
+      "shortPath": "backups.getSchedule",
+      "description": "Get a deployment's backup schedule, or null when it has none",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ frequency: daily, hourUtc: number, minuteUtc: number, expirationDeltaSecs: number, includeStorage: boolean, nextRun: number } | { dayOfWeek: string, frequency: weekly, hourUtc: number, minuteUtc: number, expirationDeltaSecs: number, includeStorage: boolean, nextRun: number } | null"
+      }
+    },
+    {
+      "path": "convex.api.backups.list",
+      "shortPath": "backups.list",
+      "description": "List a deployment's backups, newest first",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of backups to return"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Cursor from a previous response to fetch the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backups",
+            "optional": false,
+            "type": "({ id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, expirationTime: number, state: requested } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number, expirationTime: number, progressMessage: string | null, state: inProgress } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number, completedTime: number, expirationTime: number, sizeBytes: number, state: complete } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number, failedTime: number, error?: { message: string }, state: failed } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number | null, canceledTime: number, state: canceled })[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.backups.request",
+      "shortPath": "backups.request",
+      "description": "Start a backup of a deployment. Follow it with backups.get",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeStorage",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include file storage"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, expirationTime: number, state: requested } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number, expirationTime: number, progressMessage: string | null, state: inProgress } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number, completedTime: number, expirationTime: number, sizeBytes: number, state: complete } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number, failedTime: number, error?: { message: string }, state: failed } | { id: string, sourceDeploymentName: string, includeStorage: boolean, requestedTime: number, startTime: number | null, canceledTime: number, state: canceled }"
+      }
+    },
+    {
+      "path": "convex.api.backups.restore",
+      "shortPath": "backups.restore",
+      "description": "Prepare to replace all of a deployment's tables with a backup. Nothing changes until imports.confirm",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "backupId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of a completed, unexpired backup"
+          },
+          {
+            "key": "sourceDeploymentName",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, restore from this deployment"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "importId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.backups.setSchedule",
+      "shortPath": "backups.setSchedule",
+      "description": "Back up a deployment every day or every week. Needs a paid Convex plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "frequency",
+            "optional": false,
+            "type": "daily | weekly"
+          },
+          {
+            "key": "dayOfWeek",
+            "optional": true,
+            "type": "sunday | monday | tuesday | wednesday | thursday | friday | saturday",
+            "description": "The day, for a weekly schedule"
+          },
+          {
+            "key": "hourUtc",
+            "optional": false,
+            "type": "number",
+            "description": "Hour of the day in UTC"
+          },
+          {
+            "key": "minuteUtc",
+            "optional": false,
+            "type": "number",
+            "description": "Minute of the hour in UTC"
+          },
+          {
+            "key": "expirationDeltaSecs",
+            "optional": true,
+            "type": "number",
+            "description": "How long to keep each backup, in seconds"
+          },
+          {
+            "key": "includeStorage",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include file storage in each backup"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ frequency: daily, hourUtc: number, minuteUtc: number, expirationDeltaSecs: number, includeStorage: boolean, nextRun: number } | { dayOfWeek: string, frequency: weekly, hourUtc: number, minuteUtc: number, expirationDeltaSecs: number, includeStorage: boolean, nextRun: number }"
+      }
+    },
+    {
+      "path": "convex.api.customDomains.create",
+      "shortPath": "customDomains.create",
+      "description": "Add a custom domain to a deployment. Needs a paid Convex plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment_name",
+            "optional": false,
+            "type": "string",
+            "description": "The deployment's name, for example happy-otter-123"
+          },
+          {
+            "key": "requestDestination",
+            "optional": false,
+            "type": "convexCloud | convexSite",
+            "description": "The destination for this custom domain (convexCloud or convexSite)"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The domain to add"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
     {
       "path": "convex.api.customDomains.delete",
       "shortPath": "customDomains.delete",
@@ -81,10 +841,539 @@
       }
     },
     {
+      "path": "convex.api.customDomains.list",
+      "shortPath": "customDomains.list",
+      "description": "List a deployment's custom domains and whether each is verified. Needs a paid Convex plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment_name",
+            "optional": false,
+            "type": "string",
+            "description": "The deployment's name, for example happy-otter-123"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domains",
+            "optional": false,
+            "type": "{ creationTime: number, deploymentName: string, requestDestination: string, domain: string, verificationTime?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.customDomains.validate",
+      "shortPath": "customDomains.validate",
+      "description": "Check again the DNS records of the domains that are not verified yet. Needs a paid Convex plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment_name",
+            "optional": false,
+            "type": "string",
+            "description": "The deployment's name, for example happy-otter-123"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.customRoles.create",
+      "shortPath": "customRoles.create",
+      "description": "Create a custom role. Needs a personal access token and Convex's Business plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "statements",
+            "optional": false,
+            "type": "{ effect: allow | deny, actions: * | (team:update | team:delete | project:create | project:transfer | project:receive | project:update | project:delete | project:recover | project:view | project:updateMemberRole | defaultEnvironmentVariable:create | defaultEnvironmentVariable:update | defaultEnvironmentVariable:delete | defaultEnvironmentVariable:view | deployment:create | deployment:transfer | deployment:receive | deployment:updateReference | deployment:updateDashboardEditConfirmation | deployment:updateExpiresAt | deployment:updateSendLogsToClient | deployment:updateClass | deployment:updateIsDefault | deployment:updateType | deployment:delete | deployment:recover | deployment:view | deployment:integrations:view | deployment:integrations:write | deployment:customDomain:create | deployment:customDomain:delete | deployment:customDomain:view | member:invite | member:cancelInvitation | member:remove | member:updateRole | member:view | billing:paymentMethod:update | billing:contact:update | billing:address:update | billing:taxId:update | billing:subscription:changePlan | billing:spendingLimit:update | billing:view | billing:invoices:view | team:auditLog:view | team:domain:create | team:domain:delete | team:domain:view | team:wildcardDomain:create | team:wildcardDomain:delete | team:wildcardDomain:view | team:projectTags:view | team:token:create | team:token:update | team:token:delete | team:token:view | project:token:create | project:token:update | project:token:delete | project:token:view | deployment:token:create | deployment:token:update | deployment:token:delete | deployment:token:view | oauthApplication:create | oauthApplication:update | oauthApplication:delete | oauthApplication:view | oauthApplication:generateClientSecret | team:usage:view | deployment:insights:view | deployment:backups:create | deployment:backups:import | deployment:backups:configureSchedule | deployment:backups:disableSchedule | deployment:backups:delete | deployment:backups:view | sso:enable | sso:disable | sso:update | sso:view | directorySync:enable | directorySync:disable | directorySync:updateGroupMapping | directorySync:deleteGroupMapping | directorySync:view | customRole:view | integration:view | integration:create | integration:update | integration:delete | deployment:deploy | deployment:env:view | deployment:env:write | deployment:pause | deployment:unpause | deployment:logs:view | deployment:metrics:view | deployment:data:view | deployment:data:write | deployment:backups:download | deployment:functions:actAsUser | deployment:functions:runInternalQueries | deployment:functions:runInternalMutations | deployment:functions:runInternalActions | deployment:functions:runTestQuery | deployment:auditLog:view | deployment:usageLimits:view | deployment:usageLimits:write | deployment:usage:view | deployment:aiGateway:use | deployment:integrations:createIdentityToken)[], resource: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "statements",
+            "optional": false,
+            "type": "{ effect: string, actions: * | string[], resource: string }[]"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.customRoles.delete",
+      "shortPath": "customRoles.delete",
+      "description": "Delete a custom role that no member has. Needs a personal access token and Convex's Business plan.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.customRoles.list",
+      "shortPath": "customRoles.list",
+      "description": "List a team's custom roles. Needs a personal access token and Convex's Business plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max results per page (default: 100, max: 100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, teamId: number, name: string, description?: string | null, statements: { effect: string, actions: * | string[], resource: string }[], creator?: number | null, createTime: number }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.customRoles.update",
+      "shortPath": "customRoles.update",
+      "description": "Replace a custom role's name, description and permissions. Needs a personal access token and Convex's Business plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "statements",
+            "optional": false,
+            "type": "{ effect: allow | deny, actions: * | (team:update | team:delete | project:create | project:transfer | project:receive | project:update | project:delete | project:recover | project:view | project:updateMemberRole | defaultEnvironmentVariable:create | defaultEnvironmentVariable:update | defaultEnvironmentVariable:delete | defaultEnvironmentVariable:view | deployment:create | deployment:transfer | deployment:receive | deployment:updateReference | deployment:updateDashboardEditConfirmation | deployment:updateExpiresAt | deployment:updateSendLogsToClient | deployment:updateClass | deployment:updateIsDefault | deployment:updateType | deployment:delete | deployment:recover | deployment:view | deployment:integrations:view | deployment:integrations:write | deployment:customDomain:create | deployment:customDomain:delete | deployment:customDomain:view | member:invite | member:cancelInvitation | member:remove | member:updateRole | member:view | billing:paymentMethod:update | billing:contact:update | billing:address:update | billing:taxId:update | billing:subscription:changePlan | billing:spendingLimit:update | billing:view | billing:invoices:view | team:auditLog:view | team:domain:create | team:domain:delete | team:domain:view | team:wildcardDomain:create | team:wildcardDomain:delete | team:wildcardDomain:view | team:projectTags:view | team:token:create | team:token:update | team:token:delete | team:token:view | project:token:create | project:token:update | project:token:delete | project:token:view | deployment:token:create | deployment:token:update | deployment:token:delete | deployment:token:view | oauthApplication:create | oauthApplication:update | oauthApplication:delete | oauthApplication:view | oauthApplication:generateClientSecret | team:usage:view | deployment:insights:view | deployment:backups:create | deployment:backups:import | deployment:backups:configureSchedule | deployment:backups:disableSchedule | deployment:backups:delete | deployment:backups:view | sso:enable | sso:disable | sso:update | sso:view | directorySync:enable | directorySync:disable | directorySync:updateGroupMapping | directorySync:deleteGroupMapping | directorySync:view | customRole:view | integration:view | integration:create | integration:update | integration:delete | deployment:deploy | deployment:env:view | deployment:env:write | deployment:pause | deployment:unpause | deployment:logs:view | deployment:metrics:view | deployment:data:view | deployment:data:write | deployment:backups:download | deployment:functions:actAsUser | deployment:functions:runInternalQueries | deployment:functions:runInternalMutations | deployment:functions:runInternalActions | deployment:functions:runTestQuery | deployment:auditLog:view | deployment:usageLimits:view | deployment:usageLimits:write | deployment:usage:view | deployment:aiGateway:use | deployment:integrations:createIdentityToken)[], resource: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "statements",
+            "optional": false,
+            "type": "{ effect: string, actions: * | string[], resource: string }[]"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "createTime",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.data.getActiveSync",
+      "shortPath": "data.getActiveSync",
+      "description": "Get how far one data sync is. Needs a paid Convex plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sync_id",
+            "optional": false,
+            "type": "string",
+            "description": "`syncId` of the sync, as returned by /data/sync"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "syncId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ type: snapshotting, numTablesSynced: number, totalTables: number, currentComponent: string, currentTable: string, numDocumentsInCurrentTable: number, totalDocumentsInCurrentTable: number, numDocumentsSynced: number, totalDocuments: number } | { type: stale, totalTables: number, numDocumentsSynced: number, syncedTs: number } | { type: upToDate, totalTables: number, numDocumentsSynced: number, syncedTs: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.data.listActiveSyncs",
+      "shortPath": "data.listActiveSyncs",
+      "description": "List the data syncs of the last 3 days and how far each one is. Needs a paid Convex plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of syncs to return (defaults to 50, capped at 100)"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Cursor from a previous response to fetch the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "syncs",
+            "optional": false,
+            "type": "{ syncId: string, lastUpdated: number, status: { type: snapshotting, numTablesSynced: number, totalTables: number, currentComponent: string, currentTable: string, numDocumentsInCurrentTable: number, totalDocumentsInCurrentTable: number, numDocumentsSynced: number, totalDocuments: number } | { type: stale, totalTables: number, numDocumentsSynced: number, syncedTs: number } | { type: upToDate, totalTables: number, numDocumentsSynced: number, syncedTs: number } }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.data.sync",
+      "shortPath": "data.sync",
+      "description": "Export documents page by page: everything first, then only what changed since the last cursor. Needs a paid Convex plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Opaque cursor returned by a previous call"
+          },
+          {
+            "key": "selection",
+            "optional": true,
+            "type": "{ _other: excluded | included }",
+            "description": "When set, only sync the selected subset of the data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ type: snapshotting } | { type: stale, snapshotTs: number } | { type: upToDate, snapshotTs: number }"
+          },
+          {
+            "key": "truncates",
+            "optional": false,
+            "type": "{ component: string, table: string }[]"
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ component: string, table: string, ts: number, deleted: boolean, value: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "syncId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.defaultEnvironmentVariables.list",
+      "shortPath": "defaultEnvironmentVariables.list",
+      "description": "List the environment variables that a project's new deployments start with, values included",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The project's number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter by exact environment variable name"
+          },
+          {
+            "key": "deploymentType",
+            "optional": true,
+            "type": "dev | prod | preview | custom | null",
+            "description": "Filter by deployment type"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ name: string, value: string, deploymentTypes: string[] }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.defaultEnvironmentVariables.update",
+      "shortPath": "defaultEnvironmentVariables.update",
+      "description": "Set or delete the environment variables that a project's new deployments start with",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The project's number"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ name: string, deploymentType: dev | prod | preview | custom, value?: string | null, applyToExistingDeployments?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
       "path": "convex.api.deployKeys.create",
       "shortPath": "deployKeys.create",
-      "description": "Create a deploy key for a Convex deployment",
-      "riskLevel": "write",
+      "description": "Create a deploy key for a Convex deployment. Convex shows the key once. A key made through a sign-in is not listed afterwards",
+      "riskLevel": "destructive",
       "input": {
         "kind": "object",
         "fields": [
@@ -101,7 +1390,7 @@
           {
             "key": "allowedActions",
             "optional": true,
-            "type": "(deployment:deploy | deployment:env:view | deployment:env:write | deployment:pause | deployment:unpause | deployment:logs:view | deployment:metrics:view | deployment:integrations:view | deployment:integrations:write | deployment:data:view | deployment:data:write | deployment:backups:view | deployment:backups:create | deployment:backups:download | deployment:backups:delete | deployment:backups:import | deployment:functions:actAsUser | deployment:functions:runInternalQueries | deployment:functions:runInternalMutations | deployment:functions:runInternalActions | deployment:functions:runTestQuery | deployment:auditLog:view | deployment:usageLimits:view | deployment:usageLimits:write | deployment:usage:view | deployment:aiGateway:use)[]"
+            "type": "(deployment:deploy | deployment:env:view | deployment:env:write | deployment:pause | deployment:unpause | deployment:logs:view | deployment:metrics:view | deployment:integrations:view | deployment:integrations:write | deployment:data:view | deployment:data:write | deployment:backups:view | deployment:backups:create | deployment:backups:download | deployment:backups:delete | deployment:backups:import | deployment:functions:actAsUser | deployment:functions:runInternalQueries | deployment:functions:runInternalMutations | deployment:functions:runInternalActions | deployment:functions:runTestQuery | deployment:auditLog:view | deployment:usageLimits:view | deployment:usageLimits:write | deployment:usage:view | deployment:aiGateway:use | deployment:backups:configureSchedule | deployment:backups:disableSchedule | deployment:integrations:createIdentityToken)[]"
           },
           {
             "key": "expiresAt",
@@ -117,6 +1406,113 @@
             "key": "deployKey",
             "optional": false,
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployKeys.createPreview",
+      "shortPath": "deployKeys.createPreview",
+      "description": "Create a key that deploys to a project's preview deployments. Convex shows the key once. A key made through a sign-in is not listed afterwards",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The project's number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name for the preview deploy key"
+          },
+          {
+            "key": "expiresAt",
+            "optional": true,
+            "type": "number | null",
+            "description": "Timestamp in milliseconds when this preview deploy key will expire"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "previewDeployKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployKeys.delete",
+      "shortPath": "deployKeys.delete",
+      "description": "Delete a deploy key. Anything that deploys with it stops working",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment_name",
+            "optional": false,
+            "type": "string",
+            "description": "The deployment's name, for example happy-otter-123"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The token to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployKeys.deletePreview",
+      "shortPath": "deployKeys.deletePreview",
+      "description": "Delete a preview deploy key",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The project's number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The token to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
           }
         ]
       }
@@ -139,6 +1535,39 @@
       "output": {
         "kind": "inline",
         "type": "{ id: number, name: string, creationTime: number, lastUsedTime?: number | null, expiresAt?: number | null, creator?: number | null, managedBy?: vercel | { oauthApp: string } | null, allowedActions: string[] }[]"
+      }
+    },
+    {
+      "path": "convex.api.deployKeys.listPreview",
+      "shortPath": "deployKeys.listPreview",
+      "description": "List a project's preview deploy keys",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The project's number"
+          },
+          {
+            "key": "includeManaged",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, include managed preview deploy keys (e.g., created by external integrations like Vercel) in the response"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, name: string, creationTime: number, lastUsedTime?: number | null, expiresAt?: number | null, creator?: number | null, managedBy?: vercel | { oauthApp: string } | agent | null, allowedActions: string[] }[]"
+          }
+        ]
       }
     },
     {
@@ -183,6 +1612,118 @@
       }
     },
     {
+      "path": "convex.api.deployment.getCanonicalUrls",
+      "shortPath": "deployment.getCanonicalUrls",
+      "description": "Get the addresses a deployment uses for itself",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "convexCloudUrl",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "convexSiteUrl",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployment.getCurrentUsage",
+      "shortPath": "deployment.getCurrentUsage",
+      "description": "Get a deployment's usage for today and this month, per metric",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": false,
+            "type": "Record<string, { unit: string, usage: { current_day: number, current_month: number } }>"
+          },
+          {
+            "key": "seedStatus",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployment.getInfo",
+      "shortPath": "deployment.getInfo",
+      "description": "Get a deployment's project, team and type",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ teamId: number, projectId: number, projectName?: string | null, projectSlug?: string | null, id: number, deploymentType: string, reference?: string | null, kind: cloud } | { kind: selfHosted }"
+      }
+    },
+    {
       "path": "convex.api.deployment.getQueryTimestamp",
       "shortPath": "deployment.getQueryTimestamp",
       "description": "Get the current query timestamp for a Convex deployment",
@@ -219,9 +1760,68 @@
       }
     },
     {
+      "path": "convex.api.deployment.listAuditLogEvents",
+      "shortPath": "deployment.listAuditLogEvents",
+      "description": "List who changed what in a deployment since a time. Needs a paid Convex plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "number",
+            "description": "Only return events on or after this time, in milliseconds since epoch"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of events to return (defaults to 15, capped at 100)"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Cursor from a previous response to fetch the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ actor: { kind: system } | { member_id: number, kind: member } | { member_id?: number | null, token_id: number, client_id?: string | null, kind: token }, action: string, createTime: number, metadata: JsonValue, clientIp?: string | null, clientUserAgent?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
       "path": "convex.api.deployment.listLogStreams",
       "shortPath": "deployment.listLogStreams",
-      "description": "List log streams configured for a Convex deployment",
+      "description": "List log streams configured for a Convex deployment. Convex replaced this call with integrations.list",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -246,6 +1846,126 @@
       "output": {
         "kind": "inline",
         "type": "{ id: string, logStreamType: datadog | webhook | axiom | sentry | postHogLogs | postHogErrorTracking | s3Export, status: { type: pending | restarting | failed | active | deleting, reason?: string }, topics?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "convex.api.deployment.pause",
+      "shortPath": "deployment.pause",
+      "description": "Stop a deployment. Its functions return errors until deployment.unpause. No data is deleted",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployment.unpause",
+      "shortPath": "deployment.unpause",
+      "description": "Start a paused deployment again. Scheduled jobs that waited run now",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployment.updateCanonicalUrl",
+      "shortPath": "deployment.updateCanonicalUrl",
+      "description": "Set or clear the address a deployment uses for itself",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "requestDestination",
+            "optional": false,
+            "type": "convexCloud | convexSite",
+            "description": "Whether to update the canonical URL for convex.cloud or convex.site"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The new canonical URL"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
       }
     },
     {
@@ -548,6 +2268,90 @@
       }
     },
     {
+      "path": "convex.api.deployments.getForProject",
+      "shortPath": "deployments.getForProject",
+      "description": "Get one deployment of a project: its default dev or prod one, or one by reference",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The project's number"
+          },
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "string | null",
+            "description": "The reference of the deployment to retrieve"
+          },
+          {
+            "key": "defaultProd",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, retrieve the default production deployment"
+          },
+          {
+            "key": "defaultDev",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, retrieve the default dev deployment for the calling user"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name: string, createTime: number, lastDeployTime?: number | null, deploymentType: string, projectId: number, creator?: number | null, previewIdentifier?: string | null, region: string, isDefault: boolean, reference: string, dashboardEditConfirmation?: boolean | null, deploymentUrl: string, expiresAt?: number | null, class: string, sendLogsToClient?: boolean | null, kind: cloud } | { name: string, createTime: number, deploymentType: string, projectId: number, creator: number, previewIdentifier?: string | null, port: number, deviceName: string, isActive: boolean, kind: local }"
+      }
+    },
+    {
+      "path": "convex.api.deployments.getForProjectSlug",
+      "shortPath": "deployments.getForProjectSlug",
+      "description": "Get one deployment of a project named by team and project slug",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id_or_slug",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number or slug"
+          },
+          {
+            "key": "project_slug",
+            "optional": false,
+            "type": "string",
+            "description": "The project's slug"
+          },
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "string | null",
+            "description": "The reference of the deployment to retrieve"
+          },
+          {
+            "key": "defaultProd",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, retrieve the default production deployment"
+          },
+          {
+            "key": "defaultDev",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, retrieve the default dev deployment for the calling user"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name: string, createTime: number, lastDeployTime?: number | null, deploymentType: string, projectId: number, creator?: number | null, previewIdentifier?: string | null, region: string, isDefault: boolean, reference: string, dashboardEditConfirmation?: boolean | null, deploymentUrl: string, expiresAt?: number | null, class: string, sendLogsToClient?: boolean | null, kind: cloud } | { name: string, createTime: number, deploymentType: string, projectId: number, creator: number, previewIdentifier?: string | null, port: number, deviceName: string, isActive: boolean, kind: local }"
+      }
+    },
+    {
       "path": "convex.api.deployments.list",
       "shortPath": "deployments.list",
       "description": "List deployments for a Convex project",
@@ -580,6 +2384,260 @@
       "output": {
         "kind": "inline",
         "type": "{ id?: number, name: string, createTime: number, lastDeployTime?: number | null, deploymentType: dev | prod | preview | custom, projectId: number, creator?: number | null, previewIdentifier?: string | null, region?: string, isDefault?: boolean, reference?: string, dashboardEditConfirmation?: boolean | null, deploymentUrl?: string, expiresAt?: number | null, class?: string, sendLogsToClient?: boolean | null, kind: cloud | local, port?: number, deviceName?: string, isActive?: boolean }[]"
+      }
+    },
+    {
+      "path": "convex.api.deployments.listDeleted",
+      "shortPath": "deployments.listDeleted",
+      "description": "List a project's deployments deleted in the last 7 days",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The project's number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Cursor from the previous page"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of deployments to return (1–100, defaults to 100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, name: string, deploymentType: string, reference: string, isDefault: boolean, creator?: number | null, deletedAt: number, recoverableUntil: number, unrecoverableReason?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployments.listForTeam",
+      "shortPath": "deployments.listForTeam",
+      "description": "List, search and sort the deployments of every project in a team",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number. platform.getTokenDetails returns it as teamId"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max results per page (default: 100, max: 100)"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string",
+            "description": "Sort field: createTime, lastDeployTime, reference"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "string",
+            "description": "Sort order: asc, desc"
+          },
+          {
+            "key": "deploymentType",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by type: dev, prod, preview, custom"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Search by deployment name or reference"
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "number",
+            "description": "Filter by project ID"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number",
+            "description": "Filter by creator member ID"
+          },
+          {
+            "key": "isDefault",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by default deployment status"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "({ id: number, name: string, createTime: number, lastDeployTime?: number | null, deploymentType: string, projectId: number, creator?: number | null, previewIdentifier?: string | null, region: string, isDefault: boolean, reference: string, dashboardEditConfirmation?: boolean | null, deploymentUrl: string, expiresAt?: number | null, class: string, sendLogsToClient?: boolean | null, kind: cloud } | { name: string, createTime: number, deploymentType: string, projectId: number, creator: number, previewIdentifier?: string | null, port: number, deviceName: string, isActive: boolean, kind: local })[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployments.listLocal",
+      "shortPath": "deployments.listLocal",
+      "description": "List the local deployments of a team's members",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number. platform.getTokenDetails returns it as teamId"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "({ id: number, name: string, createTime: number, lastDeployTime?: number | null, deploymentType: string, projectId: number, creator?: number | null, previewIdentifier?: string | null, region: string, isDefault: boolean, reference: string, dashboardEditConfirmation?: boolean | null, deploymentUrl: string, expiresAt?: number | null, class: string, sendLogsToClient?: boolean | null, kind: cloud } | { name: string, createTime: number, deploymentType: string, projectId: number, creator: number, previewIdentifier?: string | null, port: number, deviceName: string, isActive: boolean, kind: local })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployments.mintAiGatewayJwt",
+      "shortPath": "deployments.mintAiGatewayJwt",
+      "description": "Make a short-lived AI gateway token for a local deployment. Calls made with it use the team's AI gateway",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment_name",
+            "optional": false,
+            "type": "string",
+            "description": "The deployment's name, for example happy-otter-123"
+          },
+          {
+            "key": "attribution",
+            "optional": false,
+            "type": "{ componentPath?: string | null, functionName?: string | null, functionType?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployments.recover",
+      "shortPath": "deployments.recover",
+      "description": "Bring back a deleted deployment that is still available for recovery",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number. platform.getTokenDetails returns it as teamId"
+          },
+          {
+            "key": "deployment_name",
+            "optional": false,
+            "type": "string",
+            "description": "The deployment's name, for example happy-otter-123"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.deployments.transfer",
+      "shortPath": "deployments.transfer",
+      "description": "Move a deployment to another project in the same team",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment_name",
+            "optional": false,
+            "type": "string",
+            "description": "The deployment's name, for example happy-otter-123"
+          },
+          {
+            "key": "destinationProjectId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
       }
     },
     {
@@ -644,9 +2702,865 @@
       }
     },
     {
+      "path": "convex.api.environmentVariables.list",
+      "shortPath": "environmentVariables.list",
+      "description": "List a deployment's environment variables with their values. A secret is listed without its value",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ name: string, value?: string | null, secret?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.environmentVariables.update",
+      "shortPath": "environmentVariables.update",
+      "description": "Set or delete environment variables on a deployment. With dryRun it only says what would change",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ name: string, value?: string | null, secret?: boolean | null }[]",
+            "description": "The changes to apply, unsets first"
+          },
+          {
+            "key": "dryRun",
+            "optional": true,
+            "type": "boolean",
+            "description": "Report what the changes would do without applying them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{ name: string, before: { secret: boolean | null, detected?: boolean } | null, after: { secret: boolean | null, detected?: boolean } | null, valueChanged: boolean | null, detected?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.functions.action",
+      "shortPath": "functions.action",
+      "description": "Run one of the app's action functions, which can call other services",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "args",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "The function's arguments. Defaults to {}."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ value: JsonValue, logLines?: string[], status: success } | { errorMessage: string, errorData?: JsonValue | null, logLines?: string[], status: error }"
+      }
+    },
+    {
+      "path": "convex.api.functions.mutation",
+      "shortPath": "functions.mutation",
+      "description": "Run one of the app's mutation functions, which can change or delete data",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "args",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "The function's arguments. Defaults to {}."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ value: JsonValue, logLines?: string[], status: success } | { errorMessage: string, errorData?: JsonValue | null, logLines?: string[], status: error }"
+      }
+    },
+    {
+      "path": "convex.api.functions.query",
+      "shortPath": "functions.query",
+      "description": "Run one of the app's query functions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "args",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "The function's arguments. Defaults to {}."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ value: JsonValue, logLines?: string[], status: success } | { errorMessage: string, errorData?: JsonValue | null, logLines?: string[], status: error }"
+      }
+    },
+    {
+      "path": "convex.api.functions.queryAtTimestamp",
+      "shortPath": "functions.queryAtTimestamp",
+      "description": "Run a query function as of a timestamp from deployment.getQueryTimestamp",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "args",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "The function's arguments. Defaults to {}."
+          },
+          {
+            "key": "ts",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ value: JsonValue, logLines?: string[], status: success } | { errorMessage: string, errorData?: JsonValue | null, logLines?: string[], status: error }"
+      }
+    },
+    {
+      "path": "convex.api.functions.run",
+      "shortPath": "functions.run",
+      "description": "Run a function by name when you do not know if it is a query, a mutation or an action",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "componentPath",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "args",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "The function's arguments. Defaults to {}."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ value: JsonValue, logLines?: string[], status: success } | { errorMessage: string, errorData?: JsonValue | null, logLines?: string[], status: error }"
+      }
+    },
+    {
+      "path": "convex.api.imports.cancel",
+      "shortPath": "imports.cancel",
+      "description": "Cancel an import that has not finished",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Import job ID"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.imports.completeUpload",
+      "shortPath": "imports.completeUpload",
+      "description": "Say that every part of an import file is uploaded",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Import job ID"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "partCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "totalBytes",
+            "optional": false,
+            "type": "number",
+            "description": "Combined size of all parts in bytes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.imports.confirm",
+      "shortPath": "imports.confirm",
+      "description": "Run an import after its plan was reviewed. Depending on its mode it adds to or replaces tables",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Import job ID"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.imports.create",
+      "shortPath": "imports.create",
+      "description": "Start an import into a deployment, with the file in this call or in parts after it. Nothing changes until imports.confirm",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "csv | jsonLines | zip"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "append | replace | replaceAll | requireEmpty",
+            "description": "What to do with data that is already there. requireEmpty, the default, stops when a table has documents"
+          },
+          {
+            "key": "tableName",
+            "optional": true,
+            "type": "string",
+            "description": "The table to import into. Leave it out for a zip"
+          },
+          {
+            "key": "componentPath",
+            "optional": true,
+            "type": "string",
+            "description": "The component to import into. The app itself by default"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 63 MB. Leave it out to send it, or a bigger one, with imports.uploadPart"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "importId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.imports.get",
+      "shortPath": "imports.get",
+      "description": "Get an import's state, and its plan while it waits for imports.confirm",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Import job ID"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ state: uploading, importId: string, createdAt: string } | { state: preparing, importId: string, createdAt: string } | { plan?: { tables: { componentPath: string | null, tableName: string, existingDocuments: number, documentsToAdd: number, documentsToDelete: number }[] }, state: awaiting_confirmation, importId: string, createdAt: string } | { progress: { message: string }, state: running, importId: string, createdAt: string } | { result: { documentsWritten: number }, state: completed, importId: string, createdAt: string } | { error: { message: string }, state: failed, importId: string, createdAt: string }"
+      }
+    },
+    {
+      "path": "convex.api.imports.uploadPart",
+      "shortPath": "imports.uploadPart",
+      "description": "Send one part of an import file. Every part but the last is 5 to 64 MB",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The importId from imports.create"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "number",
+            "description": "Where the part goes in the file, from 1"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The part"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.integrations.create",
+      "shortPath": "integrations.create",
+      "description": "Send a deployment's logs or data to Datadog, Axiom, Sentry, PostHog, S3 or a webhook. Needs a paid Convex plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "integration",
+            "optional": false,
+            "type": "{ siteLocation: US1 | US3 | US5 | EU | US1_FED | US2_FED | AP1 | AP2 | UK1, ddApiKey: string, ddTags: string[], service?: string | null, topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null, logStreamType: datadog } | { url: string, format: json | jsonl, topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null, logStreamType: webhook } | { apiKey: string, datasetName: string, attributes: { key: string, value: string }[], ingestUrl?: string | null, topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null, logStreamType: axiom } | { dsn: string, tags?: Record<string, string> | null, logStreamType: sentry } | { apiKey: string, host?: string | null, serviceName?: string | null, topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null, logStreamType: postHogLogs } | { apiKey: string, host?: string | null, logStreamType: postHogErrorTracking } | { bucket: string, region: string, prefix?: string | null, roleArn?: string, selection?: { _other: excluded | included } | null, logStreamType: s3Export }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, hmacSecret: string, logStreamType: webhook } | { id: string, logStreamType: datadog } | { id: string, logStreamType: axiom } | { id: string, logStreamType: sentry } | { id: string, logStreamType: postHogLogs } | { id: string, logStreamType: postHogErrorTracking } | { id: string, roleExternalId: string, logStreamType: s3Export }"
+      }
+    },
+    {
+      "path": "convex.api.integrations.delete",
+      "shortPath": "integrations.delete",
+      "description": "Delete an integration",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "id of the integration to delete"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.integrations.get",
+      "shortPath": "integrations.get",
+      "description": "Get one integration of a deployment",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "id of the integration to retrieve"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, siteLocation: string, ddTags: string[], service?: string | null, topics?: string[] | null, logStreamType: datadog } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, url: string, format: string, hmacSecret: string, topics?: string[] | null, logStreamType: webhook } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, datasetName: string, attributes: { key: string, value: string }[], ingestUrl?: string | null, topics?: string[] | null, logStreamType: axiom } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, tags?: Record<string, string> | null, logStreamType: sentry } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, host?: string | null, serviceName?: string | null, topics?: string[] | null, logStreamType: postHogLogs } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, host?: string | null, logStreamType: postHogErrorTracking } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, bucket: string, region: string, prefix?: string | null, roleArn: string, roleExternalId: string, selection: { _other: string }, logStreamType: s3Export }"
+      }
+    },
+    {
+      "path": "convex.api.integrations.list",
+      "shortPath": "integrations.list",
+      "description": "List a deployment's log streams, error tracking and S3 export",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "({ id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, siteLocation: string, ddTags: string[], service?: string | null, topics?: string[] | null, logStreamType: datadog } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, url: string, format: string, hmacSecret: string, topics?: string[] | null, logStreamType: webhook } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, datasetName: string, attributes: { key: string, value: string }[], ingestUrl?: string | null, topics?: string[] | null, logStreamType: axiom } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, tags?: Record<string, string> | null, logStreamType: sentry } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, host?: string | null, serviceName?: string | null, topics?: string[] | null, logStreamType: postHogLogs } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, host?: string | null, logStreamType: postHogErrorTracking } | { id: string, status: { type: pending } | { type: restarting } | { reason: string, type: failed } | { type: active } | { type: deleting }, bucket: string, region: string, prefix?: string | null, roleArn: string, roleExternalId: string, selection: { _other: string }, logStreamType: s3Export })[]"
+      }
+    },
+    {
+      "path": "convex.api.integrations.rotateWebhookSecret",
+      "shortPath": "integrations.rotateWebhookSecret",
+      "description": "Replace a webhook integration's signing secret. The old secret stops working",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "id of the webhook integration for which to rotate the secret"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hmacSecret",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "logStreamType",
+            "optional": false,
+            "type": "webhook"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.integrations.update",
+      "shortPath": "integrations.update",
+      "description": "Change an integration. A field you leave out stays as it is",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "id of the integration to update"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "integration",
+            "optional": false,
+            "type": "{ siteLocation?: US1 | US3 | US5 | EU | US1_FED | US2_FED | AP1 | AP2 | UK1 | null, ddApiKey?: string | null, ddTags?: string[] | null, service?: string | null, topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null, logStreamType: datadog } | { url?: string | null, format?: json | jsonl | null, topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null, logStreamType: webhook } | { apiKey?: string | null, datasetName?: string | null, attributes?: { key: string, value: string }[] | null, ingestUrl?: string | null, topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null, logStreamType: axiom } | { dsn?: string | null, tags?: Record<string, string> | null, logStreamType: sentry } | { apiKey?: string | null, host?: string | null, serviceName?: string | null, topics?: (verification | console | function_execution | exception | audit_log | scheduler_stats | scheduled_job_lag | current_storage_usage | concurrency_stats | storage_api_bandwidth | ai_gateway_usage | log_stream_egress | custom_audit | s3_export_stats)[] | null, logStreamType: postHogLogs } | { apiKey?: string | null, host?: string | null, logStreamType: postHogErrorTracking } | { roleArn?: string | null, selection?: { _other: excluded | included } | null, logStreamType: s3Export }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
       "path": "convex.api.platform.getTokenDetails",
       "shortPath": "platform.getTokenDetails",
-      "description": "Get details about the token used to authenticate",
+      "description": "Get which team the connection belongs to. For a personal access token it says only that it is one",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -657,7 +3571,7 @@
         "fields": [
           {
             "key": "id",
-            "optional": false,
+            "optional": true,
             "type": "number"
           },
           {
@@ -672,18 +3586,18 @@
           },
           {
             "key": "name",
-            "optional": false,
+            "optional": true,
             "type": "string"
           },
           {
             "key": "createTime",
-            "optional": false,
+            "optional": true,
             "type": "number"
           },
           {
             "key": "type",
             "optional": false,
-            "type": "teamToken | projectToken"
+            "type": "teamToken | projectToken | personalToken"
           }
         ]
       }
@@ -691,7 +3605,7 @@
     {
       "path": "convex.api.platform.listDeploymentClasses",
       "shortPath": "platform.listDeploymentClasses",
-      "description": "List the deployment classes available to a Convex team",
+      "description": "List the deployment classes available to a Convex team. Needs a personal access token: a sign-in is refused",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -772,6 +3686,11 @@
             "key": "deploymentRegion",
             "optional": true,
             "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
           }
         ]
       },
@@ -890,6 +3809,21 @@
             "key": "devDeploymentName",
             "optional": true,
             "type": "string | null"
+          },
+          {
+            "key": "prodDeploymentReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "devDeploymentReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
           }
         ]
       }
@@ -956,6 +3890,21 @@
             "key": "devDeploymentName",
             "optional": true,
             "type": "string | null"
+          },
+          {
+            "key": "prodDeploymentReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "devDeploymentReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
           }
         ]
       }
@@ -987,6 +3936,11 @@
             "key": "q",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | string[]"
           }
         ]
       },
@@ -996,12 +3950,677 @@
           {
             "key": "items",
             "optional": false,
-            "type": "{ id: number, name: string, slug: string, teamId: number, teamSlug: string, createTime: number, prodDeploymentName?: string | null, devDeploymentName?: string | null }[]"
+            "type": "{ id: number, name: string, slug: string, teamId: number, teamSlug: string, createTime: number, prodDeploymentName?: string | null, devDeploymentName?: string | null, prodDeploymentReference?: string | null, devDeploymentReference?: string | null, tags?: string[] }[]"
           },
           {
             "key": "pagination",
             "optional": false,
             "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.projects.listDeleted",
+      "shortPath": "projects.listDeleted",
+      "description": "List deleted projects that can still be recovered, newest first",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number. platform.getTokenDetails returns it as teamId"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Cursor from the previous page"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of projects to return (1–100, defaults to 100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, name: string, slug: string, deletedAt: number, recoverableUntil: number }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.projects.listTags",
+      "shortPath": "projects.listTags",
+      "description": "List the tags used on a team's projects",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number. platform.getTokenDetails returns it as teamId"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of tags to return (default: 100, max: 100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ name: string }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.projects.recover",
+      "shortPath": "projects.recover",
+      "description": "Bring back a recently deleted project and its deployments",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number. platform.getTokenDetails returns it as teamId"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The project's number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Change a project's name, slug or tags",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The project's number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Replaces the project's full set of tags; `[]` clears them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "teamSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createTime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "prodDeploymentName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "devDeploymentName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prodDeploymentReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "devDeploymentReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.team.cancelInvite",
+      "shortPath": "team.cancelInvite",
+      "description": "Cancel an invitation nobody has accepted yet. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.team.invite",
+      "shortPath": "team.invite",
+      "description": "Invite someone to a team by email. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "admin | developer | custom",
+            "description": "Role to assign when the invitation is accepted"
+          },
+          {
+            "key": "customRoles",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "Custom roles to attach when `role` is `custom`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.team.listAuditLogEvents",
+      "shortPath": "team.listAuditLogEvents",
+      "description": "List who changed what in a team between two times. Needs a paid Convex plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number. platform.getTokenDetails returns it as teamId"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "number",
+            "description": "Start of the time range, in milliseconds since epoch"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "number",
+            "description": "End of the time range, in milliseconds since epoch"
+          },
+          {
+            "key": "memberId",
+            "optional": true,
+            "type": "number | null",
+            "description": "Only return events performed by this member"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "team:join | team:create | team:update | team:delete | project:create | project:transfer | project:receive | project:update | project:delete | project:recover | defaultEnvironmentVariable:create | defaultEnvironmentVariable:update | defaultEnvironmentVariable:delete | deployment:create | deployment:delete | deployment:recover | member:invite | member:cancelInvitation | member:remove | member:updateRole | project:updateMemberRole | billing:paymentMethod:update | billing:contact:update | billing:address:update | billing:taxId:update | billing:subscription:create | billing:subscription:resume | billing:subscription:cancel | billing:subscription:changePlan | team:token:create | team:token:update | team:token:delete | team:token:view | project:token:create | project:token:update | project:token:delete | project:token:view | deployment:token:create | deployment:token:update | deployment:token:delete | deployment:token:view | member:token:createWithSsoAccess | team:domain:create | team:domain:delete | deployment:customDomain:create | deployment:customDomain:delete | team:wildcardDomain:create | team:wildcardDomain:delete | deployment:backups:create | deployment:backups:import | deployment:backups:configureSchedule | deployment:backups:disableSchedule | deployment:backups:delete | team:disableExceedingSpendingLimits | billing:spendingLimit:update | team:applyReferralCode | oauthApplication:create | oauthApplication:update | oauthApplication:delete | oauthApplication:verify | oauthApplication:generateClientSecret | integration:workos:team:create | integration:workos:environment:create | integration:workos:environment:delete | integration:workos:environment:retrieveCredentials | integration:workos:team:disconnect | integration:workos:team:inviteMember | integration:workos:projectEnvironment:create | integration:workos:projectEnvironment:delete | integration:workos:projectEnvironment:retrieveCredentials | sso:enable | sso:disable | sso:update | member:loginWithSso | directorySync:enable | directorySync:disable | directorySync:updateGroupMapping | directorySync:deleteGroupMapping | deployment:transfer | deployment:receive | deployment:update | customRole:create | customRole:update | customRole:delete | agent:authorize | agent:delete | deployment:backups:configurePeriodic | deployment:backups:disablePeriodic"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of events to return (1-100, defaults to 15)"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Cursor from a previous response to fetch the next page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ teamId: number, actor: { kind: system } | { member_id: number, kind: member } | { member_id?: number | null, token_id: number, client_id?: string | null, kind: token } | { client_id: string, kind: integration }, action: string, createTime: number, metadata: JsonValue, clientIp?: string | null, clientUserAgent?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ hasMore: boolean, nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.team.listInvites",
+      "shortPath": "team.listInvites",
+      "description": "List the invitations nobody has accepted yet. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ email: string, expired: boolean, role: string, customRoles?: { id: number, name: string }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.team.listMembers",
+      "shortPath": "team.listMembers",
+      "description": "List the members of a team. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, email: string, role: string, customRoles?: { id: number, name: string }[] | null, directoryManaged?: boolean | null }[]"
+          },
+          {
+            "key": "directorySynced",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.team.updateMemberRole",
+      "shortPath": "team.updateMemberRole",
+      "description": "Change what a team member may do. Needs a personal access token: a sign-in is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "The team's number, from the team's settings in the Convex dashboard"
+          },
+          {
+            "key": "memberId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "admin | developer | custom | null"
+          },
+          {
+            "key": "customRoles",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "Replace the member's custom roles"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.usageLimits.create",
+      "shortPath": "usageLimits.create",
+      "description": "Add a usage limit that warns, or disables the deployment, when a metric passes it. Development deployments take only disable",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metric",
+            "optional": false,
+            "type": "functionCalls | databaseIoGb | dataEgressGb | searchQueryGb | queryMutationComputeGbHours | actionComputeConvexGbHours | actionComputeNodeJsGbHours | actionComputeCpuGbHours | aiGatewayCostDollars"
+          },
+          {
+            "key": "window",
+            "optional": false,
+            "type": "day | month"
+          },
+          {
+            "key": "limitType",
+            "optional": false,
+            "type": "warning | disable"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usageLimit",
+            "optional": false,
+            "type": "{ id: string, metric: string, window: string, limitType: string, limit: number, enabled: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.usageLimits.delete",
+      "shortPath": "usageLimits.delete",
+      "description": "Delete a usage limit",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "id of the usage limit to delete"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.usageLimits.list",
+      "shortPath": "usageLimits.list",
+      "description": "List a deployment's usage limits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usageLimits",
+            "optional": false,
+            "type": "{ id: string, metric: string, window: string, limitType: string, limit: number, enabled: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "convex.api.usageLimits.update",
+      "shortPath": "usageLimits.update",
+      "description": "Replace a usage limit",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "id of the usage limit to update"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deploymentUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deployKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metric",
+            "optional": false,
+            "type": "functionCalls | databaseIoGb | dataEgressGb | searchQueryGb | queryMutationComputeGbHours | actionComputeConvexGbHours | actionComputeNodeJsGbHours | actionComputeCpuGbHours | aiGatewayCostDollars"
+          },
+          {
+            "key": "window",
+            "optional": false,
+            "type": "day | month"
+          },
+          {
+            "key": "limitType",
+            "optional": false,
+            "type": "warning | disable"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usageLimit",
+            "optional": false,
+            "type": "{ id: string, metric: string, window: string, limitType: string, limit: number, enabled: boolean }"
           }
         ]
       }
@@ -1212,6 +4831,16 @@
         },
         {
           "field": "devDeploymentName",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "prodDeploymentReference",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "devDeploymentReference",
           "type": "string",
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         }

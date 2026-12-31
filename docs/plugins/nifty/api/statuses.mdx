@@ -1,0 +1,999 @@
+---
+title: "Nifty API: Statuses"
+sidebarTitle: "Statuses"
+description: "Nifty API reference for Statuses: 11 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addApprovers
+
+`statuses.addApprovers`
+
+Add approvers to a status. Those already there stay. They sign off the tasks that leave it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.statuses.addApprovers({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Status. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`statuses.create`
+
+Create a status in a project. Set approval and entry rules with statuses.setRules.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.statuses.create({ name: 'Example', projectId: 'iV6vIU8N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Status column name (e.g. "To Do", "In Progress"). 1–100 characters after trimming. |
+| `color` | `string \| null` | No | Hex color (#RGB or #RRGGBB, case-insensitive). Omit it on create and Nifty assigns one from its palette, so a status created through the API is never colorless. |
+| `order` | `number \| null` | No | Fractional rank of the column within the project. Omit it on create and the server appends the column at the end. To reposition, send the midpoint of the two neighbours' ranks. |
+| `archived` | `boolean` | No | Whether this status column is archived (hidden from active boards but not deleted). Regular field, NOT a soft-delete. Unlike an archived task, an archived status carries no archivedAt/archivedById stamp: use the audit log if you need to know who archived it and when. |
+| `description` | `string \| null` | No | What this status means, in one line. Plain text, 1–500 characters after control characters are turned into spaces and the ends are trimmed. Send null to clear it. |
+| `projectId` | `string \| number` | Yes | Project this status column belongs to. Set once on create: a status cannot be moved to another project. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `requiresApproval` | `boolean \| number \| string \| null` | No | — |
+| `enterableFromIds` | `(string \| number)[] \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `listId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `hiddenFor` | `object[] \| null` | No | — |
+| `list` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `recurringRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hiddenFor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurringRules full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`statuses.delete`
+
+Delete a status for good. This cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.statuses.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Status. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`statuses.get`
+
+Get one status.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.statuses.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Status. |
+| `expand` | `(project \| assignees \| hiddenFor \| list \| tasks \| recurringRules)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `requiresApproval` | `boolean \| number \| string \| null` | No | — |
+| `enterableFromIds` | `(string \| number)[] \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `listId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `hiddenFor` | `object[] \| null` | No | — |
+| `list` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `recurringRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hiddenFor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurringRules full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hideFromRoles
+
+`statuses.hideFromRoles`
+
+Hide a status from roles. The ids are roles, from roles.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.statuses.hideFromRoles({
+	id: 'KfS0ha8P',
+	ids: ['zngY4nUy', '50hcKom2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Status. |
+| `ids` | `(string \| number)[]` | Yes | Roles to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+| `missingIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  editable?: boolean | number | string | null,
+  permissions?: (string | number)[] | null,
+  initialScreen?: string | number | null,
+  seePeopleFromOtherProjects?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`statuses.list`
+
+List the statuses of projects, which are the columns of the board.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.statuses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | Restrict the list to one project. Omit to list statuses across every project you can access. |
+| `sort` | `name \| order \| createdAt \| updatedAt \| -name \| -order \| -createdAt \| -updatedAt` | No | Field to sort by. Put - in front for the opposite order. Default: order. Listing without projectId orders by -updatedAt instead. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(project \| assignees \| hiddenFor \| list \| tasks \| recurringRules)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `archived` | `boolean` | No | — |
+| `projectIdIn` | `string[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  order?: number | string | null,
+  archived?: boolean | number | string | null,
+  requiresApproval?: boolean | number | string | null,
+  enterableFromIds?: (string | number)[] | null,
+  description?: string | number | null,
+  projectId?: string | number | null,
+  listId?: string | number | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  hiddenFor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  list?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tasks?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  recurringRules?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeApprovers
+
+`statuses.removeApprovers`
+
+Remove approvers from a status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.statuses.removeApprovers({
+	id: 'KfS0ha8P',
+	ids: ['P3hYIKqK', 'nvgG0jMq'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Status. |
+| `ids` | `(string \| number)[]` | Yes | Team Members to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`statuses.search`
+
+Search the statuses of a project by text of 3 to 200 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.statuses.search({ q: 'design', projectId: 'iV6vIU8N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Full-text search query. Trimmed before matching; URLs, e-mail addresses and HTML markup are rejected. |
+| `projectId` | `string \| number` | Yes | The project to search within. Required: statuses are project-scoped and search has no workspace-wide mode. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(project \| assignees \| hiddenFor \| list \| tasks \| recurringRules)[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `archived` | `boolean` | No | — |
+| `projectIdIn` | `string[]` | No | One or more of these. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `updatedAtFrom` | `string` | No | At or after this. |
+| `updatedAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  order?: number | string | null,
+  archived?: boolean | number | string | null,
+  requiresApproval?: boolean | number | string | null,
+  enterableFromIds?: (string | number)[] | null,
+  description?: string | number | null,
+  projectId?: string | number | null,
+  listId?: string | number | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  hiddenFor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  list?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tasks?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  recurringRules?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRules
+
+`statuses.setRules`
+
+Decide whether tasks need approval before they leave a status, and from which statuses they may enter it. Turning approval off asks for no new sign-offs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.statuses.setRules({ id: 'KfS0ha8P', requiresApproval: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Status. |
+| `requiresApproval` | `boolean` | No | Whether tasks entering this status need a sign-off from the status's assignees before they move on. Set by whoever can edit the status. Turning it off asks no new sign-offs; open ones keep gating the task until decided or skipped. |
+| `enterableFromIds` | `(string \| number)[] \| null` | No | The statuses a task may move into this one from: ids of other statuses of the same project. Null means no rule. A move from any other status of the project is refused with 409 status_entry_restricted, whose meta names allowedFromIds. Creating a task here, or moving it in from another project, is not restricted. Set by whoever can edit the status. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `requiresApproval` | `boolean \| number \| string \| null` | No | — |
+| `enterableFromIds` | `(string \| number)[] \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `listId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `hiddenFor` | `object[] \| null` | No | — |
+| `list` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `recurringRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hiddenFor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurringRules full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## showToRoles
+
+`statuses.showToRoles`
+
+Show a status again to roles it was hidden from. The ids are roles, from roles.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.statuses.showToRoles({
+	id: 'KfS0ha8P',
+	ids: ['zngY4nUy', '50hcKom2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Status. |
+| `ids` | `(string \| number)[]` | Yes | Roles to add or remove, by id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `affectedIds` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  editable?: boolean | number | string | null,
+  permissions?: (string | number)[] | null,
+  initialScreen?: string | number | null,
+  seePeopleFromOtherProjects?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`statuses.update`
+
+Change the name, color, order, description or archive state of a status. Only what you send changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.statuses.update({ id: 'KfS0ha8P', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Status. |
+| `name` | `string` | No | Status column name (e.g. "To Do", "In Progress"). 1–100 characters after trimming. |
+| `color` | `string \| null` | No | Hex color (#RGB or #RRGGBB, case-insensitive). Omit it on create and Nifty assigns one from its palette, so a status created through the API is never colorless. |
+| `order` | `number \| null` | No | Fractional rank of the column within the project. Omit it on create and the server appends the column at the end. To reposition, send the midpoint of the two neighbours' ranks. |
+| `archived` | `boolean` | No | Whether this status column is archived (hidden from active boards but not deleted). Regular field, NOT a soft-delete. Unlike an archived task, an archived status carries no archivedAt/archivedById stamp: use the audit log if you need to know who archived it and when. |
+| `description` | `string \| null` | No | What this status means, in one line. Plain text, 1–500 characters after control characters are turned into spaces and the ends are trimmed. Send null to clear it. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `requiresApproval` | `boolean \| number \| string \| null` | No | — |
+| `enterableFromIds` | `(string \| number)[] \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `listId` | `string \| number \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `hiddenFor` | `object[] \| null` | No | — |
+| `list` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `recurringRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hiddenFor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurringRules full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

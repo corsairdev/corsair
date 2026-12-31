@@ -1,0 +1,571 @@
+---
+title: "Teable API: Tables"
+sidebarTitle: "Tables"
+description: "Teable API reference for Tables: 10 `teable.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teable API reference](/plugins/teable/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tables.create`
+
+Create a table, with fields, views and first records if you send them. Without fields Teable adds its default ones.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.tables.create({
+	baseId: 'bseR8kT2pVqXyZ1aBcD',
+	body: {
+		name: 'Tasks',
+		fields: [{ type: 'singleLineText', name: 'Task' }, {
+			type: 'singleSelect',
+			name: 'Status',
+			options: {
+				choices: [{ name: 'Todo' }, { name: 'Done' }],
+			},
+		}],
+		records: [{
+			fields: { Task: 'Write the brief', Status: 'Todo' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  icon?: string,
+  fields?: {
+    type: singleLineText | longText | user | attachment | checkbox | multipleSelect | singleSelect | date | number | rating | formula | rollup | conditionalRollup | link | createdTime | lastModifiedTime | createdBy | lastModifiedBy | autoNumber | button,
+    name?: string,
+    description?: string,
+    unique?: boolean,
+    notNull?: boolean,
+    isLookup?: boolean,
+    lookupOptions?: {
+      foreignTableId: string,
+      linkFieldId: string,
+      lookupFieldId: string
+    },
+    options?: Record<string, JsonValue>
+  }[],
+  views?: {
+    name?: string,
+    type: grid | calendar | kanban | form | gallery
+  }[],
+  records?: {
+    fields: Record<string, JsonValue>
+  }[],
+  fieldKeyType?: name | id | dbFieldName
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `dbTableName` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+| `views` | `object[]` | Yes | — |
+| `records` | `object[]` | Yes | — |
+| `order` | `number \| string \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `defaultViewId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  description?: string | null,
+  options?: JsonValue | null,
+  meta?: JsonValue | null,
+  aiConfig?: JsonValue | null,
+  isLookup?: boolean | null,
+  isConditionalLookup?: boolean | null,
+  lookupOptions?: JsonValue | null,
+  notNull?: boolean | null,
+  unique?: boolean | null,
+  isPrimary?: boolean | null,
+  isComputed?: boolean | null,
+  isPending?: boolean | null,
+  computeMeta?: {
+    status?: string | null,
+    estimatedComplexity?: number | string | null,
+    estimatedDirtyRecords?: number | string | null,
+    startedAt?: string | null,
+    lastDurationMs?: number | string | null,
+    lastError?: {
+      code?: string | null,
+      message?: string | null,
+      context?: Record<string, JsonValue> | null
+    } | null
+  } | null,
+  hasError?: boolean | null,
+  cellValueType?: string | null,
+  isMultipleCellValue?: boolean | null,
+  dbFieldType?: string | null,
+  dbFieldName?: string | null,
+  recordRead?: boolean | null,
+  recordCreate?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="views full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  description?: string | null,
+  order?: number | string | null,
+  options?: JsonValue | null,
+  sort?: JsonValue | null,
+  filter?: JsonValue | null,
+  group?: JsonValue | null,
+  isLocked?: boolean | null,
+  shareId?: number | string | null,
+  enableShare?: boolean | null,
+  shareMeta?: {
+    allowCopy?: boolean | null,
+    includeHiddenField?: boolean | null,
+    password?: string | null,
+    includeRecords?: boolean | null,
+    submit?: {
+      requireLogin?: boolean | null
+    } | null,
+    allowEdit?: boolean | null
+  } | null,
+  createdBy?: string | null,
+  lastModifiedBy?: string | null,
+  createdTime?: string | null,
+  lastModifiedTime?: string | null,
+  columnMeta?: JsonValue | null,
+  pluginId?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  fields?: Record<string, JsonValue> | null,
+  autoNumber?: number | string | null,
+  createdTime?: string | null,
+  lastModifiedTime?: string | null,
+  createdBy?: string | null,
+  lastModifiedBy?: string | null,
+  permissions?: JsonValue | null,
+  undeletable?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tables.delete`
+
+Move a table with its records to the trash. trash.restore brings it back while Teable keeps it. Fields in other tables that link to it are converted: tables.listDependents names them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.tables.delete({ baseId: 'bseR8kT2pVqXyZ1aBcD', tableId: 'tblR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `tableId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## duplicate
+
+`tables.duplicate`
+
+Copy a table, with or without its records.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.tables.duplicate({
+	baseId: 'bseR8kT2pVqXyZ1aBcD',
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	body: { name: 'Tasks copy', includeRecords: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `tableId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  includeRecords: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tables.get`
+
+Read one table.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.tables.get({ baseId: 'bseR8kT2pVqXyZ1aBcD', tableId: 'tblR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `tableId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `dbTableName` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `lastModifiedTime` | `string \| null` | No | — |
+| `defaultViewId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getPermissions
+
+`tables.getPermissions`
+
+Read what this connection may do with a table, its views, fields and records.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.tables.getPermissions({ baseId: 'bseR8kT2pVqXyZ1aBcD', tableId: 'tblR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `tableId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `Record<string, boolean> \| null` | No | — |
+| `view` | `Record<string, boolean> \| null` | No | — |
+| `record` | `Record<string, boolean> \| null` | No | — |
+| `field` | `Record<string, boolean> \| null` | No | — |
+| `recordReadFilter` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tables.list`
+
+List the tables of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.tables.list({ baseId: 'bseR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  dbTableName?: string | null,
+  description?: string | null,
+  icon?: string | null,
+  order?: number | string | null,
+  lastModifiedTime?: string | null,
+  defaultViewId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDependents
+
+`tables.listDependents`
+
+List the fields in other tables that would break or change if this table were deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.tables.listDependents({ baseId: 'bseR8kT2pVqXyZ1aBcD', tableId: 'tblR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `tableId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dependentFields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dependentFields full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  source?: {
+    id?: number | string | null,
+    name?: string | null,
+    icon?: string | null,
+    base?: {
+      id?: number | string | null,
+      name?: string | null,
+      icon?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`tables.rename`
+
+Change the name of a table.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.tables.rename({
+	baseId: 'bseR8kT2pVqXyZ1aBcD',
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	body: { name: 'Tasks 2027' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `tableId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setDescription
+
+`tables.setDescription`
+
+Change the description of a table. null removes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.tables.setDescription({
+	baseId: 'bseR8kT2pVqXyZ1aBcD',
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	body: { description: 'Work for the launch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `tableId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setIcon
+
+`tables.setIcon`
+
+Change the icon of a table. null removes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.tables.setIcon({
+	baseId: 'bseR8kT2pVqXyZ1aBcD',
+	tableId: 'tblR8kT2pVqXyZ1aBcD',
+	body: { icon: '📌' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseId` | `number \| string` | Yes | — |
+| `tableId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  icon: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

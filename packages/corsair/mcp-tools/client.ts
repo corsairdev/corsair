@@ -43,10 +43,14 @@ export type McpToolCall = {
 
 const DEFAULT_TIMEOUT_MS = 60_000;
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18';
+/** Revisions whose requests are the ones this client sends. */
+const SPOKEN_VERSIONS = ['2025-03-26', '2025-06-18', '2025-11-25'];
 const MAX_REPLY_BYTES = 20_000_000;
 // A longer wait than this is the caller's to plan: the 429 is passed on.
 const MAX_RATE_LIMIT_WAIT_MS = 20_000;
 const CALL_ID = 1;
+/** JSON-RPC's code for a fault inside the server. */
+const INTERNAL_ERROR = -32603;
 
 type RpcReply = {
 	// unknown: the server's JSON, checked field by field where it is read.
@@ -76,6 +80,9 @@ function parse(source: string): unknown {
 	}
 }
 
+/** What ends an event in a stream. */
+const BLANK_LINE = /\r?\n\r?\n/;
+
 /**
  * The reply in a response body, JSON or an event stream. A stream is read only
  * as far as the reply: a server may leave it open afterwards.
@@ -90,17 +97,25 @@ async function readRpc(
 	);
 	const reader = response.body.getReader();
 	const decoder = new TextDecoder();
-	let pending = '';
+	// The unfinished event (or the whole JSON body), in the pieces it came in:
+	// joined only when its end arrives, so a large reply is not read again and
+	// again. `tail` is its last characters, where a split blank line can start.
+	let pieces: string[] = [];
+	let tail = '';
 	let bytes = 0;
 	try {
 		for (;;) {
 			const { done, value } = await reader.read();
 			bytes += value?.byteLength ?? 0;
 			if (bytes > MAX_REPLY_BYTES) return undefined;
-			pending += decoder.decode(value, { stream: !done });
-			if (stream) {
-				const events = pending.split(/\r?\n\r?\n/);
-				pending = done ? '' : (events.pop() ?? '');
+			const piece = decoder.decode(value, { stream: !done });
+			pieces.push(piece);
+			tail += piece;
+			if (stream && (done || BLANK_LINE.test(tail))) {
+				const events = pieces.join('').split(BLANK_LINE);
+				const unfinished = done ? '' : (events.pop() ?? '');
+				pieces = [unfinished];
+				tail = unfinished;
 				for (const event of events) {
 					const data = event
 						.split(/\r?\n/)
@@ -111,7 +126,8 @@ async function readRpc(
 					if (reply) return reply;
 				}
 			}
-			if (done) return stream ? undefined : replyIn(parse(pending), id);
+			tail = tail.slice(-3);
+			if (done) return stream ? undefined : replyIn(parse(pieces.join('')), id);
 		}
 	} finally {
 		// Ends the request when the stream is still open. Nothing waits for it.
@@ -129,7 +145,15 @@ class Refused extends Error {
 	}
 }
 
-type Session = { token: string; id?: string; signal: AbortSignal };
+type Session = {
+	token: string;
+	id?: string;
+	/** The protocol revision both sides speak. */
+	version: string;
+	signal: AbortSignal;
+	/** When `signal` ends the call, in milliseconds since 1970. */
+	deadline: number;
+};
 
 /** One POST. A 429 was refused before anything ran, so it is sent again. */
 async function post(
@@ -138,7 +162,6 @@ async function post(
 	tool: string,
 	message: Record<string, unknown>,
 ): Promise<Response> {
-	const version = server.protocolVersion ?? DEFAULT_PROTOCOL_VERSION;
 	const config = DEFAULT_RATE_LIMIT_CONFIG;
 	const attempts = requestRetriesAllowed() ? config.maxRetries + 1 : 1;
 	for (let attempt = 1; ; attempt++) {
@@ -153,7 +176,7 @@ async function post(
 				Authorization: `Bearer ${session.token}`,
 				...(message.method === 'initialize'
 					? {}
-					: { 'MCP-Protocol-Version': version }),
+					: { 'MCP-Protocol-Version': session.version }),
 				...(session.id ? { 'Mcp-Session-Id': session.id } : {}),
 			},
 			body: JSON.stringify({ jsonrpc: '2.0', ...message }),
@@ -171,9 +194,12 @@ async function post(
 			response.status === 429 ? extractRateLimitInfo(response, config) : {};
 		if (response.status === 429 && attempt < attempts) {
 			const wait = calculateRetryDelay(attempt, limits, config);
-			if (wait <= MAX_RATE_LIMIT_WAIT_MS) {
+			// A wait past the call's own deadline would hide the 429 behind a timeout.
+			if (
+				wait <= MAX_RATE_LIMIT_WAIT_MS &&
+				Date.now() + wait < session.deadline
+			) {
 				await sleep(wait);
-				session.signal.throwIfAborted();
 				continue;
 			}
 		}
@@ -201,16 +227,19 @@ async function attempt(
 	call: McpToolCall,
 	token: string,
 ): Promise<McpToolOutput> {
+	const timeoutMs = server.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const session: Session = {
 		token,
-		signal: AbortSignal.timeout(server.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+		version: server.protocolVersion ?? DEFAULT_PROTOCOL_VERSION,
+		signal: AbortSignal.timeout(timeoutMs),
+		deadline: Date.now() + timeoutMs,
 	};
 	if (server.handshake) {
 		const response = await post(server, session, call.tool, {
 			id: 0,
 			method: 'initialize',
 			params: {
-				protocolVersion: server.protocolVersion ?? DEFAULT_PROTOCOL_VERSION,
+				protocolVersion: session.version,
 				capabilities: {},
 				clientInfo: { name: 'Corsair', version: '1.0.0' },
 			},
@@ -219,6 +248,17 @@ async function attempt(
 		const hello = await readRpc(response, 0);
 		if (!hello || hello.error) {
 			throw failure(server.appName, call.tool, 'bad_reply');
+		}
+		// The server may pick another revision than the one asked for, and refuses
+		// later requests that don't name it.
+		const picked = isRecord(hello.result)
+			? hello.result.protocolVersion
+			: undefined;
+		if (typeof picked === 'string' && picked !== session.version) {
+			if (!SPOKEN_VERSIONS.includes(picked)) {
+				throw failure(server.appName, call.tool, 'bad_reply');
+			}
+			session.version = picked;
 		}
 		const ready = await post(server, session, call.tool, {
 			method: 'notifications/initialized',
@@ -258,17 +298,30 @@ async function attempt(
 	}
 	if (reply.error) {
 		const { code, message } = reply.error;
-		throw toolFailure({
+		const failed = toolFailure({
 			appName: server.appName,
 			tool: call.tool,
 			said: typeof message === 'string' ? message : undefined,
 			code: typeof code === 'number' ? code : undefined,
 			argumentNames,
 		});
+		// The server broke while it handled the call, as an HTTP 500 says.
+		if (
+			!call.readOnly &&
+			code === INTERNAL_ERROR &&
+			failed.kind === 'refused'
+		) {
+			throw failure(server.appName, call.tool, 'may_have_run', { code });
+		}
+		throw failed;
 	}
 	const result = reply.result;
 	if (!isRecord(result)) {
-		throw failure(server.appName, call.tool, 'bad_reply');
+		throw failure(
+			server.appName,
+			call.tool,
+			call.readOnly ? 'bad_reply' : 'may_have_run',
+		);
 	}
 	if (result.isError === true) {
 		const content = Array.isArray(result.content)

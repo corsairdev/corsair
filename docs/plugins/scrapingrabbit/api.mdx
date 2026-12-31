@@ -1,0 +1,468 @@
+---
+title: "ScrapingRabbit API reference"
+sidebarTitle: "API"
+description: "API reference for ScrapingRabbit: every `scrapingrabbit.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### credits
+
+`account.credits`
+
+Read the credits left on the account; free, but it counts toward the rate limit
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingrabbit.api.account.credits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | Credits not spent yet, including creditsReserved. |
+| `creditsReserved` | `number` | No | Credits set aside for calls that are still running. |
+
+
+
+---
+
+## Google
+
+### mapsPlace
+
+`google.mapsPlace`
+
+Get one Google Maps place by name, data_id or link, with its rating, address and opening hours; costs 10 credits
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingrabbit.api.google.mapsPlace({ query: 'Eiffel Tower Paris' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Name of the place. The first match on Google Maps is used. |
+| `data_id` | `string` | No | The place's data_id from google.mapsSearch or google.mapsPlace, such as 0x89c259a61c75684f:0x79d31adb123348d2. |
+| `url` | `string` | No | A link to one Google Maps place: a maps.app.goo.gl link from the app, or a long link that contains the data id (0x...:0x...). |
+| `country` | `string` | No | Two-letter country code, such as us. Defaults to us. |
+| `language` | `string` | No | Language code, such as en or en-US. Defaults to en. |
+
+Send exactly one of `query`, `data_id` or `url`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `data_id` | `string` | Yes | Pass to google.mapsPlace or google.mapsReviews. |
+| `place_id` | `string` | No | Google's Place ID. |
+| `rating` | `number` | No | Average rating, 1 to 5. |
+| `reviews` | `number` | No | Number of reviews. |
+| `type` | `string` | No | Main category. |
+| `types` | `string[]` | No | — |
+| `address` | `string` | No | — |
+| `neighborhood` | `string` | No | — |
+| `gps_coordinates` | `object` | No | — |
+| `phone` | `string` | No | — |
+| `website` | `string` | No | — |
+| `open_state` | `string` | No | For example "Open 24 hours". |
+| `operating_hours` | `Record<string, string>` | No | Opening hours by weekday. |
+| `thumbnail` | `string` | No | — |
+| `reviews_link` | `string` | No | — |
+| `place_link` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `attributes` | `Record<string, string[]> \| null` | No | Features by group, such as Accessibility. |
+| `timezone` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `total_time_taken` | `number` | Yes | Seconds the call took. |
+
+<AccordionGroup>
+<Accordion title="gps_coordinates full type">
+
+```text
+{
+  latitude?: number,
+  longitude?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### mapsReviews
+
+`google.mapsReviews`
+
+Get the reviews of a Google Maps place, up to 20 a page, with a token for the next page; costs 10 credits a page
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingrabbit.api.google.mapsReviews({ data_id: '0x47e66e2964e34e2d:0x8ddca9ee380ef7e0', sort: 'newest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_id` | `string` | No | The place's data_id from google.mapsSearch or google.mapsPlace, such as 0x89c259a61c75684f:0x79d31adb123348d2. |
+| `url` | `string` | No | A link to one Google Maps place: a maps.app.goo.gl link from the app, or a long link that contains the data id (0x...:0x...). |
+| `sort` | `relevant \| newest \| highest \| lowest` | No | Defaults to relevant. |
+| `next_page_token` | `string` | No | next_page_token from the previous page. Keep the other inputs the same. |
+| `country` | `string` | No | Two-letter country code, such as us. Defaults to us. |
+| `language` | `string` | No | Language code, such as en or en-US. Defaults to en. |
+
+Send `data_id` or `url`. For more reviews, repeat the call with `next_page_token` until it is null. A `data_id` Google does not know gives a 404, without a charge.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_id` | `string` | Yes | — |
+| `sort` | `string` | Yes | — |
+| `reviews` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | Yes | Pass to get the next page. Null on the last one. |
+| `total_time_taken` | `number` | Yes | Seconds the call took. |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  review_id: string,
+  rating: number | null,
+  text: string | null,
+  language: string | null,
+  date: string | null,
+  relative_date: string | null,
+  edited: boolean,
+  user: {
+    name: string | null,
+    link: string | null,
+    thumbnail: string | null
+  },
+  photos: string[],
+  owner_response: {
+    text: string | null,
+    relative_date: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### mapsSearch
+
+`google.mapsSearch`
+
+Find places on Google Maps with their rating, address, phone and website, about 20 a page; costs 10 credits a page
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingrabbit.api.google.mapsSearch({ query: 'museums in washington dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What and where, such as coffee in austin tx. |
+| `page` | `number` | No | Results page, 1 to 10, with about 20 places each. |
+
+Raise `page` while `has_more` is true. Name the area in `query`, so every page is about the same place.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `page` | `number` | Yes | — |
+| `local_results` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | False on the last page. A page past it is empty but charged. |
+
+<AccordionGroup>
+<Accordion title="local_results full type">
+
+```text
+{
+  position: number,
+  title: string,
+  data_id: string,
+  place_id?: string,
+  rating?: number,
+  reviews?: number,
+  type?: string,
+  types?: string[],
+  address?: string,
+  neighborhood?: string,
+  gps_coordinates?: {
+    latitude?: number,
+    longitude?: number
+  },
+  phone?: string,
+  website?: string,
+  open_state?: string,
+  operating_hours?: Record<string, string>,
+  thumbnail?: string,
+  reviews_link?: string,
+  place_link?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchLight
+
+`google.searchLight`
+
+Get the organic Google results for a search, about 10 a page; costs 25 credits a page
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingrabbit.api.google.searchLight({ query: 'nasa artemis program', country: 'us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search words. |
+| `page` | `number` | No | Results page, 1 to 3, with about 10 results each. |
+| `country` | `string` | No | Two-letter country code, such as us. Defaults to us. |
+| `language` | `string` | No | Language code, such as en or en-US. Defaults to en. |
+
+Organic results only, without ads or answer boxes. Raise `page` up to 3 for more. `resolved_url` is null for the results whose link Google did not open in time.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organic_results` | `object[]` | Yes | — |
+| `total_time_taken` | `number` | Yes | Seconds the call took. |
+
+<AccordionGroup>
+<Accordion title="organic_results full type">
+
+```text
+{
+  position: number,
+  title: string,
+  link: string | null,
+  resolved_url?: string | null,
+  domain: string | null,
+  source?: string | null,
+  snippet: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Instagram
+
+### profile
+
+`instagram.profile`
+
+Get the public profile of an Instagram account with its bio, links and counts; costs 10 credits
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingrabbit.api.instagram.profile({ username: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Instagram username, with or without @, or a profile link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+| `fullName` | `string` | Yes | — |
+| `bio` | `string` | Yes | — |
+| `bioLinks` | `object[]` | Yes | — |
+| `avatar` | `string` | No | — |
+| `verified` | `boolean` | Yes | — |
+| `private` | `boolean` | Yes | — |
+| `followers` | `number` | Yes | — |
+| `following` | `number` | Yes | — |
+| `posts` | `number \| null` | Yes | Null when the count could not be read. |
+| `hasReels` | `boolean` | Yes | — |
+| `highlightCount` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bioLinks full type">
+
+```text
+{
+  url: string,
+  title?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tiktok
+
+### profile
+
+`tiktok.profile`
+
+Get the public profile of a TikTok account with its follower, like and video counts; costs 10 credits
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingrabbit.api.tiktok.profile({ username: 'natgeo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | TikTok username, with or without @, or a profile link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `secUid` | `string` | Yes | TikTok's second, longer id for the account. |
+| `username` | `string` | Yes | — |
+| `nickname` | `string` | Yes | Display name. |
+| `bio` | `string` | Yes | — |
+| `bioLink` | `string` | No | — |
+| `avatar` | `string` | No | — |
+| `verified` | `boolean` | Yes | — |
+| `private` | `boolean` | Yes | — |
+| `language` | `string` | No | — |
+| `createdAt` | `string` | No | ISO 8601 date. |
+| `stats` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  followers: number,
+  following: number,
+  likes: number,
+  videos: number,
+  friends: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Youtube
+
+### transcript
+
+`youtube.transcript`
+
+Get the transcript of a YouTube video from its captions, as timed lines or plain text; costs 10 credits a call
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapingrabbit.api.youtube.transcript({ url: 'https://www.youtube.com/watch?v=iG9CE55wbtY', format: 'text', max_chars: 5000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | YouTube link (watch, youtu.be, Shorts or embed) or a bare video ID. |
+| `language` | `string` | No | Caption language code, such as de or pt-BR. Without it you get English captions, or others when there are none. |
+| `format` | `segments \| text` | No | segments for timed lines, text for the text only. Defaults to segments. |
+| `offset` | `number` | No | With format text: the character to start from. Pass nextOffset from the previous page. |
+| `max_chars` | `number` | No | With format text: the most characters to return in one page. Each page is one call. |
+
+A transcript exists only when the video has captions. For a long video, send `format` text with `max_chars`, then pass `nextOffset` back as `offset` until it is missing. Each page is one call.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videoId` | `string` | Yes | — |
+| `language` | `string` | No | Language of the captions. |
+| `isAutoGenerated` | `boolean` | No | True for captions made by YouTube, not by the creator. |
+| `transcript` | `object[]` | No | Timed lines. Only with format segments. |
+| `text` | `string` | No | The text, or one page of it. Only with format text. |
+| `textLength` | `number` | No | Characters in the whole text. Only with format text. |
+| `nextOffset` | `number` | No | Pass as offset to get the next page. Missing on the last one. |
+
+<AccordionGroup>
+<Accordion title="transcript full type">
+
+```text
+{
+  start: number,
+  duration: number,
+  text: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

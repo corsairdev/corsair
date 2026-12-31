@@ -1,0 +1,1298 @@
+---
+title: "Teamwork Desk API: Help Docs"
+sidebarTitle: "Help Docs"
+description: "Teamwork Desk API reference for Help Docs: 14 `teamworkdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teamwork Desk API reference](/plugins/teamworkdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createArticle
+
+`helpDocs.createArticle`
+
+Write a help docs article as a draft. helpDocs.setArticleStatus publishes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.createArticle({
+	siteId: 5120,
+	title: 'Example',
+	contents: 'example',
+	categoryIds: [61833],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string` | Yes | — |
+| `title` | `string` | Yes | Title. |
+| `contents` | `string` | Yes | Text of the article. Text, as HTML unless editMethod is markdown. |
+| `description` | `string` | No | Short description. |
+| `slug` | `string` | No | Last part of its address. |
+| `categoryIds` | `(number \| string)[]` | Yes | Categories it is in, from helpDocs.listCategories. Desk wants at least one. |
+| `relatedArticleIds` | `(number \| string)[]` | No | Related articles. |
+| `isPrivate` | `boolean` | No | true to keep it from the public. |
+| `editMethod` | `html \| markdown` | No | How the text is written. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `helpdocarticle` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="helpdocarticle full type">
+
+```text
+{
+  categories?: (number | string)[] | null,
+  contents?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  description?: string | number | null,
+  displayOrder?: number | string | null,
+  disqusEnabled?: boolean | number | string | null,
+  editMethod?: string | number | null,
+  helpdocsite?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  id?: string | number | null,
+  isPrivate?: boolean | number | string | null,
+  oldURL?: string | number | null,
+  popularity?: number | string | null,
+  relatedArticles?: (number | string)[] | null,
+  siteId?: string | number | null,
+  slug?: string | number | null,
+  state?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCategory
+
+`helpDocs.createCategory`
+
+Add a category to a help docs site. Readers can see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.createCategory({ siteId: 5120, name: 'Example', displayOnDocHomepage: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string` | Yes | Help docs site, from helpDocs.listSites. |
+| `name` | `string` | Yes | Name of the category. |
+| `slug` | `string` | No | Last part of its address. |
+| `displayOnDocHomepage` | `boolean` | Yes | true to show it on the homepage of the site. |
+| `displayOrder` | `number` | No | Place in the list. |
+| `parentId` | `number \| string` | No | Category it goes under. Three levels are possible. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `helpdocscategory` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="helpdocscategory full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  displayOnDocHomepage?: boolean | number | string | null,
+  displayOrder?: number | string | null,
+  helpDocsSites_id?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  oldURL?: string | number | null,
+  parent_id?: string | number | null,
+  slug?: string | number | null,
+  state?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteArticle
+
+`helpDocs.deleteArticle`
+
+Delete a help docs article. To take it off the site and keep it, use helpDocs.setArticleStatus.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.deleteArticle({ siteId: 5120, articleId: 83012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string` | Yes | — |
+| `articleId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteCategory
+
+`helpDocs.deleteCategory`
+
+Delete a category of a help docs site. Desk refuses it while there are articles or categories in it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.deleteCategory({ categoryId: 61833 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getArticle
+
+`helpDocs.getArticle`
+
+Get one help docs article with its text.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.getArticle({ siteId: 5120, articleId: 83012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string` | Yes | — |
+| `articleId` | `number \| string` | Yes | — |
+| `includes` | `(sites \| users \| all)[]` | No | Records to add under included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `helpdocarticle` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="helpdocarticle full type">
+
+```text
+{
+  categories?: (number | string)[] | null,
+  contents?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  description?: string | number | null,
+  displayOrder?: number | string | null,
+  disqusEnabled?: boolean | number | string | null,
+  editMethod?: string | number | null,
+  helpdocsite?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  id?: string | number | null,
+  isPrivate?: boolean | number | string | null,
+  oldURL?: string | number | null,
+  popularity?: number | string | null,
+  relatedArticles?: (number | string)[] | null,
+  siteId?: string | number | null,
+  slug?: string | number | null,
+  state?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCategory
+
+`helpDocs.getCategory`
+
+Get one category of help docs.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.getCategory({ categoryId: 61833 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `number \| string` | Yes | — |
+| `includes` | `(users \| all)[]` | No | Records to add under included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `helpdocscategory` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="helpdocscategory full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  displayOnDocHomepage?: boolean | number | string | null,
+  displayOrder?: number | string | null,
+  helpDocsSites_id?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  oldURL?: string | number | null,
+  parent_id?: string | number | null,
+  slug?: string | number | null,
+  state?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSite
+
+`helpDocs.getSite`
+
+Get one help docs site.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.getSite({ siteId: 5120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string` | Yes | — |
+| `includes` | `(helpdoctemplates \| users \| all)[]` | No | Records to add under included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `helpdocssite` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="helpdocssite full type">
+
+```text
+{
+  articleTemplate?: string | number | null,
+  authenticationType?: string | number | null,
+  authenticationTypeId?: string | number | null,
+  categoryTemplate?: string | number | null,
+  contactFormEnabled?: boolean | number | string | null,
+  contributors?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  customDomain?: string | number | null,
+  customStyleSheet?: string | number | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  description?: string | number | null,
+  disqusShortname?: string | number | null,
+  editMethod?: string | number | null,
+  favicon?: string | number | null,
+  footerTemplate?: string | number | null,
+  headTemplate?: string | number | null,
+  headerBGColor?: string | number | null,
+  helpdoctemplate?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  homePageLinkEnabled?: boolean | number | string | null,
+  homePageLinkText?: string | number | null,
+  homePageURL?: string | number | null,
+  homeTemplate?: string | number | null,
+  htmlHeadCode?: string | number | null,
+  id?: string | number | null,
+  languageCode?: string | number | null,
+  linkColor?: string | number | null,
+  logoImage?: string | number | null,
+  metaSiteDescription?: string | number | null,
+  name?: string | number | null,
+  navActiveColor?: string | number | null,
+  navTextColor?: string | number | null,
+  pageBGColor?: string | number | null,
+  publicSiteEnabled?: boolean | number | string | null,
+  searchTemplate?: string | number | null,
+  sendEmailsToInboxId?: string | number | null,
+  showDateLastModified?: boolean | number | string | null,
+  showOnHomePage?: string | number | null,
+  showSocialIcons?: boolean | number | string | null,
+  state?: string | number | null,
+  stats?: {
+    articleCount?: number | string | null,
+    draftCount?: number | string | null,
+    publishedCount?: number | string | null,
+    unpublishedCount?: number | string | null
+  } | null,
+  subdomain?: string | number | null,
+  textColor?: string | number | null,
+  touchIcon?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  url?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArticles
+
+`helpDocs.listArticles`
+
+List help docs articles, with a filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.listArticles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, JsonValue>` | No | Filter by any of: contents, createdAt, createdBy, deletedAt, deletedBy, description, displayOrder, disqusEnabled, editMethod, id, isPrivate, oldURL, popularity, siteId, slug, state, status, title, updatedAt, updatedBy. |
+| `orderBy` | `string` | No | Field to sort by, such as updatedAt, createdAt, title, displayOrder, status, state, id. |
+| `orderMode` | `asc \| desc` | No | asc or desc. |
+| `includes` | `(sites \| users \| all)[]` | No | Records to add under included. |
+| `page` | `number` | No | Page to give, from 1. |
+| `pageSize` | `number` | No | How many to give on a page. pagination.pageSize shows what Desk used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object \| null` | No | — |
+| `helpdocarticles` | `object[]` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  groups?: {
+    keys?: Record<string, JsonValue> | null,
+    values?: Record<string, JsonValue> | null
+  }[] | null,
+  truncated?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="helpdocarticles full type">
+
+```text
+{
+  categories?: (number | string)[] | null,
+  contents?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  description?: string | number | null,
+  displayOrder?: number | string | null,
+  disqusEnabled?: boolean | number | string | null,
+  editMethod?: string | number | null,
+  helpdocsite?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  id?: string | number | null,
+  isPrivate?: boolean | number | string | null,
+  oldURL?: string | number | null,
+  popularity?: number | string | null,
+  relatedArticles?: (number | string)[] | null,
+  siteId?: string | number | null,
+  slug?: string | number | null,
+  state?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: {
+    count?: number | string | null,
+    hasMore?: boolean | number | string | null,
+    hasMorePages?: boolean | number | string | null,
+    page?: number | string | null,
+    pageOffset?: number | string | null,
+    pageSize?: number | string | null,
+    pages?: number | string | null,
+    records?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  hasMore?: boolean | number | string | null,
+  hasMorePages?: boolean | number | string | null,
+  page?: number | string | null,
+  pageOffset?: number | string | null,
+  pageSize?: number | string | null,
+  pages?: number | string | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`helpDocs.listCategories`
+
+List the categories of help docs.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, JsonValue>` | No | Filter by any of: createdAt, createdBy, deletedAt, deletedBy, displayOnDocHomepage, displayOrder, helpDocsSites_id, id, name, oldURL, parent_id, slug, state, updatedAt, updatedBy. |
+| `orderBy` | `string` | No | Field to sort by, such as updatedAt, createdAt, name, displayOrder, state, id. |
+| `orderMode` | `asc \| desc` | No | asc or desc. |
+| `includes` | `(users \| all)[]` | No | Records to add under included. |
+| `page` | `number` | No | Page to give, from 1. |
+| `pageSize` | `number` | No | How many to give on a page. pagination.pageSize shows what Desk used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object \| null` | No | — |
+| `helpdocscategories` | `object[]` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  groups?: {
+    keys?: Record<string, JsonValue> | null,
+    values?: Record<string, JsonValue> | null
+  }[] | null,
+  truncated?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="helpdocscategories full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  displayOnDocHomepage?: boolean | number | string | null,
+  displayOrder?: number | string | null,
+  helpDocsSites_id?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  oldURL?: string | number | null,
+  parent_id?: string | number | null,
+  slug?: string | number | null,
+  state?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: {
+    count?: number | string | null,
+    hasMore?: boolean | number | string | null,
+    hasMorePages?: boolean | number | string | null,
+    page?: number | string | null,
+    pageOffset?: number | string | null,
+    pageSize?: number | string | null,
+    pages?: number | string | null,
+    records?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  hasMore?: boolean | number | string | null,
+  hasMorePages?: boolean | number | string | null,
+  page?: number | string | null,
+  pageOffset?: number | string | null,
+  pageSize?: number | string | null,
+  pages?: number | string | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSites
+
+`helpDocs.listSites`
+
+List the help docs sites.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.listSites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, JsonValue>` | No | Filter by any of: articleTemplate, authenticationType, authenticationTypeId, categoryTemplate, contactFormEnabled, createdAt, createdBy, customDomain, customStyleSheet, description, disqusShortname, editMethod, favicon, footerTemplate, headTemplate, headerBGColor, homePageLinkEnabled, homePageLinkText, homePageURL, homeTemplate, htmlHeadCode, id, languageCode, linkColor, logoImage, metaSiteDescription, name… |
+| `orderBy` | `string` | No | Field to sort by, such as updatedAt, createdAt, name, state, id. |
+| `orderMode` | `asc \| desc` | No | asc or desc. |
+| `includes` | `(helpdoctemplates \| users \| all)[]` | No | Records to add under included. |
+| `page` | `number` | No | Page to give, from 1. |
+| `pageSize` | `number` | No | How many to give on a page. pagination.pageSize shows what Desk used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object \| null` | No | — |
+| `helpdocssites` | `object[]` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  groups?: {
+    keys?: Record<string, JsonValue> | null,
+    values?: Record<string, JsonValue> | null
+  }[] | null,
+  truncated?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="helpdocssites full type">
+
+```text
+{
+  articleTemplate?: string | number | null,
+  authenticationType?: string | number | null,
+  authenticationTypeId?: string | number | null,
+  categoryTemplate?: string | number | null,
+  contactFormEnabled?: boolean | number | string | null,
+  contributors?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  customDomain?: string | number | null,
+  customStyleSheet?: string | number | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  description?: string | number | null,
+  disqusShortname?: string | number | null,
+  editMethod?: string | number | null,
+  favicon?: string | number | null,
+  footerTemplate?: string | number | null,
+  headTemplate?: string | number | null,
+  headerBGColor?: string | number | null,
+  helpdoctemplate?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  homePageLinkEnabled?: boolean | number | string | null,
+  homePageLinkText?: string | number | null,
+  homePageURL?: string | number | null,
+  homeTemplate?: string | number | null,
+  htmlHeadCode?: string | number | null,
+  id?: string | number | null,
+  languageCode?: string | number | null,
+  linkColor?: string | number | null,
+  logoImage?: string | number | null,
+  metaSiteDescription?: string | number | null,
+  name?: string | number | null,
+  navActiveColor?: string | number | null,
+  navTextColor?: string | number | null,
+  pageBGColor?: string | number | null,
+  publicSiteEnabled?: boolean | number | string | null,
+  searchTemplate?: string | number | null,
+  sendEmailsToInboxId?: string | number | null,
+  showDateLastModified?: boolean | number | string | null,
+  showOnHomePage?: string | number | null,
+  showSocialIcons?: boolean | number | string | null,
+  state?: string | number | null,
+  stats?: {
+    articleCount?: number | string | null,
+    draftCount?: number | string | null,
+    publishedCount?: number | string | null,
+    unpublishedCount?: number | string | null
+  } | null,
+  subdomain?: string | number | null,
+  textColor?: string | number | null,
+  touchIcon?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  url?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: {
+    count?: number | string | null,
+    hasMore?: boolean | number | string | null,
+    hasMorePages?: boolean | number | string | null,
+    page?: number | string | null,
+    pageOffset?: number | string | null,
+    pageSize?: number | string | null,
+    pages?: number | string | null,
+    records?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  hasMore?: boolean | number | string | null,
+  hasMorePages?: boolean | number | string | null,
+  page?: number | string | null,
+  pageOffset?: number | string | null,
+  pageSize?: number | string | null,
+  pages?: number | string | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchArticles
+
+`helpDocs.searchArticles`
+
+Search help docs articles by text, site, category or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.searchArticles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text to look for. |
+| `siteId` | `number \| string` | No | Articles of this site, from helpDocs.listSites. |
+| `categoryId` | `number \| string` | No | Articles in this category. |
+| `status` | `draft \| unpublished \| published` | No | Articles with this status. |
+| `page` | `number` | No | Page to give, from 1. |
+| `pageSize` | `number` | No | How many to give on a page. pagination.pageSize shows what Desk used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object \| null` | No | — |
+| `helpdocarticles` | `object[]` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  groups?: {
+    keys?: Record<string, JsonValue> | null,
+    values?: Record<string, JsonValue> | null
+  }[] | null,
+  truncated?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="helpdocarticles full type">
+
+```text
+{
+  categories?: (number | string)[] | null,
+  contents?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  description?: string | number | null,
+  displayOrder?: number | string | null,
+  disqusEnabled?: boolean | number | string | null,
+  editMethod?: string | number | null,
+  helpdocsite?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  id?: string | number | null,
+  isPrivate?: boolean | number | string | null,
+  oldURL?: string | number | null,
+  popularity?: number | string | null,
+  relatedArticles?: (number | string)[] | null,
+  siteId?: string | number | null,
+  slug?: string | number | null,
+  state?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: {
+    count?: number | string | null,
+    hasMore?: boolean | number | string | null,
+    hasMorePages?: boolean | number | string | null,
+    page?: number | string | null,
+    pageOffset?: number | string | null,
+    pageSize?: number | string | null,
+    pages?: number | string | null,
+    records?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  hasMore?: boolean | number | string | null,
+  hasMorePages?: boolean | number | string | null,
+  page?: number | string | null,
+  pageOffset?: number | string | null,
+  pageSize?: number | string | null,
+  pages?: number | string | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setArticleStatus
+
+`helpDocs.setArticleStatus`
+
+Publish a help docs article, or take it off the site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.setArticleStatus({ siteId: 5120, articleId: 83012, status: 'draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string` | Yes | — |
+| `articleId` | `number \| string` | Yes | — |
+| `status` | `draft \| unpublished \| published` | Yes | published shows it on the site, unpublished and draft take it off. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `helpdocarticle` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="helpdocarticle full type">
+
+```text
+{
+  categories?: (number | string)[] | null,
+  contents?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  description?: string | number | null,
+  displayOrder?: number | string | null,
+  disqusEnabled?: boolean | number | string | null,
+  editMethod?: string | number | null,
+  helpdocsite?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  id?: string | number | null,
+  isPrivate?: boolean | number | string | null,
+  oldURL?: string | number | null,
+  popularity?: number | string | null,
+  relatedArticles?: (number | string)[] | null,
+  siteId?: string | number | null,
+  slug?: string | number | null,
+  state?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateArticle
+
+`helpDocs.updateArticle`
+
+Change a help docs article. Readers see it at once when the article is published. What you leave out stays. Desk keeps the earlier version under Revisions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.updateArticle({ siteId: 5120, articleId: 83012, title: 'Reset your password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string` | Yes | — |
+| `articleId` | `number \| string` | Yes | — |
+| `title` | `string` | No | Title. |
+| `contents` | `string` | No | Text of the article. Text, as HTML unless editMethod is markdown. |
+| `description` | `string` | No | Short description. |
+| `slug` | `string` | No | Last part of its address. |
+| `categoryIds` | `(number \| string)[]` | No | Categories it is in, from helpDocs.listCategories. They take the place of the earlier ones. |
+| `relatedArticleIds` | `(number \| string)[]` | No | Related articles. They take the place of the earlier ones. |
+| `editMethod` | `html \| markdown` | No | How the text is written. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `helpdocarticle` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="helpdocarticle full type">
+
+```text
+{
+  categories?: (number | string)[] | null,
+  contents?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  description?: string | number | null,
+  displayOrder?: number | string | null,
+  disqusEnabled?: boolean | number | string | null,
+  editMethod?: string | number | null,
+  helpdocsite?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  id?: string | number | null,
+  isPrivate?: boolean | number | string | null,
+  oldURL?: string | number | null,
+  popularity?: number | string | null,
+  relatedArticles?: (number | string)[] | null,
+  siteId?: string | number | null,
+  slug?: string | number | null,
+  state?: string | number | null,
+  status?: string | number | null,
+  title?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategory
+
+`helpDocs.updateCategory`
+
+Rename a category of a help docs site, or show or hide it on the homepage. Readers see it at once. Another slug changes its address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamworkdesk.api.helpDocs.updateCategory({ categoryId: 61833, displayOrder: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `number \| string` | Yes | — |
+| `name` | `string` | No | Name of the category. |
+| `slug` | `string` | No | Last part of its address. |
+| `displayOnDocHomepage` | `boolean` | No | true to show it on the homepage of the site. |
+| `displayOrder` | `number` | No | Place in the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `helpdocscategory` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="helpdocscategory full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  displayOnDocHomepage?: boolean | number | string | null,
+  displayOrder?: number | string | null,
+  helpDocsSites_id?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  oldURL?: string | number | null,
+  parent_id?: string | number | null,
+  slug?: string | number | null,
+  state?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -37,8 +37,6 @@ const nextConfig: NextConfig = {
 			'../scripts/plugin-categories.json',
 			'../explorer/data/catalog.json',
 		],
-		// /start's app list when there's no database (previews, local runs).
-		'/start': ['../explorer/data/catalog.json'],
 	},
 	// No page reads the per-plugin schemas (260 MB on 12-08, more with every
 	// plugin). Kept out of every function so a read whose path the build can't

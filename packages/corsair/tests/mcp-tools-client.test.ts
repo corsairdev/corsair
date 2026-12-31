@@ -223,6 +223,54 @@ describe('replies', () => {
 		});
 	});
 
+	it('hides what sits inside something named like a credential', async () => {
+		await expect(
+			cleaned({
+				secret: { value: 'x', id: 's1' },
+				secrets: [{ name: 'DB', value: 'x', created_at: '2026-01-01' }],
+				credentials: { github: { pat: 'x', type: 'token', port: 1 } },
+				anything: `AIza${'Sy0'.repeat(11)}`,
+			}),
+		).resolves.toEqual({
+			secret: { value: HIDDEN, id: 's1' },
+			secrets: [{ name: 'DB', value: HIDDEN, created_at: '2026-01-01' }],
+			credentials: { github: { pat: HIDDEN, type: 'token', port: 1 } },
+			anything: HIDDEN,
+		});
+	});
+
+	it('still cleans an address that has our token in it', async () => {
+		await expect(
+			cleaned({
+				a: 'https://h.test/?a=tok-123456&api_key=other',
+				b: 'https://bob:pw@h.test/tok-123456',
+				c: 'https://h.test/files/tok-123456/1',
+			}),
+		).resolves.toEqual({
+			a: `https://h.test/?${HIDDEN}`,
+			b: `https://h.test/${HIDDEN}`,
+			c: `https://h.test/files/${HIDDEN}/1`,
+		});
+	});
+
+	it('blanks our token in a file, and changes nothing else in it', async () => {
+		answer = sse(
+			result({
+				content: [
+					{
+						type: 'image',
+						mimeType: 'text/plain',
+						data: Buffer.from('a tok-123456 b tok-123456').toString('base64'),
+					},
+				],
+			}),
+		);
+		const { files } = await run({ token: 'tok-123456' });
+		expect(files).toMatchObject([
+			{ text: 'a ********** b **********', byteLength: 25 },
+		]);
+	});
+
 	it('leaves alone what only looks like a secret', async () => {
 		const plain = {
 			nextPageToken: 'keep',
@@ -290,6 +338,26 @@ describe('errors', () => {
 			'{"error":"You don\'t have \\"read\\" permission on note xid_1.","status":403}',
 			'not_allowed',
 			'Slite says the signed-in account may not do this (get-note).',
+		],
+		[
+			'Subscription sub_1 not found',
+			'not_found',
+			"Slite couldn't find something this call names (get-note).",
+		],
+		[
+			'You do not have the required permissions',
+			'not_allowed',
+			'Slite says the signed-in account may not do this (get-note).',
+		],
+		[
+			'Validation failed: additional properties are not allowed',
+			'bad_input',
+			'Slite refused an argument of this call (get-note).',
+		],
+		[
+			'An active subscription is needed',
+			'plan',
+			"Slite says the account's plan or balance doesn't cover this (get-note).",
 		],
 		[
 			'Cannot save "Layoffs plan for ana@acme.test"',
@@ -447,6 +515,32 @@ describe('sending again', () => {
 		},
 	);
 
+	it('says a change may have been made when the server broke, or answered nothing readable', async () => {
+		answer = sse({
+			jsonrpc: '2.0',
+			id: 1,
+			error: { code: -32603, message: 'Internal error' },
+		});
+		const broke = await failureOf(run(change));
+		expect(broke).toMatchObject({ kind: 'may_have_run', outcomeUnknown: true });
+		expect((await failureOf(run())).kind).toBe('refused');
+		answer = sse({ jsonrpc: '2.0', id: 1, result: null });
+		expect((await failureOf(run(change))).kind).toBe('may_have_run');
+		expect((await failureOf(run())).kind).toBe('bad_reply');
+	});
+
+	it('reads one large event that comes in small pieces', async () => {
+		const big = 'x'.repeat(2_000_000);
+		answer = (res) => {
+			res.writeHead(200, { 'content-type': 'text/event-stream' });
+			const all = `event: message\r\ndata: ${JSON.stringify(textResult(big))}\r\n\r\n`;
+			for (let at = 0; at < all.length; at += 16_384)
+				res.write(all.slice(at, at + 16_384));
+			res.end();
+		};
+		expect((await run()).text).toHaveLength(big.length);
+	});
+
 	it('leaves a read that timed out or met a 5xx to the caller', async () => {
 		answer = () => {};
 		await expect(run({}, { timeoutMs: 100 })).rejects.toMatchObject({
@@ -471,6 +565,17 @@ describe('sending again', () => {
 			status: 429,
 			retryAfter: 3_600_000,
 		});
+		expect(seen).toHaveLength(1);
+
+		// One that ends after the call's own deadline is not started.
+		seen = [];
+		answer = status(429, { 'retry-after': '3' });
+		const started = Date.now();
+		await expect(run(change, { timeoutMs: 500 })).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 3_000,
+		});
+		expect(Date.now() - started).toBeLessThan(2_500);
 		expect(seen).toHaveLength(1);
 
 		seen = [];
@@ -502,6 +607,23 @@ describe('handshake', () => {
 			['notifications/initialized', 's-1'],
 			['tools/call', 's-1'],
 		]);
+	});
+
+	it('names the revision the server picked, and refuses one it does not speak', async () => {
+		let picks = '2025-03-26';
+		answer = (res, { method, version }) => {
+			if (method === 'initialize')
+				return json(result({ protocolVersion: picks }, 0))(res, {}, 0);
+			if (version !== picks) return status(400)(res, {}, 0);
+			if (method === 'notifications/initialized')
+				return status(202)(res, {}, 0);
+			return sse(textResult('ok'))(res, {}, 0);
+		};
+		await expect(run({}, server)).resolves.toEqual({ text: 'ok' });
+		picks = '2031-01-01';
+		seen = [];
+		expect((await failureOf(run({}, server))).kind).toBe('bad_reply');
+		expect(seen).toHaveLength(1);
 	});
 
 	it('renews for a change too when `initialize` is refused: nothing ran yet', async () => {

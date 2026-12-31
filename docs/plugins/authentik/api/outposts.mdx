@@ -1,0 +1,207 @@
+---
+title: "authentik API: Outposts"
+sidebarTitle: "Outposts"
+description: "authentik API reference for Outposts: 4 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addProvider
+
+`outposts.addProvider`
+
+Has an outpost serve a provider, so its application is reachable through it at once. The kinds have to match.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.outposts.addProvider({ outpostId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c', providerId: 900007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outpostId` | `string` | Yes | Id of the outpost, from outposts.list |
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outpost` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="outpost full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  type?: string | number | null,
+  providers?: {
+    id: number,
+    name?: string | number | null
+  }[] | null,
+  managed?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHealth
+
+`outposts.getHealth`
+
+Shows the running copies of an outpost: when each was last seen, its version and whether that is out of date.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.outposts.getHealth({ outpostId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outpostId` | `string` | Yes | Id of the outpost, from outposts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `copies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="copies full type">
+
+```text
+{
+  host?: string | number | null,
+  last_seen?: string | number | null,
+  version?: string | number | null,
+  version_should?: string | number | null,
+  version_outdated?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`outposts.list`
+
+Lists outposts, the parts of authentik that run next to applications for proxy, LDAP, RADIUS and remote desktops, with their providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.outposts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in the name |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outposts` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="outposts full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  type?: string | number | null,
+  providers?: {
+    id: number,
+    name?: string | number | null
+  }[] | null,
+  managed?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeProvider
+
+`outposts.removeProvider`
+
+Takes a provider off an outpost, so its application is no longer reachable through it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.outposts.removeProvider({ outpostId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c', providerId: 900007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outpostId` | `string` | Yes | Id of the outpost, from outposts.list |
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outpost` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="outpost full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  type?: string | number | null,
+  providers?: {
+    id: number,
+    name?: string | number | null
+  }[] | null,
+  managed?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

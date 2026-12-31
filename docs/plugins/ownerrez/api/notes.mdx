@@ -1,0 +1,290 @@
+---
+title: "OwnerRez API: Notes"
+sidebarTitle: "Notes"
+description: "OwnerRez API reference for Notes: 5 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Add a note to a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.notes.create({ entity_type: 'task', entity_id: 77120, body: 'Call the cleaner' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_type` | `task` | Yes | The kind of parent record. |
+| `entity_id` | `string \| number` | Yes | The parent record Id. |
+| `attachments` | `object[] \| null` | No | Files to attach on creation, previously uploaded with entity_type=note. Manage later attachments through the attachment endpoints. |
+| `body` | `string \| null` | No | The note body text. May be blank when the note has at least one attachment. |
+| `is_pinned` | `boolean` | No | Whether the note is pinned to the top of its parent's note list. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  caption?: string | null,
+  file_id: string | number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `entity_type` | `string \| number \| null` | No | — |
+| `is_pinned` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  caption?: string | number | null,
+  content_type?: string | number | null,
+  created_utc?: string | number | null,
+  download_url?: string | number | null,
+  entity_id?: string | number | null,
+  entity_type?: string | number | null,
+  name?: string | number | null,
+  size_bytes?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete a note.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.notes.delete({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the note to remove. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`notes.get`
+
+Get one note.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.notes.get({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The note Id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `entity_type` | `string \| number \| null` | No | — |
+| `is_pinned` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  caption?: string | number | null,
+  content_type?: string | number | null,
+  created_utc?: string | number | null,
+  download_url?: string | number | null,
+  entity_id?: string | number | null,
+  entity_type?: string | number | null,
+  name?: string | number | null,
+  size_bytes?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List the notes on a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.notes.list({ entity_type: 'task', entity_id: 77120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_type` | `task` | Yes | The kind of parent record. |
+| `entity_id` | `string \| number` | Yes | The parent record Id. |
+| `since_utc` | `string` | No | Only notes created or updated at or after this instant. |
+| `is_pinned` | `boolean` | No | Only notes with this pinned state. |
+| `include_attachments` | `boolean` | No | Include the files attached to each note. |
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  created_utc?: string | number | null,
+  updated_utc?: string | number | null,
+  attachments?: {
+    id?: string | number | null,
+    caption?: string | number | null,
+    content_type?: string | number | null,
+    created_utc?: string | number | null,
+    download_url?: string | number | null,
+    entity_id?: string | number | null,
+    entity_type?: string | number | null,
+    name?: string | number | null,
+    size_bytes?: number | string | null
+  }[] | null,
+  body?: string | number | null,
+  entity_id?: string | number | null,
+  entity_type?: string | number | null,
+  is_pinned?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Change a note, or pin it.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.notes.update({ id: 1201, is_pinned: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the note to update. |
+| `body` | `string \| null` | No | The note body text. May be blank when the note has at least one attachment. |
+| `is_pinned` | `boolean` | No | Whether the note is pinned to the top of its parent's note list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `updated_utc` | `string \| number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `entity_type` | `string \| number \| null` | No | — |
+| `is_pinned` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  caption?: string | number | null,
+  content_type?: string | number | null,
+  created_utc?: string | number | null,
+  download_url?: string | number | null,
+  entity_id?: string | number | null,
+  entity_type?: string | number | null,
+  name?: string | number | null,
+  size_bytes?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

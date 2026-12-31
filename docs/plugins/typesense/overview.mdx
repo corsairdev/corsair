@@ -1,0 +1,145 @@
+---
+title: "Typesense plugin"
+sidebarTitle: "Overview"
+description: "Search Typesense collections, add and edit documents, and manage schemas, synonyms, curations and search keys."
+---
+
+Use **Typesense** through Corsair: one client, typed API calls.
+
+On Typesense Cloud, open your cluster, click Generate API Keys and copy the admin key. The server address is the cluster host, such as `https://xyz.a1.typesense.net`. For your own server, use its HTTPS address and the key it started with. Version 30 or later.
+
+Start with collections.list to see the fields of each collection. Then search with documents.search: `q` is the text, `query_by` the fields to look in, and `*` matches everything. `filter_by` looks like `price:<50 && in_stock:true`.
+
+A search returns 10 hits unless you set `per_page` (at most 250), and `found` counts them all. A mistyped field is refused, but a mistyped value finds nothing without an error.
+
+documents.create adds one document and documents.import adds many. documents.import returns one result per document, so check `success` on each.
+
+A key only allows the actions and collections it was made for. Connecting needs `collections:list`. A search-only key is refused with 401, and so is any action the key does not allow.
+
+This connects one cluster. Creating or resizing Typesense Cloud clusters needs a different key and is not included.
+
+[API reference](https://typesense.org/docs/latest/api/)
+
+**What you get:**
+
+- 79 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/typesense better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/typesense better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/typesense better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/typesense better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { typesense } from '@corsair-dev/typesense';
+
+export const corsair = createCorsair({
+	plugins: [
+		typesense({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Typesense credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+typesense({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'typesense',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.typesense.api.collections.list({});
+```
+
+
+**`aliases.remove`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.typesense.api.aliases.remove({ aliasName: 'live' });
+```
+
+
+See the full list on the [API](/plugins/typesense/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/typesense/api">
+    Every `typesense.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

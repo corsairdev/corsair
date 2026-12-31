@@ -25,7 +25,8 @@ export const readValues: GoogleDocsEndpoints['readValues'] = async (
 		GoogleDocsEndpointOutputs['readValues']
 	>(
 		SHEETS_API_BASE,
-		`/spreadsheets/${input.spreadsheetId}/values/${range}`,
+		// A tab name can hold #, ? or /, so the range is one encoded path segment.
+		`/spreadsheets/${encodeURIComponent(input.spreadsheetId)}/values/${encodeURIComponent(range)}`,
 		ctx,
 		{
 			method: 'GET',

@@ -441,13 +441,31 @@ describe('Google Docs endpoint routing (mocked HTTP)', () => {
 			expect(config.BASE).toBe(SHEETS_BASE);
 			expect(options).toMatchObject({
 				method: 'GET',
-				url: '/spreadsheets/sheet1/values/Sheet1!A:Z',
+				url: '/spreadsheets/sheet1/values/Sheet1!A%3AZ',
 				query: {
 					valueRenderOption: 'FORMATTED_VALUE',
 					dateTimeRenderOption: 'FORMATTED_STRING',
 				},
 			});
 		});
+
+		it.each(['Order #5', 'Q1/Q2', 'Who?'])(
+			'readValues sends the whole name of the tab %s',
+			async (sheetName) => {
+				mockRequest.mockResolvedValue({ values: [] });
+				await SheetsEndpoints.readValues(ctx, {
+					spreadsheetId: 'sheet1',
+					sheetName,
+				});
+
+				const { config, options } = lastCall();
+				const url = new URL(config.BASE + options.url);
+				expect([url.hash, url.search]).toEqual(['', '']);
+				expect(url.pathname).toBe(
+					`/v4/spreadsheets/sheet1/values/${encodeURIComponent(`${sheetName}!A:Z`)}`,
+				);
+			},
+		);
 
 		it('exportDocumentAsPdf fetches the Drive export URL and base64-encodes', async () => {
 			const pdfBytes = Buffer.from('pdf-data');

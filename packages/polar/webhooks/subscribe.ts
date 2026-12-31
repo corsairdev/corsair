@@ -139,7 +139,9 @@ async function create(
 ): Promise<WebhookSubscription> {
 	// An organization access token needs no organization_id; an OAuth sign-in does.
 	const organizationId =
-		ctx.authType === 'oauth_2' ? await signInOrganization(ctx) : undefined;
+		ctx.authType === 'oauth_2' || ctx.authType === 'managed'
+			? await signInOrganization(ctx)
+			: undefined;
 	const made = read(
 		Endpoint,
 		await call(ctx, 'POST', '/webhooks/endpoints', {

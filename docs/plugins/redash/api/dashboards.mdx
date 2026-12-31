@@ -1,0 +1,672 @@
+---
+title: "Redash API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "Redash API reference for Dashboards: 12 `redash.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redash API reference](/plugins/redash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`dashboards.archive`
+
+Archives a dashboard, so that it is gone from the lists. dashboards.restore brings it back. A public link still works after this, which public in the answer shows: dashboards.unshare ends it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.dashboards.archive({ dashboardId: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dashboard full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  public?: boolean | number | string | null,
+  widgets?: {
+    id: number,
+    kind: string,
+    text?: string | number | null,
+    column?: number | string | null,
+    row?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    visualization?: {
+      id: number,
+      type?: string | number | null,
+      name?: string | number | null,
+      queryId?: number | string | null,
+      queryName?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`dashboards.create`
+
+Makes an empty dashboard as a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.dashboards.create({ name: 'Sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dashboard full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  public?: boolean | number | string | null,
+  widgets?: {
+    id: number,
+    kind: string,
+    text?: string | number | null,
+    column?: number | string | null,
+    row?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    visualization?: {
+      id: number,
+      type?: string | number | null,
+      name?: string | number | null,
+      queryId?: number | string | null,
+      queryName?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## favorite
+
+`dashboards.favorite`
+
+Marks a dashboard as a favorite of the user the key belongs to.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.dashboards.favorite({ dashboardId: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## fork
+
+`dashboards.fork`
+
+Copies a dashboard with its widgets into a new draft of the user the key belongs to. The copy shows the same queries, so a dashboard with one this user may not see is refused. Redash 10 cannot do this.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.dashboards.fork({ dashboardId: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dashboard full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  public?: boolean | number | string | null,
+  widgets?: {
+    id: number,
+    kind: string,
+    text?: string | number | null,
+    column?: number | string | null,
+    row?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    visualization?: {
+      id: number,
+      type?: string | number | null,
+      name?: string | number | null,
+      queryId?: number | string | null,
+      queryName?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dashboards.get`
+
+Shows a dashboard with its widgets and where they are, on a page 12 wide. public says whether anybody can open it with a link. Rows come from queries.getResult.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.dashboards.get({ dashboardId: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dashboard full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  public?: boolean | number | string | null,
+  widgets?: {
+    id: number,
+    kind: string,
+    text?: string | number | null,
+    column?: number | string | null,
+    row?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    visualization?: {
+      id: number,
+      type?: string | number | null,
+      name?: string | number | null,
+      queryId?: number | string | null,
+      queryName?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dashboards.list`
+
+Lists or searches dashboards by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.dashboards.list({ search: 'sales', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Part of the name |
+| `show` | `all \| mine \| favorites` | No | Left out, all |
+| `tags` | `string[]` | No | Only dashboards with all these tags |
+| `sort` | `name \| -name \| created_at \| -created_at` | No | Order, with - for the other way round. Left out, newest first |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboards` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dashboards full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  public?: boolean | number | string | null,
+  widgets?: {
+    id: number,
+    kind: string,
+    text?: string | number | null,
+    column?: number | string | null,
+    row?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    visualization?: {
+      id: number,
+      type?: string | number | null,
+      name?: string | number | null,
+      queryId?: number | string | null,
+      queryName?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`dashboards.listTags`
+
+Lists the tags of dashboards and how often each is used.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.dashboards.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`dashboards.restore`
+
+Takes a dashboard out of the archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.dashboards.restore({ dashboardId: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dashboard full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  public?: boolean | number | string | null,
+  widgets?: {
+    id: number,
+    kind: string,
+    text?: string | number | null,
+    column?: number | string | null,
+    row?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    visualization?: {
+      id: number,
+      type?: string | number | null,
+      name?: string | number | null,
+      queryId?: number | string | null,
+      queryName?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`dashboards.share`
+
+Makes a public link to a dashboard. Anybody who has it sees all results on the dashboard and can have its queries run again, without signing in. When there is a link already, that one comes back. Before Redash 26.9 the link also gives away the text and the keys of its queries, and those keys work on after dashboards.unshare.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.dashboards.share({ dashboardId: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `created` | `boolean` | Yes | — |
+
+
+
+---
+
+## unfavorite
+
+`dashboards.unfavorite`
+
+Takes a dashboard off the favorites of the user the key belongs to.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.dashboards.unfavorite({ dashboardId: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## unshare
+
+`dashboards.unshare`
+
+Ends every public link to a dashboard for good. A new one gets another address.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.redash.api.dashboards.unshare({ dashboardId: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`dashboards.update`
+
+Changes the name, tags or state of a dashboard. What is left out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.dashboards.update({
+	dashboardId: 900003,
+	tags: ['sales'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `number` | Yes | Id of the dashboard, from dashboards.list |
+| `name` | `string` | No | Name |
+| `tags` | `string[]` | No | All tags it should have. An empty list removes them |
+| `published` | `boolean` | No | true shows it in the lists of others, false makes it a draft |
+| `filters` | `boolean` | No | Whether one filter works for all widgets with the same column |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dashboard full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  public?: boolean | number | string | null,
+  widgets?: {
+    id: number,
+    kind: string,
+    text?: string | number | null,
+    column?: number | string | null,
+    row?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    visualization?: {
+      id: number,
+      type?: string | number | null,
+      name?: string | number | null,
+      queryId?: number | string | null,
+      queryName?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

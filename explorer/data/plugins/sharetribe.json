@@ -1,0 +1,1835 @@
+{
+  "id": "sharetribe",
+  "displayName": "Sharetribe",
+  "description": "Run a Sharetribe marketplace: users, listings, transactions, messages, reviews, bookings, stock and events.",
+  "npmPackageName": "@corsair-dev/sharetribe",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 36,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://www.sharetribe.com/api-reference/integration.html",
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "client_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Client secret"
+      },
+      "client_id": {
+        "required": true,
+        "label": "Client ID",
+        "example": "08ec69f6-d37e-414d-83eb-324e94afddf0"
+      }
+    },
+    "check": {
+      "op": "marketplace.get",
+      "paid": true
+    }
+  },
+  "api": [
+    {
+      "path": "sharetribe.api.availabilityExceptions.create",
+      "shortPath": "availabilityExceptions.create",
+      "description": "Set the free seats of a listing for some dates. 0 seats blocks them. Exceptions of a listing may not overlap.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ listingId: string, seats: number, start: string, end: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { seats?: number | string | null, start?: string | null, end?: string | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.availabilityExceptions.delete",
+      "shortPath": "availabilityExceptions.delete",
+      "description": "Delete an exception, so the plan of the listing counts again on those dates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { seats?: number | string | null, start?: string | null, end?: string | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.availabilityExceptions.list",
+      "shortPath": "availabilityExceptions.list",
+      "description": "List the dates on which a listing has other seats than its plan says.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listingId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "At most 366 days back."
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string",
+            "description": "At most 366 days after the start."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as listing."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { seats?: number | string | null, start?: string | null, end?: string | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalItems?: number | null, totalPages?: number | null, page?: number | null, perPage?: number | null, paginationLimit?: number | null, paginationUnsupported?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.events.list",
+      "shortPath": "events.list",
+      "description": "Read what happened on the marketplace, oldest first: new users, listings, transactions, messages and changes to them. Pass the last sequenceId as startAfterSequenceId for more. A live marketplace keeps 90 days, a test one 7.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startAfterSequenceId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "createdAtStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resourceId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "relatedResourceId",
+            "optional": true,
+            "type": "string",
+            "description": "Also events of records that belong to it, such as transactions of a listing."
+          },
+          {
+            "key": "eventTypes",
+            "optional": true,
+            "type": "string[]",
+            "description": "Such as transaction/initiated, or listing for all events of listings."
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { eventType?: string | null, sequenceId?: number | string | null, createdAt?: string | null, marketplaceId?: number | string | null, source?: string | null, resourceId?: number | string | null, resourceType?: string | null, resource?: Record<string, JsonValue> | null, previousValues?: Record<string, JsonValue> | null, auditData?: Record<string, JsonValue> | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalItems?: number | null, totalPages?: number | null, page?: number | null, perPage?: number | null, paginationLimit?: number | null, paginationUnsupported?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.fileAttachments.list",
+      "shortPath": "fileAttachments.list",
+      "description": "List where files are attached: to messages, listings or transactions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fileIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "listingId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as file, message or listing."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { scope?: string | null, deleted?: boolean | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalItems?: number | null, totalPages?: number | null, page?: number | null, perPage?: number | null, paginationLimit?: number | null, paginationUnsupported?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.files.getDownloadUrl",
+      "shortPath": "files.getDownloadUrl",
+      "description": "Get a link to download a file. It works for a short time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fileId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { fileId?: number | string | null, url?: string | null, expiresAt?: string | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.files.list",
+      "shortPath": "files.list",
+      "description": "List files with the result of their malware check.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "ownerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtEnd",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as owner."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { name?: string | null, size?: number | string | null, state?: string | null, verificationChecks?: { type?: string | null, result?: string | null }[] | null, requiredVerificationChecks?: string[] | null, createdAt?: string | null, stateUpdatedAt?: string | null, deleted?: boolean | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalItems?: number | null, totalPages?: number | null, page?: number | null, perPage?: number | null, paginationLimit?: number | null, paginationUnsupported?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file for a user and get its ID, to attach it to a listing or the user within an hour. Sharetribe checks it for malware first, so it can be used once files.list shows the state available.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ownerId",
+            "optional": false,
+            "type": "string",
+            "description": "The user who will own the file."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "Up to 25 MB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ name?: string | null, size?: number | string | null, state?: string | null, verificationChecks?: { type?: string | null, result?: string | null }[] | null, requiredVerificationChecks?: string[] | null, createdAt?: string | null, stateUpdatedAt?: string | null, deleted?: boolean | null } | null"
+          },
+          {
+            "key": "relationships",
+            "optional": true,
+            "type": "Record<string, { data?: JsonValue }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.images.upload",
+      "shortPath": "images.upload",
+      "description": "Upload an image and get its ID for a listing or a profile. Sharetribe deletes it after an hour if nothing uses it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A JPG, a PNG or a GIF that does not move, up to 20 MB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.listings.approve",
+      "shortPath": "listings.approve",
+      "description": "Approve a listing that waits for approval, which publishes it. Sharetribe emails the author, unless that notification is switched off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { description?: string | null, deleted?: boolean | null, geolocation?: { lat?: number | string | null, lng?: number | string | null } | null, createdAt?: string | null, state?: string | null, title?: string | null, availabilityPlan?: { type?: string | null, entries?: { dayOfWeek?: string | null, seats?: number | string | null }[] | null } | null, privateData?: Record<string, JsonValue> | null, publicData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, price?: { amount?: number | string | null, currency?: string | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.listings.close",
+      "shortPath": "listings.close",
+      "description": "Close a listing, so people no longer find it. It can still be opened by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { description?: string | null, deleted?: boolean | null, geolocation?: { lat?: number | string | null, lng?: number | string | null } | null, createdAt?: string | null, state?: string | null, title?: string | null, availabilityPlan?: { type?: string | null, entries?: { dayOfWeek?: string | null, seats?: number | string | null }[] | null } | null, privateData?: Record<string, JsonValue> | null, publicData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, price?: { amount?: number | string | null, currency?: string | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.listings.create",
+      "shortPath": "listings.create",
+      "description": "Create a listing. Published ones are on the marketplace at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as images."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, description?: string, authorId: string, geolocation?: { lat: number, lng: number }, price?: { amount: number, currency: string }, availabilityPlan?: { type: availability-plan/day | availability-plan/time, timezone?: string, entries: { dayOfWeek: mon | tue | wed | thu | fri | sat | sun, seats: number, startTime?: string, endTime?: string }[] }, images?: string[], protectedFileAttachments?: { fileId: string }[], publicData?: Record<string, JsonValue>, privateData?: Record<string, JsonValue>, metadata?: Record<string, JsonValue>, state: published | pendingApproval }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { description?: string | null, deleted?: boolean | null, geolocation?: { lat?: number | string | null, lng?: number | string | null } | null, createdAt?: string | null, state?: string | null, title?: string | null, availabilityPlan?: { type?: string | null, entries?: { dayOfWeek?: string | null, seats?: number | string | null }[] | null } | null, privateData?: Record<string, JsonValue> | null, publicData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, price?: { amount?: number | string | null, currency?: string | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.listings.createPending",
+      "shortPath": "listings.createPending",
+      "description": "Create a listing that waits for approval. Nobody else sees it before listings.approve.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as images."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, description?: string, authorId: string, geolocation?: { lat: number, lng: number }, price?: { amount: number, currency: string }, availabilityPlan?: { type: availability-plan/day | availability-plan/time, timezone?: string, entries: { dayOfWeek: mon | tue | wed | thu | fri | sat | sun, seats: number, startTime?: string, endTime?: string }[] }, images?: string[], protectedFileAttachments?: { fileId: string }[], publicData?: Record<string, JsonValue>, privateData?: Record<string, JsonValue>, metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { description?: string | null, deleted?: boolean | null, geolocation?: { lat?: number | string | null, lng?: number | string | null } | null, createdAt?: string | null, state?: string | null, title?: string | null, availabilityPlan?: { type?: string | null, entries?: { dayOfWeek?: string | null, seats?: number | string | null }[] | null } | null, privateData?: Record<string, JsonValue> | null, publicData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, price?: { amount?: number | string | null, currency?: string | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.listings.get",
+      "shortPath": "listings.get",
+      "description": "Read one listing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as author, images or currentStock."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { description?: string | null, deleted?: boolean | null, geolocation?: { lat?: number | string | null, lng?: number | string | null } | null, createdAt?: string | null, state?: string | null, title?: string | null, availabilityPlan?: { type?: string | null, entries?: { dayOfWeek?: string | null, seats?: number | string | null }[] | null } | null, privateData?: Record<string, JsonValue> | null, publicData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, price?: { amount?: number | string | null, currency?: string | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.listings.list",
+      "shortPath": "listings.list",
+      "description": "Search listings by author, state, words, place, price, free dates or extended data, newest first. It returns 100 at a time: pass page for more. Searches by time or with minDuration return one page only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "authorId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "(draft | pendingApproval | published | closed)[]",
+            "description": "All of them if you leave it out."
+          },
+          {
+            "key": "createdAtStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtEnd",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string",
+            "description": "Searches title, description and text fields."
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string",
+            "description": "Latitude and longitude, such as 40.12,-70.33. The nearest come first."
+          },
+          {
+            "key": "bounds",
+            "optional": true,
+            "type": "string",
+            "description": "A box as NE latitude, NE longitude, SW latitude, SW longitude."
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "string",
+            "description": "In cents or the like: 1400, or a range from,below such as 1400,1600 or 1400,"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Only listings that are free from here to end."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "seats",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "availability",
+            "optional": true,
+            "type": "day-full | day-partial | time-full | time-partial"
+          },
+          {
+            "key": "minDuration",
+            "optional": true,
+            "type": "number",
+            "description": "Days for day-partial, minutes for time-partial."
+          },
+          {
+            "key": "publicData",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Fields of the public data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Fields of the metadata that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Up to 3 attributes, with a comma between them. The highest or newest comes first, and a minus sign before one turns it around: price,-createdAt."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as author, images, currentStock or protectedFileAttachments.file."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { description?: string | null, deleted?: boolean | null, geolocation?: { lat?: number | string | null, lng?: number | string | null } | null, createdAt?: string | null, state?: string | null, title?: string | null, availabilityPlan?: { type?: string | null, entries?: { dayOfWeek?: string | null, seats?: number | string | null }[] | null } | null, privateData?: Record<string, JsonValue> | null, publicData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, price?: { amount?: number | string | null, currency?: string | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalItems?: number | null, totalPages?: number | null, page?: number | null, perPage?: number | null, paginationLimit?: number | null, paginationUnsupported?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.listings.open",
+      "shortPath": "listings.open",
+      "description": "Publish a closed listing again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { description?: string | null, deleted?: boolean | null, geolocation?: { lat?: number | string | null, lng?: number | string | null } | null, createdAt?: string | null, state?: string | null, title?: string | null, availabilityPlan?: { type?: string | null, entries?: { dayOfWeek?: string | null, seats?: number | string | null }[] | null } | null, privateData?: Record<string, JsonValue> | null, publicData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, price?: { amount?: number | string | null, currency?: string | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.listings.update",
+      "shortPath": "listings.update",
+      "description": "Change a listing with its price, availability, images and files. The plan, images and files you send replace the old ones, and images that are not in the list are deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as images."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, title?: string, description?: string, geolocation?: { lat: number, lng: number } | null, publicData?: Record<string, JsonValue>, privateData?: Record<string, JsonValue>, metadata?: Record<string, JsonValue>, price?: { amount: number, currency: string } | null, availabilityPlan?: { type: availability-plan/day | availability-plan/time, timezone?: string, entries: { dayOfWeek: mon | tue | wed | thu | fri | sat | sun, seats: number, startTime?: string, endTime?: string }[] } | null, images?: string[], protectedFileAttachments?: { fileId: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { description?: string | null, deleted?: boolean | null, geolocation?: { lat?: number | string | null, lng?: number | string | null } | null, createdAt?: string | null, state?: string | null, title?: string | null, availabilityPlan?: { type?: string | null, entries?: { dayOfWeek?: string | null, seats?: number | string | null }[] | null } | null, privateData?: Record<string, JsonValue> | null, publicData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, price?: { amount?: number | string | null, currency?: string | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.listings.updateDetails",
+      "shortPath": "listings.updateDetails",
+      "description": "Change the title, description, place or extended data of a listing. A published listing shows the change at once.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as images."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, title?: string, description?: string, geolocation?: { lat: number, lng: number } | null, publicData?: Record<string, JsonValue>, privateData?: Record<string, JsonValue>, metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { description?: string | null, deleted?: boolean | null, geolocation?: { lat?: number | string | null, lng?: number | string | null } | null, createdAt?: string | null, state?: string | null, title?: string | null, availabilityPlan?: { type?: string | null, entries?: { dayOfWeek?: string | null, seats?: number | string | null }[] | null } | null, privateData?: Record<string, JsonValue> | null, publicData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, price?: { amount?: number | string | null, currency?: string | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.marketplace.get",
+      "shortPath": "marketplace.get",
+      "description": "Read the name of the marketplace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { name?: string | null, description?: string | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "Read the messages of a transaction, newest first, or up to 100 messages by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as sender or publicFileAttachments.file."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { content?: string | null, createdAt?: string | null, deleted?: boolean | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalItems?: number | null, totalPages?: number | null, page?: number | null, perPage?: number | null, paginationLimit?: number | null, paginationUnsupported?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.stock.compareAndSet",
+      "shortPath": "stock.compareAndSet",
+      "description": "Set how many items of a listing are in stock, only if the current number is oldTotal.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ listingId: string, oldTotal: number | null, newTotal: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { quantity?: number | string | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.stockAdjustments.create",
+      "shortPath": "stockAdjustments.create",
+      "description": "Add items to the stock of a listing, or take them off with a negative number. It counts at once and stays in the history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as listing.currentStock."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ listingId: string, quantity: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { at?: string | null, quantity?: number | string | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.stockAdjustments.list",
+      "shortPath": "stockAdjustments.list",
+      "description": "List the changes to the stock of a listing, oldest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listingId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "At most 366 days back."
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as listing.currentStock or stockReservation.transaction."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { at?: string | null, quantity?: number | string | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalItems?: number | null, totalPages?: number | null, page?: number | null, perPage?: number | null, paginationLimit?: number | null, paginationUnsupported?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.stockReservations.get",
+      "shortPath": "stockReservations.get",
+      "description": "Read one stock reservation of a transaction.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as listing, transaction or stockAdjustments."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { quantity?: number | string | null, state?: string | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.transactions.get",
+      "shortPath": "transactions.get",
+      "description": "Read one transaction with its price lines and transitions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as customer, provider, listing, booking, stockReservation, reviews or messages."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { createdAt?: string | null, processName?: string | null, processVersion?: number | string | null, lastTransition?: string | null, lastTransitionedAt?: string | null, state?: string | null, payinTotal?: { amount?: number | string | null, currency?: string | null } | null, payoutTotal?: { amount?: number | string | null, currency?: string | null } | null, lineItems?: { code?: string | null, quantity?: number | string | null, units?: number | string | null, seats?: number | string | null, reversal?: boolean | null, unitPrice?: { amount?: number | string | null, currency?: string | null } | null, lineTotal?: { amount?: number | string | null, currency?: string | null } | null, includeFor?: string[] | null, percentage?: number | string | null }[] | null, protectedData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, transitions?: { transition?: string | null, createdAt?: string | null, by?: string | null }[] | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.transactions.list",
+      "shortPath": "transactions.list",
+      "description": "List transactions, newest first. Filter by user, listing, state, booking dates or extended data. It returns 100 at a time: pass page for more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdAtStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtEnd",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string",
+            "description": "As customer or as provider."
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "providerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "listingId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastTransitions",
+            "optional": true,
+            "type": "string[]",
+            "description": "Such as transition/confirm-payment."
+          },
+          {
+            "key": "processNames",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "string[]",
+            "description": "Such as state/preauthorized."
+          },
+          {
+            "key": "hasBooking",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hasStockReservation",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hasPayin",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hasMessage",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "bookingStates",
+            "optional": true,
+            "type": "(pending | proposed | accepted | declined | cancelled)[]"
+          },
+          {
+            "key": "stockReservationStates",
+            "optional": true,
+            "type": "(pending | proposed | accepted | declined | cancelled)[]"
+          },
+          {
+            "key": "bookingStart",
+            "optional": true,
+            "type": "string",
+            "description": "A range of times as from,below. Leave one side empty for an open end."
+          },
+          {
+            "key": "bookingEnd",
+            "optional": true,
+            "type": "string",
+            "description": "A range like bookingStart."
+          },
+          {
+            "key": "protectedData",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Fields of the protected data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Fields of the metadata that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Up to 3 attributes, with a comma between them. The highest or newest comes first, and a minus sign before one turns it around: lastMessageAt or -bookingStart."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as customer, provider, listing, booking, stockReservation, reviews or messages."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { createdAt?: string | null, processName?: string | null, processVersion?: number | string | null, lastTransition?: string | null, lastTransitionedAt?: string | null, state?: string | null, payinTotal?: { amount?: number | string | null, currency?: string | null } | null, payoutTotal?: { amount?: number | string | null, currency?: string | null } | null, lineItems?: { code?: string | null, quantity?: number | string | null, units?: number | string | null, seats?: number | string | null, reversal?: boolean | null, unitPrice?: { amount?: number | string | null, currency?: string | null } | null, lineTotal?: { amount?: number | string | null, currency?: string | null } | null, includeFor?: string[] | null, percentage?: number | string | null }[] | null, protectedData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, transitions?: { transition?: string | null, createdAt?: string | null, by?: string | null }[] | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalItems?: number | null, totalPages?: number | null, page?: number | null, perPage?: number | null, paginationLimit?: number | null, paginationUnsupported?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.transactions.simulateTransition",
+      "shortPath": "transactions.simulateTransition",
+      "description": "Try a transition without doing it, to check its parameters and see the new price lines.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as booking."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, transition: string, params: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { createdAt?: string | null, processName?: string | null, processVersion?: number | string | null, lastTransition?: string | null, lastTransitionedAt?: string | null, state?: string | null, payinTotal?: { amount?: number | string | null, currency?: string | null } | null, payoutTotal?: { amount?: number | string | null, currency?: string | null } | null, lineItems?: { code?: string | null, quantity?: number | string | null, units?: number | string | null, seats?: number | string | null, reversal?: boolean | null, unitPrice?: { amount?: number | string | null, currency?: string | null } | null, lineTotal?: { amount?: number | string | null, currency?: string | null } | null, includeFor?: string[] | null, percentage?: number | string | null }[] | null, protectedData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, transitions?: { transition?: string | null, createdAt?: string | null, by?: string | null }[] | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.transactions.transition",
+      "shortPath": "transactions.transition",
+      "description": "Move a transaction on in its process, as the operator. Depending on your process this can charge, refund or pay out money, accept or cancel a booking, and email both sides.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as booking."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, transition: string, params: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { createdAt?: string | null, processName?: string | null, processVersion?: number | string | null, lastTransition?: string | null, lastTransitionedAt?: string | null, state?: string | null, payinTotal?: { amount?: number | string | null, currency?: string | null } | null, payoutTotal?: { amount?: number | string | null, currency?: string | null } | null, lineItems?: { code?: string | null, quantity?: number | string | null, units?: number | string | null, seats?: number | string | null, reversal?: boolean | null, unitPrice?: { amount?: number | string | null, currency?: string | null } | null, lineTotal?: { amount?: number | string | null, currency?: string | null } | null, includeFor?: string[] | null, percentage?: number | string | null }[] | null, protectedData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, transitions?: { transition?: string | null, createdAt?: string | null, by?: string | null }[] | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.transactions.updateMetadata",
+      "shortPath": "transactions.updateMetadata",
+      "description": "Change the metadata of a transaction. It is joined at the top level only: fields you leave out stay, null removes one, and a nested object or list you send replaces the stored one. Both sides can see it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, metadata: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { createdAt?: string | null, processName?: string | null, processVersion?: number | string | null, lastTransition?: string | null, lastTransitionedAt?: string | null, state?: string | null, payinTotal?: { amount?: number | string | null, currency?: string | null } | null, payoutTotal?: { amount?: number | string | null, currency?: string | null } | null, lineItems?: { code?: string | null, quantity?: number | string | null, units?: number | string | null, seats?: number | string | null, reversal?: boolean | null, unitPrice?: { amount?: number | string | null, currency?: string | null } | null, lineTotal?: { amount?: number | string | null, currency?: string | null } | null, includeFor?: string[] | null, percentage?: number | string | null }[] | null, protectedData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, transitions?: { transition?: string | null, createdAt?: string | null, by?: string | null }[] | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.users.approve",
+      "shortPath": "users.approve",
+      "description": "Approve a user who waits for approval, so they are active. What they may post, buy or read still follows their permissions, see users.updatePermissions. Sharetribe emails the user, unless that notification is switched off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { banned?: boolean | null, deleted?: boolean | null, state?: string | null, createdAt?: string | null, email?: string | null, emailVerified?: boolean | null, pendingEmail?: JsonValue | null, stripeConnected?: boolean | null, identityProviders?: { idpId?: number | string | null, userId?: number | string | null }[] | null, profile?: { firstName?: string | null, lastName?: string | null, displayName?: string | null, abbreviatedName?: string | null, bio?: string | null, publicData?: Record<string, JsonValue> | null, protectedData?: Record<string, JsonValue> | null, privateData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null } | null, permissions?: Record<string, JsonValue> | null, stripePayoutsEnabled?: boolean | null, stripeChargesEnabled?: boolean | null, relationships?: { profileImage?: { data?: { id?: number | string | null, type?: string | null } | null } | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.users.get",
+      "shortPath": "users.get",
+      "description": "Read one user by ID or by email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as profileImage or effectivePermissionSet."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { banned?: boolean | null, deleted?: boolean | null, state?: string | null, createdAt?: string | null, email?: string | null, emailVerified?: boolean | null, pendingEmail?: JsonValue | null, stripeConnected?: boolean | null, identityProviders?: { idpId?: number | string | null, userId?: number | string | null }[] | null, profile?: { firstName?: string | null, lastName?: string | null, displayName?: string | null, abbreviatedName?: string | null, bio?: string | null, publicData?: Record<string, JsonValue> | null, protectedData?: Record<string, JsonValue> | null, privateData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null } | null, permissions?: Record<string, JsonValue> | null, stripePayoutsEnabled?: boolean | null, stripeChargesEnabled?: boolean | null, relationships?: { profileImage?: { data?: { id?: number | string | null, type?: string | null } | null } | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users, newest first. Filter by sign-up time or by extended data. It returns 100 at a time: pass page for more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdAtStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtEnd",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publicData",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Fields of the public data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one."
+          },
+          {
+            "key": "protectedData",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Fields of the protected data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one."
+          },
+          {
+            "key": "privateData",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Fields of the private data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Fields of the metadata that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Up to 3 attributes, with a comma between them. The highest or newest comes first, and a minus sign before one turns it around: -createdAt."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "100 by default."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as profileImage, stripeAccount or effectivePermissionSet."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "Only these attributes for a resource type, such as {\"listing\":[\"title\",\"price\"]}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { banned?: boolean | null, deleted?: boolean | null, state?: string | null, createdAt?: string | null, email?: string | null, emailVerified?: boolean | null, pendingEmail?: JsonValue | null, stripeConnected?: boolean | null, identityProviders?: { idpId?: number | string | null, userId?: number | string | null }[] | null, profile?: { firstName?: string | null, lastName?: string | null, displayName?: string | null, abbreviatedName?: string | null, bio?: string | null, publicData?: Record<string, JsonValue> | null, protectedData?: Record<string, JsonValue> | null, privateData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null } | null, permissions?: Record<string, JsonValue> | null, stripePayoutsEnabled?: boolean | null, stripeChargesEnabled?: boolean | null, relationships?: { profileImage?: { data?: { id?: number | string | null, type?: string | null } | null } | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalItems?: number | null, totalPages?: number | null, page?: number | null, perPage?: number | null, paginationLimit?: number | null, paginationUnsupported?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.users.updatePermissions",
+      "shortPath": "users.updatePermissions",
+      "description": "Allow or deny a user to post listings, start transactions or read the marketplace. Permissions you leave out stay. Sharetribe emails the user, unless that notification is switched off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, postListings?: permission/allow | permission/deny, initiateTransactions?: permission/allow | permission/deny, read?: permission/allow | permission/deny }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { banned?: boolean | null, deleted?: boolean | null, state?: string | null, createdAt?: string | null, email?: string | null, emailVerified?: boolean | null, pendingEmail?: JsonValue | null, stripeConnected?: boolean | null, identityProviders?: { idpId?: number | string | null, userId?: number | string | null }[] | null, profile?: { firstName?: string | null, lastName?: string | null, displayName?: string | null, abbreviatedName?: string | null, bio?: string | null, publicData?: Record<string, JsonValue> | null, protectedData?: Record<string, JsonValue> | null, privateData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null } | null, permissions?: Record<string, JsonValue> | null, stripePayoutsEnabled?: boolean | null, stripeChargesEnabled?: boolean | null, relationships?: { profileImage?: { data?: { id?: number | string | null, type?: string | null } | null } | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.users.updateProfile",
+      "shortPath": "users.updateProfile",
+      "description": "Change the name, bio or extended data of a user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as profileImage."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, firstName?: string, lastName?: string, displayName?: string | null, bio?: string | null, publicData?: Record<string, JsonValue>, protectedData?: Record<string, JsonValue>, privateData?: Record<string, JsonValue>, metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { banned?: boolean | null, deleted?: boolean | null, state?: string | null, createdAt?: string | null, email?: string | null, emailVerified?: boolean | null, pendingEmail?: JsonValue | null, stripeConnected?: boolean | null, identityProviders?: { idpId?: number | string | null, userId?: number | string | null }[] | null, profile?: { firstName?: string | null, lastName?: string | null, displayName?: string | null, abbreviatedName?: string | null, bio?: string | null, publicData?: Record<string, JsonValue> | null, protectedData?: Record<string, JsonValue> | null, privateData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null } | null, permissions?: Record<string, JsonValue> | null, stripePayoutsEnabled?: boolean | null, stripeChargesEnabled?: boolean | null, relationships?: { profileImage?: { data?: { id?: number | string | null, type?: string | null } | null } | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.users.updateProfileFiles",
+      "shortPath": "users.updateProfileFiles",
+      "description": "Set the profile image or the attached files of a user. The old image is deleted, and the files you send replace the old list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]",
+            "description": "Related resources to return too, such as profileImage."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, profileImageId?: string | null, privateFileAttachments?: { fileId: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { banned?: boolean | null, deleted?: boolean | null, state?: string | null, createdAt?: string | null, email?: string | null, emailVerified?: boolean | null, pendingEmail?: JsonValue | null, stripeConnected?: boolean | null, identityProviders?: { idpId?: number | string | null, userId?: number | string | null }[] | null, profile?: { firstName?: string | null, lastName?: string | null, displayName?: string | null, abbreviatedName?: string | null, bio?: string | null, publicData?: Record<string, JsonValue> | null, protectedData?: Record<string, JsonValue> | null, privateData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null } | null, permissions?: Record<string, JsonValue> | null, stripePayoutsEnabled?: boolean | null, stripeChargesEnabled?: boolean | null, relationships?: { profileImage?: { data?: { id?: number | string | null, type?: string | null } | null } | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sharetribe.api.users.verifyEmail",
+      "shortPath": "users.verifyEmail",
+      "description": "Mark a user's email address as verified without the usual check. A pending new address becomes the one they sign in with, and they get no email about it. A live marketplace needs its own SendGrid account for this.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: string, attributes?: { banned?: boolean | null, deleted?: boolean | null, state?: string | null, createdAt?: string | null, email?: string | null, emailVerified?: boolean | null, pendingEmail?: JsonValue | null, stripeConnected?: boolean | null, identityProviders?: { idpId?: number | string | null, userId?: number | string | null }[] | null, profile?: { firstName?: string | null, lastName?: string | null, displayName?: string | null, abbreviatedName?: string | null, bio?: string | null, publicData?: Record<string, JsonValue> | null, protectedData?: Record<string, JsonValue> | null, privateData?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null } | null, permissions?: Record<string, JsonValue> | null, stripePayoutsEnabled?: boolean | null, stripeChargesEnabled?: boolean | null, relationships?: { profileImage?: { data?: { id?: number | string | null, type?: string | null } | null } | null } | null } | null, relationships?: Record<string, { data?: JsonValue }> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ id: string, type: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, { data?: JsonValue }> | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

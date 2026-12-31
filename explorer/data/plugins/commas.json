@@ -1,0 +1,3680 @@
+{
+  "id": "commas",
+  "displayName": "Commas",
+  "description": "Sell through Commas (formerly Fanbasis): checkout links, products, discount codes, subscriptions and upgrades, customers, transactions and refunds, invoices and webhooks.",
+  "npmPackageName": "@corsair-dev/commas",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 41,
+    "webhooks": 14,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "environment"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "abc123"
+      },
+      "environment": {
+        "label": "Environment",
+        "placeholder": "production",
+        "example": "sandbox",
+        "needed_for": "Keys from the Commas sandbox"
+      }
+    },
+    "check": {
+      "op": "products.list",
+      "args": {
+        "per_page": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "commas.api.checkoutSessions.create",
+      "shortPath": "checkoutSessions.create",
+      "description": "Create a payment link for something you sell: once, for one buyer, or as a subscription. The link works at once for anyone who has it. The price is in cents. For a payment at sign-up use products.create.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "{ title: string, description?: string }"
+          },
+          {
+            "key": "amount_cents",
+            "optional": false,
+            "type": "number",
+            "description": "Price in cents: 2999 is $29.99. The lowest price is 100."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "subscription | onetime_reusable | onetime_non_reusable",
+            "description": "subscription bills again and again. onetime_reusable is one link for any number of buyers. onetime_non_reusable is a link that stops working after the first payment."
+          },
+          {
+            "key": "subscription",
+            "optional": true,
+            "type": "{ frequency_days: number, auto_expire_after_x_periods?: number | null, free_trial_days?: number }",
+            "description": "Needed for the type subscription."
+          },
+          {
+            "key": "discount_code",
+            "optional": true,
+            "type": "string",
+            "description": "A discount code to apply at checkout."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ allowed_payment_methods?: (card | cashapp | affirm | klarna | afterpay_clearpay | apple_pay | google_pay | link | zip | sezzle | crypto | us_bank_account | payva | climb | paypal | paypal_later | creditkey | amazon_pay | claritypay)[] }",
+            "description": "Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods."
+          },
+          {
+            "key": "expiration_date",
+            "optional": true,
+            "type": "string",
+            "description": "Day on which the link stops taking payments, such as 2027-07-01. Commas does not give the hour, and the link may already be closed on that day, so give the day after the last one you want. Left out, it works until you delete it."
+          },
+          {
+            "key": "success_url",
+            "optional": true,
+            "type": "string",
+            "description": "Where buyers go after paying."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, checkout_session_id?: string | number | null, payment_link?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.checkoutSessions.createEmbedded",
+      "shortPath": "checkoutSessions.createEmbedded",
+      "description": "Create a secret for a checkout inside your own website. The page is https://embedded.fanbasis.io/session/{your handle}/{product id}/{checkout_session_secret}, and one secret works for all your products.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ allowed_payment_methods?: (card | cashapp | affirm | klarna | afterpay_clearpay | apple_pay | google_pay | link | zip | sezzle | crypto | us_bank_account | payva | climb | paypal | paypal_later | creditkey | amazon_pay | claritypay)[] }",
+            "description": "Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, checkout_session_secret: string, metadata?: Record<string, JsonValue> | JsonValue[] | null, created_at?: string | number | null, updated_at?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.checkoutSessions.delete",
+      "shortPath": "checkoutSessions.delete",
+      "description": "Delete a checkout session for good. Its payment link stops working. Payments and subscriptions made through it stay.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkoutSessionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id in letters and digits that checkoutSessions.create and products.list give, such as NLxj6."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "null | JsonValue[]"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.checkoutSessions.get",
+      "shortPath": "checkoutSessions.get",
+      "description": "Get the product, price, subscription terms and end date behind a payment link. product.id is the number of the product, which some other operations need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkoutSessionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id in letters and digits that checkoutSessions.create and products.list give, such as NLxj6."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ product: { id: string | number, title?: string | number | null, description?: string | number | null }, amount_cents?: number | string | null, type?: string | number | null, metadata?: Record<string, JsonValue> | JsonValue[] | null, expiration_date?: string | number | null, subscription?: { frequency_days?: number | string | null, auto_expire_after_x_periods?: number | string | null, free_trial_days?: number | string | null, initial_fee?: number | string | null, initial_fee_days?: number | string | null } | null, success_url?: string | number | null, webhook_url?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.checkoutSessions.listTransactions",
+      "shortPath": "checkoutSessions.listTransactions",
+      "description": "List the payments made through one checkout session. Amounts are in dollars.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkoutSessionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id in letters and digits that checkoutSessions.create and products.list give, such as NLxj6."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ transactions: { id: string | number, transaction_date?: string | number | null, fan?: { id: string | number, name?: string | number | null, email?: string | number | null, phone?: string | number | null, country_code?: string | number | null } | null, servicePayment?: { id?: string | number | null, payment_type?: string | number | null, fund_release_on?: string | number | null, fund_released?: boolean | number | string | null } | null, service?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null } | null, product?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null } | null, refunds?: JsonValue[] | null, amount?: number | string | null, fee_amount?: number | string | null, net_amount?: number | string | null, customFields?: JsonValue[] | null }[], pagination: { current_page: number | string, per_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, has_more: boolean } }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.checkoutSessions.updateEmbedded",
+      "shortPath": "checkoutSessions.updateEmbedded",
+      "description": "Add or change values on an embedded checkout session. One secret can stand in a whole website, so the change counts at once for every checkout and product that uses it. Names you leave out stay. allowed_payment_methods takes the place of the list there: with only crypto in it, nobody can pay by card any more.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkoutSessionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The checkout_session_secret that checkoutSessions.createEmbedded gave."
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ allowed_payment_methods?: (card | cashapp | affirm | klarna | afterpay_clearpay | apple_pay | google_pay | link | zip | sezzle | crypto | us_bank_account | payva | climb | paypal | paypal_later | creditkey | amazon_pay | claritypay)[] }",
+            "description": "Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, checkout_session_secret: string, metadata?: Record<string, JsonValue> | JsonValue[] | null, created_at?: string | number | null, updated_at?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.customers.charge",
+      "shortPath": "customers.charge",
+      "description": "Charge a saved payment method now, without a checkout page. You give cents and the reply has dollars. Commas must have turned on manual rebilling for you, and the customer needs an earlier paid purchase and an authorized subscription. \"No authorized subscription\" is about that, not about a wrong id. Only the status succeeded means paid: a bank payment can still be under way, and the reply then says so in note.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The number customers.list gives as id, such as 102482. The id in letters from a transaction or subscriber is another one and finds nobody."
+          },
+          {
+            "key": "payment_method_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of a saved payment method, from customers.listPaymentMethods."
+          },
+          {
+            "key": "amount_cents",
+            "optional": false,
+            "type": "number",
+            "description": "Amount to charge in cents: 1999 is $19.99."
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string",
+            "description": "What the charge is for."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Any text that is new for each charge. A repeat with the same text within 10 minutes is refused. After 10 minutes the same text charges again, so look at transactions.list first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ charge_id: string | number, amount?: number | string | null, status?: string | number | null, created_at?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Set by the plugin while the charge is not paid."
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "List customers, or find them by name, email or phone, with what they spent in dollars. The id here is the number other customer operations need.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Part of a name, an email or a phone number."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ customers: { id: string | number, name?: string | number | null, email?: string | number | null, total_transactions?: number | string | null, total_spent?: number | string | null, last_transaction_date?: string | number | null }[], pagination: { current_page: number | string, per_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, has_more: boolean } }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.customers.listPaymentMethods",
+      "shortPath": "customers.listPaymentMethods",
+      "description": "List the saved payment methods of a customer. Of a card you see the brand, the last four digits and the month it ends.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The number customers.list gives as id, such as 102482. The id in letters from a transaction or subscriber is another one and finds nobody."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ customer?: { id: string | number, name?: string | number | null, email?: string | number | null, phone?: string | number | null, country_code?: string | number | null } | null, payment_methods: { id: string | number, type?: string | number | null, last4?: string | number | null, payment_method_uuid?: string | number | null, is_default?: boolean | number | string | null, mandate_status?: string | number | null, metadata?: JsonValue | null }[] }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.discountCodes.create",
+      "shortPath": "discountCodes.create",
+      "description": "Create a discount code, which buyers can use at once. A cash value is in dollars: 1000 takes $1,000 off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "What buyers type in, such as SUMMER20."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Note for yourself."
+          },
+          {
+            "key": "discount_type",
+            "optional": false,
+            "type": "percentage | cash",
+            "description": "percentage, or cash for a fixed amount."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number",
+            "description": "For percentage 20 is 20% off. For cash the amount in dollars, not cents: 5 is $5.00 off."
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "once | forever | multiple_months",
+            "description": "once is the first payment, forever every payment, multiple_months the number of months in no_of_months."
+          },
+          {
+            "key": "no_of_months",
+            "optional": true,
+            "type": "number",
+            "description": "Number of months. Needed for multiple_months."
+          },
+          {
+            "key": "expiry",
+            "optional": true,
+            "type": "string",
+            "description": "Day the code ends, such as 2027-08-31."
+          },
+          {
+            "key": "expiry_time",
+            "optional": true,
+            "type": "string",
+            "description": "Time of that day at which it ends, such as 18:00. Left out, it can be 00:00, the start of the day."
+          },
+          {
+            "key": "limited_redemptions",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set a limit on how often the code can be used. Give usable_number too."
+          },
+          {
+            "key": "usable_number",
+            "optional": true,
+            "type": "number",
+            "description": "How often the code can be used in total."
+          },
+          {
+            "key": "one_time",
+            "optional": true,
+            "type": "boolean",
+            "description": "Each customer can use the code once."
+          },
+          {
+            "key": "service_ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "Products the code is for, as numbers. checkoutSessions.get shows the number of a product as product.id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, code: string | number, description?: string | number | null, type?: string | number | null, value?: number | string | null, duration?: string | number | null, expiry?: string | number | null, expiry_time?: string | number | null, limited_redemptions?: boolean | number | string | null, usable_number?: number | string | null, one_time?: boolean | number | string | null, code_type?: string | number | null, service_count?: number | string | null, usage_count?: number | string | null, services?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null }[] | null, created_at?: string | number | null, updated_at?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.discountCodes.delete",
+      "shortPath": "discountCodes.delete",
+      "description": "Delete a discount code. Subscribers who used it keep their discount.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "discountCodeId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id in letters and digits that discountCodes.list gives, such as z41y."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "null | JsonValue[]"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.discountCodes.get",
+      "shortPath": "discountCodes.get",
+      "description": "Get one discount code with its terms and how often it was used.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "discountCodeId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id in letters and digits that discountCodes.list gives, such as z41y."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, code: string | number, description?: string | number | null, type?: string | number | null, value?: number | string | null, duration?: string | number | null, expiry?: string | number | null, expiry_time?: string | number | null, limited_redemptions?: boolean | number | string | null, usable_number?: number | string | null, one_time?: boolean | number | string | null, code_type?: string | number | null, service_count?: number | string | null, usage_count?: number | string | null, services?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null }[] | null, created_at?: string | number | null, updated_at?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.discountCodes.list",
+      "shortPath": "discountCodes.list",
+      "description": "List discount codes with their terms and how often each was used. value is a percentage or dollars, by type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the code, its type or value, or the name of a product it is for."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ current_page: number | string, data: { id: string, code: string | number, description?: string | number | null, type?: string | number | null, value?: number | string | null, duration?: string | number | null, expiry?: string | number | null, expiry_time?: string | number | null, limited_redemptions?: boolean | number | string | null, usable_number?: number | string | null, one_time?: boolean | number | string | null, code_type?: string | number | null, service_count?: number | string | null, usage_count?: number | string | null, services?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null }[] | null, created_at?: string | number | null, updated_at?: string | number | null }[], total?: number | string | null, per_page?: number | string | null, last_page?: number | string | null, next_page_url?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.discountCodes.update",
+      "shortPath": "discountCodes.update",
+      "description": "Replace a discount code. Send every value, because this is a full replacement: what is missing is gone. discountCodes.get shows them under other names: type is discount_type here, and services have ids in letters where service_ids takes numbers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "discountCodeId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id in letters and digits that discountCodes.list gives, such as z41y."
+          },
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "What buyers type in, such as SUMMER20."
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null",
+            "description": "Note for yourself, or null for none."
+          },
+          {
+            "key": "discount_type",
+            "optional": false,
+            "type": "percentage | cash",
+            "description": "percentage, or cash for a fixed amount."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number",
+            "description": "For percentage 20 is 20% off. For cash the amount in dollars, not cents: 5 is $5.00 off."
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "once | forever | multiple_months",
+            "description": "once is the first payment, forever every payment, multiple_months the number of months in no_of_months."
+          },
+          {
+            "key": "no_of_months",
+            "optional": true,
+            "type": "number",
+            "description": "Number of months. Needed for multiple_months."
+          },
+          {
+            "key": "expiry",
+            "optional": false,
+            "type": "string | null",
+            "description": "Day the code ends, such as 2027-12-31, or null for no end. discountCodes.get shows the present one."
+          },
+          {
+            "key": "expiry_time",
+            "optional": true,
+            "type": "string",
+            "description": "Time of that day at which it ends, such as 18:00. discountCodes.get shows the present one. Left out, it can become 00:00, the start of the day."
+          },
+          {
+            "key": "limited_redemptions",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether there is a limit on how often the code can be used. Give usable_number with true."
+          },
+          {
+            "key": "usable_number",
+            "optional": true,
+            "type": "number",
+            "description": "How often the code can be used in total."
+          },
+          {
+            "key": "one_time",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether each customer can use the code only once."
+          },
+          {
+            "key": "service_ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "Products the code is for, as numbers. checkoutSessions.get shows the number of a product as product.id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, code: string | number, description?: string | number | null, type?: string | number | null, value?: number | string | null, duration?: string | number | null, expiry?: string | number | null, expiry_time?: string | number | null, limited_redemptions?: boolean | number | string | null, usable_number?: number | string | null, one_time?: boolean | number | string | null, code_type?: string | number | null, service_count?: number | string | null, usage_count?: number | string | null, services?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null }[] | null, created_at?: string | number | null, updated_at?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.invoices.create",
+      "shortPath": "invoices.create",
+      "description": "Create an invoice and email it to the recipient at once, with a page to pay on. Prices are in cents. No call changes it afterwards. invoices.void cancels it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceNo",
+            "optional": false,
+            "type": "string",
+            "description": "Invoice number. invoices.getNextNumber gives the next one."
+          },
+          {
+            "key": "issueDate",
+            "optional": false,
+            "type": "string",
+            "description": "Day of the invoice, such as 2026-09-01. Not in the future."
+          },
+          {
+            "key": "dueDate",
+            "optional": false,
+            "type": "string",
+            "description": "Day the invoice is due."
+          },
+          {
+            "key": "newInvoiceRecipient",
+            "optional": true,
+            "type": "{ name: string, email: string }",
+            "description": "A recipient by name and email. Commas knows a recipient again by the email. It takes company and address fields too, without naming them."
+          },
+          {
+            "key": "invoiceRecipientId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Id of a recipient that exists, in place of newInvoiceRecipient."
+          },
+          {
+            "key": "lineItems",
+            "optional": false,
+            "type": "{ name: string, quantity: number, unitPrice: number, description?: string }[]",
+            "description": "1 to 10 lines."
+          },
+          {
+            "key": "memo",
+            "optional": true,
+            "type": "string",
+            "description": "Note shown on the invoice."
+          },
+          {
+            "key": "footer",
+            "optional": true,
+            "type": "string",
+            "description": "Text at the foot of the invoice."
+          },
+          {
+            "key": "ccEmail",
+            "optional": true,
+            "type": "string",
+            "description": "Send a copy of the email to this address."
+          },
+          {
+            "key": "bccEmail",
+            "optional": true,
+            "type": "string",
+            "description": "Send a hidden copy to this address."
+          },
+          {
+            "key": "taxes",
+            "optional": true,
+            "type": "{ label: string, type: percentage | fixed, value: number }[]",
+            "description": "Taxes to add."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, publicId?: string | number | null, invoiceNo?: string | number | null, status?: string | number | null, issueDate?: string | number | null, dueDate?: string | number | null, subtotal?: number | string | null, discountAmount?: number | string | null, taxTotal?: number | string | null, total?: number | string | null, currency?: string | number | null, memo?: string | number | null, footer?: string | number | null, invoiceRecipient?: { name?: string | number | null, email?: string | number | null } | null, lineItems?: { name?: string | number | null, description?: string | number | null, quantity?: number | string | null, unitPrice?: number | string | null, total?: number | string | null }[] | null, activities?: { type?: string | number | null, description?: string | number | null }[] | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.invoices.get",
+      "shortPath": "invoices.get",
+      "description": "Get one invoice with its lines, taxes and history. Amounts are in cents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id from invoices.list, a UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, publicId?: string | number | null, invoiceNo?: string | number | null, status?: string | number | null, issueDate?: string | number | null, dueDate?: string | number | null, subtotal?: number | string | null, discountAmount?: number | string | null, taxTotal?: number | string | null, total?: number | string | null, currency?: string | number | null, memo?: string | number | null, footer?: string | number | null, invoiceRecipient?: { name?: string | number | null, email?: string | number | null } | null, lineItems?: { name?: string | number | null, description?: string | number | null, quantity?: number | string | null, unitPrice?: number | string | null, total?: number | string | null }[] | null, activities?: { type?: string | number | null, description?: string | number | null }[] | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.invoices.getNextNumber",
+      "shortPath": "invoices.getNextNumber",
+      "description": "Get the next free invoice number of the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ nextNumber: string, prefix?: string | number | null, sequence?: number | string | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.invoices.list",
+      "shortPath": "invoices.list",
+      "description": "List invoices, or find them by status, date, number or recipient. Amounts are in cents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | paid | paid_off_platform | canceled | overdue",
+            "description": "Only invoices with this status."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the invoice number or the recipient."
+          },
+          {
+            "key": "dateFrom",
+            "optional": true,
+            "type": "string",
+            "description": "First issue date."
+          },
+          {
+            "key": "dateTo",
+            "optional": true,
+            "type": "string",
+            "description": "Last issue date."
+          },
+          {
+            "key": "dueDateFrom",
+            "optional": true,
+            "type": "string",
+            "description": "First due date."
+          },
+          {
+            "key": "dueDateTo",
+            "optional": true,
+            "type": "string",
+            "description": "Last due date."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of invoices to give, up to 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of invoices to skip. total in the reply says how many there are."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ invoices: { id: string, publicId?: string | number | null, invoiceNo?: string | number | null, status?: string | number | null, issueDate?: string | number | null, dueDate?: string | number | null, subtotal?: number | string | null, discountAmount?: number | string | null, taxTotal?: number | string | null, total?: number | string | null, currency?: string | number | null, memo?: string | number | null, footer?: string | number | null, invoiceRecipient?: { name?: string | number | null, email?: string | number | null } | null, lineItems?: { name?: string | number | null, description?: string | number | null, quantity?: number | string | null, unitPrice?: number | string | null, total?: number | string | null }[] | null, activities?: { type?: string | number | null, description?: string | number | null }[] | null }[], total?: number | string | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.invoices.markPaid",
+      "shortPath": "invoices.markPaid",
+      "description": "Record that an invoice was paid outside Commas. No card is charged. The status becomes paid_off_platform, and there is no call that takes it back.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id from invoices.list, a UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, publicId?: string | number | null, invoiceNo?: string | number | null, status?: string | number | null, issueDate?: string | number | null, dueDate?: string | number | null, subtotal?: number | string | null, discountAmount?: number | string | null, taxTotal?: number | string | null, total?: number | string | null, currency?: string | number | null, memo?: string | number | null, footer?: string | number | null, invoiceRecipient?: { name?: string | number | null, email?: string | number | null } | null, lineItems?: { name?: string | number | null, description?: string | number | null, quantity?: number | string | null, unitPrice?: number | string | null, total?: number | string | null }[] | null, activities?: { type?: string | number | null, description?: string | number | null }[] | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.invoices.resend",
+      "shortPath": "invoices.resend",
+      "description": "Email an open invoice to its recipient again, as a reminder. Paid and canceled ones are refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id from invoices.list, a UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "null | JsonValue[]"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.invoices.void",
+      "shortPath": "invoices.void",
+      "description": "Void an open invoice, so that nobody can pay it any more. Its status becomes canceled.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id from invoices.list, a UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, publicId?: string | number | null, invoiceNo?: string | number | null, status?: string | number | null, issueDate?: string | number | null, dueDate?: string | number | null, subtotal?: number | string | null, discountAmount?: number | string | null, taxTotal?: number | string | null, total?: number | string | null, currency?: string | number | null, memo?: string | number | null, footer?: string | number | null, invoiceRecipient?: { name?: string | number | null, email?: string | number | null } | null, lineItems?: { name?: string | number | null, description?: string | number | null, quantity?: number | string | null, unitPrice?: number | string | null, total?: number | string | null }[] | null, activities?: { type?: string | number | null, description?: string | number | null }[] | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.products.create",
+      "shortPath": "products.create",
+      "description": "Create a product and get its payment link, which works at once for anyone who has it. The price is in dollars: 19.99, not 1999.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the product."
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "number",
+            "description": "Price in dollars, not cents: 19.99. At least 1."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "onetime | subscription",
+            "description": "onetime or subscription. Left out, Commas uses onetime."
+          },
+          {
+            "key": "payment_frequency_days",
+            "optional": true,
+            "type": "number",
+            "description": "Days between payments. Needed for a subscription."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text for buyers."
+          },
+          {
+            "key": "free_trial_days",
+            "optional": true,
+            "type": "number",
+            "description": "Free days before the first payment. Not together with initial_fee."
+          },
+          {
+            "key": "initial_fee",
+            "optional": true,
+            "type": "number",
+            "description": "Payment at sign-up in dollars. Not together with free_trial_days."
+          },
+          {
+            "key": "initial_fee_days",
+            "optional": true,
+            "type": "number",
+            "description": "Days the sign-up payment covers."
+          },
+          {
+            "key": "auto_expire_after_x_periods",
+            "optional": true,
+            "type": "number",
+            "description": "End the subscription after this many payments."
+          },
+          {
+            "key": "successful_payment_redirect",
+            "optional": true,
+            "type": "string",
+            "description": "Where buyers go after paying."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string",
+            "description": "Your own values as JSON text, such as {\"plan\":\"pro\"}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ product_id: string | number, payment_link?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.products.list",
+      "shortPath": "products.list",
+      "description": "List your products with price in dollars and payment link. Courses and community products are not in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, at most 100. Go on with the next page only while data.next_page_url holds an address. Missing or null, this was the last page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ current_page: number | string, data: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null }[], total?: number | string | null, per_page?: number | string | null, last_page?: number | string | null, next_page_url?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.products.listTransactions",
+      "shortPath": "products.listTransactions",
+      "description": "List the payments for one product. It takes the number of the product. Amounts are in dollars.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The product as a number. products.list gives an id in letters: checkoutSessions.get with that id shows the number as product.id."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ transactions: { id: string | number, transaction_date?: string | number | null, fan?: { id: string | number, name?: string | number | null, email?: string | number | null, phone?: string | number | null, country_code?: string | number | null } | null, servicePayment?: { id?: string | number | null, payment_type?: string | number | null, fund_release_on?: string | number | null, fund_released?: boolean | number | string | null } | null, service?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null } | null, product?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null } | null, refunds?: JsonValue[] | null, amount?: number | string | null, fee_amount?: number | string | null, net_amount?: number | string | null, customFields?: JsonValue[] | null }[], pagination: { current_page: number | string, per_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, has_more: boolean } }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.subscriptionLinks.create",
+      "shortPath": "subscriptionLinks.create",
+      "description": "Create a payment link for a subscription with all that belongs to it: courses, Discord roles, Telegram chats, extra products. The link works at once for anyone who has it. The price is in dollars. checkoutSessions.delete removes it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the subscription."
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "number",
+            "description": "Price per payment in dollars, not cents: 49.99."
+          },
+          {
+            "key": "payment_frequency",
+            "optional": false,
+            "type": "number",
+            "description": "Days between payments: 30 for monthly."
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name only you see."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text for buyers."
+          },
+          {
+            "key": "is_free_trial",
+            "optional": true,
+            "type": "boolean",
+            "description": "Start with a free trial. Give free_trial_days too."
+          },
+          {
+            "key": "free_trial_days",
+            "optional": true,
+            "type": "number",
+            "description": "Length of the free trial in days."
+          },
+          {
+            "key": "is_joining_fees",
+            "optional": true,
+            "type": "boolean",
+            "description": "Charge once at sign-up. Give joining_fees and joining_fee_days too."
+          },
+          {
+            "key": "joining_fees",
+            "optional": true,
+            "type": "number",
+            "description": "Payment at sign-up in dollars."
+          },
+          {
+            "key": "joining_fee_days",
+            "optional": true,
+            "type": "number",
+            "description": "Days the sign-up payment covers before the regular payments start."
+          },
+          {
+            "key": "is_subscription_period",
+            "optional": true,
+            "type": "boolean",
+            "description": "End after a number of payments. Give subscription_period too."
+          },
+          {
+            "key": "subscription_period",
+            "optional": true,
+            "type": "number",
+            "description": "Number of payments after which the subscription ends."
+          },
+          {
+            "key": "course_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Courses that buyers get access to."
+          },
+          {
+            "key": "discord_role_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Discord roles that buyers get."
+          },
+          {
+            "key": "telegram_chat_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Telegram chats that buyers get into."
+          },
+          {
+            "key": "addon_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Products offered next to this one at checkout, as numbers."
+          },
+          {
+            "key": "upsell_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Products offered after the payment, as numbers."
+          },
+          {
+            "key": "successfull__payment_redirect",
+            "optional": true,
+            "type": "string",
+            "description": "Where buyers go after paying. Commas spells the name this way."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, product_id_hash?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.subscriptionLinks.preview",
+      "shortPath": "subscriptionLinks.preview",
+      "description": "See what subscriptionLinks.create would make of the same values. Commas says it returns this \"without persisting anything\".",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the subscription."
+          },
+          {
+            "key": "price",
+            "optional": false,
+            "type": "number",
+            "description": "Price per payment in dollars, not cents: 49.99."
+          },
+          {
+            "key": "payment_frequency",
+            "optional": false,
+            "type": "number",
+            "description": "Days between payments: 30 for monthly."
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name only you see."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text for buyers."
+          },
+          {
+            "key": "is_free_trial",
+            "optional": true,
+            "type": "boolean",
+            "description": "Start with a free trial. Give free_trial_days too."
+          },
+          {
+            "key": "free_trial_days",
+            "optional": true,
+            "type": "number",
+            "description": "Length of the free trial in days."
+          },
+          {
+            "key": "is_joining_fees",
+            "optional": true,
+            "type": "boolean",
+            "description": "Charge once at sign-up. Give joining_fees and joining_fee_days too."
+          },
+          {
+            "key": "joining_fees",
+            "optional": true,
+            "type": "number",
+            "description": "Payment at sign-up in dollars."
+          },
+          {
+            "key": "joining_fee_days",
+            "optional": true,
+            "type": "number",
+            "description": "Days the sign-up payment covers before the regular payments start."
+          },
+          {
+            "key": "is_subscription_period",
+            "optional": true,
+            "type": "boolean",
+            "description": "End after a number of payments. Give subscription_period too."
+          },
+          {
+            "key": "subscription_period",
+            "optional": true,
+            "type": "number",
+            "description": "Number of payments after which the subscription ends."
+          },
+          {
+            "key": "course_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Courses that buyers get access to."
+          },
+          {
+            "key": "discord_role_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Discord roles that buyers get."
+          },
+          {
+            "key": "telegram_chat_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Telegram chats that buyers get into."
+          },
+          {
+            "key": "addon_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Products offered next to this one at checkout, as numbers."
+          },
+          {
+            "key": "upsell_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Products offered after the payment, as numbers."
+          },
+          {
+            "key": "successfull__payment_redirect",
+            "optional": true,
+            "type": "string",
+            "description": "Where buyers go after paying. Commas spells the name this way."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.subscriptions.cancel",
+      "shortPath": "subscriptions.cancel",
+      "description": "Cancel a subscription now. No further payment is taken, and access mostly lasts until the end of the paid period. In a free trial or sign-up period, Discord and Telegram access ends at once. \"Not found or not active\" also comes back for one that was cancelled before.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkoutSessionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The product the subscription belongs to: its id in letters, such as NLxj6."
+          },
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The number subscriptions.list gives as id, such as 111388."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, cancelled_at?: string | number | null, subscription_status?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.subscriptions.extend",
+      "shortPath": "subscriptions.extend",
+      "description": "Move the next payment of a customer back by a number of days, so they pay later. Commas has no call that takes it back, and calling it again adds the days again. Only for active subscriptions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkoutSessionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The product the subscription belongs to: its id in letters, such as NLxj6."
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The customer: the number from customers.list, or the id in letters from subscriptions.list."
+          },
+          {
+            "key": "duration_days",
+            "optional": false,
+            "type": "number",
+            "description": "Days to add before the next payment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ subscription_id: string | number, user_id?: string | number | null, product_id?: string | number | null, duration_extended_days?: number | string | null, new_completion_date?: string | number | null, extended_at?: string | number | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List who is subscribed to what, over all products. One-time buyers can be in it, with the status onetime_service. Take the number in id for the other subscription operations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only subscribers of this product: the id in letters from products.list."
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only this customer: the number customers.list gives as id. The id in letters does not match anyone here."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ subscribers: { id: string | number, customer?: { id: string | number, name?: string | number | null, email?: string | number | null, phone?: string | number | null, country_code?: string | number | null } | null, product?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null } | null, subscription?: { id?: string | number | null, status?: string | number | null, service_type?: string | number | null, payment_frequency?: string | number | null, completion_date?: string | number | null, cancelled_at?: string | number | null, auto_renew_count?: number | string | null, charge_consent?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null } | null }[], pagination: { current_page: number | string, per_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, has_more: boolean } }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.subscriptions.listForProduct",
+      "shortPath": "subscriptions.listForProduct",
+      "description": "List the subscriptions of one product, with the next payment date. It takes the number of the product.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The product as a number. products.list gives an id in letters: checkoutSessions.get with that id shows the number as product.id."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ subscriptions: { id: string | number, user_id?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, email?: string | number | null, phone?: string | number | null, country_code?: string | number | null, subscription_status?: string | number | null, next_renewal_date?: string | number | null, created_at?: string | number | null }[], pagination: { current_page: number | string, per_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, has_more: boolean } }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.subscriptions.listForSession",
+      "shortPath": "subscriptions.listForSession",
+      "description": "List the subscriptions that came from one checkout session, with the next payment date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkoutSessionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id in letters and digits that checkoutSessions.create and products.list give, such as NLxj6."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ subscriptions: { id: string | number, user_id?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, email?: string | number | null, phone?: string | number | null, country_code?: string | number | null, subscription_status?: string | number | null, next_renewal_date?: string | number | null, created_at?: string | number | null }[], pagination: { current_page: number | string, per_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, has_more: boolean } }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.subscriptions.listUpgrades",
+      "shortPath": "subscriptions.listUpgrades",
+      "description": "List the dearer plans a subscriber can move to, with what each costs now in dollars. The list is empty when upgrades are off for your account, or the subscription is not active.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The number subscriptions.list gives as id, such as 111388."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ subscription_id?: string | number | null, subscription_status?: string | number | null, current_tier?: { id: string | number, title?: string | number | null, price?: number | string | null, payment_frequency?: number | string | null } | null, proration_credit?: number | string | null, available_upgrades: { service: { id: string | number, title?: string | number | null, price?: number | string | null, payment_frequency?: number | string | null }, calculation?: { current_service?: { id: string | number, title?: string | number | null, price?: number | string | null, payment_frequency?: number | string | null } | null, target_service?: { id: string | number, title?: string | number | null, price?: number | string | null, payment_frequency?: number | string | null } | null, price_difference?: number | string | null, days_remaining?: number | string | null, total_cycle_days?: number | string | null, proration_ratio?: number | string | null, upgrade_charge?: number | string | null, renewal_credit?: number | string | null, existing_credit?: number | string | null, amount_due: number | string, completion_date?: string | number | null, available_credit?: number | string | null } | null }[] }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.subscriptions.previewUpgrade",
+      "shortPath": "subscriptions.previewUpgrade",
+      "description": "Work out what a move to one plan costs now, in amount_due. Commas says that this neither charges the buyer nor modifies the subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The number subscriptions.list gives as id, such as 111388."
+          },
+          {
+            "key": "target_service_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The product to move to, as a number: service.id from subscriptions.listUpgrades."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ current_service?: { id: string | number, title?: string | number | null, price?: number | string | null, payment_frequency?: number | string | null } | null, target_service?: { id: string | number, title?: string | number | null, price?: number | string | null, payment_frequency?: number | string | null } | null, price_difference?: number | string | null, days_remaining?: number | string | null, total_cycle_days?: number | string | null, proration_ratio?: number | string | null, upgrade_charge?: number | string | null, renewal_credit?: number | string | null, existing_credit?: number | string | null, amount_due: number | string, completion_date?: string | number | null, available_credit?: number | string | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.subscriptions.upgrade",
+      "shortPath": "subscriptions.upgrade",
+      "description": "Move a subscriber to a dearer plan. The old subscription ends for good and a new one starts, with a new id. immediate charges the saved payment method now. Look at subscriptions.previewUpgrade first and agree the amount with the customer.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The number subscriptions.list gives as id, such as 111388."
+          },
+          {
+            "key": "target_service_id",
+            "optional": false,
+            "type": "number",
+            "description": "The product to move to, as a number: service.id from subscriptions.listUpgrades."
+          },
+          {
+            "key": "billing_mode",
+            "optional": false,
+            "type": "immediate | next_cycle",
+            "description": "immediate charges the difference now. next_cycle charges nothing now and keeps the credit for the next payment."
+          },
+          {
+            "key": "payment_method_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Saved payment method to charge, from customers.listPaymentMethods. Needed for immediate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ upgrade_id: string | number, base_subscription?: { subscription_id: string | number, subscription_status?: string | number | null, current_tier?: { id: string | number, title?: string | number | null, price?: number | string | null, payment_frequency?: number | string | null } | null, proration_credit?: number | string | null } | null, new_subscription?: { subscription_id: string | number, subscription_status?: string | number | null, current_tier?: { id: string | number, title?: string | number | null, price?: number | string | null, payment_frequency?: number | string | null } | null, proration_credit?: number | string | null } | null, calculation?: { current_service?: { id: string | number, title?: string | number | null, price?: number | string | null, payment_frequency?: number | string | null } | null, target_service?: { id: string | number, title?: string | number | null, price?: number | string | null, payment_frequency?: number | string | null } | null, price_difference?: number | string | null, days_remaining?: number | string | null, total_cycle_days?: number | string | null, proration_ratio?: number | string | null, upgrade_charge?: number | string | null, renewal_credit?: number | string | null, existing_credit?: number | string | null, amount_due?: number | string, completion_date?: string | number | null, available_credit?: number | string | null } | null, charge?: { payment_id?: string | number | null, amount_charged?: number | string | null, payment_method_type?: string | number | null } | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.transactions.get",
+      "shortPath": "transactions.get",
+      "description": "Get one payment with customer, product, fee, payout and refunds. Amounts are in dollars.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transactionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id in letters and digits, such as pX9vQ, or the order ID from an event, such as ORD-8F3K-2MQ9-X7LP. The number that lists give as id also works when Commas finds the same transaction by it, which is checked first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, transaction_date?: string | number | null, fan?: { id: string | number, name?: string | number | null, email?: string | number | null, phone?: string | number | null, country_code?: string | number | null } | null, servicePayment?: { id?: string | number | null, payment_type?: string | number | null, fund_release_on?: string | number | null, fund_released?: boolean | number | string | null } | null, service?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null } | null, product?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null } | null, refunds?: JsonValue[] | null, amount?: number | string | null, fee_amount?: number | string | null, net_amount?: number | string | null, customFields?: JsonValue[] | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.transactions.list",
+      "shortPath": "transactions.list",
+      "description": "List payments over all products, with fee and payout in dollars. The id here is a number, and transactions.get and transactions.refund may not find a payment by it. The order ID (ORD-...) or the id in letters works: paymentId of the event payment.succeeded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only this product: its id in letters from products.list."
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only this customer: the number customers.list gives as id. Commas lists everyone when it does not know the number, so the customer is looked up first, which needs the customers permission."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ transactions: { id: string | number, transaction_date?: string | number | null, fan?: { id: string | number, name?: string | number | null, email?: string | number | null, phone?: string | number | null, country_code?: string | number | null } | null, servicePayment?: { id?: string | number | null, payment_type?: string | number | null, fund_release_on?: string | number | null, fund_released?: boolean | number | string | null } | null, service?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null } | null, product?: { id: string | number, title?: string | number | null, internal_name?: string | number | null, description?: string | number | null, price?: number | string | null, payment_link?: string | number | null } | null, refunds?: JsonValue[] | null, amount?: number | string | null, fee_amount?: number | string | null, net_amount?: number | string | null, customFields?: JsonValue[] | null }[], pagination: { current_page: number | string, per_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, has_more: boolean } }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.transactions.refund",
+      "shortPath": "transactions.refund",
+      "description": "Give back all or part of a payment, now, to the way it was paid. You also pay the processing fee, shown as proportional_fee. A bank transfer (ACH) can be refunded only once it has settled.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transactionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id in letters and digits, such as pX9vQ, or the order ID from an event, such as ORD-8F3K-2MQ9-X7LP. The number that lists give as id also works when Commas finds the same transaction by it, which is checked first."
+          },
+          {
+            "key": "amount_cents",
+            "optional": false,
+            "type": "number",
+            "description": "Amount to give back in cents: 2500 is $25.00. For a full refund give all that is left."
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "string",
+            "description": "Why, in 3 to 255 characters. The customer may see it."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Any text that is new for each refund. A repeat with the same text within 10 minutes is refused. After 10 minutes the same text refunds again, so look at transactions.list first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ refund_id: string | number, transaction_id?: string | number | null, refund_amount?: number | string | null, refund_amount_cents?: number | string | null, refund_type?: string | number | null, refund_cost?: number | string | null, proportional_fee?: number | string | null, creator_amount_deduction?: number | string | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send events, with details of buyers and payments, to an address. The signing secret in secret_key is shown only here.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_url",
+            "optional": false,
+            "type": "string",
+            "description": "Public https address that takes the events."
+          },
+          {
+            "key": "event_types",
+            "optional": false,
+            "type": "(payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated)[]",
+            "description": "Events to send."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, webhook_url?: string | number | null, event_types: (string | number)[], is_active?: boolean | number | string | null, last_used_at?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, secret_key: string }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook. Its address gets no more events.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookSubscriptionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id from webhooks.list, such as 184."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "null | JsonValue[]"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List all webhooks with their events. It takes no paging. Of each address only the server is shown, so to make one again the whole address has to come from the person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, webhook_url?: string | number | null, event_types: (string | number)[], is_active?: boolean | number | string | null, last_used_at?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "commas.api.webhooks.test",
+      "shortPath": "webhooks.test",
+      "description": "Send a made-up event to the address of a webhook, which may act on it as if someone had paid. For payments and most subscription events the test has another shape than a real event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookSubscriptionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id from webhooks.list, such as 184."
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "payment.succeeded | payment.failed | payment.expired | payment.canceled | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | refund.created | dispute.created | dispute.updated",
+            "description": "An event this webhook is subscribed to. Commas cannot test product.purchased, subscription.past_due and subscription.recovered."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ event_sent: boolean, response_status?: number | string | null, response_body?: JsonValue | null }"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "commas.webhooks.dispute.created",
+      "shortPath": "dispute.created",
+      "description": "A buyer disputed a payment at their bank. Evidence is due by dueBy.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "dispute.created"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        dispute: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.dispute.updated",
+      "shortPath": "dispute.updated",
+      "description": "The status of a dispute changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "dispute.updated"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        dispute: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.payment.canceled",
+      "shortPath": "payment.canceled",
+      "description": "A payment was canceled by the buyer or the processor.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "payment.canceled"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        payment: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.payment.expired",
+      "shortPath": "payment.expired",
+      "description": "A checkout ran out before the buyer paid.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "payment.expired"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        payment: {\n            expired: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.payment.failed",
+      "shortPath": "payment.failed",
+      "description": "A payment was declined. Each automatic retry of a renewal sends it again.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "payment.failed"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        payment: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.payment.succeeded",
+      "shortPath": "payment.succeeded",
+      "description": "A payment went through: a purchase, a first payment or a renewal.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "payment.succeeded"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        payment: {\n            succeeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.product.purchased",
+      "shortPath": "product.purchased",
+      "description": "A one-time product was bought. payment.succeeded comes for the same payment.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "product.purchased"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        product: {\n            purchased: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.refund.created",
+      "shortPath": "refund.created",
+      "description": "A payment was refunded, in full or in part.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "refund.created"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        refund: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.subscription.canceled",
+      "shortPath": "subscription.canceled",
+      "description": "A subscription was cancelled.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription.canceled"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        subscription: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.subscription.completed",
+      "shortPath": "subscription.completed",
+      "description": "A subscription ran through all its payments.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription.completed"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        subscription: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.subscription.created",
+      "shortPath": "subscription.created",
+      "description": "A customer started a subscription.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription.created"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        subscription: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.subscription.pastDue",
+      "shortPath": "subscription.pastDue",
+      "description": "A renewal failed and Commas will try again.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription.past_due"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        subscription: {\n            pastDue: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.subscription.recovered",
+      "shortPath": "subscription.recovered",
+      "description": "A subscription that was past due was paid.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription.recovered"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        subscription: {\n            recovered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "commas.webhooks.subscription.renewed",
+      "shortPath": "subscription.renewed",
+      "description": "A subscription was paid for another period.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription.renewed"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paymentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "checkoutSessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "buyerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "refundId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transactionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disputeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated, eventId: string, createdAt: string, paymentId?: string, checkoutSessionId?: string, buyerId?: string, productId?: string, subscriptionId?: string, refundId?: string, transactionId?: string, disputeId?: string, status?: string, failureReason?: string, dueBy?: string }",
+      "usageExample": "commas({\n    webhookHooks: {\n        subscription: {\n            renewed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

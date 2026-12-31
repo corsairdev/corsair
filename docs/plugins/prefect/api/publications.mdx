@@ -1,0 +1,287 @@
+---
+title: "Prefect API: Publications"
+sidebarTitle: "Publications"
+description: "Prefect API reference for Publications: 6 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`publications.create`
+
+Share matching events with other workspaces in the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.publications.create({
+	body: {
+		event: ['orders.loaded'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event: string[],
+  resource?: Record<string, string | string[]>[] | null,
+  related?: Record<string, string | string[]>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `workspace_id` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `event` | `(string \| null)[] \| null` | No | — |
+| `resource` | `Record<string, string \| (string \| null)[]>[] \| null` | No | — |
+| `related` | `Record<string, string \| (string \| null)[]>[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `subscriber_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`publications.get`
+
+Get one event publication.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.publications.get({ publication_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `workspace_id` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `event` | `(string \| null)[] \| null` | No | — |
+| `resource` | `Record<string, string \| (string \| null)[]>[] \| null` | No | — |
+| `related` | `Record<string, string \| (string \| null)[]>[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `subscriber_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`publications.list`
+
+List the event publications this workspace shares with other workspaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.publications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string \| number \| null` | No | — |
+| `limit` | `number` | No | Default 200. |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  account_id?: string | number | null,
+  workspace_id?: string | number | null,
+  enabled?: boolean | null,
+  event?: (string | null)[] | null,
+  resource?: Record<string, string | (string | null)[]>[] | null,
+  related?: Record<string, string | (string | null)[]>[] | null,
+  created?: string | null,
+  updated?: string | null,
+  subscriber_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscribers
+
+`publications.listSubscribers`
+
+List the workspaces that subscribe to a publication.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.publications.listSubscribers({ publication_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Default 200. |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  subscription_id?: string | number | null,
+  enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`publications.remove`
+
+Delete an event publication. Its subscribers stop receiving events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.publications.remove({ publication_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`publications.update`
+
+Change which events a publication shares, or turn it off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.publications.update({
+	publication_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean | null,
+  event?: string[] | null,
+  resource?: Record<string, string | string[]>[] | null,
+  related?: Record<string, string | string[]>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `workspace_id` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `event` | `(string \| null)[] \| null` | No | — |
+| `resource` | `Record<string, string \| (string \| null)[]>[] \| null` | No | — |
+| `related` | `Record<string, string \| (string \| null)[]>[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `subscriber_count` | `number \| string \| null` | No | — |
+
+
+
+---
+

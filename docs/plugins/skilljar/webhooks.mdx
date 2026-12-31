@@ -1,0 +1,789 @@
+---
+title: "Skilljar webhooks"
+sidebarTitle: "Webhooks"
+description: "Skilljar incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Skilljar plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/skilljar/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `course`
+  - `completed` (`course.completed`)
+  - `enrolled` (`course.enrolled`)
+- `domain`
+  - `enrolled` (`domain.enrolled`)
+- `lesson`
+  - `completed` (`lesson.completed`)
+- `path`
+  - `completed` (`path.completed`)
+  - `enrolled` (`path.enrolled`)
+- `purchase`
+  - `fulfilled` (`purchase.fulfilled`)
+- `quiz`
+  - `completed` (`quiz.completed`)
+- `task`
+  - `created` (`task.created`)
+- `training`
+  - `registered` (`training.registered`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Course
+
+### Completed
+
+`course.completed`
+
+A student completed a course. successStatus says whether they passed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `COURSE_COMPLETION` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `domainId` | `string \| null` | Yes | — |
+| `domainName` | `string \| null` | Yes | — |
+| `courseId` | `string \| null` | Yes | — |
+| `publishedCourseId` | `string \| null` | Yes | — |
+| `enrolledAt` | `string \| null` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `successStatus` | `string \| null` | Yes | — |
+| `lessonId` | `string \| null` | Yes | — |
+| `lessonType` | `string \| null` | Yes | — |
+| `lessonProgressId` | `string \| null` | Yes | — |
+| `otherIds` | `Record<string, string> \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: DOMAIN_ENROLLMENT | COURSE_ENROLLMENT | COURSE_COMPLETION | LESSON_COMPLETION | QUIZ_COMPLETION | PATH_ENROLLMENT | PATH_COMPLETION | PURCHASE_FULFILLMENT | VILT_EVENT_REGISTRATION | DASHBOARD_TASK_CREATED,
+  time: string | null,
+  userId: string | null,
+  domainId: string | null,
+  domainName: string | null,
+  courseId: string | null,
+  publishedCourseId: string | null,
+  enrolledAt: string | null,
+  completedAt: string | null,
+  successStatus: string | null,
+  lessonId: string | null,
+  lessonType: string | null,
+  lessonProgressId: string | null,
+  otherIds?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+skilljar({
+    webhookHooks: {
+        course: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Enrolled
+
+`course.enrolled`
+
+A student was enrolled in a course.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `COURSE_ENROLLMENT` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `domainId` | `string \| null` | Yes | — |
+| `domainName` | `string \| null` | Yes | — |
+| `courseId` | `string \| null` | Yes | — |
+| `publishedCourseId` | `string \| null` | Yes | — |
+| `enrolledAt` | `string \| null` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `successStatus` | `string \| null` | Yes | — |
+| `lessonId` | `string \| null` | Yes | — |
+| `lessonType` | `string \| null` | Yes | — |
+| `lessonProgressId` | `string \| null` | Yes | — |
+| `otherIds` | `Record<string, string> \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: DOMAIN_ENROLLMENT | COURSE_ENROLLMENT | COURSE_COMPLETION | LESSON_COMPLETION | QUIZ_COMPLETION | PATH_ENROLLMENT | PATH_COMPLETION | PURCHASE_FULFILLMENT | VILT_EVENT_REGISTRATION | DASHBOARD_TASK_CREATED,
+  time: string | null,
+  userId: string | null,
+  domainId: string | null,
+  domainName: string | null,
+  courseId: string | null,
+  publishedCourseId: string | null,
+  enrolledAt: string | null,
+  completedAt: string | null,
+  successStatus: string | null,
+  lessonId: string | null,
+  lessonType: string | null,
+  lessonProgressId: string | null,
+  otherIds?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+skilljar({
+    webhookHooks: {
+        course: {
+            enrolled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Domain
+
+### Enrolled
+
+`domain.enrolled`
+
+A person joined a domain.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `DOMAIN_ENROLLMENT` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `domainId` | `string \| null` | Yes | — |
+| `domainName` | `string \| null` | Yes | — |
+| `courseId` | `string \| null` | Yes | — |
+| `publishedCourseId` | `string \| null` | Yes | — |
+| `enrolledAt` | `string \| null` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `successStatus` | `string \| null` | Yes | — |
+| `lessonId` | `string \| null` | Yes | — |
+| `lessonType` | `string \| null` | Yes | — |
+| `lessonProgressId` | `string \| null` | Yes | — |
+| `otherIds` | `Record<string, string> \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: DOMAIN_ENROLLMENT | COURSE_ENROLLMENT | COURSE_COMPLETION | LESSON_COMPLETION | QUIZ_COMPLETION | PATH_ENROLLMENT | PATH_COMPLETION | PURCHASE_FULFILLMENT | VILT_EVENT_REGISTRATION | DASHBOARD_TASK_CREATED,
+  time: string | null,
+  userId: string | null,
+  domainId: string | null,
+  domainName: string | null,
+  courseId: string | null,
+  publishedCourseId: string | null,
+  enrolledAt: string | null,
+  completedAt: string | null,
+  successStatus: string | null,
+  lessonId: string | null,
+  lessonType: string | null,
+  lessonProgressId: string | null,
+  otherIds?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+skilljar({
+    webhookHooks: {
+        domain: {
+            enrolled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Lesson
+
+### Completed
+
+`lesson.completed`
+
+A student completed a lesson.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `LESSON_COMPLETION` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `domainId` | `string \| null` | Yes | — |
+| `domainName` | `string \| null` | Yes | — |
+| `courseId` | `string \| null` | Yes | — |
+| `publishedCourseId` | `string \| null` | Yes | — |
+| `enrolledAt` | `string \| null` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `successStatus` | `string \| null` | Yes | — |
+| `lessonId` | `string \| null` | Yes | — |
+| `lessonType` | `string \| null` | Yes | — |
+| `lessonProgressId` | `string \| null` | Yes | — |
+| `otherIds` | `Record<string, string> \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: DOMAIN_ENROLLMENT | COURSE_ENROLLMENT | COURSE_COMPLETION | LESSON_COMPLETION | QUIZ_COMPLETION | PATH_ENROLLMENT | PATH_COMPLETION | PURCHASE_FULFILLMENT | VILT_EVENT_REGISTRATION | DASHBOARD_TASK_CREATED,
+  time: string | null,
+  userId: string | null,
+  domainId: string | null,
+  domainName: string | null,
+  courseId: string | null,
+  publishedCourseId: string | null,
+  enrolledAt: string | null,
+  completedAt: string | null,
+  successStatus: string | null,
+  lessonId: string | null,
+  lessonType: string | null,
+  lessonProgressId: string | null,
+  otherIds?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+skilljar({
+    webhookHooks: {
+        lesson: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Path
+
+### Completed
+
+`path.completed`
+
+A student completed all courses of a learning path.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `PATH_COMPLETION` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `domainId` | `string \| null` | Yes | — |
+| `domainName` | `string \| null` | Yes | — |
+| `courseId` | `string \| null` | Yes | — |
+| `publishedCourseId` | `string \| null` | Yes | — |
+| `enrolledAt` | `string \| null` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `successStatus` | `string \| null` | Yes | — |
+| `lessonId` | `string \| null` | Yes | — |
+| `lessonType` | `string \| null` | Yes | — |
+| `lessonProgressId` | `string \| null` | Yes | — |
+| `otherIds` | `Record<string, string> \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: DOMAIN_ENROLLMENT | COURSE_ENROLLMENT | COURSE_COMPLETION | LESSON_COMPLETION | QUIZ_COMPLETION | PATH_ENROLLMENT | PATH_COMPLETION | PURCHASE_FULFILLMENT | VILT_EVENT_REGISTRATION | DASHBOARD_TASK_CREATED,
+  time: string | null,
+  userId: string | null,
+  domainId: string | null,
+  domainName: string | null,
+  courseId: string | null,
+  publishedCourseId: string | null,
+  enrolledAt: string | null,
+  completedAt: string | null,
+  successStatus: string | null,
+  lessonId: string | null,
+  lessonType: string | null,
+  lessonProgressId: string | null,
+  otherIds?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+skilljar({
+    webhookHooks: {
+        path: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Enrolled
+
+`path.enrolled`
+
+A student was enrolled in a learning path.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `PATH_ENROLLMENT` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `domainId` | `string \| null` | Yes | — |
+| `domainName` | `string \| null` | Yes | — |
+| `courseId` | `string \| null` | Yes | — |
+| `publishedCourseId` | `string \| null` | Yes | — |
+| `enrolledAt` | `string \| null` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `successStatus` | `string \| null` | Yes | — |
+| `lessonId` | `string \| null` | Yes | — |
+| `lessonType` | `string \| null` | Yes | — |
+| `lessonProgressId` | `string \| null` | Yes | — |
+| `otherIds` | `Record<string, string> \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: DOMAIN_ENROLLMENT | COURSE_ENROLLMENT | COURSE_COMPLETION | LESSON_COMPLETION | QUIZ_COMPLETION | PATH_ENROLLMENT | PATH_COMPLETION | PURCHASE_FULFILLMENT | VILT_EVENT_REGISTRATION | DASHBOARD_TASK_CREATED,
+  time: string | null,
+  userId: string | null,
+  domainId: string | null,
+  domainName: string | null,
+  courseId: string | null,
+  publishedCourseId: string | null,
+  enrolledAt: string | null,
+  completedAt: string | null,
+  successStatus: string | null,
+  lessonId: string | null,
+  lessonType: string | null,
+  lessonProgressId: string | null,
+  otherIds?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+skilljar({
+    webhookHooks: {
+        path: {
+            enrolled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Purchase
+
+### Fulfilled
+
+`purchase.fulfilled`
+
+A purchase was completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `PURCHASE_FULFILLMENT` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `domainId` | `string \| null` | Yes | — |
+| `domainName` | `string \| null` | Yes | — |
+| `courseId` | `string \| null` | Yes | — |
+| `publishedCourseId` | `string \| null` | Yes | — |
+| `enrolledAt` | `string \| null` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `successStatus` | `string \| null` | Yes | — |
+| `lessonId` | `string \| null` | Yes | — |
+| `lessonType` | `string \| null` | Yes | — |
+| `lessonProgressId` | `string \| null` | Yes | — |
+| `otherIds` | `Record<string, string> \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: DOMAIN_ENROLLMENT | COURSE_ENROLLMENT | COURSE_COMPLETION | LESSON_COMPLETION | QUIZ_COMPLETION | PATH_ENROLLMENT | PATH_COMPLETION | PURCHASE_FULFILLMENT | VILT_EVENT_REGISTRATION | DASHBOARD_TASK_CREATED,
+  time: string | null,
+  userId: string | null,
+  domainId: string | null,
+  domainName: string | null,
+  courseId: string | null,
+  publishedCourseId: string | null,
+  enrolledAt: string | null,
+  completedAt: string | null,
+  successStatus: string | null,
+  lessonId: string | null,
+  lessonType: string | null,
+  lessonProgressId: string | null,
+  otherIds?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+skilljar({
+    webhookHooks: {
+        purchase: {
+            fulfilled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Quiz
+
+### Completed
+
+`quiz.completed`
+
+A student finished a quiz. With grading by hand it comes after the grading.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `QUIZ_COMPLETION` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `domainId` | `string \| null` | Yes | — |
+| `domainName` | `string \| null` | Yes | — |
+| `courseId` | `string \| null` | Yes | — |
+| `publishedCourseId` | `string \| null` | Yes | — |
+| `enrolledAt` | `string \| null` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `successStatus` | `string \| null` | Yes | — |
+| `lessonId` | `string \| null` | Yes | — |
+| `lessonType` | `string \| null` | Yes | — |
+| `lessonProgressId` | `string \| null` | Yes | — |
+| `otherIds` | `Record<string, string> \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: DOMAIN_ENROLLMENT | COURSE_ENROLLMENT | COURSE_COMPLETION | LESSON_COMPLETION | QUIZ_COMPLETION | PATH_ENROLLMENT | PATH_COMPLETION | PURCHASE_FULFILLMENT | VILT_EVENT_REGISTRATION | DASHBOARD_TASK_CREATED,
+  time: string | null,
+  userId: string | null,
+  domainId: string | null,
+  domainName: string | null,
+  courseId: string | null,
+  publishedCourseId: string | null,
+  enrolledAt: string | null,
+  completedAt: string | null,
+  successStatus: string | null,
+  lessonId: string | null,
+  lessonType: string | null,
+  lessonProgressId: string | null,
+  otherIds?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+skilljar({
+    webhookHooks: {
+        quiz: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task
+
+### Created
+
+`task.created`
+
+Something waits for a person in the dashboard, such as a quiz to grade.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `DASHBOARD_TASK_CREATED` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `domainId` | `string \| null` | Yes | — |
+| `domainName` | `string \| null` | Yes | — |
+| `courseId` | `string \| null` | Yes | — |
+| `publishedCourseId` | `string \| null` | Yes | — |
+| `enrolledAt` | `string \| null` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `successStatus` | `string \| null` | Yes | — |
+| `lessonId` | `string \| null` | Yes | — |
+| `lessonType` | `string \| null` | Yes | — |
+| `lessonProgressId` | `string \| null` | Yes | — |
+| `otherIds` | `Record<string, string> \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: DOMAIN_ENROLLMENT | COURSE_ENROLLMENT | COURSE_COMPLETION | LESSON_COMPLETION | QUIZ_COMPLETION | PATH_ENROLLMENT | PATH_COMPLETION | PURCHASE_FULFILLMENT | VILT_EVENT_REGISTRATION | DASHBOARD_TASK_CREATED,
+  time: string | null,
+  userId: string | null,
+  domainId: string | null,
+  domainName: string | null,
+  courseId: string | null,
+  publishedCourseId: string | null,
+  enrolledAt: string | null,
+  completedAt: string | null,
+  successStatus: string | null,
+  lessonId: string | null,
+  lessonType: string | null,
+  lessonProgressId: string | null,
+  otherIds?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+skilljar({
+    webhookHooks: {
+        task: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Training
+
+### Registered
+
+`training.registered`
+
+A student registered for live training.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `VILT_EVENT_REGISTRATION` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `domainId` | `string \| null` | Yes | — |
+| `domainName` | `string \| null` | Yes | — |
+| `courseId` | `string \| null` | Yes | — |
+| `publishedCourseId` | `string \| null` | Yes | — |
+| `enrolledAt` | `string \| null` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `successStatus` | `string \| null` | Yes | — |
+| `lessonId` | `string \| null` | Yes | — |
+| `lessonType` | `string \| null` | Yes | — |
+| `lessonProgressId` | `string \| null` | Yes | — |
+| `otherIds` | `Record<string, string> \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: DOMAIN_ENROLLMENT | COURSE_ENROLLMENT | COURSE_COMPLETION | LESSON_COMPLETION | QUIZ_COMPLETION | PATH_ENROLLMENT | PATH_COMPLETION | PURCHASE_FULFILLMENT | VILT_EVENT_REGISTRATION | DASHBOARD_TASK_CREATED,
+  time: string | null,
+  userId: string | null,
+  domainId: string | null,
+  domainName: string | null,
+  courseId: string | null,
+  publishedCourseId: string | null,
+  enrolledAt: string | null,
+  completedAt: string | null,
+  successStatus: string | null,
+  lessonId: string | null,
+  lessonType: string | null,
+  lessonProgressId: string | null,
+  otherIds?: Record<string, string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+skilljar({
+    webhookHooks: {
+        training: {
+            registered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

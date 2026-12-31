@@ -96,8 +96,11 @@ export function operationName(tool: string, plugin: string): string {
 	return /^\d/.test(name) ? `tool${name}` : name;
 }
 
-const has = (name: string, pattern: RegExp) =>
-	pattern.test(words(name).join(' '));
+/** Whether a tool's name says it, with or without the app's own name in front. */
+const has = (name: string, plugin: string, pattern: RegExp) =>
+	[name, operationName(name, plugin)].some((n) =>
+		pattern.test(words(n).join(' ')),
+	);
 
 // Tools that reach other people, spend money or change who may do what. Verbs
 // first, since "list invoices" does none of that.
@@ -117,7 +120,7 @@ const MAKES =
 	/\b(?:create|generate|issue|mint|rotate|roll|reset|regenerate|refresh|exchange)\b/;
 const REMOVES = /\b(?:delete|remove|revoke|disable)\b/;
 
-function leaveOut(tool: SavedTool): string | undefined {
+function leaveOut(tool: SavedTool, plugin: string): string | undefined {
 	const ui = tool._meta?.ui as
 		| { visibility?: unknown; resourceUri?: unknown }
 		| undefined;
@@ -127,33 +130,43 @@ function leaveOut(tool: SavedTool): string | undefined {
 		!ui.visibility.includes('model')
 	)
 		return "for the vendor's own screen, not for an agent";
-	if (ui?.resourceUri && has(tool.name, /^(?:open|show|display|render)\b/))
+	if (
+		ui?.resourceUri &&
+		has(tool.name, plugin, /^(?:open|show|display|render)\b/)
+	)
 		return 'only opens a screen';
-	if (has(tool.name, /\bfeedback\b|\breport (?:bug|issue|problem)\b/))
+	if (has(tool.name, plugin, /\bfeedback\b|\breport (?:bug|issue|problem)\b/))
 		return 'sends feedback to the vendor about its MCP server';
-	if (has(tool.name, KEY) && has(tool.name, MAKES)) return 'makes a key';
+	if (has(tool.name, plugin, KEY) && has(tool.name, plugin, MAKES))
+		return 'makes a key';
 	return undefined;
 }
 
 /** The level the marks and the name settle, or what is in doubt. */
-function riskOf(tool: SavedTool): { level: RiskLevel } | { doubt: string } {
+function riskOf(
+	tool: SavedTool,
+	plugin: string,
+): { level: RiskLevel } | { doubt: string } {
 	const { readOnlyHint: reads, destructiveHint: destroys } =
 		tool.annotations ?? {};
-	if (has(tool.name, KEY) && !has(tool.name, REMOVES))
+	if (has(tool.name, plugin, KEY) && !has(tool.name, plugin, REMOVES))
 		return { doubt: 'may show a key (its name)' };
 	if (reads === true) {
 		if (destroys === true)
 			return { doubt: 'marked read-only and destructive at once' };
-		if (has(tool.name, CHANGING_VERB) || has(tool.name, REACHES_OUT))
+		if (
+			has(tool.name, plugin, CHANGING_VERB) ||
+			has(tool.name, plugin, REACHES_OUT)
+		)
 			return { doubt: 'marked read-only, but its name says it does something' };
 		return { level: 'read' };
 	}
 	if (destroys === true) return { level: 'destructive' };
 	if (reads !== false || destroys !== false)
 		return { doubt: 'the vendor marked it incompletely' };
-	if (has(tool.name, REACHES_OUT))
+	if (has(tool.name, plugin, REACHES_OUT))
 		return { doubt: 'may reach other people or spend money (its name)' };
-	if (has(tool.name, CHANGES_ACCESS))
+	if (has(tool.name, plugin, CHANGES_ACCESS))
 		return { doubt: 'may change access or billing (its name)' };
 	const says = REACHES_OUT_SAYS.exec(tool.description ?? '');
 	if (says)
@@ -190,7 +203,7 @@ const RISKY_ARGUMENT =
 	/^(?:(?:is )?(?:public|admin|published)|roles?|permissions?|visibility|access level|(?:send|notify)(?: \w+){0,3}|(?:invite|share)(?: \w+){0,3})$/;
 
 /** What in a plain write's arguments a person should look at. */
-function argumentDoubt(tool: SavedTool): string | undefined {
+function argumentDoubt(tool: SavedTool, plugin: string): string | undefined {
 	const properties = propertiesOf(tool);
 	const names = Object.keys(properties);
 	const required = requiredOf(tool);
@@ -204,13 +217,43 @@ function argumentDoubt(tool: SavedTool): string | undefined {
 		if (RISKY_ARGUMENT.test(words(name).join(' ')))
 			return `"${name}" may reach other people or change access`;
 		if (
-			has(tool.name, /^(?:set|toggle|replace|switch)\b/) &&
+			has(tool.name, plugin, /^(?:set|toggle|replace|switch)\b/) &&
 			(type === 'boolean' || type === 'array') &&
 			!required.includes(name)
 		)
 			return `"${name}" decides what it does and is optional`;
 	}
 	return undefined;
+}
+
+/**
+ * What the vendor's marks and words say about a tool's risk. When this changes,
+ * the risk level a person or the rules settled on may no longer hold.
+ */
+export const riskSigns = (tool: SavedTool, plugin: string): string =>
+	JSON.stringify([riskOf(tool, plugin), argumentDoubt(tool, plugin)]);
+
+/** The arguments every call must give: named at the top or in an `allOf`. */
+function alwaysRequired(tool: SavedTool): Set<string> {
+	const found = new Set<string>();
+	const seen = new Set<unknown>();
+	const visit = (schema: unknown) => {
+		if (!schema || typeof schema !== 'object' || seen.has(schema)) return;
+		seen.add(schema);
+		const { required, allOf, $ref } = schema as Record<string, unknown>;
+		if (Array.isArray(required)) for (const r of required) found.add(String(r));
+		if (Array.isArray(allOf)) allOf.forEach(visit);
+		const definition =
+			typeof $ref === 'string'
+				? /^#\/(\$defs|definitions)\/([^/]+)$/.exec($ref)
+				: null;
+		if (definition) {
+			const group = tool.inputSchema[definition[1]!];
+			visit((group as Record<string, unknown> | undefined)?.[definition[2]!]);
+		}
+	};
+	visit(tool.inputSchema);
+	return found;
 }
 
 function without(tool: SavedTool, names: string[]): SavedTool {
@@ -232,11 +275,9 @@ export function planTools(list: SavedList, decisions: Decisions): Plan {
 				const uses = list.tools.filter((t) => argument in propertiesOf(t));
 				if (!uses.length) plan.stale.push(`${part}: no argument "${argument}"`);
 				if (!why) plan.stale.push(`${part}: "${argument}" says no why`);
-				for (const { name, inputSchema } of uses) {
-					if (
-						(inputSchema.required as string[] | undefined)?.includes(argument)
-					)
-						plan.stale.push(`${part}: ${name} requires "${argument}"`);
+				for (const tool of uses) {
+					if (alwaysRequired(tool).has(argument))
+						plan.stale.push(`${part}: ${tool.name} requires "${argument}"`);
 				}
 			}
 			continue;
@@ -256,7 +297,9 @@ export function planTools(list: SavedList, decisions: Decisions): Plan {
 	const names = new Map<string, string>();
 	for (const saved of list.tools) {
 		const tool = saved.name;
-		const suggested = decisions.keep?.[tool] ? undefined : leaveOut(saved);
+		const suggested = decisions.keep?.[tool]
+			? undefined
+			: leaveOut(saved, list.plugin);
 		const why = decisions.leftOut?.[tool] ?? suggested;
 		if (why) {
 			plan.leftOut.push({ tool, why });
@@ -279,7 +322,7 @@ export function planTools(list: SavedList, decisions: Decisions): Plan {
 			mustGive,
 		);
 		const decided = decisions.risk?.[tool]?.level;
-		const risk = decided ? { level: decided } : riskOf(saved);
+		const risk = decided ? { level: decided } : riskOf(saved, list.plugin);
 		if ('doubt' in risk) {
 			plan.open.push({ tool, why: risk.doubt });
 			continue;
@@ -297,7 +340,9 @@ export function planTools(list: SavedList, decisions: Decisions): Plan {
 			continue;
 		}
 		const doubt =
-			risk.level === 'write' && !decided ? argumentDoubt(shaped) : undefined;
+			risk.level === 'write' && !decided
+				? argumentDoubt(shaped, list.plugin)
+				: undefined;
 		if (doubt) {
 			plan.open.push({ tool, why: doubt });
 			continue;
