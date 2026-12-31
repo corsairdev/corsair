@@ -29,7 +29,7 @@ export function assertPathSegment(value: string): void {
 // The Convex Management API. Deployment-scoped endpoints (execute query batch,
 // query timestamp, log streams) use `https://<deployment>.convex.cloud/api`
 // instead — pass `baseUrl` per request for those.
-export const CONVEX_MANAGEMENT_API_BASE = 'https://api.convex.dev/v1';
+const CONVEX_MANAGEMENT_API_BASE = 'https://api.convex.dev/v1';
 
 export interface ConvexRequestOptions {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';

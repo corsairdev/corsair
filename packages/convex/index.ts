@@ -11,7 +11,6 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
-	RevokeAccountContext,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
@@ -25,7 +24,6 @@ import type {
 	ConvexEndpointOutputs,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
-import { deleteConvexToken } from './revoke';
 import { ConvexSchema } from './schema';
 
 export type ConvexPluginOptions = {
@@ -61,7 +59,10 @@ const CONVEX_OAUTH_TOKEN_URL = 'https://api.convex.dev/oauth/token';
 /**
  * `managed`: people sign in through Corsair Hub, which holds the Convex OAuth
  * app. `oauth_2`: the same sign-in with your own Convex OAuth app. Both give a
- * team access token with no expiry and no refresh token.
+ * team access token with no expiry and no refresh token. Convex has no call
+ * that ends one: it answers a sign-in's token on `delete_access_token` with 403
+ * (it wants a personal access token). The person ends it in Team Settings >
+ * Applications > Authorized Applications.
  */
 export const convexAuthConfig = {
 	api_key: {
@@ -157,13 +158,6 @@ export function convex<const T extends ConvexPluginOptions>(
 			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,
 		},
-		// Hub's sign-in made this token and it never expires, so a disconnect
-		// deletes it. An `oauth_2` token may be one the person stored by hand and
-		// uses elsewhere, and nothing records which, so it stays.
-		revokeAccount: async (ctx: RevokeAccountContext, { signal }) =>
-			options.authType === 'managed'
-				? deleteConvexToken(ctx.key, signal)
-				: 'noToken',
 		hooks: options.hooks,
 		endpoints: convexEndpointsNested,
 		webhooks: {},

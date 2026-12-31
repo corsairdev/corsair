@@ -10,7 +10,7 @@ const hub = {
 	signingSecret: 'mock-secret',
 };
 
-type Sent = { url: string; authorization: string | null; body: string | null };
+type Sent = { url: string; authorization: string | null };
 
 /** Records what reaches Convex and answers it; everything else gets `{}`. */
 function stubConvex(answer: (url: string) => Response) {
@@ -22,7 +22,6 @@ function stubConvex(answer: (url: string) => Response) {
 		sent.push({
 			url,
 			authorization: new Headers(init?.headers).get('Authorization'),
-			body: typeof init?.body === 'string' ? init.body : null,
 		});
 		return answer(url);
 	});
@@ -99,55 +98,5 @@ describe('managed sign-in', () => {
 		} finally {
 			db.cleanup();
 		}
-	});
-});
-
-describe('disconnect', () => {
-	const revoke = (
-		authType: 'api_key' | 'oauth_2' | 'managed',
-		key: string | undefined,
-	) => {
-		const { revokeAccount } = convex({ authType });
-		if (!revokeAccount) throw new Error('[test] revokeAccount missing');
-		return revokeAccount(
-			{ key, tenantId: 'default' },
-			{ signal: new AbortController().signal },
-		);
-	};
-
-	it('deletes the team token of a sign-in through Hub at Convex', async () => {
-		const sent = stubConvex((url) =>
-			url.endsWith('/token_details')
-				? Response.json({ teamId: 41 })
-				: new Response(null, { status: 200 }),
-		);
-		await expect(revoke('managed', TOKEN)).resolves.toBe('revoked');
-		expect(sent[1]).toEqual({
-			url: 'https://api.convex.dev/v1/teams/41/delete_access_token',
-			authorization: `Bearer ${TOKEN}`,
-			body: JSON.stringify({ id: TOKEN }),
-		});
-	});
-
-	it.each(['api_key', 'oauth_2'] as const)(
-		'leaves an %s token alone, which the person may have stored by hand',
-		async (authType) => {
-			const sent = stubConvex(() => Response.json({ teamId: 41 }));
-			await expect(revoke(authType, 'pasted')).resolves.toBe('noToken');
-			expect(sent).toEqual([]);
-		},
-	);
-
-	it('counts a token Convex no longer knows as gone, and a refusal as failed', async () => {
-		stubConvex(() => new Response(null, { status: 401 }));
-		await expect(revoke('managed', TOKEN)).resolves.toBe('revoked');
-		jest.restoreAllMocks();
-		stubConvex((url) =>
-			url.endsWith('/token_details')
-				? Response.json({ teamId: 41 })
-				: new Response(null, { status: 403 }),
-		);
-		await expect(revoke('managed', TOKEN)).resolves.toBe('failed');
-		await expect(revoke('managed', undefined)).resolves.toBe('noToken');
 	});
 });
