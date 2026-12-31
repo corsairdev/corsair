@@ -30,6 +30,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { KernelSchema } from './schema';
+import { signInToken } from './signin';
 
 export type KernelPluginOptions = {
 	/**
@@ -241,7 +242,9 @@ export function kernel<const T extends KernelPluginOptions>(
 
 			// A sign-in never falls back to a key from the options.
 			if (ctx.authType === 'managed') {
-				return resolveManagedAccessToken(ctx, 'kernel');
+				return signInToken('managed', () =>
+					resolveManagedAccessToken(ctx, 'kernel'),
+				);
 			}
 
 			if (options.key) return options.key;

@@ -184,3 +184,20 @@ it('asks to connect when a sign-in has no token, even with a key in the options'
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
 });
+
+it('asks to connect an account nobody has connected yet', async () => {
+	const authType = 'managed';
+	const testDb = await accountDatabase('kernel');
+	cleanup = () => testDb.cleanup();
+	const { sent } = mockVendor(TOKEN_URL, () => Response.json({}));
+	const corsair = createCorsair({
+		plugins: [kernel({ authType, permissions: { mode: 'open' } })],
+		database: testDb.db,
+		kek,
+		hub,
+	});
+	await expect(corsair.kernel.api.auth.context.get({})).rejects.toBeInstanceOf(
+		AuthMissingError,
+	);
+	expect(sent).toHaveLength(0);
+});
