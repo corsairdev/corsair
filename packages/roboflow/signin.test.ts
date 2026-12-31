@@ -204,3 +204,22 @@ it('asks to connect when a sign-in has no token, even with a key in the options'
 		),
 	).rejects.toBeInstanceOf(AuthMissingError);
 });
+
+it.each(['managed', 'oauth_2'] as const)(
+	'asks to connect an account nobody has connected yet (%s)',
+	async (authType) => {
+		const testDb = await accountDatabase('roboflow');
+		cleanup = () => testDb.cleanup();
+		const { sent } = mockVendor(TOKEN_URL, () => Response.json({}));
+		const corsair = createCorsair({
+			plugins: [roboflow({ authType, permissions: { mode: 'open' } })],
+			database: testDb.db,
+			kek,
+			hub,
+		});
+		await expect(corsair.roboflow.api.account.get({})).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		expect(sent).toHaveLength(0);
+	},
+);

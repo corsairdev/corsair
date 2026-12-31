@@ -24,6 +24,7 @@ import {
 } from './endpoints/types';
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { RoboflowSchema } from './schema';
+import { signInToken } from './signin';
 
 export type RoboflowPluginOptions = {
 	/**
@@ -262,15 +263,19 @@ export function roboflow<const T extends RoboflowPluginOptions>(
 		keyBuilder: async (ctx: RoboflowKeyBuilderContext, source) => {
 			// A sign-in never falls back to a key from the options.
 			if (source === 'endpoint' && ctx.authType === 'managed') {
-				return resolveManagedAccessToken(ctx, 'roboflow');
+				return signInToken('managed', () =>
+					resolveManagedAccessToken(ctx, 'roboflow'),
+				);
 			}
 
 			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
-				return getOAuthAccessToken(ctx, {
-					plugin: 'roboflow',
-					tokenUrl: ROBOFLOW_OAUTH.tokenUrl,
-					tokenAuthMethod: ROBOFLOW_OAUTH.tokenAuthMethod,
-				});
+				return signInToken('oauth_2', () =>
+					getOAuthAccessToken(ctx, {
+						plugin: 'roboflow',
+						tokenUrl: ROBOFLOW_OAUTH.tokenUrl,
+						tokenAuthMethod: ROBOFLOW_OAUTH.tokenAuthMethod,
+					}),
+				);
 			}
 
 			if (source === 'endpoint' && options.key) {
