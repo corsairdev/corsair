@@ -60,11 +60,28 @@ describe('failed calls', () => {
 		expect((await failure()).message).toBe('Unauthorized');
 	});
 
-	it('keeps the key out of a reason that repeats it', async () => {
+	it('keeps the key out of an answer that repeats it', async () => {
 		net.answer({ status: 401, body: { detail: 'No such key as oti_test' } });
-		expect((await failure()).message).toBe(
-			'Unauthorized: No such key as [redacted]',
-		);
+		const error = await failure();
+		expect(error.message).toBe('Unauthorized: No such key as [redacted]');
+		expect(error.body).toEqual({ detail: 'No such key as [redacted]' });
+	});
+
+	it('keeps the key out of an answer that has no reason', async () => {
+		net.answer({
+			status: 400,
+			body: {
+				error: 'Bad key oti_test',
+				sent: { keys: ['oti_test'], count: 1 },
+			},
+		});
+		const error = await failure();
+		expect(error.message).not.toContain('oti_test');
+		expect(error.body).toEqual({
+			error: 'Bad key [redacted]',
+			sent: { keys: ['[redacted]'], count: 1 },
+		});
+		expect(error.status).toBe(400);
 	});
 
 	it('429: core waits and tries again', async () => {

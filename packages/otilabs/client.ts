@@ -52,20 +52,27 @@ const Refusal = z.object({ detail: z.string().trim().min(1) });
 /** The length core allows a provider's reason. */
 const MAX_REASON_LENGTH = 300;
 
+/** The API never repeats the key. This keeps it out of the error if that ever changes. */
+function withoutKey(body: unknown, key: string): unknown {
+	if (body === undefined) return body;
+	return JSON.parse(JSON.stringify(body), (_name, value) =>
+		typeof value === 'string' ? value.replaceAll(key, '[redacted]') : value,
+	);
+}
+
 /**
  * The API refuses a call with `{ error: "Unauthorized", detail: "Unknown OTI
  * Labs key. …" }`. Core puts `error` in the message, which repeats the status,
- * so this puts the reason there instead. The status, body and `retryAfter` stay
- * the same: the error handlers and core read them.
+ * so this puts the reason there instead. The status and `retryAfter` stay the
+ * same: the error handlers and core read them.
  */
 function withReason(error: ApiError, key: string): ApiError {
-	const refusal = Refusal.safeParse(error.body);
-	if (!refusal.success) return error;
-	const reason = refusal.data.detail
-		.replaceAll(key, '[redacted]')
+	const body = withoutKey(error.body, key);
+	const refusal = Refusal.safeParse(body);
+	const [status] = error.message.split(':');
+	const reason = refusal.data?.detail
 		.replace(/\s+/g, ' ')
 		.slice(0, MAX_REASON_LENGTH);
-	const [status] = error.message.split(':');
 	return new ApiError(
 		error.request,
 		{
@@ -73,9 +80,11 @@ function withReason(error: ApiError, key: string): ApiError {
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			body: error.body,
+			body,
 		},
-		`${status}: ${reason}`,
+		reason
+			? `${status}: ${reason}`
+			: error.message.replaceAll(key, '[redacted]'),
 		error,
 	);
 }
