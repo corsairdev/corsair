@@ -203,15 +203,19 @@ const downloadBackup: FileRoute<'backups.download'> = async (ctx, input) => {
 		input,
 	);
 	const { key, ...target } = await deploymentTarget(ctx, where, 'deployment');
-	// The size comes first: a download is read into memory whole.
-	const backup = await makeConvexRequest<{ sizeBytes?: number }>(
-		'/backups/{id}',
-		key,
-		{ ...target, path: { id } },
-	);
-	if ((backup.sizeBytes ?? 0) > BACKUP_MAX_BYTES)
+	// The size comes first: a download is read into memory whole. Convex gives
+	// one only for a completed backup.
+	const { state, sizeBytes } = await makeConvexRequest<{
+		state: string;
+		sizeBytes?: number;
+	}>('/backups/{id}', key, { ...target, path: { id } });
+	if (typeof sizeBytes !== 'number')
 		throw new ConvexAPIError(
-			`This backup is ${Math.ceil((backup.sizeBytes ?? 0) / 1024 / 1024)} MB, and this call returns up to 100 MB. Download it in the Convex dashboard`,
+			`This backup can't be downloaded: its state is ${state}, not complete`,
+		);
+	if (sizeBytes > BACKUP_MAX_BYTES)
+		throw new ConvexAPIError(
+			`This backup is ${Math.ceil(sizeBytes / 1024 / 1024)} MB, and this call returns up to 100 MB. Download it in the Convex dashboard`,
 		);
 	const reply = await makeConvexRequest<BinaryResponse>(
 		'/backups/{id}/download',

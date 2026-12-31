@@ -446,6 +446,14 @@ describe('files', () => {
 		expect(sent.map((s) => s.url)).toEqual([`${BASE.deployment}/backups/b1`]);
 	});
 
+	it('refuses a backup that is not finished, which has no size yet', async () => {
+		answer(() => Response.json({ state: 'inProgress', id: 'b1' }));
+		await expect(
+			endpoint('backups.download')(context(), { ...where, id: 'b1' }),
+		).rejects.toThrow('its state is inProgress, not complete');
+		expect(sent).toHaveLength(1);
+	});
+
 	it('leaves room for the form around an import file', async () => {
 		answer(() => Response.json({ importId: 'imp1' }));
 		const whole = Buffer.alloc(64 * 1024 * 1024).toString('base64');
