@@ -395,6 +395,14 @@ export async function callMcpTool(
 			!call.renew ||
 			!(call.readOnly || error.beforeTheTool)
 		) {
+			// A 401 that isn't the sign-in layer's can come from inside the tool.
+			if (
+				error.error.status === 401 &&
+				!call.readOnly &&
+				!error.beforeTheTool
+			) {
+				Object.assign(error.error, { outcomeUnknown: true });
+			}
 			throw error.error;
 		}
 	}

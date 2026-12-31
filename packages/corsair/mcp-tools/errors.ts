@@ -120,9 +120,8 @@ export function toolFailure(input: {
 	return failure(input.appName, input.tool, kind, {
 		named,
 		code: input.code,
-		// These two are said before a tool does anything.
-		outcomeUnknown:
-			input.midway && kind !== 'rate_limited' && kind !== 'tool_gone',
+		// Whatever the words say: a change can be made before a later step fails.
+		outcomeUnknown: input.midway,
 	});
 }
 
