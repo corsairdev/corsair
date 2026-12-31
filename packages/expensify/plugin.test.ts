@@ -37,7 +37,9 @@ describe('expensify plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig?.api_key).toEqual({});
+		expect(plugin.authConfig?.api_key).toEqual({
+			account: ['partner_user_id'],
+		});
 	});
 
 	it('prefers saved credentials and rejects a partially stored partner pair', async () => {
@@ -59,6 +61,30 @@ describe('expensify plugin', () => {
 		await expect(build(context(null), 'endpoint')).resolves.toBe(
 			'{"partnerUserID":"default-partner","partnerUserSecret":"default-secret"}',
 		);
+	});
+
+	it('joins the saved partner user ID and secret, and never fills one from the options', async () => {
+		const build = keyBuilderOf(
+			expensify({
+				partnerUserID: 'default-partner',
+				partnerUserSecret: 'default-secret',
+			}),
+		);
+		const context = (secret: string, id: string | null) => ({
+			tenantId: 'default',
+			keys: {
+				get_api_key: async () => secret,
+				get_partner_user_id: async () => id,
+			},
+		});
+		// An all-digit secret is valid JSON too, and must still be read as a secret.
+		for (const secret of ['0a1b2c3d', '12345678'])
+			await expect(build(context(secret, 'aa_ada'), 'endpoint')).resolves.toBe(
+				JSON.stringify({ partnerUserID: 'aa_ada', partnerUserSecret: secret }),
+			);
+		await expect(
+			build(context('0a1b2c3d', null), 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
 	it('requires credentials for a tenant without stored values', async () => {
