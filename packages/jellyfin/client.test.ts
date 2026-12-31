@@ -907,10 +907,51 @@ test.each([
 	['X-Emby-Token: abc123', 'X-Emby-Token: <hidden>'],
 	['{"api_key":"abc123"}', '{"api_key":"<hidden>"}'],
 	[
+		String.raw`{\"token\":\"password='hunter2'\"}`,
+		String.raw`{\"token\":\"<hidden>\"}`,
+	],
+	[String.raw`{\"log\":\"pw=hunter2\"}`, String.raw`{\"log\":\"pw=<hidden>\"}`],
+	[
 		'[INF] Scan of /media/movies took 2 minutes',
 		'[INF] Scan of /media/movies took 2 minutes',
 	],
 ])('hides keys and logins in the log line %s', async (line, expected) => {
-	replies = [new Response(line, { headers: { 'content-type': 'text/plain' } })];
-	expect(await run('server.getLog', { name: 'a.log' })).toBe(expected);
+	expect(await hide(line)).toBe(expected);
+});
+
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+const outside = (text: string, times: number): string =>
+	times ? outside(JSON.parse(`"${text}"`), times - 1) : text;
+async function hide(log: string) {
+	replies = [new Response(log, { headers: { 'content-type': 'text/plain' } })];
+	return String(await run('server.getLog', { name: 'a.log' }));
+}
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	it.each([
+		'open sesame',
+		'prefix,SecretTail9',
+		'a"SECRETTAIL',
+		"a'SECRETTAIL",
+		'ends\\',
+		'',
+		'<hidden>',
+	])('hides all of the password %j and nothing else', async (password) => {
+		const record = { user: 'bob', password, id: 1 };
+		const shown = await hide(inside(JSON.stringify(record), times));
+		expect(JSON.parse(outside(shown, times))).toEqual({
+			...record,
+			password: '<hidden>',
+		});
+		expect(await hide(shown)).toBe(shown);
+	});
+});
+
+it('reads a long line of a log quickly', async () => {
+	const line = 'password'.repeat(25_000);
+	const before = process.cpuUsage();
+	expect(await hide(line)).toBe(line);
+	expect(process.cpuUsage(before).user).toBeLessThan(1_000_000);
 });

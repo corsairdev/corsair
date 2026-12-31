@@ -32,6 +32,7 @@ export const BaseProviders = [
 	'adtraction',
 	'activetrail',
 	'acuityscheduling',
+	'acumbamail',
 	'adapty',
 	'addevent',
 	'addressfinder',
@@ -44,6 +45,7 @@ export const BaseProviders = [
 	'affinity',
 	'aftership',
 	'agencyzoom',
+	'agent37',
 	'agentline',
 	'agentmail',
 	'agentphone',
@@ -852,6 +854,7 @@ export const BaseProviders = [
 	'nifty',
 	'ninety',
 	'ninjaforms',
+	'oddsrelay',
 	'officernd',
 	'novu',
 	'onepagecrm',
@@ -879,6 +882,7 @@ export const BaseProviders = [
 	'repairdesk',
 	'prefect',
 	'productive',
+	'propertyradar',
 	'publer',
 	'rescuetime',
 	'rezdy',
@@ -956,6 +960,7 @@ export const BaseProviders = [
 	'hystruct',
 	'icloudcalendar',
 	'icloudcontacts',
+	'icloudmail',
 	'icons8',
 	'icypeas',
 	'idealpostcodes',
@@ -1153,6 +1158,7 @@ export const BaseProviders = [
 	'mailersend',
 	'mailgun',
 	'mailjet',
+	'mailmanapi',
 	'mailslurp',
 	'mailsso',
 	'mailtrap',
@@ -1168,6 +1174,7 @@ export const BaseProviders = [
 	'maritime',
 	'marketo',
 	'marketstack',
+	'martllm',
 	'mastodon',
 	'mathpix',
 	'mattermost',
@@ -1264,6 +1271,7 @@ export const BaseProviders = [
 	'neo4j',
 	'neon',
 	'neoncrm',
+	'netapi',
 	'nethunt',
 	'netlify',
 	'neuronwriter',
@@ -1540,6 +1548,7 @@ export const BaseProviders = [
 	'ringover',
 	'rippling',
 	'ritekit',
+	'rizamo',
 	'roam',
 	'roboflow',
 	'rocketadmin',
@@ -1573,12 +1582,14 @@ export const BaseProviders = [
 	'scaleai',
 	'scaleway',
 	'scheduleonce',
+	'scispace',
 	'scrapecreators',
 	'scrapedo',
 	'scrapegraphai',
 	'scrapfly',
 	'scrapingant',
 	'scrapingbee',
+	'scrapingrabbit',
 	'screenshotbase',
 	'screenshotfyi',
 	'screenshotone',
@@ -1728,6 +1739,7 @@ export const BaseProviders = [
 	'supersaas',
 	'sumup',
 	'supabase',
+	'supabird',
 	'supadata',
 	'superset',
 	'supportbee',
@@ -1777,6 +1789,7 @@ export const BaseProviders = [
 	'textit',
 	'textrazor',
 	'theirstack',
+	'thejobsapi',
 	'theoddsapi',
 	'thesportsdb',
 	'thinkific',
@@ -2042,6 +2055,7 @@ export const ProviderDisplayNames = {
 	adtraction: 'Adtraction',
 	activetrail: 'Active Trail',
 	acuityscheduling: 'Acuity Scheduling',
+	acumbamail: 'Acumbamail',
 	adapty: 'Adapty',
 	addevent: 'AddEvent',
 	addressfinder: 'Addressfinder',
@@ -2054,6 +2068,7 @@ export const ProviderDisplayNames = {
 	affinity: 'Affinity',
 	aftership: 'AfterShip',
 	agencyzoom: 'AgencyZoom',
+	agent37: 'Agent37',
 	agentline: 'Agentline',
 	agentmail: 'AgentMail',
 	agentphone: 'AgentPhone',
@@ -2862,6 +2877,7 @@ export const ProviderDisplayNames = {
 	nifty: 'Nifty',
 	ninety: 'Ninety',
 	ninjaforms: 'Ninja Forms',
+	oddsrelay: 'OddsRelay',
 	officernd: 'OfficeRnD Flex',
 	novu: 'Novu',
 	onepagecrm: 'OnePageCRM',
@@ -2889,6 +2905,7 @@ export const ProviderDisplayNames = {
 	repairdesk: 'RepairDesk',
 	prefect: 'Prefect',
 	productive: 'Productive',
+	propertyradar: 'PropertyRadar',
 	publer: 'Publer',
 	rescuetime: 'RescueTime',
 	rezdy: 'Rezdy',
@@ -2966,6 +2983,7 @@ export const ProviderDisplayNames = {
 	hystruct: 'Hystruct',
 	icloudcalendar: 'iCloud Calendar',
 	icloudcontacts: 'iCloud Contacts',
+	icloudmail: 'iCloud Mail',
 	icons8: 'Icons8',
 	icypeas: 'Icypeas',
 	idealpostcodes: 'Ideal Postcodes',
@@ -3163,6 +3181,7 @@ export const ProviderDisplayNames = {
 	mailersend: 'MailerSend',
 	mailgun: 'Mailgun',
 	mailjet: 'Mailjet',
+	mailmanapi: 'MailmanAPI',
 	mailslurp: 'MailSlurp',
 	mailsso: 'Mails.so',
 	mailtrap: 'Mailtrap',
@@ -3178,6 +3197,7 @@ export const ProviderDisplayNames = {
 	maritime: 'Maritime',
 	marketo: 'Marketo',
 	marketstack: 'Marketstack',
+	martllm: 'MartLLM',
 	mastodon: 'Mastodon',
 	mathpix: 'Mathpix',
 	mattermost: 'Mattermost',
@@ -3274,6 +3294,7 @@ export const ProviderDisplayNames = {
 	neo4j: 'Neo4j',
 	neon: 'Neon',
 	neoncrm: 'Neon CRM',
+	netapi: 'NetAPI',
 	nethunt: 'NetHunt CRM',
 	netlify: 'Netlify',
 	neuronwriter: 'NEURONwriter',
@@ -3550,6 +3571,7 @@ export const ProviderDisplayNames = {
 	ringover: 'Ringover',
 	rippling: 'Rippling',
 	ritekit: 'RiteKit',
+	rizamo: 'Rizamo',
 	roam: 'Roam HQ',
 	roboflow: 'Roboflow',
 	rocketadmin: 'Rocketadmin',
@@ -3583,12 +3605,14 @@ export const ProviderDisplayNames = {
 	scaleai: 'Scale AI',
 	scaleway: 'Scaleway',
 	scheduleonce: 'ScheduleOnce',
+	scispace: 'SciSpace',
 	scrapecreators: 'ScrapeCreators',
 	scrapedo: 'Scrape.do',
 	scrapegraphai: 'ScrapeGraphAI',
 	scrapfly: 'Scrapfly',
 	scrapingant: 'ScrapingAnt',
 	scrapingbee: 'ScrapingBee',
+	scrapingrabbit: 'ScrapingRabbit',
 	screenshotbase: 'Screenshotbase',
 	screenshotfyi: 'Screenshot.fyi',
 	screenshotone: 'ScreenshotOne',
@@ -3738,6 +3762,7 @@ export const ProviderDisplayNames = {
 	supersaas: 'SuperSaaS',
 	sumup: 'SumUp',
 	supabase: 'Supabase',
+	supabird: 'SupaBird',
 	supadata: 'Supadata',
 	superset: 'Apache Superset',
 	supportbee: 'Supportbee',
@@ -3786,6 +3811,7 @@ export const ProviderDisplayNames = {
 	telegram: 'Telegram',
 	textit: 'TextIt',
 	theirstack: 'TheirStack',
+	thejobsapi: 'The Jobs API',
 	theoddsapi: 'The Odds API',
 	textrazor: 'TextRazor',
 	thesportsdb: 'TheSportsDB',
@@ -4059,6 +4085,7 @@ export type AllProviders =
 	| 'adtraction'
 	| 'activetrail'
 	| 'acuityscheduling'
+	| 'acumbamail'
 	| 'adapty'
 	| 'addevent'
 	| 'addressfinder'
@@ -4071,6 +4098,7 @@ export type AllProviders =
 	| 'affinity'
 	| 'aftership'
 	| 'agencyzoom'
+	| 'agent37'
 	| 'agentline'
 	| 'agentmail'
 	| 'agentphone'
@@ -4879,6 +4907,7 @@ export type AllProviders =
 	| 'nifty'
 	| 'ninety'
 	| 'ninjaforms'
+	| 'oddsrelay'
 	| 'officernd'
 	| 'novu'
 	| 'onepagecrm'
@@ -4906,6 +4935,7 @@ export type AllProviders =
 	| 'repairdesk'
 	| 'prefect'
 	| 'productive'
+	| 'propertyradar'
 	| 'publer'
 	| 'rescuetime'
 	| 'rezdy'
@@ -4983,6 +5013,7 @@ export type AllProviders =
 	| 'hystruct'
 	| 'icloudcalendar'
 	| 'icloudcontacts'
+	| 'icloudmail'
 	| 'icons8'
 	| 'icypeas'
 	| 'idealpostcodes'
@@ -5180,6 +5211,7 @@ export type AllProviders =
 	| 'mailersend'
 	| 'mailgun'
 	| 'mailjet'
+	| 'mailmanapi'
 	| 'mailslurp'
 	| 'mailsso'
 	| 'mailtrap'
@@ -5195,6 +5227,7 @@ export type AllProviders =
 	| 'maritime'
 	| 'marketo'
 	| 'marketstack'
+	| 'martllm'
 	| 'mastodon'
 	| 'mathpix'
 	| 'mattermost'
@@ -5291,6 +5324,7 @@ export type AllProviders =
 	| 'neo4j'
 	| 'neon'
 	| 'neoncrm'
+	| 'netapi'
 	| 'nethunt'
 	| 'netlify'
 	| 'neuronwriter'
@@ -5567,6 +5601,7 @@ export type AllProviders =
 	| 'ringover'
 	| 'rippling'
 	| 'ritekit'
+	| 'rizamo'
 	| 'roam'
 	| 'roboflow'
 	| 'rocketadmin'
@@ -5600,12 +5635,14 @@ export type AllProviders =
 	| 'scaleai'
 	| 'scaleway'
 	| 'scheduleonce'
+	| 'scispace'
 	| 'scrapecreators'
 	| 'scrapedo'
 	| 'scrapegraphai'
 	| 'scrapfly'
 	| 'scrapingant'
 	| 'scrapingbee'
+	| 'scrapingrabbit'
 	| 'screenshotbase'
 	| 'screenshotfyi'
 	| 'screenshotone'
@@ -5755,6 +5792,7 @@ export type AllProviders =
 	| 'supersaas'
 	| 'sumup'
 	| 'supabase'
+	| 'supabird'
 	| 'supadata'
 	| 'superset'
 	| 'supportbee'
@@ -5804,6 +5842,7 @@ export type AllProviders =
 	| 'textit'
 	| 'textrazor'
 	| 'theirstack'
+	| 'thejobsapi'
 	| 'theoddsapi'
 	| 'thesportsdb'
 	| 'thinkific'

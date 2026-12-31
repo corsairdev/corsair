@@ -1,0 +1,68 @@
+---
+title: "AgentMail API: Events"
+sidebarTitle: "Events"
+description: "AgentMail API reference for Events: 1 `agentmail.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`events.list`
+
+List label changes in an inbox (such as read, unread, trash), newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `ascending` | `boolean` | No | Sort in ascending temporal order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `events` | `object[] \| null` | No | Ordered by `event_id` descending. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    organization_id?: string | null,
+    pod_id?: string | null,
+    inbox_id?: string | null,
+    event_id?: string | null,
+    event_type?: label.added | label.removed | string | null,
+    message_id?: string | null,
+    label?: string | null,
+    event_at?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

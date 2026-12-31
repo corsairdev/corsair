@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
-import { ICloudCalendarError } from '../dav';
+import { guarded, ICloudCalendarError } from '../dav';
 import type { ICloudCalendarContext } from '../index';
 
 /** One operation in one place: what it takes, what it returns, how risky it is and what it does. */
@@ -28,7 +28,7 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(spec: {
 					.join('; ')}`,
 				'invalid',
 			);
-		const result = await spec.run(ctx.key, input.data);
+		const result = await guarded(() => spec.run(ctx.key, input.data));
 		const output = spec.output.safeParse(result);
 		if (!output.success)
 			throw new ICloudCalendarError(

@@ -74,6 +74,7 @@ export const EXPENSIFY_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
+/** Reads the bundle `keyBuilder` makes, and the JSON older connections stored as their key. */
 export function decodeCredential(value: string): Credential {
 	try {
 		const data = record(JSON.parse(value));
@@ -186,7 +187,10 @@ export async function makeExpensifyRequest(
 			}
 		}
 		const envelope = record(parsed);
-		const delegateCode = envelope.responseCode;
+		// Expensify says 407 for an OAuth token it doesn't take, and 401 for a
+		// wrong partner pair. Both are 401 to the caller.
+		const delegateCode =
+			envelope.responseCode === 407 ? 401 : envelope.responseCode;
 		const downloadError =
 			typeof envelope.responseMessage === 'string' &&
 			Object.keys(envelope).every(

@@ -126,15 +126,24 @@ const given = (record: Loose): Loose =>
 	Object.fromEntries(
 		Object.entries(record).filter(([, value]) => value !== undefined),
 	);
+// A value in quotes, also in JSON inside a text, where backslashes stand before its quotes.
+// It ends at a quote with as many of them as the first one, not at a quote inside it,
+// or where the text is cut off. A backslash at its end is there more than once.
+const QUOTED = String.raw`(?<b>\\*)(?<q>["'])[^]*?(?:(?<!\\)(?:(?:\k<b>){2}\\\\)*\k<b>\k<q>|(?<!\\)(?!\k<b>)(?=\\*\k<q>)|$)`;
+// Letters right behind the last quote belong to a value too, as in 'pa'ss'.
+const NAMED = new RegExp(
+	String.raw`(\b(?:password|passwd|pwd|secret|token|api_?key)(?:\\*["'])?[ \t]?[=:][ \t]?)(?:${QUOTED}(?:\\*[^\s,;:)}\]"'\\][^\s,;)]*)?|[^\s,;)]+)`,
+	'gi',
+);
 /** A text of a database without the addresses and passwords in it. */
 const plain = (text: Raw) =>
 	String(text)
 		.slice(0, 20000)
-		.replace(/\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s"']+/gi, '[address]')
 		.replace(
-			/\b(password|passwd|pwd|secret|token|api_?key)(["']?[ \t]?[=:][ \t]?)[^\s,;)]+/gi,
-			'$1$2[hidden]',
+			/\b[a-z][a-z0-9+.-]{0,30}:\/\/(?:[^\s"'\\]|\\+(?!["'\\]))+/gi,
+			'[address]',
 		)
+		.replace(NAMED, '$1$<b>$<q>[hidden]$<b>$<q>')
 		.trim()
 		.slice(0, 2000);
 

@@ -581,7 +581,7 @@ On a Team or Enterprise plan, an owner adds connectors under Organization settin
 1. Open [Corsair in ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6ae189f951708191920e9f41269c8cde) and install it.
 2. Connect it, then sign in to Corsair and pick a link.
 
-You can also add `https://mcp.corsair.dev/mcp` as a custom MCP server with OAuth. On personal plans ChatGPT uses only the read tools from a custom server, so Corsair could look things up but not connect apps or make changes; the plugin has no such limit. On a Business or Enterprise/Edu workspace an admin adds the server or gives you permission to. OpenAI's [guide to custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) has the current rules.
+You can also add `https://mcp.corsair.dev/mcp` as a custom MCP server with OAuth. The plugin works on personal plans too, so use it if you can. With a custom server, a personal plan may load only the read-only tools. That leaves out `run_script`, which searches your apps as well as changing them, unless the link you pick is in Read mode. On a Business or Enterprise/Edu workspace an admin adds the server or gives you permission to. OpenAI's [guide to custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) has the current rules.
 
 **Cursor / Grok Build**
 
@@ -683,20 +683,20 @@ Any other client that supports remote MCP servers with OAuth sign-in works the s
 
 ## What the agent can do
 
-| Tool                | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Type            |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `list_integrations` | Lists the apps on this link, whether each is connected and every account it's signed in as, with the Corsair credits left and spent this month. With a name, it also finds an app that could be added                                                                                                                                                                                                                                                                                                                                                                                           | Read            |
-| `get_connect_link`  | Returns the sign-in link for an app, adding the app first if it isn't here. For an app already signed in, the link adds [another account](https://docs.corsair.dev/cloud/mcp.md#more-than-one-account). Apps that run on Corsair's own account come back ready, with no link. Shows a [connect card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                    | Write           |
-| `list_operations`   | Shows what connected apps can do, with each action's risk and price. Searched by what you want to do, it returns the matching actions with their arguments; one call takes several asks. A single match, or an action's exact path, also gives what it returns                                                                                                                                                                                                                                                                                                                                  | Read            |
-| `search`            | Answers a question about your data, usually in one call: the email, chat, issues, docs, calendars and files of your connected apps, and [your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo) (notes, memories, to-dos, uploads). It says what it covered and when nothing matched. It also opens results in full, walks from a result to the records around it (a thread, the same person's other issues), and with a short script reads an app live, for what the synced copy doesn't have or what must be current. A script there stops before any action that would change something | Read            |
-| `run_script`        | Makes changes in your apps with a short script: send, create, update or delete                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Sensitive write |
-| `get_job`           | Waits for a [long job](https://docs.corsair.dev/cloud/mcp.md#long-jobs) a script started, such as a crawl or a document parse, and returns its result. Shows a [job card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                                                                                                                                               | Read            |
-| `repo`              | Runs one shell command in [your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo): reads, edits, and `corsair commit` to save the change to GitHub. Notes, to-dos and [automations](https://docs.corsair.dev/cloud/mcp.md#automations) are written with it                                                                                                                                                                                                                                                                                                                                 | Write           |
-| `upload_file`       | Gives Corsair a [file](https://docs.corsair.dev/cloud/mcp.md#files) so your apps can use it: one you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. Shows an [upload card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                                                                    | Write           |
-| `memory`            | Saves a [memory](https://docs.corsair.dev/cloud/mcp.md#memories), changes one or forgets one. Agents find memories with `search`                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Write           |
-| `submit_feedback`   | Sends the Corsair team a short note about Corsair itself. The agent sends one on its own when Corsair lacks an app or action you asked for, or when a reply says the fault is on Corsair's side, and tells you it did. For a wrong or confusing answer it asks you first. A note never includes your app data                                                                                                                                                                                                                                                                                   | Write           |
+| Tool                | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Type            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `list_integrations` | Lists the apps on this link, whether each is connected and every account it's signed in as, with the Corsair credits left and spent this month. With a name, it also finds an app that could be added                                                                                                                                                                                                                                                                     | Read            |
+| `get_connect_link`  | Returns the sign-in link for an app, adding the app first if it isn't here. For an app already signed in, the link adds [another account](https://docs.corsair.dev/cloud/mcp.md#more-than-one-account). Apps that run on Corsair's own account come back ready, with no link. Shows a [connect card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                              | Write           |
+| `run_script`        | Reads and changes your apps with a short script. In a script, `search()` answers a question from the synced copy of your email, chat, issues, docs, calendars and files, and of [your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo). It says what it covered and when nothing matched. `actions()` finds what an app can do, with each action's arguments, risk and price. The script can then read an app live or make a change: send, create, update or delete | Sensitive write |
+| `share_app`         | Asks to share one of your connected apps with a teammate or your whole team, read only unless you ask for more. It gives you a link, and nothing is shared until you approve it there                                                                                                                                                                                                                                                                                     | Write           |
+| `invite_teammate`   | Asks to invite someone to your team by email. It gives you a link, and no invite goes out until you approve it there                                                                                                                                                                                                                                                                                                                                                      | Write           |
+| `get_job`           | Waits for a [long job](https://docs.corsair.dev/cloud/mcp.md#long-jobs) a script started, such as a crawl or a document parse, and returns its result. Shows a [job card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                         | Read            |
+| `repo`              | Runs one shell command in [your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo): reads, edits, and `corsair commit` to save the change to GitHub. Notes, to-dos and [automations](https://docs.corsair.dev/cloud/mcp.md#automations) are written with it                                                                                                                                                                                                           | Write           |
+| `upload_file`       | Gives Corsair a [file](https://docs.corsair.dev/cloud/mcp.md#files) so your apps can use it: one you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. Shows an [upload card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                              | Write           |
+| `memory`            | Saves a [memory](https://docs.corsair.dev/cloud/mcp.md#memories), changes one or forgets one. Agents find memories with `search()`                                                                                                                                                                                                                                                                                                                                        | Write           |
+| `submit_feedback`   | Sends the Corsair team a short note about Corsair itself. The agent sends one on its own when Corsair lacks an app or action you asked for, or when a reply says the fault is on Corsair's side, and tells you it did. For a wrong or confusing answer it asks you first. A note never includes your app data                                                                                                                                                             | Write           |
 
-Read tools never change anything in your apps. A read can still use [credits](https://docs.corsair.dev/cloud/mcp.md#corsair-credits): a live read with `search` on an app that runs on Corsair's account is billed like any other call there. Write tools change only what Corsair keeps for you, such as your setup and your repo, or send Corsair a note. Sensitive writes act in your apps, so a client should ask you before every call.
+Read tools never change anything in your apps. A read can still use [credits](https://docs.corsair.dev/cloud/mcp.md#corsair-credits): a script that reads an app on Corsair's account is billed like any other call there. Write tools change only what Corsair keeps for you, such as your setup and your repo, or send Corsair a note. Sensitive writes act in your apps, so a client should ask you before every call.
 
 Scripts run in a sandbox that can only call your connected apps' actions. They have no network, filesystem or other system access, and the agent never sees your app credentials.
 
@@ -704,9 +704,9 @@ Not every link shows every tool:
 
 - `repo` and `memory` come only on a link whose project has [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo) connected. Without one, the agent can still search, read and act in your apps, and give them files.
 - A link that isn't allowed to add apps has no `get_connect_link`.
-- A link in Read mode has no `run_script`, `repo`, `upload_file` or `memory`.
+- On a link in Read mode, `run_script` only reads: a script stops before anything that would change an app. That link has no `share_app`, `invite_teammate`, `repo`, `upload_file` or `memory`.
 
-`list_integrations`, `list_operations`, `search` and `get_job` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
+`list_integrations` and `get_job` are marked read-only, and so is `run_script` on a link in Read mode, so most clients run those without asking. Clients usually ask you before running the others. On other links that includes a script that only reads, because the same tool can change things.
 
 ### What replies can carry
 
@@ -765,7 +765,7 @@ On a link with [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo), `uploa
 
 ### Files others shared with you
 
-When someone shares files from their repo with you, the agent finds them with `search` limited to shared files. Each comes with the id that opens it.
+When someone shares files from their repo with you, the agent finds them with `search()` limited to shared files. Each comes with the id that opens it.
 
 ## Corsair's own apps
 
@@ -790,12 +790,12 @@ Connect a GitHub repo of yours and Corsair keeps your notes, documents, files, m
 
 Each link has its own folder in the repo, named after the link's path (`work/`, `personal/`), and an automation in it runs with that link's apps. Skills sit in `skills/` at the top, for every link.
 
-- **How agents work in it.** Agents find things with `search`, which covers the repo, and use `repo` for a path they already know. `repo` runs one shell command per call, with the usual text tools (`ls`, `cat`, `rg`, `grep`, `sed`, `jq` and so on) but no network, git or running code. Changes stay in the conversation until the agent runs `corsair commit`, which checks every change made in the conversation and commits them together to GitHub as Corsair. `corsair status` and `corsair diff` show what a commit would send, and `corsair check` and `corsair fix` find and repair what the commit check would refuse. A link in Strict mode can't commit, and one in Cautious mode can't commit a delete, because this tool has no way to ask you. The repo's `AGENTS.md` says how it's laid out.
+- **How agents work in it.** Agents find things with `search()`, which covers the repo, and use `repo` for a path they already know. `repo` runs one shell command per call, with the usual text tools (`ls`, `cat`, `rg`, `grep`, `sed`, `jq` and so on) but no network, git or running code. Changes stay in the conversation until the agent runs `corsair commit`, which checks every change made in the conversation and commits them together to GitHub as Corsair. `corsair status` and `corsair diff` show what a commit would send, and `corsair check` and `corsair fix` find and repair what the commit check would refuse. A link in Strict mode can't commit, and one in Cautious mode can't commit a delete, because this tool has no way to ask you. The repo's `AGENTS.md` says how it's laid out.
 - **Skills.** A skill is a `SKILL.md`, sometimes with files it refers to. **Skills** in the top bar of your link lists Corsair's skills and searches [skills.sh](https://skills.sh), and adds the one you pick to the `skills/` folder.
 
 ### Memories
 
-Tell an agent something worth keeping, such as how you like meetings run or who someone is, and it saves a memory with `memory`. Every agent you connect finds your memories with `search` before it answers something personal, so you only say it once, in whichever client you use.
+Tell an agent something worth keeping, such as how you like meetings run or who someone is, and it saves a memory with `memory`. Every agent you connect finds your memories with `search()` before it answers something personal, so you only say it once, in whichever client you use.
 
 - **Outcomes.** When an agent settles something from your data, such as a decision or an approval, it saves that too, citing the messages it found it in, and tells you where it saved it. It doesn't save something still in review or waiting on someone.
 - **Changing them.** Ask an agent to correct a memory or forget one. It searches for it and changes or forgets that one, rather than adding a second.
@@ -804,7 +804,7 @@ Each memory is a markdown file in your link's `memory/` folder.
 
 ### To-dos
 
-Your to-dos are items in your link's `inbox/` folder, one markdown file each. An agent finds them with `search`, and adds one when you say "remind me to" or "add a to-do" with `corsair inbox "<title>" --kind todo` in `repo`, then commits it. Besides to-dos, an agent or automation can leave you an approval, a question, a review, an issue or a note for your information.
+Your to-dos are items in your link's `inbox/` folder, one markdown file each. An agent finds them with `search()`, and adds one when you say "remind me to" or "add a to-do" with `corsair inbox "<title>" --kind todo` in `repo`, then commits it. Besides to-dos, an agent or automation can leave you an approval, a question, a review, an issue or a note for your information.
 
 An agent working a to-do or an issue marks it in progress, then done, in the item's file. Every other decision is yours: approving, answering or dismissing an item, in Corsair or by editing the file. Git history keeps the record of each one.
 
@@ -826,7 +826,7 @@ Clients without cards get the same information as text, so nothing is lost.
 
 ## Apps on Corsair's account
 
-Some tools run on Corsair's own account, with nothing to sign in to. Each call is billed to your organization's Corsair credits, and `list_operations` gives each action's price.
+Some tools run on Corsair's own account, with nothing to sign in to. Each call is billed to your organization's Corsair credits, and the agent sees each action's price when it looks the action up.
 
 - **Corsair People** looks up people, companies and work emails. It costs 2 credits a record found, and a lookup that finds nobody is free.
 - **Corsair Social** reads creators and posts on TikTok, Instagram, YouTube, X, Threads, Bluesky and Twitch, from 2 credits a call.
@@ -853,7 +853,11 @@ Each link has a mode. Corsair checks every action against it, whatever the clien
 
 When an action needs approval, the agent gives you a link. It shows exactly what will run and with which arguments. Approve or deny it there, then tell the agent to carry on. An approval covers that one action once.
 
-A new account's first link starts in Open. Change a link's mode at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+A link you make at [hub.corsair.dev/me](https://hub.corsair.dev/me), such as a new account's first link, starts in Open, so a delete runs at once. To approve deletes first, set the link to Cautious: on that page, select your address in the sidebar, then **Access and settings**. The **Access** column of your apps sets a mode for one app.
+
+These start in Cautious instead: the link of an account [your agent made for you](https://docs.corsair.dev/cloud/agent-signup.md), and a link made in a cloud project or with the [API](https://docs.corsair.dev/v1/quickstart.md), unless you name another mode.
+
+A few apps ask in Open too. Every change in YouTube waits for your approval, and so do the destructive operations of plugins that set `cautious` themselves, such as [HLR Lookup](https://docs.corsair.dev/plugins/hlrlookup/overview.md).
 
 ## Troubleshooting
 
@@ -901,7 +905,7 @@ Source: https://docs.corsair.dev/cloud/agent-signup.md
 
 > An agent can make a Corsair account for itself in one HTTP call, start working in it, and have its person claim it later.
 
-An AI agent can make a [Corsair](https://corsair.dev) account for itself, with no browser and no sign-in. One call gives it its own MCP address and API key, which it adds to its MCP client straight away. Its person claims the account later, from a link in an email or with a 6-digit code, and then connects their own apps.
+An AI agent can make a [Corsair](https://corsair.dev) account for itself, with no browser and no sign-in. One call gives it its own MCP address and API key, which it adds to its MCP client straight away. The agent gives its person a link to claim the account later, and they then connect their own apps.
 
 Agents read the same steps, written for them, at [corsair.dev/auth.md](https://corsair.dev/auth.md). If you're there to sign in yourself, give your agent [corsair.dev/skill.md](https://corsair.dev/skill.md) instead: it adds Corsair to the client it runs in, and you sign in once in the browser.
 
@@ -910,10 +914,10 @@ Agents read the same steps, written for them, at [corsair.dev/auth.md](https://c
 Paste this into Claude Code, Codex, Cursor or any agent that can make HTTP requests:
 
 ```text wrap
-Sign up for Corsair by following https://corsair.dev/auth.md. My email is you@example.com.
+Sign up for Corsair by following https://corsair.dev/auth.md, then give me the link to claim the account.
 ```
 
-The agent makes the account, adds it to its MCP client and has Corsair email you a link to claim it.
+The agent makes the account, adds it to its MCP client and gives you a link to claim it.
 
 ## How it works
 
@@ -931,15 +935,19 @@ The agent adds the address to its MCP client and checks the key. Until you claim
 
 **Step 3**
 
-### You get an email
+### You get a claim link
 
-If the agent gave your address, Corsair emails you "*Agent name* set up Corsair for you", with a **Claim your account** button, the note the agent wrote and a 6-digit code. If you already have a Corsair account, nothing was made yet: the email says "*Agent name* wants to connect to your Corsair account" and asks you to approve it.
+The agent gives you the claim link from its signup.
 
 **Step 4**
 
 ### You claim it
 
-Open the link and sign in, or read the code to your agent. After the claim, the agent can ask you to connect apps.
+Open the link and sign in. After the claim, the agent can ask you to connect apps.
+
+> [!NOTE]
+>
+> Corsair can also email the claim link, to an address the agent names in `human_email`. Those emails are off for now, so the agent gives you the link itself. [Claim emails](https://docs.corsair.dev/cloud/agent-signup.md#claim-emails) says what changes when they are back on.
 
 ## Before and after the claim
 
@@ -950,29 +958,24 @@ Open the link and sign in, or read the code to your agent. After the claim, the 
 | How long it lasts                                                                        | Stops working after 7 days | Until you remove it                                                    |
 | Who can sign in to it                                                                    | Nobody                     | You                                                                    |
 
-A claimed agent's link starts in Cautious [mode](https://docs.corsair.dev/cloud/mcp.md#modes-and-approvals), so actions that delete something wait for your approval.
+A claimed agent's link starts in Cautious [mode](https://docs.corsair.dev/cloud/mcp.md#modes-and-approvals), so actions that delete something wait for your approval. If you already had a Corsair link, the agent you approve joins it and follows that link's mode, which may be Open: check it at [hub.corsair.dev/me](https://hub.corsair.dev/me).
 
 ## Claiming an account
 
-**From the email**
+Open the claim link and sign in.
 
-Open **Claim your account** and sign in. If the agent named your address, sign in as that address.
+- **You have no Corsair account yet:** choose **Claim**. The workspace the agent made becomes yours, with everything the agent did in it.
+- **You already have one:** choose **Approve**. The agent gets a new link on your account that keeps its API key, and the account it made is closed. Its MCP address moves to your handle, and the agent reads the new address from `GET /status`.
 
-If you have no Corsair account yet, choose **Claim**. The workspace the agent made becomes yours, with everything the agent did in it.
+If you don't know the agent, open the link and choose **Not me**, or ignore it. **Not me** closes the agent's link at once, and an unclaimed account stops working after 7 days anyway.
 
-If you already have a Corsair account and the agent named your address, it made no account of its own. Choose **Approve** and it gets a link at `/agent` on your handle, or another path if `/agent` is taken, with the key it already holds. Its address never changes after that.
+### Claim emails
 
-If you already have a Corsair account and claim an account the agent made without naming you, choose **Approve**. The agent gets a new link on your account that keeps its API key, and the account it made is closed. Its MCP address moves to your handle, and the agent reads the new address from `GET /status`.
+Claim emails are off for now. A call that names `human_email` gets a `422` with `claim_emails_off`. When they are back on, an agent can name your address at signup or with `/resend`:
 
-Signed in at [hub.corsair.dev/me](https://hub.corsair.dev/me), you also see each agent waiting for you as a card with **Approve** and **Not me**. The card shows the code your agent should be showing, such as `R5BS-NHUE`, so you can tell which agent it is.
-
-**With the code**
-
-If your agent asks, read it the 6-digit code from the email. The agent sends it to `/verify` and the account becomes yours under the address the email went to.
-
-A code lasts 48 hours and allows 5 tries. It only works for an address that has no Corsair account yet. If you already have one, the email has no code: you approve from the email or your `/me` page, and a `/verify` call gets `approval_required`.
-
-If you don't know the agent, open the link and choose **Not me**, or ignore the email. **Not me** closes the agent's link at once, and an unclaimed account stops working after 7 days anyway.
+- Corsair emails you "*Agent name* set up Corsair for you", with a **Claim your account** button, the note the agent wrote and a 6-digit code. Sign in as the address the email went to, or read the code to your agent, which sends it to `/verify`. A code lasts 48 hours and allows 5 tries.
+- If you already have a Corsair account, no account is made and the email has no code. It says "*Agent name* wants to connect to your Corsair account". Choose **Approve** and the agent gets a link at `/agent` on your handle, or another path if `/agent` is taken, with the key it already holds. A `/verify` call gets `approval_required`.
+- Signed in at [hub.corsair.dev/me](https://hub.corsair.dev/me), you also see each agent waiting for you as a card with **Approve** and **Not me**. The card shows the code your agent should be showing, such as `R5BS-NHUE`, so you can tell which agent it is.
 
 ## For agent builders
 
@@ -983,16 +986,15 @@ curl -X POST \
   https://hub.corsair.dev/api/lug/agent-signup \
   -H 'content-type: application/json' \
   -d '{
-    "human_email": "person@example.com",
     "note_to_human": "I set up Corsair to use your apps.",
     "agent_name": "Research Assistant",
     "harness": "claude-code"
   }'
 ```
 
-Every field is optional. `harness` names the client the agent runs in, such as `claude-code`, `codex` or `cursor`. Without `human_email`, nobody gets an email. Give your person `claim_url` instead, or send the email later with `/resend`.
+Every field is optional. `harness` names the client the agent runs in, such as `claude-code`, `codex` or `cursor`. Give your person the `claim_url` from the response. Leave out `human_email` while [claim emails](https://docs.corsair.dev/cloud/agent-signup.md#claim-emails) are off.
 
-Your person reads `agent_name` in the email subject: "Research Assistant set up Corsair for you". Use your agent's own name or its client's. Without one, or with "Lug" or "Corsair", Corsair uses the client named in `harness` (`codex` becomes "Codex").
+The claim page shows your person `agent_name` and `note_to_human`. Use your agent's own name or its client's. Without one, or with "Lug" or "Corsair", Corsair uses the client named in `harness` (`codex` becomes "Codex").
 
 The response is `201`:
 
@@ -1003,8 +1005,8 @@ The response is `201`:
   "api_key": "mcpk_...",
   "claim_url": "https://hub.corsair.dev/claim/lugc_...",
   "user_code": "R5BS-NHUE",
-  "human_email": "person@example.com",
-  "email_sent": true,
+  "human_email": null,
+  "email_sent": false,
   "restrictions": {
     "can_connect_apps": false,
     "metered_apps": false,
@@ -1023,7 +1025,7 @@ The response is `201`:
 }
 ```
 
-If `human_email` already has a Corsair account, the response is `202` with `"status": "approval_pending"`, and `mcp_url`, `handle` and `setup` are `null`. No account is made. Store `api_key` anyway: it starts working once your person approves you, on a link on their account. Until then, `GET /status` returns `approval_pending`, and it returns your `mcp_url` once they approve.
+With claim emails on, if `human_email` already has a Corsair account, the response is `202` with `"status": "approval_pending"`, and `mcp_url`, `handle` and `setup` are `null`. No account is made. Store `api_key` anyway: it starts working once your person approves you, on a link on their account. Until then, `GET /status` returns `approval_pending`, and it returns your `mcp_url` once they approve.
 
 Store `api_key` right away in `~/.config/corsair/key` with mode 600: not in `/tmp` or the project directory. The client commands below read it from that file. Corsair shows it once and keeps only a hash. `message` tells the agent what to do next, and `user_code` is the code your person sees on their `/me` card.
 
@@ -1136,12 +1138,12 @@ The agent gets the same tools as any [Corsair MCP](https://docs.corsair.dev/clou
 
 Each of these takes the key as `Authorization: Bearer <api_key>`.
 
-| Call                                | Body                              | What it does                                                                                                                                                                                |
-| ----------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/lug/agent-signup/status`  |                                   | Claim status (`unclaimed`, `approval_pending`, `claimed`), the current `mcp_url`, restrictions and the next step                                                                            |
-| `POST /api/lug/agent-signup/verify` | `{"verification_code": "123456"}` | Claims the account with the code your person read you                                                                                                                                       |
-| `POST /api/lug/agent-signup/resend` | `{"human_email": "..."}`          | Sends the claim email, or sends it again. One every 5 minutes. To name someone else within a day of an email, revoke and sign up again. While waiting for approval, only to the same person |
-| `POST /api/lug/agent-signup/revoke` |                                   | Gives the account up. An unclaimed account turns off; for a claimed one, only the agent's link closes                                                                                       |
+| Call                                | Body                              | What it does                                                                                                                                                                                                                                               |
+| ----------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/lug/agent-signup/status`  |                                   | Claim status (`unclaimed`, `approval_pending`, `claimed`), the current `mcp_url`, restrictions and the next step                                                                                                                                           |
+| `POST /api/lug/agent-signup/verify` | `{"verification_code": "123456"}` | Claims the account with the code your person read you                                                                                                                                                                                                      |
+| `POST /api/lug/agent-signup/resend` | `{"human_email": "..."}`          | Sends the [claim email](https://docs.corsair.dev/cloud/agent-signup.md#claim-emails), or sends it again. One every 5 minutes. To name someone else within a day of an email, revoke and sign up again. While waiting for approval, only to the same person |
+| `POST /api/lug/agent-signup/revoke` |                                   | Gives the account up. An unclaimed account turns off; for a claimed one, only the agent's link closes                                                                                                                                                      |
 
 All paths are on `https://hub.corsair.dev`. Call `/status` after a claim. If your person already had a handle, `mcp_url` now points at it and the old address stops working, so update your client as described in [Connect to the MCP server](https://docs.corsair.dev/cloud/agent-signup.md#connect-to-the-mcp-server).
 
@@ -1149,7 +1151,7 @@ All paths are on `https://hub.corsair.dev`. Call `/status` after a claim. If you
 
 Corsair also supports [auth.md](https://github.com/workos/auth.md), for clients that sign agents up through OAuth. The authorization server metadata at `https://hub.corsair.dev/.well-known/oauth-authorization-server/mcp-auth` carries an `agent_auth` block with:
 
-- anonymous and `service_auth` registration at `/api/lug/agent/identity`, with the person's email as `login_hint`
+- anonymous registration at `/api/lug/agent/identity`, and `service_auth` with the person's email as `login_hint`, which gets `claim_emails_off` while [claim emails](https://docs.corsair.dev/cloud/agent-signup.md#claim-emails) are off
 - a claim flow at `/api/lug/agent/identity/claim`, where your person signs in and approves a `user_code`
 - One-hour access tokens from a `jwt-bearer` exchange at `/api/mcp-auth/token`
 - token revocation at `/api/mcp-auth/revoke`, following RFC 7009
@@ -1159,7 +1161,7 @@ Both ways in make the same kind of account. The full request sequence is in [aut
 ### Limits
 
 - 3 signups per IP address an hour and 10 a day, and 6 an hour and 20 a day per network (an IPv4 /24 or IPv6 /48).
-- 3 claim emails to one address a day, 10 to one company's domain a day, and one resend every 5 minutes. Gmail, Outlook and other personal providers have only the per-address limit.
+- With [claim emails](https://docs.corsair.dev/cloud/agent-signup.md#claim-emails) on: 3 to one address a day, 10 to one company's domain a day, and one resend every 5 minutes. Gmail, Outlook and other personal providers have only the per-address limit.
 - One account can email one new person a day.
 - Signups pause for everyone when too many arrive at once.
 - An unclaimed account stops working after 7 days. A claimed one has no expiry.
@@ -1170,18 +1172,19 @@ Don't sign up again to get around a limit or an error. Use the account you alrea
 
 Errors are JSON with `error`, `error_description` and `agent_support`, which says where to get help.
 
-| `error`                              | Status    | Meaning                                                                                                                                                                                |
-| ------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rate_limited`                       | 429       | Too many signups from this IP or network, too many emails to this person or company today, or this account already emailed someone else today. `retry_after` gives the seconds to wait |
-| `agent_signup_paused`                | 503       | Too many signups arrived at once. Try again later, or send your person to [hub.corsair.dev/me](https://hub.corsair.dev/me)                                                             |
-| `agent_signup_disabled`              | 503       | Agent signup is turned off                                                                                                                                                             |
-| `invalid_key`                        | 401       | The Bearer key is missing or wrong, or the account was declined or given up                                                                                                            |
-| `invalid_email`                      | 422       | `human_email` isn't an address Corsair accepts, such as a disposable one                                                                                                               |
-| `email_failed`                       | 502       | `/resend` or a claim couldn't send the email to that address. Check `human_email`, then try again. A signup whose email fails still succeeds, with `"email_sent": false`               |
-| `invalid_code`                       | 401       | The code is wrong. `attempts_left` says how many tries remain                                                                                                                          |
-| `code_expired` / `too_many_attempts` | 410 / 429 | Call `/resend` for a new code                                                                                                                                                          |
-| `approval_required`                  | 409       | The address already has a Corsair account. Your person approves from the email; check `GET /status`                                                                                    |
-| `approval_pending`                   | 409       | You asked to resend to someone else while waiting for approval. Revoke and sign up again to name someone new                                                                           |
+| `error`                              | Status    | Meaning                                                                                                                                                                                                                                          |
+| ------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rate_limited`                       | 429       | Too many signups from this IP or network, too many emails to this person or company today, or this account already emailed someone else today. `retry_after` gives the seconds to wait                                                           |
+| `agent_signup_paused`                | 503       | Too many signups arrived at once. Try again later, or send your person to [hub.corsair.dev/me](https://hub.corsair.dev/me)                                                                                                                       |
+| `agent_signup_disabled`              | 503       | Agent signup is turned off                                                                                                                                                                                                                       |
+| `invalid_key`                        | 401       | The Bearer key is missing or wrong, or the account was declined or given up                                                                                                                                                                      |
+| `claim_emails_off`                   | 422       | Corsair isn't sending claim emails for now, and the call named an address. After `/resend`, keep the account you have and give your person its `claim_url`. If the signup itself was refused, no account was made: sign up without `human_email` |
+| `invalid_email`                      | 422       | `human_email` isn't an address Corsair accepts, such as a disposable one                                                                                                                                                                         |
+| `email_failed`                       | 502       | `/resend` or a claim couldn't send the email to that address. Check `human_email`, then try again. A signup whose email fails still succeeds, with `"email_sent": false`                                                                         |
+| `invalid_code`                       | 401       | The code is wrong. `attempts_left` says how many tries remain                                                                                                                                                                                    |
+| `code_expired` / `too_many_attempts` | 410 / 429 | Call `/resend` for a new code                                                                                                                                                                                                                    |
+| `approval_required`                  | 409       | The address already has a Corsair account. Your person approves from the email; check `GET /status`                                                                                                                                              |
+| `approval_pending`                   | 409       | You asked to resend to someone else while waiting for approval. Revoke and sign up again to name someone new                                                                                                                                     |
 
 ## Removing an agent
 
@@ -1550,7 +1553,7 @@ github({
 | `strict`   | allow | require_approval | deny             |
 | `readonly` | allow | deny             | deny             |
 
-`cautious` is the right default for agent workloads. Reads and writes flow, destructive calls block on a human. A `require_approval` call writes a pending row and waits, so you can approve from your own UI. Details in [Permissions](https://docs.corsair.dev/concepts/permissions.md).
+Most plugins have no mode until you set one, so every call runs. We recommend `cautious` for agent workloads: reads and writes flow, destructive calls block on a human. A `require_approval` call writes a pending row and waits, so you can approve from your own UI. Details in [Permissions](https://docs.corsair.dev/concepts/permissions.md).
 
 > [!WARNING]
 >
@@ -2192,8 +2195,8 @@ const link = await corsair.manage.mcp.links.mint(
 ```
 
 Paste `url` into any MCP client as a custom connector. The id in the URL is the
-credential, so treat the whole URL as a secret. `mode` defaults to `cautious`;
-the other modes are `open`, `strict` and `readonly`. `api_key` appears only in
+credential, so treat the whole URL as a secret. `mode` defaults to `cautious`,
+so a destructive call waits for approval; the other modes are `open`, `strict` and `readonly`. `api_key` appears only in
 this response, and when the link is rotated or its key regenerated: Corsair
 keeps a hash. Your project's short URL for the link, when it has one, takes the
 key as a bearer token.
@@ -9712,7 +9715,7 @@ Source: https://docs.corsair.dev/concepts/permissions.md
 
 When an AI agent calls Corsair, you need guardrails. Permissions let you set a policy per integration. Reads go through, writes may need sign-off, destructive actions can be blocked entirely.
 
-With Corsair Hub, permission approvals are handled automatically. If you're building the review UI yourself, see [Handling permission approvals](https://docs.corsair.dev/concepts/permissions.md#handling-permission-approvals).
+With Corsair Hub, the page where a person approves is hosted for you. If you're building the review UI yourself, see [Handling permission approvals](https://docs.corsair.dev/concepts/permissions.md#handling-permission-approvals).
 
 ```ts corsair.ts highlight={14-20}
 import { createCorsair } from "corsair";
@@ -9864,7 +9867,7 @@ psql $env:DATABASE_URL -f permissions.sql
 
 ## Permission modes
 
-Set a default mode per plugin with `permissions.mode`. Each mode maps risk levels to policies:
+Set a mode per plugin with `permissions.mode`. Without one, every call runs and nothing waits for approval, except in the few plugins whose page says they use `cautious` by default. Each mode maps risk levels to policies:
 
 | Mode       | Read  | Write            | Destructive      |
 | ---------- | ----- | ---------------- | ---------------- |
@@ -9873,7 +9876,7 @@ Set a default mode per plugin with `permissions.mode`. Each mode maps risk level
 | `strict`   | allow | require_approval | deny             |
 | `readonly` | allow | deny             | deny             |
 
-`cautious` is a good default for agent workloads. Agents can read and write freely, but destructive actions need a human in the loop.
+We recommend `cautious` for agent workloads. Agents can read and write freely, but destructive actions need a human in the loop.
 
 ```ts corsair.ts
 github({
@@ -11989,6 +11992,8 @@ Incoming webhook
 ```
 
 Every plugin shares the same endpoint. You never write routing logic.
+
+Pass the body as the text you received, whatever its format. Corsair parses JSON, and decodes a form (`application/x-www-form-urlencoded`, as Twilio and Mailchimp send) into an object: `data[email]=a@b.c` becomes `{ data: { email: "a@b.c" } }`. The exact text still reaches the signature check. A body that is neither goes to the plugins as text, and `plugin` is `null` when none of them takes it.
 
 `processWebhook` returns `plugin` and `action` for the webhook that matched (`plugin` is `null` when none did), and a `response` to send back:
 

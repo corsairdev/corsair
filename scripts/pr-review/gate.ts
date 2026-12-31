@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+
 export const IGNORED_PACKAGES = [
 	'corsair',
 	'cli',
@@ -112,6 +114,35 @@ export function touchedPlugins(changedFiles: string[]): string[] {
 			changedFiles.map(pluginOf).filter((p): p is string => p !== null),
 		),
 	].sort();
+}
+
+/**
+ * Every test file these plugins have in a commit that git already holds. Git
+ * answers in full. GitHub's API cuts one listing of the whole repository off
+ * (at packages/orb when this was written), so plugins later in the alphabet
+ * looked as if they had no tests.
+ */
+export function listTestFiles(
+	commit: string,
+	plugins: string[],
+	cwd?: string,
+): string[] {
+	if (plugins.length === 0) return [];
+	return execFileSync(
+		'git',
+		[
+			'ls-tree',
+			'-r',
+			'-z',
+			'--name-only',
+			commit,
+			'--',
+			...plugins.map((p) => `packages/${p}/`),
+		],
+		{ cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+	)
+		.split('\0')
+		.filter((f) => f.endsWith('.test.ts'));
 }
 
 /** Counts *.test.ts paths (e.g. from a git tree) per plugin. */

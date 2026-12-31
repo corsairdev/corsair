@@ -10,6 +10,7 @@ import {
 	idFromHref,
 	mayHaveLanded,
 	multistatus,
+	notTaken,
 	segment,
 } from './dav';
 import type { File } from './ics';
@@ -154,11 +155,17 @@ export async function changeCalendar(key: string, id: string, look: Look) {
 	};
 	// PROPPATCH answers 207 even when it refused every property.
 	const [item] = multistatus(request, await dav(key, request));
-	if (!item?.props.children.length)
+	if (item?.props.children.length) return;
+	if (!item?.refused)
 		throw new ICloudCalendarError(
-			'iCloud did not change the calendar. It may be read-only for you.',
-			'refused',
+			'iCloud did not say whether it changed the calendar. Read it before you try again.',
+			'bad_reply',
 		);
+	notTaken();
+	throw new ICloudCalendarError(
+		'iCloud did not change the calendar. It may be read-only for you.',
+		'refused',
+	);
 }
 
 export type StoredEvent = {
@@ -312,7 +319,7 @@ export async function deleteItem(
 	)
 		throw new ICloudCalendarError(
 			'iCloud deleted only a part of it. Look at what is left before you try again.',
-			'refused',
+			'partly_deleted',
 		);
 }
 

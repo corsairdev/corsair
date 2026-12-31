@@ -1,0 +1,382 @@
+---
+title: "AgentMail API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "AgentMail API reference for Webhooks: 8 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send events (such as message.received) to a web address. The answer holds the signing secret.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.webhooks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `url` | `string` | Yes | URL of webhook endpoint. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.security.completed \| message.security.review \| message.security.override \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| message.opened \| domain.verified \| audit_log.created \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| calendar.event.responded \| calendar.event.starting \| calendar.event.ending)[]` | Yes | Full list of event types this webhook should receive. Required: omitting it or sending an empty array returns a `400`, and there is no "all events" default. Send every type you want in this array (not incremental). See [Webhooks overview](https://docs.agentmail.to/webhooks-overview) for spam, blocked, and unauthenticated events and required permissions. |
+| `client_id` | `string` | No | Client ID of webhook. |
+| `description` | `string` | No | Description of the webhook, up to 256 characters. |
+| `headers` | `object` | No | Custom HTTP headers to include with every delivery to this webhook. Header values are write-only: AgentMail never returns them from webhook read endpoints. The map must contain at least one entry when provided, and every name and value must be a valid HTTP header. |
+| `inbox_ids` | `string[]` | No | Inboxes for which to send events. A webhook can list at most 10 inboxes and pods combined; more returns `403` with `limit_exceeded`. |
+| `pod_ids` | `string[]` | No | Pods for which to send events. A webhook can list at most 10 pods and inboxes combined; more returns `403` with `limit_exceeded`. The webhook receives an event that matches any listed pod or inbox, so a listed pod already covers every inbox in it. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | ID of webhook. |
+| `description` | `string \| null` | No | Description of the webhook, up to 256 characters. |
+| `url` | `string \| null` | No | URL of webhook endpoint. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.security.completed \| message.security.review \| message.security.override \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| message.opened \| domain.verified \| audit_log.created \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| calendar.event.responded \| calendar.event.starting \| calendar.event.ending \| string \| null)[] \| null` | No | Event types for which to send events. |
+| `pod_ids` | `(string \| null)[] \| null` | No | Pods for which to send events. |
+| `inbox_ids` | `(string \| null)[] \| null` | No | Inboxes for which to send events. |
+| `pod_id` | `string \| null` | No | ID of the pod the webhook belongs to: the pod it was created in, or the pod of the inbox it belongs to. Absent for an organization webhook and on some inbox webhooks. This is not the list of pods it receives events for; see `pod_ids`. |
+| `inbox_id` | `string \| null` | No | ID of the inbox the webhook belongs to, if it was created for an inbox. This is not the list of inboxes it receives events for; see `inbox_ids`. |
+| `enabled` | `boolean \| null` | No | Whether the webhook is enabled. It becomes false when you disable it, and also when deliveries to the URL have failed for 5 days, in which case AgentMail sends no notification. Re-enable it with update and `enabled` set to true. |
+| `updated_at` | `string \| null` | No | Time at which webhook was last updated. |
+| `created_at` | `string \| null` | No | Time at which webhook was created. |
+| `client_id` | `string \| null` | No | Client ID of webhook. |
+| `secret` | `string \| null` | No | Secret for webhook signature verification. |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.webhooks.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `webhook_id` | `string` | Yes | ID of webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook with its signing secret.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.webhooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `webhook_id` | `string` | Yes | ID of webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | ID of webhook. |
+| `description` | `string \| null` | No | Description of the webhook, up to 256 characters. |
+| `url` | `string \| null` | No | URL of webhook endpoint. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.security.completed \| message.security.review \| message.security.override \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| message.opened \| domain.verified \| audit_log.created \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| calendar.event.responded \| calendar.event.starting \| calendar.event.ending \| string \| null)[] \| null` | No | Event types for which to send events. |
+| `pod_ids` | `(string \| null)[] \| null` | No | Pods for which to send events. |
+| `inbox_ids` | `(string \| null)[] \| null` | No | Inboxes for which to send events. |
+| `pod_id` | `string \| null` | No | ID of the pod the webhook belongs to: the pod it was created in, or the pod of the inbox it belongs to. Absent for an organization webhook and on some inbox webhooks. This is not the list of pods it receives events for; see `pod_ids`. |
+| `inbox_id` | `string \| null` | No | ID of the inbox the webhook belongs to, if it was created for an inbox. This is not the list of inboxes it receives events for; see `inbox_ids`. |
+| `enabled` | `boolean \| null` | No | Whether the webhook is enabled. It becomes false when you disable it, and also when deliveries to the URL have failed for 5 days, in which case AgentMail sends no notification. Re-enable it with update and `enabled` set to true. |
+| `updated_at` | `string \| null` | No | Time at which webhook was last updated. |
+| `created_at` | `string \| null` | No | Time at which webhook was created. |
+| `client_id` | `string \| null` | No | Client ID of webhook. |
+| `secret` | `string \| null` | No | Secret for webhook signature verification. |
+
+
+
+---
+
+## getHeaders
+
+`webhooks.getHeaders`
+
+Get the extra headers a webhook sends, without the secret values.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.webhooks.getHeaders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `webhook_id` | `string` | Yes | ID of webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `header_names` | `(string \| null)[] \| null` | No | Names of the custom delivery headers configured for this webhook. Header values are never returned. |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `ascending` | `boolean` | No | Sort in ascending temporal order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `webhooks` | `object[] \| null` | No | Ordered by `created_at` descending. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+(
+  {
+    webhook_id?: string | null,
+    description?: string | null,
+    url?: string | null,
+    event_types?: (message.received | message.received.spam | message.received.blocked | message.received.unauthenticated | message.security.completed | message.security.review | message.security.override | message.sent | message.delivered | message.bounced | message.complained | message.rejected | message.opened | domain.verified | audit_log.created | calendar.event.created | calendar.event.updated | calendar.event.deleted | calendar.event.responded | calendar.event.starting | calendar.event.ending | string | null)[] | null,
+    pod_ids?: (string | null)[] | null,
+    inbox_ids?: (string | null)[] | null,
+    pod_id?: string | null,
+    inbox_id?: string | null,
+    enabled?: boolean | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    client_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSecret
+
+`webhooks.rotateSecret`
+
+Replace a webhook's signing secret and return the new one. The old one also signs for grace_period_seconds (24 hours unless you say otherwise), so the receiver has time to switch.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.webhooks.rotateSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `webhook_id` | `string` | Yes | ID of webhook. |
+| `idempotency_key` | `string` | No | A retry with the same key returns the first attempt's secret instead of rotating again. |
+| `grace_period_seconds` | `number` | No | How long the previous secret also signs deliveries, in seconds, from `0` to `604800` (7 days). Defaults to `86400` (24 hours). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | ID of webhook. |
+| `description` | `string \| null` | No | Description of the webhook, up to 256 characters. |
+| `url` | `string \| null` | No | URL of webhook endpoint. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.security.completed \| message.security.review \| message.security.override \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| message.opened \| domain.verified \| audit_log.created \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| calendar.event.responded \| calendar.event.starting \| calendar.event.ending \| string \| null)[] \| null` | No | Event types for which to send events. |
+| `pod_ids` | `(string \| null)[] \| null` | No | Pods for which to send events. |
+| `inbox_ids` | `(string \| null)[] \| null` | No | Inboxes for which to send events. |
+| `pod_id` | `string \| null` | No | ID of the pod the webhook belongs to: the pod it was created in, or the pod of the inbox it belongs to. Absent for an organization webhook and on some inbox webhooks. This is not the list of pods it receives events for; see `pod_ids`. |
+| `inbox_id` | `string \| null` | No | ID of the inbox the webhook belongs to, if it was created for an inbox. This is not the list of inboxes it receives events for; see `inbox_ids`. |
+| `enabled` | `boolean \| null` | No | Whether the webhook is enabled. It becomes false when you disable it, and also when deliveries to the URL have failed for 5 days, in which case AgentMail sends no notification. Re-enable it with update and `enabled` set to true. |
+| `updated_at` | `string \| null` | No | Time at which webhook was last updated. |
+| `created_at` | `string \| null` | No | Time at which webhook was created. |
+| `client_id` | `string \| null` | No | Client ID of webhook. |
+| `secret` | `string \| null` | No | Secret for webhook signature verification. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook: its address, events, inboxes, or switch it on or off.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.webhooks.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `webhook_id` | `string` | Yes | ID of webhook. |
+| `url` | `string` | No | New URL to deliver events to. The webhook keeps its ID and signing secret. |
+| `description` | `string \| null` | No | New description of the webhook. Send `null` to remove it. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.security.completed \| message.security.review \| message.security.override \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| message.opened \| domain.verified \| audit_log.created \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| calendar.event.responded \| calendar.event.starting \| calendar.event.ending)[]` | No | When you send a non-empty list, it replaces the webhook's subscribed event types in full (the same "set the list" behavior as create). It is not a merge or diff: include every event type you want after the update. Sending a one-element array means the webhook will only receive that one type afterward. Omit this field to leave event types unchanged. An empty array is rejected with a `400`: a webhook always has at least one event type. |
+| `enabled` | `boolean` | No | Set to true to re-enable a webhook that was disabled after repeated failed deliveries, or false to disable it. AgentMail does not notify you when a webhook is disabled automatically; check this field when you get or list webhooks. Events that occurred while the webhook was disabled are not redelivered. |
+| `add_inbox_ids` | `string[]` | No | Inbox IDs to subscribe to the webhook. This only adds to what the webhook receives: on a webhook that covers its whole pod, it changes nothing. To receive only specific inboxes, create a webhook with `inbox_ids` instead. The webhook can list at most 10 inboxes and pods combined after the update. |
+| `remove_inbox_ids` | `string[]` | No | Inbox IDs to unsubscribe from the webhook. |
+| `add_pod_ids` | `string[]` | No | Pod IDs to subscribe to the webhook. The webhook can list at most 10 pods and inboxes combined after the update. |
+| `remove_pod_ids` | `string[]` | No | Pod IDs to unsubscribe from the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | ID of webhook. |
+| `description` | `string \| null` | No | Description of the webhook, up to 256 characters. |
+| `url` | `string \| null` | No | URL of webhook endpoint. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.security.completed \| message.security.review \| message.security.override \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| message.opened \| domain.verified \| audit_log.created \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| calendar.event.responded \| calendar.event.starting \| calendar.event.ending \| string \| null)[] \| null` | No | Event types for which to send events. |
+| `pod_ids` | `(string \| null)[] \| null` | No | Pods for which to send events. |
+| `inbox_ids` | `(string \| null)[] \| null` | No | Inboxes for which to send events. |
+| `pod_id` | `string \| null` | No | ID of the pod the webhook belongs to: the pod it was created in, or the pod of the inbox it belongs to. Absent for an organization webhook and on some inbox webhooks. This is not the list of pods it receives events for; see `pod_ids`. |
+| `inbox_id` | `string \| null` | No | ID of the inbox the webhook belongs to, if it was created for an inbox. This is not the list of inboxes it receives events for; see `inbox_ids`. |
+| `enabled` | `boolean \| null` | No | Whether the webhook is enabled. It becomes false when you disable it, and also when deliveries to the URL have failed for 5 days, in which case AgentMail sends no notification. Re-enable it with update and `enabled` set to true. |
+| `updated_at` | `string \| null` | No | Time at which webhook was last updated. |
+| `created_at` | `string \| null` | No | Time at which webhook was created. |
+| `client_id` | `string \| null` | No | Client ID of webhook. |
+| `secret` | `string \| null` | No | Secret for webhook signature verification. |
+
+
+
+---
+
+## updateHeaders
+
+`webhooks.updateHeaders`
+
+Change the extra headers a webhook sends.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.webhooks.updateHeaders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `webhook_id` | `string` | Yes | ID of webhook. |
+| `headers` | `object` | No | Custom HTTP headers to include with every delivery to this webhook. Header values are write-only: AgentMail never returns them from webhook read endpoints. The map must contain at least one entry when provided, and every name and value must be a valid HTTP header. |
+| `remove_headers` | `string[]` | No | Names of custom delivery headers to remove. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+

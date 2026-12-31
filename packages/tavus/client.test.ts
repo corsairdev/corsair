@@ -1183,6 +1183,7 @@ test.each([
 	['api_key=abcdefghijk', 'api_key=[hidden]'],
 	['token=abc1 and more', 'token=[hidden] and more'],
 	['password: hunter', 'password: [hidden]'],
+	["password: 'pa'ss and", 'password: [hidden] and'],
 	[
 		'{"client_secret":"two words","code":401}',
 		'{"client_secret":[hidden],"code":401}',
@@ -1191,6 +1192,11 @@ test.each([
 	['Incorrect API key provided: abc', 'Incorrect API key provided: [hidden]'],
 	['Authorization: Basic c2Ft', 'Authorization: [hidden]'],
 	['Set-Cookie: a=b; c=d', 'Set-Cookie: [hidden]'],
+	[String.raw`{\"cookie\":\"a=b\"}`, String.raw`{\"cookie\":[hidden]`],
+	[
+		String.raw`{\\\"cookie\\\":\\\"a=b\\\"}`,
+		String.raw`{\\\"cookie\\\":[hidden]`,
+	],
 	['postgres://sam:pw@db.example.org/x', 'postgres://db.example.org/[hidden]'],
 	['No access for sam.lee@example.org.', 'No access for [hidden].'],
 	['Key live_abcdef0123456789xyz is wrong', 'Key [hidden] is wrong'],
@@ -1200,11 +1206,42 @@ test.each([
 		'Error retrieving tool list. Http status code: 424',
 		'Error retrieving tool list. Http status code: 424',
 	],
+	[
+		String.raw`{\"authorization\":\"Bearer abc\",\"code\":401}`,
+		String.raw`{\"authorization\":[hidden],\"code\":401}`,
+	],
 ])('shows %s of a failed check as %s', async (said, shown) => {
-	replies = [json({ ok: false, error: { http_status: 401, message: said } })];
-	expect(
-		await send(options, 'connectors.check', { connector_id: 'c8-1' }),
-	).toMatchObject({ error: { message: shown } });
+	expect(await hide(said)).toBe(shown);
+});
+
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+async function hide(message: string) {
+	replies = [json({ ok: false, error: { http_status: 401, message } })];
+	const reply = await send(options, 'connectors.check', {
+		connector_id: 'c8-1',
+	});
+	return String(Object(reply).error.message);
+}
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	test.each([
+		'open sesame',
+		'prefix,SecretTail9',
+		'a"SECRETTAIL',
+		"a'SECRETTAIL",
+		'ends\\',
+		'',
+		'[hidden]',
+	])('hides all of the password %j and nothing else', async (password) => {
+		const [start, end] = ['{"user":"bob","password":', ',"id":1}'];
+		const shown = await hide(
+			inside(`${start}${JSON.stringify(password)}${end}`, times),
+		);
+		expect(shown).toBe(`${inside(start, times)}[hidden]${inside(end, times)}`);
+		expect(await hide(shown)).toBe(shown);
+	});
 });
 
 test('keeps app_message of a tool that has it beside an address', async () => {

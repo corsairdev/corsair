@@ -1,5 +1,5 @@
 import { ReadingSection } from '@/components/site/reading/reading-frame';
-import { CONNECT_FACTS_CHECKED, connectFacts } from '@/lib/connect-facts';
+import { connectFacts, connectFactsChecked } from '@/lib/connect-facts';
 
 /** Plan, account, limits and the usual mistake, each with the page that says so. */
 export function IntegrationFactsSection({
@@ -44,7 +44,9 @@ export function IntegrationFactsSection({
 					))}
 				</tbody>
 			</table>
-			<p className="reading-note mt-3">Checked on {CONNECT_FACTS_CHECKED}.</p>
+			<p className="reading-note mt-3">
+				Checked on {connectFactsChecked(integrationId)}.
+			</p>
 		</ReadingSection>
 	);
 }

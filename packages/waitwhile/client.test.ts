@@ -324,7 +324,10 @@ it('hides the same values in the log of changes', async () => {
 					},
 					{ name: 'state', op: 'update', new: 'SERVING', old: 'WAITING' },
 				],
-				info: [{ name: 'record', value: '{"publicId":"Kk1Bui"}' }],
+				info: [
+					{ name: 'record', value: '{"publicId":"Kk1Bui"}' },
+					{ name: 'record', value: String.raw`{\"key\":\"private\"}` },
+				],
 			},
 		],
 	});
@@ -345,10 +348,23 @@ it('hides the same values in the log of changes', async () => {
 					},
 					{ name: 'state', op: 'update', new: 'SERVING', old: 'WAITING' },
 				],
-				info: [{ name: 'record', value: '[set]' }],
+				info: [
+					{ name: 'record', value: '[set]' },
+					{ name: 'record', value: '[set]' },
+				],
 			},
 		],
 	});
+});
+
+it('reads a long value in the log of changes quickly', async () => {
+	const reply = {
+		results: [{ info: [{ value: `"${'token'.repeat(40_000)}` }] }],
+	};
+	answer(reply);
+	const before = process.cpuUsage();
+	expect(await api.audits.list({})).toEqual(reply);
+	expect(process.cpuUsage(before).user).toBeLessThan(1_000_000);
 });
 
 // Each reply in the form its own page of the reference gives it.

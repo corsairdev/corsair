@@ -7,6 +7,7 @@
  */
 export const REDIRECTED_INTEGRATIONS: Readonly<Record<string, string>> = {
 	cloudflareapikey: 'cloudflare',
+	dictionary: 'merriamwebsterdict',
 };
 
 export function isRedirectedIntegration(id: string): boolean {

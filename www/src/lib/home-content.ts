@@ -34,9 +34,9 @@ export const CONNECT_APPS = [
 
 export const LINK_MODES = [
 	{ name: 'Read', note: 'reads only' },
-	{ name: 'Cautious', note: 'asks before deletes', isDefault: true },
-	{ name: 'Strict', note: 'asks before every change' },
-	{ name: 'Open', note: 'never asks' },
+	{ name: 'Cautious', note: 'asks before deletes' },
+	{ name: 'Strict', note: 'asks before every write, refuses deletes' },
+	{ name: 'Open', note: 'almost never asks', isDefault: true },
 ] as const;
 
 export const ROUTINE_EXAMPLE =

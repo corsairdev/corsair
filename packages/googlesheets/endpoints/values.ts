@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedSheetsRequest } from '../client';
+import { makeAuthenticatedSheetsRequest, valuesPath } from '../client';
 import type { GoogleSheetsEndpoints } from '../index';
 import type {
 	GoogleSheetsEndpointInputs,
@@ -13,11 +13,6 @@ import {
 // Whole ranges in one call. Each handler checks its input and Google's answer against the plugin's schemas. Sheets counts a request, not a row, against its
 // per-minute write quota, so 100 rows written here are one write where
 // sheets.updateRow takes 100.
-
-// A1 notation can hold a quoted tab name with spaces, #, ? or /, so the range
-// is encoded as one path segment.
-const at = (spreadsheetId: string, range: string, action = '') =>
-	`/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}${action}`;
 
 // With majorDimension COLUMNS each inner array is a column, so the rows are the longest one.
 const rowCount = (
@@ -35,7 +30,7 @@ export const get: GoogleSheetsEndpoints['valuesGet'] = async (
 	const input = GoogleSheetsEndpointInputSchemas.valuesGet.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['valuesGet']
-	>(at(input.spreadsheetId, input.range), ctx, {
+	>(valuesPath(input.spreadsheetId, input.range), ctx, {
 		method: 'GET',
 		query: {
 			majorDimension: input.majorDimension,
@@ -88,7 +83,7 @@ export const update: GoogleSheetsEndpoints['valuesUpdate'] = async (
 	const input = GoogleSheetsEndpointInputSchemas.valuesUpdate.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['valuesUpdate']
-	>(at(input.spreadsheetId, input.range), ctx, {
+	>(valuesPath(input.spreadsheetId, input.range), ctx, {
 		method: 'PUT',
 		query: {
 			valueInputOption: input.valueInputOption ?? 'USER_ENTERED',
@@ -120,7 +115,7 @@ export const append: GoogleSheetsEndpoints['valuesAppend'] = async (
 	const input = GoogleSheetsEndpointInputSchemas.valuesAppend.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['valuesAppend']
-	>(at(input.spreadsheetId, input.range, ':append'), ctx, {
+	>(valuesPath(input.spreadsheetId, input.range, ':append'), ctx, {
 		method: 'POST',
 		query: {
 			valueInputOption: input.valueInputOption ?? 'USER_ENTERED',
@@ -193,7 +188,7 @@ export const clear: GoogleSheetsEndpoints['valuesClear'] = async (
 	const input = GoogleSheetsEndpointInputSchemas.valuesClear.parse(rawInput);
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['valuesClear']
-	>(at(input.spreadsheetId, input.range, ':clear'), ctx, {
+	>(valuesPath(input.spreadsheetId, input.range, ':clear'), ctx, {
 		method: 'POST',
 		body: {},
 	});

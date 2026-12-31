@@ -1,0 +1,108 @@
+---
+title: "AgentMail API: Metrics"
+sidebarTitle: "Metrics"
+description: "AgentMail API reference for Metrics: 3 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## queryEvents
+
+`metrics.queryEvents`
+
+Count email events (sent, delivered, bounced, opened and so on) over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.metrics.queryEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `event_types` | `(message.received \| message.received.spam \| message.received.blocked \| message.received.unauthenticated \| message.sent \| message.delivered \| message.bounced \| message.complained \| message.rejected \| domain.verified)[]` | No | List of metric event types to query. |
+| `start` | `string` | No | Start timestamp for the query. |
+| `end` | `string` | No | End timestamp for the query. |
+| `period` | `number` | No | Size of each time bucket as a whole number of seconds, between 1 and 86400. |
+| `limit` | `number` | No | Limit on number of buckets to return. |
+| `descending` | `boolean` | No | Sort in descending order. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## queryRates
+
+`metrics.queryRates`
+
+Bounce and complaint rates over time. AgentMail suspends sending when they are too high.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.metrics.queryRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `rate_types` | `(bounce \| complaint)[]` | No | List of rate types to query. Omit to query both. |
+| `start` | `string` | No | Start timestamp for the query. |
+| `end` | `string` | No | End timestamp for the query. |
+| `period` | `number` | No | How often a point is sampled, as a whole number of seconds between 60 and 86400. Defaults to 3600 (one point per hour). |
+| `window` | `number` | No | How far back each point looks, as a whole number of seconds. Must be a whole multiple of `period`, at most 30 days (2592000). Defaults to 86400 (a rolling 24-hour rate). |
+| `limit` | `number` | No | Limit on number of buckets to return. |
+| `descending` | `boolean` | No | Sort in descending order. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## queryUsage
+
+`metrics.queryUsage`
+
+Storage, message, thread and inbox totals over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.metrics.queryUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `usage_types` | `(storage_bytes \| message_count \| thread_count \| inbox_count \| pod_count \| domain_count)[]` | No | List of usage metric types to query. Omit to query every type valid for the scope. |
+| `start` | `string` | No | Start timestamp for the query. |
+| `end` | `string` | No | End timestamp for the query. |
+| `period` | `number` | No | Size of each time bucket as a whole number of seconds, between 1 and 86400. |
+| `limit` | `number` | No | Limit on number of buckets to return. |
+| `descending` | `boolean` | No | Sort in descending order. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

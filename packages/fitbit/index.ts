@@ -59,6 +59,7 @@ export const FITBIT_DEFAULT_SCOPES = [
 	'logged_symptoms.writeonly',
 	'mindfulness.readonly',
 	'mindfulness.writeonly',
+	'nutrition.readonly',
 	'nutrition.writeonly',
 	'profile.readonly',
 	'profile.writeonly',

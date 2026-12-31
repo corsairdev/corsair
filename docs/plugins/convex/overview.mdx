@@ -1,36 +1,32 @@
 ---
 title: "Convex plugin"
 sidebarTitle: "Overview"
-description: "Reactive backend platform. Manage projects, deployments and deploy keys, delete custom domains, read token details and the available deployment classes and regions, and run query batches, read query timestamps and list log streams on a deployment."
+description: "Reactive backend platform. Run an app's queries, mutations and actions, manage projects, deployments, environment variables, deploy keys, custom domains and team access, import data, take and restore backups, and set log streams and usage limits (99 operations)."
 ---
 
 Use **Convex** through Corsair: one client, typed API calls, local DB sync.
 
-Convex is a reactive backend platform for TypeScript apps. This plugin wraps the
-Convex Management API (https://api.convex.dev/v1) for teams, projects,
-deployments, deploy keys, and custom domains, plus the deployment-scoped REST
-API for executing query batches, reading query timestamps, and listing log
-streams.
+Three ways to connect:
 
-Authentication follows the Convex authorization model:
-- Management API operations authenticate with `Authorization: Bearer <token>`
-  using a Convex personal/team access token. An `api_key` or `oauth_2`
-  connection must therefore store an access token — deploy keys are not
-  accepted as bearer credentials by the Management API.
-- Deployment-scoped operations require a deployment admin deploy key and
-  authenticate with `Authorization: Convex <key>`. Supply one per call via the
-  `deployKey` input, or store it on the connection as `deploy_key`; the plugin
-  credential (an access token) is not a valid deploy key. The deployment name
-  (subdomain) is resolved from the connection or the `subdomain` option.
-  Connections that only store a deploy key can use deployment-scoped
-  operations, while Management operations require the access token.
+- **`managed`**: people sign in with Convex through Corsair Hub and pick a team. There is no app to register.
+- **`oauth_2`**: the same sign-in with your own app from Convex's Team Settings &gt; OAuth Applications. With Hub, set its redirect URL to `https://auth.corsair.dev/oauth/callback`.
+- **`api_key`** (the default): a team or personal access token.
 
-Use Corsair permissions for destructive actions such as deleting projects,
-deployments, or custom domains.
+A sign-in can do what the person can do in the team they picked, in every project of that team, including deleting projects and deployments. Convex offers no smaller permissions for a team, so use Corsair permissions for the destructive operations. The token doesn't expire, and Convex offers no call that ends it. After a disconnect, the person can remove the access in Convex under Team Settings &gt; Applications &gt; Authorized Applications. That also ends the deploy keys made through the sign-in, which Convex lists nowhere.
+
+Some operations need a personal access token, because Convex refuses a sign-in there: `team.*` (except the audit log), `customRoles.*`, `accessTokens.*` and `platform.listDeploymentClasses`. Their descriptions say so, and which ones need a paid Convex plan.
+
+Most Management API operations want the team ID: `platform.getTokenDetails` returns it as `teamId` for a sign-in and for a team access token. With a personal token, take it from the team's settings in the Convex dashboard.
+
+Calls that go to a deployment itself (`functions`, `deployment`, `environmentVariables`, `usageLimits`, `integrations`, `imports`, `backups` and `data`) take its name in `subdomain` and use the connection's own token. The Management API calls about a deployment take the same name in `deployment_name`. `deployments.list` gives the names. To use a deploy key instead, pass it as `deployKey` or, with `api_key` and `oauth_2`, store it on the connection as `deploy_key`.
+
+`functions.*` runs the app's own functions by name, for example `messages:list`. `mutation`, `action` and `run` are `destructive`, because what they do is up to the app. A function that fails comes back as `status: "error"` with `errorMessage`, not as an exception.
+
+An import changes nothing until `imports.confirm`: read its plan with `imports.get` first. `backups.restore` works the same way.
 
 **What you get:**
 
-- 19 typed API operations
+- 99 typed API operations
 - 3 synced entities (`deployKeys`, `deployments`, `projects`) for fast `.search()` / `.list()`
 
 ## Setup
@@ -67,7 +63,9 @@ import { convex } from '@corsair-dev/convex';
 
 export const corsair = createCorsair({
 	plugins: [
-		convex(),
+		convex({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -85,9 +83,22 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
 
-Store the Convex API key before the first call: `pnpm corsair setup --plugin=convex --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+People sign in with Convex through Corsair Hub and pick a team. There is no app to register and no token to paste.
+
+```ts
+convex({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the Convex credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 convex()
@@ -98,7 +109,7 @@ More: [API Key](/concepts/api-key)
 </Tab>
 <Tab title="OAuth 2.0">
 
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Convex OAuth app.
+In Convex, open Team Settings &gt; OAuth Applications and create an app with the redirect URL shown here. Copy its client ID and client secret.
 
 ```ts
 convex({
@@ -138,11 +149,15 @@ await tenant.convex.api.projects.list({ team_id: '41' });
 ```
 
 
-**Create a deploy key**
+**Run one of the app's mutations**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.convex.api.deployKeys.create({ deployment_name: 'happy-otter-123', name: 'ci' });
+await tenant.convex.api.functions.mutation({
+	subdomain: 'happy-otter-123',
+	path: 'messages:send',
+	args: { channel: 'general', text: 'Hello' },
+});
 ```
 
 

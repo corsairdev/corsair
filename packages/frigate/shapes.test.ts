@@ -72,6 +72,15 @@ describe('lines of a log', () => {
 		],
 		['mqtt_password=abc def', 'mqtt_password= [hidden]'],
 		['"api_key": "abc"', '"api_key": [hidden]'],
+		[
+			String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
+			String.raw`{\"user\":\"bob\",\"password\": [hidden]`,
+		],
+		[String.raw`\"api_key\":\"hunter2\"`, String.raw`\"api_key\": [hidden]`],
+		[
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\": [hidden]`,
+		],
 		['Authorization: Bearer abc', 'Authorization: [hidden]'],
 		['got bearer abc', 'got bearer [hidden]'],
 		['Value     : my-secret', 'Value     : [hidden]'],
@@ -95,11 +104,12 @@ describe('lines of a log', () => {
 	});
 	it('cuts a long one, and is quick with an odd one', () => {
 		expect(logLine('x'.repeat(5000))).toHaveLength(2003);
-		const start = performance.now();
+		const before = process.cpuUsage();
 		for (const odd of [
 			'password'.repeat(20_000),
 			'\u001b['.repeat(50_000),
 			`Value${' '.repeat(100_000)}`,
+			`password${'\\'.repeat(200_000)}`,
 			'a:@'.repeat(50_000),
 			'a://'.repeat(50_000),
 			'a://b/@'.repeat(50_000),
@@ -109,7 +119,7 @@ describe('lines of a log', () => {
 			`a:@${'/'.repeat(200_000)}`,
 		])
 			logLine(odd);
-		expect(performance.now() - start).toBeLessThan(1500);
+		expect(process.cpuUsage(before).user).toBeLessThan(1_500_000);
 	});
 });
 

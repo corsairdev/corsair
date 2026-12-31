@@ -1,0 +1,317 @@
+---
+title: "Perplexity API: Skills"
+sidebarTitle: "Skills"
+description: "Perplexity API reference for Skills: 7 `perplexityai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Perplexity API reference](/plugins/perplexityai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`skills.create`
+
+Upload a skill for Perplexity's agents: a zip with a SKILL.md that gives its name and description.
+
+**Risk:** `write`
+
+```ts
+await corsair.perplexityai.api.skills.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The skill bundle, a zip archive containing `SKILL.md` The file: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string \| null` | No | Skill identifier |
+| `name` | `string \| null` | No | Skill name, read from the bundle's `SKILL.md` |
+| `description` | `string \| null` | No | Skill description, read from the bundle's `SKILL.md` |
+| `revision` | `string \| null` | No | Opaque token of the revision returned in this response; the latest revision, or the specific one requested via `revision` |
+| `latest_revision` | `string \| null` | No | Opaque token of the skill's current latest revision; pass as expected_revision to update or delete |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`skills.delete`
+
+Delete a skill with all its revisions. expected_revision is the current one: if someone changed the skill since, it answers 409 and nothing is deleted. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.perplexityai.api.skills.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | Skill identifier returned by create or `GET /v1/skills` |
+| `expected_revision` | `string` | Yes | Opaque revision token the skill must currently be at. The write applies only if it matches, so it cannot race a concurrent update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`skills.get`
+
+Get a skill, or an older revision of it.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.skills.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | Skill identifier returned by create or `GET /v1/skills` |
+| `revision` | `string` | No | Opaque revision token; when omitted, the active revision is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string \| null` | No | Skill identifier |
+| `name` | `string \| null` | No | Skill name, read from the bundle's `SKILL.md` |
+| `description` | `string \| null` | No | Skill description, read from the bundle's `SKILL.md` |
+| `revision` | `string \| null` | No | Opaque token of the revision returned in this response; the latest revision, or the specific one requested via `revision` |
+| `latest_revision` | `string \| null` | No | Opaque token of the skill's current latest revision; pass as expected_revision to update or delete |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getDownloadUrl
+
+`skills.getDownloadUrl`
+
+Get a short-lived link to download a skill's zip.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.skills.getDownloadUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | Skill identifier returned by create or `GET /v1/skills` |
+| `revision` | `string` | No | Opaque revision token; when omitted, the active revision is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `string \| null` | No | Opaque token of the downloaded revision |
+| `name` | `string \| null` | No | Skill name at this revision |
+| `download_url` | `string \| null` | No | Short-lived URL to download the zip bundle |
+
+
+
+---
+
+## list
+
+`skills.list`
+
+List the skills in the Perplexity project, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.skills.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum items to return, 1 to 200; defaults to 50 |
+| `page_token` | `string` | No | Opaque token from a previous response's `next_page_token` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skills` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | Opaque token for the next page; omitted on the last page |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+(
+  {
+    skill_id?: string | null,
+    name?: string | null,
+    revision?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisions
+
+`skills.listRevisions`
+
+List a skill's revisions, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.skills.listRevisions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | Skill identifier returned by create or `GET /v1/skills` |
+| `limit` | `number` | No | Maximum items to return, 1 to 200; defaults to 50 |
+| `page_token` | `string` | No | Opaque token from a previous response's `next_page_token` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revisions` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | Opaque token for the next page; omitted on the last page |
+
+<AccordionGroup>
+<Accordion title="revisions full type">
+
+```text
+(
+  {
+    revision?: string | null,
+    name?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`skills.update`
+
+Upload a new zip as the next revision of a skill. expected_revision is the current one: if someone changed the skill since, it answers 409 and nothing changes. Older revisions are kept.
+
+**Risk:** `write`
+
+```ts
+await corsair.perplexityai.api.skills.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | Skill identifier returned by create or `GET /v1/skills` |
+| `expected_revision` | `string` | Yes | Opaque revision token the skill must currently be at. The write applies only if it matches, so it cannot race a concurrent update. |
+| `file` | `string \| object \| custom` | Yes | The skill bundle, a zip archive containing `SKILL.md` The file: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string \| null` | No | Skill identifier |
+| `name` | `string \| null` | No | Skill name, read from the bundle's `SKILL.md` |
+| `description` | `string \| null` | No | Skill description, read from the bundle's `SKILL.md` |
+| `revision` | `string \| null` | No | Opaque token of the revision returned in this response; the latest revision, or the specific one requested via `revision` |
+| `latest_revision` | `string \| null` | No | Opaque token of the skill's current latest revision; pass as expected_revision to update or delete |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

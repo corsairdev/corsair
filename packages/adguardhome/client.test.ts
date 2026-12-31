@@ -1327,11 +1327,13 @@ describe('dns', () => {
 			`tls://${'x.'.repeat(100_000)}dns.nextdns.io`,
 			`${'.dns.nextdns.io'.repeat(13_000)}`,
 		];
-		const start = performance.now();
+		// CPU time, because the clock also counts the time other suites take.
+		const before = process.cpuUsage();
 		for (let time = 0; time < 12; time++)
 			for (const word of long)
 				expect([upstreamAddress(word), listAddress(word)]).toHaveLength(2);
-		expect(performance.now() - start).toBeLessThan(5_000);
+		const { user, system } = process.cpuUsage(before);
+		expect(user + system).toBeLessThan(5_000_000);
 		expect(upstreamAddress(long[4]!)).toBe('tls://[hidden].dns.nextdns.io');
 	});
 	it('hides the login also behind other letters', () => {

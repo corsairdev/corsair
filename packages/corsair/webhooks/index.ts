@@ -15,6 +15,7 @@ import {
 	rememberHandled,
 	sharedEventKey,
 } from './handled-events';
+import { readWebhookBody } from './read-body';
 import {
 	AmbiguousWebhookAccountError,
 	resolveAccountFromWebhookLink,
@@ -103,6 +104,27 @@ type MatchedWebhook = {
 };
 
 /**
+ * Whether a matcher claims the delivery. One that throws doesn't: every plugin
+ * is asked about every delivery, so its fault must not stop the others.
+ */
+function claims(
+	matcher: (request: RawWebhookRequest) => boolean,
+	request: RawWebhookRequest,
+	name: string,
+): boolean {
+	try {
+		return matcher(request);
+	} catch (error) {
+		// Many matchers parse a text body as JSON, so on unreadable text this is
+		// expected. On a body that was read, the matcher itself is at fault.
+		if (typeof request.body !== 'string') {
+			console.error(`Webhook matcher for ${name} threw:`, error);
+		}
+		return false;
+	}
+}
+
+/**
  * Recursively searches through a webhooks tree to find a matching webhook.
  * Returns the first webhook whose match function returns true.
  */
@@ -114,7 +136,7 @@ function findMatchingWebhook(
 	for (const [key, value] of Object.entries(webhooks)) {
 		if (isBoundWebhook(value)) {
 			// It's a webhook - check if it matches
-			if (value.match(rawRequest)) {
+			if (claims(value.match, rawRequest, [...path, key].join('.'))) {
 				return { webhook: value, path: [...path, key] };
 			}
 		} else if (value && typeof value === 'object') {
@@ -194,9 +216,9 @@ async function resolveReceivers(
 	const internal = tryGetCorsairInternal(corsair);
 	if (!internal?.multiTenancy || !internal.database) return { receivers: [] };
 	const plugin = internal.plugins.find((p) => p.id === pluginId);
-	const tenantMatch = plugin?.pluginTenantWebhookMatcher?.(request);
-	if (!tenantMatch) return { receivers: [] };
 	try {
+		const tenantMatch = plugin?.pluginTenantWebhookMatcher?.(request);
+		if (!tenantMatch) return { receivers: [] };
 		const link = {
 			database: internal.database,
 			kek: internal.kek,
@@ -263,7 +285,7 @@ function combineOutcomes(outcomes: Outcome[]): WebhookFilterResult {
  *
  * @param corsair - The corsair instance (returned from createCorsair)
  * @param headers - The HTTP headers from the webhook request
- * @param body - The request body (string or parsed object)
+ * @param body - The request body: the text as received (JSON or a form), or an object already parsed
  * @param query - The query parameters from the webhook request (optional)
  * @returns The filter result with plugin, action, body, and optional response
  *
@@ -307,9 +329,10 @@ export async function processWebhook(
 	},
 ): Promise<WebhookFilterResult> {
 	const normalizedHeaders = normalizeHeaders(headers);
-	// Google channel pushes carry their data in x-goog-* headers and arrive with an empty body.
-	let parsedBody: WebhookBody =
-		typeof body !== 'string' ? body : body.trim() ? JSON.parse(body) : {};
+	let parsedBody: WebhookBody | string =
+		typeof body === 'string'
+			? readWebhookBody(body, normalizedHeaders['content-type'])
+			: body;
 
 	const isEmptyBody =
 		!parsedBody ||
@@ -353,7 +376,7 @@ export async function processWebhook(
 		if (
 			!hintedPlugin &&
 			plugin.pluginWebhookMatcher &&
-			!plugin.pluginWebhookMatcher(rawRequest)
+			!claims(plugin.pluginWebhookMatcher, rawRequest, pluginId)
 		) {
 			// Plugin has a matcher but it didn't match - skip to next plugin
 			continue;
