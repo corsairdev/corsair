@@ -287,6 +287,27 @@ describe('subscribing with the account key', () => {
 		expect(change?.body?.event_types).toContain('calendar.event.created');
 	});
 
+	it('keeps a working webhook as it is when the extra events are refused', async () => {
+		const mailOnly = {
+			...hook,
+			event_types: hook.event_types.filter(
+				(type) => type.startsWith('message.') && !type.includes('.security.'),
+			),
+		};
+		api((method) =>
+			method === 'PATCH'
+				? [403, { code: 'missing_permission', message: 'Forbidden' }]
+				: [200, mailOnly],
+		);
+		expect(
+			await contract.subscribe?.(ctx, {
+				...request,
+				current: { vendorId: 'ep_1' },
+			}),
+		).toEqual({ vendorId: 'ep_1', secret: SECRET });
+		expect(calls.map(({ method }) => method)).toEqual(['GET', 'PATCH']);
+	});
+
 	it('treats a webhook that is already gone as removed', async () => {
 		api(() => [404, { code: 'not_found', message: 'Webhook not found' }]);
 		await expect(

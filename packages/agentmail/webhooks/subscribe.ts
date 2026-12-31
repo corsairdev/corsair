@@ -105,13 +105,8 @@ async function withEvents(
 	return read(Webhook, answer, 'the webhook');
 }
 
-/**
- * Every event, not only email: a webhook made with a limited key gets the rest
- * once the person connects a key that may hear them. With a limited key this
- * asks again each time, and falls back to email events again.
- */
-const hears = (webhook: Webhook) =>
-	EVENTS.every((type) => webhook.event_types?.includes(type));
+const hears = (webhook: Webhook, types: string[]) =>
+	types.every((type) => webhook.event_types?.includes(type));
 
 async function arm(
 	ctx: SubscribeContext,
@@ -132,7 +127,11 @@ async function arm(
 				body: { url: target, event_types, description: 'Corsair' },
 			}),
 		);
-	} else if (have.url !== target || have.enabled === false || !hears(have)) {
+	} else if (
+		have.url !== target ||
+		have.enabled === false ||
+		!hears(have, MAIL_EVENTS)
+	) {
 		const id = have.webhook_id;
 		await withEvents((event_types) =>
 			call(ctx, 'PATCH', one(id), {
@@ -140,6 +139,16 @@ async function arm(
 			}),
 		);
 		have = await get(ctx, id);
+	} else if (!hears(have, EVENTS)) {
+		// Made with a limited key: the person may have connected a wider one. The
+		// webhook works as it is, so a refusal here changes nothing.
+		try {
+			await call(ctx, 'PATCH', one(have.webhook_id), {
+				body: { event_types: EVENTS },
+			});
+		} catch (error) {
+			if (!hasStatus(error, 403)) throw error;
+		}
 	}
 	return { vendorId: have.webhook_id, secret: have.secret };
 }
