@@ -26,7 +26,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { RailwaySchema } from './schema';
-import { signInToken } from './signin';
+import { isSignedIn, signInToken } from './signin';
 
 export type RailwayPluginOptions = {
 	/**
@@ -174,10 +174,11 @@ export function railway<const T extends RailwayPluginOptions>(
 					}),
 				);
 			}
-			if (options.key) return options.key;
+			// Core leaves out ctx.authType without a database, so the options decide.
+			if (options.key && !isSignedIn(options)) return options.key;
 			const key = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			if (!key) throw new AuthMissingError('railway', 'api_key');
+			if (!key) throw new AuthMissingError('railway', options.authType);
 			return key;
 		},
 	} satisfies InternalRailwayPlugin;
