@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import type { BinaryResponse } from 'corsair/http';
+import type { BinaryResponse, FileInput } from 'corsair/http';
 import {
 	FileInputSchema,
 	FileOutputSchema,
@@ -22,14 +22,17 @@ import {
 	SafePathSegmentSchema,
 } from './types';
 
-/** Convex's limit for one part, and for a file sent in one request. */
+/** Convex's limit for one part of a file. */
 const PART_MAX_BYTES = 64 * 1024 * 1024;
 
 /**
- * The most a backup may weigh to come back in the reply, when no host keeps
- * files. Base64 adds a third, and a string can't pass 512 MB.
+ * The same limit holds for a whole request, and the form around a file needs a
+ * little of it.
  */
-const BACKUP_MAX_BYTES = 256 * 1024 * 1024;
+const FORM_FILE_MAX_BYTES = PART_MAX_BYTES - 64 * 1024;
+
+/** The most a backup may weigh to be read into memory and returned. */
+const BACKUP_MAX_BYTES = 100 * 1024 * 1024;
 
 /** Calls that carry a file, which the shared handler in route.ts does not send. */
 export const fileRoutes = {
@@ -58,7 +61,7 @@ export const fileRoutes = {
 				.optional()
 				.describe('The component to import into. The app itself by default'),
 			file: FileInputSchema.optional().describe(
-				'The file, up to 64 MB. Leave it out to send it with imports.uploadPart',
+				'The file, up to 63 MB. Leave it out to send it, or a bigger one, with imports.uploadPart',
 			),
 		}),
 		output: z.looseObject({ importId: z.string() }),
@@ -88,7 +91,7 @@ export const fileRoutes = {
 		method: 'GET',
 		path: '/backups/{id}/download',
 		riskLevel: 'read',
-		description: 'Download a completed backup as a zip file',
+		description: 'Download a completed backup of up to 100 MB as a zip file',
 		input: z.strictObject({
 			...DeploymentScopedLocationSchema,
 			id: SafePathSegmentSchema.describe('The backup ID'),
@@ -100,6 +103,24 @@ export const fileRoutes = {
 type FileRoute<Id extends keyof typeof fileRoutes> = RouteEndpoint<
 	(typeof fileRoutes)[Id]
 >;
+
+/** Reads the caller's file. A failure here means that Convex got nothing. */
+async function readFile(
+	file: FileInput,
+	{
+		bigger,
+		...limits
+	}: { maxBytes: number; fallbackName: string; bigger: string },
+) {
+	try {
+		return await resolveFileInput(file, limits);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : 'unreadable';
+		throw new ConvexAPIError(
+			`The file could not be used: ${reason}${/larger than/.test(reason) ? ` ${bigger}` : ''}`,
+		);
+	}
+}
 
 const createImport: FileRoute<'imports.create'> = async (ctx, input) => {
 	const { subdomain, deploymentUrl, deployKey, file, ...options } = parseInput(
@@ -114,9 +135,10 @@ const createImport: FileRoute<'imports.create'> = async (ctx, input) => {
 	);
 	let body: object = options;
 	if (file) {
-		const resolved = await resolveFileInput(file, {
-			maxBytes: PART_MAX_BYTES,
+		const resolved = await readFile(file, {
+			maxBytes: FORM_FILE_MAX_BYTES,
 			fallbackName: 'import',
+			bigger: 'Send a bigger one in parts with imports.uploadPart',
 		});
 		const form = new FormData();
 		for (const [name, value] of Object.entries(options))
@@ -153,9 +175,10 @@ const uploadPart: FileRoute<'imports.uploadPart'> = async (ctx, input) => {
 		input,
 	);
 	const { key, ...target } = await deploymentTarget(ctx, where, 'deployment');
-	const { file: bytes } = await resolveFileInput(file, {
+	const { file: bytes } = await readFile(file, {
 		maxBytes: PART_MAX_BYTES,
 		fallbackName: 'part',
+		bigger: 'Split it into smaller parts',
 	});
 	await makeConvexRequest('/imports/{id}/parts/{number}', key, {
 		...target,
@@ -180,6 +203,16 @@ const downloadBackup: FileRoute<'backups.download'> = async (ctx, input) => {
 		input,
 	);
 	const { key, ...target } = await deploymentTarget(ctx, where, 'deployment');
+	// The size comes first: a download is read into memory whole.
+	const backup = await makeConvexRequest<{ sizeBytes?: number }>(
+		'/backups/{id}',
+		key,
+		{ ...target, path: { id } },
+	);
+	if ((backup.sizeBytes ?? 0) > BACKUP_MAX_BYTES)
+		throw new ConvexAPIError(
+			`This backup is ${Math.ceil((backup.sizeBytes ?? 0) / 1024 / 1024)} MB, and this call returns up to 100 MB. Download it in the Convex dashboard`,
+		);
 	const reply = await makeConvexRequest<BinaryResponse>(
 		'/backups/{id}/download',
 		key,

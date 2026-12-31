@@ -21,7 +21,7 @@ pnpm add @corsair-dev/convex
 | `backups.cancel` | `convex.api.backups.cancel` | `write` | Cancel a backup that has not finished |
 | `backups.delete` | `convex.api.backups.delete` | `destructive` | Delete a completed backup |
 | `backups.deleteSchedule` | `convex.api.backups.deleteSchedule` | `destructive` | Stop a deployment's scheduled backups |
-| `backups.download` | `convex.api.backups.download` | `read` | Download a completed backup as a zip file |
+| `backups.download` | `convex.api.backups.download` | `read` | Download a completed backup of up to 100 MB as a zip file |
 | `backups.get` | `convex.api.backups.get` | `read` | Get one backup and its state |
 | `backups.getSchedule` | `convex.api.backups.getSchedule` | `read` | Get a deployment's backup schedule, or null when it has none |
 | `backups.list` | `convex.api.backups.list` | `read` | List a deployment's backups, newest first |

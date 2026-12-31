@@ -9,20 +9,36 @@ const ConvexErrorBodySchema = z.object({
 });
 
 /**
- * A refusal from Convex, or from this plugin before anything was sent. Those
- * carry 400: core then knows that nothing ran, and Corsair Cloud passes the
- * message on. An error with no status is one where no answer came back.
+ * A refusal from Convex, with everything core's ApiError holds, or from this
+ * plugin before anything was sent. Those carry 400: core then knows that
+ * nothing ran, and Corsair Cloud passes the message on. A call that got no
+ * answer keeps the error it failed with.
  */
-export class ConvexAPIError extends Error {
+export class ConvexAPIError extends ApiError {
 	constructor(
 		message: string,
-		public readonly status?: number,
+		status = 400,
 		public readonly code?: string,
-		public readonly retryAfter?: number,
 		/** Whether the call only read, so sending it again changes nothing. */
 		public readonly repeatable = false,
+		/** Core's error for the answer Convex sent. */
+		answer?: ApiError,
 	) {
-		super(message);
+		super(
+			// What the caller sent stays out: it can hold secrets and app data.
+			answer
+				? { ...answer.request, body: undefined, formData: undefined }
+				: { method: 'GET', url: 'convex' },
+			{
+				url: answer?.url ?? 'convex',
+				ok: false,
+				status,
+				statusText: answer?.statusText ?? '',
+				body: answer?.body ?? { message },
+			},
+			message,
+			answer,
+		);
 		this.name = 'ConvexAPIError';
 	}
 }
@@ -141,8 +157,8 @@ export async function makeConvexRequest<T>(
 				body?.message ?? body?.error ?? error.message,
 				error.status,
 				body?.code,
-				error.retryAfter,
 				repeatable,
+				error,
 			);
 		}
 		// No answer came back (a timeout, a lost connection): pass it on as it is.

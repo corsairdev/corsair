@@ -1,3 +1,4 @@
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { ConvexAPIError } from './client';
 import {
@@ -296,6 +297,26 @@ describe('errors', () => {
 			(error: ConvexAPIError) => error,
 		);
 
+	it("keeps core's error for what Convex said, without what was sent", async () => {
+		const said = { code: 'NotAllowed', message: 'No' };
+		answer(() => Response.json(said, { status: 403 }));
+		const error = await failure(
+			endpoint('functions.mutation')(context(), {
+				...where,
+				path: 'users:add',
+				args: { password: 'my-secret' },
+			}),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({
+			status: 403,
+			code: 'NotAllowed',
+			body: said,
+			url: `${BASE.functions}/mutation`,
+		});
+		expect(JSON.stringify(error)).not.toMatch(/my-secret|sign-in/);
+	});
+
 	it('names a wrong field, not its value, with a 400 and before sending', async () => {
 		answer(() => Response.json({}));
 		const error = await failure(
@@ -411,9 +432,36 @@ describe('files', () => {
 		await expect((sent[1]!.body as Blob).text()).resolves.toBe('text\nhello\n');
 	});
 
+	const size = (sizeBytes: number) => () =>
+		Response.json({ state: 'complete', id: 'b1', sizeBytes });
+
+	it('refuses a backup too big for memory before it downloads it', async () => {
+		answer(size(300 * 1024 * 1024));
+		await expect(
+			endpoint('backups.download')(context(), { ...where, id: 'b1' }),
+		).rejects.toMatchObject({
+			status: 400,
+			message: expect.stringContaining('This backup is 300 MB'),
+		});
+		expect(sent.map((s) => s.url)).toEqual([`${BASE.deployment}/backups/b1`]);
+	});
+
+	it('leaves room for the form around an import file', async () => {
+		answer(() => Response.json({ importId: 'imp1' }));
+		const whole = Buffer.alloc(64 * 1024 * 1024).toString('base64');
+		await expect(
+			endpoint('imports.create')(context(), {
+				...where,
+				format: 'zip',
+				file: { base64: whole },
+			}),
+		).rejects.toThrow(/imports\.uploadPart/);
+		expect(sent).toHaveLength(0);
+	});
+
 	it('returns a backup of more than the usual limit whole', async () => {
 		const bytes = Buffer.alloc(900_000, 'x');
-		answer(() => new Response(bytes));
+		answer(size(bytes.length), () => new Response(bytes));
 		const file = (await endpoint('backups.download')(context(), {
 			...where,
 			id: 'b1',
@@ -422,7 +470,7 @@ describe('files', () => {
 	});
 
 	it('returns a backup as a zip file, and refuses an empty one', async () => {
-		answer(() => new Response(Buffer.from('PK')));
+		answer(size(2), () => new Response(Buffer.from('PK')));
 		await expect(
 			endpoint('backups.download')(context(), { ...where, id: 'b1' }),
 		).resolves.toMatchObject({
@@ -430,7 +478,7 @@ describe('files', () => {
 			filename: 'convex-backup-b1.zip',
 			byteLength: 2,
 		});
-		answer(() => new Response(Buffer.alloc(0)));
+		answer(size(0), () => new Response(Buffer.alloc(0)));
 		await expect(
 			endpoint('backups.download')(context(), { ...where, id: 'b1' }),
 		).rejects.toThrow('empty backup file');
