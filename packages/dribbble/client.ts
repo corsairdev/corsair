@@ -5,6 +5,10 @@ import { cleanDribbbleOutput, errorRedactor } from './privacy';
 export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 const origin = 'https://api.dribbble.com';
 
+/** Dribbble answers "Not found." for a public shot that belongs to someone else. */
+const NOT_YOUR_SHOT =
+	"Dribbble's API only works with shots the connected account owns. It can't open or search other people's shots.";
+
 function num(value: string | null) {
 	if (!value || !/^\d+$/.test(value)) return;
 	const n = Number(value);
@@ -128,10 +132,14 @@ export async function requestDribbble(
 	const scrub = errorRedactor([token], sent);
 	const record =
 		data && typeof data === 'object' ? (data as Record<string, unknown>) : {};
-	const message =
+	const said =
 		typeof record.message === 'string'
 			? scrub(record.message.slice(0, 4096))
 			: undefined;
+	const message =
+		response.status === 404 && /^\/shots\/\d+$/.test(path)
+			? [said, NOT_YOUR_SHOT].filter(Boolean).join(' ')
+			: said;
 	const errors = (Array.isArray(record.errors) ? record.errors : [])
 		.slice(0, 20)
 		.map((item: unknown) => {

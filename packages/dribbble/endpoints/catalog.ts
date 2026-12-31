@@ -371,12 +371,13 @@ export const meta = {
 	},
 	'shots.list': {
 		riskLevel: 'read',
-		description: 'Page through the authenticated user’s shots.',
+		description:
+			'Page through the authenticated user’s own shots. Dribbble has no search and no way to read other people’s shots.',
 	},
 	'shots.get': {
 		riskLevel: 'read',
 		description:
-			'Fetch a shot owned by the currently authenticated user, including its attachments and publishing details.',
+			'Fetch a shot owned by the currently authenticated user, including its attachments and publishing details. Someone else’s shot answers 404, even a public one.',
 	},
 	'shots.create': {
 		riskLevel: 'destructive',

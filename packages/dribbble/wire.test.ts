@@ -115,6 +115,21 @@ it.each(['', ' ', '-'])(
 	},
 );
 
+it('says that another person’s shot is out of reach, not only "Not found."', async () => {
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(
+			Response.json({ message: 'Not found.' }, { status: 404 }),
+		);
+	const said =
+		"Not found. Dribbble's API only works with shots the connected account owns. It can't open or search other people's shots.";
+	await expect(api().shots.get({ id: 24000000 })).rejects.toMatchObject({
+		status: 404,
+		message: `Dribbble HTTP 404: ${said}`,
+		body: { message: said },
+	});
+});
+
 it('does not retry a 429 after a daily window', async () => {
 	jest.mocked(fetch).mockResolvedValueOnce(
 		Response.json(
