@@ -25,6 +25,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { TypefullySchema } from './schema';
+import { signInToken } from './signin';
 import {
 	matchTypefullyWebhook,
 	protectTypefullyWebhookHooks,
@@ -185,7 +186,9 @@ export function typefully<const T extends TypefullyPluginOptions>(
 			if (source !== 'endpoint') return '';
 			// A sign-in never falls back to a key from the options.
 			if (ctx.authType === 'managed') {
-				return resolveManagedAccessToken(ctx, 'typefully');
+				return signInToken('managed', () =>
+					resolveManagedAccessToken(ctx, 'typefully'),
+				);
 			}
 			if (isDefaultTenant && options.key) return options.key;
 
