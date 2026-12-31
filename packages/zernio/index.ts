@@ -33,7 +33,7 @@ import {
 export { verifyZernioSignature } from './webhooks';
 
 import { ZernioSchema } from './schema';
-import { signInToken } from './signin';
+import { isSignedIn, signInToken } from './signin';
 import { zernioWebhookContract } from './webhooks/contract';
 
 export type ZernioPluginOptions = {
@@ -189,11 +189,12 @@ export function zernio<const T extends ZernioPluginOptions>(
 					}),
 				);
 			}
-			if (options.key) return options.key;
+			// Core leaves out ctx.authType without a database, so the options decide.
+			if (options.key && !isSignedIn(options)) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('zernio', 'api_key');
+			if (!storedKey) throw new AuthMissingError('zernio', options.authType);
 			return storedKey;
 		},
 	} satisfies InternalZernioPlugin;
