@@ -110,15 +110,21 @@ function cleanAddress(value: string, isWebhook: boolean): string {
 // value with a space is not an address. Lower case, so a host name keeps it.
 const TOKEN_MARK = 'zz-corsair-hidden-token-zz';
 
-const markToken = (value: string, token: string) =>
-	token
-		? value
-				.replaceAll(token, TOKEN_MARK)
-				.replaceAll(encodeURIComponent(token), TOKEN_MARK)
-		: value;
+/** The tokens as they can appear in text: as they are, and encoded for an address. */
+const formsOf = (tokens: readonly string[]) =>
+	[...new Set(tokens.flatMap((t) => [t, encodeURIComponent(t)]))].filter(
+		Boolean,
+	);
 
-const withoutToken = (value: string, token: string, isWebhook = false) =>
-	cleanAddress(markToken(value, token), isWebhook).replaceAll(
+const markToken = (value: string, tokens: readonly string[]) =>
+	formsOf(tokens).reduce((v, form) => v.replaceAll(form, TOKEN_MARK), value);
+
+const withoutToken = (
+	value: string,
+	tokens: readonly string[],
+	isWebhook = false,
+) =>
+	cleanAddress(markToken(value, tokens), isWebhook).replaceAll(
 		TOKEN_MARK,
 		HIDDEN,
 	);
@@ -140,7 +146,7 @@ const plain = (name: string) => name.toLowerCase().replace(/[-_\s]/g, '');
 // unknown: whatever JSON the tool answered; each kind is handled below.
 export function withoutSecrets(
 	value: unknown,
-	token: string,
+	tokens: readonly string[],
 	name = '',
 	/** Inside something named like a credential. */
 	within = false,
@@ -155,24 +161,31 @@ export function withoutSecrets(
 		) {
 			return HIDDEN;
 		}
-		return withoutToken(value, token, WEBHOOK_ADDRESS.test(field));
+		return withoutToken(value, tokens, WEBHOOK_ADDRESS.test(field));
+	}
+	// A PIN can be a number. A port or a lifetime beside a secret stays.
+	if (typeof value === 'number') {
+		return CREDENTIAL_NAME.test(field) ||
+			(within && /^(?:value|code|pin|key)$/.test(field))
+			? HIDDEN
+			: value;
 	}
 	if (typeof value !== 'object' || value === null) return value;
 	// `api_keys: ["…"]` holds what `api_key` would.
 	const one = name.replace(/s$/i, '');
 	const inside = within || CREDENTIAL_NAME.test(plain(one));
 	if (Array.isArray(value)) {
-		return value.map((item) => withoutSecrets(item, token, one, inside));
+		return value.map((item) => withoutSecrets(item, tokens, one, inside));
 	}
 	const out: Record<string, unknown> = {};
 	for (const [key, item] of Object.entries(value)) {
 		// A record keyed by the token would give it away too. Two such keys stay two.
-		const shown = withoutToken(key, token);
+		const shown = withoutToken(key, tokens);
 		let name = shown;
 		for (let n = 2; Object.hasOwn(out, name); n++) name = `${shown} ${n}`;
 		// defineProperty: a key named __proto__ would otherwise set the prototype.
 		Object.defineProperty(out, name, {
-			value: withoutSecrets(item, token, key, inside),
+			value: withoutSecrets(item, tokens, key, inside),
 			enumerable: true,
 			configurable: true,
 			writable: true,
@@ -241,26 +254,28 @@ export function textOf(content: readonly McpContentBlock[]): string {
 function fileFrom(
 	base64: unknown,
 	mimeType: unknown,
-	token: string,
+	tokens: readonly string[],
 	uri?: unknown,
 ): FileOutput | undefined {
 	const data = text(base64);
 	if (data === undefined) return undefined;
 	const bytes = Buffer.from(data, 'base64');
-	const secret = Buffer.from(token);
-	for (
-		let at = secret.length ? bytes.indexOf(secret) : -1;
-		at >= 0;
-		at = bytes.indexOf(secret, at + secret.length)
-	) {
-		bytes.fill('*', at, at + secret.length);
+	for (const form of formsOf(tokens)) {
+		const secret = Buffer.from(form);
+		for (
+			let at = bytes.indexOf(secret);
+			at >= 0;
+			at = bytes.indexOf(secret, at + secret.length)
+		) {
+			bytes.fill('*', at, at + secret.length);
+		}
 	}
 	const filename = text(uri)?.split(/[?#]/)[0]?.split('/').pop();
 	const type = text(mimeType);
 	return toFileOutput(
 		new Uint8Array(bytes),
-		type && markToken(type, token) === type ? type : undefined,
-		filename ? { filename: withoutToken(filename, token) } : {},
+		type && markToken(type, tokens) === type ? type : undefined,
+		filename ? { filename: withoutToken(filename, tokens) } : {},
 	);
 }
 
@@ -270,7 +285,8 @@ function fileFrom(
  */
 export function readReply(
 	result: { content?: unknown; structuredContent?: unknown },
-	token: string,
+	/** The connection's tokens, which no reply may carry. */
+	tokens: readonly string[],
 ): McpToolOutput {
 	const blocks = Array.isArray(result.content)
 		? result.content.filter(isRecord)
@@ -288,14 +304,14 @@ export function readReply(
 	for (const block of blocks) {
 		if (block.type === 'text') addText(text(block.text));
 		else if (block.type === 'image' || block.type === 'audio') {
-			const file = fileFrom(block.data, block.mimeType, token);
+			const file = fileFrom(block.data, block.mimeType, tokens);
 			if (file) files.push(file);
 		} else if (block.type === 'resource' && isRecord(block.resource)) {
 			const { resource } = block;
 			const file = fileFrom(
 				resource.blob,
 				resource.mimeType,
-				token,
+				tokens,
 				resource.uri,
 			);
 			if (file) files.push(file);
@@ -321,7 +337,7 @@ export function readReply(
 	const clean = Object.fromEntries(
 		Object.entries(out).map(([key, value]) => [
 			key,
-			withoutSecrets(value, token),
+			withoutSecrets(value, tokens),
 		]),
 	) as McpToolOutput;
 	return {

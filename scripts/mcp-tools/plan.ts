@@ -51,8 +51,6 @@ export type Decisions = {
 	dropArguments?: Record<string, string>;
 	/** Tool name to true when it can't be undone. */
 	irreversible?: Record<string, true>;
-	/** Operations an API key gets too, when the server takes one and REST has no twin. */
-	withKey?: string[];
 };
 
 export type PlannedTool = {
@@ -96,11 +94,23 @@ export function operationName(tool: string, plugin: string): string {
 	return /^\d/.test(name) ? `tool${name}` : name;
 }
 
-/** Whether a tool's name says it, with or without the app's own name in front. */
+const READING_VERB =
+	/^(?:get|list|search|find|read|fetch|show|check|count|view|describe|lookup|query|estimate|recommend)$/;
+
+/**
+ * Whether a tool's name says it, with or without the app's own name in front.
+ * Some vendors put the verb last (`notes-delete`), so the last word is tried as
+ * the first one too, unless the name starts by reading (`get-order`).
+ */
 const has = (name: string, plugin: string, pattern: RegExp) =>
-	[name, operationName(name, plugin)].some((n) =>
-		pattern.test(words(n).join(' ')),
-	);
+	[name, operationName(name, plugin)].some((n) => {
+		const said = words(n);
+		const turned =
+			said.length > 1 && !READING_VERB.test(said[0]!)
+				? [said.at(-1), ...said.slice(0, -1)]
+				: said;
+		return pattern.test(said.join(' ')) || pattern.test(turned.join(' '));
+	});
 
 // Tools that reach other people, spend money or change who may do what. Verbs
 // first, since "list invoices" does none of that.
@@ -227,20 +237,41 @@ function partsOf(tool: SavedTool, schema: unknown): Record<string, unknown>[] {
 	return [...found];
 }
 
+/** Every argument with its schema, also the ones inside objects and lists. */
+function argumentsIn(tool: SavedTool): [path: string, schema: unknown][] {
+	const found: [string, unknown][] = [];
+	const visit = (schema: unknown, at: string, above: unknown[]) => {
+		for (const part of partsOf(tool, schema)) {
+			// A definition can hold itself.
+			if (above.includes(part)) continue;
+			const inside = [...above, part];
+			for (const [name, item] of Object.entries(part.properties ?? {})) {
+				found.push([at + name, item]);
+				visit(item, `${at}${name}.`, inside);
+			}
+			visit(part.items, at, inside);
+		}
+	};
+	visit(tool.inputSchema, '', []);
+	return found;
+}
+
 /** What in a plain write's arguments a person should look at. */
 function argumentDoubts(tool: SavedTool, plugin: string): string[] {
 	const required = requiredOf(tool);
 	const doubts: string[] = [];
-	for (const [name, schema] of Object.entries(propertiesOf(tool))) {
+	for (const [path, schema] of argumentsIn(tool)) {
+		const name = path.split('.').at(-1)!;
 		const parts = partsOf(tool, schema);
 		const final = parts
 			.flatMap((p) => [...(Array.isArray(p.enum) ? p.enum : []), p.const])
 			.find((v) => FINAL_VALUES.test(String(v)));
-		if (final) doubts.push(`"${name}" can be "${final}"`);
+		if (final) doubts.push(`"${path}" can be "${final}"`);
 		if (RISKY_ARGUMENT.test(words(name).join(' ')))
-			doubts.push(`"${name}" may reach other people or change access`);
+			doubts.push(`"${path}" may reach other people or change access`);
 		if (
 			has(tool.name, plugin, /^(?:set|toggle|replace|switch)\b/) &&
+			path === name &&
 			parts.some((p) => p.type === 'boolean' || p.type === 'array') &&
 			!required.includes(name)
 		)
@@ -380,10 +411,6 @@ export function planTools(list: SavedList, decisions: Decisions): Plan {
 			riskLevel: risk.level,
 			irreversible: decisions.irreversible?.[tool] === true,
 		});
-	}
-	for (const name of decisions.withKey ?? []) {
-		if (!plan.tools.some((t) => t.name === name))
-			plan.stale.push(`withKey: no operation "${name}"`);
 	}
 	return plan;
 }
