@@ -289,20 +289,25 @@ export const sliteMcpTools = {
 			changeId: z
 				.string()
 				.min(1)
-				.max(64)
+				.refine((s) => [...s].length <= 64, 'At most 64 characters')
 				.describe(
-					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.',
+					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change. At most 64 characters',
 				)
 				.optional(),
 			changeTitle: z
 				.string()
-				.max(120)
+				.refine((s) => [...s].length <= 120, 'At most 120 characters')
 				.describe(
-					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it.',
+					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it. At most 120 characters',
 				)
 				.optional(),
 			sources: z
-				.array(z.string().max(2000))
+				.array(
+					z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
+				)
 				.max(5)
 				.describe(
 					"What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
@@ -491,20 +496,25 @@ export const sliteMcpTools = {
 			changeId: z
 				.string()
 				.min(1)
-				.max(64)
+				.refine((s) => [...s].length <= 64, 'At most 64 characters')
 				.describe(
-					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.',
+					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change. At most 64 characters',
 				)
 				.optional(),
 			changeTitle: z
 				.string()
-				.max(120)
+				.refine((s) => [...s].length <= 120, 'At most 120 characters')
 				.describe(
-					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it.',
+					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it. At most 120 characters',
 				)
 				.optional(),
 			sources: z
-				.array(z.string().max(2000))
+				.array(
+					z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
+				)
 				.max(5)
 				.describe(
 					"What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
@@ -581,20 +591,25 @@ export const sliteMcpTools = {
 			changeId: z
 				.string()
 				.min(1)
-				.max(64)
+				.refine((s) => [...s].length <= 64, 'At most 64 characters')
 				.describe(
-					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.',
+					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change. At most 64 characters',
 				)
 				.optional(),
 			changeTitle: z
 				.string()
-				.max(120)
+				.refine((s) => [...s].length <= 120, 'At most 120 characters')
 				.describe(
-					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it.',
+					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it. At most 120 characters',
 				)
 				.optional(),
 			sources: z
-				.array(z.string().max(2000))
+				.array(
+					z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
+				)
 				.max(5)
 				.describe(
 					"What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
@@ -710,20 +725,25 @@ export const sliteMcpTools = {
 			changeId: z
 				.string()
 				.min(1)
-				.max(64)
+				.refine((s) => [...s].length <= 64, 'At most 64 characters')
 				.describe(
-					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.',
+					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change. At most 64 characters',
 				)
 				.optional(),
 			changeTitle: z
 				.string()
-				.max(120)
+				.refine((s) => [...s].length <= 120, 'At most 120 characters')
 				.describe(
-					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it.',
+					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it. At most 120 characters',
 				)
 				.optional(),
 			sources: z
-				.array(z.string().max(2000))
+				.array(
+					z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
+				)
 				.max(5)
 				.describe(
 					"What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
@@ -809,20 +829,25 @@ export const sliteMcpTools = {
 			changeId: z
 				.string()
 				.min(1)
-				.max(64)
+				.refine((s) => [...s].length <= 64, 'At most 64 characters')
 				.describe(
-					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.',
+					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change. At most 64 characters',
 				)
 				.optional(),
 			changeTitle: z
 				.string()
-				.max(120)
+				.refine((s) => [...s].length <= 120, 'At most 120 characters')
 				.describe(
-					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it.',
+					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it. At most 120 characters',
 				)
 				.optional(),
 			sources: z
-				.array(z.string().max(2000))
+				.array(
+					z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
+				)
 				.max(5)
 				.describe(
 					"What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
@@ -945,20 +970,25 @@ export const sliteMcpTools = {
 			changeId: z
 				.string()
 				.min(1)
-				.max(64)
+				.refine((s) => [...s].length <= 64, 'At most 64 characters')
 				.describe(
-					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.',
+					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change. At most 64 characters',
 				)
 				.optional(),
 			changeTitle: z
 				.string()
-				.max(120)
+				.refine((s) => [...s].length <= 120, 'At most 120 characters')
 				.describe(
-					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it.',
+					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it. At most 120 characters',
 				)
 				.optional(),
 			sources: z
-				.array(z.string().max(2000))
+				.array(
+					z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
+				)
 				.max(5)
 				.describe(
 					"What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
@@ -992,20 +1022,25 @@ export const sliteMcpTools = {
 			changeId: z
 				.string()
 				.min(1)
-				.max(64)
+				.refine((s) => [...s].length <= 64, 'At most 64 characters')
 				.describe(
-					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.',
+					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change. At most 64 characters',
 				)
 				.optional(),
 			changeTitle: z
 				.string()
-				.max(120)
+				.refine((s) => [...s].length <= 120, 'At most 120 characters')
 				.describe(
-					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it.',
+					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it. At most 120 characters',
 				)
 				.optional(),
 			sources: z
-				.array(z.string().max(2000))
+				.array(
+					z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
+				)
 				.max(5)
 				.describe(
 					"What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
@@ -1044,20 +1079,25 @@ export const sliteMcpTools = {
 			changeId: z
 				.string()
 				.min(1)
-				.max(64)
+				.refine((s) => [...s].length <= 64, 'At most 64 characters')
 				.describe(
-					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.',
+					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change. At most 64 characters',
 				)
 				.optional(),
 			changeTitle: z
 				.string()
-				.max(120)
+				.refine((s) => [...s].length <= 120, 'At most 120 characters')
 				.describe(
-					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it.',
+					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it. At most 120 characters',
 				)
 				.optional(),
 			sources: z
-				.array(z.string().max(2000))
+				.array(
+					z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
+				)
 				.max(5)
 				.describe(
 					"What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
@@ -1080,20 +1120,25 @@ export const sliteMcpTools = {
 			changeId: z
 				.string()
 				.min(1)
-				.max(64)
+				.refine((s) => [...s].length <= 64, 'At most 64 characters')
 				.describe(
-					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.',
+					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change. At most 64 characters',
 				)
 				.optional(),
 			changeTitle: z
 				.string()
-				.max(120)
+				.refine((s) => [...s].length <= 120, 'At most 120 characters')
 				.describe(
-					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it.',
+					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it. At most 120 characters',
 				)
 				.optional(),
 			sources: z
-				.array(z.string().max(2000))
+				.array(
+					z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
+				)
 				.max(5)
 				.describe(
 					"What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
@@ -1175,20 +1220,25 @@ export const sliteMcpTools = {
 			changeId: z
 				.string()
 				.min(1)
-				.max(64)
+				.refine((s) => [...s].length <= 64, 'At most 64 characters')
 				.describe(
-					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change.',
+					'A short name you choose for the change this write is part of, such as "pricing-cleanup". Give every write of one change, including writes you send at the same time, the same changeId, so the doc\'s history shows them as one change; use a new one for the next change. A write with no changeId, changeTitle or sources is saved without being recorded as a change. At most 64 characters',
 				)
 				.optional(),
 			changeTitle: z
 				.string()
-				.max(120)
+				.refine((s) => [...s].length <= 120, 'At most 120 characters')
 				.describe(
-					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it.',
+					'A short imperative title for this change, as it will appear in the doc\'s history: "Remove mentions of the free plan", "Bump the mobile version to 4.12". Everyone who can read the doc sees it, so leave out anything they shouldn\'t see. Any one write of the change can give it. At most 120 characters',
 				)
 				.optional(),
 			sources: z
-				.array(z.string().max(2000))
+				.array(
+					z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
+				)
 				.max(5)
 				.describe(
 					"What the change is based on, at most 5, the ones it rests on most: links to the docs, tickets, threads or pages you relied on, or a short description of a source that has no link. Everyone who can read the doc sees a description as written, so leave out anything they shouldn't see.",
@@ -1210,11 +1260,13 @@ export const sliteMcpTools = {
 			name: z
 				.string()
 				.min(1)
-				.max(255)
-				.describe('File name with extension, e.g. "diagram.png".'),
+				.refine((s) => [...s].length <= 255, 'At most 255 characters')
+				.describe(
+					'File name with extension, e.g. "diagram.png". At most 255 characters',
+				),
 			contentType: z
 				.string()
-				.regex(new RegExp('^[\\w.+-]+\\/[\\w.+-]+$'))
+				.regex(new RegExp('^[\\w.+-]+\\/[\\w.+-]+$', 'u'))
 				.describe(
 					'MIME type of the file, e.g. "image/png" or "application/pdf".',
 				),
@@ -1863,8 +1915,10 @@ export const sliteMcpTools = {
 			question: z
 				.string()
 				.min(1)
-				.max(300)
-				.describe('The question, as the user approved it.'),
+				.refine((s) => [...s].length <= 300, 'At most 300 characters')
+				.describe(
+					'The question, as the user approved it. At most 300 characters',
+				),
 		}),
 	},
 	readThread: {
