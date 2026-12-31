@@ -90,9 +90,12 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 		name: 'Codex',
 		body: (
 			<>
-				<span>Run this, then</span>{' '}
-				<code translate="no">codex mcp login corsair</code>{' '}
-				<span>to sign in. The Codex app and CLI share this setting.</span>
+				<span>
+					Run this. Your browser opens so you can sign in. If it doesn’t open,
+					run
+				</span>{' '}
+				<code translate="no">codex mcp login corsair</code>
+				<span>. The Codex app and CLI share this setting.</span>
 				<CodeLine code={`codex mcp add corsair --url ${MCP_URL}`} />
 			</>
 		),
