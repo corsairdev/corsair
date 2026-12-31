@@ -8,12 +8,12 @@ import { EmptyResponseSchema, SafePathSegmentSchema } from './types';
  */
 
 const projectResponseSchema = z.looseObject({
-	id: z.number().int(),
+	id: z.number(),
 	name: z.string(),
 	slug: z.string(),
-	teamId: z.number().int(),
+	teamId: z.number(),
 	teamSlug: z.string(),
-	createTime: z.number().int(),
+	createTime: z.number(),
 	prodDeploymentName: z.string().nullable().optional(),
 	devDeploymentName: z.string().nullable().optional(),
 	prodDeploymentReference: z.string().nullable().optional(),
@@ -34,11 +34,11 @@ const projectTagsResponseSchema = z.looseObject({
 });
 
 const deletedProjectSchema = z.looseObject({
-	id: z.number().int(),
+	id: z.number(),
 	name: z.string(),
 	slug: z.string(),
-	deletedAt: z.number().int(),
-	recoverableUntil: z.number().int(),
+	deletedAt: z.number(),
+	recoverableUntil: z.number(),
 });
 
 const paginatedDeletedProjectsResponseSchema = z.looseObject({
@@ -48,32 +48,32 @@ const paginatedDeletedProjectsResponseSchema = z.looseObject({
 
 const deploymentResponseSchema = z.union([
 	z.looseObject({
-		id: z.number().int(),
+		id: z.number(),
 		name: z.string(),
-		createTime: z.number().int(),
-		lastDeployTime: z.number().int().nullable().optional(),
+		createTime: z.number(),
+		lastDeployTime: z.number().nullable().optional(),
 		deploymentType: z.string(),
-		projectId: z.number().int(),
-		creator: z.number().int().nullable().optional(),
+		projectId: z.number(),
+		creator: z.number().nullable().optional(),
 		previewIdentifier: z.string().nullable().optional(),
 		region: z.string(),
 		isDefault: z.boolean(),
 		reference: z.string(),
 		dashboardEditConfirmation: z.boolean().nullable().optional(),
 		deploymentUrl: z.string(),
-		expiresAt: z.number().int().nullable().optional(),
+		expiresAt: z.number().nullable().optional(),
 		class: z.string(),
 		sendLogsToClient: z.boolean().nullable().optional(),
 		kind: z.literal('cloud'),
 	}),
 	z.looseObject({
 		name: z.string(),
-		createTime: z.number().int(),
+		createTime: z.number(),
 		deploymentType: z.string(),
-		projectId: z.number().int(),
-		creator: z.number().int(),
+		projectId: z.number(),
+		creator: z.number(),
 		previewIdentifier: z.string().nullable().optional(),
-		port: z.number().int(),
+		port: z.number(),
 		deviceName: z.string(),
 		isActive: z.boolean(),
 		kind: z.literal('local'),
@@ -90,14 +90,14 @@ const listLocalDeploymentsResponseSchema = z.looseObject({
 });
 
 const deletedDeploymentSchema = z.looseObject({
-	id: z.number().int(),
+	id: z.number(),
 	name: z.string(),
 	deploymentType: z.string(),
 	reference: z.string(),
 	isDefault: z.boolean(),
-	creator: z.number().int().nullable().optional(),
-	deletedAt: z.number().int(),
-	recoverableUntil: z.number().int(),
+	creator: z.number().nullable().optional(),
+	deletedAt: z.number(),
+	recoverableUntil: z.number(),
 	unrecoverableReason: z.string().nullable().optional(),
 });
 
@@ -127,12 +127,12 @@ const managedBySchema = z.union([
 ]);
 
 const deployKeyResponseSchema = z.looseObject({
-	id: z.number().int(),
+	id: z.number(),
 	name: z.string(),
-	creationTime: z.number().int(),
-	lastUsedTime: z.number().int().nullable().optional(),
-	expiresAt: z.number().int().nullable().optional(),
-	creator: z.number().int().nullable().optional(),
+	creationTime: z.number(),
+	lastUsedTime: z.number().nullable().optional(),
+	expiresAt: z.number().nullable().optional(),
+	creator: z.number().nullable().optional(),
 	managedBy: managedBySchema.nullable().optional(),
 	allowedActions: z.array(z.string()),
 });
@@ -142,11 +142,11 @@ const listPreviewDeployKeysResponseSchema = z.looseObject({
 });
 
 const customDomainResponseSchema = z.looseObject({
-	creationTime: z.number().int(),
+	creationTime: z.number(),
 	deploymentName: z.string(),
 	requestDestination: z.string(),
 	domain: z.string(),
-	verificationTime: z.number().int().nullable().optional(),
+	verificationTime: z.number().nullable().optional(),
 });
 
 const listCustomDomainsResponseSchema = z.looseObject({
@@ -183,12 +183,12 @@ const defaultEnvironmentVariableChangeArgsSchema = z.strictObject({
 });
 
 const teamMemberCustomRoleSchema = z.looseObject({
-	id: z.number().int(),
+	id: z.number(),
 	name: z.string(),
 });
 
 const teamMemberSchema = z.looseObject({
-	id: z.number().int(),
+	id: z.number(),
 	name: z.string().nullable().optional(),
 	email: z.string(),
 	role: z.string(),
@@ -214,10 +214,10 @@ const listInvitationsResponseSchema = z.looseObject({
 
 const auditLogActorSchema = z.union([
 	z.looseObject({ kind: z.literal('system') }),
-	z.looseObject({ member_id: z.number().int(), kind: z.literal('member') }),
+	z.looseObject({ member_id: z.number(), kind: z.literal('member') }),
 	z.looseObject({
-		member_id: z.number().int().nullable().optional(),
-		token_id: z.number().int(),
+		member_id: z.number().nullable().optional(),
+		token_id: z.number(),
 		client_id: z.string().nullable().optional(),
 		kind: z.literal('token'),
 	}),
@@ -225,10 +225,10 @@ const auditLogActorSchema = z.union([
 ]);
 
 const auditLogEventResponseSchema = z.looseObject({
-	teamId: z.number().int(),
+	teamId: z.number(),
 	actor: auditLogActorSchema,
 	action: z.string(),
-	createTime: z.number().int(),
+	createTime: z.number(),
 	metadata: z.json(),
 	clientIp: z.string().nullable().optional(),
 	clientUserAgent: z.string().nullable().optional(),
@@ -253,13 +253,13 @@ const roleStatementSchema = z.looseObject({
 });
 
 const customRoleResponseSchema = z.looseObject({
-	id: z.number().int(),
-	teamId: z.number().int(),
+	id: z.number(),
+	teamId: z.number(),
 	name: z.string(),
 	description: z.string().nullable().optional(),
 	statements: z.array(roleStatementSchema),
-	creator: z.number().int().nullable().optional(),
-	createTime: z.number().int(),
+	creator: z.number().nullable().optional(),
+	createTime: z.number(),
 });
 
 const listCustomRolesResponseSchema = z.looseObject({
@@ -399,12 +399,12 @@ const roleStatementInputSchema = z.strictObject({
 });
 
 const teamAccessTokenResponseSchema = z.looseObject({
-	id: z.number().int(),
+	id: z.number(),
 	name: z.string(),
-	creationTime: z.number().int(),
-	lastUsedTime: z.number().int().nullable().optional(),
-	expiresAt: z.number().int().nullable().optional(),
-	creator: z.number().int().nullable().optional(),
+	creationTime: z.number(),
+	lastUsedTime: z.number().nullable().optional(),
+	expiresAt: z.number().nullable().optional(),
+	creator: z.number().nullable().optional(),
 });
 
 const listTeamAccessTokensResponseSchema = z.looseObject({
@@ -418,12 +418,12 @@ const createTeamAccessTokenResponseSchema = z.looseObject({
 });
 
 const personalAccessTokenResponseSchema = z.looseObject({
-	id: z.number().int(),
+	id: z.number(),
 	name: z.string(),
-	creationTime: z.number().int(),
-	lastUsedTime: z.number().int().nullable().optional(),
-	expiresAt: z.number().int().nullable().optional(),
-	ssoTeamId: z.number().int().nullable().optional(),
+	creationTime: z.number(),
+	lastUsedTime: z.number().nullable().optional(),
+	expiresAt: z.number().nullable().optional(),
+	ssoTeamId: z.number().nullable().optional(),
 });
 
 const paginatedPersonalAccessTokensResponseSchema = z.looseObject({
@@ -815,7 +815,7 @@ export const managementRoutes = {
 				.describe(
 					'The destination for this custom domain (convexCloud or convexSite)',
 				),
-			domain: z.string().describe('The custom domain name to delete'),
+			domain: z.string().describe('The domain to add'),
 		}),
 		output: EmptyResponseSchema,
 	}),
@@ -878,7 +878,7 @@ export const managementRoutes = {
 			'List the members of a team. Needs a personal access token: a sign-in is refused.',
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 		}),
 		output: listTeamMembersResponseSchema,
@@ -892,7 +892,7 @@ export const managementRoutes = {
 			'Change what a team member may do. Needs a personal access token: a sign-in is refused.',
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 			memberId: z.number().int(),
 			role: z.enum(['admin', 'developer', 'custom']).nullable().optional(),
@@ -913,7 +913,7 @@ export const managementRoutes = {
 			'List the invitations nobody has accepted yet. Needs a personal access token: a sign-in is refused.',
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 		}),
 		output: listInvitationsResponseSchema,
@@ -927,7 +927,7 @@ export const managementRoutes = {
 			'Invite someone to a team by email. Needs a personal access token: a sign-in is refused.',
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 			email: z.string(),
 			role: z
@@ -950,7 +950,7 @@ export const managementRoutes = {
 			'Cancel an invitation nobody has accepted yet. Needs a personal access token: a sign-in is refused.',
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 			email: z.string(),
 		}),
@@ -1098,7 +1098,7 @@ export const managementRoutes = {
 		query: ['cursor', 'limit'],
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 			cursor: z.string().optional().describe('Cursor for pagination'),
 			limit: z
@@ -1118,7 +1118,7 @@ export const managementRoutes = {
 			"Create a custom role. Needs a personal access token and Convex's Business plan.",
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 			name: z.string(),
 			description: z.string().nullable().optional(),
@@ -1135,7 +1135,7 @@ export const managementRoutes = {
 			"Replace a custom role's name, description and permissions. Needs a personal access token and Convex's Business plan.",
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 			id: z.number().int(),
 			name: z.string(),
@@ -1154,7 +1154,7 @@ export const managementRoutes = {
 		irreversible: true,
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 			id: z.number().int(),
 		}),
@@ -1170,7 +1170,7 @@ export const managementRoutes = {
 		query: ['cursor', 'limit'],
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 			cursor: z.string().optional().describe('Cursor for pagination'),
 			limit: z
@@ -1190,7 +1190,7 @@ export const managementRoutes = {
 			'Create an access token for a whole team. Convex shows the token once. Needs a personal access token: a sign-in is refused.',
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 			name: z
 				.string()
@@ -1216,7 +1216,7 @@ export const managementRoutes = {
 		irreversible: true,
 		input: z.strictObject({
 			team_id: SafePathSegmentSchema.describe(
-				"The team's number. platform.getTokenDetails returns it as teamId",
+				"The team's number, from the team's settings in the Convex dashboard",
 			),
 			id: z.string().describe('The token to delete'),
 		}),

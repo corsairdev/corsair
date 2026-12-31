@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { ConvexAPIError, makeConvexRequest } from '../client';
 import type { RouteEndpoint } from './route';
 import {
+	checkReply,
 	deploymentTarget,
 	parseInput,
 	route,
@@ -124,12 +125,18 @@ const createImport: FileRoute<'imports.create'> = async (ctx, input) => {
 		form.append('file', resolved.file, resolved.filename);
 		body = form;
 	}
-	const reply = await makeConvexRequest<{ importId: string }>('/imports', key, {
+	// `unknown` because Convex sent it: checkReply decides if it can be used.
+	const answer = await makeConvexRequest<unknown>('/imports', key, {
 		...target,
 		method: 'POST',
 		body,
 		timeoutMs: SLOW_CALL_TIMEOUT_MS,
 	});
+	const reply = checkReply(
+		'imports.create',
+		fileRoutes['imports.create'],
+		answer,
+	);
 	await logEventFromContext(
 		ctx,
 		'convex.imports.create',

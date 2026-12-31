@@ -181,9 +181,13 @@ describe('every call', () => {
 			if (route.method === 'DELETE' || /\.delete/.test(id))
 				expect(route.riskLevel).toBe('destructive');
 		}
-		// Sends an email.
-		expect(convexEndpointMeta['team.invite'].riskLevel).toBe('destructive');
 		for (const id of [
+			// Sends an email.
+			'team.invite',
+			// What these do is up to the app.
+			'functions.mutation',
+			'functions.action',
+			'functions.run',
 			'deployKeys.create',
 			'deployKeys.createPreview',
 			'accessTokens.createTeam',
@@ -231,18 +235,48 @@ describe('answers', () => {
 		).resolves.toEqual(page);
 	});
 
+	it("takes data sync's timestamps, which pass the safe integers", async () => {
+		const ts = 1_800_000_000_000_000_000;
+		const page = {
+			status: { type: 'upToDate', snapshotTs: ts },
+			truncates: [],
+			values: [
+				{
+					component: '',
+					table: 'notes',
+					ts,
+					deleted: false,
+					value: { _id: 'n1' },
+				},
+			],
+			syncId: 's1',
+			pagination: { hasMore: true, nextCursor: 'c1' },
+		};
+		answer(() => Response.json(page));
+		await expect(endpoint('data.sync')(context(), where)).resolves.toEqual(
+			page,
+		);
+	});
+
 	it('never calls a finished change a failure because its reply is odd', async () => {
 		answer(() => Response.json({ renamed: true }));
 		await expect(
 			endpoint('projects.update')(context(), { project_id: '101' }),
 		).resolves.toEqual({ renamed: true });
-		answer(() => new Response(null, { status: 200 }));
-		await expect(
-			endpoint('projects.update')(context(), { project_id: '101' }),
-		).rejects.toMatchObject({
-			status: 502,
-			message: expect.stringContaining('check before you try again'),
-		});
+		for (const nothing of [
+			() => new Response(null, { status: 200 }),
+			() => Response.json(null),
+		])
+			for (const [id, input] of [
+				['projects.update', { project_id: '101' }],
+				['imports.create', { ...where, format: 'csv' }],
+			] as const) {
+				answer(nothing);
+				await expect(endpoint(id)(context(), input)).rejects.toMatchObject({
+					status: 502,
+					message: expect.stringContaining('check before you try again'),
+				});
+			}
 	});
 
 	it('keeps null, which says that a deployment has no backup schedule', async () => {
@@ -422,6 +456,11 @@ describe('platform.getTokenDetails', () => {
 		);
 	});
 
+	it('says that Convex is busy, not that the token is wrong', async () => {
+		answer(refusal, () => Response.json({ message: 'busy' }, { status: 503 }));
+		await expect(details()).rejects.toMatchObject({ status: 503 });
+	});
+
 	it('refuses a deploy key pasted without its prefix, and a wrong token', async () => {
 		answer(refusal, () =>
 			Response.json({ code: 'NotAllowed' }, { status: 403 }),
@@ -478,6 +517,22 @@ describe('local copies', () => {
 			id: 'ci',
 		});
 		expect(db.deployKeys.deleteByEntityId.mock.calls).toEqual([['k1']]);
+	});
+
+	it("drop a deployment's keys when one is deleted by its value", async () => {
+		const deployKeys = table([
+			{
+				entity_id: 'k1',
+				data: { deploymentName: 'happy-otter-123', name: 'ci' },
+			},
+			{ entity_id: 'k2', data: { deploymentName: 'other-1', name: 'ci' } },
+		]);
+		answer(() => new Response(null));
+		await endpoint('deployKeys.delete')(context({ deployKeys }), {
+			deployment_name: 'happy-otter-123',
+			id: 'prod:happy-otter-123|value',
+		});
+		expect(deployKeys.deleteByEntityId.mock.calls).toEqual([['k1']]);
 	});
 
 	it('never turn a call that worked into a failure', async () => {

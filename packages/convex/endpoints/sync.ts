@@ -27,13 +27,15 @@ export const syncAfter: Record<string, Sync> = {
 	'deployments.transfer': async (ctx, input) => {
 		await ctx.db.deployments?.deleteByEntityId(String(input.deployment_name));
 	},
-	// Convex takes the key's name or its value here; only the name is in the copy.
+	// Convex takes the key's name or its value here, and the copy has only the
+	// name. With a value, drop every copy of that deployment's keys: the next
+	// list saves the ones that are left.
 	'deployKeys.delete': async (ctx, input) => {
-		for (const row of (await ctx.db.deployKeys?.list()) ?? [])
-			if (
-				row.data.deploymentName === input.deployment_name &&
-				row.data.name === input.id
-			)
-				await ctx.db.deployKeys?.deleteByEntityId(row.entity_id);
+		const keys = ((await ctx.db.deployKeys?.list()) ?? []).filter(
+			(row) => row.data.deploymentName === input.deployment_name,
+		);
+		const named = keys.filter((row) => row.data.name === input.id);
+		for (const row of named.length ? named : keys)
+			await ctx.db.deployKeys?.deleteByEntityId(row.entity_id);
 	},
 };

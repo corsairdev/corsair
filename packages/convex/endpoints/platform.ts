@@ -22,8 +22,12 @@ async function personalToken(
 		await makeConvexRequest('/list_personal_access_tokens', key, {
 			query: { limit: 1 },
 		});
-	} catch {
-		throw refusal;
+	} catch (error) {
+		// Convex being busy says nothing about the token.
+		const refused =
+			error instanceof ConvexAPIError &&
+			(error.status === 401 || error.status === 403);
+		throw refused ? refusal : error;
 	}
 	return { type: 'personalToken' };
 }

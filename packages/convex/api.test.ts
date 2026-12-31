@@ -278,6 +278,16 @@ describe('projects', () => {
 		expect(projects.upsertByEntityId).toHaveBeenCalledWith('101', project);
 	});
 
+	it('list takes one tag or several', async () => {
+		for (const tag of ['prod', ['prod', 'web']]) {
+			stubFetch({ items: [], pagination: { hasMore: false } });
+			await ProjectsEndpoints.list(makeCtx(), { team_id: '7', tag });
+			expect(new URL(onlyCall().url).searchParams.getAll('tag')).toEqual(
+				[tag].flat(),
+			);
+		}
+	});
+
 	it('getById sends GET /projects/{id}', async () => {
 		stubFetch(project);
 		const projects = fakeTable(ConvexProjectSchema);

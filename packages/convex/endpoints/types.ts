@@ -117,7 +117,7 @@ const ProjectsListInputSchema = z.object({
 	cursor: z.string().optional(),
 	limit: z.number().int().min(1).max(100).optional(),
 	q: z.string().optional(),
-	tag: z.string().optional(),
+	tag: z.union([z.string(), z.array(z.string())]).optional(),
 });
 
 const ProjectGetByIdInputSchema = z.object({

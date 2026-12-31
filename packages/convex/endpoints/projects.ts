@@ -1,10 +1,11 @@
 import { logEventFromContext } from 'corsair/core';
 import type { ConvexEndpoints } from '..';
+import type { ConvexRequestOptions } from '../client';
 import { makeConvexRequest, tryCacheWrite } from '../client';
 import type { ConvexEndpointOutputs } from './types';
 
 export const list: ConvexEndpoints['projectsList'] = async (ctx, input) => {
-	const query: Record<string, string | number | boolean | undefined> = {};
+	const query: ConvexRequestOptions['query'] = {};
 	if (input.cursor !== undefined) query.cursor = input.cursor;
 	if (input.limit !== undefined) query.limit = input.limit;
 	if (input.q !== undefined) query.q = input.q;

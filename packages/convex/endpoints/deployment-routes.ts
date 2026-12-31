@@ -16,11 +16,11 @@ import {
 
 const deploymentInfoResponseSchema = z.union([
 	z.looseObject({
-		teamId: z.number().int(),
-		projectId: z.number().int(),
+		teamId: z.number(),
+		projectId: z.number(),
 		projectName: z.string().nullable().optional(),
 		projectSlug: z.string().nullable().optional(),
-		id: z.number().int(),
+		id: z.number(),
 		deploymentType: z.string(),
 		reference: z.string().nullable().optional(),
 		kind: z.literal('cloud'),
@@ -52,10 +52,10 @@ const getCanonicalUrlsResponseSchema = z.looseObject({
 
 const auditLogActorSchema = z.union([
 	z.looseObject({ kind: z.literal('system') }),
-	z.looseObject({ member_id: z.number().int(), kind: z.literal('member') }),
+	z.looseObject({ member_id: z.number(), kind: z.literal('member') }),
 	z.looseObject({
-		member_id: z.number().int().nullable().optional(),
-		token_id: z.number().int(),
+		member_id: z.number().nullable().optional(),
+		token_id: z.number(),
 		client_id: z.string().nullable().optional(),
 		kind: z.literal('token'),
 	}),
@@ -64,7 +64,7 @@ const auditLogActorSchema = z.union([
 const deploymentAuditLogEventResponseSchema = z.looseObject({
 	actor: auditLogActorSchema,
 	action: z.string(),
-	createTime: z.number().int(),
+	createTime: z.number(),
 	metadata: z.json(),
 	clientIp: z.string().nullable().optional(),
 	clientUserAgent: z.string().nullable().optional(),
@@ -126,7 +126,7 @@ const usageLimitConfigResponseSchema = z.looseObject({
 	metric: usageLimitMetricSchema,
 	window: z.string(),
 	limitType: z.string(),
-	limit: z.number().int(),
+	limit: z.number(),
 	enabled: z.boolean(),
 });
 
@@ -541,9 +541,9 @@ const rotateLogStreamSecretResponseSchema = z.looseObject({
 const importPlanTableSchema = z.looseObject({
 	componentPath: z.string().nullable(),
 	tableName: z.string(),
-	existingDocuments: z.number().int(),
-	documentsToAdd: z.number().int(),
-	documentsToDelete: z.number().int(),
+	existingDocuments: z.number(),
+	documentsToAdd: z.number(),
+	documentsToDelete: z.number(),
 });
 
 const importPlanSchema = z.looseObject({
@@ -552,9 +552,7 @@ const importPlanSchema = z.looseObject({
 
 const importProgressSchema = z.looseObject({ message: z.string() });
 
-const importResultSchema = z.looseObject({
-	documentsWritten: z.number().int(),
-});
+const importResultSchema = z.looseObject({ documentsWritten: z.number() });
 
 const importErrorSchema = z.looseObject({ message: z.string() });
 
@@ -565,17 +563,17 @@ const backupSchema = z.union([
 		id: z.string(),
 		sourceDeploymentName: z.string(),
 		includeStorage: z.boolean(),
-		requestedTime: z.number().int(),
-		expirationTime: z.number().int(),
+		requestedTime: z.number(),
+		expirationTime: z.number(),
 		state: z.literal('requested'),
 	}),
 	z.looseObject({
 		id: z.string(),
 		sourceDeploymentName: z.string(),
 		includeStorage: z.boolean(),
-		requestedTime: z.number().int(),
-		startTime: z.number().int(),
-		expirationTime: z.number().int(),
+		requestedTime: z.number(),
+		startTime: z.number(),
+		expirationTime: z.number(),
 		progressMessage: z.string().nullable(),
 		state: z.literal('inProgress'),
 	}),
@@ -583,20 +581,20 @@ const backupSchema = z.union([
 		id: z.string(),
 		sourceDeploymentName: z.string(),
 		includeStorage: z.boolean(),
-		requestedTime: z.number().int(),
-		startTime: z.number().int(),
-		completedTime: z.number().int(),
-		expirationTime: z.number().int(),
-		sizeBytes: z.number().int(),
+		requestedTime: z.number(),
+		startTime: z.number(),
+		completedTime: z.number(),
+		expirationTime: z.number(),
+		sizeBytes: z.number(),
 		state: z.literal('complete'),
 	}),
 	z.looseObject({
 		id: z.string(),
 		sourceDeploymentName: z.string(),
 		includeStorage: z.boolean(),
-		requestedTime: z.number().int(),
-		startTime: z.number().int(),
-		failedTime: z.number().int(),
+		requestedTime: z.number(),
+		startTime: z.number(),
+		failedTime: z.number(),
 		error: backupErrorSchema.optional(),
 		state: z.literal('failed'),
 	}),
@@ -604,9 +602,9 @@ const backupSchema = z.union([
 		id: z.string(),
 		sourceDeploymentName: z.string(),
 		includeStorage: z.boolean(),
-		requestedTime: z.number().int(),
-		startTime: z.number().int().nullable(),
-		canceledTime: z.number().int(),
+		requestedTime: z.number(),
+		startTime: z.number().nullable(),
+		canceledTime: z.number(),
 		state: z.literal('canceled'),
 	}),
 ]);
@@ -636,12 +634,12 @@ const dataSyncSnapshottingSchema = z.looseObject({
 
 const dataSyncStaleSchema = z.looseObject({
 	type: z.literal('stale'),
-	snapshotTs: z.number().int(),
+	snapshotTs: z.number(),
 });
 
 const dataSyncUpToDateSchema = z.looseObject({
 	type: z.literal('upToDate'),
-	snapshotTs: z.number().int(),
+	snapshotTs: z.number(),
 });
 
 const dataSyncStatusSchema = z.union([
@@ -658,7 +656,7 @@ const dataSyncTruncateSchema = z.looseObject({
 const dataSyncValueSchema = z.looseObject({
 	component: z.string(),
 	table: z.string(),
-	ts: z.number().int(),
+	ts: z.number(),
 	deleted: z.boolean(),
 	value: z.record(z.string(), z.json()),
 });
@@ -673,28 +671,28 @@ const dataSyncResponseSchema = z.looseObject({
 
 const activeDataSyncSnapshottingSchema = z.looseObject({
 	type: z.literal('snapshotting'),
-	numTablesSynced: z.number().int(),
-	totalTables: z.number().int(),
+	numTablesSynced: z.number(),
+	totalTables: z.number(),
 	currentComponent: z.string(),
 	currentTable: z.string(),
-	numDocumentsInCurrentTable: z.number().int(),
-	totalDocumentsInCurrentTable: z.number().int(),
-	numDocumentsSynced: z.number().int(),
-	totalDocuments: z.number().int(),
+	numDocumentsInCurrentTable: z.number(),
+	totalDocumentsInCurrentTable: z.number(),
+	numDocumentsSynced: z.number(),
+	totalDocuments: z.number(),
 });
 
 const activeDataSyncStaleSchema = z.looseObject({
 	type: z.literal('stale'),
-	totalTables: z.number().int(),
-	numDocumentsSynced: z.number().int(),
-	syncedTs: z.number().int(),
+	totalTables: z.number(),
+	numDocumentsSynced: z.number(),
+	syncedTs: z.number(),
 });
 
 const activeDataSyncUpToDateSchema = z.looseObject({
 	type: z.literal('upToDate'),
-	totalTables: z.number().int(),
-	numDocumentsSynced: z.number().int(),
-	syncedTs: z.number().int(),
+	totalTables: z.number(),
+	numDocumentsSynced: z.number(),
+	syncedTs: z.number(),
 });
 
 const activeDataSyncStatusSchema = z.union([
@@ -705,7 +703,7 @@ const activeDataSyncStatusSchema = z.union([
 
 const activeDataSyncSchema = z.looseObject({
 	syncId: z.string(),
-	lastUpdated: z.number().int(),
+	lastUpdated: z.number(),
 	status: activeDataSyncStatusSchema,
 });
 
@@ -1183,20 +1181,20 @@ export const deploymentRoutes = {
 			.union([
 				z.looseObject({
 					frequency: z.literal('daily'),
-					hourUtc: z.number().int(),
-					minuteUtc: z.number().int(),
-					expirationDeltaSecs: z.number().int(),
+					hourUtc: z.number(),
+					minuteUtc: z.number(),
+					expirationDeltaSecs: z.number(),
 					includeStorage: z.boolean(),
-					nextRun: z.number().int(),
+					nextRun: z.number(),
 				}),
 				z.looseObject({
 					dayOfWeek: backupScheduleDaySchema,
 					frequency: z.literal('weekly'),
-					hourUtc: z.number().int(),
-					minuteUtc: z.number().int(),
-					expirationDeltaSecs: z.number().int(),
+					hourUtc: z.number(),
+					minuteUtc: z.number(),
+					expirationDeltaSecs: z.number(),
 					includeStorage: z.boolean(),
-					nextRun: z.number().int(),
+					nextRun: z.number(),
 				}),
 			])
 			.nullable(),
@@ -1229,20 +1227,20 @@ export const deploymentRoutes = {
 		output: z.union([
 			z.looseObject({
 				frequency: z.literal('daily'),
-				hourUtc: z.number().int(),
-				minuteUtc: z.number().int(),
-				expirationDeltaSecs: z.number().int(),
+				hourUtc: z.number(),
+				minuteUtc: z.number(),
+				expirationDeltaSecs: z.number(),
 				includeStorage: z.boolean(),
-				nextRun: z.number().int(),
+				nextRun: z.number(),
 			}),
 			z.looseObject({
 				dayOfWeek: backupScheduleDaySchema,
 				frequency: z.literal('weekly'),
-				hourUtc: z.number().int(),
-				minuteUtc: z.number().int(),
-				expirationDeltaSecs: z.number().int(),
+				hourUtc: z.number(),
+				minuteUtc: z.number(),
+				expirationDeltaSecs: z.number(),
 				includeStorage: z.boolean(),
-				nextRun: z.number().int(),
+				nextRun: z.number(),
 			}),
 		]),
 	}),
@@ -1358,7 +1356,7 @@ export const deploymentRoutes = {
 		api: 'functions',
 		method: 'POST',
 		path: '/mutation',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Run one of the app's mutation functions, which can change or delete data",
 		input: z.strictObject({
@@ -1376,7 +1374,7 @@ export const deploymentRoutes = {
 		api: 'functions',
 		method: 'POST',
 		path: '/action',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Run one of the app's action functions, which can call other services",
 		timeoutMs: SLOW_CALL_TIMEOUT_MS,
@@ -1395,7 +1393,7 @@ export const deploymentRoutes = {
 		api: 'functions',
 		method: 'POST',
 		path: '/function',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Run a function by name when you do not know if it is a query, a mutation or an action',
 		timeoutMs: SLOW_CALL_TIMEOUT_MS,

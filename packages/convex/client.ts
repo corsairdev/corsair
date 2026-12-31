@@ -41,7 +41,7 @@ const CONVEX_MANAGEMENT_API_BASE = 'https://api.convex.dev/v1';
 export interface ConvexRequestOptions {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 	body?: object;
-	query?: Record<string, string | number | boolean | undefined>;
+	query?: Record<string, string | number | boolean | string[] | undefined>;
 	/** Values for `{name}` placeholders in the endpoint; URI-component encoded. */
 	path?: Record<string, string>;
 	/**

@@ -72,11 +72,11 @@ pnpm add @corsair-dev/convex
 | `deployments.update` | `convex.api.deployments.update` | `write` | Update properties of an existing Convex deployment |
 | `environmentVariables.list` | `convex.api.environmentVariables.list` | `read` | List a deployment's environment variables with their values. A secret is listed without its value |
 | `environmentVariables.update` | `convex.api.environmentVariables.update` | `write` | Set or delete environment variables on a deployment. With dryRun it only says what would change |
-| `functions.action` | `convex.api.functions.action` | `write` | Run one of the app's action functions, which can call other services |
-| `functions.mutation` | `convex.api.functions.mutation` | `write` | Run one of the app's mutation functions, which can change or delete data |
+| `functions.action` | `convex.api.functions.action` | `destructive` | Run one of the app's action functions, which can call other services |
+| `functions.mutation` | `convex.api.functions.mutation` | `destructive` | Run one of the app's mutation functions, which can change or delete data |
 | `functions.query` | `convex.api.functions.query` | `read` | Run one of the app's query functions |
 | `functions.queryAtTimestamp` | `convex.api.functions.queryAtTimestamp` | `read` | Run a query function as of a timestamp from deployment.getQueryTimestamp |
-| `functions.run` | `convex.api.functions.run` | `write` | Run a function by name when you do not know if it is a query, a mutation or an action |
+| `functions.run` | `convex.api.functions.run` | `destructive` | Run a function by name when you do not know if it is a query, a mutation or an action |
 | `imports.cancel` | `convex.api.imports.cancel` | `write` | Cancel an import that has not finished |
 | `imports.completeUpload` | `convex.api.imports.completeUpload` | `write` | Say that every part of an import file is uploaded |
 | `imports.confirm` | `convex.api.imports.confirm` | `destructive` | Run an import after its plan was reviewed. Depending on its mode it adds to or replaces tables |
@@ -102,7 +102,7 @@ pnpm add @corsair-dev/convex
 | `projects.recover` | `convex.api.projects.recover` | `write` | Bring back a recently deleted project and its deployments |
 | `projects.update` | `convex.api.projects.update` | `write` | Change a project's name, slug or tags |
 | `team.cancelInvite` | `convex.api.team.cancelInvite` | `write` | Cancel an invitation nobody has accepted yet. Needs a personal access token: a sign-in is refused. |
-| `team.invite` | `convex.api.team.invite` | `write` | Invite someone to a team by email. Needs a personal access token: a sign-in is refused. |
+| `team.invite` | `convex.api.team.invite` | `destructive` | Invite someone to a team by email. Needs a personal access token: a sign-in is refused. |
 | `team.listAuditLogEvents` | `convex.api.team.listAuditLogEvents` | `read` | List who changed what in a team between two times. Needs a paid Convex plan. |
 | `team.listInvites` | `convex.api.team.listInvites` | `read` | List the invitations nobody has accepted yet. Needs a personal access token: a sign-in is refused. |
 | `team.listMembers` | `convex.api.team.listMembers` | `read` | List the members of a team. Needs a personal access token: a sign-in is refused. |

@@ -83,7 +83,7 @@ export async function deploymentTarget(
  * required part is refused by name. A change has already happened, so what came
  * back is passed on, and only a reply that is missing whole is an error.
  */
-function checkReply<R extends ConvexRoute>(
+export function checkReply<R extends ConvexRoute>(
 	id: string,
 	definition: R,
 	// `unknown` because Convex sent it, and this is where it is checked.
@@ -93,7 +93,7 @@ function checkReply<R extends ConvexRoute>(
 	const reads = definition.repeatable ?? definition.method === 'GET';
 	if (Object.is(output, EmptyResponseSchema))
 		return { success: true } as z.output<R['output']>;
-	const empty = answer === undefined || answer === '';
+	const empty = answer === undefined || answer === null || answer === '';
 	const missing = empty || reads ? missingParts(output, answer) : [];
 	if (missing.length)
 		throw new ConvexAPIError(
