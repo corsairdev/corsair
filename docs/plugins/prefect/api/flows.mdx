@@ -1,0 +1,1398 @@
+---
+title: "Prefect API: Flows"
+sidebarTitle: "Flows"
+description: "Prefect API reference for Flows: 12 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`flows.archive`
+
+Archive a flow. The runs its deployments' schedules created and that have not started are deleted, late ones too. Runs you scheduled yourself stay. flows.unarchive brings the flow back, not those runs. A flow with an active schedule is refused with 409.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.flows.archive({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The flow id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## archiveMany
+
+`flows.archiveMany`
+
+Archive every flow that matches a filter, up to limit. The runs their deployments' schedules created and that have not started are deleted, late ones too, and unarchiving does not bring those back. A flow with an active schedule is reported as BLOCKED. Check the match with flows.count first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.flows.archiveMany({
+	body: {
+		flows: {
+			name: {
+				any_: ['old-etl'],
+			},
+		},
+		limit: 20,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  flows: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    deployment?: {
+      operator?: and_ | or_,
+      is_null_?: boolean | null
+    } | null,
+    execution_plan?: {
+      is_null_?: boolean | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    archived?: {
+      eq_?: boolean | null
+    } | null,
+    flow_group?: {
+      id?: {
+        any_?: string[] | null
+      } | null
+    } | null
+  },
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  flow_id?: string | number | null,
+  status?: string | null,
+  scheduled_deployments?: (string | null)[] | null,
+  scheduled_execution_plans?: (string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`flows.count`
+
+Count flows that match the filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.flows.count({
+	body: {
+		deployments: {
+			id: {
+				any_: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+			},
+		},
+		flow_runs: {
+			state: {
+				type: {
+					any_: ['FAILED'],
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  flows?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    deployment?: {
+      operator?: and_ | or_,
+      is_null_?: boolean | null
+    } | null,
+    execution_plan?: {
+      is_null_?: boolean | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    archived?: {
+      eq_?: boolean | null
+    } | null,
+    flow_group?: {
+      id?: {
+        any_?: string[] | null
+      } | null
+    } | null
+  } | null,
+  flow_runs?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    flow_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    deployment_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    deployment_version_id?: {
+      operator?: and_ | or_,
+      deployment_id: string | number,
+      any_?: string[] | null
+    } | null,
+    deployment_version_info?: {
+      operator?: and_ | or_,
+      deployment_id: string | number,
+      any_?: {
+        type: string,
+        version: string
+      }[] | null
+    } | null,
+    work_queue_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_name?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_pool_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    state?: {
+      operator?: and_ | or_,
+      type?: {
+        any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null,
+        not_any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null
+      } | null,
+      name?: {
+        any_?: string[] | null,
+        not_any_?: string[] | null
+      } | null
+    } | null,
+    flow_version?: {
+      any_?: string[] | null
+    } | null,
+    start_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    expected_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    next_scheduled_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    end_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    parent_flow_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    parent_task_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    idempotency_key?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    estimated_run_time?: {
+      ge_?: string | null,
+      lt_?: string | null
+    } | null
+  } | null,
+  task_runs?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    state?: {
+      operator?: and_ | or_,
+      type?: {
+        any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null
+      } | null,
+      name?: {
+        any_?: string[] | null
+      } | null
+    } | null,
+    start_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    end_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    expected_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    subflow_runs?: {
+      exists_?: boolean | null
+    } | null,
+    flow_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  deployments?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    branch?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    base?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    root?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    is_schedule_active?: {
+      eq_?: boolean | null
+    } | null,
+    paused?: {
+      eq_?: boolean | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_name?: {
+      any_?: string[] | null
+    } | null,
+    concurrency_limit?: {
+      ge_?: number | null,
+      le_?: number | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_id?: {
+      any_?: string[] | null
+    } | null,
+    status?: {
+      any_?: (READY | NOT_READY | DISABLED)[] | null
+    } | null,
+    flow_or_deployment_name?: {
+      like_?: string | null
+    } | null,
+    flow_id?: {
+      any_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  work_pools?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    type?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    paused?: {
+      eq_?: boolean | null
+    } | null,
+    status?: {
+      any_?: (READY | NOT_READY | PAUSED)[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`flows.create`
+
+Register a flow by name so deployments can use it. If the name exists, Prefect returns that flow unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.prefect.api.flows.create({
+	body: {
+		name: 'daily-etl',
+		tags: ['etl'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  tags?: string[],
+  labels?: Record<string, boolean | number | number | string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `labels` | `Record<string, boolean \| number \| string \| string> \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `archived_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`flows.get`
+
+Get one flow.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.flows.get({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The flow id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `labels` | `Record<string, boolean \| number \| string \| string> \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `archived_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByName
+
+`flows.getByName`
+
+Get one flow by its exact name.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.flows.getByName({ name: 'daily-etl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | The name of the flow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `labels` | `Record<string, boolean \| number \| string \| string> \| null \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `archived_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | number | null | null,
+  type?: string | null | null,
+  display_value?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`flows.list`
+
+List flows, with filters for flows, runs, deployments and work pools. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.flows.list({
+	body: {
+		deployments: {
+			id: {
+				any_: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+			},
+		},
+		flow_runs: {
+			state: {
+				type: {
+					any_: ['FAILED'],
+				},
+			},
+		},
+		sort: 'NAME_ASC',
+		limit: 50,
+		offset: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  offset?: number,
+  flows?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    deployment?: {
+      operator?: and_ | or_,
+      is_null_?: boolean | null
+    } | null,
+    execution_plan?: {
+      is_null_?: boolean | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    archived?: {
+      eq_?: boolean | null
+    } | null,
+    flow_group?: {
+      id?: {
+        any_?: string[] | null
+      } | null
+    } | null
+  } | null,
+  flow_runs?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    flow_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    deployment_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    deployment_version_id?: {
+      operator?: and_ | or_,
+      deployment_id: string | number,
+      any_?: string[] | null
+    } | null,
+    deployment_version_info?: {
+      operator?: and_ | or_,
+      deployment_id: string | number,
+      any_?: {
+        type: string,
+        version: string
+      }[] | null
+    } | null,
+    work_queue_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_name?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_pool_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    state?: {
+      operator?: and_ | or_,
+      type?: {
+        any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null,
+        not_any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null
+      } | null,
+      name?: {
+        any_?: string[] | null,
+        not_any_?: string[] | null
+      } | null
+    } | null,
+    flow_version?: {
+      any_?: string[] | null
+    } | null,
+    start_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    expected_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    next_scheduled_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    end_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    parent_flow_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    parent_task_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    idempotency_key?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    estimated_run_time?: {
+      ge_?: string | null,
+      lt_?: string | null
+    } | null
+  } | null,
+  task_runs?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    state?: {
+      operator?: and_ | or_,
+      type?: {
+        any_?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null
+      } | null,
+      name?: {
+        any_?: string[] | null
+      } | null
+    } | null,
+    start_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    end_time?: {
+      before_?: string | null,
+      after_?: string | null,
+      is_null_?: boolean | null
+    } | null,
+    expected_start_time?: {
+      before_?: string | null,
+      after_?: string | null
+    } | null,
+    subflow_runs?: {
+      exists_?: boolean | null
+    } | null,
+    flow_run_id?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  deployments?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    branch?: {
+      operator?: and_ | or_,
+      any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    base?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    root?: {
+      operator?: and_ | or_,
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    is_schedule_active?: {
+      eq_?: boolean | null
+    } | null,
+    paused?: {
+      eq_?: boolean | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_name?: {
+      any_?: string[] | null
+    } | null,
+    concurrency_limit?: {
+      ge_?: number | null,
+      le_?: number | null,
+      is_null_?: boolean | null
+    } | null,
+    work_queue_id?: {
+      any_?: string[] | null
+    } | null,
+    status?: {
+      any_?: (READY | NOT_READY | DISABLED)[] | null
+    } | null,
+    flow_or_deployment_name?: {
+      like_?: string | null
+    } | null,
+    flow_id?: {
+      any_?: string[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  work_pools?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    type?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    paused?: {
+      eq_?: boolean | null
+    } | null,
+    status?: {
+      any_?: (READY | NOT_READY | PAUSED)[] | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  sort?: ID_DESC | CREATED_DESC | CREATED_ASC | UPDATED_DESC | UPDATED_ASC | NAME_ASC | NAME_DESC,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  tags?: (string | null)[] | null,
+  labels?: Record<string, boolean | number | string | string> | null | null,
+  created_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null,
+  updated_by?: {
+    id?: string | number | null | null,
+    type?: string | null | null,
+    display_value?: string | null | null
+  } | null | null,
+  archived?: boolean | null,
+  archived_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`flows.remove`
+
+Delete a flow with its deployments and all its runs. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.flows.remove({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The flow id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeMany
+
+`flows.removeMany`
+
+Delete every flow that matches a filter, up to limit, with their deployments and runs. This can't be undone. Check the match with flows.count first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.flows.removeMany({
+	body: {
+		flows: {
+			name: {
+				any_: ['old-etl'],
+			},
+		},
+		limit: 20,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  flows: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    deployment?: {
+      operator?: and_ | or_,
+      is_null_?: boolean | null
+    } | null,
+    execution_plan?: {
+      is_null_?: boolean | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    archived?: {
+      eq_?: boolean | null
+    } | null,
+    flow_group?: {
+      id?: {
+        any_?: string[] | null
+      } | null
+    } | null
+  },
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## unarchive
+
+`flows.unarchive`
+
+Bring an archived flow back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.flows.unarchive({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The flow id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## unarchiveMany
+
+`flows.unarchiveMany`
+
+Bring back every archived flow that matches a filter, up to limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.flows.unarchiveMany({
+	body: {
+		flows: {
+			name: {
+				any_: ['old-etl'],
+			},
+		},
+		limit: 20,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  flows: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      lt_?: string | null
+    } | null,
+    deployment?: {
+      operator?: and_ | or_,
+      is_null_?: boolean | null
+    } | null,
+    execution_plan?: {
+      is_null_?: boolean | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    created_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    updated_by?: {
+      operator?: and_ | or_,
+      id_?: string[] | null,
+      type_?: string[] | null,
+      is_null_?: boolean | null
+    } | null,
+    archived?: {
+      eq_?: boolean | null
+    } | null,
+    flow_group?: {
+      id?: {
+        any_?: string[] | null
+      } | null
+    } | null
+  },
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  flow_id?: string | number | null,
+  status?: string | null,
+  scheduled_deployments?: (string | null)[] | null,
+  scheduled_execution_plans?: (string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`flows.update`
+
+Change a flow's tags or labels. The tags you send replace the old ones.
+
+**Risk:** `write`
+
+```ts
+await corsair.prefect.api.flows.update({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		tags: ['etl', 'daily'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The flow id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags?: string[],
+  labels?: Record<string, boolean | number | number | string> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

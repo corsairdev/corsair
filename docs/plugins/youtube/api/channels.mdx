@@ -1,7 +1,7 @@
 ---
 title: "YouTube API: Channels"
 sidebarTitle: "Channels"
-description: "YouTube API reference for Channels: 4 `youtube.api.*` operations with input and output types."
+description: "YouTube API reference for Channels: 5 `youtube.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -197,7 +197,11 @@ await corsair.youtube.api.channels.getIdByHandle({});
     channel?: {
       title?: string,
       description?: string,
-      keywords?: string
+      keywords?: string,
+      country?: string,
+      defaultLanguage?: string,
+      trackingAnalyticsAccountId?: string,
+      unsubscribedTrailer?: string
     }
   }
 }[]
@@ -261,7 +265,11 @@ await corsair.youtube.api.channels.getIdByHandle({});
     channel?: {
       title?: string,
       description?: string,
-      keywords?: string
+      keywords?: string,
+      country?: string,
+      defaultLanguage?: string,
+      trackingAnalyticsAccountId?: string,
+      unsubscribedTrailer?: string
     }
   }
 }[]
@@ -287,7 +295,7 @@ await corsair.youtube.api.channels.getIdByHandle({});
 
 `channels.getStatistics`
 
-Get channel statistics and details
+The same as channels.list. Use channels.list
 
 **Risk:** `read`
 
@@ -377,7 +385,11 @@ await corsair.youtube.api.channels.getStatistics({});
     channel?: {
       title?: string,
       description?: string,
-      keywords?: string
+      keywords?: string,
+      country?: string,
+      defaultLanguage?: string,
+      trackingAnalyticsAccountId?: string,
+      unsubscribedTrailer?: string
     }
   }
 }[]
@@ -441,7 +453,199 @@ await corsair.youtube.api.channels.getStatistics({});
     channel?: {
       title?: string,
       description?: string,
-      keywords?: string
+      keywords?: string,
+      country?: string,
+      defaultLanguage?: string,
+      trackingAnalyticsAccountId?: string,
+      unsubscribedTrailer?: string
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  totalResults?: number,
+  resultsPerPage?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`channels.list`
+
+Get channels with their details and statistics: your own (mine), or by id, handle or username
+
+**Risk:** `read`
+
+```ts
+await corsair.youtube.api.channels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Channel ID(s), comma-separated |
+| `mine` | `boolean` | No | Get statistics for the authenticated user's channel |
+| `part` | `string` | No | Comma-separated channel parts, e.g. snippet,statistics,contentDetails. auditDetails is not supported. |
+| `forHandle` | `string` | No | Channel handle (e.g. @channelname) |
+| `forUsername` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `items` | `object[]` | No | — |
+| `channels` | `object[]` | No | — |
+| `pageInfo` | `object` | No | — |
+| `nextPageToken` | `string` | No | — |
+| `prevPageToken` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string,
+  etag?: string,
+  kind?: string,
+  snippet?: {
+    title?: string,
+    description?: string,
+    customUrl?: string,
+    publishedAt?: string,
+    country?: string,
+    thumbnails?: {
+      default?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      medium?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      high?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      standard?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      maxres?: {
+        url?: string,
+        width?: number,
+        height?: number
+      }
+    }
+  },
+  statistics?: {
+    viewCount?: string,
+    subscriberCount?: string,
+    videoCount?: string,
+    hiddenSubscriberCount?: boolean
+  },
+  contentDetails?: {
+    relatedPlaylists?: {
+      uploads?: string,
+      likes?: string
+    }
+  },
+  brandingSettings?: {
+    channel?: {
+      title?: string,
+      description?: string,
+      keywords?: string,
+      country?: string,
+      defaultLanguage?: string,
+      trackingAnalyticsAccountId?: string,
+      unsubscribedTrailer?: string
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  id?: string,
+  etag?: string,
+  kind?: string,
+  snippet?: {
+    title?: string,
+    description?: string,
+    customUrl?: string,
+    publishedAt?: string,
+    country?: string,
+    thumbnails?: {
+      default?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      medium?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      high?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      standard?: {
+        url?: string,
+        width?: number,
+        height?: number
+      },
+      maxres?: {
+        url?: string,
+        width?: number,
+        height?: number
+      }
+    }
+  },
+  statistics?: {
+    viewCount?: string,
+    subscriberCount?: string,
+    videoCount?: string,
+    hiddenSubscriberCount?: boolean
+  },
+  contentDetails?: {
+    relatedPlaylists?: {
+      uploads?: string,
+      likes?: string
+    }
+  },
+  brandingSettings?: {
+    channel?: {
+      title?: string,
+      description?: string,
+      keywords?: string,
+      country?: string,
+      defaultLanguage?: string,
+      trackingAnalyticsAccountId?: string,
+      unsubscribedTrailer?: string
     }
   }
 }[]
@@ -467,7 +671,7 @@ await corsair.youtube.api.channels.getStatistics({});
 
 `channels.update`
 
-Update channel branding settings
+Change a channel's description, keywords or country, or its translations. Settings you leave out stay as they are
 
 **Risk:** `write`
 
@@ -482,7 +686,7 @@ await corsair.youtube.api.channels.update({});
 | `id` | `string` | Yes | The channel ID to update |
 | `part` | `string` | No | — |
 | `brandingSettings` | `object` | No | — |
-| `localizations` | `Record<string, any>` | No | — |
+| `localizations` | `Record<string, any>` | No | All translations by language: one you leave out is removed. Send it without brandingSettings. |
 | `onBehalfOfContentOwner` | `string` | No | — |
 
 <AccordionGroup>

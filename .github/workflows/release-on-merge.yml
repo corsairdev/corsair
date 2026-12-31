@@ -97,6 +97,11 @@ jobs:
               echo "::warning::The changelog wasn't updated for this release."
               git checkout -- docs/changelog.mdx scripts/changelog-entries.json
             fi
+            # Nor must a docs sitemap problem.
+            if ! node scripts/docs-sitemap.mjs; then
+              echo "::warning::docs/sitemap.xml wasn't updated for this release."
+              git checkout -- docs/sitemap.xml
+            fi
             if [ "$count" -eq 0 ] && git diff --quiet; then pushed=1; break; fi
             {
               if [ "$count" -eq 0 ]; then

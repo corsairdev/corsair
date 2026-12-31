@@ -1,0 +1,329 @@
+---
+title: "Vast.ai API: Billing"
+sidebarTitle: "Billing"
+description: "Vast.ai API reference for Billing: 4 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEarnings
+
+`billing.getEarnings`
+
+For hosts: see what your machines earned, by day and by machine.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.billing.getEarnings({ last_days: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sday` | `number` | No | First day, counted in days since 1970-01-01 |
+| `eday` | `number` | No | Last day, counted in days since 1970-01-01 |
+| `machid` | `number` | No | Only this machine |
+| `last_days` | `number` | No | The last days up to today |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `fullname` | `string \| number \| null` | No | — |
+| `address1` | `string \| number \| null` | No | — |
+| `address2` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `country` | `string \| number \| null` | No | — |
+| `taxinfo` | `string \| number \| null` | No | — |
+| `current` | `object \| null` | No | — |
+| `per_machine` | `object[] \| null` | No | — |
+| `per_day` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total_gpu?: number | string | null,
+  total_stor?: number | string | null,
+  total_bwu?: number | string | null,
+  total_bwd?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="current full type">
+
+```text
+{
+  balance?: number | string | null,
+  service_fee?: number | string | null,
+  total?: number | string | null,
+  credit?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="per_machine full type">
+
+```text
+{
+  machine_id?: number | string | null,
+  gpu_earn?: number | string | null,
+  sto_earn?: number | string | null,
+  bwu_earn?: number | string | null,
+  bwd_earn?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="per_day full type">
+
+```text
+{
+  day?: number | string | null,
+  gpu_earn?: number | string | null,
+  sto_earn?: number | string | null,
+  bwu_earn?: number | string | null,
+  bwd_earn?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCharges
+
+`billing.listCharges`
+
+List what each instance, volume or endpoint cost in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.billing.listCharges({
+	select_filters: {
+		day: { gte: 1767225600, lte: 1769903999 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select_filters` | `object` | Yes | Period in Unix seconds, such as &#123;"day": &#123;"gte": 1767225600, "lte": 1769903999&#125;&#125;. type limits it to instance, volume or serverless |
+| `format` | `table \| tree` | No | table lists each rental. tree groups serverless rentals under their endpoint |
+| `latest_first` | `boolean` | No | Sort by most recent charges first. |
+| `limit` | `number` | No | Rows on a page, 500 at most. 100 if left out |
+| `after_token` | `string` | No | next_token of the page before |
+
+<AccordionGroup>
+<Accordion title="select_filters full type">
+
+```text
+{
+  day: {
+    gte: number,
+    lte: number
+  },
+  type?: {
+    in: (instance | volume | serverless)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_token` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  start?: number | string | null,
+  end?: number | string | null,
+  type?: string | number | null,
+  source?: string | number | null,
+  description?: string | number | null,
+  amount?: number | string | null,
+  metadata?: {
+    template_id?: number | string | null,
+    label?: string | number | null,
+    endpoint_id?: number | string | null,
+    workergroup_id?: number | string | null
+  } | null,
+  items?: {
+    start?: number | string | null,
+    end?: number | string | null,
+    type?: string | number | null,
+    source?: string | number | null,
+    description?: string | number | null,
+    amount?: number | string | null,
+    metadata?: Record<string, JsonValue> | null,
+    items?: JsonValue[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoices
+
+`billing.listInvoices`
+
+List payments, transfers, refunds and payouts of a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.vastai.api.billing.listInvoices({
+	select_filters: {
+		when: { gte: 1767225600, lte: 1769903999 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select_filters` | `object` | Yes | Period in Unix seconds, such as &#123;"when": &#123;"gte": 1767225600, "lte": 1769903999&#125;&#125;. service limits it, such as &#123;"in": ["stripe_payments"]&#125; |
+| `order_by` | `object[]` | No | Such as [&#123;"col": "paid_on", "dir": "desc"&#125;] |
+| `latest_first` | `boolean` | No | Sort newest invoices first. If order_by is also set, order_by takes precedence. |
+| `limit` | `number` | No | Rows on a page. 60 if left out |
+| `after_token` | `string` | No | next_token of the page before |
+
+<AccordionGroup>
+<Accordion title="select_filters full type">
+
+```text
+{
+  when: {
+    gte: number,
+    lte: number
+  },
+  service?: {
+    eq?: string | number | boolean,
+    neq?: string | number | boolean,
+    gt?: number,
+    gte?: number,
+    lt?: number,
+    lte?: number,
+    in?: (string | number)[],
+    notin?: (string | number)[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="order_by full type">
+
+```text
+{
+  col: paid_on | amount_cents | when,
+  dir: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `next_token` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  start?: number | string | null,
+  end?: number | string | null,
+  type?: string | number | null,
+  source?: string | number | null,
+  description?: string | number | null,
+  amount?: number | string | null,
+  metadata?: {
+    invoice_id?: number | string | null,
+    service?: string | number | null
+  } | null,
+  items?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transferCredit
+
+`billing.transferCredit`
+
+Send credit of this account to another user. Nothing here brings it back, except from your own subaccount.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vastai.api.billing.transferCredit({ recipient: 'sam@example.org', amount: 10, idempotency_key: 'payroll-2026-12-sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient` | `string` | Yes | Email address or user ID of who gets the credit |
+| `amount` | `number` | Yes | Credit to move, in dollars |
+| `sender` | `string` | No | Leave it out to send your own credit. The ID of your subaccount moves credit from it to you |
+| `idempotency_key` | `string` | Yes | A key of your own for this transfer. The same key within 7 days does not move the credit again, so a retry is safe |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

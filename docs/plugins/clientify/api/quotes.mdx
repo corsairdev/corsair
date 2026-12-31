@@ -1,0 +1,1106 @@
+---
+title: "Clientify API: Quotes"
+sidebarTitle: "Quotes"
+description: "Clientify API reference for Quotes: 14 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`quotes.accept`
+
+Mark a quote as accepted by the customer. It also changes the deal of the quote when the quote says so, and starts the automations of the account for a new quote status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.quotes.accept({ budget_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancel
+
+`quotes.cancel`
+
+Cancel a quote. It also changes the deal of the quote when the quote says so.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.quotes.cancel({ budget_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`quotes.create`
+
+Create a quote with its lines. Nobody gets it until quotes.send or quotes.publish. A user can create 1,000 a month.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.quotes.create({
+	body: {
+		name: 'More licences',
+		contact: 88123456,
+		currency: 'EUR',
+		items: [{ item: 'Pro licence', quantity: '10', unit_price: '49.00' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  owner?: number,
+  budget_number?: number | null,
+  name: string,
+  expiration_date?: string,
+  contact?: number,
+  company?: number,
+  deal?: number,
+  comments?: string,
+  purchase_terms?: string,
+  details?: string | null,
+  note?: string | null,
+  items: {
+    product?: number | null,
+    item?: string,
+    description?: string,
+    quantity: string,
+    unit_price: string,
+    discount_percentage?: string,
+    discount_amount?: string,
+    taxes?: number[],
+    payment?: one_payment | recurring_payment,
+    payment_period?: weekly | monthly | quarterly | biannual | annual
+  }[],
+  privacy_policy?: string,
+  budget_code?: string | null,
+  currency?: string | null,
+  products_picture?: boolean,
+  products_description?: boolean,
+  hide_discounts?: boolean,
+  hide_taxes?: boolean,
+  show_decimals?: boolean,
+  business_profile_id?: number,
+  show_privacy_policy?: boolean | null,
+  show_purchase_terms?: boolean | null,
+  show_client_notes?: boolean | null,
+  show_comments?: boolean | null,
+  global_discount_percentage?: string | null,
+  global_discount_amount?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `budget_number` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `expiration_date` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `preview_url` | `string \| null` | No | — |
+| `pdf_url` | `string \| null` | No | — |
+| `preview_url_v2` | `JsonValue \| null` | No | — |
+| `contact` | `number \| string \| null` | No | — |
+| `company` | `number \| string \| null` | No | — |
+| `deal` | `number \| string \| null` | No | — |
+| `project` | `number \| string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `purchase_terms` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `privacy_policy` | `string \| null` | No | — |
+| `budget_taxes` | `(number \| string)[] \| null` | No | — |
+| `budget_code` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `JsonValue \| null` | No | — |
+| `amount_user` | `JsonValue \| null` | No | — |
+| `products_picture` | `boolean \| null` | No | — |
+| `products_description` | `boolean \| null` | No | — |
+| `hide_discounts` | `boolean \| null` | No | — |
+| `hide_taxes` | `boolean \| null` | No | — |
+| `owner_email` | `string \| null` | No | — |
+| `owner_phone` | `JsonValue \| null` | No | — |
+| `business_name` | `string \| null` | No | — |
+| `trade_name` | `string \| null` | No | — |
+| `tax_id` | `number \| string \| null` | No | — |
+| `address1` | `string \| null` | No | — |
+| `address2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `postal_code` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `logo` | `string \| null` | No | — |
+| `primary_color` | `string \| null` | No | — |
+| `secondary_color` | `string \| null` | No | — |
+| `show_decimals` | `boolean \| null` | No | — |
+| `template_name_hidden` | `boolean \| null` | No | — |
+| `template_cant_hidden` | `boolean \| null` | No | — |
+| `template_price_hidden` | `boolean \| null` | No | — |
+| `template_discount_hidden` | `boolean \| null` | No | — |
+| `template_tax_hidden` | `boolean \| null` | No | — |
+| `template_subtotal_hidden` | `boolean \| null` | No | — |
+| `template_total_hidden` | `boolean \| null` | No | — |
+| `template_name` | `string \| null` | No | — |
+| `template_cant` | `string \| null` | No | — |
+| `template_price` | `string \| null` | No | — |
+| `template_discount` | `string \| null` | No | — |
+| `template_tax` | `string \| null` | No | — |
+| `template_subtotal` | `string \| null` | No | — |
+| `template_total` | `string \| null` | No | — |
+| `orientation_pdf` | `string \| null` | No | — |
+| `font_pdf` | `string \| null` | No | — |
+| `template_type` | `string \| null` | No | — |
+| `template_id` | `number \| string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `create_deal` | `boolean \| null` | No | — |
+| `id_pipeline` | `string \| null` | No | — |
+| `id_pipeline_stage` | `string \| null` | No | — |
+| `payment_budget` | `boolean \| null` | No | — |
+| `list_permitted_payments` | `string \| null` | No | — |
+| `business_profile_id` | `number \| string \| null` | No | — |
+| `is_new_budget` | `boolean \| null` | No | — |
+| `show_privacy_policy` | `boolean \| null` | No | — |
+| `show_purchase_terms` | `boolean \| null` | No | — |
+| `show_client_notes` | `boolean \| null` | No | — |
+| `show_comments` | `boolean \| null` | No | — |
+| `global_discount_percentage` | `string \| null` | No | — |
+| `global_discount_amount` | `string \| null` | No | — |
+| `rejected_description` | `string \| null` | No | — |
+| `token` | `string \| null` | No | — |
+| `hide_total` | `boolean \| null` | No | — |
+| `win_deal_on_accepted` | `boolean \| null` | No | — |
+| `allow_response_after_expiry` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  product?: number | string | null,
+  item?: string | null,
+  name?: string | null,
+  quantity?: string | null,
+  unit_price?: string | null,
+  discount_percentage?: string | null,
+  discount_amount?: string | null,
+  taxes?: (number | string)[] | null,
+  description?: string | null,
+  tax?: string | null,
+  tax_hidden?: boolean | null,
+  product_logo?: string | null,
+  picture_url?: string | null,
+  payment?: string | null,
+  payment_period?: string | null,
+  term_length?: string | null,
+  sku?: JsonValue | null,
+  hide_price?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`quotes.delete`
+
+Delete a quote.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.quotes.delete({ budget_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`quotes.get`
+
+Read one quote with its lines, taxes and total. Links to its public page and PDF are left out, because whoever has one may be able to accept the quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.quotes.get({ budget_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `budget_number` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `status` | `JsonValue \| null` | No | — |
+| `expiration_date` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `preview_url` | `string \| null` | No | — |
+| `pdf_url` | `string \| null` | No | — |
+| `contact` | `JsonValue \| null` | No | — |
+| `company` | `JsonValue \| null` | No | — |
+| `deal` | `JsonValue \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `purchase_terms` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `budget_taxes` | `(number \| string)[] \| null` | No | — |
+| `budget_code` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `JsonValue \| null` | No | — |
+| `products_picture` | `boolean \| null` | No | — |
+| `products_description` | `boolean \| null` | No | — |
+| `owner_email` | `string \| null` | No | — |
+| `business_name` | `string \| null` | No | — |
+| `trade_name` | `string \| null` | No | — |
+| `tax_id` | `number \| string \| null` | No | — |
+| `address1` | `string \| null` | No | — |
+| `address2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `postal_code` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `template_name` | `string \| null` | No | — |
+| `template_id` | `number \| string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `business_profile_id` | `number \| string \| null` | No | — |
+| `show_purchase_terms` | `boolean \| null` | No | — |
+| `global_discount_percentage` | `string \| null` | No | — |
+| `global_discount_amount` | `string \| null` | No | — |
+| `allow_response_after_expiry` | `boolean \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `business_profile` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  product?: number | string | null,
+  item?: string | null,
+  name?: string | null,
+  quantity?: string | null,
+  unit_price?: string | null,
+  discount_percentage?: string | null,
+  discount_amount?: string | null,
+  taxes?: (number | string)[] | null,
+  description?: string | null,
+  tax?: string | null,
+  tax_hidden?: boolean | null,
+  product_logo?: string | null,
+  picture_url?: string | null,
+  payment?: string | null,
+  payment_period?: string | null,
+  term_length?: string | null,
+  sku?: JsonValue | null,
+  hide_price?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`quotes.getStats`
+
+Read totals over the quotes.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.quotes.getStats({ status: 'accepted,rejected' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | One or more statuses with commas between them, such as accepted,rejected. |
+| `owner` | `number \| string` | No | Quotes of this user. |
+| `contact` | `number \| string` | No | Quotes for this contact. |
+| `search` | `string` | No | Part of the name. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `budget_number` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `status` | `JsonValue \| null` | No | — |
+| `expiration_date` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `preview_url` | `string \| null` | No | — |
+| `pdf_url` | `string \| null` | No | — |
+| `contact` | `JsonValue \| null` | No | — |
+| `company` | `JsonValue \| null` | No | — |
+| `deal` | `JsonValue \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `purchase_terms` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `budget_taxes` | `(number \| string)[] \| null` | No | — |
+| `budget_code` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `JsonValue \| null` | No | — |
+| `products_picture` | `boolean \| null` | No | — |
+| `products_description` | `boolean \| null` | No | — |
+| `owner_email` | `string \| null` | No | — |
+| `business_name` | `string \| null` | No | — |
+| `trade_name` | `string \| null` | No | — |
+| `tax_id` | `number \| string \| null` | No | — |
+| `address1` | `string \| null` | No | — |
+| `address2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `postal_code` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `template_name` | `string \| null` | No | — |
+| `template_id` | `number \| string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `business_profile_id` | `number \| string \| null` | No | — |
+| `show_purchase_terms` | `boolean \| null` | No | — |
+| `global_discount_percentage` | `string \| null` | No | — |
+| `global_discount_amount` | `string \| null` | No | — |
+| `allow_response_after_expiry` | `boolean \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `business_profile` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  product?: number | string | null,
+  item?: string | null,
+  name?: string | null,
+  quantity?: string | null,
+  unit_price?: string | null,
+  discount_percentage?: string | null,
+  discount_amount?: string | null,
+  taxes?: (number | string)[] | null,
+  description?: string | null,
+  tax?: string | null,
+  tax_hidden?: boolean | null,
+  product_logo?: string | null,
+  picture_url?: string | null,
+  payment?: string | null,
+  payment_period?: string | null,
+  term_length?: string | null,
+  sku?: JsonValue | null,
+  hide_price?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`quotes.list`
+
+List the quotes, which Clientify calls presupuestos or budgets. A wrong name in order_by makes the request fail.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.quotes.list({ page: 1, page_size: 25, status: 'sent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_code` | `string` | No | — |
+| `company` | `string` | No | — |
+| `contact` | `string` | No | — |
+| `deal` | `string` | No | — |
+| `order_by` | `string` | No | — |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `owner` | `string` | No | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `query` | `string` | No | — |
+| `search` | `string` | No | A search term. |
+| `status` | `string` | No | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  owner?: number | string | null,
+  owner_name?: string | null,
+  budget_number?: number | string | null,
+  name?: string | null,
+  created?: string | null,
+  status?: JsonValue | null,
+  expiration_date?: string | null,
+  url?: string | null,
+  preview_url?: string | null,
+  pdf_url?: string | null,
+  contact?: JsonValue | null,
+  company?: JsonValue | null,
+  deal?: JsonValue | null,
+  comments?: string | null,
+  purchase_terms?: string | null,
+  details?: string | null,
+  note?: string | null,
+  items?: {
+    id?: number | string | null,
+    product?: number | string | null,
+    item?: string | null,
+    name?: string | null,
+    quantity?: string | null,
+    unit_price?: string | null,
+    discount_percentage?: string | null,
+    discount_amount?: string | null,
+    taxes?: (number | string)[] | null,
+    description?: string | null,
+    tax?: string | null,
+    tax_hidden?: boolean | null,
+    product_logo?: string | null,
+    picture_url?: string | null,
+    payment?: string | null,
+    payment_period?: string | null,
+    term_length?: string | null,
+    sku?: JsonValue | null,
+    hide_price?: boolean | null
+  }[] | null,
+  budget_taxes?: (number | string)[] | null,
+  budget_code?: string | null,
+  currency?: string | null,
+  amount?: JsonValue | null,
+  products_picture?: boolean | null,
+  products_description?: boolean | null,
+  owner_email?: string | null,
+  business_name?: string | null,
+  trade_name?: string | null,
+  tax_id?: number | string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postal_code?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  website?: string | null,
+  template_name?: string | null,
+  template_id?: number | string | null,
+  payment_type?: string | null,
+  business_profile_id?: number | string | null,
+  show_purchase_terms?: boolean | null,
+  global_discount_percentage?: string | null,
+  global_discount_amount?: string | null,
+  allow_response_after_expiry?: boolean | null,
+  owner_id?: number | string | null,
+  business_profile?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markPaid
+
+`quotes.markPaid`
+
+Mark a quote as paid. It takes no money. A quote that is paid already gives an error. It also changes the deal of the quote when the quote says so, and starts the automations of the account for a new quote status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.quotes.markPaid({ budget_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`quotes.publish`
+
+Publish a quote. It also changes the deal of the quote when the quote says so.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.quotes.publish({ budget_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reject
+
+`quotes.reject`
+
+Mark a quote as rejected by the customer. It also changes the deal of the quote when the quote says so, and starts the automations of the account for a new quote status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.quotes.reject({ budget_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`quotes.send`
+
+Email a quote to a customer, or send it by WhatsApp with inbox_channel_id. It is sent in the name of owner, at once or at programed_date_time. The quote then has the status sent, also one that was rejected or cancelled. An accepted or paid one keeps its status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.quotes.send({
+	budget_id: 101,
+	body: {
+		owner: 101,
+		to: 'marta.ruiz@example.org',
+		subject: 'Your quote',
+		body: 'Here is the quote we talked about.',
+		include_pdf: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  owner: number,
+  to: string,
+  to_phone?: string,
+  subject: string,
+  body: string,
+  from_email?: string,
+  include_pdf?: boolean,
+  template_id?: number,
+  inbox_channel_id?: number,
+  programed_date_time?: string,
+  track_opens?: boolean,
+  track_clicks?: boolean,
+  cc?: string,
+  bcc?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setDraft
+
+`quotes.setDraft`
+
+Set a quote back to draft. It also changes the deal of the quote when the quote says so.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.quotes.setDraft({ budget_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setPending
+
+`quotes.setPending`
+
+Set a quote back to pending. It also changes the deal of the quote when the quote says so.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.quotes.setPending({ budget_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`quotes.update`
+
+Change a quote. New lines replace all the old ones. A customer who has the quote already sees a different one than before.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.quotes.update({
+	budget_id: 101,
+	body: { note: 'Valid until the end of the month' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budget_id` | `number \| string` | Yes | A unique integer value identifying this budget. |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  owner?: number,
+  budget_number?: number | null,
+  name?: string,
+  expiration_date?: string,
+  contact?: number,
+  company?: number,
+  deal?: number,
+  comments?: string,
+  purchase_terms?: string,
+  details?: string | null,
+  note?: string | null,
+  items?: {
+    product?: number | null,
+    item?: string,
+    description?: string,
+    quantity: string,
+    unit_price: string,
+    discount_percentage?: string,
+    discount_amount?: string,
+    taxes?: number[],
+    payment?: one_payment | recurring_payment,
+    payment_period?: weekly | monthly | quarterly | biannual | annual
+  }[],
+  privacy_policy?: string,
+  budget_code?: string | null,
+  currency?: string | null,
+  products_picture?: boolean,
+  products_description?: boolean,
+  hide_discounts?: boolean,
+  hide_taxes?: boolean,
+  show_decimals?: boolean,
+  business_profile_id?: number,
+  show_privacy_policy?: boolean | null,
+  show_purchase_terms?: boolean | null,
+  show_client_notes?: boolean | null,
+  show_comments?: boolean | null,
+  global_discount_percentage?: string | null,
+  global_discount_amount?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `budget_number` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `expiration_date` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `preview_url` | `string \| null` | No | — |
+| `pdf_url` | `string \| null` | No | — |
+| `preview_url_v2` | `JsonValue \| null` | No | — |
+| `contact` | `number \| string \| null` | No | — |
+| `company` | `number \| string \| null` | No | — |
+| `deal` | `number \| string \| null` | No | — |
+| `project` | `number \| string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `purchase_terms` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `privacy_policy` | `string \| null` | No | — |
+| `budget_taxes` | `(number \| string)[] \| null` | No | — |
+| `budget_code` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `JsonValue \| null` | No | — |
+| `amount_user` | `JsonValue \| null` | No | — |
+| `products_picture` | `boolean \| null` | No | — |
+| `products_description` | `boolean \| null` | No | — |
+| `hide_discounts` | `boolean \| null` | No | — |
+| `hide_taxes` | `boolean \| null` | No | — |
+| `owner_email` | `string \| null` | No | — |
+| `owner_phone` | `JsonValue \| null` | No | — |
+| `business_name` | `string \| null` | No | — |
+| `trade_name` | `string \| null` | No | — |
+| `tax_id` | `number \| string \| null` | No | — |
+| `address1` | `string \| null` | No | — |
+| `address2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `postal_code` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `logo` | `string \| null` | No | — |
+| `primary_color` | `string \| null` | No | — |
+| `secondary_color` | `string \| null` | No | — |
+| `show_decimals` | `boolean \| null` | No | — |
+| `template_name_hidden` | `boolean \| null` | No | — |
+| `template_cant_hidden` | `boolean \| null` | No | — |
+| `template_price_hidden` | `boolean \| null` | No | — |
+| `template_discount_hidden` | `boolean \| null` | No | — |
+| `template_tax_hidden` | `boolean \| null` | No | — |
+| `template_subtotal_hidden` | `boolean \| null` | No | — |
+| `template_total_hidden` | `boolean \| null` | No | — |
+| `template_name` | `string \| null` | No | — |
+| `template_cant` | `string \| null` | No | — |
+| `template_price` | `string \| null` | No | — |
+| `template_discount` | `string \| null` | No | — |
+| `template_tax` | `string \| null` | No | — |
+| `template_subtotal` | `string \| null` | No | — |
+| `template_total` | `string \| null` | No | — |
+| `orientation_pdf` | `string \| null` | No | — |
+| `font_pdf` | `string \| null` | No | — |
+| `template_type` | `string \| null` | No | — |
+| `template_id` | `number \| string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `create_deal` | `boolean \| null` | No | — |
+| `id_pipeline` | `string \| null` | No | — |
+| `id_pipeline_stage` | `string \| null` | No | — |
+| `payment_budget` | `boolean \| null` | No | — |
+| `list_permitted_payments` | `string \| null` | No | — |
+| `business_profile_id` | `number \| string \| null` | No | — |
+| `is_new_budget` | `boolean \| null` | No | — |
+| `show_privacy_policy` | `boolean \| null` | No | — |
+| `show_purchase_terms` | `boolean \| null` | No | — |
+| `show_client_notes` | `boolean \| null` | No | — |
+| `show_comments` | `boolean \| null` | No | — |
+| `global_discount_percentage` | `string \| null` | No | — |
+| `global_discount_amount` | `string \| null` | No | — |
+| `rejected_description` | `string \| null` | No | — |
+| `token` | `string \| null` | No | — |
+| `hide_total` | `boolean \| null` | No | — |
+| `win_deal_on_accepted` | `boolean \| null` | No | — |
+| `allow_response_after_expiry` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  product?: number | string | null,
+  item?: string | null,
+  name?: string | null,
+  quantity?: string | null,
+  unit_price?: string | null,
+  discount_percentage?: string | null,
+  discount_amount?: string | null,
+  taxes?: (number | string)[] | null,
+  description?: string | null,
+  tax?: string | null,
+  tax_hidden?: boolean | null,
+  product_logo?: string | null,
+  picture_url?: string | null,
+  payment?: string | null,
+  payment_period?: string | null,
+  term_length?: string | null,
+  sku?: JsonValue | null,
+  hide_price?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

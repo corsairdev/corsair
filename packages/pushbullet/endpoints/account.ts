@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePushbulletRequest } from '../client';
 import type { PushbulletEndpoints } from '../index';
+import { callPushbullet } from './call';
 import type { PushbulletEndpointOutputs } from './types';
 import {
 	PushbulletEndpointInputSchemas,
@@ -10,12 +10,14 @@ import {
 /** The account the access token belongs to. */
 export const me: PushbulletEndpoints['usersMe'] = async (ctx, input) => {
 	const parsed = PushbulletEndpointInputSchemas.usersMe.parse(input);
-	const result = await makePushbulletRequest<
-		PushbulletEndpointOutputs['usersMe']
-	>('users/me', ctx.key, {
-		method: 'GET',
-		schema: PushbulletEndpointOutputSchemas.usersMe,
-	});
+	const result = await callPushbullet<PushbulletEndpointOutputs['usersMe']>(
+		ctx,
+		'users/me',
+		{
+			method: 'GET',
+			schema: PushbulletEndpointOutputSchemas.usersMe,
+		},
+	);
 
 	await logEventFromContext(
 		ctx,
@@ -31,9 +33,9 @@ export const uploadRequest: PushbulletEndpoints['filesUploadRequest'] = async (
 	input,
 ) => {
 	const parsed = PushbulletEndpointInputSchemas.filesUploadRequest.parse(input);
-	const result = await makePushbulletRequest<
+	const result = await callPushbullet<
 		PushbulletEndpointOutputs['filesUploadRequest']
-	>('upload-request', ctx.key, {
+	>(ctx, 'upload-request', {
 		method: 'POST',
 		body: { ...parsed },
 		schema: PushbulletEndpointOutputSchemas.filesUploadRequest,

@@ -1,0 +1,2309 @@
+{
+  "id": "ninjaforms",
+  "displayName": "Ninja Forms",
+  "description": "Build Ninja Forms forms on your WordPress site, set up their emails, put them on a page and read what people send in.",
+  "npmPackageName": "@corsair-dev/ninjaforms",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 34,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "forms",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "site_url", "username"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "site_url": {
+        "required": true,
+        "label": "Site address",
+        "placeholder": "https://bakery.example.org"
+      },
+      "username": {
+        "required": true,
+        "label": "WordPress username",
+        "placeholder": "robin"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Application password",
+        "placeholder": "From Users > Profile > Application Passwords"
+      }
+    },
+    "check": {
+      "op": "forms.list",
+      "args": {
+        "limit": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "ninjaforms.api.actions.add",
+      "shortPath": "actions.add",
+      "description": "Adds an action that runs each time someone sends the form, for example an email. It works at once when the form is on the site. Emails go out as HTML.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "email | redirect | successmessage | save",
+            "description": "email sends an email, redirect sends the visitor to another page, successmessage shows a text, save stores the submission"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the action"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean",
+            "description": "false keeps the action without running it. While the save action is off, submissions are not stored"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Who gets the email: addresses separated by commas, {wp:admin_email} for the administrator, or {field:KEY} for the address a visitor typed into the field with that key"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject of the email. Can hold {field:KEY}"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Text of the email, as HTML. {fields_table} puts in all answers, {field:KEY} one of them and {calc:NAME} a calculation. Leave a space before and after each"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the sender."
+          },
+          {
+            "key": "from_address",
+            "optional": true,
+            "type": "string",
+            "description": "Address of the sender. It has to be one the site may send from."
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string",
+            "description": "Where answers go."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string",
+            "description": "Who gets a copy."
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string",
+            "description": "Who gets a hidden copy."
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string",
+            "description": "Where a redirect action sends the visitor"
+          },
+          {
+            "key": "success_msg",
+            "optional": true,
+            "type": "string",
+            "description": "What a successmessage action shows, as HTML. Can hold {field:KEY}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.actions.delete",
+      "shortPath": "actions.delete",
+      "description": "Deletes an action of a form. Without its save action a form no longer stores submissions. actions.update with active false only switches it off.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "action_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the action, from actions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.actions.list",
+      "shortPath": "actions.list",
+      "description": "Lists what happens after someone sends the form: emails, redirects, texts and storing the submission. The text of an email, its sender and who gets a copy are not shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, label?: string | number | null, active?: string | number | null, order?: string | number | null, to?: string | number | null, email_subject?: string | number | null, redirect_url?: string | number | null, success_msg?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.actions.update",
+      "shortPath": "actions.update",
+      "description": "Changes an action, or switches it on or off. What you leave out stays. An email that gets a new message goes out as HTML from then on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "action_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the action, from actions.list"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the action"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean",
+            "description": "false keeps the action without running it. While the save action is off, submissions are not stored"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Who gets the email: addresses separated by commas, {wp:admin_email} for the administrator, or {field:KEY} for the address a visitor typed into the field with that key"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject of the email. Can hold {field:KEY}"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Text of the email, as HTML. {fields_table} puts in all answers, {field:KEY} one of them and {calc:NAME} a calculation. Leave a space before and after each"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the sender. Empty takes it away"
+          },
+          {
+            "key": "from_address",
+            "optional": true,
+            "type": "\"\" | string",
+            "description": "Address of the sender. It has to be one the site may send from. Empty takes it away"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "\"\" | string",
+            "description": "Where answers go. Empty takes it away"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "\"\" | string",
+            "description": "Who gets a copy. Empty takes it away"
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "\"\" | string",
+            "description": "Who gets a hidden copy. Empty takes it away"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string",
+            "description": "Where a redirect action sends the visitor"
+          },
+          {
+            "key": "success_msg",
+            "optional": true,
+            "type": "string",
+            "description": "What a successmessage action shows, as HTML. Can hold {field:KEY}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.calculations.add",
+      "shortPath": "calculations.add",
+      "description": "Adds a calculation to a form, such as a total price. Visitors of a page with this form see the change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the calculation. Texts show the result with {calc:NAME}"
+          },
+          {
+            "key": "formula",
+            "optional": false,
+            "type": "string",
+            "description": "Numbers, + - / and brackets, with {field:KEY} for an answer and {calc:NAME} for another calculation. forms.get shows the keys"
+          },
+          {
+            "key": "decimal_places",
+            "optional": true,
+            "type": "number",
+            "description": "Digits behind the point"
+          },
+          {
+            "key": "decimal_point",
+            "optional": true,
+            "type": "string",
+            "description": "Sign before the decimals"
+          },
+          {
+            "key": "thousands_sep",
+            "optional": true,
+            "type": "string",
+            "description": "Sign between thousands. Empty for none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "calculation",
+            "optional": true,
+            "type": "{ name?: string | number | null, eq?: string | number | null, dec?: number | string | null, dec_point?: string | number | null, thousands_sep?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.calculations.delete",
+      "shortPath": "calculations.delete",
+      "description": "Deletes a calculation. Texts and formulas that use it stop working.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the calculation. Texts show the result with {calc:NAME}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.calculations.list",
+      "shortPath": "calculations.list",
+      "description": "Lists the calculations of a form with their formulas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "calculations",
+            "optional": false,
+            "type": "{ name?: string | number | null, eq?: string | number | null, dec?: number | string | null, dec_point?: string | number | null, thousands_sep?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.calculations.update",
+      "shortPath": "calculations.update",
+      "description": "Changes the formula of a calculation or how its result is written. What you leave out stays. Visitors of a page with this form see the change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the calculation. Texts show the result with {calc:NAME}"
+          },
+          {
+            "key": "formula",
+            "optional": true,
+            "type": "string",
+            "description": "Numbers, + - / and brackets, with {field:KEY} for an answer and {calc:NAME} for another calculation. forms.get shows the keys"
+          },
+          {
+            "key": "decimal_places",
+            "optional": true,
+            "type": "number",
+            "description": "Digits behind the point"
+          },
+          {
+            "key": "decimal_point",
+            "optional": true,
+            "type": "string",
+            "description": "Sign before the decimals"
+          },
+          {
+            "key": "thousands_sep",
+            "optional": true,
+            "type": "string",
+            "description": "Sign between thousands. Empty for none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.fields.add",
+      "shortPath": "fields.add",
+      "description": "Adds a field to a form, before the button unless order says otherwise. Visitors of a page with this form see the change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Type of the field, from fields.listTypes, such as textbox, textarea, email, number, listselect or listradio"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "Name above the field"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the field in formulas and emails. Ninja Forms adds a number to it, so read the final one with forms.get. Give one when the label has accents"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it has to be filled in"
+          },
+          {
+            "key": "placeholder",
+            "optional": true,
+            "type": "string",
+            "description": "Text shown while the field is empty"
+          },
+          {
+            "key": "default_value",
+            "optional": true,
+            "type": "string",
+            "description": "What the field starts with. For an html field this is its content"
+          },
+          {
+            "key": "help_text",
+            "optional": true,
+            "type": "string",
+            "description": "Text behind the question mark next to the label"
+          },
+          {
+            "key": "admin_label",
+            "optional": true,
+            "type": "string",
+            "description": "Name shown to administrators instead of the label"
+          },
+          {
+            "key": "personally_identifiable",
+            "optional": true,
+            "type": "boolean",
+            "description": "Marks answers as personal data for the export and erase tools of WordPress. Set it for names, addresses, emails and phone numbers"
+          },
+          {
+            "key": "number_of_stars",
+            "optional": true,
+            "type": "number",
+            "description": "How many stars a starrating field has. Such a field needs it"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ label: string, value: string, calc?: string }[]",
+            "description": "The choices of a list field, in order"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number",
+            "description": "Place in the form, 1 is the first"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "field_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.fields.listTypes",
+      "shortPath": "fields.listTypes",
+      "description": "Lists the types of field this site can add. Add-ons bring more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "field_types",
+            "optional": false,
+            "type": "{ name?: string | number | null, nicename?: string | number | null, section?: string | number | null, icon?: string | number | null, default_label?: string | number | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.fields.remove",
+      "shortPath": "fields.remove",
+      "description": "Removes a field and every answer people gave to it. When there are answers it stops and says how many submissions hold one. Answers of submissions in the trash are not counted, and they go too. This cannot be undone.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "field_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the field, from forms.get"
+          },
+          {
+            "key": "answers_to_delete",
+            "optional": true,
+            "type": "number",
+            "description": "How many submissions lose their answer, as the refusal says. Save them with submissions.export first"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "field_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "submissions_affected",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.fields.reorder",
+      "shortPath": "fields.reorder",
+      "description": "Puts the fields of a form in a new order. Visitors of a page with this form see the change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "field_ids",
+            "optional": false,
+            "type": "(number | string)[]",
+            "description": "Ids of all fields of the form in their new order, the button too, from forms.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reordered",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "field_order",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.fields.update",
+      "shortPath": "fields.update",
+      "description": "Changes a field. What you leave out stays. Visitors of a page with this form see the change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "field_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the field, from forms.get"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "Name above the field"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the field in formulas and emails. Those that use the old one stop working"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it has to be filled in"
+          },
+          {
+            "key": "placeholder",
+            "optional": true,
+            "type": "string",
+            "description": "Text shown while the field is empty"
+          },
+          {
+            "key": "default_value",
+            "optional": true,
+            "type": "string",
+            "description": "What the field starts with. For an html field this is its content"
+          },
+          {
+            "key": "help_text",
+            "optional": true,
+            "type": "string",
+            "description": "Text behind the question mark next to the label"
+          },
+          {
+            "key": "admin_label",
+            "optional": true,
+            "type": "string",
+            "description": "Name shown to administrators instead of the label"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ label: string, value: string, calc?: string }[]",
+            "description": "The whole new list of choices of a list field, in order. Choices that are not in it are gone, and no choice is selected beforehand any more"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "field_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.forms.create",
+      "shortPath": "forms.create",
+      "description": "Creates a form with its fields and what happens after it is sent. Nobody sees it until it is put on a page. Without actions, each submission is emailed to the administrator of the site.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Title of the form"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ type: string, label?: string, key?: string, required?: boolean, placeholder?: string, default_value?: string, help_text?: string, admin_label?: string, personally_identifiable?: boolean, number_of_stars?: number, options?: { label: string, value: string, calc?: string }[] }[]",
+            "description": "The fields, in order. A button to send the form is added by itself"
+          },
+          {
+            "key": "submit_label",
+            "optional": true,
+            "type": "string",
+            "description": "Text on the button"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ type: email | redirect | successmessage | save, label?: string, active?: boolean, to?: string, subject?: string, message?: string, from_name?: string, from_address?: string, reply_to?: string, cc?: string, bcc?: string, redirect_url?: string, success_msg?: string }[]",
+            "description": "What happens after someone sends the form. Storing the submission and a thank-you text are added when they are not in the list"
+          },
+          {
+            "key": "success_message",
+            "optional": true,
+            "type": "string",
+            "description": "What visitors read after sending. For a form without a successmessage action"
+          },
+          {
+            "key": "show_title",
+            "optional": true,
+            "type": "boolean",
+            "description": "Shows the title above the form"
+          },
+          {
+            "key": "form_title_heading_level",
+            "optional": true,
+            "type": "1 | 2 | 3 | 4 | 5 | 6",
+            "description": "Size of the title, 1 is the largest"
+          },
+          {
+            "key": "default_label_pos",
+            "optional": true,
+            "type": "above | below | left | right | hidden",
+            "description": "Where labels stand"
+          },
+          {
+            "key": "clear_complete",
+            "optional": true,
+            "type": "boolean",
+            "description": "Empties the form after it was sent"
+          },
+          {
+            "key": "hide_complete",
+            "optional": true,
+            "type": "boolean",
+            "description": "Hides the form after it was sent"
+          },
+          {
+            "key": "logged_in",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only people who are logged in to the site can use the form"
+          },
+          {
+            "key": "wrapper_class",
+            "optional": true,
+            "type": "string",
+            "description": "CSS class around the form"
+          },
+          {
+            "key": "element_class",
+            "optional": true,
+            "type": "string",
+            "description": "CSS class of the form itself"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string",
+            "description": "Currency of the form, as three capitals"
+          },
+          {
+            "key": "not_logged_in_msg",
+            "optional": true,
+            "type": "string",
+            "description": "What people read who are not logged in"
+          },
+          {
+            "key": "sub_limit_number",
+            "optional": true,
+            "type": "number",
+            "description": "The form closes after this many submissions"
+          },
+          {
+            "key": "sub_limit_msg",
+            "optional": true,
+            "type": "string",
+            "description": "What people read once the form is closed"
+          },
+          {
+            "key": "honeypot_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Adds a hidden trap against spam"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "field_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.forms.delete",
+      "shortPath": "forms.delete",
+      "description": "Deletes a form with everything in it, also all its submissions. This cannot be undone. Ninja Forms keeps this off until an administrator allows it, and advises against that on a live site.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.forms.duplicate",
+      "shortPath": "forms.duplicate",
+      "description": "Copies a form with its fields, actions and calculations, without its submissions. Its public link is not copied, its emails are.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "new_title",
+            "optional": true,
+            "type": "string",
+            "description": "Title of the copy. Left out, the old one with \"copy\" behind it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "new_form_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.forms.export",
+      "shortPath": "forms.export",
+      "description": "Gives a form as the text of a .nff file, to keep it or to import it on another site. Submissions are not in it. Logins, keys and addresses saved in the actions of add-ons are.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Gives one form with its settings, fields, actions and calculations. The text of its emails is not in it, nor their sender and who gets a copy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves the fields out"
+          },
+          {
+            "key": "include_actions",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves the actions out"
+          },
+          {
+            "key": "include_calculations",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves the calculations out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form",
+            "optional": false,
+            "type": "{ id?: string | number | null, title?: string | number | null, created_at?: string | number | null, settings?: { title?: string | number | null, show_title?: string | number | null, form_title_heading_level?: string | number | null, default_label_pos?: string | number | null, clear_complete?: string | number | null, hide_complete?: string | number | null, ajax_submit?: string | number | null, logged_in?: string | number | null, not_logged_in_msg?: string | number | null, allow_public_link?: string | number | null, sub_limit_number?: string | number | null, sub_limit_msg?: string | number | null, wrapper_class?: string | number | null, element_class?: string | number | null, currency?: string | number | null } | null, fields?: { id?: string | number | null, type?: string | number | null, label?: string | number | null, key?: string | number | null, order?: string | number | null, required?: string | number | null, settings?: JsonValue | null }[] | null, field_count?: number | string | null, actions?: { id?: string | number | null, type?: string | number | null, label?: string | number | null, active?: string | number | null, order?: string | number | null, to?: string | number | null, email_subject?: string | number | null, redirect_url?: string | number | null, success_msg?: string | number | null }[] | null, action_count?: number | string | null, calculations?: { name?: string | number | null, eq?: string | number | null, dec?: number | string | null, dec_point?: string | number | null, thousands_sep?: string | number | null }[] | null, calculation_count?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.forms.import",
+      "shortPath": "forms.import",
+      "description": "Creates a form from the text of a .nff file. A public link in it is left out, its emails are kept and go out once people use the form.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The text of the .nff file, as forms.export gives it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_title",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "Lists the forms, the newest first, with how many fields and actions each has.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Only forms with this text in the title"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many at most. Left out, all of them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "forms",
+            "optional": false,
+            "type": "{ id?: string | number | null, title?: string | number | null, created_at?: string | number | null, field_count?: number | string | null, action_count?: number | string | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.forms.setPublicLink",
+      "shortPath": "forms.setPublicLink",
+      "description": "Switches the public link of a form on or off. With it, anyone who has the address can open and send the form without a page on the site.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "enable",
+            "optional": false,
+            "type": "boolean",
+            "description": "true gives the form a public address, false takes it away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "public_link",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "public_link_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.forms.update",
+      "shortPath": "forms.update",
+      "description": "Changes the title or the look of a form. What you leave out stays. Visitors of a page with this form see the change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title of the form"
+          },
+          {
+            "key": "show_title",
+            "optional": true,
+            "type": "boolean",
+            "description": "Shows the title above the form"
+          },
+          {
+            "key": "form_title_heading_level",
+            "optional": true,
+            "type": "1 | 2 | 3 | 4 | 5 | 6",
+            "description": "Size of the title, 1 is the largest"
+          },
+          {
+            "key": "default_label_pos",
+            "optional": true,
+            "type": "above | below | left | right | hidden",
+            "description": "Where labels stand"
+          },
+          {
+            "key": "clear_complete",
+            "optional": true,
+            "type": "boolean",
+            "description": "Empties the form after it was sent"
+          },
+          {
+            "key": "hide_complete",
+            "optional": true,
+            "type": "boolean",
+            "description": "Hides the form after it was sent"
+          },
+          {
+            "key": "logged_in",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only people who are logged in to the site can use the form"
+          },
+          {
+            "key": "wrapper_class",
+            "optional": true,
+            "type": "string",
+            "description": "CSS class around the form"
+          },
+          {
+            "key": "element_class",
+            "optional": true,
+            "type": "string",
+            "description": "CSS class of the form itself"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string",
+            "description": "Currency of the form, as three capitals"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.pages.create",
+      "shortPath": "pages.create",
+      "description": "Creates a page or post with a form on it. With the status publish visitors see it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "post_title",
+            "optional": false,
+            "type": "string",
+            "description": "Title of the new page. It must not be taken yet. If someone takes it at the same moment, the form goes on that page"
+          },
+          {
+            "key": "post_status",
+            "optional": false,
+            "type": "draft | pending | private | publish",
+            "description": "draft keeps it to the people who edit the site"
+          },
+          {
+            "key": "post_content",
+            "optional": true,
+            "type": "string",
+            "description": "Text above the form, as HTML or blocks, without scripts and backslashes"
+          },
+          {
+            "key": "post_type",
+            "optional": true,
+            "type": "page | post",
+            "description": "Whether it is a page or a blog post. Left out, page"
+          },
+          {
+            "key": "embed_method",
+            "optional": true,
+            "type": "block | shortcode | metabox",
+            "description": "Left out, block. shortcode suits the classic editor. metabox shows the form below the content, instead of one that was set that way before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "post_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "permalink",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.pages.embedForm",
+      "shortPath": "pages.embedForm",
+      "description": "Puts a form on an existing page or post. If the page is published, visitors see the form at once. A page with a backslash in it only takes the metabox, and next to a block some more pages are refused. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "post_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the page or post, from pages.find"
+          },
+          {
+            "key": "embed_method",
+            "optional": true,
+            "type": "block | shortcode | metabox",
+            "description": "Left out, block. shortcode suits the classic editor. metabox shows the form below the content, instead of one that was set that way before"
+          },
+          {
+            "key": "placement",
+            "optional": true,
+            "type": "at_beginning | at_end | before | after",
+            "description": "Where the form goes. Left out, at_end"
+          },
+          {
+            "key": "block_index",
+            "optional": true,
+            "type": "number",
+            "description": "With before or after: the index of the block, from pages.find"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "post_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "permalink",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.pages.find",
+      "shortPath": "pages.find",
+      "description": "Finds the page or post a form should go on, and lists its blocks so you can choose a place.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "post_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Id of the page or post in WordPress"
+          },
+          {
+            "key": "post_title",
+            "optional": true,
+            "type": "string",
+            "description": "Its exact title, when you do not have the id"
+          },
+          {
+            "key": "post_type",
+            "optional": true,
+            "type": "page | post",
+            "description": "Whether it is a page or a blog post. Left out, page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "page_found",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "post_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "post_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content_blocks",
+            "optional": true,
+            "type": "{ index?: number | string | null, type?: string | number | null, preview?: string | number | null }[] | null"
+          },
+          {
+            "key": "available_methods",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.settings.get",
+      "shortPath": "settings.get",
+      "description": "Gives the settings that hold for all forms, such as currency and date format. The secret keys of reCAPTCHA, hCaptcha and Turnstile are left out, and so are settings of add-ons.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "{ version?: string | number | null, date_format?: string | number | null, currency?: string | number | null, currency_symbol?: string | number | null, opinionated_styles?: string | number | null, recaptcha_site_key?: string | number | null, recaptcha_site_key_3?: string | number | null, recaptcha_theme?: string | number | null, recaptcha_lang?: string | number | null, hcaptcha_site_key?: string | number | null, hcaptcha_theme?: string | number | null, hcaptcha_size?: string | number | null, turnstile_site_key?: string | number | null, turnstile_theme?: string | number | null, turnstile_size?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.settings.update",
+      "shortPath": "settings.update",
+      "description": "Changes settings that hold for all forms of the site at once. What you leave out stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_format",
+            "optional": true,
+            "type": "string",
+            "description": "How dates are written, in the signs of the PHP function date"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string",
+            "description": "Currency for forms without their own, as three capitals"
+          },
+          {
+            "key": "opinionated_styles",
+            "optional": true,
+            "type": "\"\" | light | dark",
+            "description": "Look Ninja Forms gives its forms. Empty leaves it to the theme of the site"
+          },
+          {
+            "key": "recaptcha_theme",
+            "optional": true,
+            "type": "light | dark",
+            "description": "Look of reCAPTCHA"
+          },
+          {
+            "key": "recaptcha_lang",
+            "optional": true,
+            "type": "string",
+            "description": "Language of reCAPTCHA"
+          },
+          {
+            "key": "hcaptcha_theme",
+            "optional": true,
+            "type": "light | dark",
+            "description": "Look of hCaptcha"
+          },
+          {
+            "key": "hcaptcha_size",
+            "optional": true,
+            "type": "normal | compact",
+            "description": "Size of hCaptcha"
+          },
+          {
+            "key": "turnstile_theme",
+            "optional": true,
+            "type": "light | dark | auto",
+            "description": "Look of Turnstile"
+          },
+          {
+            "key": "turnstile_size",
+            "optional": true,
+            "type": "normal | compact",
+            "description": "Size of Turnstile"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.submissions.delete",
+      "shortPath": "submissions.delete",
+      "description": "Deletes a submission for good. Ninja Forms keeps this off until an administrator allows it, and advises against that on a live site.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the submission, from submissions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "permanent",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.submissions.export",
+      "shortPath": "submissions.export",
+      "description": "Gives the submissions of a form with all answers, as a CSV table or as JSON.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "csv | json",
+            "description": "Left out, csv"
+          },
+          {
+            "key": "submission_ids",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Only these submissions"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submissions",
+            "optional": true,
+            "type": "{ id?: string | number | null, form_id?: string | number | null, seq_num?: number | string | null, date?: string | number | null, modified?: string | number | null, status?: string | number | null, user_id?: string | number | null, field_values?: JsonValue | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.submissions.get",
+      "shortPath": "submissions.get",
+      "description": "Gives one submission with its date, the user who sent it and the raw answers. submissions.getAnswers gives them with the names of the fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the submission, from submissions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submission",
+            "optional": false,
+            "type": "{ id?: string | number | null, form_id?: string | number | null, form_title?: string | number | null, seq_num?: number | string | null, date?: string | number | null, modified?: string | number | null, status?: string | number | null, user_id?: string | number | null, user_name?: string | number | null, field_values?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.submissions.getAnswers",
+      "shortPath": "submissions.getAnswers",
+      "description": "Gives the answers of one submission with the name and type of each field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the submission, from submissions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submission_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ field_id?: string | number | null, field_key?: string | number | null, field_label?: string | number | null, field_type?: string | number | null, value?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.submissions.list",
+      "shortPath": "submissions.list",
+      "description": "Lists the submissions of a form with their dates, without the answers. It gives all of them at once, so narrow it down on a busy form. Those in the trash are not in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the form, from forms.list"
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "Record<string, string | number | string[]>",
+            "description": "Only submissions with exactly these answers, as field id and answer"
+          },
+          {
+            "key": "submission_ids",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Only these submissions"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "submissions",
+            "optional": false,
+            "type": "{ id?: string | number | null, form_id?: string | number | null, seq_num?: number | string | null, date?: string | number | null, modified?: string | number | null, status?: string | number | null, user_id?: string | number | null, field_values?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.submissions.trash",
+      "shortPath": "submissions.trash",
+      "description": "Puts a submission in the trash. It can be put back in WordPress, which deletes it for good after 30 days, or as many as the site has set. Ninja Forms keeps this off until an administrator allows it, and advises against that on a live site.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the submission, from submissions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "permanent",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninjaforms.api.submissions.update",
+      "shortPath": "submissions.update",
+      "description": "Changes answers in a submission. The old ones are gone. Ninja Forms keeps this off until an administrator allows it, and advises against that on a live site.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the submission, from submissions.list"
+          },
+          {
+            "key": "field_values",
+            "optional": false,
+            "type": "Record<string, string | number | string[]>",
+            "description": "The new answers, as field id and answer. A field with several choices takes a list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "submission_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -42,7 +42,7 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
-it('declares all 41 production V2 operations and supports all 11 consent scopes', () => {
+it('declares all 41 production V2 operations, three of them under two names, and supports all 11 consent scopes', () => {
 	const expected = Object.keys(operations).sort();
 	const ids = Object.entries(app.endpoints!).flatMap(([group, actions]) =>
 		Object.keys(actions).map((name) => group + '.' + name),
@@ -66,8 +66,12 @@ it('declares all 41 production V2 operations and supports all 11 consent scopes'
 		new Set(Object.values(operations).map((op) => op.method + ' ' + op.path))
 			.size,
 	).toBe(41);
-	expect(Object.keys(OuraEndpointInputSchemas)).toHaveLength(41);
-	expect(Object.keys(OuraEndpointOutputSchemas)).toHaveLength(41);
+	expect(Object.keys(OuraEndpointInputSchemas)).toHaveLength(44);
+	expect(Object.keys(OuraEndpointOutputSchemas)).toHaveLength(44);
+	const { dailyActivity, dailyReadiness, dailySleep, summary } = app.endpoints!;
+	expect(dailyActivity.list).toBe(summary.getActivity);
+	expect(dailyReadiness.list).toBe(summary.getReadiness);
+	expect(dailySleep.list).toBe(summary.getSleep);
 	expect(app.oauthConfig?.scopes).toEqual([...OURA_SCOPES]);
 	expect(OURA_SCOPES).toHaveLength(11);
 });

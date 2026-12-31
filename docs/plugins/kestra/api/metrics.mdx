@@ -1,0 +1,141 @@
+---
+title: "Kestra API: Metrics"
+sidebarTitle: "Metrics"
+description: "Kestra API reference for Metrics: 3 `kestra.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kestra API reference](/plugins/kestra/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aggregate
+
+`metrics.aggregate`
+
+Adds up a metric of a flow over time, per hour, day or longer, depending on the length of the time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.metrics.aggregate({ namespace: 'shop.orders', flow_id: 'release', metric: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+| `metric` | `string` | Yes | Metric, from metrics.listNames |
+| `task_id` | `string` | No | Only this task, by its id in the flow |
+| `aggregation` | `sum \| avg \| min \| max` | No | How values are put together. Left out, sum |
+| `start` | `string` | No | From this time. Left out, 30 days ago |
+| `end` | `string` | No | Up to this time. Left out, now |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupBy` | `string \| number \| null` | No | — |
+| `aggregations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aggregations full type">
+
+```text
+{
+  value?: JsonValue | null,
+  date?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForExecution
+
+`metrics.listForExecution`
+
+Lists the metrics that the tasks of an execution reported.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.metrics.listForExecution({ execution_id: '3eg6pakJZDG3rBrVVEO25r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_id` | `string` | Yes | Execution, from executions.search |
+| `task_id` | `string` | No | Only this task, by its id in the flow |
+| `page` | `number` | No | Page, from 1. Left out, 1 |
+| `size` | `number` | No | Rows per page, up to 1000. Left out, 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  namespace?: string | number | null,
+  flowId?: string | number | null,
+  taskId?: string | number | null,
+  executionId?: string | number | null,
+  taskRunId?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  value?: JsonValue | null,
+  timestamp?: string | number | null,
+  tags?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNames
+
+`metrics.listNames`
+
+Lists the names of the metrics a flow reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.kestra.api.metrics.listNames({ namespace: 'shop.orders', flow_id: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace |
+| `flow_id` | `string` | Yes | Flow, from flows.search |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+

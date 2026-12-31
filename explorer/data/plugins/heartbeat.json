@@ -1,0 +1,2223 @@
+{
+  "id": "heartbeat",
+  "displayName": "Heartbeat",
+  "description": "Run a Heartbeat community: members, groups, channels, threads, events, courses, documents and direct messages.",
+  "npmPackageName": "@corsair-dev/heartbeat",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 70,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "roles.list"
+    }
+  },
+  "api": [
+    {
+      "path": "heartbeat.api.channelCategories.create",
+      "shortPath": "channelCategories.create",
+      "description": "Add a heading for channels.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.channelCategories.list",
+      "shortPath": "channelCategories.list",
+      "description": "List the headings that channels sit under.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.channelCategories.remove",
+      "shortPath": "channelCategories.remove",
+      "description": "Delete a channel heading.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelCategoryID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.channelCategories.update",
+      "shortPath": "channelCategories.update",
+      "description": "Rename a channel heading.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelCategoryID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.channels.create",
+      "shortPath": "channels.create",
+      "description": "Open a thread or chat channel. A private one is shared with the members and groups you invite. The reply has no ID, so find it with channels.list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, isPrivate: boolean, channelCategoryID: string | number, invitedUsers?: string[], invitedGroups?: string[], isReadOnly?: boolean, channelType?: POSTS | CHAT }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "List channels: thread, chat and voice.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, emoji?: string | null, type?: string | null, isDraft?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.channels.remove",
+      "shortPath": "channels.remove",
+      "description": "Delete a channel and what is in it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.channels.update",
+      "shortPath": "channels.update",
+      "description": "Change a channel, including who can see it and who can post. restrictedTo replaces the list of members and groups, and null opens the channel to everyone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, restrictedTo?: { invitedUsers?: string[], invitedGroups?: string[] } | null, isReadOnly?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.channels.updateDetails",
+      "shortPath": "channels.updateDetails",
+      "description": "Rename a channel or edit its description.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.chatMessages.list",
+      "shortPath": "chatMessages.list",
+      "description": "List messages in a chat channel. Pass the last ID as startingAfter while hasMore is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "startingAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination - return results after this chat message ID"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return (1-100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, userID?: string | number | null, content?: string | null, images?: (string | null)[] | null, files?: (string | null)[] | null, createdAt?: string | null }[]"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.chatMessages.send",
+      "shortPath": "chatMessages.send",
+      "description": "Send a message to a chat channel. It comes from the person who made the key unless from names another admin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string, from?: string, createdAt?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Reply to a thread, or to a comment by passing parentCommentID. Pass null there to answer the thread itself.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string, threadID: string | number, parentCommentID: string | number | null, userID?: string | number, createdAt?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "Record<string, (string | null)[]> | null"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "{ id?: string | number | null, userID?: string | number | null, content?: string | null, reactions?: Record<string, (string | null)[]> | null, images?: (string | null)[] | null, files?: (string | null)[] | null, createdAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.courses.list",
+      "shortPath": "courses.list",
+      "description": "List courses with their cohorts, modules and lesson names. Lesson, module and cohort IDs come from here.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, description?: string | null, thumbnail?: string | null, coverImage?: string | null, category?: { id?: string | number | null, name?: string | null } | null, cohorts?: { id?: string | number | null, name?: string | null, modules?: { id?: string | number | null, name?: string | null, lessons?: { id?: JsonValue | null, name?: JsonValue | null }[] | null }[] | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.customFields.list",
+      "shortPath": "customFields.list",
+      "description": "List the custom fields you can read and set, with their options. Empty when the community has custom fields turned off.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key?: string | null, label?: string | null, type?: string | null, options?: { id?: string | number | null, label?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.directMessages.list",
+      "shortPath": "directMessages.list",
+      "description": "Read the newest 100 messages of a direct chat. Heartbeat only shares chats that include an admin.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, userID?: string | number | null, content?: string | null, images?: (string | null)[] | null, files?: (string | null)[] | null, createdAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.directMessages.openChat",
+      "shortPath": "directMessages.openChat",
+      "description": "Open a direct chat between two members and get its ID and link. An existing chat is returned as it is.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ userID1: string, userID2: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chatID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.directMessages.send",
+      "shortPath": "directMessages.send",
+      "description": "Send a member a direct message from an admin. It comes from the person who made the key unless from names another admin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string, to: string, from?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Get one document with its content in Markdown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.documents.list",
+      "shortPath": "documents.list",
+      "description": "List documents. Pass the last ID as startingAfter for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startingAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination - return results after this document ID"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return (1-100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, link?: string | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.events.addRsvp",
+      "shortPath": "events.addRsvp",
+      "description": "RSVP a member to an event. They get a confirmation email, even when they were not invited or the event is full.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.events.create",
+      "shortPath": "events.create",
+      "description": "Create an event and invite members or groups, with up to 5 reminders that Heartbeat sends them. The reply has no ID, so find it with events.list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, startTime: string, duration: number, location: string, invitedUsers?: string[], invitedGroups?: string[], reminders?: { amount: number, type: MINUTE | HOUR | DAY }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get one event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "invitedUsers",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "invitedGroups",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "coverImage",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.events.list",
+      "shortPath": "events.list",
+      "description": "List events, newest created first. Filter by group or by a time range. Pass the last ID as startingAfter for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupID",
+            "optional": true,
+            "type": "string | number",
+            "description": "If provided, only events that have been assigned to this group will be returned"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only events that end after this time will be returned. Combine with endTime to find every event that overlaps a time window. A recurring event is matched by its first instance."
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only events that start before this time will be returned"
+          },
+          {
+            "key": "startingAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination - return results after this event ID. Returns 404 if no event in the community has this ID."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return (1-100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, description?: string | null, startTime?: string | null, endTime?: string | null, recurring?: boolean | null, createdAt?: string | null, createdBy?: string | null, invitedUsers?: (string | null)[] | null, invitedGroups?: (string | null)[] | null, coverImage?: string | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.events.listAttendance",
+      "shortPath": "events.listAttendance",
+      "description": "See who attended the last 10 instances of an event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startTime?: string | null, endTime?: string | null, attendees?: { id?: string | number | null, email?: string | null, name?: string | null, isUser?: boolean | null } | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.events.listInstances",
+      "shortPath": "events.listInstances",
+      "description": "List the dates of a recurring event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startTime?: string | null, endTime?: string | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.events.listRsvps",
+      "shortPath": "events.listRsvps",
+      "description": "List who said they would come, members and guests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userType",
+            "optional": true,
+            "type": "ALL | HEARTBEAT_USER | GUEST",
+            "description": "Filter by whether the attendee is a Heartbeat user or a guest"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, email?: string | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.events.remove",
+      "shortPath": "events.remove",
+      "description": "Delete an event. For a recurring event, every instance goes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.events.removeRsvp",
+      "shortPath": "events.removeRsvp",
+      "description": "Cancel a member's RSVP.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.events.update",
+      "shortPath": "events.update",
+      "description": "Change the time, place, invitations or reminders of an event. The change applies to every instance of a recurring event, and a list you send replaces the old one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, startTime?: string, duration?: number, location?: string, invitedUsers?: string[], invitedGroups?: string[], reminders?: { amount: number, type: MINUTE | HOUR | DAY }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "invitedUsers",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "invitedGroups",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "coverImage",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.events.updateDetails",
+      "shortPath": "events.updateDetails",
+      "description": "Rename an event or edit its description, for every instance of a recurring one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "invitedUsers",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "invitedGroups",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "coverImage",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.groups.addUsers",
+      "shortPath": "groups.addUsers",
+      "description": "Add members to a group by email, which opens its channels and courses to them. shouldRemoveFromSiblingGroups also takes them out of related groups. The community's workflows may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ emails: string[], shouldRemoveFromSiblingGroups?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create an empty group that people cannot join by themselves. groups.update can open it. The reply has no ID, so find it with groups.list, then use groups.addUsers.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, parentGroupID?: string | number, isIsolated?: boolean, isJoinable: false }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get one group with its members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parentGroupID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null }[] | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List groups with their members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, description?: string | null, color?: string | null, parentGroupID?: string | number | null, users?: { id?: string | number | null, name?: string | null, email?: string | null }[] | null, archived?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.groups.remove",
+      "shortPath": "groups.remove",
+      "description": "Delete a group. Members lose what only that group could see.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.groups.removeUsers",
+      "shortPath": "groups.removeUsers",
+      "description": "Take members out of a group by email. They lose what only that group could see. The community's workflows may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ emails: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Change a group, including whether members can join it themselves or see people outside it. Only the fields you send change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupID",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the group"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, isIsolated?: boolean, isJoinable?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.groups.updateDetails",
+      "shortPath": "groups.updateDetails",
+      "description": "Rename a group or edit its description.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupID",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the group"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.invitations.addUsers",
+      "shortPath": "invitations.addUsers",
+      "description": "Let these emails join through an invitation link. shouldSendEmail also emails them the invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitationID",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the invitation"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ emails: string[], shouldSendEmail: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.invitations.create",
+      "shortPath": "invitations.create",
+      "description": "Make an invitation link. Anyone who has it can join with the role and groups you set.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ roleID: string | number, groupIDs: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null } | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.invitations.list",
+      "shortPath": "invitations.list",
+      "description": "List invitations with the role and groups each one gives. The codes are left out, because anyone with a code can join.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, code?: string | null, role?: { id?: string | number | null, name?: string | null } | null, groups?: { id?: string | number | null, name?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.leads.save",
+      "shortPath": "leads.save",
+      "description": "Create a lead, or update the one with this email. A lead is someone outside the community, such as a newsletter signup. Nothing changes when the email belongs to a member, and result says so. A lead made here can receive the community's marketing email, and a new one starts any sequence that is set to begin when someone becomes a lead through the API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, name?: string, customFields?: Record<string, string | number | string[] | null> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leadID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.lessons.create",
+      "shortPath": "lessons.create",
+      "description": "Add a lesson and choose when members see it: now, on a date, some days after they start, or free for all.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ courseID: string | number, cohortID: string | number, moduleID: string | number, title: string, content: string, hero: { type?: VIDEO, content?: { type?: NATIVE_VIDEO, videoID?: string | number } | { type?: EXTERNAL_VIDEO_EMBED, url?: string } } | null, publishStatus: { type?: DRAFT } | { type?: PUBLISH } | { type?: DRIP, numDays?: number } | { type?: SCHEDULE_PUBLISH, date?: string } | { type?: SET_AS_FREE }, communityEmbedCards: { title: string, description: string, content: { type: CHANNEL, channelID: string | number } | { type: POST, postID: string | number } | { type: EVENT, eventID: string | number } | { type: DOCUMENT, wikiPostID: string | number } | { type: USERS, userIDs: string[], promptDirectMessage: boolean } | { type: MATCHUPS } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "communityEmbedCards",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | null, description?: string | null, content?: { type?: string | null, channelID?: string | number | null } | { type?: string | null, postID?: string | number | null } | { type?: string | null, eventID?: string | number | null } | { type?: string | null, wikiPostID?: string | number | null } | { type?: string | null, userIDs?: (string | null)[] | null, promptDirectMessage?: boolean | null } | { type?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.lessons.createDraft",
+      "shortPath": "lessons.createDraft",
+      "description": "Add a lesson to a course module as a draft. Members see it only after lessons.update publishes it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ courseID: string | number, cohortID: string | number, moduleID: string | number, title: string, content: string, hero: { type?: VIDEO, content?: { type?: NATIVE_VIDEO, videoID?: string | number } | { type?: EXTERNAL_VIDEO_EMBED, url?: string } } | null, publishStatus: { type: DRAFT }, communityEmbedCards: { title: string, description: string, content: { type: CHANNEL, channelID: string | number } | { type: POST, postID: string | number } | { type: EVENT, eventID: string | number } | { type: DOCUMENT, wikiPostID: string | number } | { type: USERS, userIDs: string[], promptDirectMessage: boolean } | { type: MATCHUPS } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "communityEmbedCards",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | null, description?: string | null, content?: { type?: string | null, channelID?: string | number | null } | { type?: string | null, postID?: string | number | null } | { type?: string | null, eventID?: string | number | null } | { type?: string | null, wikiPostID?: string | number | null } | { type?: string | null, userIDs?: (string | null)[] | null, promptDirectMessage?: boolean | null } | { type?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.lessons.get",
+      "shortPath": "lessons.get",
+      "description": "Get one lesson with its content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lessonID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "communityEmbedCards",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | null, description?: string | null, content?: { type?: string | null, channelID?: string | number | null } | { type?: string | null, postID?: string | number | null } | { type?: string | null, eventID?: string | number | null } | { type?: string | null, wikiPostID?: string | number | null } | { type?: string | null, userIDs?: (string | null)[] | null, promptDirectMessage?: boolean | null } | { type?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.lessons.update",
+      "shortPath": "lessons.update",
+      "description": "Publish, schedule or hide a lesson, or replace its video and cards. Members see the change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lessonID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title?: string, content?: string, hero?: { type?: VIDEO, content?: { type?: NATIVE_VIDEO, videoID?: string | number } | { type?: EXTERNAL_VIDEO_EMBED, url?: string } } | null, publishStatus?: { type?: DRAFT } | { type?: PUBLISH } | { type?: DRIP, numDays?: number } | { type?: SCHEDULE_PUBLISH, date?: string } | { type?: SET_AS_FREE }, communityEmbedCards?: { title: string, description: string, content: { type: CHANNEL, channelID: string | number } | { type: POST, postID: string | number } | { type: EVENT, eventID: string | number } | { type: DOCUMENT, wikiPostID: string | number } | { type: USERS, userIDs: string[], promptDirectMessage: boolean } | { type: MATCHUPS } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "communityEmbedCards",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | null, description?: string | null, content?: { type?: string | null, channelID?: string | number | null } | { type?: string | null, postID?: string | number | null } | { type?: string | null, eventID?: string | number | null } | { type?: string | null, wikiPostID?: string | number | null } | { type?: string | null, userIDs?: (string | null)[] | null, promptDirectMessage?: boolean | null } | { type?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.lessons.updateContent",
+      "shortPath": "lessons.updateContent",
+      "description": "Edit a lesson's title or text. The text you send replaces the old text, so read it first with lessons.get.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lessonID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title?: string, content?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "communityEmbedCards",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | null, description?: string | null, content?: { type?: string | null, channelID?: string | number | null } | { type?: string | null, postID?: string | number | null } | { type?: string | null, eventID?: string | number | null } | { type?: string | null, wikiPostID?: string | number | null } | { type?: string | null, userIDs?: (string | null)[] | null, promptDirectMessage?: boolean | null } | { type?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List the roles a member can have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.threads.create",
+      "shortPath": "threads.create",
+      "description": "Post a thread that members can see and be notified about. It goes out as the person who made the key unless userID names another admin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string, channelID: string | number, userID?: string | number, embeds?: string[], createdAt?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "channelID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "Record<string, (string | null)[]> | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id?: string | number | null, userID?: string | number | null, content?: string | null, reactions?: Record<string, (string | null)[]> | null, images?: (string | null)[] | null, files?: (string | null)[] | null, createdAt?: string | null, children?: { id?: string | number | null, userID?: string | number | null, content?: string | null, reactions?: Record<string, (string | null)[]> | null, images?: (string | null)[] | null, files?: (string | null)[] | null, createdAt?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.threads.get",
+      "shortPath": "threads.get",
+      "description": "Get one thread with its comments and reactions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threadID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "channelID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "Record<string, (string | null)[]> | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id?: string | number | null, userID?: string | number | null, content?: string | null, reactions?: Record<string, (string | null)[]> | null, images?: (string | null)[] | null, files?: (string | null)[] | null, createdAt?: string | null, children?: { id?: string | number | null, userID?: string | number | null, content?: string | null, reactions?: Record<string, (string | null)[]> | null, images?: (string | null)[] | null, files?: (string | null)[] | null, createdAt?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.threads.list",
+      "shortPath": "threads.list",
+      "description": "List threads in a channel with their comments and reactions, newest first. Pass the last ID as startingAfter for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channelID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "startingAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination - return results after this thread ID"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return (1-100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, channelID?: string | number | null, userID?: string | number | null, content?: string | null, reactions?: Record<string, (string | null)[]> | null, files?: (string | null)[] | null, createdAt?: string | null, url?: string | null, comments?: { id?: string | number | null, userID?: string | number | null, content?: string | null, reactions?: Record<string, (string | null)[]> | null, images?: (string | null)[] | null, files?: (string | null)[] | null, createdAt?: string | null, children?: { id?: string | number | null, userID?: string | number | null, content?: string | null, reactions?: Record<string, (JsonValue | null)[]> | null, images?: (string | null)[] | null, files?: (string | null)[] | null, createdAt?: string | null }[] | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.users.completeLessons",
+      "shortPath": "users.completeLessons",
+      "description": "Mark lessons as completed for a member. Heartbeat has no call to undo it, and finishing a course can start the community's own follow-ups. The community's workflows may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, completedLessons?: { lessonID?: string | number, timestamp?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.users.create",
+      "shortPath": "users.create",
+      "description": "Add a member with a role, which decides what they can do. createIntroductionThread also posts their bio to the community. The community's workflows may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, name: string, roleID: string | number, groupIDs?: string[], profilePicture?: string, bio?: string, status?: string, linkedin?: string, twitter?: string, instagram?: string, website?: string, createIntroductionThread?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.users.createPending",
+      "shortPath": "users.createPending",
+      "description": "Prepare a member who gets their account the first time they log in, or change one who is already waiting. The role decides what they can do. The community's workflows may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, name: string, roleID: string | number, groupIDs?: string[], profilePicture?: string, bio?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.users.find",
+      "shortPath": "users.find",
+      "description": "Find a member by email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email of the user"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, email?: string | null, name?: string | null, firstName?: string | null, lastName?: string | null, lastLogin?: string | null, role?: string | null, isAdmin?: boolean | null, groups?: { id?: string | number | null, name?: string | null }[] | null, onboardingResponses?: { question?: string | null, answer?: string | null, isPrivate?: boolean | null }[] | null, bio?: string | null, avatar?: string | null, linkedInSummary?: string | null, socialLinks?: { linkedin?: string | null, twitter?: string | null, instagram?: string | null, calendar?: string | null, personalWebsite?: string | null, community?: string | null } | null, linkedInData?: { profileUrl?: string | null, headline?: string | null, company?: string | null, description?: string | null, location?: string | null, jobs?: { companyName?: string | null, jobTitle?: string | null, description?: string | null, location?: string | null, dateRange?: string | null }[] | null, schools?: { schoolName?: string | null, degree?: string | null, degreeSpec?: string | null, dateRange?: string | null }[] | null, skills?: (string | null)[] | null } | null, customFields?: Record<string, string | number | string | (string | null)[]> | null }[] | { id?: string | number | null, email?: string | null, name?: string | null, firstName?: string | null, lastName?: string | null, lastLogin?: string | null, role?: string | null, isAdmin?: boolean | null, groups?: { id?: string | number | null, name?: string | null }[] | null, onboardingResponses?: { question?: string | null, answer?: string | null, isPrivate?: boolean | null }[] | null, bio?: string | null, avatar?: string | null, linkedInSummary?: string | null, socialLinks?: { linkedin?: string | null, twitter?: string | null, instagram?: string | null, calendar?: string | null, personalWebsite?: string | null, community?: string | null } | null, linkedInData?: { profileUrl?: string | null, headline?: string | null, company?: string | null, description?: string | null, location?: string | null, jobs?: { companyName?: string | null, jobTitle?: string | null, description?: string | null, location?: string | null, dateRange?: string | null }[] | null, schools?: { schoolName?: string | null, degree?: string | null, degreeSpec?: string | null, dateRange?: string | null }[] | null, skills?: (string | null)[] | null } | null, customFields?: Record<string, string | number | string | (string | null)[]> | null }"
+      }
+    },
+    {
+      "path": "heartbeat.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get one member with their role, groups, profile and custom fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastLogin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isAdmin",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "onboardingResponses",
+            "optional": true,
+            "type": "{ question?: string | null, answer?: string | null, isPrivate?: boolean | null }[] | null"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "linkedInSummary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "socialLinks",
+            "optional": true,
+            "type": "{ linkedin?: string | null, twitter?: string | null, instagram?: string | null, calendar?: string | null, personalWebsite?: string | null, community?: string | null } | null"
+          },
+          {
+            "key": "linkedInData",
+            "optional": true,
+            "type": "{ profileUrl?: string | null, headline?: string | null, company?: string | null, description?: string | null, location?: string | null, jobs?: { companyName?: string | null, jobTitle?: string | null, description?: string | null, location?: string | null, dateRange?: string | null }[] | null, schools?: { schoolName?: string | null, degree?: string | null, degreeSpec?: string | null, dateRange?: string | null }[] | null, skills?: (string | null)[] | null } | null"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "Record<string, string | number | string | (string | null)[]> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.users.getNotificationCount",
+      "shortPath": "users.getNotificationCount",
+      "description": "Count the unread notifications a member has.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email address of the user"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.users.list",
+      "shortPath": "users.list",
+      "description": "List every member with their role, groups, profile and custom fields. The reply can be long, so use users.find for one person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, email?: string | null, name?: string | null, firstName?: string | null, lastName?: string | null, lastLogin?: string | null, role?: string | null, isAdmin?: boolean | null, groups?: { id?: string | number | null, name?: string | null }[] | null, onboardingResponses?: { question?: string | null, answer?: string | null, isPrivate?: boolean | null }[] | null, bio?: string | null, avatar?: string | null, linkedInSummary?: string | null, socialLinks?: { linkedin?: string | null, twitter?: string | null, instagram?: string | null, calendar?: string | null, personalWebsite?: string | null, community?: string | null } | null, linkedInData?: { profileUrl?: string | null, headline?: string | null, company?: string | null, description?: string | null, location?: string | null, jobs?: { companyName?: string | null, jobTitle?: string | null, description?: string | null, location?: string | null, dateRange?: string | null }[] | null, schools?: { schoolName?: string | null, degree?: string | null, degreeSpec?: string | null, dateRange?: string | null }[] | null, skills?: (string | null)[] | null } | null, customFields?: Record<string, string | number | string | (string | null)[]> | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.users.listCompletedLessons",
+      "shortPath": "users.listCompletedLessons",
+      "description": "List the lessons a member has finished, newest first. Pass the last lessonID as startingAfter for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "startingAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination - return results after this lesson ID"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return (1-100)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ lessonID?: string | number | null, completedAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.users.reactivate",
+      "shortPath": "users.reactivate",
+      "description": "Let a removed member back into the community. The community's workflows may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.users.remove",
+      "shortPath": "users.remove",
+      "description": "Remove a member, found by email, so they lose access. Their posts and messages stay. users.reactivate lets them back in. The community's workflows may message the member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.users.update",
+      "shortPath": "users.update",
+      "description": "Edit a member's profile or custom fields, found by email. Only the fields you send change, and null clears a custom field.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, name?: string, profilePicture?: string, bio?: string, status?: string, linkedin?: string, twitter?: string, instagram?: string, customFields?: Record<string, string | number | string[] | null> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.videos.create",
+      "shortPath": "videos.create",
+      "description": "Copy a public video file into the Heartbeat library. Share pages from YouTube, Loom or Vimeo are refused: use the direct file link.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.videos.list",
+      "shortPath": "videos.list",
+      "description": "List the videos in the Heartbeat library.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, createdAt?: string | null, aspectRatio?: string | null, duration?: number | string | null, views?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.voiceChannels.create",
+      "shortPath": "voiceChannels.create",
+      "description": "Open a voice channel. A private one is shared with the members and groups you invite. The reply has no ID, so find it with channels.list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, isPrivate?: boolean, channelCategoryID: string | number, invitedUsers?: string[], invitedGroups?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.voiceChannels.update",
+      "shortPath": "voiceChannels.update",
+      "description": "Change a voice channel, including who can join. restrictedTo replaces the list of members and groups, and null opens it to everyone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voiceChannelID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, restrictedTo?: { invitedUsers?: string[], invitedGroups?: string[] } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.voiceChannels.updateDetails",
+      "shortPath": "voiceChannels.updateDetails",
+      "description": "Rename a voice channel or edit its description.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voiceChannelID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "heartbeat.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send events from the community to an address of yours. Payloads can hold member emails, and Heartbeat does not sign them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ action: { name: USER_JOIN } | { name: USER_UPDATE } | { name: GROUP_JOIN, filter?: { groupID: string | number } } | { name: ABANDONED_CART, filter?: { invitationLinkID?: string | number, groupIDs?: string[] } } | { name: THREAD_CREATE, filter?: { channelID: string | number, triggerOnMove?: boolean } } | { name: MENTION, filter: { userSelection: { id: string | number, type: USER | GROUP }[], channelIDs?: string[] } } | { name: DIRECT_MESSAGE, filter: { userID: string | number } } | { name: COURSE_COMPLETED, filter?: { courseID: string | number } } | { name: EVENT_CREATE } | { name: EVENT_RSVP, filter?: { userType?: HEARTBEAT_USER | GUEST, eventID?: string | number } } | { name: DOCUMENT_CREATE }, url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heartbeat.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List where Heartbeat sends events and for which action.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, createdAt?: string | null, url?: string | null, trigger?: { name?: string | null } | { name?: string | null, filter?: { groupID?: string | number | null } | null } | { name?: string | null, filter?: { invitationLinkID?: string | number | null, groupIDs?: (string | null)[] | null } | null } | { name?: string | null, filter?: { channelID?: string | number | null, triggerOnMove?: boolean | null } | null } | { name?: string | null, filter?: { userSelection?: { id?: string | number | null, type?: string | null }[] | null, channelIDs?: (string | null)[] | null } | null } | { name?: string | null, filter?: { userID?: string | number | null } | null } | { name?: string | null, filter?: { courseID?: string | number | null } | null } | { name?: string | null, filter?: { userType?: string | null, eventID?: string | number | null } | null } | null }[]"
+      }
+    },
+    {
+      "path": "heartbeat.api.webhooks.remove",
+      "shortPath": "webhooks.remove",
+      "description": "Stop sending events to an address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

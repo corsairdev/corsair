@@ -1,0 +1,269 @@
+---
+title: "ContentStudio API: Report Schedules"
+sidebarTitle: "Report Schedules"
+description: "ContentStudio API reference for Report Schedules: 6 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reportSchedules.create`
+
+Make and email a report every day, week or month, from now on. For a week send day_of_week, 0 is Sunday. For a month send day_of_month.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.reportSchedules.create({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: {
+		name: 'Monthly client report',
+		platform_type: 'facebook',
+		frequency: 'monthly',
+		day_of_month: 1,
+		time: '09:00',
+		timezone: 'Europe/London',
+		accounts: ['1234567890'],
+		email_list: ['client@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  platform_type: string,
+  frequency: daily | weekly | monthly,
+  day_of_week?: number,
+  day_of_month?: number,
+  time?: string,
+  timezone?: string,
+  accounts?: string[],
+  email_list?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`reportSchedules.delete`
+
+Stop a report schedule for good. Reports it made stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.reportSchedules.delete({ workspace_id: '610a1e660cb41530ca40d372', schedule_id: '66f0a1e660cb41530ca40d37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `schedule_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`reportSchedules.get`
+
+Read one report schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.reportSchedules.get({ workspace_id: '610a1e660cb41530ca40d372', schedule_id: '66f0a1e660cb41530ca40d37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `schedule_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reportSchedules.list`
+
+List the reports that are made and emailed on a schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.reportSchedules.list({ workspace_id: '610a1e660cb41530ca40d372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `report_schedules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="report_schedules full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  platform_type?: string | null,
+  frequency?: string | null,
+  day_of_week?: number | string | null,
+  day_of_month?: number | string | null,
+  time?: string | null,
+  timezone?: string | null,
+  next_run_at?: string | null,
+  email_list?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runNow
+
+`reportSchedules.runNow`
+
+Make the report of a schedule now and email it to its recipients. The next planned run stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.reportSchedules.runNow({ workspace_id: '610a1e660cb41530ca40d372', schedule_id: '66f0a1e660cb41530ca40d37' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `schedule_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setActive
+
+`reportSchedules.setActive`
+
+Pause a report schedule, or let it email reports again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.reportSchedules.setActive({
+	workspace_id: '610a1e660cb41530ca40d372',
+	schedule_id: '66f0a1e660cb41530ca40d37',
+	body: { active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `schedule_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

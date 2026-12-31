@@ -50,6 +50,14 @@ export const operations = {
 		riskLevel: 'read',
 		description: 'Get daily activity by document ID',
 	},
+	'dailyActivity.list': {
+		method: 'GET',
+		path: 'usercollection/daily_activity',
+		input: dates,
+		output: page(models.PublicDailyActivity.partial()),
+		riskLevel: 'read',
+		description: 'List daily activity',
+	},
 	'dailyCardiovascularAge.get': {
 		method: 'GET',
 		path: 'usercollection/daily_cardiovascular_age/{document_id}',
@@ -74,6 +82,14 @@ export const operations = {
 		riskLevel: 'read',
 		description: 'Get daily readiness by document ID',
 	},
+	'dailyReadiness.list': {
+		method: 'GET',
+		path: 'usercollection/daily_readiness',
+		input: dates,
+		output: page(models.PublicDailyReadiness.partial()),
+		riskLevel: 'read',
+		description: 'List daily readiness',
+	},
 	'dailyResilience.get': {
 		method: 'GET',
 		path: 'usercollection/daily_resilience/{document_id}',
@@ -97,6 +113,14 @@ export const operations = {
 		output: models.PublicDailySleep,
 		riskLevel: 'read',
 		description: 'Get daily sleep by document ID',
+	},
+	'dailySleep.list': {
+		method: 'GET',
+		path: 'usercollection/daily_sleep',
+		input: dates,
+		output: page(models.PublicDailySleep.partial()),
+		riskLevel: 'read',
+		description: 'List daily sleep',
 	},
 	'dailySpO2.get': {
 		method: 'GET',
@@ -304,7 +328,7 @@ export const operations = {
 		input: dates,
 		output: page(models.PublicDailyActivity.partial()),
 		riskLevel: 'read',
-		description: 'List daily activity',
+		description: 'List daily activity, the same as dailyActivity.list',
 	},
 	'summary.getReadiness': {
 		method: 'GET',
@@ -312,7 +336,7 @@ export const operations = {
 		input: dates,
 		output: page(models.PublicDailyReadiness.partial()),
 		riskLevel: 'read',
-		description: 'List daily readiness',
+		description: 'List daily readiness, the same as dailyReadiness.list',
 	},
 	'summary.getSleep': {
 		method: 'GET',
@@ -320,7 +344,7 @@ export const operations = {
 		input: dates,
 		output: page(models.PublicDailySleep.partial()),
 		riskLevel: 'read',
-		description: 'List daily sleep',
+		description: 'List daily sleep, the same as dailySleep.list',
 	},
 	'tag.get': {
 		method: 'GET',

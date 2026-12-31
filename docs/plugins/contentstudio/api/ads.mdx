@@ -1,0 +1,395 @@
+---
+title: "ContentStudio API: Ads"
+sidebarTitle: "Ads"
+description: "ContentStudio API reference for Ads: 6 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPerformanceOverTime
+
+`ads.getPerformanceOverTime`
+
+Read the results of an ad account per day. account_id comes from ads.listAccounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ads.getPerformanceOverTime({
+	workspace_id: '610a1e660cb41530ca40d372',
+	channel: 'google-ads',
+	account_id: '1329910333529595',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `channel` | `google-ads \| meta-ads` | Yes | — |
+| `account_id` | `number \| string` | Yes | The Google Ads customer id, as returned by the ad-accounts endpoint. Both the hyphenated and the bare form are accepted. |
+| `start_date` | `string` | Yes | Start of the date range (YYYY-MM-DD) |
+| `end_date` | `string` | Yes | End of the date range (YYYY-MM-DD) |
+| `timezone` | `string` | No | IANA timezone name. The default is UTC. |
+| `metrics` | `string` | No | Comma-separated metric list. Unknown names are ignored. When omitted, `metric` is used. |
+| `metric` | `spend \| impressions \| clicks \| conversions \| conversion_rate \| cost_per_conversion \| avg_cpc \| ctr \| cpm` | No | Single metric, used only when `metrics` is absent. The default is spend. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `metric` | `string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `performance_trend` | `object[] \| null` | No | — |
+| `series` | `Record<string, JsonValue> \| null` | No | — |
+| `totals` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="performance_trend full type">
+
+```text
+{
+  date?: string | null,
+  value?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`ads.getSummary`
+
+Read spend, clicks and results of an ad account. Amounts are in the currency of the ad account. account_id comes from ads.listAccounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ads.getSummary({
+	workspace_id: '610a1e660cb41530ca40d372',
+	channel: 'google-ads',
+	account_id: '1329910333529595',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `channel` | `google-ads \| meta-ads` | Yes | — |
+| `account_id` | `number \| string` | Yes | The Google Ads customer id, as returned by the ad-accounts endpoint. Both the hyphenated and the bare form are accepted. |
+| `start_date` | `string` | Yes | Start of the date range (YYYY-MM-DD) |
+| `end_date` | `string` | Yes | End of the date range (YYYY-MM-DD) |
+| `timezone` | `string` | No | IANA timezone name. The default is UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `account_id` | `number \| string \| null` | No | — |
+| `summary` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listAccounts
+
+`ads.listAccounts`
+
+List the connected ad accounts of Google Ads or Meta, with their currency.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ads.listAccounts({ workspace_id: '610a1e660cb41530ca40d372', channel: 'google-ads', limit: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `channel` | `google-ads \| meta-ads` | Yes | — |
+| `limit` | `number` | No | The default is 15. |
+| `offset` | `number` | No | Number of records to skip for pagination. The default is 0. |
+| `search` | `string` | No | Case-insensitive substring match on the row's name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  platform?: string | null,
+  status?: JsonValue | null,
+  currency?: string | null,
+  image?: string | null,
+  last_analytics_updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAds
+
+`ads.listAds`
+
+List ads with their results. account_id comes from ads.listAccounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ads.listAds({
+	workspace_id: '610a1e660cb41530ca40d372',
+	channel: 'google-ads',
+	account_id: '1329910333529595',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `channel` | `google-ads \| meta-ads` | Yes | — |
+| `account_id` | `number \| string` | Yes | The Google Ads customer id, as returned by the ad-accounts endpoint. Both the hyphenated and the bare form are accepted. |
+| `start_date` | `string` | Yes | Start of the date range (YYYY-MM-DD) |
+| `end_date` | `string` | Yes | End of the date range (YYYY-MM-DD) |
+| `timezone` | `string` | No | IANA timezone name. The default is UTC. |
+| `limit` | `number` | No | The default is 15. |
+| `offset` | `number` | No | Number of records to skip for pagination. The default is 0. |
+| `search` | `string` | No | Case-insensitive substring match on the row's name. |
+| `order_by` | `string` | No | Metric to sort by. The accepted set is documented per endpoint. |
+| `order_dir` | `asc \| desc` | No | The default is desc. |
+| `campaign_id` | `number \| string` | No | Restrict results to a single campaign. |
+| `status` | `string` | No | Filter by delivery status. Accepted values vary per account and are returned in each list response under `available_statuses`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: boolean | null,
+  message?: string | null
+} | {
+  status?: boolean | null,
+  currency?: string | null,
+  total?: number | string | null,
+  limit?: number | string | null,
+  offset?: number | string | null,
+  available_statuses?: string[] | null,
+  ads?: {
+    id?: number | string | null,
+    name?: string | null,
+    parent_id?: number | string | null,
+    parent_name?: string | null,
+    status?: string | null,
+    objective?: string | null,
+    results?: number | string | null,
+    spend?: number | string | null,
+    purchase_value?: number | string | null,
+    roas?: number | string | null,
+    reach?: number | string | null,
+    impressions?: number | string | null,
+    frequency?: number | string | null,
+    clicks?: number | string | null,
+    cpm?: number | string | null,
+    cpc?: number | string | null,
+    ctr?: number | string | null,
+    link_clicks?: number | string | null,
+    page_likes?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCampaigns
+
+`ads.listCampaigns`
+
+List ad campaigns with their results. account_id comes from ads.listAccounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ads.listCampaigns({
+	workspace_id: '610a1e660cb41530ca40d372',
+	channel: 'google-ads',
+	account_id: '1329910333529595',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `channel` | `google-ads \| meta-ads` | Yes | — |
+| `account_id` | `number \| string` | Yes | The Google Ads customer id, as returned by the ad-accounts endpoint. Both the hyphenated and the bare form are accepted. |
+| `start_date` | `string` | Yes | Start of the date range (YYYY-MM-DD) |
+| `end_date` | `string` | Yes | End of the date range (YYYY-MM-DD) |
+| `timezone` | `string` | No | IANA timezone name. The default is UTC. |
+| `limit` | `number` | No | The default is 15. |
+| `offset` | `number` | No | Number of records to skip for pagination. The default is 0. |
+| `search` | `string` | No | Case-insensitive substring match on the row's name. |
+| `order_by` | `string` | No | Metric to sort by. The accepted set is documented per endpoint. |
+| `order_dir` | `asc \| desc` | No | The default is desc. |
+| `status` | `string` | No | Filter by delivery status. Accepted values vary per account and are returned in each list response under `available_statuses`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: boolean | null,
+  currency?: string | null,
+  total?: number | string | null,
+  limit?: number | string | null,
+  offset?: number | string | null,
+  available_statuses?: string[] | null,
+  available_types?: string[] | null,
+  campaigns?: Record<string, JsonValue>[] | null
+} | {
+  status?: boolean | null,
+  currency?: string | null,
+  total?: number | string | null,
+  limit?: number | string | null,
+  offset?: number | string | null,
+  available_statuses?: string[] | null,
+  available_objectives?: string[] | null,
+  campaigns?: {
+    id?: number | string | null,
+    name?: string | null,
+    parent_id?: number | string | null,
+    parent_name?: string | null,
+    status?: string | null,
+    objective?: string | null,
+    results?: number | string | null,
+    spend?: number | string | null,
+    purchase_value?: number | string | null,
+    roas?: number | string | null,
+    reach?: number | string | null,
+    impressions?: number | string | null,
+    frequency?: number | string | null,
+    clicks?: number | string | null,
+    cpm?: number | string | null,
+    cpc?: number | string | null,
+    ctr?: number | string | null,
+    link_clicks?: number | string | null,
+    page_likes?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listKeywords
+
+`ads.listKeywords`
+
+List the keywords of Google Ads with their results. account_id comes from ads.listAccounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.ads.listKeywords({
+	workspace_id: '610a1e660cb41530ca40d372',
+	account_id: '1329910333529595',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+	limit: 15,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace Id |
+| `account_id` | `number \| string` | Yes | The Google Ads customer id, as returned by the ad-accounts endpoint. Both the hyphenated and the bare form are accepted. |
+| `start_date` | `string` | Yes | Start of the date range (YYYY-MM-DD) |
+| `end_date` | `string` | Yes | End of the date range (YYYY-MM-DD) |
+| `timezone` | `string` | No | IANA timezone name. The default is UTC. |
+| `limit` | `number` | No | The default is 15. |
+| `offset` | `number` | No | Number of records to skip for pagination. The default is 0. |
+| `search` | `string` | No | Case-insensitive substring match on the row's name. |
+| `order_by` | `string` | No | Metric to sort by. The accepted set is documented per endpoint. |
+| `order_dir` | `asc \| desc` | No | The default is desc. |
+| `campaign_id` | `number \| string` | No | Restrict results to a single campaign. |
+| `ad_group_id` | `number \| string` | No | — |
+| `status` | `string` | No | Filter by delivery status. Accepted values vary per account and are returned in each list response under `available_statuses`. |
+| `match_type` | `EXACT \| PHRASE \| BROAD` | No | Keyword match type. Accepted values are returned in `available_match_types`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
-import { send } from '../client';
+import { failure, send } from '../client';
 import type { ManychatContext } from '../index';
 import { routes } from './routes';
 import {
@@ -11,24 +11,43 @@ import {
 type Op = keyof typeof routes;
 type Input<K extends Op> = z.input<(typeof inputs)[K]>;
 type Output<K extends Op> = z.output<(typeof outputs)[K]>;
+/** The fields that didn't fit, by name: never their values. */
+function where(error: z.ZodError): string {
+	const names = error.issues.map((issue) => {
+		const path = issue.path.map(String).join('.');
+		// A field that isn't in the schema is named in `keys`, not in the path.
+		return issue.code === 'unrecognized_keys'
+			? issue.keys.map((key) => (path ? `${path}.${key}` : key)).join(', ')
+			: path;
+	});
+	const known = [...new Set(names.filter(Boolean))].slice(0, 5);
+	return known.length ? ' at ' + known.join(', ') : '';
+}
 function operation<K extends Op>(
 	id: K,
 ): CorsairEndpoint<ManychatContext, Input<K>, Output<K>> {
 	return async (ctx, args) => {
+		const route = routes[id];
 		const checked = inputs[id].safeParse(args);
-		if (!checked.success) throw new Error('Invalid Manychat input for ' + id);
-		const raw = await send(ctx.key, routes[id], checked.data);
-		const result = outputs[id].safeParse(raw);
-		if (!result.success)
-			throw new Error(
-				'Invalid Manychat response for ' +
-					id +
-					(routes[id].riskLevel === 'read'
-						? '.'
-						: '. Check the outcome before retrying.'),
+		if (!checked.success)
+			throw failure(
+				route,
+				400,
+				`Invalid Manychat input for ${id}${where(checked.error)}.`,
 			);
+		const raw = await send(ctx.key, route, checked.data);
+		const result = outputs[id].safeParse(raw);
 		// Indexing by the same operation selects its matching result type.
-		return result.data as Output<K>;
+		if (result.success) return result.data as Output<K>;
+		if (route.riskLevel === 'read')
+			throw failure(
+				route,
+				502,
+				`Invalid Manychat response for ${id}${where(result.error)}.`,
+			);
+		// Manychat confirmed this change (`send` checks that), only its details
+		// can't be read. An error here would make the caller send it twice.
+		return { status: 'success' } as Output<K>;
 	};
 }
 export const endpoints = {

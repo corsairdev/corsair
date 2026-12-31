@@ -1,0 +1,176 @@
+---
+title: "Skilljar API: Assets"
+sidebarTitle: "Assets"
+description: "Skilljar API reference for Assets: 4 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assets.create`
+
+Add a file or video from a public link. Skilljar copies it. Type and download address come once it is done, see assets.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.skilljar.api.assets.create({
+	content_url: 'https://example.org/files/guide.pdf',
+	asset: { name: 'Guide' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_url` | `string` | Yes | Where Skilljar can get the file. It copies the file |
+| `asset` | `object` | No | name, aspect_ratio of a video (16:9 or 4:3), and sync_completion: true completes the lesson when the video ends |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  name?: string,
+  aspect_ratio?: 16:9 | 4:3,
+  sync_completion?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `embed_link_url` | `string \| number \| null` | No | — |
+| `download_url` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `aspect_ratio` | `string \| number \| null` | No | — |
+| `sync_completion` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`assets.delete`
+
+Delete a file or video for good. Skilljar refuses while a lesson uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skilljar.api.assets.delete({ asset_id: 'a9s5d2f7gh1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | Asset ID, from assets.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`assets.get`
+
+Get one file or video with its download address.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.assets.get({ asset_id: 'a9s5d2f7gh1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | Asset ID, from assets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| number \| null` | No | — |
+| `embed_link_url` | `string \| number \| null` | No | — |
+| `download_url` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `aspect_ratio` | `string \| number \| null` | No | — |
+| `sync_completion` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List the files and videos for lessons.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  embed_link_url?: string | number | null,
+  download_url?: string | number | null,
+  name?: string | number | null,
+  aspect_ratio?: string | number | null,
+  sync_completion?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

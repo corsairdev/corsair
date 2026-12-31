@@ -1,0 +1,255 @@
+---
+title: "AgentMail API: Files"
+sidebarTitle: "Files"
+description: "AgentMail API reference for Files: 5 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`files.complete`
+
+Finish a file upload once its bytes are at the upload link from files.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.files.complete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `file_id` | `string` | Yes | ID of the file. A UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| null` | No | ID of the file. A UUID. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `email` | `string \| null` | No | The inbox's main address, which it sends from. |
+| `path` | `string \| null` | No | Where the file lives in its inbox's drive, such as `reports/q3.pdf`. Unique within the inbox. Segments are separated by `/`, with no leading or trailing `/`, no empty, `.` or `..` segment, no `\\` and no control or invisible characters. At most 1,024 bytes, and at most 255 bytes per segment. Stored in Unicode NFC, so two spellings of one name are one path. Case is kept. |
+| `name` | `string \| null` | No | The path's last segment. A download saves under this name. |
+| `size` | `number \| null` | No | Size of the file in bytes. At most 104,857,600 (100 MiB). |
+| `content_type` | `string \| null` | No | The file's MIME type, such as `application/pdf`. Defaults to `application/octet-stream`. |
+| `sha256` | `string \| null` | No | The base64 encoding of the file's 32-byte SHA-256 digest, as S3's `x-amz-checksum-sha256` takes it (44 characters, ending in `=`). S3 refuses an upload whose bytes don't match. |
+| `status` | `pending \| ready \| string \| null` | No | `pending` until its bytes are uploaded and the upload is completed, then `ready`. Only a `ready` file has a download URL. A pending file is deleted if it isn't completed within a day. |
+| `created_at` | `string \| null` | No | When the file was created. |
+| `updated_at` | `string \| null` | No | When the file last changed, such as when its upload was completed. |
+| `expires_at` | `string \| null` | No | When the file expires. After it, the file is gone from get and list and its path is free; its bytes are deleted soon after. Absent for a file that never expires. |
+| `download_url` | `string \| null` | No | A signed URL that downloads the file's bytes, named by `name`. No API key is needed to use it, so treat it as a secret. It works until `download_expires_at`, at most an hour, even after the file is deleted. Get the file again for a fresh one. |
+| `download_expires_at` | `string \| null` | No | When `download_url` stops working. Never after the file's own expiry. |
+
+
+
+---
+
+## create
+
+`files.create`
+
+Start a file upload to an inbox's drive (AgentMail Labs). The answer has the link to PUT the bytes to; then call files.complete.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.files.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `path` | `string` | Yes | Where the file lives in its inbox's drive, such as `reports/q3.pdf`. Unique within the inbox. Segments are separated by `/`, with no leading or trailing `/`, no empty, `.` or `..` segment, no `\\` and no control or invisible characters. At most 1,024 bytes, and at most 255 bytes per segment. Stored in Unicode NFC, so two spellings of one name are one path. Case is kept. |
+| `size` | `number` | Yes | Size of the file in bytes. At most 104,857,600 (100 MiB). |
+| `sha256` | `string` | Yes | The base64 encoding of the file's 32-byte SHA-256 digest, as S3's `x-amz-checksum-sha256` takes it (44 characters, ending in `=`). S3 refuses an upload whose bytes don't match. |
+| `content_type` | `string` | No | The file's MIME type, such as `application/pdf`. Defaults to `application/octet-stream`. |
+| `expires_at` | `string` | No | When the file expires, in the future. Rounded up to a whole second and returned in UTC. On a retry, send the `expires_at` the first response returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| null` | No | ID of the file. A UUID. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `email` | `string \| null` | No | The inbox's main address, which it sends from. |
+| `path` | `string \| null` | No | Where the file lives in its inbox's drive, such as `reports/q3.pdf`. Unique within the inbox. Segments are separated by `/`, with no leading or trailing `/`, no empty, `.` or `..` segment, no `\\` and no control or invisible characters. At most 1,024 bytes, and at most 255 bytes per segment. Stored in Unicode NFC, so two spellings of one name are one path. Case is kept. |
+| `name` | `string \| null` | No | The path's last segment. A download saves under this name. |
+| `size` | `number \| null` | No | Size of the file in bytes. At most 104,857,600 (100 MiB). |
+| `content_type` | `string \| null` | No | The file's MIME type, such as `application/pdf`. Defaults to `application/octet-stream`. |
+| `sha256` | `string \| null` | No | The base64 encoding of the file's 32-byte SHA-256 digest, as S3's `x-amz-checksum-sha256` takes it (44 characters, ending in `=`). S3 refuses an upload whose bytes don't match. |
+| `status` | `pending \| ready \| string \| null` | No | `pending` until its bytes are uploaded and the upload is completed, then `ready`. Only a `ready` file has a download URL. A pending file is deleted if it isn't completed within a day. |
+| `created_at` | `string \| null` | No | When the file was created. |
+| `updated_at` | `string \| null` | No | When the file last changed, such as when its upload was completed. |
+| `expires_at` | `string \| null` | No | When the file expires. After it, the file is gone from get and list and its path is free; its bytes are deleted soon after. Absent for a file that never expires. |
+| `download_url` | `string \| null` | No | A signed URL that downloads the file's bytes, named by `name`. No API key is needed to use it, so treat it as a secret. It works until `download_expires_at`, at most an hour, even after the file is deleted. Get the file again for a fresh one. |
+| `download_expires_at` | `string \| null` | No | When `download_url` stops working. Never after the file's own expiry. |
+| `upload` | `object \| null` | No | Where to upload a pending file's bytes: one HTTP `PUT` to `url` with exactly `headers` and the file's bytes as the body. Every header is signed, so S3 refuses the upload if any is missing or different, and refuses bytes whose size or SHA-256 doesn't match the file. Then call Complete File. |
+
+<AccordionGroup>
+<Accordion title="upload full type">
+
+```text
+{
+  method?: PUT | string | null,
+  url?: string | null,
+  headers?: {
+  } | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Delete a file from an inbox's drive for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.files.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `file_id` | `string` | Yes | ID of the file. A UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Get a file on an inbox's drive, with a download link valid for up to an hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.files.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `file_id` | `string` | Yes | ID of the file. A UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| null` | No | ID of the file. A UUID. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `email` | `string \| null` | No | The inbox's main address, which it sends from. |
+| `path` | `string \| null` | No | Where the file lives in its inbox's drive, such as `reports/q3.pdf`. Unique within the inbox. Segments are separated by `/`, with no leading or trailing `/`, no empty, `.` or `..` segment, no `\\` and no control or invisible characters. At most 1,024 bytes, and at most 255 bytes per segment. Stored in Unicode NFC, so two spellings of one name are one path. Case is kept. |
+| `name` | `string \| null` | No | The path's last segment. A download saves under this name. |
+| `size` | `number \| null` | No | Size of the file in bytes. At most 104,857,600 (100 MiB). |
+| `content_type` | `string \| null` | No | The file's MIME type, such as `application/pdf`. Defaults to `application/octet-stream`. |
+| `sha256` | `string \| null` | No | The base64 encoding of the file's 32-byte SHA-256 digest, as S3's `x-amz-checksum-sha256` takes it (44 characters, ending in `=`). S3 refuses an upload whose bytes don't match. |
+| `status` | `pending \| ready \| string \| null` | No | `pending` until its bytes are uploaded and the upload is completed, then `ready`. Only a `ready` file has a download URL. A pending file is deleted if it isn't completed within a day. |
+| `created_at` | `string \| null` | No | When the file was created. |
+| `updated_at` | `string \| null` | No | When the file last changed, such as when its upload was completed. |
+| `expires_at` | `string \| null` | No | When the file expires. After it, the file is gone from get and list and its path is free; its bytes are deleted soon after. Absent for a file that never expires. |
+| `download_url` | `string \| null` | No | A signed URL that downloads the file's bytes, named by `name`. No API key is needed to use it, so treat it as a secret. It works until `download_expires_at`, at most an hour, even after the file is deleted. Get the file again for a fresh one. |
+| `download_expires_at` | `string \| null` | No | When `download_url` stops working. Never after the file's own expiry. |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List the files on an inbox's drive (AgentMail Labs).
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `path_prefix` | `string` | No | Only files whose path starts with this. Held to the path rules, except it may stop partway. |
+| `limit` | `number` | No | Page size, 100 by default and at most 500. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `ascending` | `boolean` | No | Path order, `true` by default. `false` lists in reverse. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `files` | `object[] \| null` | No | The inbox's files in path order. A list has no download URLs; get a file for one. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    file_id?: string | null,
+    inbox_id?: string | null,
+    email?: string | null,
+    path?: string | null,
+    name?: string | null,
+    size?: number | null,
+    content_type?: string | null,
+    sha256?: string | null,
+    status?: pending | ready | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    expires_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

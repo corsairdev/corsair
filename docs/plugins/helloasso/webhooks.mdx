@@ -1,0 +1,367 @@
+---
+title: "HelloAsso webhooks"
+sidebarTitle: "Webhooks"
+description: "HelloAsso incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The HelloAsso plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/helloasso/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `form`
+  - `created` (`form.created`)
+- `order`
+  - `created` (`order.created`)
+- `organization`
+  - `complianceChanged` (`organization.complianceChanged`)
+  - `renamed` (`organization.renamed`)
+- `payment`
+  - `updated` (`payment.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Form
+
+### Created
+
+`form.created`
+
+A campaign was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Form` | Yes | — |
+| `id` | `string` | No | — |
+| `state` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `organizationSlug` | `string` | No | — |
+| `oldOrganizationSlug` | `string` | No | — |
+| `formType` | `string` | No | — |
+| `formSlug` | `string` | No | — |
+| `compliant` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Order | Payment | Form | Organization | Organization.IsCashinCompliant,
+  id?: string,
+  state?: string,
+  orderId?: string,
+  organizationSlug?: string,
+  oldOrganizationSlug?: string,
+  formType?: string,
+  formSlug?: string,
+  compliant?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+helloasso({
+    webhookHooks: {
+        form: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Order
+
+### Created
+
+`order.created`
+
+An order was placed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Order` | Yes | — |
+| `id` | `string` | No | — |
+| `state` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `organizationSlug` | `string` | No | — |
+| `oldOrganizationSlug` | `string` | No | — |
+| `formType` | `string` | No | — |
+| `formSlug` | `string` | No | — |
+| `compliant` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Order | Payment | Form | Organization | Organization.IsCashinCompliant,
+  id?: string,
+  state?: string,
+  orderId?: string,
+  organizationSlug?: string,
+  oldOrganizationSlug?: string,
+  formType?: string,
+  formSlug?: string,
+  compliant?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+helloasso({
+    webhookHooks: {
+        order: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Organization
+
+### Compliance Changed
+
+`organization.complianceChanged`
+
+An association may take payments now, or no longer.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Organization.IsCashinCompliant` | Yes | — |
+| `id` | `string` | No | — |
+| `state` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `organizationSlug` | `string` | No | — |
+| `oldOrganizationSlug` | `string` | No | — |
+| `formType` | `string` | No | — |
+| `formSlug` | `string` | No | — |
+| `compliant` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Order | Payment | Form | Organization | Organization.IsCashinCompliant,
+  id?: string,
+  state?: string,
+  orderId?: string,
+  organizationSlug?: string,
+  oldOrganizationSlug?: string,
+  formType?: string,
+  formSlug?: string,
+  compliant?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+helloasso({
+    webhookHooks: {
+        organization: {
+            complianceChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Renamed
+
+`organization.renamed`
+
+An association changed its name, and its organizationSlug with it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Organization` | Yes | — |
+| `id` | `string` | No | — |
+| `state` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `organizationSlug` | `string` | No | — |
+| `oldOrganizationSlug` | `string` | No | — |
+| `formType` | `string` | No | — |
+| `formSlug` | `string` | No | — |
+| `compliant` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Order | Payment | Form | Organization | Organization.IsCashinCompliant,
+  id?: string,
+  state?: string,
+  orderId?: string,
+  organizationSlug?: string,
+  oldOrganizationSlug?: string,
+  formType?: string,
+  formSlug?: string,
+  compliant?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+helloasso({
+    webhookHooks: {
+        organization: {
+            renamed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment
+
+### Updated
+
+`payment.updated`
+
+A payment was authorized, refused, refunded, contested or canceled. state says which.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Payment` | Yes | — |
+| `id` | `string` | No | — |
+| `state` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `organizationSlug` | `string` | No | — |
+| `oldOrganizationSlug` | `string` | No | — |
+| `formType` | `string` | No | — |
+| `formSlug` | `string` | No | — |
+| `compliant` | `boolean` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Order | Payment | Form | Organization | Organization.IsCashinCompliant,
+  id?: string,
+  state?: string,
+  orderId?: string,
+  organizationSlug?: string,
+  oldOrganizationSlug?: string,
+  formType?: string,
+  formSlug?: string,
+  compliant?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+helloasso({
+    webhookHooks: {
+        payment: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

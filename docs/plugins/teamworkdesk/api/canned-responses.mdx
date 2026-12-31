@@ -1,0 +1,403 @@
+---
+title: "Teamwork Desk API: Canned Responses"
+sidebarTitle: "Canned Responses"
+description: "Teamwork Desk API reference for Canned Responses: 5 `teamworkdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teamwork Desk API reference](/plugins/teamworkdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cannedResponses.create`
+
+Add a canned response to an inbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamworkdesk.api.cannedResponses.create({
+	name: 'Example',
+	reply: 'example',
+	shared: true,
+	inboxId: 9760,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name agents find it by. |
+| `reply` | `string` | Yes | Text, as HTML. Desk fills in its variables when an agent uses it. |
+| `shared` | `boolean` | Yes | true to let every agent use it. |
+| `inboxId` | `number \| string` | Yes | Inbox it belongs to, from inboxes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedresponse` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cannedresponse full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  id?: string | number | null,
+  inbox?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  name?: string | number | null,
+  reply?: string | number | null,
+  replyPlain?: string | number | null,
+  shared?: boolean | number | string | null,
+  state?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cannedResponses.delete`
+
+Delete a canned response for everyone who uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamworkdesk.api.cannedResponses.delete({ cannedResponseId: 91274 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedResponseId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`cannedResponses.get`
+
+Get one canned response with its text.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.cannedResponses.get({ cannedResponseId: 91274 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedResponseId` | `number \| string` | Yes | — |
+| `includes` | `(files \| inboxes \| users \| all)[]` | No | Records to add under included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedresponse` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cannedresponse full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  id?: string | number | null,
+  inbox?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  name?: string | number | null,
+  reply?: string | number | null,
+  replyPlain?: string | number | null,
+  shared?: boolean | number | string | null,
+  state?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cannedResponses.list`
+
+List the canned responses, texts agents use again.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.cannedResponses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, JsonValue>` | No | Filter by any of: createdAt, createdBy, deletedAt, deletedBy, id, inbox, name, reply, state, updatedAt, updatedBy. |
+| `orderBy` | `string` | No | Field to sort by, such as updatedAt, createdAt, name, state, id. |
+| `orderMode` | `asc \| desc` | No | asc or desc. |
+| `includes` | `(files \| inboxes \| users \| all)[]` | No | Records to add under included. |
+| `page` | `number` | No | Page to give, from 1. |
+| `pageSize` | `number` | No | How many to give on a page. pagination.pageSize shows what Desk used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedresponses` | `object[]` | Yes | — |
+| `groups` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cannedresponses full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  id?: string | number | null,
+  inbox?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  name?: string | number | null,
+  reply?: string | number | null,
+  replyPlain?: string | number | null,
+  shared?: boolean | number | string | null,
+  state?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  groups?: {
+    keys?: Record<string, JsonValue> | null,
+    values?: Record<string, JsonValue> | null
+  }[] | null,
+  truncated?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: {
+    count?: number | string | null,
+    hasMore?: boolean | number | string | null,
+    hasMorePages?: boolean | number | string | null,
+    page?: number | string | null,
+    pageOffset?: number | string | null,
+    pageSize?: number | string | null,
+    pages?: number | string | null,
+    records?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  hasMore?: boolean | number | string | null,
+  hasMorePages?: boolean | number | string | null,
+  page?: number | string | null,
+  pageOffset?: number | string | null,
+  pageSize?: number | string | null,
+  pages?: number | string | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`cannedResponses.update`
+
+Change a canned response for everyone who uses it. What you leave out stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamworkdesk.api.cannedResponses.update({ cannedResponseId: 91274, reply: '<p>Thanks for writing. We are looking into it.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedResponseId` | `number \| string` | Yes | — |
+| `name` | `string` | No | Name agents find it by. |
+| `reply` | `string` | No | Text, as HTML. Desk fills in its variables when an agent uses it. |
+| `shared` | `boolean` | No | true to let every agent use it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedresponse` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cannedresponse full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  id?: string | number | null,
+  inbox?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  name?: string | number | null,
+  reply?: string | number | null,
+  replyPlain?: string | number | null,
+  shared?: boolean | number | string | null,
+  state?: string | number | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

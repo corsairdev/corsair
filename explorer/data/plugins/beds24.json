@@ -1,0 +1,2085 @@
+{
+  "id": "beds24",
+  "displayName": "Beds24",
+  "description": "Run hotels and holiday rentals with Beds24: read and change bookings, message guests, get offers and availability, set prices and restrictions, manage properties and channels, and take Stripe payments.",
+  "npmPackageName": "@corsair-dev/beds24",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 44,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "travel",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Refresh token, or a long life token for read access"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "beds24.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get what the token may do: its scopes, the account it belongs to, how long it is valid and from which addresses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "validToken",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "{ ownerId?: string | number | null, expiresIn?: number | string | null, created?: string | number | null, scopes?: (string | number)[] | null, deviceName?: string | number | null, linkedProperties?: boolean | number | string | null, onlyPropertyId?: string | number | null, whiteListOnly?: boolean | number | string | null, whiteList?: (string | number)[] | null } | null"
+          },
+          {
+            "key": "diagnostics",
+            "optional": true,
+            "type": "{ requestIp?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "List the account and its sub-accounts with their settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeSubAccounts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeUsage",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeLanguages",
+            "optional": true,
+            "type": "(all | en | ar | bg | ca | cs | da | de | el | es | et | fi | fr | hr | he | hu | id | is | it | ja | ko | lt | mn | my | nl | no | pl | pt | ro | ru | sk | sl | sr | sv | th | tr | vi | zh | zt)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, balance?: number | string | null, charge?: number | string | null, channelCollectInvoice?: string | number | null, controlCss?: string | number | null, controlLanguage?: string | number | null, controlMenu?: string | number | null, controlText?: string | number | null, dateFormat?: string | number | null, decimalPlaces?: string | number | null, deduceLanguage?: string | number | null, exportData?: string | number | null, oneTimeVouchers?: string | number | null, hidePages?: string | number | null, hideSettings?: string | number | null, readonlyPages?: string | number | null, subControlCss?: string | number | null, subControlText?: string | number | null, subHidePages?: string | number | null, subHideSettings?: string | number | null, subReadonlyPages?: string | number | null, template1?: string | number | null, template2?: string | number | null, template3?: string | number | null, template4?: string | number | null, template5?: string | number | null, template6?: string | number | null, template7?: string | number | null, template8?: string | number | null, timezone?: string | number | null, unitStatusValues?: (string | number)[] | null, windowStyle?: string | number | null, usage?: { numProperties?: number | string | null, numRooms?: number | string | null, numRoomTypes?: number | string | null, numActivities?: number | string | null, numLinks?: number | string | null, channelLinks?: Record<string, number | string> | null } | null, subAccounts?: Record<string, JsonValue>[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.accounts.update",
+      "shortPath": "accounts.update",
+      "description": "Change settings of an account, such as time zone, language, templates and which pages users see.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accounts",
+            "optional": false,
+            "type": "{ id: string | number, channelCollectInvoice?: string, controlCss?: string, controlLanguage?: string, controlMenu?: string, controlText?: string, dateFormat?: string, decimalPlaces?: string, deduceLanguage?: string, exportData?: string, oneTimeVouchers?: string, hidePages?: string, hideSettings?: string, readonlyPages?: string, subControlCss?: string, subControlText?: string, subHidePages?: string, subHideSettings?: string, subReadonlyPages?: string, template1?: string, template2?: string, template3?: string, template4?: string, template5?: string, template6?: string, template7?: string, template8?: string, timezone?: string, unitStatusValues?: string[], windowStyle?: string }[]",
+            "description": "Accounts to change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.airbnb.connectRoom",
+      "shortPath": "airbnb.connectRoom",
+      "description": "Connect an Airbnb listing to a room. Beds24 then sends prices and availability to Airbnb, as connect says.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "airbnbUserId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Airbnb user id, from airbnb.listUsers"
+          },
+          {
+            "key": "airbnbListingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Airbnb listing id, from airbnb.listListings"
+          },
+          {
+            "key": "connect",
+            "optional": false,
+            "type": "none | inventory | limited | full",
+            "description": "What to keep in step with Airbnb: none, only prices and availability, limited, or full"
+          },
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Room that takes over the listing"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.airbnb.disconnectRoom",
+      "shortPath": "airbnb.disconnectRoom",
+      "description": "Disconnect a room from Airbnb. Prices and availability are no longer kept in step.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Room to disconnect"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.airbnb.importListing",
+      "shortPath": "airbnb.importListing",
+      "description": "Import an Airbnb listing as a new property, or into a property you have. connect decides whether Beds24 then controls the listing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "airbnbUserId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Airbnb user id, from airbnb.listUsers"
+          },
+          {
+            "key": "airbnbListingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Airbnb listing id, from airbnb.listListings"
+          },
+          {
+            "key": "connect",
+            "optional": false,
+            "type": "none | inventory | limited | full",
+            "description": "What to keep in step with Airbnb: none, only prices and availability, limited, or full"
+          },
+          {
+            "key": "propertyId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Property to import into. A new property is made when it is left out"
+          },
+          {
+            "key": "importBlockedDates",
+            "optional": true,
+            "type": "boolean",
+            "description": "Import dates that are blocked at Airbnb"
+          },
+          {
+            "key": "importBookings",
+            "optional": true,
+            "type": "boolean",
+            "description": "Import the bookings from Airbnb"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.airbnb.listListings",
+      "shortPath": "airbnb.listListings",
+      "description": "List the Airbnb listings of a connected user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "airbnbUserId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "airbnbListingId",
+            "optional": true,
+            "type": "string | number",
+            "description": "If the airbnbListingId is not specified then all listings will be returned. Must be included to see room data."
+          },
+          {
+            "key": "airbnbApiVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ roomId?: string | number | null, name?: string | number | null, enabled?: boolean | number | string | null, airbnbListing?: { id?: string | number | null, name?: string | number | null, property_type_category?: string | number | null, room_type_category?: string | number | null, bedrooms?: number | string | null, bathrooms?: number | string | null, beds?: number | string | null, check_in_option?: { category?: string | number | null } | null, has_availability?: boolean | number | string | null, street?: string | number | null, city?: string | number | null, state?: string | number | null, zipcode?: string | number | null, country_code?: string | number | null, lat?: number | string | null, lng?: number | string | null, directions?: string | number | null, person_capacity?: number | string | null, synchronization_category?: string | number | null, listing_nickname?: string | number | null, tier?: string | number | null, display_exact_location_to_guest?: boolean | number | string | null, house_manual?: string | number | null, amenities?: { AMENITY_NAME?: { instruction?: string | number | null, is_present?: boolean | number | string | null } | null }[] | null, rate_plan_enabled?: boolean | number | string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.airbnb.listReviews",
+      "shortPath": "airbnb.listReviews",
+      "description": "List guest reviews of a room from Airbnb, up to 100.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, category_ratings?: { category?: string | number | null, comment?: string | number | null, rating?: number | string | null, review_category_tags?: (string | number)[] | null }[] | null, expires_at?: number | string | null, first_completed_at?: string | number | null, hidden?: boolean | number | string | null, overall_rating?: number | string | null, private_feedback?: string | number | null, public_review?: string | number | null, responded_at?: string | number | null, reviewee_id?: string | number | null, reviewee_response?: string | number | null, reviewee_role?: string | number | null, reviewer_id?: string | number | null, reviewer_role?: string | number | null, submitted?: boolean | number | string | null, submitted_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.airbnb.listUsers",
+      "shortPath": "airbnb.listUsers",
+      "description": "List the Airbnb users connected to the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ airbnbUser?: { airbnbUserId?: string | number | null, firstName?: string | number | null, picture?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.bookingcom.listReviews",
+      "shortPath": "bookingcom.listReviews",
+      "description": "List guest reviews of a property from Booking.com since a day, up to 100.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "Gets reviews made on or after this date."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ review_id?: string | number | null, created_timestamp?: string | number | null, last_change_timestamp?: string | number | null, content?: { language_code?: string | number | null, headline?: string | number | null, positive?: string | number | null, negative?: string | number | null } | null, reservation_id?: string | number | null, scoring?: { review_score?: number | string | null, clean?: number | string | null, facilities?: number | string | null, location?: number | string | null, services?: number | string | null, staff?: number | string | null, value?: number | string | null } | null, reviewer?: { country_code?: string | number | null, name?: string | number | null, is_genius?: boolean | number | string | null } | null, reply?: { text?: string | number | null, last_change_timestamp?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.bookingcom.report",
+      "shortPath": "bookingcom.report",
+      "description": "Report an invalid card, a no-show or a cancellation of a booking to Booking.com.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "reportInvalidCard | reportNoShow | reportCancel",
+            "description": "reportInvalidCard before check-in, or reportNoShow and reportCancel"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.bookings.changeStay",
+      "shortPath": "bookings.changeStay",
+      "description": "Change the status, dates, room, number of guests, price or invoice of bookings. status cancelled cancels a booking in Beds24 and opens its dates. A booking from a channel may still stand there: cancel it at the channel, or report it with bookingcom.report. masterId null takes a booking out of its group. An invoice line with only an id is deleted. actions.notifyGuest emails the guest. The auto actions of the account may message the guest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookings",
+            "optional": false,
+            "type": "{ masterId?: string | number | null, roomId?: string | number, unitId?: string | number, roomQty?: number, status?: confirmed | request | new | cancelled | black | inquiry, arrival?: string, departure?: string, numAdult?: number, numChild?: number, price?: number, deposit?: number, tax?: number, commission?: number, rateDescription?: string, invoiceeId?: string | number | null, stripeToken?: string | null, pcibookingToken?: string | null, id: string | number, invoiceItems?: { id?: string | number, type?: charge | payment, invoiceeId?: string | number | null, description?: string, status?: string, qty?: number, amount?: number, vatRate?: number }[], actions?: { notifyGuest?: boolean, assignInvoiceNumber?: boolean, assignInvoiceNumberInvoicee?: number, deleteInvoice?: boolean, allowWebhooks?: boolean } }[]",
+            "description": "Bookings to change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.bookings.create",
+      "shortPath": "bookings.create",
+      "description": "Make bookings and close the dates. A room that is full is refused, unless actions.checkAvailability is false. Give the price, because Beds24 does not calculate it. actions.notifyGuest emails a confirmation. The auto actions of the account may message the guest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookings",
+            "optional": false,
+            "type": "{ masterId?: string | number | null, roomId: string | number, unitId?: string | number, roomQty?: number, status?: confirmed | request | new | cancelled | black | inquiry, arrival: string, departure: string, numAdult?: number, numChild?: number, title?: string, firstName?: string, lastName?: string, email?: string, phone?: string | number, mobile?: string | number, fax?: string | number, company?: string, address?: string, city?: string, state?: string, postcode?: string | number, country?: string, country2?: string | null, arrivalTime?: string, voucher?: string, comments?: string, notes?: string, message?: string, groupNote?: string | null, custom1?: string, custom2?: string, custom3?: string, custom4?: string, custom5?: string, custom6?: string, custom7?: string, custom8?: string, custom9?: string, custom10?: string, flagColor?: string, flagText?: string, lang?: string, price?: number, deposit?: number, tax?: number, commission?: number, refererEditable?: string, rateDescription?: string, invoiceeId?: string | number | null, stripeToken?: string | null, pcibookingToken?: string | null, apiMessage?: string, invoiceItems?: { type: charge | payment, invoiceeId?: string | number | null, description?: string, status?: string, qty?: number, amount?: number, vatRate?: number }[], infoItems?: { code?: string, text?: string }[], actions?: { notifyGuest?: boolean, notifyHost?: boolean, assignBooking?: boolean, checkAvailability?: boolean, makeGroup?: boolean, autoInvoiceItemCharge?: boolean, allowWebhooks?: boolean } }[]",
+            "description": "Bookings to make"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.bookings.delete",
+      "shortPath": "bookings.delete",
+      "description": "Delete bookings for good. To cancel one and keep it, use bookings.changeStay with status cancelled.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "The booking ID. Multiple ids can be included."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.bookings.deleteInfoItem",
+      "shortPath": "bookings.deleteInfoItem",
+      "description": "Delete an info item of a booking.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "infoItemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Info item id, from bookings.list with includeInfoItems"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.bookings.list",
+      "shortPath": "bookings.list",
+      "description": "List bookings, or filter by property, room, guest, channel, status or date. Only upcoming bookings come back unless you filter. Guest details need the scope bookings-personal, prices need bookings-financial.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "arrivals | departures | new | current",
+            "description": "arrivals - returns bookings arriving today departures - confirmed, new and request bookings departing today new - returns bookings created in the past 24 hours current - returns bookings with a check-in before or on today and a check out after or on today By default, filters will only return bookings with a status of of confirmed, new or request. All dates are in the property's time zone."
+          },
+          {
+            "key": "propertyId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Multiple propertyIds can be included"
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Multiple roomIds can be included"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "The booking ID. Multiple ids can be included."
+          },
+          {
+            "key": "masterId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Multiple masterIds can be included"
+          },
+          {
+            "key": "apiReference",
+            "optional": true,
+            "type": "string[]",
+            "description": "Multiple apiReferences can be included"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "agoda | airbnb | asiatravel | atraveode | booking | bookingpage | despegar | direct | edreamsodigeo | expedia | feratel | goibibo | hometogo | hostelworld | hotelbeds | hrs | jomres | marriott | ostrovokru | ota | tiket | tomastravel | traveloka | travia | traum | trip | tripadvisorrentals | vacationstay | vrbo | airbnbical | bedandbreakfasteu | bedandbreakfastnl | bookeasycomau | bookitconz | flipkey | googlecal | googleads | guestlinkcouk | holidaylettingscouk | hostelinternational | hostelsclub | housetripcom | icalimport1 | icalimport2 | icalimport3 | lastminute | nzaa | reserva | rezintelnet | tablethotels | traumferienwohnungen | trivagocom | visitscotlandcom | vrboical | webroomsconz",
+            "description": "The channel"
+          },
+          {
+            "key": "arrival",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings with an arrival date matching this."
+          },
+          {
+            "key": "arrivalFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings with an arrival date after this."
+          },
+          {
+            "key": "arrivalTo",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings with an arrival date before this."
+          },
+          {
+            "key": "departure",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings with an departure date matching this."
+          },
+          {
+            "key": "departureFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings with an departure date after this."
+          },
+          {
+            "key": "departureTo",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings with an departure date before this."
+          },
+          {
+            "key": "bookingTimeFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings with a booking time after this. Such as 2027-01-15T08:00:00, in UTC"
+          },
+          {
+            "key": "bookingTimeTo",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings with a booking time before this. Such as 2027-01-15T08:00:00, in UTC"
+          },
+          {
+            "key": "modifiedFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings with a modified datetime after this. When bookings are created their modified time will be set to their created time.. In UTC, such as 2027-01-15T08:00:00"
+          },
+          {
+            "key": "modifiedTo",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings with a modified datetime before this. When bookings are created their modified time will be set to their created time.. In UTC, such as 2027-01-15T08:00:00"
+          },
+          {
+            "key": "searchString",
+            "optional": true,
+            "type": "string",
+            "description": "Gets bookings where the guest name, email, apiref or bookingId fields match this parameter."
+          },
+          {
+            "key": "includeInvoiceItems",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeInfoItems",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeGuests",
+            "optional": true,
+            "type": "boolean",
+            "description": "Guest data requires the bookings-personal scope"
+          },
+          {
+            "key": "includeBookingGroup",
+            "optional": true,
+            "type": "boolean",
+            "description": "Returns the bookingGroup field, which contains IDs of other bookings in the booking group"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(confirmed | request | new | cancelled | black | inquiry)[]",
+            "description": "Will default to \"confirmed\", \"request\", \"new\", \"black\" and \"inquiry\" if not specified"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. pages.nextPageExists in the reply says whether there is another one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, propertyId?: string | number | null, apiSourceId?: string | number | null, apiSource?: string | number | null, channel?: string | number | null, bookingGroup?: { master?: number | string | null, ids?: (string | number)[] | null } | null, masterId?: string | number | null, roomId?: string | number | null, unitId?: string | number | null, roomQty?: number | string | null, status?: string | number | null, arrival?: string | number | null, departure?: string | number | null, numAdult?: number | string | null, numChild?: number | string | null, title?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, email?: string | number | null, phone?: string | number | null, mobile?: string | number | null, fax?: string | number | null, company?: string | number | null, address?: string | number | null, city?: string | number | null, state?: string | number | null, postcode?: string | number | null, country?: string | number | null, country2?: string | number | null, arrivalTime?: string | number | null, voucher?: string | number | null, comments?: string | number | null, notes?: string | number | null, message?: string | number | null, groupNote?: string | number | null, custom1?: string | number | null, custom2?: string | number | null, custom3?: string | number | null, custom4?: string | number | null, custom5?: string | number | null, custom6?: string | number | null, custom7?: string | number | null, custom8?: string | number | null, custom9?: string | number | null, custom10?: string | number | null, flagColor?: string | number | null, flagText?: string | number | null, lang?: string | number | null, price?: number | string | null, deposit?: number | string | null, tax?: number | string | null, commission?: number | string | null, refererEditable?: string | number | null, rateDescription?: string | number | null, invoiceeId?: string | number | null, stripeToken?: string | number | null, pcibookingToken?: string | number | null, apiMessage?: string | number | null, invoiceItems?: { id?: string | number | null, type?: string | number | null, bookingId?: string | number | null, invoiceeId?: string | number | null, description?: string | number | null, status?: string | number | null, qty?: number | string | null, amount?: number | string | null, vatRate?: number | string | null, createdBy?: number | string | null, invoiceId?: string | number | null, subType?: number | string | null }[] | null, infoItems?: { code?: string | number | null, text?: string | number | null, bookingId?: string | number | null, id?: string | number | null, createTime?: string | number | null }[] | null, subStatus?: string | number | null, statusCode?: number | string | null, offerId?: string | number | null, referer?: string | number | null, reference?: string | number | null, apiReference?: string | number | null, allowChannelUpdate?: string | number | null, allowAutoAction?: string | number | null, allowReview?: string | number | null, allowCancellation?: { type?: string | number | null, daysBeforeArrivalValue?: number | string | null } | null, bookingTime?: string | number | null, modifiedTime?: string | number | null, cancelTime?: string | number | null, guests?: { id?: string | number | null, title?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, email?: string | number | null, phone?: string | number | null, mobile?: string | number | null, company?: string | number | null, address?: string | number | null, city?: string | number | null, state?: string | number | null, postcode?: string | number | null, country?: string | number | null, country2?: string | number | null, flagText?: string | number | null, flagColor?: string | number | null, note?: string | number | null, custom1?: string | number | null, custom2?: string | number | null, custom3?: string | number | null, custom4?: string | number | null, custom5?: string | number | null, custom6?: string | number | null, custom7?: string | number | null, custom8?: string | number | null, custom9?: string | number | null, custom10?: string | number | null }[] | null, actions?: { notifyGuest?: boolean | number | string | null, notifyHost?: boolean | number | string | null, assignBooking?: boolean | number | string | null, checkAvailability?: boolean | number | string | null, makeGroup?: boolean | number | string | null, assignInvoiceNumber?: boolean | number | string | null, assignInvoiceNumberInvoicee?: number | string | null, autoInvoiceItemCharge?: boolean | number | string | null, deleteInvoice?: boolean | number | string | null, allowWebhooks?: boolean | number | string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.bookings.update",
+      "shortPath": "bookings.update",
+      "description": "Change guest details, notes, flags or info items of bookings. Only what you send changes. For dates, room, status, number of guests, prices or the invoice use bookings.changeStay. The auto actions of the account may message the guest.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookings",
+            "optional": false,
+            "type": "{ title?: string, firstName?: string, lastName?: string, email?: string, phone?: string | number, mobile?: string | number, fax?: string | number, company?: string, address?: string, city?: string, state?: string, postcode?: string | number, country?: string, country2?: string | null, arrivalTime?: string, voucher?: string, comments?: string, notes?: string, message?: string, groupNote?: string | null, custom1?: string, custom2?: string, custom3?: string, custom4?: string, custom5?: string, custom6?: string, custom7?: string, custom8?: string, custom9?: string, custom10?: string, flagColor?: string, flagText?: string, lang?: string, refererEditable?: string, id: string | number, infoItems?: { id?: string | number, code?: string, text?: string }[] }[]",
+            "description": "Bookings to change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.calendar.list",
+      "shortPath": "calendar.list",
+      "description": "List prices, free units, minimum stay and closed days of rooms by day. Without any include option, prices, free units, minimum stay and overrides come back.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Multiple roomIds can be included"
+          },
+          {
+            "key": "propertyId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Multiple propertyIds can be included"
+          },
+          {
+            "key": "includeNumAvail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the numAvail field in the response"
+          },
+          {
+            "key": "includeMinStay",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the minStay field in the response"
+          },
+          {
+            "key": "includeMaxStay",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the maxStay field in the response"
+          },
+          {
+            "key": "includeMultiplier",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the multiplier field in the response"
+          },
+          {
+            "key": "includeOverride",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the override fields in the response"
+          },
+          {
+            "key": "includePrices",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the price fields in the response"
+          },
+          {
+            "key": "includeLinkedPrices",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the linkedPrice fields in the response"
+          },
+          {
+            "key": "includeChannels",
+            "optional": true,
+            "type": "boolean",
+            "description": "Includes channel specific information in the response"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. pages.nextPageExists in the reply says whether there is another one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ propertyId?: string | number | null, roomId?: string | number | null, calendar?: { from?: string | number | null, to?: string | number | null, numAvail?: number | string | null, minStay?: number | string | null, maxStay?: number | string | null, multiplier?: number | string | null, override?: string | number | null, price1?: number | string | null, price2?: number | string | null, price3?: number | string | null, price4?: number | string | null, price5?: number | string | null, price6?: number | string | null, price7?: number | string | null, price8?: number | string | null, price9?: number | string | null, price10?: number | string | null, price11?: number | string | null, price12?: number | string | null, price13?: number | string | null, price14?: number | string | null, price15?: number | string | null, price16?: number | string | null, channels?: Record<string, { maxBookings?: JsonValue | null }> | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.calendar.update",
+      "shortPath": "calendar.update",
+      "description": "Set prices, free units, minimum and maximum stay, closed days or limits per channel for ranges of days. It replaces these values and goes out to the connected channels. null removes a value, such as a price or a minimum stay. For multiplier Beds24 does not say whether a range sent without it goes back to 1, so send it again. override blackout closes days, and none opens them again with as many free units as possible unless you send numAvail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rooms",
+            "optional": false,
+            "type": "{ roomId: string | number, calendar: { from: string, to: string, numAvail?: number | null, minStay?: number | null, maxStay?: number | null, multiplier?: number | null, override?: none | blackout | exception | noCheckIn | noCheckOut | noCheckInOrCheckOut | null, price1?: number | null, price2?: number | null, price3?: number | null, price4?: number | null, price5?: number | null, price6?: number | null, price7?: number | null, price8?: number | null, price9?: number | null, price10?: number | null, price11?: number | null, price12?: number | null, price13?: number | null, price14?: number | null, price15?: number | null, price16?: number | null, channels?: Record<string, { maxBookings?: JsonValue | null }> }[] }[]",
+            "description": "Rooms to change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.channels.getSettings",
+      "shortPath": "channels.getSettings",
+      "description": "Get the settings of the Airbnb, Vrbo and iCal connections of a property. Calendar links are private, so each is shown only as far as its host.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "(iCalExport | iCalImport | airbnb | vrbo)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ channel?: string | number | null, properties?: { airbnbUserId?: string | number | null, id?: string | number | null, multiplier?: number | string | null, currency?: string | number | null, inquiryAndRequests?: string | number | null, invoiceeId?: string | number | null, roomTypes?: { id?: string | number | null, publish?: boolean | number | string | null, propertyTypeGroup?: string | number | null, listingType?: string | number | null, updateAddress?: boolean | number | string | null, bathroomShared?: string | number | null, commonSpacesShared?: string | number | null, checkinType?: string | number | null, checkinInstructions?: string | number | null, houseManual?: string | number | null, instantBook?: string | number | null, preBookingMessage?: string | number | null, cancellationPolicy?: string | number | null, priceStrategy?: string | number | null, guestsIncluded?: number | string | null, extraPersonPrice?: number | string | null, datesWithNoPrice?: string | number | null, 2DayDiscountPercent?: number | string | null, 3DayDiscountPercent?: number | string | null, 4DayDiscountPercent?: number | string | null, 5DayDiscountPercent?: number | string | null, 6DayDiscountPercent?: number | string | null, 7DayDiscountPercent?: number | string | null, 14DayDiscountPercent?: number | string | null, 21DayDiscountPercent?: number | string | null, 28DayDiscountPercent?: number | string | null, maxDaysInAdvance?: number | string | null, advanceNoticeHours?: number | string | null, allowAdvanceNoticeRequests?: boolean | number | string | null, earlyBirdDaysToCheckin?: number | string | null, earlyBirdDiscountPercent?: number | string | null, lastMinuteDaysToCheckin?: number | string | null, lastMinuteDiscountPercent?: number | string | null, nonRefundableDiscountPercent?: number | string | null, custom?: (string | number)[] | null, allowMultiLanguage?: boolean | number | string | null, texts?: { language?: JsonValue | null, name?: JsonValue | null, description?: JsonValue | null, space?: JsonValue | null, guestAccess?: JsonValue | null, guestInteraction?: JsonValue | null, neighborhoodOverview?: JsonValue | null, gettingAround?: JsonValue | null, otherThingsToNote?: JsonValue | null }[] | null, enabled?: boolean | number | string | null, airbnbListingId?: string | number | null, connect?: string | number | null }[] | null }[] | null } | { channel?: string | number | null, currency?: string | number | null, properties?: { id?: string | number | null, multiplier?: number | string | null, invoiceeId?: string | number | null, defaultLanguage?: string | number | null, showExactLanguage?: boolean | number | string | null, ownerListingStory?: string | number | null, uniqueBenefits?: string | number | null, whyPurchased?: string | number | null, yearPurchased?: string | number | null, acceptedPaymentType?: string | number | null, paymentInvoiceDescription?: string | number | null, paymentSchedule?: string | number | null, merchantName?: string | number | null, roomTypes?: { id?: string | number | null, syncronise?: boolean | number | string | null, name?: string | number | null, priceStrategy?: string | number | null, guestsIncluded?: number | string | null, extraPersonPrice?: number | string | null, 2DayDiscountPercent?: number | string | null, 3DayDiscountPercent?: number | string | null, 4DayDiscountPercent?: number | string | null, 5DayDiscountPercent?: number | string | null, 6DayDiscountPercent?: number | string | null, 7DayDiscountPercent?: number | string | null, 14DayDiscountPercent?: number | string | null, 21DayDiscountPercent?: number | string | null, 28DayDiscountPercent?: number | string | null, cancellationPolicy?: string | number | null, custom?: (string | number)[] | null }[] | null }[] | null } | { channel?: string | number | null, properties?: { id?: string | number | null, seed?: string | number | null, iCalSumamry?: string | number | null, iCalPropertyDescription?: string | number | null, roomTypes?: { id?: string | number | null, iCalRoomDescription?: string | number | null, export?: string | number | null, iCalUri?: string | number | null, propertyDescriptionICalUri?: string | number | null, roomDescriptionICalUri?: string | number | null, propertyAndRoomDescriptionICalUri?: string | number | null }[] | null }[] | null } | { channel?: string | number | null, properties?: { id?: string | number | null, modificationNotification?: string | number | null, roomTypes?: { id?: string | number | null, iCalUri1?: string | number | null, iCalUri2?: string | number | null, iCalUri3?: string | number | null, ignoreContaining1?: string | number | null, ignoreContaining2?: string | number | null, ignoreContaining3?: string | number | null, import1?: string | number | null, import2?: string | number | null, import3?: string | number | null }[] | null }[] | null })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.channels.updateSettings",
+      "shortPath": "channels.updateSettings",
+      "description": "Change the settings of Airbnb, Vrbo or iCal for properties and rooms, such as price multiplier, cancellation policy and whether a listing is published.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "({ channel: vrbo, currency?: USD | AUD | BRL | CAD | EUR | GBP | JPY, properties: { id?: string | number, multiplier?: number, invoiceeId?: string | number | null, defaultLanguage?: de | en | es | fi | fr | it | ja | nl | no | pt | sov, showExactLanguage?: boolean, ownerListingStory?: string, uniqueBenefits?: string, whyPurchased?: string, yearPurchased?: string, acceptedPaymentType?: all | invoiceOnly | cardOnly, paymentInvoiceDescription?: string, paymentSchedule?: atCheckin | atBooking, merchantName?: string, roomTypes?: JsonValue[] }[] } | { channel: airbnb, properties: { id?: string | number, multiplier?: number | string | null, currency?: AED | ALL | AMD | ARS | AUD | AZN | BDT | BGN | BHD | BND | BRL | CAD | CHF | CLP | CNY | COP | CRC | CZK | DKK | DOP | EGP | EUR | FJD | GBP | GEL | HKD | HRK | HUF | INR | IDR | IRR | ILS | ISK | JOD | JPY | KES | KRW | LBP | LKR | MAD | MMK | MXN | MYR | MZN | NOK | NZD | OMR | PHP | PLN | RON | RSD | RUB | SAR | SEK | SGD | TWD | THB | TND | TRY | TZS | UAH | USD | VND | XOF | XPF | YER | ZAR, inquiryAndRequests?: ignore | importAll | importOnlyContainingBookingNumber, invoiceeId?: string | number | null, roomTypes?: JsonValue[] }[] } | { channel: iCalExport, properties: { id?: string | number, seed?: string, iCalSumamry?: string, iCalPropertyDescription?: string, roomTypes?: JsonValue[] }[] } | { channel: iCalImport, properties: { id?: string | number, modificationNotification?: modificationAllowedBookingNotificationOnly | modificationAllowedBookingCancelNotification | modificationAllowedNoEmailNotification | modificationProhibitedBookingNotificationOnly | modificationProhibitedNoEmailNotification, roomTypes?: JsonValue[] }[] })[]",
+            "description": "Settings of a channel, for properties and their rooms"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.fixedPrices.create",
+      "shortPath": "fixedPrices.create",
+      "description": "Add fixed prices to rooms, up to 100 for each room. They can go live on the booking page and the channels at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fixedPrices",
+            "optional": false,
+            "type": "{ roomId: string | number, propertyId?: string | number, offerId?: string | number, firstNight?: string, lastNight?: string, name?: string, minNights?: number, maxNights?: number, minAdvance?: number, maxAdvance?: number, strategy?: default | noLowerPriceOrShorterStays | noOtherPrices, restrictionStrategy?: stayThrough | arrival | gapFill, bookingType?: default | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, allowEnquiry?: boolean, allowMultiplier?: boolean, pricesPerNights?: number, color?: string, roomPrice?: number, roomPriceEnable?: boolean, roomPriceGuests?: number, 1PersonPrice?: number, 1PersonPriceEnable?: boolean, 2PersonPrice?: number, 2PersonPriceEnable?: boolean, extraPersonPrice?: number, extraPersonPriceEnable?: boolean, extraChildPrice?: number, allowAloneChildren?: boolean, extraChildPriceEnable?: boolean, channelManagement?: notUsed | exportPrice | normalPrice, exportPrice?: number, agentCodes?: string[], allowedDays?: { mon?: boolean, tue?: boolean, wed?: boolean, thu?: boolean, fri?: boolean, sat?: boolean, sun?: boolean }, checkInDays?: { mon?: boolean, tue?: boolean, wed?: boolean, thu?: boolean, fri?: boolean, sat?: boolean, sun?: boolean }, checkOutDays?: { mon?: boolean, tue?: boolean, wed?: boolean, thu?: boolean, fri?: boolean, sat?: boolean, sun?: boolean }, discounts?: { index?: number, nights?: number, percent?: number, perNight?: number, onceOff?: number, priceCap?: number }[], refererDiscounts?: { index?: number, code?: string, percent?: number, perNight?: number, onceOff?: number }[], upsellItems?: { index?: number, enable?: boolean }[], voucherCodes?: { index?: number, enable?: boolean }[], bookingPage?: { direct?: boolean, agent?: boolean }, channels?: Record<string, { enabled?: boolean, rateCode?: string }> }[]",
+            "description": "Fixed prices to add"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.fixedPrices.list",
+      "shortPath": "fixedPrices.list",
+      "description": "List fixed prices with their dates and rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "The ID of the fixed price, multiple can be included"
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Multiple roomIds can be included"
+          },
+          {
+            "key": "propertyId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Multiple propertyIds can be included"
+          },
+          {
+            "key": "includeRateCodes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. pages.nextPageExists in the reply says whether there is another one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, roomId?: string | number | null, propertyId?: string | number | null, offerId?: string | number | null, firstNight?: string | number | null, lastNight?: string | number | null, name?: string | number | null, minNights?: number | string | null, maxNights?: number | string | null, minAdvance?: number | string | null, maxAdvance?: number | string | null, strategy?: string | number | null, restrictionStrategy?: string | number | null, bookingType?: string | number | null, allowEnquiry?: boolean | number | string | null, allowMultiplier?: boolean | number | string | null, pricesPerNights?: number | string | null, color?: string | number | null, roomPrice?: number | string | null, roomPriceEnable?: boolean | number | string | null, roomPriceGuests?: number | string | null, 1PersonPrice?: number | string | null, 1PersonPriceEnable?: boolean | number | string | null, 2PersonPrice?: number | string | null, 2PersonPriceEnable?: boolean | number | string | null, extraPersonPrice?: number | string | null, extraPersonPriceEnable?: boolean | number | string | null, extraChildPrice?: number | string | null, allowAloneChildren?: boolean | number | string | null, extraChildPriceEnable?: boolean | number | string | null, channelManagement?: string | number | null, exportPrice?: number | string | null, agentCodes?: (string | number)[] | null, allowedDays?: { mon?: boolean | number | string | null, tue?: boolean | number | string | null, wed?: boolean | number | string | null, thu?: boolean | number | string | null, fri?: boolean | number | string | null, sat?: boolean | number | string | null, sun?: boolean | number | string | null } | null, checkInDays?: { mon?: boolean | number | string | null, tue?: boolean | number | string | null, wed?: boolean | number | string | null, thu?: boolean | number | string | null, fri?: boolean | number | string | null, sat?: boolean | number | string | null, sun?: boolean | number | string | null } | null, checkOutDays?: { mon?: boolean | number | string | null, tue?: boolean | number | string | null, wed?: boolean | number | string | null, thu?: boolean | number | string | null, fri?: boolean | number | string | null, sat?: boolean | number | string | null, sun?: boolean | number | string | null } | null, discounts?: { index?: number | string | null, nights?: number | string | null, percent?: number | string | null, perNight?: number | string | null, onceOff?: number | string | null, priceCap?: number | string | null }[] | null, refererDiscounts?: { index?: number | string | null, code?: string | number | null, percent?: number | string | null, perNight?: number | string | null, onceOff?: number | string | null }[] | null, upsellItems?: { index?: number | string | null, enable?: boolean | number | string | null }[] | null, voucherCodes?: { index?: number | string | null, enable?: boolean | number | string | null }[] | null, bookingPage?: { direct?: boolean | number | string | null, agent?: boolean | number | string | null } | null, channels?: Record<string, { enabled?: boolean | number | string | null, rateCode?: string | number | null }> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.fixedPrices.update",
+      "shortPath": "fixedPrices.update",
+      "description": "Change fixed prices. It changes what guests pay for new bookings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fixedPrices",
+            "optional": false,
+            "type": "{ id: string | number, roomId?: string | number, propertyId?: string | number, offerId?: string | number, firstNight?: string, lastNight?: string, name?: string, minNights?: number, maxNights?: number, minAdvance?: number, maxAdvance?: number, strategy?: default | noLowerPriceOrShorterStays | noOtherPrices, restrictionStrategy?: stayThrough | arrival | gapFill, bookingType?: default | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, allowEnquiry?: boolean, allowMultiplier?: boolean, pricesPerNights?: number, color?: string, roomPrice?: number, roomPriceEnable?: boolean, roomPriceGuests?: number, 1PersonPrice?: number, 1PersonPriceEnable?: boolean, 2PersonPrice?: number, 2PersonPriceEnable?: boolean, extraPersonPrice?: number, extraPersonPriceEnable?: boolean, extraChildPrice?: number, allowAloneChildren?: boolean, extraChildPriceEnable?: boolean, channelManagement?: notUsed | exportPrice | normalPrice, exportPrice?: number, agentCodes?: string[], allowedDays?: { mon?: boolean, tue?: boolean, wed?: boolean, thu?: boolean, fri?: boolean, sat?: boolean, sun?: boolean }, checkInDays?: { mon?: boolean, tue?: boolean, wed?: boolean, thu?: boolean, fri?: boolean, sat?: boolean, sun?: boolean }, checkOutDays?: { mon?: boolean, tue?: boolean, wed?: boolean, thu?: boolean, fri?: boolean, sat?: boolean, sun?: boolean }, discounts?: { index?: number, nights?: number, percent?: number, perNight?: number, onceOff?: number, priceCap?: number }[], refererDiscounts?: { index?: number, code?: string, percent?: number, perNight?: number, onceOff?: number }[], upsellItems?: { index?: number, enable?: boolean }[], voucherCodes?: { index?: number, enable?: boolean }[], bookingPage?: { direct?: boolean, agent?: boolean }, channels?: Record<string, { enabled?: boolean, rateCode?: string }> }[]",
+            "description": "Fixed prices to change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.inventory.listAvailability",
+      "shortPath": "inventory.listAvailability",
+      "description": "List on which days rooms can be booked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "propertyId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "The last night to be booked (i.e. the day before check-out)"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. pages.nextPageExists in the reply says whether there is another one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ roomId?: string | number | null, propertyId?: string | number | null, name?: string | number | null, availability?: Record<string, boolean | number | string> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.inventory.listOffers",
+      "shortPath": "inventory.listOffers",
+      "description": "Calculate the price of a stay for rooms or properties, with how many units are free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "offerId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "arrival",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "departure",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "numAdults",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "numChildren",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includeTexts",
+            "optional": true,
+            "type": "string[]",
+            "description": "includes descriptive texts in response for specified language. Use 2 character country code: ?includeTexts=en"
+          },
+          {
+            "key": "agentCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. pages.nextPageExists in the reply says whether there is another one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ roomId?: string | number | null, propertyId?: string | number | null, offers?: { offerId?: string | number | null, offerName?: string | number | null, price?: number | string | null, unitsAvailable?: number | string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.inventory.listUnitBookings",
+      "shortPath": "inventory.listUnitBookings",
+      "description": "List on which days each unit of a room has bookings. Beds24 marks this call as beta.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "propertyId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "The last night to be booked (i.e. the day before check-out)"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. pages.nextPageExists in the reply says whether there is another one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ roomId?: string | number | null, propertyId?: string | number | null, name?: string | number | null, qty?: number | string | null, unitBookings?: Record<string, Record<string, number | string>> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.invoices.list",
+      "shortPath": "invoices.list",
+      "description": "List the invoices of bookings. Beds24 marks this call as alpha.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. pages.nextPageExists in the reply says whether there is another one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ invoiceId?: string | number | null, invoiceDate?: string | number | null, invoiceItems?: { id?: string | number | null, type?: string | number | null, bookingId?: string | number | null, invoiceeId?: string | number | null, description?: string | number | null, status?: string | number | null, qty?: number | string | null, amount?: number | string | null, vatRate?: number | string | null, createdBy?: number | string | null, lineTotal?: number | string | null, createTime?: string | number | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.messages.addNote",
+      "shortPath": "messages.addNote",
+      "description": "Add an internal note to the messages of a booking.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the note"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List messages with guests and channels, internal notes and system messages. source says who wrote it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Message ids"
+          },
+          {
+            "key": "propertyId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "bookingId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "masterId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "read | unread"
+          },
+          {
+            "key": "maxAge",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum age (in days) of messages to return. If set to 3, messages from more than 3 days ago will not be included."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "host | guest | internalNote | system",
+            "description": "Returns only messages from one side of the conversation. E.g. if set to guest, only messages sent by a guest will be returned, messages sent by a host will be excluded."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. pages.nextPageExists in the reply says whether there is another one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, bookingId?: string | number | null, read?: boolean | number | string | null, message?: string | number | null, attachment?: string | number | null, attachmentName?: string | number | null, attachmentMimeType?: string | number | null, source?: string | number | null, roomId?: string | number | null, propertyId?: string | number | null, time?: string | number | null, authorOwnerId?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send a message to the guest of a booking through its channel, such as Airbnb or Booking.com. It does not work for bookings made on your own booking page.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the message"
+          },
+          {
+            "key": "attachment",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A picture, or a PDF for Vrbo. Booking.com takes JPEG and PNG, Airbnb also GIF. A request holds about 1 MB"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.messages.setAllRead",
+      "shortPath": "messages.setAllRead",
+      "description": "Mark all messages of the given bookings, rooms or properties as read or unread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "propertyId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "bookingId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "masterId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "read",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "beds24.api.messages.setRead",
+      "shortPath": "messages.setRead",
+      "description": "Mark a message as read or unread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Message id"
+          },
+          {
+            "key": "read",
+            "optional": false,
+            "type": "boolean",
+            "description": "true marks it as read, false as unread"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.payments.capture",
+      "shortPath": "payments.capture",
+      "description": "Take an amount that was reserved on a card. amount is in whole units: 200 is 200.00 EUR, while payments.listCharges shows it as 20000.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stripeChargeId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Charge id, from payments.listCharges"
+          },
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Amount to take, up to what was reserved. In whole units of the currency, so 200 is 200.00 EUR"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.payments.charge",
+      "shortPath": "payments.charge",
+      "description": "Charge a saved card of a booking through Stripe. amount is in whole units: 200 is 200.00 EUR.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stripePaymentMethodId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Payment method id, from payments.listCards"
+          },
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Amount to charge, such as 123.45. In whole units of the currency, so 200 is 200.00 EUR"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "Currency, such as EUR"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text for the payment"
+          },
+          {
+            "key": "capture",
+            "optional": true,
+            "type": "boolean",
+            "description": "false only reserves the amount, for payments.capture later"
+          },
+          {
+            "key": "moto",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for an order by mail or phone"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.payments.createCheckout",
+      "shortPath": "payments.createCheckout",
+      "description": "Create a Stripe checkout where the guest pays for a booking by card. The payment goes on the invoice of the booking. unit_amount is in the smallest unit of the currency: 20000 is 200.00 EUR.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "line_items",
+            "optional": false,
+            "type": "{ price_data: { currency: string, product_data: { name: string }, unit_amount: number }, quantity: number }[]",
+            "description": "What to pay for"
+          },
+          {
+            "key": "success_url",
+            "optional": false,
+            "type": "string",
+            "description": "Address to open after paying. Stripe fills in {CHECKOUT_SESSION_ID}"
+          },
+          {
+            "key": "cancel_url",
+            "optional": false,
+            "type": "string",
+            "description": "Address to open when the guest goes back"
+          },
+          {
+            "key": "capture",
+            "optional": true,
+            "type": "boolean",
+            "description": "false only reserves the amount on the card"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.payments.detachCard",
+      "shortPath": "payments.detachCard",
+      "description": "Remove a saved card from a booking. It can no longer be charged.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stripePaymentMethodId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Payment method id, from payments.listCards"
+          },
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.payments.listCards",
+      "shortPath": "payments.listCards",
+      "description": "List the cards saved in Stripe for a booking.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "stripePaymentMethodId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "stripeApiVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ stripePaymentMethod?: { id?: string | number | null, object?: string | number | null, billing_details?: { address?: { city?: string | number | null, country?: string | number | null, line1?: string | number | null, line2?: string | number | null, postal_code?: string | number | null, state?: string | number | null } | null, email?: string | number | null, name?: string | number | null, phone?: string | number | null } | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.payments.listCharges",
+      "shortPath": "payments.listCharges",
+      "description": "List the Stripe charges of a booking. Their amounts are in the smallest unit of the currency, so 20000 is 200.00 EUR, while payments.charge, refund and capture take 200.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "stripeChargeId",
+            "optional": true,
+            "type": "string | number",
+            "description": "If not specified all charges will be returned"
+          },
+          {
+            "key": "stripeApiVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ stripeCharge?: { id?: string | number | null, object?: string | number | null, amount?: number | string | null, amount_captured?: number | string | null, amount_refunded?: number | string | null, billing_details?: { address?: { city?: string | number | null, country?: string | number | null, line1?: string | number | null, line2?: string | number | null, postal_code?: string | number | null, state?: string | number | null } | null, email?: string | number | null, name?: string | number | null, phone?: string | number | null } | null, currency?: string | number | null, paid?: boolean | number | string | null, payment_intent?: string | number | null, payment_method?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.payments.refund",
+      "shortPath": "payments.refund",
+      "description": "Pay back a Stripe charge of a booking. amount is in whole units: 200 is 200.00 EUR, while payments.listCharges shows that charge as 20000.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stripeChargeId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Charge id, from payments.listCharges"
+          },
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Amount to pay back, such as 123.45. In whole units of the currency, so 200 is 200.00 EUR"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.payments.release",
+      "shortPath": "payments.release",
+      "description": "Release an amount that was reserved on a card, without taking it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stripeChargeId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Charge id, from payments.listCharges"
+          },
+          {
+            "key": "bookingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Booking id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.properties.create",
+      "shortPath": "properties.create",
+      "description": "Add properties. Beds24 can charge for each property and room.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ name: string, propertyType?: apartment | bedAndBreakfast | cabin | guesthouse | hostel | hotel | house | villa | aparthotel | barn | boat | boutiqueHotel | building | bungalow | camping | caravan | casaParticular | castle | chacara | chalet | chateau | condo | cottage | House | estate | farmhouse | heritageHotel | houseBoat | lodge | loft | mas | mill | mobileHome | recreationalVehicle | resort | riad | servicedApartment | studio | tent | tour | tower | townhome | treeHouse | yacht, currency?: string, address?: string, city?: string, state?: string, country?: string, postcode?: string, latitude?: number, longitude?: number, phone?: string, mobile?: string, fax?: string, email?: string, web?: string, contactFirstName?: string, contactLastName?: string, checkInStart?: 00:00 | 00:15 | 00:30 | 00:45 | 01:00 | 01:15 | 01:30 | 01:45 | 02:00 | 02:15 | 02:30 | 02:45 | 03:00 | 03:15 | 03:30 | 03:45 | 04:00 | 04:15 | 04:30 | 04:45 | 05:00 | 05:15 | 05:30 | 05:45 | 06:00 | 06:15 | 06:30 | 06:45 | 07:00 | 07:15 | 07:30 | 07:45 | 08:00 | 08:15 | 08:30 | 08:45 | 09:00 | 09:15 | 09:30 | 09:45 | 10:00 | 10:15 | 10:30 | 10:45 | 11:00 | 11:15 | 11:30 | 11:45 | 12:00 | 12:15 | 12:30 | 12:45 | 13:00 | 13:15 | 13:30 | 13:45 | 14:00 | 14:15 | 14:30 | 14:45 | 15:00 | 15:15 | 15:30 | 15:45 | 16:00 | 16:15 | 16:30 | 16:45 | 17:00 | 17:15 | 17:30 | 17:45 | 18:00 | 18:15 | 18:30 | 18:45 | 19:00 | 19:15 | 19:30 | 19:45 | 20:00 | 20:15 | 20:30 | 20:45 | 21:00 | 21:15 | 21:30 | 21:45 | 22:00 | 22:15 | 22:30 | 22:45 | 23:00 | 23:15 | 23:30 | 23:45 | 24:00, checkInEnd?: 00:00 | 00:15 | 00:30 | 00:45 | 01:00 | 01:15 | 01:30 | 01:45 | 02:00 | 02:15 | 02:30 | 02:45 | 03:00 | 03:15 | 03:30 | 03:45 | 04:00 | 04:15 | 04:30 | 04:45 | 05:00 | 05:15 | 05:30 | 05:45 | 06:00 | 06:15 | 06:30 | 06:45 | 07:00 | 07:15 | 07:30 | 07:45 | 08:00 | 08:15 | 08:30 | 08:45 | 09:00 | 09:15 | 09:30 | 09:45 | 10:00 | 10:15 | 10:30 | 10:45 | 11:00 | 11:15 | 11:30 | 11:45 | 12:00 | 12:15 | 12:30 | 12:45 | 13:00 | 13:15 | 13:30 | 13:45 | 14:00 | 14:15 | 14:30 | 14:45 | 15:00 | 15:15 | 15:30 | 15:45 | 16:00 | 16:15 | 16:30 | 16:45 | 17:00 | 17:15 | 17:30 | 17:45 | 18:00 | 18:15 | 18:30 | 18:45 | 19:00 | 19:15 | 19:30 | 19:45 | 20:00 | 20:15 | 20:30 | 20:45 | 21:00 | 21:15 | 21:30 | 21:45 | 22:00 | 22:15 | 22:30 | 22:45 | 23:00 | 23:15 | 23:30 | 23:45 | 24:00, checkOutEnd?: 00:00 | 00:15 | 00:30 | 00:45 | 01:00 | 01:15 | 01:30 | 01:45 | 02:00 | 02:15 | 02:30 | 02:45 | 03:00 | 03:15 | 03:30 | 03:45 | 04:00 | 04:15 | 04:30 | 04:45 | 05:00 | 05:15 | 05:30 | 05:45 | 06:00 | 06:15 | 06:30 | 06:45 | 07:00 | 07:15 | 07:30 | 07:45 | 08:00 | 08:15 | 08:30 | 08:45 | 09:00 | 09:15 | 09:30 | 09:45 | 10:00 | 10:15 | 10:30 | 10:45 | 11:00 | 11:15 | 11:30 | 11:45 | 12:00 | 12:15 | 12:30 | 12:45 | 13:00 | 13:15 | 13:30 | 13:45 | 14:00 | 14:15 | 14:30 | 14:45 | 15:00 | 15:15 | 15:30 | 15:45 | 16:00 | 16:15 | 16:30 | 16:45 | 17:00 | 17:15 | 17:30 | 17:45 | 18:00 | 18:15 | 18:30 | 18:45 | 19:00 | 19:15 | 19:30 | 19:45 | 20:00 | 20:15 | 20:30 | 20:45 | 21:00 | 21:15 | 21:30 | 21:45 | 22:00 | 22:15 | 22:30 | 22:45 | 23:00 | 23:15 | 23:30 | 23:45 | 24:00, offerType?: perRoom | perProperty, sellPriority?: number | null, controlPriority?: number | null, bookingPageMultiplier?: string, permit?: string, roomChargeDisplay?: onePerBooking | onePerDate, templates?: { template1?: string, template2?: string, template3?: string, template4?: string, template5?: string, template6?: string, template7?: string, template8?: string }, bookingRules?: { bookingType?: blackoutPeriod | autoConfirmed | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, bookingNearTypeDays?: number | null, bookingNearType?: blackoutPeriod | autoConfirmed | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, bookingExceptionalType?: blackoutPeriod | autoConfirmed | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, bookingExceptionalTypeStart?: string, bookingExceptionalTypeEnd?: string, bookingCutOffHour?: number, dailyPriceStrategy?: allowLower | doNotAllowLower | doNotAllowOtherRates, dailyPriceType?: default | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, vatRatePercentage?: number, priceRounding?: +1000.00 | +500.00 | +200.00 | +100.00 | +50.00 | +20.00 | +10.00 | +5.00 | +2.00 | +1.00 | +0.50 | +0.20 | +0.10 | none | nearestOne | nearestTen | nearestHundred | nearestThousand | -0.10 | -0.20 | -0.50 | -1.00 | -2.00 | -5.00 | -10.00 | -20.00 | -50.00 | -100.00 | -200.00 | -500.00 | -1000.00, allowGuestCancellation?: { type?: always | never | daysBeforeArrival, daysBeforeArrivalValue?: number | null } }, paymentCollection?: { depositNonPayment?: request | cancel, depositPayment1?: { fixedAmount?: number, variableAmount?: { type?: percentage | firstNight, percentageValue?: number | null } }, depositPayment2?: { fixedAmount?: number, variableAmount?: { type?: percentage | firstNight, percentageValue?: number | null } } }, paymentGateways?: { stripe?: { type?: enable | disable | internal, priority?: number, saveAllCards?: boolean, capture?: boolean, checkoutVersion?: embedded | hosted, paymentDescription?: string }, asiapay?: { type?: enable | disable, priority?: number }, authorizenet?: { type?: enable | disable, priority?: number }, bitpay?: { type?: enable | disable, priority?: number }, borgun?: { type?: enable | disable, priority?: number }, creditCard?: { type?: enable | disable, priority?: number }, customGateway?: { type?: enable | disable, priority?: number }, globalPayments1?: { type?: enable | disable, priority?: number }, globalPayments2?: { type?: enable | disable, priority?: number }, offlinePayment?: { type?: enable | disable, priority?: number }, paymill?: { type?: enable | disable, priority?: number }, paypal?: { type?: enable | disable, priority?: number } }, cardSettings?: { cardRequireCVV?: boolean, cardAcceptAmex?: boolean, cardAcceptDiners?: boolean, cardAcceptDiscover?: boolean, cardAcceptEnroute?: boolean, cardAcceptJcb?: boolean, cardAcceptMaestro?: boolean, cardAcceptMaster?: boolean, cardAcceptUnionpay?: boolean, cardAcceptVisa?: boolean, cardAcceptVoyager?: boolean }, groupKeywords?: string[], oneTimeVouchers?: { phrase?: string, discount?: number }[], discountVouchers?: { number?: number, phrase?: string, discount?: number, type?: notUsed | percentage | roomOnlyPercentage | extrasOnlyPercentage | fixedAmount | fixedAmountPerNight | compulsory }[], featureCodes?: string[][], texts?: { language?: en | ar | bg | ca | cs | da | de | el | es | et | fi | fr | hr | he | hu | id | is | it | ja | ko | lt | mn | my | nl | no | pl | pt | ro | ru | sk | sl | sr | sv | th | tr | vi | zh | zt, houseRules?: string, directions?: string, headline?: string, propertyDescription?: string, propertyDescription1?: string, propertyDescription2?: string, propertyDescriptionBookingPage1?: string, propertyDescriptionBookingPage2?: string, guestDetailsHeader?: string, guestEnquiryHeader?: string, confirmBookingButtonMessage?: string, roomNotAvailableMessage?: string, roomNoPriceMessage?: string, noRoomsAvailableMessage?: string, generalPolicy?: string, cancellationPolicy?: string, locationDescription?: string, customQuestion1?: string, customQuestion2?: string, customQuestion3?: string, customQuestion4?: string, customQuestion5?: string, customQuestion6?: string, customQuestion7?: string, customQuestion8?: string, customQuestion9?: string, customQuestion10?: string, upsellItemName1?: string, upsellItemName2?: string, upsellItemName3?: string, upsellItemName4?: string, upsellItemName5?: string, upsellItemName6?: string, upsellItemName7?: string, upsellItemName8?: string, upsellItemName9?: string, upsellItemName10?: string, upsellItemName11?: string, upsellItemName12?: string, upsellItemName13?: string, upsellItemName14?: string, upsellItemName15?: string, upsellItemName16?: string, upsellItemName17?: string, upsellItemName18?: string, upsellItemName19?: string, upsellItemName20?: string, upsellItemDescription1?: string, upsellItemDescription2?: string, upsellItemDescription3?: string, upsellItemDescription4?: string, upsellItemDescription5?: string, upsellItemDescription6?: string, upsellItemDescription7?: string, upsellItemDescription8?: string, upsellItemDescription9?: string, upsellItemDescription10?: string, upsellItemDescription11?: string, upsellItemDescription12?: string, upsellItemDescription13?: string, upsellItemDescription14?: string, upsellItemDescription15?: string, upsellItemDescription16?: string, upsellItemDescription17?: string, upsellItemDescription18?: string, upsellItemDescription19?: string, upsellItemDescription20?: string, offerName1?: string, offerName2?: string, offerName3?: string, offerName4?: string, offerName5?: string, offerName6?: string, offerName7?: string, offerName8?: string, offerName9?: string, offerName10?: string, offerName11?: string, offerName12?: string, offerName13?: string, offerName14?: string, offerName15?: string, offerName16?: string, offerDescription1?: string, offerDescription2?: string, offerDescription3?: string, offerDescription4?: string, offerDescription5?: string, offerDescription6?: string, offerDescription7?: string, offerDescription8?: string, offerDescription9?: string, offerDescription10?: string, offerDescription11?: string, offerDescription12?: string, offerDescription13?: string, offerDescription14?: string, offerDescription15?: string, offerDescription16?: string, offerMoreDetail1?: string, offerMoreDetail2?: string, offerMoreDetail3?: string, offerMoreDetail4?: string, offerMoreDetail5?: string, offerMoreDetail6?: string, offerMoreDetail7?: string, offerMoreDetail8?: string, offerMoreDetail9?: string, offerMoreDetail10?: string, offerMoreDetail11?: string, offerMoreDetail12?: string, offerMoreDetail13?: string, offerMoreDetail14?: string, offerMoreDetail15?: string, offerMoreDetail16?: string, offerMarketing1?: string, offerMarketing2?: string, offerMarketing3?: string, offerMarketing4?: string, offerMarketing5?: string, offerMarketing6?: string, offerMarketing7?: string, offerMarketing8?: string, offerMarketing9?: string, offerMarketing10?: string, offerMarketing11?: string, offerMarketing12?: string, offerMarketing13?: string, offerMarketing14?: string, offerMarketing15?: string, offerMarketing16?: string }[], offers?: { offerId?: string | number, enable?: onlyIfAvailable | no | always | internal | internalManual, name?: string, position?: number, bookingType?: default | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, minimumStay?: { type?: numberOfDays | default, numberOfDaysValue?: number | null }, allowCancellation?: { type?: daysBeforeArrival | propertyRule | always | never, daysBeforeArrivalValue?: number | null } }[], roomTypes?: { id?: string | number, propertyId?: string | number, name?: string, roomType?: single | double | twin | twinDouble | triple | quadruple | apartment | family | suite | studio | dormitoryRoom | bedInDormitory | bungalow | chalet | holidayHome | villa | mobileHome | tent | campSite | activity | tour | carRental, qty?: number, minPrice?: number, maxPeople?: number, maxAdult?: number | null, maxChildren?: number | null, minStay?: number | null, maxStay?: number | null, restrictionStrategy?: firstNight | stayThrough, taxPercentage?: number, taxPerson?: number, rackRate?: number, cleaningFee?: number, securityDeposit?: number, sellPriority?: number | null, roomSize?: number | null, highlightColor?: string, includeReports?: boolean, overbookingProtection?: room | property, blockAfterCheckOutDays?: number, controlPriority?: number | null, dependencies?: { includeSubDependencies?: boolean, combinationLogic?: { type?: sumAllBookings | allRoomsAvailable | anyRoomAvailable | noUnitsAvailable | numberOfUnitsAvailable | numberOfUnitsAvailableOrLess, numberOfUnitsValue?: number | null }, includeBookingsRoomId1?: number | null, includeBookingsRoomId2?: number | null, includeBookingsRoomId3?: number | null, includeBookingsRoomId4?: number | null, includeBookingsRoomId5?: number | null, includeBookingsRoomId6?: number | null, includeBookingsRoomId7?: number | null, includeBookingsRoomId8?: number | null, includeBookingsRoomId9?: number | null, includeBookingsRoomId10?: number | null, includeBookingsRoomId11?: number | null, includeBookingsRoomId12?: number | null, dependentRoomId1?: number | null, dependentRoomId2?: number | null, dependentRoomId3?: number | null, dependentRoomId4?: number | null, dependentRoomId5?: number | null, dependentRoomId6?: number | null, dependentRoomId7?: number | null, dependentRoomId8?: number | null, dependentRoomId9?: number | null, dependentRoomId10?: number | null, dependentRoomId11?: number | null, dependentRoomId12?: number | null, assignBookingsTo?: { type?: thisRoom | firstAvailableDependencyRoom | firstAvailableSubDependencyRoom | allDependencyRooms | roomId, roomIdValue?: number } }, templates?: { template1?: string, template2?: string, template3?: string, template4?: string, template5?: string, template6?: string, template7?: string, template8?: string }, texts?: { language?: en | ar | bg | ca | cs | da | de | el | es | et | fi | fr | hr | he | hu | id | is | it | ja | ko | lt | mn | my | nl | no | pl | pt | ro | ru | sk | sl | sr | sv | th | tr | vi | zh | zt, displayName?: string, accommodationType?: string, roomDescription?: string, auxiliary?: string, marketing?: string, contentHeadline?: string, contentDescription?: string }[], unitAllocation?: perBooking | perGuest, unallocatedUnit?: { name?: string, name2?: string, name3?: string, name4?: string, name5?: string, name6?: string, name7?: string, name8?: string }, units?: { id?: string | number, name?: string, name2?: string, name3?: string, name4?: string, name5?: string, name6?: string, name7?: string, name8?: string, statusColor?: string, statusText?: string, note?: string }[], offers?: { offerId?: string | number, enable?: onlyIfAvailable | no | always | internal | internalManual, name?: string, position?: number, bookingType?: default | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, minimumStay?: { type?: numberOfDays | default, numberOfDaysValue?: number | null }, allowCancellation?: { type?: daysBeforeArrival | propertyRule | always | never, daysBeforeArrivalValue?: number | null } }[], featureCodes?: string[][], priceRules?: { id?: string | number, name?: string, priceFor?: { type?: perPerson | maxCapacity | upToPerson, upToPersonValue?: number | null }, extraPerson?: number, extraChild?: number, minimumStay?: number, maximumStay?: number, offer?: number, minDaysUntilCheckin?: number, maxDaysUntilCheckin?: number, color?: string, priceLinking?: { roomId?: string | number | null, priceId?: string | number | null, offsetMultiplier?: number | null, offsetAmount?: number | null }, agentCodes?: string[], bookingPage?: { direct?: boolean, agent?: boolean }, channels?: { agoda?: { enabled?: boolean, rateCode?: string }, airbnb?: { enabled?: boolean, rateCode?: string }, atraveode?: { enabled?: boolean }, bedandbreakfasteu?: { enabled?: boolean }, bedandbreakfastnl?: { enabled?: boolean }, bookeasycomau?: { enabled?: boolean }, booking?: { enabled?: boolean, rateCode?: string }, bookitconz?: { enabled?: boolean }, trip?: { enabled?: boolean, rateCode?: string }, despegar?: { enabled?: boolean, rateCode?: string }, edreamsodigeo?: { enabled?: boolean, rateCode?: string }, expedia?: { enabled?: boolean, rateCode?: string }, feratel?: { enabled?: boolean, rateCode?: string }, flipkey?: { enabled?: boolean }, goibibo?: { enabled?: boolean, rateCode?: string }, guestlinkcouk?: { enabled?: boolean }, hometogo?: { enabled?: boolean }, hostelinternational?: { enabled?: boolean }, hostelsclub?: { enabled?: boolean }, hostelworld?: { enabled?: boolean, rateCode?: string }, hotelbeds?: { enabled?: boolean, rateCode?: string }, hrs?: { enabled?: boolean, rateCode?: standardDoubleHRS1 | standardDoubleTrade1 | standardDoubleSpecial1 | standardDoubleWeekend1 | standardDoubleHotdeal1 | standardDoubleTrade2 | standardDoubleSpecial2 | standardDoubleHotdeal2 | standardDoubleTrade3 | standardDoubleSpecial3 | standardDoubleHotdeal3 | standardSingleHRS1 | standardSingleTrade1 | standardSingleSpecial1 | standardSingleWeekend1 | standardSingleHotdeal1 | standardSingleTrade2 | standardSingleSpecial2 | standardSingleHotdeal2 | standardSingleTrade3 | standardSingleSpecial3 | standardSingleHotdeal3 | 3BedRoom | 4BedRoom | doubleApartment | doubleBalcony | doubleBudget | doubleBusiness | doubleComfort | doubleFamily | doubleJuniorSuite | doubleLakeView | doubleSeaView | doubleMountainView | doublePoolView | doubleRiverView | doubleSuite | doubleTerrace | singleApartment | singleBalcony | singleBudget | singleBusiness | singleComfort | singleFamily | singleJuniorSuite | singleLakeView | singleSeaView | singleMountainView | singlePoolView | singleRiverView | singleSuite | singleTerrace }, jomres?: { enabled?: boolean, rateCode?: string }, lastminute?: { enabled?: boolean, rateCode?: string }, marriott?: { enabled?: boolean }, ostrovokru?: { enabled?: boolean, rateCode?: string }, ota?: { enabled?: boolean, rateCode?: string }, reserva?: { enabled?: boolean, rateCode?: string }, tablethotels?: { enabled?: boolean, rateCode?: string }, tiket?: { enabled?: boolean, rateCode?: string }, tomastravel?: { enabled?: boolean, rateCode?: string }, traumferienwohnungen?: { enabled?: boolean }, traveloka?: { enabled?: boolean, rateCode?: string }, travia?: { enabled?: boolean, rateCode?: string }, tripadvisorrentals?: { enabled?: boolean }, vacationstay?: { enabled?: boolean }, vrbo?: { enabled?: boolean }, webroomsconz?: { enabled?: boolean } }, upsellItems?: { index?: number, enable?: boolean }[], voucherCodes?: { index?: number, enabled?: boolean }[] }[] }[], upsellItems?: { index?: number, enable?: boolean, type?: notUsed | optional | optionalQty | optionalPercentage | obligatory | obligatoryCleaning | obligatoryTax | obligatoryPercentTax | obligatoryPercent, amount?: number, per?: booking | room | person | adult | child, period?: oneTime | daily | dailyPlusOne | weekly | refundable, vat?: number }[], bookingQuestions?: { guestTitle?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestFirstName?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestLastName?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestEmail?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestPhone?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestMobile?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestFax?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestCompany?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestAddress?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestCity?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestState?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestPostcode?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestCountryText?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestCountrySelect?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestArrivalTime?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestComments?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, customQuestion1?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion2?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion3?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion4?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion5?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion6?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion7?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion8?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion9?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion10?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector } } }[]",
+            "description": "Properties to add"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "beds24.api.properties.list",
+      "shortPath": "properties.list",
+      "description": "List properties with their rooms and settings. The include options add texts, offers, price rules, upsell items and units.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "The property ID. Multiple ids can be included."
+          },
+          {
+            "key": "includeLanguages",
+            "optional": true,
+            "type": "(all | en | ar | bg | ca | cs | da | de | el | es | et | fi | fr | hr | he | hu | id | is | it | ja | ko | lt | mn | my | nl | no | pl | pt | ro | ru | sk | sl | sr | sv | th | tr | vi | zh | zt)[]"
+          },
+          {
+            "key": "includeTexts",
+            "optional": true,
+            "type": "(all | property | roomType)[]"
+          },
+          {
+            "key": "includePictures",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeOffers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includePriceRules",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeUpsellItems",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeAllRooms",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeUnitDetails",
+            "optional": true,
+            "type": "boolean",
+            "description": "By default only unit names are returned."
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. pages.nextPageExists in the reply says whether there is another one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ nextPageExists?: boolean | number | string | null, nextPageLink?: string | number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ account?: { ownerId?: string | number | null, unitStatuses?: { text?: string | number | null, color?: string | number | null }[] | null } | null, id?: string | number | null, name?: string | number | null, propertyType?: string | number | null, currency?: string | number | null, address?: string | number | null, city?: string | number | null, state?: string | number | null, country?: string | number | null, postcode?: string | number | null, latitude?: number | string | null, longitude?: number | string | null, phone?: string | number | null, mobile?: string | number | null, fax?: string | number | null, email?: string | number | null, web?: string | number | null, contactFirstName?: string | number | null, contactLastName?: string | number | null, checkInStart?: string | number | null, checkInEnd?: string | number | null, checkOutEnd?: string | number | null, offerType?: string | number | null, sellPriority?: number | string | null, controlPriority?: number | string | null, bookingPageMultiplier?: string | number | null, permit?: string | number | null, roomChargeDisplay?: string | number | null, templates?: { template1?: string | number | null, template2?: string | number | null, template3?: string | number | null, template4?: string | number | null, template5?: string | number | null, template6?: string | number | null, template7?: string | number | null, template8?: string | number | null } | null, bookingRules?: { bookingType?: string | number | null, bookingNearTypeDays?: number | string | null, bookingNearType?: string | number | null, bookingExceptionalType?: string | number | null, bookingExceptionalTypeStart?: string | number | null, bookingExceptionalTypeEnd?: string | number | null, bookingCutOffHour?: number | string | null, dailyPriceStrategy?: string | number | null, dailyPriceType?: string | number | null, vatRatePercentage?: number | string | null, priceRounding?: string | number | null, allowGuestCancellation?: { type?: string | number | null, daysBeforeArrivalValue?: number | string | null } | null } | null, paymentCollection?: { depositNonPayment?: string | number | null, depositPayment1?: { fixedAmount?: number | string | null, variableAmount?: { type?: string | number | null, percentageValue?: number | string | null } | null } | null, depositPayment2?: { fixedAmount?: number | string | null, variableAmount?: { type?: string | number | null, percentageValue?: number | string | null } | null } | null } | null, paymentGateways?: { stripe?: { type?: string | number | null, priority?: number | string | null, saveAllCards?: boolean | number | string | null, capture?: boolean | number | string | null, checkoutVersion?: string | number | null, paymentDescription?: string | number | null } | null, asiapay?: { type?: string | number | null, priority?: number | string | null } | null, authorizenet?: { type?: string | number | null, priority?: number | string | null } | null, bitpay?: { type?: string | number | null, priority?: number | string | null } | null, borgun?: { type?: string | number | null, priority?: number | string | null } | null, creditCard?: { type?: string | number | null, priority?: number | string | null } | null, customGateway?: { type?: string | number | null, priority?: number | string | null } | null, globalPayments1?: { type?: string | number | null, priority?: number | string | null } | null, globalPayments2?: { type?: string | number | null, priority?: number | string | null } | null, offlinePayment?: { type?: string | number | null, priority?: number | string | null } | null, paymill?: { type?: string | number | null, priority?: number | string | null } | null, paypal?: { type?: string | number | null, priority?: number | string | null } | null } | null, cardSettings?: { cardRequireCVV?: boolean | number | string | null, cardAcceptAmex?: boolean | number | string | null, cardAcceptDiners?: boolean | number | string | null, cardAcceptDiscover?: boolean | number | string | null, cardAcceptEnroute?: boolean | number | string | null, cardAcceptJcb?: boolean | number | string | null, cardAcceptMaestro?: boolean | number | string | null, cardAcceptMaster?: boolean | number | string | null, cardAcceptUnionpay?: boolean | number | string | null, cardAcceptVisa?: boolean | number | string | null, cardAcceptVoyager?: boolean | number | string | null } | null, groupKeywords?: (string | number)[] | null, oneTimeVouchers?: { phrase?: string | number | null, discount?: number | string | null }[] | null, discountVouchers?: { number?: number | string | null, phrase?: string | number | null, discount?: number | string | null, type?: string | number | null }[] | null, featureCodes?: (string | number)[][] | null, texts?: { language?: string | number | null, houseRules?: string | number | null, directions?: string | number | null, headline?: string | number | null, propertyDescription?: string | number | null, propertyDescription1?: string | number | null, propertyDescription2?: string | number | null, propertyDescriptionBookingPage1?: string | number | null, propertyDescriptionBookingPage2?: string | number | null, guestDetailsHeader?: string | number | null, guestEnquiryHeader?: string | number | null, confirmBookingButtonMessage?: string | number | null, roomNotAvailableMessage?: string | number | null, roomNoPriceMessage?: string | number | null, noRoomsAvailableMessage?: string | number | null, generalPolicy?: string | number | null, cancellationPolicy?: string | number | null, locationDescription?: string | number | null, customQuestion1?: string | number | null, customQuestion2?: string | number | null, customQuestion3?: string | number | null, customQuestion4?: string | number | null, customQuestion5?: string | number | null, customQuestion6?: string | number | null, customQuestion7?: string | number | null, customQuestion8?: string | number | null, customQuestion9?: string | number | null, customQuestion10?: string | number | null, upsellItemName1?: string | number | null, upsellItemName2?: string | number | null, upsellItemName3?: string | number | null, upsellItemName4?: string | number | null, upsellItemName5?: string | number | null, upsellItemName6?: string | number | null, upsellItemName7?: string | number | null, upsellItemName8?: string | number | null, upsellItemName9?: string | number | null, upsellItemName10?: string | number | null, upsellItemName11?: string | number | null, upsellItemName12?: string | number | null, upsellItemName13?: string | number | null, upsellItemName14?: string | number | null, upsellItemName15?: string | number | null, upsellItemName16?: string | number | null, upsellItemName17?: string | number | null, upsellItemName18?: string | number | null, upsellItemName19?: string | number | null, upsellItemName20?: string | number | null, upsellItemDescription1?: string | number | null, upsellItemDescription2?: string | number | null, upsellItemDescription3?: string | number | null, upsellItemDescription4?: string | number | null, upsellItemDescription5?: string | number | null, upsellItemDescription6?: string | number | null, upsellItemDescription7?: string | number | null, upsellItemDescription8?: string | number | null, upsellItemDescription9?: string | number | null, upsellItemDescription10?: string | number | null, upsellItemDescription11?: string | number | null, upsellItemDescription12?: string | number | null, upsellItemDescription13?: string | number | null, upsellItemDescription14?: string | number | null, upsellItemDescription15?: string | number | null, upsellItemDescription16?: string | number | null, upsellItemDescription17?: string | number | null, upsellItemDescription18?: string | number | null, upsellItemDescription19?: string | number | null, upsellItemDescription20?: string | number | null, offerName1?: string | number | null, offerName2?: string | number | null, offerName3?: string | number | null, offerName4?: string | number | null, offerName5?: string | number | null, offerName6?: string | number | null, offerName7?: string | number | null, offerName8?: string | number | null, offerName9?: string | number | null, offerName10?: string | number | null, offerName11?: string | number | null, offerName12?: string | number | null, offerName13?: string | number | null, offerName14?: string | number | null, offerName15?: string | number | null, offerName16?: string | number | null, offerDescription1?: string | number | null, offerDescription2?: string | number | null, offerDescription3?: string | number | null, offerDescription4?: string | number | null, offerDescription5?: string | number | null, offerDescription6?: string | number | null, offerDescription7?: string | number | null, offerDescription8?: string | number | null, offerDescription9?: string | number | null, offerDescription10?: string | number | null, offerDescription11?: string | number | null, offerDescription12?: string | number | null, offerDescription13?: string | number | null, offerDescription14?: string | number | null, offerDescription15?: string | number | null, offerDescription16?: string | number | null, offerMoreDetail1?: string | number | null, offerMoreDetail2?: string | number | null, offerMoreDetail3?: string | number | null, offerMoreDetail4?: string | number | null, offerMoreDetail5?: string | number | null, offerMoreDetail6?: string | number | null, offerMoreDetail7?: string | number | null, offerMoreDetail8?: string | number | null, offerMoreDetail9?: string | number | null, offerMoreDetail10?: string | number | null, offerMoreDetail11?: string | number | null, offerMoreDetail12?: string | number | null, offerMoreDetail13?: string | number | null, offerMoreDetail14?: string | number | null, offerMoreDetail15?: string | number | null, offerMoreDetail16?: string | number | null, offerMarketing1?: string | number | null, offerMarketing2?: string | number | null, offerMarketing3?: string | number | null, offerMarketing4?: string | number | null, offerMarketing5?: string | number | null, offerMarketing6?: string | number | null, offerMarketing7?: string | number | null, offerMarketing8?: string | number | null, offerMarketing9?: string | number | null, offerMarketing10?: string | number | null, offerMarketing11?: string | number | null, offerMarketing12?: string | number | null, offerMarketing13?: string | number | null, offerMarketing14?: string | number | null, offerMarketing15?: string | number | null, offerMarketing16?: string | number | null }[] | null, offers?: { offerId?: string | number | null, enable?: string | number | null, name?: string | number | null, position?: number | string | null, bookingType?: string | number | null, minimumStay?: { type?: string | number | null, numberOfDaysValue?: number | string | null } | null, allowCancellation?: { type?: string | number | null, daysBeforeArrivalValue?: number | string | null } | null }[] | null, roomTypes?: { id?: string | number | null, propertyId?: string | number | null, name?: string | number | null, roomType?: string | number | null, qty?: number | string | null, minPrice?: number | string | null, maxPeople?: number | string | null, maxAdult?: number | string | null, maxChildren?: number | string | null, minStay?: number | string | null, maxStay?: number | string | null, restrictionStrategy?: string | number | null, taxPercentage?: number | string | null, taxPerson?: number | string | null, rackRate?: number | string | null, cleaningFee?: number | string | null, securityDeposit?: number | string | null, sellPriority?: number | string | null, roomSize?: number | string | null, highlightColor?: string | number | null, includeReports?: boolean | number | string | null, overbookingProtection?: string | number | null, blockAfterCheckOutDays?: number | string | null, controlPriority?: number | string | null, dependencies?: { includeSubDependencies?: boolean | number | string | null, combinationLogic?: { type?: string | number | null, numberOfUnitsValue?: number | string | null } | null, includeBookingsRoomId1?: number | string | null, includeBookingsRoomId2?: number | string | null, includeBookingsRoomId3?: number | string | null, includeBookingsRoomId4?: number | string | null, includeBookingsRoomId5?: number | string | null, includeBookingsRoomId6?: number | string | null, includeBookingsRoomId7?: number | string | null, includeBookingsRoomId8?: number | string | null, includeBookingsRoomId9?: number | string | null, includeBookingsRoomId10?: number | string | null, includeBookingsRoomId11?: number | string | null, includeBookingsRoomId12?: number | string | null, dependentRoomId1?: number | string | null, dependentRoomId2?: number | string | null, dependentRoomId3?: number | string | null, dependentRoomId4?: number | string | null, dependentRoomId5?: number | string | null, dependentRoomId6?: number | string | null, dependentRoomId7?: number | string | null, dependentRoomId8?: number | string | null, dependentRoomId9?: number | string | null, dependentRoomId10?: number | string | null, dependentRoomId11?: number | string | null, dependentRoomId12?: number | string | null, assignBookingsTo?: { type?: string | number | null, roomIdValue?: number | string | null } | null } | null, templates?: { template1?: string | number | null, template2?: string | number | null, template3?: string | number | null, template4?: string | number | null, template5?: string | number | null, template6?: string | number | null, template7?: string | number | null, template8?: string | number | null } | null, texts?: { language?: string | number | null, displayName?: string | number | null, accommodationType?: string | number | null, roomDescription?: string | number | null, auxiliary?: string | number | null, marketing?: string | number | null, contentHeadline?: string | number | null, contentDescription?: string | number | null }[] | null, unitAllocation?: string | number | null, unallocatedUnit?: { name?: string | number | null, name2?: string | number | null, name3?: string | number | null, name4?: string | number | null, name5?: string | number | null, name6?: string | number | null, name7?: string | number | null, name8?: string | number | null } | null, units?: { id?: string | number | null, name?: string | number | null, name2?: string | number | null, name3?: string | number | null, name4?: string | number | null, name5?: string | number | null, name6?: string | number | null, name7?: string | number | null, name8?: string | number | null, statusColor?: string | number | null, statusText?: string | number | null, note?: string | number | null }[] | null, offers?: { offerId?: string | number | null, enable?: string | number | null, name?: string | number | null, position?: number | string | null, bookingType?: string | number | null, minimumStay?: { type?: string | number | null, numberOfDaysValue?: number | string | null } | null, allowCancellation?: { type?: string | number | null, daysBeforeArrivalValue?: number | string | null } | null }[] | null, featureCodes?: (string | number)[][] | null, priceRules?: { id?: string | number | null, name?: string | number | null, priceFor?: { type?: string | number | null, upToPersonValue?: number | string | null } | null, extraPerson?: number | string | null, extraChild?: number | string | null, minimumStay?: number | string | null, maximumStay?: number | string | null, offer?: number | string | null, minDaysUntilCheckin?: number | string | null, maxDaysUntilCheckin?: number | string | null, color?: string | number | null, priceLinking?: { roomId?: string | number | null, priceId?: string | number | null, offsetMultiplier?: number | string | null, offsetAmount?: number | string | null } | null, agentCodes?: (string | number)[] | null, bookingPage?: { direct?: boolean | number | string | null, agent?: boolean | number | string | null } | null, channels?: { agoda?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, airbnb?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, atraveode?: { enabled?: boolean | number | string | null } | null, bedandbreakfasteu?: { enabled?: boolean | number | string | null } | null, bedandbreakfastnl?: { enabled?: boolean | number | string | null } | null, bookeasycomau?: { enabled?: boolean | number | string | null } | null, booking?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, bookitconz?: { enabled?: boolean | number | string | null } | null, trip?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, despegar?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, edreamsodigeo?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, expedia?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, feratel?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, flipkey?: { enabled?: boolean | number | string | null } | null, goibibo?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, guestlinkcouk?: { enabled?: boolean | number | string | null } | null, hometogo?: { enabled?: boolean | number | string | null } | null, hostelinternational?: { enabled?: boolean | number | string | null } | null, hostelsclub?: { enabled?: boolean | number | string | null } | null, hostelworld?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, hotelbeds?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, hrs?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, jomres?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, lastminute?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, marriott?: { enabled?: boolean | number | string | null } | null, ostrovokru?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, ota?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, reserva?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, tablethotels?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, tiket?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, tomastravel?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, traumferienwohnungen?: { enabled?: boolean | number | string | null } | null, traveloka?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, travia?: { enabled?: boolean | number | string | null, rateCode?: string | number | null } | null, tripadvisorrentals?: { enabled?: boolean | number | string | null } | null, vacationstay?: { enabled?: boolean | number | string | null } | null, vrbo?: { enabled?: boolean | number | string | null } | null, webroomsconz?: { enabled?: boolean | number | string | null } | null } | null, upsellItems?: { index?: number | string | null, enable?: boolean | number | string | null }[] | null, voucherCodes?: { index?: number | string | null, enabled?: boolean | number | string | null }[] | null }[] | null }[] | null, upsellItems?: { index?: number | string | null, enable?: boolean | number | string | null, type?: string | number | null, amount?: number | string | null, per?: string | number | null, period?: string | number | null, vat?: number | string | null }[] | null, bookingQuestions?: { guestTitle?: { order?: number | string | null, usage?: string | number | null } | null, guestFirstName?: { order?: number | string | null, usage?: string | number | null } | null, guestLastName?: { order?: number | string | null, usage?: string | number | null } | null, guestEmail?: { order?: number | string | null, usage?: string | number | null } | null, guestPhone?: { order?: number | string | null, usage?: string | number | null } | null, guestMobile?: { order?: number | string | null, usage?: string | number | null } | null, guestFax?: { order?: number | string | null, usage?: string | number | null } | null, guestCompany?: { order?: number | string | null, usage?: string | number | null } | null, guestAddress?: { order?: number | string | null, usage?: string | number | null } | null, guestCity?: { order?: number | string | null, usage?: string | number | null } | null, guestState?: { order?: number | string | null, usage?: string | number | null } | null, guestPostcode?: { order?: number | string | null, usage?: string | number | null } | null, guestCountryText?: { order?: number | string | null, usage?: string | number | null } | null, guestCountrySelect?: { order?: number | string | null, usage?: string | number | null } | null, guestArrivalTime?: { order?: number | string | null, usage?: string | number | null } | null, guestComments?: { order?: number | string | null, usage?: string | number | null } | null, customQuestion1?: { order?: number | string | null, usage?: string | number | null, type?: string | number | null } | null, customQuestion2?: { order?: number | string | null, usage?: string | number | null, type?: string | number | null } | null, customQuestion3?: { order?: number | string | null, usage?: string | number | null, type?: string | number | null } | null, customQuestion4?: { order?: number | string | null, usage?: string | number | null, type?: string | number | null } | null, customQuestion5?: { order?: number | string | null, usage?: string | number | null, type?: string | number | null } | null, customQuestion6?: { order?: number | string | null, usage?: string | number | null, type?: string | number | null } | null, customQuestion7?: { order?: number | string | null, usage?: string | number | null, type?: string | number | null } | null, customQuestion8?: { order?: number | string | null, usage?: string | number | null, type?: string | number | null } | null, customQuestion9?: { order?: number | string | null, usage?: string | number | null, type?: string | number | null } | null, customQuestion10?: { order?: number | string | null, usage?: string | number | null, type?: string | number | null } | null } | null, webhooks?: { version?: string | number | null, url?: string | number | null, additionalData?: string | number | null, customHeader?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "beds24.api.properties.update",
+      "shortPath": "properties.update",
+      "description": "Change properties, their rooms, offers, price rules, booking rules or payment settings. Records inside with an id are changed, those without one are added, and those with only an id are deleted. Always send the property id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ id: string | number, name?: string, propertyType?: apartment | bedAndBreakfast | cabin | guesthouse | hostel | hotel | house | villa | aparthotel | barn | boat | boutiqueHotel | building | bungalow | camping | caravan | casaParticular | castle | chacara | chalet | chateau | condo | cottage | House | estate | farmhouse | heritageHotel | houseBoat | lodge | loft | mas | mill | mobileHome | recreationalVehicle | resort | riad | servicedApartment | studio | tent | tour | tower | townhome | treeHouse | yacht, currency?: string, address?: string, city?: string, state?: string, country?: string, postcode?: string, latitude?: number, longitude?: number, phone?: string, mobile?: string, fax?: string, email?: string, web?: string, contactFirstName?: string, contactLastName?: string, checkInStart?: 00:00 | 00:15 | 00:30 | 00:45 | 01:00 | 01:15 | 01:30 | 01:45 | 02:00 | 02:15 | 02:30 | 02:45 | 03:00 | 03:15 | 03:30 | 03:45 | 04:00 | 04:15 | 04:30 | 04:45 | 05:00 | 05:15 | 05:30 | 05:45 | 06:00 | 06:15 | 06:30 | 06:45 | 07:00 | 07:15 | 07:30 | 07:45 | 08:00 | 08:15 | 08:30 | 08:45 | 09:00 | 09:15 | 09:30 | 09:45 | 10:00 | 10:15 | 10:30 | 10:45 | 11:00 | 11:15 | 11:30 | 11:45 | 12:00 | 12:15 | 12:30 | 12:45 | 13:00 | 13:15 | 13:30 | 13:45 | 14:00 | 14:15 | 14:30 | 14:45 | 15:00 | 15:15 | 15:30 | 15:45 | 16:00 | 16:15 | 16:30 | 16:45 | 17:00 | 17:15 | 17:30 | 17:45 | 18:00 | 18:15 | 18:30 | 18:45 | 19:00 | 19:15 | 19:30 | 19:45 | 20:00 | 20:15 | 20:30 | 20:45 | 21:00 | 21:15 | 21:30 | 21:45 | 22:00 | 22:15 | 22:30 | 22:45 | 23:00 | 23:15 | 23:30 | 23:45 | 24:00, checkInEnd?: 00:00 | 00:15 | 00:30 | 00:45 | 01:00 | 01:15 | 01:30 | 01:45 | 02:00 | 02:15 | 02:30 | 02:45 | 03:00 | 03:15 | 03:30 | 03:45 | 04:00 | 04:15 | 04:30 | 04:45 | 05:00 | 05:15 | 05:30 | 05:45 | 06:00 | 06:15 | 06:30 | 06:45 | 07:00 | 07:15 | 07:30 | 07:45 | 08:00 | 08:15 | 08:30 | 08:45 | 09:00 | 09:15 | 09:30 | 09:45 | 10:00 | 10:15 | 10:30 | 10:45 | 11:00 | 11:15 | 11:30 | 11:45 | 12:00 | 12:15 | 12:30 | 12:45 | 13:00 | 13:15 | 13:30 | 13:45 | 14:00 | 14:15 | 14:30 | 14:45 | 15:00 | 15:15 | 15:30 | 15:45 | 16:00 | 16:15 | 16:30 | 16:45 | 17:00 | 17:15 | 17:30 | 17:45 | 18:00 | 18:15 | 18:30 | 18:45 | 19:00 | 19:15 | 19:30 | 19:45 | 20:00 | 20:15 | 20:30 | 20:45 | 21:00 | 21:15 | 21:30 | 21:45 | 22:00 | 22:15 | 22:30 | 22:45 | 23:00 | 23:15 | 23:30 | 23:45 | 24:00, checkOutEnd?: 00:00 | 00:15 | 00:30 | 00:45 | 01:00 | 01:15 | 01:30 | 01:45 | 02:00 | 02:15 | 02:30 | 02:45 | 03:00 | 03:15 | 03:30 | 03:45 | 04:00 | 04:15 | 04:30 | 04:45 | 05:00 | 05:15 | 05:30 | 05:45 | 06:00 | 06:15 | 06:30 | 06:45 | 07:00 | 07:15 | 07:30 | 07:45 | 08:00 | 08:15 | 08:30 | 08:45 | 09:00 | 09:15 | 09:30 | 09:45 | 10:00 | 10:15 | 10:30 | 10:45 | 11:00 | 11:15 | 11:30 | 11:45 | 12:00 | 12:15 | 12:30 | 12:45 | 13:00 | 13:15 | 13:30 | 13:45 | 14:00 | 14:15 | 14:30 | 14:45 | 15:00 | 15:15 | 15:30 | 15:45 | 16:00 | 16:15 | 16:30 | 16:45 | 17:00 | 17:15 | 17:30 | 17:45 | 18:00 | 18:15 | 18:30 | 18:45 | 19:00 | 19:15 | 19:30 | 19:45 | 20:00 | 20:15 | 20:30 | 20:45 | 21:00 | 21:15 | 21:30 | 21:45 | 22:00 | 22:15 | 22:30 | 22:45 | 23:00 | 23:15 | 23:30 | 23:45 | 24:00, offerType?: perRoom | perProperty, sellPriority?: number | null, controlPriority?: number | null, bookingPageMultiplier?: string, permit?: string, roomChargeDisplay?: onePerBooking | onePerDate, templates?: { template1?: string, template2?: string, template3?: string, template4?: string, template5?: string, template6?: string, template7?: string, template8?: string }, bookingRules?: { bookingType?: blackoutPeriod | autoConfirmed | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, bookingNearTypeDays?: number | null, bookingNearType?: blackoutPeriod | autoConfirmed | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, bookingExceptionalType?: blackoutPeriod | autoConfirmed | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, bookingExceptionalTypeStart?: string, bookingExceptionalTypeEnd?: string, bookingCutOffHour?: number, dailyPriceStrategy?: allowLower | doNotAllowLower | doNotAllowOtherRates, dailyPriceType?: default | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, vatRatePercentage?: number, priceRounding?: +1000.00 | +500.00 | +200.00 | +100.00 | +50.00 | +20.00 | +10.00 | +5.00 | +2.00 | +1.00 | +0.50 | +0.20 | +0.10 | none | nearestOne | nearestTen | nearestHundred | nearestThousand | -0.10 | -0.20 | -0.50 | -1.00 | -2.00 | -5.00 | -10.00 | -20.00 | -50.00 | -100.00 | -200.00 | -500.00 | -1000.00, allowGuestCancellation?: { type?: always | never | daysBeforeArrival, daysBeforeArrivalValue?: number | null } }, paymentCollection?: { depositNonPayment?: request | cancel, depositPayment1?: { fixedAmount?: number, variableAmount?: { type?: percentage | firstNight, percentageValue?: number | null } }, depositPayment2?: { fixedAmount?: number, variableAmount?: { type?: percentage | firstNight, percentageValue?: number | null } } }, paymentGateways?: { stripe?: { type?: enable | disable | internal, priority?: number, saveAllCards?: boolean, capture?: boolean, checkoutVersion?: embedded | hosted, paymentDescription?: string }, asiapay?: { type?: enable | disable, priority?: number }, authorizenet?: { type?: enable | disable, priority?: number }, bitpay?: { type?: enable | disable, priority?: number }, borgun?: { type?: enable | disable, priority?: number }, creditCard?: { type?: enable | disable, priority?: number }, customGateway?: { type?: enable | disable, priority?: number }, globalPayments1?: { type?: enable | disable, priority?: number }, globalPayments2?: { type?: enable | disable, priority?: number }, offlinePayment?: { type?: enable | disable, priority?: number }, paymill?: { type?: enable | disable, priority?: number }, paypal?: { type?: enable | disable, priority?: number } }, cardSettings?: { cardRequireCVV?: boolean, cardAcceptAmex?: boolean, cardAcceptDiners?: boolean, cardAcceptDiscover?: boolean, cardAcceptEnroute?: boolean, cardAcceptJcb?: boolean, cardAcceptMaestro?: boolean, cardAcceptMaster?: boolean, cardAcceptUnionpay?: boolean, cardAcceptVisa?: boolean, cardAcceptVoyager?: boolean }, groupKeywords?: string[], oneTimeVouchers?: { phrase?: string, discount?: number }[], discountVouchers?: { number?: number, phrase?: string, discount?: number, type?: notUsed | percentage | roomOnlyPercentage | extrasOnlyPercentage | fixedAmount | fixedAmountPerNight | compulsory }[], featureCodes?: string[][], texts?: { language?: en | ar | bg | ca | cs | da | de | el | es | et | fi | fr | hr | he | hu | id | is | it | ja | ko | lt | mn | my | nl | no | pl | pt | ro | ru | sk | sl | sr | sv | th | tr | vi | zh | zt, houseRules?: string, directions?: string, headline?: string, propertyDescription?: string, propertyDescription1?: string, propertyDescription2?: string, propertyDescriptionBookingPage1?: string, propertyDescriptionBookingPage2?: string, guestDetailsHeader?: string, guestEnquiryHeader?: string, confirmBookingButtonMessage?: string, roomNotAvailableMessage?: string, roomNoPriceMessage?: string, noRoomsAvailableMessage?: string, generalPolicy?: string, cancellationPolicy?: string, locationDescription?: string, customQuestion1?: string, customQuestion2?: string, customQuestion3?: string, customQuestion4?: string, customQuestion5?: string, customQuestion6?: string, customQuestion7?: string, customQuestion8?: string, customQuestion9?: string, customQuestion10?: string, upsellItemName1?: string, upsellItemName2?: string, upsellItemName3?: string, upsellItemName4?: string, upsellItemName5?: string, upsellItemName6?: string, upsellItemName7?: string, upsellItemName8?: string, upsellItemName9?: string, upsellItemName10?: string, upsellItemName11?: string, upsellItemName12?: string, upsellItemName13?: string, upsellItemName14?: string, upsellItemName15?: string, upsellItemName16?: string, upsellItemName17?: string, upsellItemName18?: string, upsellItemName19?: string, upsellItemName20?: string, upsellItemDescription1?: string, upsellItemDescription2?: string, upsellItemDescription3?: string, upsellItemDescription4?: string, upsellItemDescription5?: string, upsellItemDescription6?: string, upsellItemDescription7?: string, upsellItemDescription8?: string, upsellItemDescription9?: string, upsellItemDescription10?: string, upsellItemDescription11?: string, upsellItemDescription12?: string, upsellItemDescription13?: string, upsellItemDescription14?: string, upsellItemDescription15?: string, upsellItemDescription16?: string, upsellItemDescription17?: string, upsellItemDescription18?: string, upsellItemDescription19?: string, upsellItemDescription20?: string, offerName1?: string, offerName2?: string, offerName3?: string, offerName4?: string, offerName5?: string, offerName6?: string, offerName7?: string, offerName8?: string, offerName9?: string, offerName10?: string, offerName11?: string, offerName12?: string, offerName13?: string, offerName14?: string, offerName15?: string, offerName16?: string, offerDescription1?: string, offerDescription2?: string, offerDescription3?: string, offerDescription4?: string, offerDescription5?: string, offerDescription6?: string, offerDescription7?: string, offerDescription8?: string, offerDescription9?: string, offerDescription10?: string, offerDescription11?: string, offerDescription12?: string, offerDescription13?: string, offerDescription14?: string, offerDescription15?: string, offerDescription16?: string, offerMoreDetail1?: string, offerMoreDetail2?: string, offerMoreDetail3?: string, offerMoreDetail4?: string, offerMoreDetail5?: string, offerMoreDetail6?: string, offerMoreDetail7?: string, offerMoreDetail8?: string, offerMoreDetail9?: string, offerMoreDetail10?: string, offerMoreDetail11?: string, offerMoreDetail12?: string, offerMoreDetail13?: string, offerMoreDetail14?: string, offerMoreDetail15?: string, offerMoreDetail16?: string, offerMarketing1?: string, offerMarketing2?: string, offerMarketing3?: string, offerMarketing4?: string, offerMarketing5?: string, offerMarketing6?: string, offerMarketing7?: string, offerMarketing8?: string, offerMarketing9?: string, offerMarketing10?: string, offerMarketing11?: string, offerMarketing12?: string, offerMarketing13?: string, offerMarketing14?: string, offerMarketing15?: string, offerMarketing16?: string }[], offers?: { offerId?: string | number, enable?: onlyIfAvailable | no | always | internal | internalManual, name?: string, position?: number, bookingType?: default | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, minimumStay?: { type?: numberOfDays | default, numberOfDaysValue?: number | null }, allowCancellation?: { type?: daysBeforeArrival | propertyRule | always | never, daysBeforeArrivalValue?: number | null } }[], roomTypes?: { id?: string | number, propertyId?: string | number, name?: string, roomType?: single | double | twin | twinDouble | triple | quadruple | apartment | family | suite | studio | dormitoryRoom | bedInDormitory | bungalow | chalet | holidayHome | villa | mobileHome | tent | campSite | activity | tour | carRental, qty?: number, minPrice?: number, maxPeople?: number, maxAdult?: number | null, maxChildren?: number | null, minStay?: number | null, maxStay?: number | null, restrictionStrategy?: firstNight | stayThrough, taxPercentage?: number, taxPerson?: number, rackRate?: number, cleaningFee?: number, securityDeposit?: number, sellPriority?: number | null, roomSize?: number | null, highlightColor?: string, includeReports?: boolean, overbookingProtection?: room | property, blockAfterCheckOutDays?: number, controlPriority?: number | null, dependencies?: { includeSubDependencies?: boolean, combinationLogic?: { type?: sumAllBookings | allRoomsAvailable | anyRoomAvailable | noUnitsAvailable | numberOfUnitsAvailable | numberOfUnitsAvailableOrLess, numberOfUnitsValue?: number | null }, includeBookingsRoomId1?: number | null, includeBookingsRoomId2?: number | null, includeBookingsRoomId3?: number | null, includeBookingsRoomId4?: number | null, includeBookingsRoomId5?: number | null, includeBookingsRoomId6?: number | null, includeBookingsRoomId7?: number | null, includeBookingsRoomId8?: number | null, includeBookingsRoomId9?: number | null, includeBookingsRoomId10?: number | null, includeBookingsRoomId11?: number | null, includeBookingsRoomId12?: number | null, dependentRoomId1?: number | null, dependentRoomId2?: number | null, dependentRoomId3?: number | null, dependentRoomId4?: number | null, dependentRoomId5?: number | null, dependentRoomId6?: number | null, dependentRoomId7?: number | null, dependentRoomId8?: number | null, dependentRoomId9?: number | null, dependentRoomId10?: number | null, dependentRoomId11?: number | null, dependentRoomId12?: number | null, assignBookingsTo?: { type?: thisRoom | firstAvailableDependencyRoom | firstAvailableSubDependencyRoom | allDependencyRooms | roomId, roomIdValue?: number } }, templates?: { template1?: string, template2?: string, template3?: string, template4?: string, template5?: string, template6?: string, template7?: string, template8?: string }, texts?: { language?: en | ar | bg | ca | cs | da | de | el | es | et | fi | fr | hr | he | hu | id | is | it | ja | ko | lt | mn | my | nl | no | pl | pt | ro | ru | sk | sl | sr | sv | th | tr | vi | zh | zt, displayName?: string, accommodationType?: string, roomDescription?: string, auxiliary?: string, marketing?: string, contentHeadline?: string, contentDescription?: string }[], unitAllocation?: perBooking | perGuest, unallocatedUnit?: { name?: string, name2?: string, name3?: string, name4?: string, name5?: string, name6?: string, name7?: string, name8?: string }, units?: { id?: string | number, name?: string, name2?: string, name3?: string, name4?: string, name5?: string, name6?: string, name7?: string, name8?: string, statusColor?: string, statusText?: string, note?: string }[], offers?: { offerId?: string | number, enable?: onlyIfAvailable | no | always | internal | internalManual, name?: string, position?: number, bookingType?: default | requestWithManualConfirmation | requestWithCreditCard | confirmedWithCreditCard | confirmedWithDepositCollection1 | confirmedWithDepositCollection2, minimumStay?: { type?: numberOfDays | default, numberOfDaysValue?: number | null }, allowCancellation?: { type?: daysBeforeArrival | propertyRule | always | never, daysBeforeArrivalValue?: number | null } }[], featureCodes?: string[][], priceRules?: { id?: string | number, name?: string, priceFor?: { type?: perPerson | maxCapacity | upToPerson, upToPersonValue?: number | null }, extraPerson?: number, extraChild?: number, minimumStay?: number, maximumStay?: number, offer?: number, minDaysUntilCheckin?: number, maxDaysUntilCheckin?: number, color?: string, priceLinking?: { roomId?: string | number | null, priceId?: string | number | null, offsetMultiplier?: number | null, offsetAmount?: number | null }, agentCodes?: string[], bookingPage?: { direct?: boolean, agent?: boolean }, channels?: { agoda?: { enabled?: boolean, rateCode?: string }, airbnb?: { enabled?: boolean, rateCode?: string }, atraveode?: { enabled?: boolean }, bedandbreakfasteu?: { enabled?: boolean }, bedandbreakfastnl?: { enabled?: boolean }, bookeasycomau?: { enabled?: boolean }, booking?: { enabled?: boolean, rateCode?: string }, bookitconz?: { enabled?: boolean }, trip?: { enabled?: boolean, rateCode?: string }, despegar?: { enabled?: boolean, rateCode?: string }, edreamsodigeo?: { enabled?: boolean, rateCode?: string }, expedia?: { enabled?: boolean, rateCode?: string }, feratel?: { enabled?: boolean, rateCode?: string }, flipkey?: { enabled?: boolean }, goibibo?: { enabled?: boolean, rateCode?: string }, guestlinkcouk?: { enabled?: boolean }, hometogo?: { enabled?: boolean }, hostelinternational?: { enabled?: boolean }, hostelsclub?: { enabled?: boolean }, hostelworld?: { enabled?: boolean, rateCode?: string }, hotelbeds?: { enabled?: boolean, rateCode?: string }, hrs?: { enabled?: boolean, rateCode?: standardDoubleHRS1 | standardDoubleTrade1 | standardDoubleSpecial1 | standardDoubleWeekend1 | standardDoubleHotdeal1 | standardDoubleTrade2 | standardDoubleSpecial2 | standardDoubleHotdeal2 | standardDoubleTrade3 | standardDoubleSpecial3 | standardDoubleHotdeal3 | standardSingleHRS1 | standardSingleTrade1 | standardSingleSpecial1 | standardSingleWeekend1 | standardSingleHotdeal1 | standardSingleTrade2 | standardSingleSpecial2 | standardSingleHotdeal2 | standardSingleTrade3 | standardSingleSpecial3 | standardSingleHotdeal3 | 3BedRoom | 4BedRoom | doubleApartment | doubleBalcony | doubleBudget | doubleBusiness | doubleComfort | doubleFamily | doubleJuniorSuite | doubleLakeView | doubleSeaView | doubleMountainView | doublePoolView | doubleRiverView | doubleSuite | doubleTerrace | singleApartment | singleBalcony | singleBudget | singleBusiness | singleComfort | singleFamily | singleJuniorSuite | singleLakeView | singleSeaView | singleMountainView | singlePoolView | singleRiverView | singleSuite | singleTerrace }, jomres?: { enabled?: boolean, rateCode?: string }, lastminute?: { enabled?: boolean, rateCode?: string }, marriott?: { enabled?: boolean }, ostrovokru?: { enabled?: boolean, rateCode?: string }, ota?: { enabled?: boolean, rateCode?: string }, reserva?: { enabled?: boolean, rateCode?: string }, tablethotels?: { enabled?: boolean, rateCode?: string }, tiket?: { enabled?: boolean, rateCode?: string }, tomastravel?: { enabled?: boolean, rateCode?: string }, traumferienwohnungen?: { enabled?: boolean }, traveloka?: { enabled?: boolean, rateCode?: string }, travia?: { enabled?: boolean, rateCode?: string }, tripadvisorrentals?: { enabled?: boolean }, vacationstay?: { enabled?: boolean }, vrbo?: { enabled?: boolean }, webroomsconz?: { enabled?: boolean } }, upsellItems?: { index?: number, enable?: boolean }[], voucherCodes?: { index?: number, enabled?: boolean }[] }[] }[], upsellItems?: { index?: number, enable?: boolean, type?: notUsed | optional | optionalQty | optionalPercentage | obligatory | obligatoryCleaning | obligatoryTax | obligatoryPercentTax | obligatoryPercent, amount?: number, per?: booking | room | person | adult | child, period?: oneTime | daily | dailyPlusOne | weekly | refundable, vat?: number }[], bookingQuestions?: { guestTitle?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestFirstName?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestLastName?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestEmail?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestPhone?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestMobile?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestFax?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestCompany?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestAddress?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestCity?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestState?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestPostcode?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestCountryText?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestCountrySelect?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestArrivalTime?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, guestComments?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal }, customQuestion1?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion2?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion3?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion4?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion5?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion6?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion7?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion8?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion9?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector }, customQuestion10?: { order?: number, usage?: notUsed | optional | compulsory | compulsoryBookingPage | internal, type?: singleLineField | multiLineField | multipleList | multipleSelect | tickBox | dateSelector } } }[]",
+            "description": "Properties to change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, new?: JsonValue | null, modified?: JsonValue | null, errors?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, warnings?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null, info?: { action?: string | number | null, field?: string | number | null, message?: string | number | null }[] | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

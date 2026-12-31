@@ -1,0 +1,151 @@
+---
+title: "WeTravel API: Leads"
+sidebarTitle: "Leads"
+description: "WeTravel API reference for Leads: 2 `wetravel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [WeTravel API reference](/plugins/wetravel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`leads.get`
+
+Get one lead with the questions they asked.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.leads.get({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The unique global ID of the lead |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `trip_uuid` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `organizer_id` | `string \| number \| null` | No | — |
+| `is_booked` | `boolean \| number \| string \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+| `recent_requested_at` | `string \| number \| null` | No | — |
+| `lead_type` | `string \| number \| null` | No | — |
+| `trip` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  content?: string | number | null,
+  created_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trip full type">
+
+```text
+{
+  title?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leads.list`
+
+List leads: people who asked a question or downloaded a brochure.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.leads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_uuids` | `string[]` | No | Trip UUIDs |
+| `is_booked` | `boolean` | No | Whether lead is booked or not |
+| `sort_by` | `email \| recent_requested_at` | No | Field name to sort by |
+| `sort_dir` | `desc \| asc` | No | Direction of sorting |
+| `lead_type` | `string` | No | Type of the leads |
+| `before` | `string` | No | Recent request before date |
+| `after` | `string` | No | Recent request after date |
+| `page` | `number` | No | Page number |
+| `per_page` | `25 \| 50 \| 100` | No | Leads on a page: 25, 50 or 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  trip_uuid?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  phone?: string | number | null,
+  organizer_id?: string | number | null,
+  is_booked?: boolean | number | string | null,
+  questions?: {
+    content?: string | number | null,
+    created_at?: string | number | null
+  }[] | null,
+  recent_requested_at?: string | number | null,
+  lead_type?: string | number | null,
+  trip?: {
+    title?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null,
+  has_previous?: boolean | number | string | null,
+  has_next?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

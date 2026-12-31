@@ -82,6 +82,8 @@ it('conservatively handles a beta creation without a one-time secret', async () 
 		.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	await expect(contract.subscribe(ctx, input)).rejects.toMatchObject({
 		code: 'not_supported',
+		scope: undefined,
+		message: expect.stringContaining('requires dashboard setup'),
 	});
 	expect(spy.mock.calls[3]![1]?.method).toBe('DELETE');
 });
@@ -113,6 +115,8 @@ it('classifies missing permissions and handles an absent webhook', async () => {
 		.mockResolvedValueOnce(new Response(null, { status: 404 }));
 	await expect(contract.subscribe(ctx, input)).rejects.toMatchObject({
 		code: 'missing_scope',
+		scope: undefined,
+		message: 'Project webhook management permission required',
 	});
 	await expect(
 		contract.unsubscribe(ctx, { vendorId: '7', resource: '1234' }),
@@ -161,7 +165,11 @@ it('rejects noncanonical project IDs before registering and keeps a new secret w
 	const spy = jest.spyOn(globalThis, 'fetch');
 	await expect(
 		contract.subscribe(ctx, { ...input, resource: '01234' }),
-	).rejects.toMatchObject({ code: 'not_supported' });
+	).rejects.toMatchObject({
+		code: 'not_supported',
+		scope: undefined,
+		message: 'Provide a project ID as resource',
+	});
 	expect(spy).not.toHaveBeenCalled();
 	spy
 		.mockResolvedValueOnce(Response.json([]))

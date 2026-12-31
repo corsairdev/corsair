@@ -1,7 +1,9 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeYoutubeRequest } from '../client';
+import { makeYoutubeRequest, YoutubeAPIError } from '../client';
 import type { YoutubeEndpoints } from '../index';
+import { found } from './refusal';
 import type { YoutubeEndpointOutputs } from './types';
+import { videoChanges } from './video-status';
 import { linkOf, uploadVideo } from './video-upload';
 
 export const get: YoutubeEndpoints['videosGet'] = async (ctx, input) => {
@@ -86,25 +88,46 @@ export const getBatch: YoutubeEndpoints['videosGetBatch'] = async (
 
 export const list: YoutubeEndpoints['videosList'] = async (ctx, input) => {
 	const part = input.part ?? 'snippet';
-	const searchResponse = await makeYoutubeRequest<{
-		items?: Array<{ id?: { videoId?: string } }>;
-		nextPageToken?: string;
-		prevPageToken?: string;
-		pageInfo?: YoutubeEndpointOutputs['videosList']['pageInfo'];
-	}>('/search', ctx.key, {
+	// Through the channel's uploads playlist: search.list has a limit of 100 calls
+	// a day for the whole Google project, and can miss videos.
+	const channels = await makeYoutubeRequest<
+		YoutubeEndpointOutputs['channelsGetStatistics']
+	>('/channels', ctx.key, {
 		method: 'GET',
 		query: {
-			type: 'video',
-			part: 'id',
-			...(input.mine && { forMine: true }),
-			...(input.channelId && { channelId: input.channelId }),
-			...(input.pageToken && { pageToken: input.pageToken }),
-			...(input.maxResults && { maxResults: input.maxResults }),
+			part: 'contentDetails',
+			...(input.channelId ? { id: input.channelId } : { mine: true }),
 		},
 	});
+	const uploads = found(
+		channels.items,
+		input.channelId ? `channel ${input.channelId}` : 'channel',
+	).contentDetails?.relatedPlaylists?.uploads;
 
-	const videoIds = (searchResponse.items ?? [])
-		.map((item) => item.id?.videoId)
+	let page: YoutubeEndpointOutputs['playlistItemsList'] = { items: [] };
+	if (uploads) {
+		try {
+			page = await makeYoutubeRequest<
+				YoutubeEndpointOutputs['playlistItemsList']
+			>('/playlistItems', ctx.key, {
+				method: 'GET',
+				query: {
+					part: 'contentDetails',
+					playlistId: uploads,
+					...(input.pageToken && { pageToken: input.pageToken }),
+					...(input.maxResults && { maxResults: input.maxResults }),
+				},
+			});
+		} catch (error) {
+			// A channel that never uploaded has no such playlist yet.
+			if (!(error instanceof YoutubeAPIError && error.status === 404)) {
+				throw error;
+			}
+		}
+	}
+
+	const videoIds = (page.items ?? [])
+		.map((item) => item.contentDetails?.videoId)
 		.filter((id): id is string => Boolean(id));
 
 	const videosResponse =
@@ -121,12 +144,12 @@ export const list: YoutubeEndpoints['videosList'] = async (ctx, input) => {
 						},
 					},
 				);
-	// videos.list by id never pages, so the cursor has to come from search.list.
+	// videos.list by id never pages, so the cursor has to come from the playlist.
 	const response = {
 		...videosResponse,
-		nextPageToken: searchResponse.nextPageToken,
-		prevPageToken: searchResponse.prevPageToken,
-		pageInfo: searchResponse.pageInfo,
+		nextPageToken: page.nextPageToken,
+		prevPageToken: page.prevPageToken,
+		pageInfo: page.pageInfo,
 	};
 
 	if (response.items && ctx.db.videos) {
@@ -195,30 +218,22 @@ export const listMostPopular: YoutubeEndpoints['videosListMostPopular'] =
 	};
 
 export const update: YoutubeEndpoints['videosUpdate'] = async (ctx, input) => {
-	const snippet = {
-		...(input.title !== undefined && { title: input.title }),
-		...(input.description !== undefined && { description: input.description }),
-		...(input.tags !== undefined && { tags: input.tags }),
-		...(input.categoryId !== undefined && { categoryId: input.categoryId }),
-	};
+	const { current, changes } = await videoChanges(ctx, input);
 
 	const response = await makeYoutubeRequest<
 		YoutubeEndpointOutputs['videosUpdate']
 	>('/videos', ctx.key, {
 		method: 'PUT',
-		query: { part: 'snippet,status' },
-		body: {
-			id: input.video_id,
-			...(Object.keys(snippet).length > 0 && { snippet }),
-			...(input.privacy_status !== undefined && {
-				status: { privacyStatus: input.privacy_status },
-			}),
-		},
+		query: { part: Object.keys(changes).join(',') },
+		body: { id: input.video_id, ...changes },
 	});
 
 	if (response.id && ctx.db.videos) {
 		try {
+			// YouTube answers with the parts that were sent, and this replaces the row.
 			await ctx.db.videos.upsertByEntityId(response.id, {
+				...current.snippet,
+				...current.status,
 				...response.snippet,
 				...response.status,
 				id: response.id,

@@ -1,0 +1,371 @@
+---
+title: "Windmill API: Users"
+sidebarTitle: "Users"
+description: "Windmill API reference for Users: 10 `windmill.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Windmill API reference](/plugins/windmill/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`users.add`
+
+Adds a person to the workspace at once, for admins. Windmill mails them when the server can send mail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.users.add({ email: 'kim@example.org', role: 'developer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address |
+| `role` | `developer \| operator \| admin` | Yes | What the person can do: operator only runs things, developer also builds, admin can do everything. On Enterprise a higher role can take a paid seat |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Gives one member, for admins.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.users.get({ username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Member, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `username` | `string \| number` | Yes | — |
+| `is_admin` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `operator` | `boolean \| number \| string \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `added_via` | `object \| null` | No | — |
+| `is_service_account` | `boolean \| number \| string \| null` | No | — |
+| `has_instance_account` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="added_via full type">
+
+```text
+{
+  source?: string | number | null,
+  self_joined?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`users.invite`
+
+Invites a person to the workspace, for admins. An open invitation gets the new role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.users.invite({ email: 'kim@example.org', role: 'developer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address |
+| `role` | `developer \| operator \| admin` | Yes | What the person can do: operator only runs things, developer also builds, admin can do everything. On Enterprise a higher role can take a paid seat |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists the members of the workspace with their roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  email?: string | number | null,
+  username?: string | number | null,
+  is_admin?: boolean | number | string | null,
+  created_at?: string | number | null,
+  operator?: boolean | number | string | null,
+  disabled?: boolean | number | string | null,
+  role?: string | number | null,
+  is_service_account?: boolean | number | string | null,
+  has_instance_account?: boolean | number | string | null,
+  added_via?: {
+    source?: string | number | null,
+    self_joined?: boolean | number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvites
+
+`users.listInvites`
+
+Lists open invitations, for admins.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.users.listInvites({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  email?: string | number | null,
+  is_admin?: boolean | number | string | null,
+  operator?: boolean | number | string | null,
+  role?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewRemoval
+
+`users.previewRemoval`
+
+Shows what a member owns and what runs as them, to look at before users.remove.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.users.previewRemoval({ username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Member, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owned` | `Record<string, JsonValue> \| null` | No | — |
+| `executing_on_behalf` | `Record<string, JsonValue> \| null` | No | — |
+| `referencing` | `Record<string, JsonValue> \| null` | No | — |
+| `tokens` | `JsonValue[] \| null` | No | — |
+| `http_triggers` | `number \| string \| null` | No | — |
+| `email_triggers` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`users.remove`
+
+Removes a member from the workspace, with their drafts, saved inputs and tokens for it. What they own stays under their name. The user of this connection is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.windmill.api.users.remove({ username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Member, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## revokeInvite
+
+`users.revokeInvite`
+
+Withdraws an open invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.users.revokeInvite({ email: 'kim@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Address, from users.listInvites |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Changes the role of a member or shuts them out, for admins. Shutting out or lowering the user of this connection is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.windmill.api.users.update({ username: 'kim', role: 'developer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Member, from users.list |
+| `role` | `developer \| operator \| admin` | No | What the person can do: operator only runs things, developer also builds, admin can do everything. On Enterprise a higher role can take a paid seat |
+| `disabled` | `boolean` | No | true shuts the person out, false lets them in again |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## whoami
+
+`users.whoami`
+
+Gives the person behind the token, with their role, groups and folders.
+
+**Risk:** `read`
+
+```ts
+await corsair.windmill.api.users.whoami({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `username` | `string \| number` | Yes | — |
+| `is_admin` | `boolean \| number \| string \| null` | No | — |
+| `is_super_admin` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `groups` | `(string \| number)[] \| null` | No | — |
+| `operator` | `boolean \| number \| string \| null` | No | — |
+| `disabled` | `boolean \| number \| string \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `folders_read` | `(string \| number)[] \| null` | No | — |
+| `folders` | `(string \| number)[] \| null` | No | — |
+| `folders_owners` | `(string \| number)[] \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `is_service_account` | `boolean \| number \| string \| null` | No | — |
+| `non_member` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

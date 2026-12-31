@@ -41,7 +41,7 @@ export const completions: PerplexityAiEndpoints['chatCompletions'] = async (
 	}
 	const response = await makePerplexityAiRequest<
 		PerplexityAiEndpointOutputs['chatCompletions']
-	>(`/chat/completions`, ctx.key, { method: 'POST', body: input });
+	>(`/chat/completions`, ctx, { method: 'POST', body: input });
 
 	await logEventFromContext(
 		ctx,

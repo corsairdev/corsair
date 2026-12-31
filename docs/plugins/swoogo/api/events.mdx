@@ -1,0 +1,364 @@
+---
+title: "Swoogo API: Events"
+sidebarTitle: "Events"
+description: "Swoogo API reference for Events: 6 `swoogo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Swoogo API reference](/plugins/swoogo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`events.clone`
+
+Copy an event with its settings, but without registrants. Everything clone_options does not switch off is copied, also emails and automations, which can then email people who register. The copy is ready a few moments after this call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.events.clone({
+	event_id: 1,
+	name: 'Our event 2028',
+	clone_options: { automation: false, emails: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The ID of the event you want to clone |
+| `close_date` | `string` | No | — |
+| `close_time` | `string` | No | — |
+| `display_url` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `folder_id` | `string \| number` | No | — |
+| `name` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `start_time` | `string` | No | — |
+| `timezone` | `string` | No | Such as US/Eastern. The one of the source when left out. |
+| `clone_options` | `object` | No | What to leave out of the copy, each with false, such as automation or emails. Everything that is not named is copied. session_surveys needs sessions. |
+
+<AccordionGroup>
+<Accordion title="clone_options full type">
+
+```text
+{
+  questions?: boolean,
+  reg_types?: boolean,
+  payment_methods?: boolean,
+  discounts?: boolean,
+  sessions?: boolean,
+  event_surveys?: boolean,
+  session_surveys?: boolean,
+  speakers?: boolean,
+  sponsors?: boolean,
+  hotels?: boolean,
+  meetings?: boolean,
+  website_pages?: boolean,
+  registration_pages?: boolean,
+  page_widgets?: boolean,
+  js_snippets?: boolean,
+  emails?: boolean,
+  invitation_lists?: boolean,
+  reports?: boolean,
+  badges?: boolean,
+  translations?: boolean,
+  automation?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| true \| null`
+
+
+---
+
+## create
+
+`events.create`
+
+Create an event with its dates and time zone. It starts as a draft: its website can be reached but is left out of search engines, and registrations are tests, with emails only to users of the account, until it is published in Swoogo.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.events.create({
+	end_date: '2027-04-02',
+	end_time: '22:15:04',
+	name: 'New Event',
+	start_date: '2027-04-01',
+	start_time: '23:12:10',
+	timezone: 'US/Eastern',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `close_date` | `string` | No | — |
+| `close_time` | `string` | No | — |
+| `display_url` | `string` | No | The last part of the web address of the event. |
+| `end_date` | `string` | Yes | — |
+| `end_time` | `string` | Yes | — |
+| `folder_id` | `string \| number` | No | From folders.list. |
+| `name` | `string` | Yes | — |
+| `start_date` | `string` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `timezone` | `string` | Yes | Such as US/Eastern or Europe/London. America/New_York and EST are not accepted. |
+| `custom_fields` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>>` | No | Custom fields by their key, such as c_12345. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`events.get`
+
+Get one event.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.events.get({ event_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The ID of the event you want to get |
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
+| `expand` | `string` | No | Comma separated list of related objects to include. Valid values: folder, location, sessions, sponsors, speakers, translations, capacityRemaining |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacity` | `number \| string \| null` | No | — |
+| `close_date` | `string \| number \| null` | No | — |
+| `close_time` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `domain` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `free_event` | `boolean \| number \| string \| null` | No | — |
+| `hashtag` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `organizer_id` | `string \| number \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| object \| null` | No | — |
+| `target_attendance` | `number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `updated_by` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `webinar_url` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+string | number | {
+  id?: string | number | null,
+  value?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List events.
+
+**Risk:** `read`
+
+```ts
+await corsair.swoogo.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Fields to return, with commas between them. All standard fields when left out. id is asked for as well. |
+| `expand` | `string` | No | Comma separated list of related objects to include. Valid values: folder, location, sessions, sponsors, speakers, translations, capacityRemaining |
+| `search` | `string` | No | Conditions with & between them, such as id&gt;123&status=live. Operators: = != &gt; &lt; &gt;= &lt;=, and words that keep their asterisks: `last_name=*beginswith*Sm`, `*contains*`, `*endswith*`, and `status=*in*confirmed\|attended` for one of several. |
+| `page` | `number` | No | Page number, from 1. Default: 1. |
+| `per_page` | `number` | No | Records per page, at most 200. Default: 20. |
+| `sort` | `string` | No | Field to sort by, with - in front for the other direction, such as -id. |
+| `ids` | `string` | No | Up to 100 ids with commas between them. Only these records come back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_links` | `object \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  capacity?: number | string | null,
+  close_date?: string | number | null,
+  close_time?: string | number | null,
+  created_by?: string | number | null,
+  description?: string | number | null,
+  domain?: string | number | null,
+  end_date?: string | number | null,
+  end_time?: string | number | null,
+  folder_id?: string | number | null,
+  free_event?: boolean | number | string | null,
+  hashtag?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  organizer_id?: string | number | null,
+  start_date?: string | number | null,
+  start_time?: string | number | null,
+  status?: string | number | {
+    id?: string | number | null,
+    value?: string | number | null
+  } | null,
+  target_attendance?: number | string | null,
+  timezone?: string | number | null,
+  type_id?: string | number | null,
+  updated_by?: string | number | null,
+  url?: string | number | null,
+  webinar_url?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDates
+
+`events.setDates`
+
+Change the dates and times of an event. On a live event the registration page changes at once. A capacity of 0 means no limit, so it does not stop registrations: an earlier close_date does.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.swoogo.api.events.setDates({ event_id: 1, start_date: '2027-08-28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event to change. |
+| `end_date` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `start_time` | `string` | No | — |
+| `close_date` | `string` | No | Last day of registration. |
+| `close_time` | `string` | No | — |
+| `capacity` | `number` | No | How many people can register. 0 means no limit. |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| true \| null`
+
+
+---
+
+## update
+
+`events.update`
+
+Rename an event, move it to a folder, or change its custom fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.swoogo.api.events.update({ event_id: 1, name: 'My Original Event Updated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event to change. |
+| `folder_id` | `string \| number` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `custom_fields` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>>` | No | Custom fields by their key, such as c_12345. |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| true \| null`
+
+
+---
+

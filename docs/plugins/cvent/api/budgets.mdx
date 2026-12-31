@@ -1,0 +1,967 @@
+---
+title: "Cvent API: Budgets"
+sidebarTitle: "Budgets"
+description: "Cvent API reference for Budgets: 5 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createItem
+
+`budgets.createItem`
+
+Add a budget item to an event. It is a plan: nothing is ordered or paid.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.budgets.createItem({
+	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	costType: 'FIXED',
+	name: 'Airport Transportation',
+	category: { id: 3 },
+	status: 'ESTIMATED',
+	date: '2020-02-07T00:00:00.000Z',
+	costIncludesTaxGratuity: true,
+	calculateTaxOnGratuity: false,
+	gratuityType: 'PERCENTAGE',
+	currency: 'USD',
+	conversionRate: 5.2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `costType` | `FIXED \| VARIABLE` | Yes | Denotes the cost type of a budget item. FIXED costs stay the same regardless of quantity. VARIABLE costs are based on a quantity. |
+| `name` | `string` | Yes | Name of the budget item. |
+| `code` | `string` | No | User defined code of the budget item. |
+| `category` | `object` | Yes | Denotes the category assigned to the budget item. |
+| `subCategory` | `object` | No | Subcategory assigned to a budget item. |
+| `status` | `ESTIMATED \| REQUESTED \| PENDING \| CONFIRMED \| INVOICED \| PAID` | Yes | Denotes the status assigned to a budget item. |
+| `vendor` | `object` | No | List of details for a vendor assigned to a budget item. |
+| `date` | `string` | Yes | The ISO 8601 zoned date and time assigned to the budget item, typically denotes the date and time of spending. |
+| `generalLedger` | `object` | No | General ledger code and details associated with a budget item. |
+| `costAvoidance` | `object` | No | Budget cost avoidance information. |
+| `costIncludesTaxGratuity` | `boolean` | Yes | True indicates the budget item cost includes tax and gratuity. |
+| `calculateTaxOnGratuity` | `boolean` | Yes | True indicates the tax should be calculated on gratuity. |
+| `gratuityType` | `AMOUNT \| PERCENTAGE` | Yes | Denotes the type of tax or gratuity. |
+| `internalNote` | `string` | No | User defined note associated with the budget item. |
+| `currency` | `string` | Yes | The ISO 4217 currency code assigned to the budget item's costs. |
+| `conversionRateLocked` | `boolean` | No | Determines which conversion rate to apply when a currency has multiple conversion rates for the same dates. If set as 'True', the conversion rate defined in the budget item is used for reporting and calculations. |
+| `conversionRate` | `number` | Yes | Rate used to convert an amount into another currency. The value must be greater than 0.000001. |
+| `costDetail` | `object[]` | No | The list of cost details for a budget item. |
+| `associatedRegistrants` | `object[]` | No | The list of registrants associated to a budget item. Typically used to attribute cost to specific registrants in reporting. |
+| `associatedSession` | `string` | No | Identifies the session associated with the budget item. |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="subCategory full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="generalLedger full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="costAvoidance full type">
+
+```text
+{
+  amount?: number,
+  description?: string
+}
+```
+</Accordion>
+
+<Accordion title="costDetail full type">
+
+```text
+{
+  id: string | number,
+  units: number,
+  cost: number,
+  gratuityDetail?: {
+    gratuity: number
+  },
+  taxDetail?: {
+    id: string | number,
+    taxType: AMOUNT | PERCENTAGE,
+    tax: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="associatedRegistrants full type">
+
+```text
+{
+  inviteeId?: string | number,
+  contactId?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `costType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `subCategory` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `rfp` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `lastModifiedDate` | `string \| number \| null` | No | — |
+| `generalLedger` | `object \| null` | No | — |
+| `costAvoidance` | `object \| null` | No | — |
+| `costIncludesTaxGratuity` | `boolean \| number \| string \| null` | No | — |
+| `calculateTaxOnGratuity` | `boolean \| number \| string \| null` | No | — |
+| `gratuityType` | `string \| number \| null` | No | — |
+| `internalNote` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `conversionRateLocked` | `boolean \| number \| string \| null` | No | — |
+| `conversionRate` | `number \| string \| null` | No | — |
+| `costDetail` | `object[] \| null` | No | — |
+| `savings` | `object[] \| null` | No | — |
+| `associatedRegistrants` | `object[] \| null` | No | — |
+| `associatedSession` | `string \| number \| null` | No | — |
+| `budgetVersion` | `object \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subCategory full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rfp full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="generalLedger full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="costAvoidance full type">
+
+```text
+{
+  amount?: number | string | null,
+  description?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="costDetail full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  units?: number | string | null,
+  cost?: number | string | null,
+  gratuityDetail?: {
+    gratuity?: number | string | null,
+    appliedGratuityValue?: number | string | null
+  } | null,
+  taxDetail?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    taxType?: string | number | null,
+    tax?: number | string | null,
+    appliedTaxValue?: number | string | null
+  }[] | null,
+  totalCost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="savings full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  value?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="associatedRegistrants full type">
+
+```text
+{
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  hcpStatus?: boolean | number | string | null,
+  inviteeId?: string | number | null,
+  contactId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="budgetVersion full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  value?: (string | number)[] | null,
+  order?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`budgets.listItems`
+
+List the budget items of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.budgets.listItems({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as category.name eq 'Accommodation' and status ne 'Estimated'. Fields: id, costType, category.id, category.name, subCategory.id, subCategory.name, status, vendor.id, vendor.name, date, customFields.&#123;uuid&#125;, deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  event?: {
+    id?: string | number | null
+  } | null,
+  id?: string | number | null,
+  costType?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  subCategory?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  status?: string | number | null,
+  vendor?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null
+  } | null,
+  rfp?: {
+    id?: string | number | null
+  } | null,
+  date?: string | number | null,
+  lastModifiedDate?: string | number | null,
+  generalLedger?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  costAvoidance?: {
+    amount?: number | string | null,
+    description?: string | number | null
+  } | null,
+  costIncludesTaxGratuity?: boolean | number | string | null,
+  calculateTaxOnGratuity?: boolean | number | string | null,
+  gratuityType?: string | number | null,
+  internalNote?: string | number | null,
+  currency?: string | number | null,
+  conversionRateLocked?: boolean | number | string | null,
+  conversionRate?: number | string | null,
+  costDetail?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    units?: number | string | null,
+    cost?: number | string | null,
+    gratuityDetail?: {
+      gratuity?: number | string | null,
+      appliedGratuityValue?: number | string | null
+    } | null,
+    taxDetail?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      taxType?: string | number | null,
+      tax?: number | string | null,
+      appliedTaxValue?: number | string | null
+    }[] | null,
+    totalCost?: number | string | null
+  }[] | null,
+  savings?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    value?: number | string | null
+  }[] | null,
+  associatedRegistrants?: {
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    hcpStatus?: boolean | number | string | null,
+    inviteeId?: string | number | null,
+    contactId?: string | number | null
+  }[] | null,
+  associatedSession?: string | number | null,
+  budgetVersion?: {
+    id?: string | number | null
+  } | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    value?: (string | number)[] | null,
+    order?: number | string | null
+  }[] | null,
+  deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTotals
+
+`budgets.listTotals`
+
+List the budget totals of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.budgets.listTotals({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as version.name eq 'Test version' and version.id eq '1b3a755a-d440-498d-baab-30f45dae3cf5'. Fields: version.id, version.name, version.default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  event?: {
+    id?: string | number | null
+  } | null,
+  version?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    default?: boolean | number | string | null
+  } | null,
+  lastModifiedDate?: string | number | null,
+  currency?: string | number | null,
+  totalHighLevelEstimate?: {
+    amount?: number | string | null
+  } | null,
+  costDetail?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    totalCostValue?: number | string | null,
+    totalAppliedTax?: number | string | null,
+    totalAppliedGratuity?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVendors
+
+`budgets.listVendors`
+
+List the vendors of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.budgets.listVendors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as active eq true and id eq '5b5a6e5c-1234-4af5-9d1f-9bcb9e7c1234' and lastModified ge '2025-01-01T00:00:00Z'. Fields: id, lastModified, active. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  active?: boolean | number | string | null,
+  description?: string | number | null,
+  url?: string | number | null,
+  contactInformation?: {
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    title?: string | number | null,
+    phone?: string | number | null,
+    fax?: string | number | null,
+    emailAddress?: string | number | null,
+    additionalInformation?: string | number | null
+  } | null,
+  addressInformation?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    address3?: string | number | null,
+    city?: string | number | null,
+    countryCode?: string | number | null,
+    postalCode?: string | number | null
+  } | null,
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateItem
+
+`budgets.updateItem`
+
+Replace a budget item. Send every value you want to keep, because the reference does not say what happens to the others. budgets.listItems shows them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.budgets.updateItem({
+	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	budgetItemId: 'abc123',
+	costType: 'FIXED',
+	name: 'Airport Transportation',
+	category: { id: 3 },
+	status: 'ESTIMATED',
+	date: '2020-02-07T00:00:00.000Z',
+	costIncludesTaxGratuity: true,
+	calculateTaxOnGratuity: false,
+	gratuityType: 'PERCENTAGE',
+	currency: 'USD',
+	conversionRate: 5.2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `budgetItemId` | `string \| number` | Yes | — |
+| `costType` | `FIXED \| VARIABLE` | Yes | Denotes the cost type of a budget item. FIXED costs stay the same regardless of quantity. VARIABLE costs are based on a quantity. |
+| `name` | `string` | Yes | Name of the budget item. |
+| `code` | `string` | No | User defined code of the budget item. |
+| `category` | `object` | Yes | Denotes the category assigned to the budget item. |
+| `subCategory` | `object` | No | Subcategory assigned to a budget item. |
+| `status` | `ESTIMATED \| REQUESTED \| PENDING \| CONFIRMED \| INVOICED \| PAID` | Yes | Denotes the status assigned to a budget item. |
+| `vendor` | `object` | No | List of details for a vendor assigned to a budget item. |
+| `date` | `string` | Yes | The ISO 8601 zoned date and time assigned to the budget item, typically denotes the date and time of spending. |
+| `generalLedger` | `object` | No | General ledger code and details associated with a budget item. |
+| `costAvoidance` | `object` | No | Budget cost avoidance information. |
+| `costIncludesTaxGratuity` | `boolean` | Yes | True indicates the budget item cost includes tax and gratuity. |
+| `calculateTaxOnGratuity` | `boolean` | Yes | True indicates the tax should be calculated on gratuity. |
+| `gratuityType` | `AMOUNT \| PERCENTAGE` | Yes | Denotes the type of tax or gratuity. |
+| `internalNote` | `string` | No | User defined note associated with the budget item. |
+| `currency` | `string` | Yes | The ISO 4217 currency code assigned to the budget item's costs. |
+| `conversionRateLocked` | `boolean` | No | Determines which conversion rate to apply when a currency has multiple conversion rates for the same dates. If set as 'True', the conversion rate defined in the budget item is used for reporting and calculations. |
+| `conversionRate` | `number` | Yes | Rate used to convert an amount into another currency. The value must be greater than 0.000001. |
+| `costDetail` | `object[]` | No | The list of cost details for a budget item. |
+| `associatedRegistrants` | `object[]` | No | The list of registrants associated to a budget item. Typically used to attribute cost to specific registrants in reporting. |
+| `associatedSession` | `string` | No | Identifies the session associated with the budget item. |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="subCategory full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="generalLedger full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="costAvoidance full type">
+
+```text
+{
+  amount?: number,
+  description?: string
+}
+```
+</Accordion>
+
+<Accordion title="costDetail full type">
+
+```text
+{
+  id: string | number,
+  units: number,
+  cost: number,
+  gratuityDetail?: {
+    gratuity: number
+  },
+  taxDetail?: {
+    id: string | number,
+    taxType: AMOUNT | PERCENTAGE,
+    tax: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="associatedRegistrants full type">
+
+```text
+{
+  inviteeId?: string | number,
+  contactId?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `costType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `subCategory` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `rfp` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `lastModifiedDate` | `string \| number \| null` | No | — |
+| `generalLedger` | `object \| null` | No | — |
+| `costAvoidance` | `object \| null` | No | — |
+| `costIncludesTaxGratuity` | `boolean \| number \| string \| null` | No | — |
+| `calculateTaxOnGratuity` | `boolean \| number \| string \| null` | No | — |
+| `gratuityType` | `string \| number \| null` | No | — |
+| `internalNote` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `conversionRateLocked` | `boolean \| number \| string \| null` | No | — |
+| `conversionRate` | `number \| string \| null` | No | — |
+| `costDetail` | `object[] \| null` | No | — |
+| `savings` | `object[] \| null` | No | — |
+| `associatedRegistrants` | `object[] \| null` | No | — |
+| `associatedSession` | `string \| number \| null` | No | — |
+| `budgetVersion` | `object \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subCategory full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rfp full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="generalLedger full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="costAvoidance full type">
+
+```text
+{
+  amount?: number | string | null,
+  description?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="costDetail full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  units?: number | string | null,
+  cost?: number | string | null,
+  gratuityDetail?: {
+    gratuity?: number | string | null,
+    appliedGratuityValue?: number | string | null
+  } | null,
+  taxDetail?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    taxType?: string | number | null,
+    tax?: number | string | null,
+    appliedTaxValue?: number | string | null
+  }[] | null,
+  totalCost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="savings full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  value?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="associatedRegistrants full type">
+
+```text
+{
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  hcpStatus?: boolean | number | string | null,
+  inviteeId?: string | number | null,
+  contactId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="budgetVersion full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  value?: (string | number)[] | null,
+  order?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

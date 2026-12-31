@@ -1,0 +1,158 @@
+---
+title: "BoldTrail (kvCORE) plugin"
+sidebarTitle: "Overview"
+description: "Manage contacts, listings, agents, offices and transactions in BoldTrail, formerly kvCORE, from Inside Real Estate."
+---
+
+Use **BoldTrail (kvCORE)** through Corsair: one client, typed API calls.
+
+Make the token in BoldTrail: open Lead Engine, then Lead Dropbox, and find My API Tokens. Choose All for everything on this page, or only Contacts or Users. A token has the rights of the person who made it: an agent reaches their own contacts, and an office, team or company admin reaches those of their people. It works for one year. Deleting a token in BoldTrail only hides it, and it goes on working until the year is over.
+
+Start with `contacts.list`, which can search by email, name, tag, status or agent. People in offices, teams and listings come from `users.list`, `offices.list` and `teams.list`.
+
+**Consent.** BoldTrail switches automated texts on for a contact when a request says nothing about them. `contacts.create` therefore switches texts, emails and calls off, and `contacts.createLead` asks you to say what the contact agreed to. When a contact is changed, the plugin reads it first and sends the saved permissions along. After each of these it compares the permissions in the reply with what was asked for, and gives an error when they differ.
+
+**Campaigns.** The account's own campaigns can text or email a contact when a tag is added or removed, or when the status changes, and a logged call can change the status. BoldTrail also messages people who save a listing. The operations that can set this off are marked as destructive, like those that send something themselves, change who has access or change what the website shows. `notes.create` refuses a `#word`, because BoldTrail makes a tag of it.
+
+**Agents.** BoldTrail gives a contact without an agent to one by the lead routing rules of the account, also when only a phone number changes. `contacts.update` therefore stops for such a contact: name the agent with `contacts.updateSettings` first.
+
+BoldTrail gives UTC for the times when contacts and users were registered, created and changed. For other times, such as those of a vacation, it names no time zone. Phone numbers are numbers without spaces or signs.
+
+The `superAccount` operations, `child_account_id` and `child_user_external_id` need a super account token, which Inside Real Estate gives out on request.
+
+BoldTrail has webhooks, but its own team sets them up by hand and the requests carry no signature, so this plugin doesn't receive them.
+
+**What you get:**
+
+- 112 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/kvcore better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/kvcore better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/kvcore better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/kvcore better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { kvcore } from '@corsair-dev/kvcore';
+
+export const corsair = createCorsair({
+	plugins: [
+		kvcore(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the BoldTrail (kvCORE) credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+kvcore()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'kvcore',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List and search contacts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.kvcore.api.contacts.list({
+	email: 'test@test.com',
+	status: [0, 4],
+	hashtags: ['tag_one', 'tag_two'],
+	limit: 25,
+	page: 1,
+});
+```
+
+
+**Add a contact quietly: nobody is notified, and the permissions for texts, emails and calls are switched off**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.kvcore.api.contacts.create({
+	body: {
+		first_name: 'John',
+		last_name: 'Lead',
+		email: 'john@example.org',
+		cell_phone_1: 5555550100,
+		source: 'Open House',
+		assigned_agent_id: '12432',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/kvcore/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/kvcore/api">
+    Every `kvcore.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

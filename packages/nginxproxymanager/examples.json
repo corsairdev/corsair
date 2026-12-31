@@ -1,0 +1,238 @@
+[
+  { "id": "auditLog.list", "input": { "action": "deleted", "limit": 20 } },
+  { "id": "auditLog.get", "input": { "entry_id": 120 } },
+  { "id": "logs.listSources", "input": {} },
+  {
+    "id": "logs.read",
+    "input": {
+      "source": "proxy_host",
+      "host_id": 1,
+      "channel": "error",
+      "lines": 50
+    }
+  },
+  { "id": "accessLists.list", "input": {} },
+  {
+    "id": "accessLists.create",
+    "input": {
+      "name": "Family",
+      "satisfy_any": false,
+      "users": [{ "username": "kim", "password": "correct horse battery" }],
+      "rules": [{ "directive": "allow", "address": "192.168.1.0/24" }]
+    }
+  },
+  { "id": "accessLists.get", "input": { "list_id": 3 } },
+  {
+    "id": "accessLists.update",
+    "input": { "list_id": 900003, "satisfy_any": false }
+  },
+  {
+    "id": "accessLists.setRules",
+    "input": {
+      "list_id": 900003,
+      "rules": [{ "directive": "allow", "address": "192.168.1.0/24" }]
+    }
+  },
+  {
+    "id": "accessLists.saveUser",
+    "input": {
+      "list_id": 900003,
+      "username": "kim",
+      "password": "correct horse battery"
+    }
+  },
+  {
+    "id": "accessLists.removeUser",
+    "input": { "list_id": 900003, "username": "kim" }
+  },
+  {
+    "id": "accessLists.delete",
+    "input": { "list_id": 900003, "name": "Family" }
+  },
+  { "id": "certificates.list", "input": { "expires_within_days": 30 } },
+  {
+    "id": "certificates.request",
+    "input": {
+      "domain_names": ["*.example.org"],
+      "dns": {
+        "provider": "cloudflare",
+        "credentials": "dns_cloudflare_api_token = your-token"
+      }
+    }
+  },
+  {
+    "id": "certificates.addCustom",
+    "input": {
+      "name": "Office certificate",
+      "certificate": "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----",
+      "certificate_key": "-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----"
+    }
+  },
+  { "id": "certificates.listDnsProviders", "input": {} },
+  { "id": "certificates.get", "input": { "certificate_id": 4 } },
+  {
+    "id": "certificates.delete",
+    "input": { "certificate_id": 900004, "name": "app.example.org" }
+  },
+  { "id": "certificates.renew", "input": { "certificate_id": 900004 } },
+  {
+    "id": "certificates.replaceCustom",
+    "input": {
+      "certificate_id": 900004,
+      "certificate": "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----",
+      "certificate_key": "-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----"
+    }
+  },
+  { "id": "proxyHosts.list", "input": { "online": false } },
+  {
+    "id": "proxyHosts.create",
+    "input": {
+      "domain_names": ["app.example.org"],
+      "forward_scheme": "http",
+      "forward_host": "192.168.1.20",
+      "forward_port": 8080,
+      "access_list_id": 900003
+    }
+  },
+  { "id": "proxyHosts.get", "input": { "host_id": 5 } },
+  {
+    "id": "proxyHosts.update",
+    "input": {
+      "host_id": 900005,
+      "forward_port": 8080,
+      "access_list_id": 900003,
+      "certificate_id": 900004,
+      "allow_websocket_upgrade": true
+    }
+  },
+  {
+    "id": "proxyHosts.saveLocation",
+    "input": {
+      "host_id": 900005,
+      "path": "/api",
+      "forward_port": 8081,
+      "access_list_id": 900003,
+      "forward_scheme": "http",
+      "forward_host": "192.168.1.20"
+    }
+  },
+  {
+    "id": "proxyHosts.deleteLocation",
+    "input": { "host_id": 900005, "path": "/api" }
+  },
+  {
+    "id": "proxyHosts.delete",
+    "input": { "host_id": 900005, "domain_name": "app.example.org" }
+  },
+  {
+    "id": "proxyHosts.enable",
+    "input": { "host_id": 900005, "domain_name": "app.example.org" }
+  },
+  {
+    "id": "proxyHosts.disable",
+    "input": { "host_id": 900005, "domain_name": "app.example.org" }
+  },
+  { "id": "redirectionHosts.list", "input": {} },
+  {
+    "id": "redirectionHosts.create",
+    "input": {
+      "domain_names": ["app.example.org"],
+      "forward_scheme": "auto",
+      "forward_domain_name": "www.example.org",
+      "forward_http_code": 302,
+      "preserve_path": true
+    }
+  },
+  { "id": "redirectionHosts.get", "input": { "host_id": 5 } },
+  {
+    "id": "redirectionHosts.update",
+    "input": {
+      "host_id": 900005,
+      "forward_http_code": 302,
+      "certificate_id": 900004,
+      "preserve_path": true
+    }
+  },
+  {
+    "id": "redirectionHosts.delete",
+    "input": { "host_id": 900005, "domain_name": "app.example.org" }
+  },
+  {
+    "id": "redirectionHosts.enable",
+    "input": { "host_id": 900005, "domain_name": "app.example.org" }
+  },
+  {
+    "id": "redirectionHosts.disable",
+    "input": { "host_id": 900005, "domain_name": "app.example.org" }
+  },
+  { "id": "notFoundHosts.list", "input": {} },
+  {
+    "id": "notFoundHosts.create",
+    "input": { "domain_names": ["app.example.org"] }
+  },
+  { "id": "notFoundHosts.get", "input": { "host_id": 5 } },
+  {
+    "id": "notFoundHosts.update",
+    "input": { "host_id": 900005, "certificate_id": 900004, "ssl_forced": true }
+  },
+  {
+    "id": "notFoundHosts.delete",
+    "input": { "host_id": 900005, "domain_name": "app.example.org" }
+  },
+  {
+    "id": "notFoundHosts.enable",
+    "input": { "host_id": 900005, "domain_name": "app.example.org" }
+  },
+  {
+    "id": "notFoundHosts.disable",
+    "input": { "host_id": 900005, "domain_name": "app.example.org" }
+  },
+  { "id": "streams.list", "input": {} },
+  {
+    "id": "streams.create",
+    "input": {
+      "incoming_port": 5432,
+      "forwarding_host": "192.168.1.20",
+      "forwarding_port": 5432,
+      "tcp_forwarding": true,
+      "udp_forwarding": false
+    }
+  },
+  { "id": "streams.get", "input": { "stream_id": 5 } },
+  {
+    "id": "streams.update",
+    "input": {
+      "stream_id": 900005,
+      "forwarding_port": 5433,
+      "certificate_id": 900004
+    }
+  },
+  {
+    "id": "streams.delete",
+    "input": { "stream_id": 900005, "incoming_port": 5432 }
+  },
+  {
+    "id": "streams.enable",
+    "input": { "stream_id": 900005, "incoming_port": 5432 }
+  },
+  {
+    "id": "streams.disable",
+    "input": { "stream_id": 900005, "incoming_port": 5432 }
+  },
+  { "id": "server.getCounts", "input": {} },
+  { "id": "server.getVersion", "input": {} },
+  { "id": "users.list", "input": {} },
+  { "id": "users.get", "input": { "user_id": 2 } },
+  { "id": "users.update", "input": { "user_id": 900002, "nickname": "Kim" } },
+  {
+    "id": "users.delete",
+    "input": { "user_id": 900002, "email": "kim@example.org" }
+  },
+  {
+    "id": "users.setPermissions",
+    "input": { "user_id": 900002, "proxy_hosts": "view" }
+  },
+  { "id": "defaultSite.get", "input": {} },
+  { "id": "defaultSite.set", "input": { "page": "congratulations" } },
+  { "id": "account.get", "input": {} }
+]

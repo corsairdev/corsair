@@ -1,0 +1,316 @@
+---
+title: "Firefly III API: Categories"
+sidebarTitle: "Categories"
+description: "Firefly III API reference for Categories: 6 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`categories.create`
+
+Adds a category.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireflyiii.api.categories.create({ name: 'Groceries' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `notes` | `string \| null` | No | Notes. Markdown works. null takes it away |
+| `color` | `string` | No | Colour, as six digits without # |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `primary_currency_code` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`categories.delete`
+
+Deletes a category with its notes and attachments. Its transactions stay, without a category. A rule that sets it makes it again. Refused while an active rule leaves the category out, because that rule would then match far more.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.categories.delete({ categoryId: '900003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| number` | Yes | Id of the category, from categories.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`categories.get`
+
+Reads one category. With start and end, also what was spent and earned.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.categories.get({ categoryId: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| number` | Yes | Id of the category, from categories.list |
+| `start` | `string` | No | First day to add up what was spent and earned |
+| `end` | `string` | No | Last day to add up what was spent and earned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `last_activity` | `string \| number \| null` | No | — |
+| `primary_currency_code` | `string \| number \| null` | No | — |
+| `spent` | `object[] \| null` | No | — |
+| `pc_spent` | `object[] \| null` | No | — |
+| `earned` | `JsonValue[] \| null` | No | — |
+| `pc_earned` | `JsonValue[] \| null` | No | — |
+| `transferred` | `JsonValue[] \| null` | No | — |
+| `pc_transferred` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spent full type">
+
+```text
+{
+  sum?: string | number | null,
+  currency_code?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pc_spent full type">
+
+```text
+{
+  sum?: string | number | null,
+  currency_code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`categories.list`
+
+Lists categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.categories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  name?: string | number | null,
+  primary_currency_code?: string | number | null,
+  last_activity?: string | number | null,
+  color?: string | number | null,
+  notes?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`categories.listTransactions`
+
+Lists the transactions of a category.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.categories.listTransactions({ categoryId: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| number` | Yes | Id of the category, from categories.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+| `start` | `string` | No | First day |
+| `end` | `string` | No | Last day |
+| `type` | `withdrawal \| deposit \| transfer \| opening_balance \| reconciliation` | No | Only this kind |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  group_title?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null,
+    category_id?: string | number | null,
+    category_name?: string | number | null,
+    bill_id?: string | number | null,
+    bill_name?: string | number | null,
+    subscription_id?: string | number | null,
+    subscription_name?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    tags?: (string | number)[] | null,
+    internal_reference?: string | number | null,
+    external_url?: string | number | null,
+    has_attachments?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`categories.update`
+
+Changes a category. Fields left out stay. Rules and recurring transactions that name it follow a new name. A new name is refused while an active rule leaves the category out, because that rule would then take it in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.categories.update({ categoryId: '900003', notes: 'Paid by card' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string \| number` | Yes | Id of the category, from categories.list |
+| `name` | `string` | No | Name |
+| `notes` | `string \| null` | No | Notes. Markdown works. null takes it away |
+| `color` | `string` | No | Colour, as six digits without # |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `primary_currency_code` | `string \| number \| null` | No | — |
+
+
+
+---
+

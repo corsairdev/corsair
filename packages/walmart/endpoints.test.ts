@@ -399,6 +399,39 @@ it('keeps credentials out of a drifted response', async () => {
 	});
 });
 
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+const outside = (text: string, times: number): string =>
+	times ? outside(JSON.parse(`"${text}"`), times - 1) : text;
+async function hide(note: string) {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ItemResponse: { note } }));
+	const reply = await endpointFor('items.list')(context, {});
+	return String(Object(reply).ItemResponse.note);
+}
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	it.each([
+		'open sesame',
+		'prefix,SecretTail9',
+		'a"SECRETTAIL',
+		"a'SECRETTAIL",
+		'ends\\',
+		'',
+		'[REDACTED]',
+	])('hides all of the password %j and nothing else', async (password) => {
+		const record = { user: 'bob', password, id: 1 };
+		const shown = await hide(inside(JSON.stringify(record), times));
+		expect(JSON.parse(outside(shown, times))).toEqual({
+			...record,
+			password: '[REDACTED]',
+		});
+		expect(await hide(shown)).toBe(shown);
+	});
+});
+
 it('routes shipping migration and Walmart+ enrollment to distinct program feeds', async () => {
 	const fetchMock = jest
 		.spyOn(globalThis, 'fetch')

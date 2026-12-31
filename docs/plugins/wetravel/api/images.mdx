@@ -1,0 +1,165 @@
+---
+title: "WeTravel API: Images"
+sidebarTitle: "Images"
+description: "WeTravel API reference for Images: 3 `wetravel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [WeTravel API reference](/plugins/wetravel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getUpload
+
+`images.getUpload`
+
+See how far an image upload is, and get the image when it is completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.images.getUpload({ job_id: 'a1b2c3d4-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | Image upload job id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `image` | `object \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  provider?: string | number | null,
+  handle?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`images.upload`
+
+Upload an image of up to 10 MB, from content or an https address. The image in the reply goes into itineraries and library entries.
+
+**Risk:** `write`
+
+```ts
+await corsair.wetravel.api.images.upload({
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'photo.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | Image file to upload. Allowed types: image/jpeg, image/png, image/gif, image/webp, image/heic, image/heif, image/avif (SVG is not allowed). Maximum size 10 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `image` | `object \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  provider?: string | number | null,
+  handle?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadFromUrl
+
+`images.uploadFromUrl`
+
+Let WeTravel fetch an image from a public address that works for at least an hour. It runs in the background: read images.getUpload until the status is completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.wetravel.api.images.uploadFromUrl({ url: 'https://example.com/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Publicly reachable http(s) URL that Filestack will fetch the image from. The fetch happens in the background, so make sure the URL stays valid and accessible for at least 1 hour after you submit it: a link that expires or requires authentication before then will cause the upload to fail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `image` | `object \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  provider?: string | number | null,
+  handle?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -38,7 +38,7 @@ pnpm add @corsair-dev/wrike
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+A permanent Wrike access token by default. Use `wrike({ authType: 'managed' })` to let people sign in with Wrike through Corsair Hub, or `wrike({ authType: 'oauth_2' })` for your own Wrike app.
 
 ## Webhooks
 

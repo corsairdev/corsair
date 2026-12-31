@@ -1,0 +1,1086 @@
+---
+title: "Evoliz API: Cash Registers"
+sidebarTitle: "Cash Registers"
+description: "Evoliz API reference for Cash Registers: 5 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEntry
+
+`cashRegisters.addEntry`
+
+Add the entry of a day to a cash register. Evoliz has no call to change or delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.evoliz.api.cashRegisters.addEntry({ cashid: 2, date: '2026-03-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cashid` | `string \| number` | Yes | Cash Id |
+| `date` | `string` | Yes | Cash entry date, it must be after or equal to the cash start date |
+| `sales` | `object` | No | Sales related entries |
+| `buys` | `object[]` | No | Buys entries. |
+| `paytypes_deposits` | `object[]` | No | Paytypes deposits |
+| `others` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sales full type">
+
+```text
+{
+  turnover?: {
+    classifications?: {
+      sale_classificationid?: number,
+      vat_rate?: number,
+      total_vat_include?: number
+    }[],
+    payments?: {
+      invoices?: {
+        id: string | number,
+        amount: number
+      }[],
+      advances?: {
+        id: string | number,
+        amount: number
+      }[]
+    }
+  },
+  paytypes?: {
+    id?: string | number,
+    amount?: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="buys full type">
+
+```text
+{
+  supplierid: number,
+  total_vat_include: number,
+  external_document_number?: string,
+  analyticid?: number,
+  items: {
+    classificationid?: number,
+    total_vat_exclude: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="paytypes_deposits full type">
+
+```text
+{
+  id?: string | number,
+  amount?: number,
+  cost?: number,
+  cost_vat?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="others full type">
+
+```text
+{
+  cash_contribution?: {
+    amount?: number,
+    comment?: string
+  },
+  cash_difference?: number,
+  cash_disbursement?: {
+    amount?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryid` | `number \| string \| null` | No | — |
+| `cashid` | `number \| string \| null` | No | — |
+| `userid` | `JsonValue \| null` | No | — |
+| `stampdate` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `sales` | `object \| null` | No | — |
+| `purchases` | `object \| null` | No | — |
+| `paytypes_deposits` | `object \| null` | No | — |
+| `others` | `object \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sales full type">
+
+```text
+{
+  turnover?: {
+    total?: number | string | null,
+    classifications?: {
+      sale_classificationid?: number | string | null,
+      code?: string | number | null,
+      label?: string | number | null,
+      total?: {
+        vat_exclude?: number | string | null,
+        vat?: number | string | null,
+        vat_include?: number | string | null
+      } | null,
+      vat?: number | string | null
+    }[] | null,
+    payments?: {
+      paymentid?: number | string | null,
+      userid?: number | string | null,
+      document?: {
+        invoiceid?: number | string | null,
+        creditid?: number | string | null,
+        advanceid?: number | string | null,
+        document_number?: string | number | null
+      } | null,
+      cashentry?: {
+        entryid?: number | string | null,
+        date?: string | number | null,
+        cash?: {
+          cashid?: number | string | null,
+          label?: string | number | null
+        } | null
+      } | null,
+      paydate?: string | number | null,
+      stampdate?: string | number | null,
+      client?: {
+        clientid?: number | string | null,
+        code?: string | number | null,
+        name?: string | number | null,
+        civility?: string | number | null,
+        contact?: {
+          contactid?: number | string | null,
+          firstname?: string | number | null,
+          lastname?: string | number | null,
+          email?: string | number | null
+        } | null,
+        delivery_address?: {
+          delivery_addressid?: number | string | null,
+          code?: string | number | null,
+          name?: string | number | null
+        } | null
+      } | null,
+      label?: string | number | null,
+      paytype?: {
+        paytypeid?: number | string | null,
+        paytype?: string | number | null
+      } | null,
+      default_currency?: {
+        code?: string | number | null,
+        conversion?: number | string | null,
+        symbol?: string | number | null
+      } | null,
+      document_currency?: {
+        code?: string | number | null,
+        conversion?: number | string | null,
+        symbol?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      currency_amount?: number | string | null,
+      links?: string | number | null,
+      comment?: string | number | null
+    }[] | null
+  } | null,
+  paytypes?: {
+    total?: number | string | null,
+    entries?: {
+      paytype?: {
+        id?: string | number | null,
+        label?: string | number | null
+      } | null,
+      amount?: number | string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchases full type">
+
+```text
+{
+  total?: number | string | null,
+  buys?: {
+    status_dates?: {
+      create?: string | number | null,
+      prepare?: string | number | null,
+      voucher?: string | number | null,
+      inpayment?: string | number | null,
+      paid?: string | number | null,
+      match?: string | number | null
+    } | null,
+    locked?: boolean | number | string | null,
+    lockdate?: string | number | null,
+    document_number?: string | number | null,
+    supplier?: {
+      supplierid?: number | string | null,
+      code?: string | number | null,
+      name?: string | number | null
+    } | null,
+    default_currency?: {
+      code?: string | number | null,
+      conversion?: number | string | null,
+      symbol?: string | number | null
+    } | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      paid?: number | string | null,
+      net_to_pay?: number | string | null
+    } | null,
+    status_code?: number | string | null,
+    status?: string | number | null,
+    documentdate?: string | number | null,
+    duedate?: string | number | null,
+    term?: {
+      paytype?: {
+        paytypeid?: number | string | null,
+        label?: string | number | null
+      } | null,
+      payterm?: {
+        paytermid?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    comment?: string | number | null,
+    label?: string | number | null,
+    external_document_number?: string | number | null,
+    enabled?: boolean | number | string | null,
+    input_mode?: string | number | null,
+    analytic?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null,
+      enabled?: boolean | number | string | null
+    } | null,
+    file?: string | number | null,
+    webdoc?: string | number | null,
+    source?: string | number | null,
+    e_invoicing?: {
+      status?: string | number | null,
+      status_code?: string | number | null
+    } | null,
+    billable?: boolean | number | string | null,
+    client?: {
+      clientid?: number | string | null,
+      code?: string | number | null,
+      name?: string | number | null,
+      civility?: string | number | null,
+      contact?: {
+        contactid?: number | string | null,
+        firstname?: string | number | null,
+        lastname?: string | number | null,
+        email?: string | number | null
+      } | null,
+      delivery_address?: {
+        delivery_addressid?: number | string | null,
+        code?: string | number | null,
+        name?: string | number | null
+      } | null
+    } | null,
+    startdate?: string | number | null,
+    enddate?: string | number | null,
+    cashentry?: {
+      entryid?: number | string | null,
+      date?: string | number | null,
+      cash?: {
+        cashid?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    items?: {
+      itemid?: number | string | null,
+      total?: {
+        vat_exclude?: number | string | null,
+        vat?: number | string | null
+      } | null,
+      purchase_classification?: {
+        id?: string | number | null,
+        code?: string | number | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    buyid?: number | string | null,
+    userid?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paytypes_deposits full type">
+
+```text
+{
+  total?: number | string | null,
+  entries?: {
+    paytype?: {
+      id?: string | number | null,
+      label?: string | number | null
+    } | null,
+    amount?: number | string | null,
+    with_fees?: boolean | number | string | null,
+    cost?: {
+      amount?: number | string | null,
+      vat?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="others full type">
+
+```text
+{
+  cash_contribution?: {
+    amount?: number | string | null,
+    comment?: string | number | null
+  } | null,
+  cash_difference?: number | string | null,
+  cash_disbursement?: {
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`cashRegisters.get`
+
+Get one cash register.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.cashRegisters.get({ cashid: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cashid` | `string \| number` | Yes | Cash Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cashid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `stampdate` | `string \| number \| null` | No | — |
+| `startdate` | `string \| number \| null` | No | — |
+| `accounting_code` | `string \| number \| null` | No | — |
+| `journal_code` | `string \| number \| null` | No | — |
+| `paytypes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paytypes full type">
+
+```text
+{
+  paytypeid?: number | string | null,
+  label?: string | number | null,
+  automatic?: boolean | number | string | null,
+  initial_balance?: number | string | null,
+  with_fees?: boolean | number | string | null,
+  accounting_code?: string | number | null,
+  balance?: number | string | null,
+  enabled?: boolean | number | string | null,
+  cash_paytype?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEntry
+
+`cashRegisters.getEntry`
+
+Get one entry of a cash register.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.cashRegisters.getEntry({ cashid: 2, entryid: 21 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cashid` | `string \| number` | Yes | Cash Id |
+| `entryid` | `string \| number` | Yes | Cash entry Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryid` | `number \| string \| null` | No | — |
+| `cashid` | `number \| string \| null` | No | — |
+| `userid` | `JsonValue \| null` | No | — |
+| `stampdate` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `sales` | `object \| null` | No | — |
+| `purchases` | `object \| null` | No | — |
+| `paytypes_deposits` | `object \| null` | No | — |
+| `others` | `object \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sales full type">
+
+```text
+{
+  turnover?: {
+    total?: number | string | null,
+    classifications?: {
+      sale_classificationid?: number | string | null,
+      code?: string | number | null,
+      label?: string | number | null,
+      total?: {
+        vat_exclude?: number | string | null,
+        vat?: number | string | null,
+        vat_include?: number | string | null
+      } | null,
+      vat?: number | string | null
+    }[] | null,
+    payments?: {
+      paymentid?: number | string | null,
+      userid?: number | string | null,
+      document?: {
+        invoiceid?: number | string | null,
+        creditid?: number | string | null,
+        advanceid?: number | string | null,
+        document_number?: string | number | null
+      } | null,
+      cashentry?: {
+        entryid?: number | string | null,
+        date?: string | number | null,
+        cash?: {
+          cashid?: number | string | null,
+          label?: string | number | null
+        } | null
+      } | null,
+      paydate?: string | number | null,
+      stampdate?: string | number | null,
+      client?: {
+        clientid?: number | string | null,
+        code?: string | number | null,
+        name?: string | number | null,
+        civility?: string | number | null,
+        contact?: {
+          contactid?: number | string | null,
+          firstname?: string | number | null,
+          lastname?: string | number | null,
+          email?: string | number | null
+        } | null,
+        delivery_address?: {
+          delivery_addressid?: number | string | null,
+          code?: string | number | null,
+          name?: string | number | null
+        } | null
+      } | null,
+      label?: string | number | null,
+      paytype?: {
+        paytypeid?: number | string | null,
+        paytype?: string | number | null
+      } | null,
+      default_currency?: {
+        code?: string | number | null,
+        conversion?: number | string | null,
+        symbol?: string | number | null
+      } | null,
+      document_currency?: {
+        code?: string | number | null,
+        conversion?: number | string | null,
+        symbol?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      currency_amount?: number | string | null,
+      links?: string | number | null,
+      comment?: string | number | null
+    }[] | null
+  } | null,
+  paytypes?: {
+    total?: number | string | null,
+    entries?: {
+      paytype?: {
+        id?: string | number | null,
+        label?: string | number | null
+      } | null,
+      amount?: number | string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchases full type">
+
+```text
+{
+  total?: number | string | null,
+  buys?: {
+    status_dates?: {
+      create?: string | number | null,
+      prepare?: string | number | null,
+      voucher?: string | number | null,
+      inpayment?: string | number | null,
+      paid?: string | number | null,
+      match?: string | number | null
+    } | null,
+    locked?: boolean | number | string | null,
+    lockdate?: string | number | null,
+    document_number?: string | number | null,
+    supplier?: {
+      supplierid?: number | string | null,
+      code?: string | number | null,
+      name?: string | number | null
+    } | null,
+    default_currency?: {
+      code?: string | number | null,
+      conversion?: number | string | null,
+      symbol?: string | number | null
+    } | null,
+    total?: {
+      vat_exclude?: number | string | null,
+      vat?: number | string | null,
+      vat_include?: number | string | null,
+      paid?: number | string | null,
+      net_to_pay?: number | string | null
+    } | null,
+    status_code?: number | string | null,
+    status?: string | number | null,
+    documentdate?: string | number | null,
+    duedate?: string | number | null,
+    term?: {
+      paytype?: {
+        paytypeid?: number | string | null,
+        label?: string | number | null
+      } | null,
+      payterm?: {
+        paytermid?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    comment?: string | number | null,
+    label?: string | number | null,
+    external_document_number?: string | number | null,
+    enabled?: boolean | number | string | null,
+    input_mode?: string | number | null,
+    analytic?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      label?: string | number | null,
+      enabled?: boolean | number | string | null
+    } | null,
+    file?: string | number | null,
+    webdoc?: string | number | null,
+    source?: string | number | null,
+    e_invoicing?: {
+      status?: string | number | null,
+      status_code?: string | number | null
+    } | null,
+    billable?: boolean | number | string | null,
+    client?: {
+      clientid?: number | string | null,
+      code?: string | number | null,
+      name?: string | number | null,
+      civility?: string | number | null,
+      contact?: {
+        contactid?: number | string | null,
+        firstname?: string | number | null,
+        lastname?: string | number | null,
+        email?: string | number | null
+      } | null,
+      delivery_address?: {
+        delivery_addressid?: number | string | null,
+        code?: string | number | null,
+        name?: string | number | null
+      } | null
+    } | null,
+    startdate?: string | number | null,
+    enddate?: string | number | null,
+    cashentry?: {
+      entryid?: number | string | null,
+      date?: string | number | null,
+      cash?: {
+        cashid?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    items?: {
+      itemid?: number | string | null,
+      total?: {
+        vat_exclude?: number | string | null,
+        vat?: number | string | null
+      } | null,
+      purchase_classification?: {
+        id?: string | number | null,
+        code?: string | number | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    buyid?: number | string | null,
+    userid?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paytypes_deposits full type">
+
+```text
+{
+  total?: number | string | null,
+  entries?: {
+    paytype?: {
+      id?: string | number | null,
+      label?: string | number | null
+    } | null,
+    amount?: number | string | null,
+    with_fees?: boolean | number | string | null,
+    cost?: {
+      amount?: number | string | null,
+      vat?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="others full type">
+
+```text
+{
+  cash_contribution?: {
+    amount?: number | string | null,
+    comment?: string | number | null
+  } | null,
+  cash_difference?: number | string | null,
+  cash_disbursement?: {
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cashRegisters.list`
+
+List cash registers.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.cashRegisters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  cashid?: number | string | null,
+  userid?: number | string | null,
+  label?: string | number | null,
+  stampdate?: string | number | null,
+  startdate?: string | number | null,
+  accounting_code?: string | number | null,
+  journal_code?: string | number | null,
+  paytypes?: {
+    paytypeid?: number | string | null,
+    label?: string | number | null,
+    automatic?: boolean | number | string | null,
+    initial_balance?: number | string | null,
+    with_fees?: boolean | number | string | null,
+    accounting_code?: string | number | null,
+    balance?: number | string | null,
+    enabled?: boolean | number | string | null,
+    cash_paytype?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntries
+
+`cashRegisters.listEntries`
+
+List the entries of a cash register. Without period you only get the default period of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.cashRegisters.listEntries({ cashid: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cashid` | `string \| number` | Yes | Cash Id |
+| `per_page` | `number` | No | Pagination parameter. If not specified the default value will be 15. |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod` | No | Which dates to look at. Left out, Evoliz takes the default period of the account. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entryid?: number | string | null,
+  cashid?: number | string | null,
+  userid?: JsonValue | null,
+  stampdate?: string | number | null,
+  date?: string | number | null,
+  sales?: {
+    turnover?: {
+      total?: number | string | null,
+      classifications?: {
+        sale_classificationid?: number | string | null,
+        code?: string | number | null,
+        label?: string | number | null,
+        total?: {
+          vat_exclude?: number | string | null,
+          vat?: number | string | null,
+          vat_include?: number | string | null
+        } | null,
+        vat?: number | string | null
+      }[] | null,
+      payments?: {
+        paymentid?: number | string | null,
+        userid?: number | string | null,
+        document?: {
+          invoiceid?: number | string | null,
+          creditid?: number | string | null,
+          advanceid?: number | string | null,
+          document_number?: string | number | null
+        } | null,
+        cashentry?: {
+          entryid?: number | string | null,
+          date?: string | number | null,
+          cash?: {
+            cashid?: number | string | null,
+            label?: string | number | null
+          } | null
+        } | null,
+        paydate?: string | number | null,
+        stampdate?: string | number | null,
+        client?: {
+          clientid?: number | string | null,
+          code?: string | number | null,
+          name?: string | number | null,
+          civility?: string | number | null,
+          contact?: {
+            contactid?: number | string | null,
+            firstname?: string | number | null,
+            lastname?: string | number | null,
+            email?: string | number | null
+          } | null,
+          delivery_address?: {
+            delivery_addressid?: number | string | null,
+            code?: string | number | null,
+            name?: string | number | null
+          } | null
+        } | null,
+        label?: string | number | null,
+        paytype?: {
+          paytypeid?: number | string | null,
+          paytype?: string | number | null
+        } | null,
+        default_currency?: {
+          code?: string | number | null,
+          conversion?: number | string | null,
+          symbol?: string | number | null
+        } | null,
+        document_currency?: {
+          code?: string | number | null,
+          conversion?: number | string | null,
+          symbol?: string | number | null
+        } | null,
+        amount?: number | string | null,
+        currency_amount?: number | string | null,
+        links?: string | number | null,
+        comment?: string | number | null
+      }[] | null
+    } | null,
+    paytypes?: {
+      total?: number | string | null,
+      entries?: {
+        paytype?: {
+          id?: string | number | null,
+          label?: string | number | null
+        } | null,
+        amount?: number | string | null
+      }[] | null
+    } | null
+  } | null,
+  purchases?: {
+    total?: number | string | null,
+    buys?: {
+      status_dates?: {
+        create?: string | number | null,
+        prepare?: string | number | null,
+        voucher?: string | number | null,
+        inpayment?: string | number | null,
+        paid?: string | number | null,
+        match?: string | number | null
+      } | null,
+      locked?: boolean | number | string | null,
+      lockdate?: string | number | null,
+      document_number?: string | number | null,
+      supplier?: {
+        supplierid?: number | string | null,
+        code?: string | number | null,
+        name?: string | number | null
+      } | null,
+      default_currency?: {
+        code?: string | number | null,
+        conversion?: number | string | null,
+        symbol?: string | number | null
+      } | null,
+      total?: {
+        vat_exclude?: number | string | null,
+        vat?: number | string | null,
+        vat_include?: number | string | null,
+        paid?: number | string | null,
+        net_to_pay?: number | string | null
+      } | null,
+      status_code?: number | string | null,
+      status?: string | number | null,
+      documentdate?: string | number | null,
+      duedate?: string | number | null,
+      term?: {
+        paytype?: {
+          paytypeid?: number | string | null,
+          label?: string | number | null
+        } | null,
+        payterm?: {
+          paytermid?: number | string | null,
+          label?: string | number | null
+        } | null
+      } | null,
+      comment?: string | number | null,
+      label?: string | number | null,
+      external_document_number?: string | number | null,
+      enabled?: boolean | number | string | null,
+      input_mode?: string | number | null,
+      analytic?: {
+        id?: string | number | null,
+        code?: string | number | null,
+        label?: string | number | null,
+        enabled?: boolean | number | string | null
+      } | null,
+      file?: string | number | null,
+      webdoc?: string | number | null,
+      source?: string | number | null,
+      e_invoicing?: {
+        status?: string | number | null,
+        status_code?: string | number | null
+      } | null,
+      billable?: boolean | number | string | null,
+      client?: {
+        clientid?: number | string | null,
+        code?: string | number | null,
+        name?: string | number | null,
+        civility?: string | number | null,
+        contact?: {
+          contactid?: number | string | null,
+          firstname?: string | number | null,
+          lastname?: string | number | null,
+          email?: string | number | null
+        } | null,
+        delivery_address?: {
+          delivery_addressid?: number | string | null,
+          code?: string | number | null,
+          name?: string | number | null
+        } | null
+      } | null,
+      startdate?: string | number | null,
+      enddate?: string | number | null,
+      cashentry?: {
+        entryid?: number | string | null,
+        date?: string | number | null,
+        cash?: {
+          cashid?: number | string | null,
+          label?: string | number | null
+        } | null
+      } | null,
+      items?: {
+        itemid?: number | string | null,
+        total?: {
+          vat_exclude?: number | string | null,
+          vat?: number | string | null
+        } | null,
+        purchase_classification?: {
+          id?: string | number | null,
+          code?: string | number | null,
+          label?: string | number | null
+        } | null
+      } | null,
+      buyid?: number | string | null,
+      userid?: number | string | null
+    }[] | null
+  } | null,
+  paytypes_deposits?: {
+    total?: number | string | null,
+    entries?: {
+      paytype?: {
+        id?: string | number | null,
+        label?: string | number | null
+      } | null,
+      amount?: number | string | null,
+      with_fees?: boolean | number | string | null,
+      cost?: {
+        amount?: number | string | null,
+        vat?: number | string | null
+      } | null
+    }[] | null
+  } | null,
+  others?: {
+    cash_contribution?: {
+      amount?: number | string | null,
+      comment?: string | number | null
+    } | null,
+    cash_difference?: number | string | null,
+    cash_disbursement?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  file?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

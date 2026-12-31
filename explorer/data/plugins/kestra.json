@@ -1,0 +1,4688 @@
+{
+  "id": "kestra",
+  "displayName": "Kestra",
+  "description": "Start and follow flows in your Kestra, read their logs, outputs and metrics, decide approvals, and manage flows, triggers, backfills, namespace files and key-value pairs.",
+  "npmPackageName": "@corsair-dev/kestra",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 82,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "base_url",
+        "tenant",
+        "username"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://kestra.example.org"
+      },
+      "tenant": {
+        "optional": true,
+        "label": "Tenant, main when left empty",
+        "placeholder": "main"
+      },
+      "username": {
+        "optional": true,
+        "label": "User name, empty with an API token",
+        "placeholder": "kim@example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Password, or API token",
+        "placeholder": "The password you sign in with"
+      }
+    },
+    "check": {
+      "op": "flows.search",
+      "args": {
+        "size": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "kestra.api.concurrencyLimits.get",
+      "shortPath": "concurrencyLimits.get",
+      "description": "Tells how many executions of a flow with such a limit run now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tenantId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "running",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.concurrencyLimits.list",
+      "shortPath": "concurrencyLimits.list",
+      "description": "Lists the flows with a limit on how many executions run at once, with how many run and wait now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ tenantId?: string | number | null, namespace?: string | number | null, flowId?: string | number | null, running?: number | string | null, queued?: number | string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.cancelApproval",
+      "shortPath": "executions.cancelApproval",
+      "description": "Withdraws an approval request without a decision.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "task_run_id",
+            "optional": false,
+            "type": "string",
+            "description": "Task run of the approval: the paused one in taskRunList of executions.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.changeStatus",
+      "shortPath": "executions.changeStatus",
+      "description": "Gives an execution that ended another end status. No task runs, but flows that wait for this one can start.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "SUCCESS | WARNING | FAILED | CANCELLED | SKIPPED",
+            "description": "The new end status"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.changeTaskStatus",
+      "shortPath": "executions.changeTaskStatus",
+      "description": "Gives a task of an execution that ended another status, and runs the tasks after it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "task_run_id",
+            "optional": false,
+            "type": "string",
+            "description": "Task run: the id of the task in taskRunList of executions.get"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "SUCCESS | WARNING | FAILED",
+            "description": "The new status of the task"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, startDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.checkInputs",
+      "shortPath": "executions.checkInputs",
+      "description": "Checks inputs against a flow without starting it, and lists the inputs it takes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number",
+            "description": "Revision of the flow. Left out, the newest"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | JsonValue[] | Record<string, JsonValue>>",
+            "description": "Values by name. Left out, only the list of inputs with their defaults"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "checks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "unknown_inputs",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.delete",
+      "shortPath": "executions.delete",
+      "description": "Deletes an execution that ended, with its logs, metrics and files.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.forceRun",
+      "shortPath": "executions.forceRun",
+      "description": "Runs an execution now that is scheduled, queued or paused, past limits on how many may run at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scheduleDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, startDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.get",
+      "shortPath": "executions.get",
+      "description": "Gives one execution with the status of each task.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.getAverageDuration",
+      "shortPath": "executions.getAverageDuration",
+      "description": "Tells how long the recent executions of a flow took on average, in milliseconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avgDurationMs",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.interruptTask",
+      "shortPath": "executions.interruptTask",
+      "description": "Stops one running task and ends it as failed or cancelled. The execution goes on from there as the flow says.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "task_run_id",
+            "optional": false,
+            "type": "string",
+            "description": "The task run that runs now, from executions.get"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "FAILED | CANCELLED",
+            "description": "How the task ends"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.kill",
+      "shortPath": "executions.kill",
+      "description": "Stops an execution for good, in the middle of its tasks. What the tasks did already stays.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "include_subflows",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the executions it started are stopped too. Left out, true"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.listLatest",
+      "shortPath": "executions.listLatest",
+      "description": "Gives the last execution of each named flow. A flow that never ran is left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flows",
+            "optional": false,
+            "type": "{ namespace: string, flow_id: string }[]",
+            "description": "The flows"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, flowId?: string | number | null, namespace?: string | number | null, startDate?: string | number | null, status?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "kestra.api.executions.pause",
+      "shortPath": "executions.pause",
+      "description": "Pauses a running execution. The task that runs now still ends.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.replay",
+      "shortPath": "executions.replay",
+      "description": "Starts a new execution from an old one, from the first task or from a chosen one. The old one stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "task_run_id",
+            "optional": true,
+            "type": "string",
+            "description": "Start from this task run, from executions.get. Tasks before it keep their result. Left out, from the first task"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number",
+            "description": "Revision of the flow to run. Left out, the one of the old execution"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | JsonValue[] | Record<string, JsonValue>>",
+            "description": "New values by name. When this is given, every input that is left out takes the default of the flow and not its old value"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ input: string, file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } }[]",
+            "description": "Files for inputs of type FILE, up to 25 MB each and 50 MB together"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, startDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.reschedule",
+      "shortPath": "executions.reschedule",
+      "description": "Moves an execution that waits for its start date to another date.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "schedule_date",
+            "optional": false,
+            "type": "string",
+            "description": "The new start, in the future"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scheduleDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, startDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.restart",
+      "shortPath": "executions.restart",
+      "description": "Runs a failed execution again from the task that failed, as the same execution.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, startDate?: string | number | null } | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, startDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.resume",
+      "shortPath": "executions.resume",
+      "description": "Lets a paused execution go on, with the inputs its pause asks for. An approval is decided with executions.review.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | JsonValue[] | Record<string, JsonValue>>",
+            "description": "Values by name for what the pause asks"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, startDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.review",
+      "shortPath": "executions.review",
+      "description": "Approves or denies an approval task in the name of this user. After an approval the execution goes on right away.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "task_run_id",
+            "optional": false,
+            "type": "string",
+            "description": "Task run of the approval: the paused one in taskRunList of executions.get"
+          },
+          {
+            "key": "decision",
+            "optional": false,
+            "type": "approve | deny",
+            "description": "The decision"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Comment that is kept with the decision"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | JsonValue[] | Record<string, JsonValue>>",
+            "description": "Values by name for what the approval asks"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, startDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, startDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.search",
+      "shortPath": "executions.search",
+      "description": "Lists executions, newest first, with their status and inputs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Only this namespace"
+          },
+          {
+            "key": "include_children",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also looks in the namespaces below it"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this flow"
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "(CREATED | SUBMITTED | RUNNING | PAUSING | PAUSED | QUEUED | RESTARTED | RETRYING | KILLING | BREAKPOINT | SUCCESS | WARNING | FAILED | KILLED | CANCELLED | SKIPPED | RETRIED | RESUBMITTED)[]",
+            "description": "Only executions in one of these states"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key: string, value: string }[]",
+            "description": "Only executions with all of these labels"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the id, namespace or flow"
+          },
+          {
+            "key": "started_after",
+            "optional": true,
+            "type": "string",
+            "description": "Only executions that started at this time or later"
+          },
+          {
+            "key": "started_before",
+            "optional": true,
+            "type": "string",
+            "description": "Only executions that started before this time"
+          },
+          {
+            "key": "parent_execution_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only executions that this one started"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "newest | oldest",
+            "description": "Left out, newest"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: string | number | null, namespace?: string | number | null, flowId?: string | number | null, flowRevision?: number | string | null, lastTaskRun?: { taskId?: string | number | null, attempts?: number | string | null } | null, labels?: { key?: string | number | null, value?: JsonValue | null }[] | null, originalId?: string | number | null, state?: { current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null, inputs?: JsonValue | null, parentId?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.start",
+      "shortPath": "executions.start",
+      "description": "Starts a flow: all its tasks run with these inputs. Names of inputs are checked first. Follow it with executions.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | JsonValue[] | Record<string, JsonValue>>",
+            "description": "Values by name. Inputs that are left out take their default"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ input: string, file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } }[]",
+            "description": "Files for inputs of type FILE, up to 25 MB each and 50 MB together"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key: string, value: string }[]",
+            "description": "Labels for this execution"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number",
+            "description": "Revision of the flow to run. Left out, the newest"
+          },
+          {
+            "key": "schedule_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start it at this time instead of now"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, startDate?: string | number | null, duration?: string | number | null, endDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, startDate?: string | number | null, duration?: string | number | null, endDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.unqueue",
+      "shortPath": "executions.unqueue",
+      "description": "Takes an execution out of the queue and runs it, past the limit on how many may run at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, startDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.executions.updateLabels",
+      "shortPath": "executions.updateLabels",
+      "description": "Adds, changes or takes off labels of an execution that ended. Other labels stay as they were a moment before: a change someone else makes at the same time can be lost.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "set",
+            "optional": true,
+            "type": "{ key: string, value: string }[]",
+            "description": "Labels to add, or to give another value"
+          },
+          {
+            "key": "remove",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names of labels to take off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowRevision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "originalId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "{ current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "taskRunList",
+            "optional": true,
+            "type": "{ id?: string | number | null, taskId?: string | number | null, state?: { current?: string | number | null, duration?: string | number | null, startDate?: string | number | null, endDate?: string | number | null } | null, attempts?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.expressions.listFilters",
+      "shortPath": "expressions.listFilters",
+      "description": "Lists the filters that expressions in a flow can use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number)[]"
+      }
+    },
+    {
+      "path": "kestra.api.expressions.listFunctions",
+      "shortPath": "expressions.listFunctions",
+      "description": "Lists the functions that expressions in a flow can call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | number | null, arguments?: { name?: string | number | null, defaultValue?: string | number | null }[] | null, deprecated?: boolean | number | string | null }[]"
+      }
+    },
+    {
+      "path": "kestra.api.files.createFolder",
+      "shortPath": "files.createFolder",
+      "description": "Creates a folder in the files of a namespace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Folder to make, starting with /"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Deletes one file with its revisions. Folders that are empty after it go too.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "File, starting with /"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.files.deleteFolder",
+      "shortPath": "files.deleteFolder",
+      "description": "Deletes a folder with everything in it. Folders above it that are empty after it go too.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Folder, starting with /"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.files.getInfo",
+      "shortPath": "files.getInfo",
+      "description": "Gives the size and times of a file or folder of a namespace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "File or folder, starting with /"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastModifiedTime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "creationTime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.files.listFolder",
+      "shortPath": "files.listFolder",
+      "description": "Lists what is in a folder of the files of a namespace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "/ | string",
+            "description": "Folder, starting with /. Left out, the top one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ type?: string | number | null, size?: number | string | null, fileName?: string | number | null, lastModifiedTime?: number | string | null, creationTime?: number | string | null, metadata?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "kestra.api.files.listRevisions",
+      "shortPath": "files.listRevisions",
+      "description": "Lists the saved revisions of a file. files.read gives one of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "File, starting with /"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ revision?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "kestra.api.files.move",
+      "shortPath": "files.move",
+      "description": "Moves or renames a file or folder. A path with #, ? or % is refused. Flows that use the old path no longer find it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "File or folder to move"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "Its new path. Nothing may be there yet"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.files.read",
+      "shortPath": "files.read",
+      "description": "Reads a file of a namespace. It comes as it is, with any password in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "File, starting with /"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number",
+            "description": "Revision, from files.listRevisions. Left out, the newest"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.files.search",
+      "shortPath": "files.search",
+      "description": "Finds files of a namespace by text in their path. / gives all of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Text in the path"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number)[]"
+      }
+    },
+    {
+      "path": "kestra.api.files.write",
+      "shortPath": "files.write",
+      "description": "Writes a file of a namespace, with folders that are missing. Replaces what is in it, as a new revision, and flows use it from their next execution on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "File, starting with /"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The text to put in the file"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 25 MB, in place of text. An archive is stored as it is"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.create",
+      "shortPath": "flows.create",
+      "description": "Creates a flow from its source in YAML. Its triggers start to work right away, and the server may install plugins that the flow names. An expression in the source can show what this plugin hides: a log task with {{ vars.password }} writes that value to the log. So read the new source before you approve it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "The whole flow in YAML, with id and namespace. Check it with flows.validate first"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "boolean",
+            "description": "true saves a draft, which may have mistakes. Triggers keep to the last revision that is no draft. Left out, false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "triggers",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, cron?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.delete",
+      "shortPath": "flows.delete",
+      "description": "Deletes a flow and stops its triggers. Its executions stay, and executions that run now go on. To bring it back later, save its source in Kestra first: this plugin shows passwords in it as marks only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.deleteRevisions",
+      "shortPath": "flows.deleteRevisions",
+      "description": "Deletes old revisions of a flow. The newest one is refused, because that would delete the flow.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "revisions",
+            "optional": false,
+            "type": "number[]",
+            "description": "The old revisions, from flows.listRevisions"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.get",
+      "shortPath": "flows.get",
+      "description": "Gives a flow with its source in YAML. Webhook keys, passwords, tokens and the like in it are shown as __hidden_1_1__, which flows.update puts back. Secrets are found by their names and forms, so one that stands bare in a script can still be shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number",
+            "description": "Revision to show, also of a deleted flow. Left out, the newest"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "triggers",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, cron?: string | number | null }[] | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.listDependencies",
+      "shortPath": "flows.listDependencies",
+      "description": "Shows which flows a flow starts or waits for, and which ones depend on it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "only_downstream",
+            "optional": true,
+            "type": "boolean",
+            "description": "true leaves out the flows that this one depends on"
+          },
+          {
+            "key": "all_levels",
+            "optional": true,
+            "type": "boolean",
+            "description": "true follows the dependencies of dependencies as well"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ uid?: string | number | null, namespace?: string | number | null, id?: string | number | null }[] | null"
+          },
+          {
+            "key": "edges",
+            "optional": true,
+            "type": "{ source?: string | number | null, target?: string | number | null, relation?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.listDeprecated",
+      "shortPath": "flows.listDeprecated",
+      "description": "Lists flows that use plugins or properties that will go away.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue[]"
+      }
+    },
+    {
+      "path": "kestra.api.flows.listNamespaceDependencies",
+      "shortPath": "flows.listNamespaceDependencies",
+      "description": "Shows how the flows of a namespace depend on each other.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ uid?: string | number | null, namespace?: string | number | null, id?: string | number | null }[] | null"
+          },
+          {
+            "key": "edges",
+            "optional": true,
+            "type": "{ source?: string | number | null, target?: string | number | null, relation?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.listRevisions",
+      "shortPath": "flows.listRevisions",
+      "description": "Lists the saved revisions of a flow. flows.get shows one of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ revision?: number | string | null, updated?: string | number | null, description?: string | number | null, disabled?: boolean | number | string | null, deleted?: boolean | number | string | null, draft?: boolean | number | string | null }[]"
+      }
+    },
+    {
+      "path": "kestra.api.flows.restoreRevision",
+      "shortPath": "flows.restoreRevision",
+      "description": "Saves the source of an older revision again as the newest one. Triggers use it right away, unless it is saved as a draft. For a flow that is off, a revision in which it was on is refused, unless it is saved as a draft. A flow that someone else switches off in the same moment is on again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "revision",
+            "optional": false,
+            "type": "number",
+            "description": "The old revision, from flows.listRevisions"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "boolean",
+            "description": "Needed when the newest revision is a draft: false publishes this one, and its triggers start. true saves a draft, and triggers keep to the last revision that is none. Left out otherwise, as the old revision was"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "triggers",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, cron?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.search",
+      "shortPath": "flows.search",
+      "description": "Lists flows with their labels, inputs, tasks and triggers. Variables and the source are in flows.get.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Only this namespace"
+          },
+          {
+            "key": "include_children",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also looks in the namespaces below it"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the id or namespace"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key: string, value: string }[]",
+            "description": "Only flows with all of these labels"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: string | number | null, namespace?: string | number | null, revision?: number | string | null, updated?: string | number | null, description?: string | number | null, disabled?: boolean | number | string | null, deleted?: boolean | number | string | null, draft?: boolean | number | string | null, labels?: { key?: string | number | null, value?: JsonValue | null }[] | null, concurrency?: { limit?: number | string | null, behavior?: string | number | null } | null, inputs?: JsonValue | null, outputs?: JsonValue | null, tasks?: { id?: string | number | null, type?: string | number | null }[] | null, triggers?: { id?: string | number | null, type?: string | number | null, cron?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.searchSource",
+      "shortPath": "flows.searchSource",
+      "description": "Finds text in the source of flows and gives the lines. Text inside a hidden password or key is not found, and a flow whose source flows.get leaves out is not either. Kestra looks through 1,000 flows at most, so on a large server give a namespace: nothing found is no proof there.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Text to find, on one line"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Only this namespace and those below it"
+          },
+          {
+            "key": "case_sensitive",
+            "optional": true,
+            "type": "boolean",
+            "description": "true tells capitals and small letters apart"
+          },
+          {
+            "key": "whole_word",
+            "optional": true,
+            "type": "boolean",
+            "description": "true finds whole words only"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "ALL | TASKS | TRIGGERS | INPUTS",
+            "description": "Part of the flow to look in. Left out, all of it"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Flows on one page, up to 25. Left out, 10"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.setEnabled",
+      "shortPath": "flows.setEnabled",
+      "description": "Switches a flow on or off, as a new revision. A flow that is off cannot be started, and its triggers do nothing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true switches it on, false off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.update",
+      "shortPath": "flows.update",
+      "description": "Saves a new revision of a flow from its whole source. It is refused when revision is not the newest one, looked up just before saving. What is left out of the source is gone from the flow. Triggers use it right away, unless it is saved as a draft. A flow that is off stays off: a source without disabled: true is refused then, unless it is saved as a draft. Kestra has no check for changes in the same moment: a revision someone else saves right then is replaced, and a flow they switch off right then is on again. An expression in the source can show what this plugin hides: a log task with {{ vars.password }} writes that value to the log. So read the new source before you approve it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "revision",
+            "optional": false,
+            "type": "number",
+            "description": "The revision this change starts from, from flows.get. When there is a newer one by now, nothing is changed"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "The whole flow in YAML, with the same id and namespace"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "boolean",
+            "description": "Needed when the newest revision is a draft: false publishes this one, and its triggers start. true saves a draft, and triggers keep to the last revision that is none. Left out otherwise, false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "triggers",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, cron?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.flows.validate",
+      "shortPath": "flows.validate",
+      "description": "Checks the source of flows without saving it. Several flows are split by a line with ---.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "The YAML to check"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ index?: number | string | null, outdated?: boolean | number | string | null, infos?: JsonValue[] | null, errors?: { detail?: string | number | null, pointer?: string | number | null, path?: string | number | null }[] | null, valid?: boolean | number | string | null }[]"
+      }
+    },
+    {
+      "path": "kestra.api.keyValues.delete",
+      "shortPath": "keyValues.delete",
+      "description": "Deletes a key and its value.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Key, from keyValues.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.keyValues.get",
+      "shortPath": "keyValues.get",
+      "description": "Gives the value of one key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Key, from keyValues.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.keyValues.list",
+      "shortPath": "keyValues.list",
+      "description": "Lists the keys of the key-value store, without their values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Only this namespace"
+          },
+          {
+            "key": "include_children",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also looks in the namespaces below it"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the key"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ namespace?: string | number | null, key?: string | number | null, revision?: number | string | null, creationDate?: string | number | null, updateDate?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.keyValues.listInherited",
+      "shortPath": "keyValues.listInherited",
+      "description": "Lists the keys a namespace gets from the namespaces above it, without their values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ namespace?: string | number | null, key?: string | number | null, revision?: number | string | null, description?: string | number | null, creationDate?: string | number | null, updateDate?: string | number | null, expirationDate?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "kestra.api.keyValues.set",
+      "shortPath": "keyValues.set",
+      "description": "Saves a value under a key, for flows to read. A value that is there is replaced, with its description and end date.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Key"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string | number | boolean | JsonValue[] | Record<string, JsonValue>",
+            "description": "Text, number, true or false, or a list or object. Text stays text, also when it looks like a date or number"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for. Left out, a description that was there is gone"
+          },
+          {
+            "key": "expires_in",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds until it goes away. Left out, it stays, also when the old value had an end"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.logs.deleteForExecution",
+      "shortPath": "logs.deleteForExecution",
+      "description": "Deletes the logs of an execution, or of one of its tasks.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "task_run_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only the logs of this task run. Left out, all logs of the execution"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.logs.deleteForFlow",
+      "shortPath": "logs.deleteForFlow",
+      "description": "Deletes the logs of every execution of a flow, or only those of one trigger.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "trigger_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only the logs of this trigger. Left out, all logs of the flow"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.logs.listForExecution",
+      "shortPath": "logs.listForExecution",
+      "description": "Gives the logs of one execution, oldest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this task, by its id in the flow"
+          },
+          {
+            "key": "task_run_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this task run, from executions.get"
+          },
+          {
+            "key": "min_level",
+            "optional": true,
+            "type": "ERROR | WARN | INFO | DEBUG | TRACE",
+            "description": "This level and above"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the message"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Lines per page, up to 1000. Left out, 200"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ namespace?: string | number | null, flowId?: string | number | null, taskId?: string | number | null, executionId?: string | number | null, taskRunId?: string | number | null, attemptNumber?: number | string | null, timestamp?: string | number | null, level?: string | number | null, message?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "kestra.api.logs.search",
+      "shortPath": "logs.search",
+      "description": "Searches the logs of all executions, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Only this namespace"
+          },
+          {
+            "key": "include_children",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also looks in the namespaces below it"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this flow"
+          },
+          {
+            "key": "min_level",
+            "optional": true,
+            "type": "ERROR | WARN | INFO | DEBUG | TRACE",
+            "description": "This level and above"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the message"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Only logs from this time on"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Only logs before this time"
+          },
+          {
+            "key": "trigger_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only logs of this trigger"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "newest | oldest",
+            "description": "Left out, newest"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ namespace?: string | number | null, flowId?: string | number | null, taskId?: string | number | null, executionId?: string | number | null, taskRunId?: string | number | null, attemptNumber?: number | string | null, timestamp?: string | number | null, level?: string | number | null, message?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.metrics.aggregate",
+      "shortPath": "metrics.aggregate",
+      "description": "Adds up a metric of a flow over time, per hour, day or longer, depending on the length of the time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "metric",
+            "optional": false,
+            "type": "string",
+            "description": "Metric, from metrics.listNames"
+          },
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this task, by its id in the flow"
+          },
+          {
+            "key": "aggregation",
+            "optional": true,
+            "type": "sum | avg | min | max",
+            "description": "How values are put together. Left out, sum"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "From this time. Left out, 30 days ago"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Up to this time. Left out, now"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "aggregations",
+            "optional": true,
+            "type": "{ value?: JsonValue | null, date?: string | number | null, name?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.metrics.listForExecution",
+      "shortPath": "metrics.listForExecution",
+      "description": "Lists the metrics that the tasks of an execution reported.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this task, by its id in the flow"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ namespace?: string | number | null, flowId?: string | number | null, taskId?: string | number | null, executionId?: string | number | null, taskRunId?: string | number | null, type?: string | number | null, name?: string | number | null, value?: JsonValue | null, timestamp?: string | number | null, tags?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.metrics.listNames",
+      "shortPath": "metrics.listNames",
+      "description": "Lists the names of the metrics a flow reports.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number)[]"
+      }
+    },
+    {
+      "path": "kestra.api.namespaces.search",
+      "shortPath": "namespaces.search",
+      "description": "Lists the namespaces.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the name"
+          },
+          {
+            "key": "only_with_flows",
+            "optional": true,
+            "type": "boolean",
+            "description": "true leaves out namespaces that have no flows"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.outputs.downloadFile",
+      "shortPath": "outputs.downloadFile",
+      "description": "Downloads a file an execution made. It comes as it is, with any password in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the file in the outputs, starting with kestra:///"
+          },
+          {
+            "key": "as_json_lines",
+            "optional": true,
+            "type": "boolean",
+            "description": "true turns a file of rows in the Ion format of Kestra into JSON lines"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.outputs.get",
+      "shortPath": "outputs.get",
+      "description": "Gives the outputs of the flow for one execution.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kestra.api.outputs.getTask",
+      "shortPath": "outputs.getTask",
+      "description": "Gives the outputs of one task of an execution.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "task_run_id",
+            "optional": false,
+            "type": "string",
+            "description": "Task run, from outputs.listTasks"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | null"
+      }
+    },
+    {
+      "path": "kestra.api.outputs.listTasks",
+      "shortPath": "outputs.listTasks",
+      "description": "Lists the tasks of an execution that gave outputs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ taskId?: string | number | null, taskRunId?: string | number | null, inline?: boolean | number | string | null }[]"
+      }
+    },
+    {
+      "path": "kestra.api.outputs.previewFile",
+      "shortPath": "outputs.previewFile",
+      "description": "Shows the first rows or lines of a file an execution made.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "execution_id",
+            "optional": false,
+            "type": "string",
+            "description": "Execution, from executions.search"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the file in the outputs, starting with kestra:///"
+          },
+          {
+            "key": "max_rows",
+            "optional": true,
+            "type": "number",
+            "description": "Rows or lines to show, up to 5000. Left out, 100"
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "string",
+            "description": "Encoding of the text. Left out, UTF-8"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "extension",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.plugins.get",
+      "shortPath": "plugins.get",
+      "description": "Gives the documentation of one type of task or trigger, with its properties and examples.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Type of the task or trigger, from plugins.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ $schema?: string | number | null, properties?: { assets?: { $ref?: string | number | null, description?: string | number | null, $dynamic?: boolean | number | string | null, $group?: string | number | null, $required?: boolean | number | string | null } | null, level?: { type?: string | number | null, enum?: (string | number)[] | null, title?: string | number | null, default?: string | number | null, $dynamic?: boolean | number | string | null, $required?: boolean | number | string | null } | null, message?: { title?: string | number | null, description?: string | number | null, $dynamic?: boolean | number | string | null, anyOf?: { type?: string | number | null, items?: Record<string, JsonValue> | null }[] | null, $required?: boolean | number | string | null } | null } | null, required?: (string | number)[] | null, title?: string | number | null, description?: string | number | null, $examples?: { full?: boolean | number | string | null, code?: string | number | null, lang?: string | number | null, title?: string | number | null }[] | null } | null"
+          },
+          {
+            "key": "outputs",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "definitions",
+            "optional": true,
+            "type": "{ io.kestra.core.models.assets.Custom?: { type?: string | number | null, properties?: { id?: { type?: string | number | null, minLength?: number | string | null, maxLength?: number | string | null, anyOf?: Record<string, JsonValue>[] | null, $required?: boolean | number | string | null } | null, type?: { type?: string | number | null, title?: string | number | null, markdownDescription?: string | number | null, minLength?: number | string | null, $required?: boolean | number | string | null } | null, assetActions?: { title?: string | number | null, description?: string | number | null, maxItems?: number | string | null, type?: string | number | null, items?: { $ref?: string | number | null } | null, $required?: boolean | number | string | null } | null, description?: { type?: string | number | null, $required?: boolean | number | string | null } | null, displayName?: { type?: string | number | null, $required?: boolean | number | string | null } | null, metadata?: { type?: string | number | null, default?: Record<string, JsonValue> | null, $required?: boolean | number | string | null } | null, namespace?: { type?: string | number | null, minLength?: number | string | null, maxLength?: number | string | null, anyOf?: Record<string, JsonValue>[] | null, $required?: boolean | number | string | null } | null, partOf?: { $ref?: string | number | null, title?: string | number | null, description?: string | number | null, $required?: boolean | number | string | null } | null, related?: { title?: string | number | null, description?: string | number | null, maxItems?: number | string | null, type?: string | number | null, items?: { $ref?: string | number | null } | null, $required?: boolean | number | string | null } | null } | null, required?: (string | number)[] | null } | null, io.kestra.core.models.flows.FlowAction?: { type?: string | number | null, properties?: { flowId?: { type?: string | number | null, title?: string | number | null, minLength?: number | string | null, $required?: boolean | number | string | null } | null, namespace?: { type?: string | number | null, title?: string | number | null, minLength?: number | string | null, $required?: boolean | number | string | null } | null, label?: { type?: string | number | null, title?: string | number | null, $required?: boolean | number | string | null } | null, when?: { title?: string | number | null, description?: string | number | null, maxItems?: number | string | null, type?: string | number | null, items?: { $ref?: string | number | null } | null, $required?: boolean | number | string | null } | null } | null, required?: (string | number)[] | null } | null, io.kestra.core.models.assets.AssetRelationRef?: { type?: string | number | null, properties?: { id?: { type?: string | number | null, title?: string | number | null, minLength?: number | string | null, maxLength?: number | string | null, pattern?: string | number | null, $required?: boolean | number | string | null } | null, namespace?: { type?: string | number | null, title?: string | number | null, minLength?: number | string | null, maxLength?: number | string | null, pattern?: string | number | null, $required?: boolean | number | string | null } | null, role?: { type?: string | number | null, title?: string | number | null, maxLength?: number | string | null, $required?: boolean | number | string | null } | null } | null, required?: (string | number)[] | null, title?: string | number | null } | null, io.kestra.core.models.assets.AssetsDeclaration?: { type?: string | number | null, properties?: { assetFailureBehavior?: { type?: string | number | null, enum?: (string | number)[] | null, title?: string | number | null, description?: string | number | null, $dynamic?: boolean | number | string | null, $required?: boolean | number | string | null } | null, enableAuto?: { anyOf?: Record<string, JsonValue>[] | null, description?: string | number | null, $required?: boolean | number | string | null } | null, inputs?: JsonValue | null, outputs?: JsonValue | null } | null } | null, io.kestra.core.models.FieldCondition?: { type?: string | number | null, properties?: { field?: { type?: string | number | null, title?: string | number | null, minLength?: number | string | null, $required?: boolean | number | string | null } | null, operator?: { type?: string | number | null, enum?: (string | number)[] | null, title?: string | number | null, $required?: boolean | number | string | null } | null, value?: JsonValue | null } | null, required?: (string | number)[] | null, title?: string | number | null } | null, io.kestra.core.models.assets.AssetIdentifier?: { type?: string | number | null, properties?: { id?: { type?: string | number | null, minLength?: number | string | null, $required?: boolean | number | string | null } | null, type?: { type?: string | number | null, $required?: boolean | number | string | null } | null } | null, required?: (string | number)[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.plugins.list",
+      "shortPath": "plugins.list",
+      "description": "Lists the installed plugins with the types of tasks and triggers they add.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the name of the plugin"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ name?: string | number | null, title?: string | number | null, group?: string | number | null, tasks?: { type?: string | number | null, title?: string | number | null }[] | null, triggers?: { type?: string | number | null, title?: string | number | null }[] | null, taskRunners?: { type?: string | number | null, title?: string | number | null }[] | null, charts?: { type?: string | number | null, title?: string | number | null }[] | null, description?: string | number | null, version?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.secrets.list",
+      "shortPath": "secrets.list",
+      "description": "Lists the names of the secrets. Values are never given.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Only this namespace"
+          },
+          {
+            "key": "include_children",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also looks in the namespaces below it"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the name"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "readOnly",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ key?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.secrets.listInherited",
+      "shortPath": "secrets.listInherited",
+      "description": "Lists the names of the secrets a namespace can use, per namespace they come from.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ namespace?: string | number | null, names?: (string | number)[] | null }[]"
+      }
+    },
+    {
+      "path": "kestra.api.server.getInfo",
+      "shortPath": "server.getInfo",
+      "description": "Gives the version and edition of the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "edition",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "commitDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isCustomDashboardsEnabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "systemNamespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "hiddenLabelsPrefixes",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "isPluginAutoInstallEnabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.server.getUsage",
+      "shortPath": "server.getUsage",
+      "description": "Counts flows, triggers and executions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number",
+            "description": "Count executions of this many days, up to 30. Left out, 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flows",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "executions",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.triggers.createBackfill",
+      "shortPath": "triggers.createBackfill",
+      "description": "Runs a schedule for past dates: one execution for every time it would have started. They are counted first, and more than 100 need max_executions. While the trigger is off, they wait until it is on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string",
+            "description": "Trigger, from triggers.search"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "First time to run it for"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string",
+            "description": "Last time to run it for"
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | JsonValue[] | Record<string, JsonValue>>",
+            "description": "Values by name for every execution"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ key: string, value: string }[]",
+            "description": "Labels for every execution"
+          },
+          {
+            "key": "max_executions",
+            "optional": true,
+            "type": "number",
+            "description": "The most executions this may start. When the schedule could start more, nothing is started. A schedule for the last day, the nearest weekday or the second Monday of a month is counted as if it ran every day. Left out, 100"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "triggerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nextEvaluationDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "backfill",
+            "optional": true,
+            "type": "{ start?: string | number | null, end?: string | number | null, currentDate?: string | number | null, paused?: boolean | number | string | null, inputs?: JsonValue | null, previousNextExecutionDate?: string | number | null } | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "sourceDisabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "evaluatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastTriggeredDate",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.triggers.deleteBackfill",
+      "shortPath": "triggers.deleteBackfill",
+      "description": "Ends the backfill of a trigger before it is through. Executions it started stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string",
+            "description": "Trigger, from triggers.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "triggerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "evaluatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nextEvaluationDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "sourceDisabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "lastTriggeredDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.triggers.listForFlow",
+      "shortPath": "triggers.listForFlow",
+      "description": "Gives the state of the triggers of one flow, with a backfill that runs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ namespace?: string | number | null, flowId?: string | number | null, triggerId?: string | number | null, updatedAt?: string | number | null, disabled?: boolean | number | string | null, sourceDisabled?: boolean | number | string | null, locked?: boolean | number | string | null, kind?: string | number | null, nextEvaluationDate?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.triggers.pauseBackfill",
+      "shortPath": "triggers.pauseBackfill",
+      "description": "Pauses the backfill of a trigger.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string",
+            "description": "Trigger, from triggers.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "triggerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nextEvaluationDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "backfill",
+            "optional": true,
+            "type": "{ start?: string | number | null, end?: string | number | null, currentDate?: string | number | null, paused?: boolean | number | string | null, inputs?: JsonValue | null, previousNextExecutionDate?: string | number | null } | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "sourceDisabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "evaluatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastTriggeredDate",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.triggers.restart",
+      "shortPath": "triggers.restart",
+      "description": "Resets a trigger that hangs. What it does at the moment is stopped.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string",
+            "description": "Trigger, from triggers.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "triggerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "evaluatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nextEvaluationDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "sourceDisabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "lastTriggeredDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.triggers.resumeBackfill",
+      "shortPath": "triggers.resumeBackfill",
+      "description": "Lets a paused backfill go on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string",
+            "description": "Trigger, from triggers.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "triggerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nextEvaluationDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "backfill",
+            "optional": true,
+            "type": "{ start?: string | number | null, end?: string | number | null, currentDate?: string | number | null, paused?: boolean | number | string | null, inputs?: JsonValue | null, labels?: { key?: string | number | null, value?: JsonValue | null }[] | null, previousNextExecutionDate?: string | number | null } | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "sourceDisabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.triggers.search",
+      "shortPath": "triggers.search",
+      "description": "Lists the triggers of flows, with when each runs next and whether it is on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Only this namespace"
+          },
+          {
+            "key": "include_children",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also looks in the namespaces below it"
+          },
+          {
+            "key": "flow_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only this flow"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the id, namespace or flow"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page, from 1. Left out, 1"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, up to 1000. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ trigger?: { id?: string | number | null, type?: string | number | null, cron?: string | number | null } | null, state?: { namespace?: string | number | null, flowId?: string | number | null, triggerId?: string | number | null, updatedAt?: string | number | null, disabled?: boolean | number | string | null, sourceDisabled?: boolean | number | string | null, locked?: boolean | number | string | null, kind?: string | number | null, nextEvaluationDate?: string | number | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.triggers.setEnabled",
+      "shortPath": "triggers.setEnabled",
+      "description": "Switches one trigger on or off, without a change to the flow.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string",
+            "description": "Trigger, from triggers.search"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true switches it on, false off"
+          },
+          {
+            "key": "recover_missed_schedules",
+            "optional": true,
+            "type": "boolean",
+            "description": "When it is switched on, true also starts the executions it missed, if the trigger is set up for that. Left out, false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "triggerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nextEvaluationDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "backfill",
+            "optional": true,
+            "type": "{ start?: string | number | null, end?: string | number | null, currentDate?: string | number | null, paused?: boolean | number | string | null, inputs?: JsonValue | null, labels?: { key?: string | number | null, value?: JsonValue | null }[] | null, previousNextExecutionDate?: string | number | null } | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "sourceDisabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kestra.api.triggers.unlock",
+      "shortPath": "triggers.unlock",
+      "description": "Frees a trigger that still waits for an execution, so that it can start the next one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace"
+          },
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string",
+            "description": "Flow, from flows.search"
+          },
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string",
+            "description": "Trigger, from triggers.search"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "triggerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "evaluatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nextEvaluationDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "sourceDisabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "locked",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "lastTriggeredDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

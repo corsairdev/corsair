@@ -1,0 +1,2780 @@
+{
+  "id": "rdstation",
+  "displayName": "RD Station Marketing",
+  "description": "Manage contacts, funnels, audiences, automations and conversion events in RD Station Marketing.",
+  "npmPackageName": "@corsair-dev/rdstation",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 59,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developers.rdstation.com/reference/introducao-rdsm",
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Conversion API key",
+        "required": true
+      }
+    },
+    "check": {
+      "none": "The only key-based call records a conversion."
+    }
+  },
+  "api": [
+    {
+      "path": "rdstation.api.analytics.conversions",
+      "shortPath": "analytics.conversions",
+      "description": "Get conversion counts by asset type and date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assets_type[]",
+            "optional": true,
+            "type": "(LandingPage | Popup | Forms)[]"
+          },
+          {
+            "key": "asset_id",
+            "optional": true,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "query_date",
+            "optional": true,
+            "type": "{ start_date?: string | null, end_date?: string | null } | null"
+          },
+          {
+            "key": "assets_type",
+            "optional": true,
+            "type": "string | string[] | null"
+          },
+          {
+            "key": "conversions",
+            "optional": false,
+            "type": "{ asset_id?: number | string | null, asset_identifier?: string | null, asset_type?: string | null, asset_created_at?: string | null, asset_updated_at?: string | null, visits_count?: number | string | null, conversions_count?: number | string | null, conversion_rate?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.analytics.emails",
+      "shortPath": "analytics.emails",
+      "description": "Get email engagement statistics for a date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "query_date",
+            "optional": true,
+            "type": "{ start_date?: string | null, end_date?: string | null } | null"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "{ campaign_id?: number | string | null, campaign_name?: string | null, send_at?: string | null, contacts_count?: number | string | null, email_dropped_count?: number | string | null, email_delivered_count?: number | string | null, email_bounced_count?: number | string | null, email_opened_count?: number | string | null, email_clicked_count?: number | string | null, email_unsubscribed_count?: number | string | null, email_spam_reported_count?: number | string | null, email_delivered_rate?: number | string | null, email_opened_rate?: number | string | null, email_clicked_rate?: number | string | null, email_spam_reported_rate?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.analytics.funnel",
+      "shortPath": "analytics.funnel",
+      "description": "Compare funnel performance by day, week or month.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "grouped_by",
+            "optional": true,
+            "type": "daily | weekly | monthly"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "query_date",
+            "optional": true,
+            "type": "{ start_date?: string | null, end_date?: string | null } | null"
+          },
+          {
+            "key": "grouped_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "funnel",
+            "optional": false,
+            "type": "{ reference_day?: string | null, visitors_count?: number | string | null, contacts_count?: number | string | null, qualified_contacts_count?: number | string | null, opportunities_count?: number | string | null, sales_count?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.analytics.workflowEmails",
+      "shortPath": "analytics.workflowEmails",
+      "description": "Get workflow email statistics for a date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": true,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "query_date",
+            "optional": true,
+            "type": "{ start_date?: string | null, end_date?: string | null } | null"
+          },
+          {
+            "key": "workflow_email_statistics",
+            "optional": false,
+            "type": "{ workflow_id?: number | string | null, workflow_name?: string | null, workflow_action_id?: number | string | null, workflow_created_at?: string | null, workflow_updated_at?: string | null, email_name?: string | null, email_dropped_count?: number | string | null, email_delivered_count?: number | string | null, email_bounced_unique_count?: number | string | null, email_opened_unique_count?: number | string | null, email_clicked_unique_count?: number | string | null, email_unsubscribed_count?: number | string | null, email_spam_reported_count?: number | string | null, email_delivered_rate?: number | string | null, email_opened_rate?: number | string | null, email_clicked_rate?: number | string | null, email_spam_reported_rate?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Get a campaign by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign",
+            "optional": false,
+            "type": "{ created_at?: string | null, id?: number | string | null, links?: { href?: string | null, media?: string | null, method_type?: string | null, rel?: string | null }[] | null, name?: string | null, status?: string | null, total_items?: number | string | null, updated_at?: string | null, user?: { email?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List campaigns by date range or name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaigns",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, total_items?: number | string | null, user?: { email?: string | null } | null, links?: { rel?: string | null, href?: string | null, media?: string | null, method_type?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.campaigns.listItems",
+      "shortPath": "campaigns.listItems",
+      "description": "List the assets associated with a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "item_type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ added_at?: string | null, campaign_item_id?: number | string | null, item_type?: string | null, links?: { href?: string | null, media?: string | null, method_type?: string | null, rel?: string | null }[] | null, platform_item_id?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.catalogs.create",
+      "shortPath": "catalogs.create",
+      "description": "Start importing products from a catalog feed URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, url: string, format: xml | json | google_shopping, username?: string, password?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credentials",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.catalogs.delete",
+      "shortPath": "catalogs.delete",
+      "description": "Delete a product catalog feed and stop its sync.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rdstation.api.catalogs.get",
+      "shortPath": "catalogs.get",
+      "description": "Read a catalog feed without its password. Values in the query of its address are hidden.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credentials",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.catalogs.list",
+      "shortPath": "catalogs.list",
+      "description": "List product catalog feeds and their sync status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, url?: string | null, status?: string | null, format?: string | null, created_at?: string | null, updated_at?: string | null, credentials?: JsonValue | null }[]"
+      }
+    },
+    {
+      "path": "rdstation.api.catalogs.update",
+      "shortPath": "catalogs.update",
+      "description": "Update a catalog source and start syncing its products.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, url: string, format: xml | json | google_shopping, username?: string, password?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credentials",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.contacts.addTags",
+      "shortPath": "contacts.addTags",
+      "description": "Append tags without removing existing tags. This can start automations.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "email | uuid | phone"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tags: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "linkedin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "personal_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "extra_emails",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "legal_bases",
+            "optional": true,
+            "type": "{ category?: string | null, type?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ rel?: string | null, href?: string | null, media?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create a contact with email or phone. Tags and contact changes can start automations.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, email?: string, phone?: string, job_title?: string, birthdate?: string, bio?: string, website?: string, personal_phone?: string, mobile_phone?: string, city?: string, state?: string, country?: string, twitter?: string, facebook?: string, linkedin?: string, tags?: string[], legal_bases?: { category?: string, type?: string, status?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "birthdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "personal_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mobile_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "twitter",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "facebook",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "linkedin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "extra_emails",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "legal_bases",
+            "optional": true,
+            "type": "{ category?: string | null, type?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ rel?: string | null, href?: string | null, media?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete the contact and its history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "email | uuid | phone"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rdstation.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Find a contact by email, phone or UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "email | uuid | phone"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "birthdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "personal_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mobile_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "twitter",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "facebook",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "linkedin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "extra_emails",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "legal_bases",
+            "optional": true,
+            "type": "{ category?: string | null, type?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ rel?: string | null, href?: string | null, media?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.contacts.listEvents",
+      "shortPath": "contacts.listEvents",
+      "description": "List conversion or opportunity events for a contact UUID, 10 on each page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "CONVERSION | OPPORTUNITY"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at:asc | created_at:desc"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ event_type?: string | null, event_family?: string | null, event_identifier?: string | null, event_timestamp?: string | null, payload?: { name?: string | null, email?: string | null, phone?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "rdstation.api.contacts.replaceTags",
+      "shortPath": "contacts.replaceTags",
+      "description": "Replace every tag on a contact with the supplied list. Tags left out are removed, and changes can start automations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "email | uuid | phone"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tags: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "birthdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "personal_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mobile_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "twitter",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "facebook",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "linkedin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "extra_emails",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "legal_bases",
+            "optional": true,
+            "type": "{ category?: string | null, type?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ rel?: string | null, href?: string | null, media?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Edit a contact, or create it when the email, phone or UUID is new. Fields left out keep their values, and changes can start automations. Omit email when addressing by email. Use contacts.addTags or contacts.replaceTags for tags.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "email | uuid | phone"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, email?: string, phone?: string, job_title?: string, birthdate?: string, bio?: string, website?: string, personal_phone?: string, mobile_phone?: string, city?: string, state?: string, country?: string, twitter?: string, facebook?: string, linkedin?: string, legal_bases?: { category?: string, type?: string, status?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "birthdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "personal_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mobile_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "twitter",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "facebook",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "linkedin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "extra_emails",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "legal_bases",
+            "optional": true,
+            "type": "{ category?: string | null, type?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ rel?: string | null, href?: string | null, media?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.conversions.submitWithKey",
+      "shortPath": "conversions.submitWithKey",
+      "description": "Submit a conversion with a conversion API key only. This creates or updates the contact and can trigger automations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: CONVERSION, event_family: CDP, payload: { conversion_identifier: string, email?: string, phone?: string, name?: string, job_title?: string, state?: string, city?: string, country?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, company_name?: string, company_site?: string, company_address?: string, client_tracking_id?: number | string, traffic_source?: string, traffic_medium?: string, traffic_campaign?: string, traffic_value?: string, available_for_mailing?: boolean, tags?: string[], legal_bases?: { category?: string, type?: string, status?: string }[], cf_custom_field_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.emails.get",
+      "shortPath": "emails.get",
+      "description": "Get an email and its delivery details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "send_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "leads_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_predictive_sending",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "sending_is_imminent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "behavior_score_info",
+            "optional": true,
+            "type": "{ disengaged?: boolean | null, engaged?: boolean | null, indeterminate?: boolean | null } | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "component_template_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.emails.list",
+      "shortPath": "emails.list",
+      "description": "List email campaigns by page, type or search term.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "(CAMPAIGN_EMAIL | CAMPAIGN_AB_EMAIL | WORKFLOW_EMAIL)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, created_at?: string | null, updated_at?: string | null, send_at?: string | null, leads_count?: number | string | null, status?: string | null, type?: string | null, is_predictive_sending?: boolean | null, sending_is_imminent?: boolean | null, behavior_score_info?: { disengaged?: boolean | null, engaged?: boolean | null, indeterminate?: boolean | null } | null, campaign_id?: number | string | null, component_template_id?: number | string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.abandonCart",
+      "shortPath": "events.abandonCart",
+      "description": "Record the ECOMMERCE_CART_ABANDONED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: ECOMMERCE_CART_ABANDONED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], checkout_url: string, currency: BRL | USD | COP | MXN | EUR | ARS | CLP | PEN | UYU | CAD, price: number, total_items: number, line_items?: { product_id: number | string, product_title: string, product_url?: string, variant_id?: number | string, variant_title?: string, sku?: string, price: number, quantity: number, image_url?: string, categories?: string[] }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.cancelOrder",
+      "shortPath": "events.cancelOrder",
+      "description": "Record the ECOMMERCE_ORDER_CANCELLED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: ECOMMERCE_ORDER_CANCELLED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], cancel_reason?: customer | fraud | inventory | declined | other } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.convert",
+      "shortPath": "events.convert",
+      "description": "Record the CONVERSION marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: CONVERSION, event_family: CDP, payload: { conversion_identifier: string, email?: string, phone?: string, name?: string, job_title?: string, state?: string, city?: string, country?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, company_name?: string, company_site?: string, company_address?: string, client_tracking_id?: number | string, traffic_source?: string, traffic_medium?: string, traffic_campaign?: string, traffic_value?: string, available_for_mailing?: boolean, tags?: string[], legal_bases?: { category?: string, type?: string, status?: string }[], cf_custom_field_name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.deliverShipment",
+      "shortPath": "events.deliverShipment",
+      "description": "Record the ECOMMERCE_SHIPMENT_DELIVERED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: ECOMMERCE_SHIPMENT_DELIVERED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], order_identifier: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.finishCall",
+      "shortPath": "events.finishCall",
+      "description": "Record the CALL_FINISHED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: CALL_FINISHED, event_family: CDP, payload: { name?: string, email?: string, phone?: string, company_name?: string, company_site?: string, job_title?: string, personal_phone?: string, call_user_email?: string, call_from_number: string, call_started_at?: string, call_duration?: string, call_type?: string, call_status: string, call_status_description?: string, call_phone_type?: string, call_carrier?: string, call_record?: string, legal_bases?: { category?: string, type?: string, status?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.finishChat",
+      "shortPath": "events.finishChat",
+      "description": "Record the CHAT_FINISHED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: CHAT_FINISHED, event_family: CDP, payload: { chat_subject?: string, cf_chat_status: string, cf_chat_transcript_message: string, cf_chat_type?: string, cf_birthdate?: string, cf_gender?: string, name?: string, email?: string, phone?: string, job_title?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, company_name?: string, company_site?: string, legal_bases?: { category?: string, type?: string, status?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.fulfillOrder",
+      "shortPath": "events.fulfillOrder",
+      "description": "Record the ECOMMERCE_ORDER_FULFILLED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: ECOMMERCE_ORDER_FULFILLED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], order_identifier?: string, tracking_company?: string, tracking_code?: string, tracking_url?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.loseOpportunity",
+      "shortPath": "events.loseOpportunity",
+      "description": "Record the OPPORTUNITY_LOST marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: OPPORTUNITY_LOST, event_family: CDP, payload: { email?: string, phone?: string, funnel_name: string, reason: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.markOpportunity",
+      "shortPath": "events.markOpportunity",
+      "description": "Record the OPPORTUNITY marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: OPPORTUNITY, event_family: CDP, payload: { email?: string, phone?: string, funnel_name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.markOrderPaid",
+      "shortPath": "events.markOrderPaid",
+      "description": "Record the ECOMMERCE_ORDER_PAID marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: ECOMMERCE_ORDER_PAID, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], currency: BRL | USD | COP | MXN | EUR | ARS | CLP | PEN | UYU | CAD, price: number, shipping_price?: number, shipping_city?: string, shipping_state?: string, shipping_country?: string, total_items: number, order_url?: string, line_items?: { product_id: number | string, product_title: string, product_url?: string, variant_id?: number | string, variant_title?: string, sku?: string, price: number, quantity: number, image_url?: string, categories?: string[] }[], payment_methods?: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.placeOrder",
+      "shortPath": "events.placeOrder",
+      "description": "Record the ECOMMERCE_ORDER_PLACED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: ECOMMERCE_ORDER_PLACED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], checkout_identifier?: string, currency: BRL | USD | COP | MXN | EUR | ARS | CLP | PEN | UYU | CAD, price: number, shipping_price?: number, shipping_city?: string, shipping_state?: string, shipping_country?: string, total_items: number, order_url?: string, line_items?: { product_id: number | string, product_title: string, product_url?: string, variant_id?: number | string, variant_title?: string, sku?: string, price: number, quantity: number, image_url?: string, categories?: string[] }[], payment_methods?: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.recordRefund",
+      "shortPath": "events.recordRefund",
+      "description": "Record the ECOMMERCE_ORDER_REFUNDED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: ECOMMERCE_ORDER_REFUNDED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], currency: BRL | USD | COP | MXN | EUR | ARS | CLP | PEN | UYU | CAD, price: number, total_items: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.recordSale",
+      "shortPath": "events.recordSale",
+      "description": "Record the SALE marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: SALE, event_family: CDP, payload: { email?: string, phone?: string, funnel_name: string, value?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.startChat",
+      "shortPath": "events.startChat",
+      "description": "Record the CHAT_STARTED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: CHAT_STARTED, event_family: CDP, payload: { chat_subject: string, cf_chat_status: string, cf_chat_type?: string, cf_birthdate?: string, cf_gender?: string, name?: string, email?: string, phone?: string, job_title?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, company_name?: string, company_site?: string, legal_bases?: { category?: string, type?: string, status?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.startCheckout",
+      "shortPath": "events.startCheckout",
+      "description": "Record the ECOMMERCE_CHECKOUT_STARTED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: ECOMMERCE_CHECKOUT_STARTED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], checkout_url: string, currency: BRL | USD | COP | MXN | EUR | ARS | CLP | PEN | UYU | CAD, price: number, total_items: number, line_items?: { product_id: number | string, product_title: string, product_url?: string, variant_id?: number | string, variant_title?: string, sku?: string, price: number, quantity: number, image_url?: string, categories?: string[] }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.startPlayback",
+      "shortPath": "events.startPlayback",
+      "description": "Record the MEDIA_PLAYBACK_STARTED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: MEDIA_PLAYBACK_STARTED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, company_name?: string, company_site?: string, job_title?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, media_type: string, media_metadata?: string, media_recorded_content?: boolean, media_identifier: string, media_category?: string, media_duration?: number, media_published_date_timestamp?: string, legal_bases?: { category?: string, type?: string, status?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.stopPlayback",
+      "shortPath": "events.stopPlayback",
+      "description": "Record the MEDIA_PLAYBACK_STOPPED marketing event. This can trigger automations. It does not perform the underlying transaction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: MEDIA_PLAYBACK_STOPPED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, company_name?: string, company_site?: string, job_title?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, media_type: string, media_metadata?: string, media_recorded_content?: boolean, media_identifier: string, media_category?: string, media_duration?: number, media_published_date_timestamp?: string, media_finished?: boolean, media_user_interaction_duration?: number, media_user_interaction_percentage?: number, media_user_interaction_date_timestamp?: string, legal_bases?: { category?: string, type?: string, status?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.events.submitBatch",
+      "shortPath": "events.submitBatch",
+      "description": "Submit up to 0.2 MB of events in order. Automations may start. Check the event IDs before resubmitting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "({ event_type: CONVERSION, event_family: CDP, payload: { conversion_identifier: string, email?: string, phone?: string, name?: string, job_title?: string, state?: string, city?: string, country?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, company_name?: string, company_site?: string, company_address?: string, client_tracking_id?: number | string, traffic_source?: string, traffic_medium?: string, traffic_campaign?: string, traffic_value?: string, available_for_mailing?: boolean, tags?: string[], legal_bases?: { category?: string, type?: string, status?: string }[], cf_custom_field_name?: string } } | { event_type: OPPORTUNITY, event_family: CDP, payload: { email?: string, phone?: string, funnel_name: string } } | { event_type: SALE, event_family: CDP, payload: { email?: string, phone?: string, funnel_name: string, value?: number } } | { event_type: OPPORTUNITY_LOST, event_family: CDP, payload: { email?: string, phone?: string, funnel_name: string, reason: string } } | { event_type: ECOMMERCE_CHECKOUT_STARTED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], checkout_url: string, currency: BRL | USD | COP | MXN | EUR | ARS | CLP | PEN | UYU | CAD, price: number, total_items: number, line_items?: { product_id: number | string, product_title: string, product_url?: string, variant_id?: number | string, variant_title?: string, sku?: string, price: number, quantity: number, image_url?: string, categories?: string[] }[] } } | { event_type: ECOMMERCE_CART_ABANDONED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], checkout_url: string, currency: BRL | USD | COP | MXN | EUR | ARS | CLP | PEN | UYU | CAD, price: number, total_items: number, line_items?: { product_id: number | string, product_title: string, product_url?: string, variant_id?: number | string, variant_title?: string, sku?: string, price: number, quantity: number, image_url?: string, categories?: string[] }[] } } | { event_type: ECOMMERCE_ORDER_PLACED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], checkout_identifier?: string, currency: BRL | USD | COP | MXN | EUR | ARS | CLP | PEN | UYU | CAD, price: number, shipping_price?: number, shipping_city?: string, shipping_state?: string, shipping_country?: string, total_items: number, order_url?: string, line_items?: { product_id: number | string, product_title: string, product_url?: string, variant_id?: number | string, variant_title?: string, sku?: string, price: number, quantity: number, image_url?: string, categories?: string[] }[], payment_methods?: string[] } } | { event_type: ECOMMERCE_ORDER_PAID, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], currency: BRL | USD | COP | MXN | EUR | ARS | CLP | PEN | UYU | CAD, price: number, shipping_price?: number, shipping_city?: string, shipping_state?: string, shipping_country?: string, total_items: number, order_url?: string, line_items?: { product_id: number | string, product_title: string, product_url?: string, variant_id?: number | string, variant_title?: string, sku?: string, price: number, quantity: number, image_url?: string, categories?: string[] }[], payment_methods?: string[] } } | { event_type: ECOMMERCE_ORDER_CANCELLED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], cancel_reason?: customer | fraud | inventory | declined | other } } | { event_type: ECOMMERCE_ORDER_REFUNDED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], currency: BRL | USD | COP | MXN | EUR | ARS | CLP | PEN | UYU | CAD, price: number, total_items: number } } | { event_type: ECOMMERCE_ORDER_FULFILLED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], order_identifier?: string, tracking_company?: string, tracking_code?: string, tracking_url?: string } } | { event_type: ECOMMERCE_SHIPMENT_DELIVERED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, identifier: string, mobile_phone?: string, personal_phone?: string, legal_bases?: { category?: string, type?: string, status?: string }[], order_identifier: string } } | { event_type: CHAT_STARTED, event_family: CDP, payload: { chat_subject: string, cf_chat_status: string, cf_chat_type?: string, cf_birthdate?: string, cf_gender?: string, name?: string, email?: string, phone?: string, job_title?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, company_name?: string, company_site?: string, legal_bases?: { category?: string, type?: string, status?: string }[] } } | { event_type: CHAT_FINISHED, event_family: CDP, payload: { chat_subject?: string, cf_chat_status: string, cf_chat_transcript_message: string, cf_chat_type?: string, cf_birthdate?: string, cf_gender?: string, name?: string, email?: string, phone?: string, job_title?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, company_name?: string, company_site?: string, legal_bases?: { category?: string, type?: string, status?: string }[] } } | { event_type: CALL_FINISHED, event_family: CDP, payload: { name?: string, email?: string, phone?: string, company_name?: string, company_site?: string, job_title?: string, personal_phone?: string, call_user_email?: string, call_from_number: string, call_started_at?: string, call_duration?: string, call_type?: string, call_status: string, call_status_description?: string, call_phone_type?: string, call_carrier?: string, call_record?: string, legal_bases?: { category?: string, type?: string, status?: string }[] } } | { event_type: MEDIA_PLAYBACK_STARTED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, company_name?: string, company_site?: string, job_title?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, media_type: string, media_metadata?: string, media_recorded_content?: boolean, media_identifier: string, media_category?: string, media_duration?: number, media_published_date_timestamp?: string, legal_bases?: { category?: string, type?: string, status?: string }[] } } | { event_type: MEDIA_PLAYBACK_STOPPED, event_family: CDP, payload: { email?: string, phone?: string, name?: string, company_name?: string, company_site?: string, job_title?: string, personal_phone?: string, mobile_phone?: string, twitter?: string, facebook?: string, linkedin?: string, website?: string, media_type: string, media_metadata?: string, media_recorded_content?: boolean, media_identifier: string, media_category?: string, media_duration?: number, media_published_date_timestamp?: string, media_finished?: boolean, media_user_interaction_duration?: number, media_user_interaction_percentage?: number, media_user_interaction_date_timestamp?: string, legal_bases?: { category?: string, type?: string, status?: string }[] } })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_batch_uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ event_uuid?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Create a custom contact field with translated names and labels.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ api_identifier: string, data_type: STRING | INTEGER | BOOLEAN | STRING[], name: Record<string, string>, label: Record<string, string>, presentation_type: TEXT_INPUT | EMAIL_INPUT | COMBO_BOX | URL_INPUT | TEXT_AREA | RADIO_BUTTON | PHONE_INPUT | NUMBER_INPUT | CHECK_BOX | MULTIPLE_CHOICE, validation_rules?: { valid_options?: { value?: string, label?: Record<string, string> }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "api_identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_field",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "{ default?: string | null, pt-BR?: string | null } | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "{ default?: string | null, pt-BR?: string | null } | null"
+          },
+          {
+            "key": "presentation_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "validation_rules",
+            "optional": true,
+            "type": "{ valid_options?: { value?: string | null, label?: { pt-BR?: string | null } | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.fields.delete",
+      "shortPath": "fields.delete",
+      "description": "Delete a custom field and its saved contact values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rdstation.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "List built-in and custom contact fields with their API identifiers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ uuid?: number | string | null, api_identifier?: string | null, custom_field?: boolean | null, data_type?: string | null, name?: { default?: string | null, pt-BR?: string | null } | null, label?: { default?: string | null, pt-BR?: string | null } | null, presentation_type?: string | null, validation_rules?: { valid_options?: { value?: string | null, label?: { pt-BR?: string | null } | null }[] | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.fields.update",
+      "shortPath": "fields.update",
+      "description": "Edit the field definition. Changing the type or available choices can invalidate existing values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data_type: STRING | INTEGER | BOOLEAN | STRING[], name: Record<string, string>, label: Record<string, string>, presentation_type: TEXT_INPUT | EMAIL_INPUT | COMBO_BOX | URL_INPUT | TEXT_AREA | RADIO_BUTTON | PHONE_INPUT | NUMBER_INPUT | CHECK_BOX | MULTIPLE_CHOICE, validation_rules?: { valid_options?: { value?: string, label?: Record<string, string> }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "api_identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_field",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "{ default?: string | null, pt-BR?: string | null } | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "{ default?: string | null, pt-BR?: string | null } | null"
+          },
+          {
+            "key": "presentation_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "validation_rules",
+            "optional": true,
+            "type": "{ valid_options?: { value?: string | null, label?: { pt-BR?: string | null } | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List embeddable forms by page or search term.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "(created_at | updated_at | title)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, title?: string | null, created_at?: string | null, upated_at?: string | null, conversion_identifier?: string | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "rdstation.api.funnels.get",
+      "shortPath": "funnels.get",
+      "description": "Read the default funnel stage, owner and lead scores.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "email | uuid | phone"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lifecycle_stage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "opportunity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "contact_owner_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interest",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.funnels.update",
+      "shortPath": "funnels.update",
+      "description": "Set the contact’s default funnel stage, owner and opportunity flag. Supply the complete state and expect automation changes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "email | uuid | phone"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ lifecycle_stage?: string, opportunity?: boolean, contact_owner_email?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lifecycle_stage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "opportunity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "contact_owner_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interest",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.landingPages.list",
+      "shortPath": "landingPages.list",
+      "description": "List landing pages and their publication status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "(created_at | updated_at | title)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, title?: string | null, created_at?: string | null, upated_at?: string | null, conversion_identifier?: string | null, status?: string | null, has_active_experiment?: boolean | null, had_experiment?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "rdstation.api.popups.list",
+      "shortPath": "popups.list",
+      "description": "List popups by trigger and search term.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "(created_at | updated_at | title)[]"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "(FLOATING_BUTTON | EXIT_INTENT | SCROLL)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, title?: string | null, created_at?: string | null, updated_at?: string | null, conversion_identifier?: string | null, status?: string | null, trigger?: string | null }[]"
+      }
+    },
+    {
+      "path": "rdstation.api.segments.list",
+      "shortPath": "segments.list",
+      "description": "List contact segments. Pass an ID to segments.listContacts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentations",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, standard?: boolean | null, created_at?: string | null, updated_at?: string | null, process_status?: string | null, links?: { rel?: string | null, href?: string | null, media?: string | null, type?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.segments.listContacts",
+      "shortPath": "segments.listContacts",
+      "description": "Page through contacts in a segment returned by segments.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ uuid?: number | string | null, name?: string | null, email?: string | null, phone?: string | null, last_conversion_date?: string | null, created_at?: string | null, links?: { rel?: string | null, href?: string | null, media?: string | null, type?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Register a destination to receive contact data when selected events occur.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: WEBHOOK.CONVERTED | WEBHOOK.MARKED_OPPORTUNITY | crm_deal_created | crm_deal_updated | crm_deal_deleted, entity_type: CONTACT, event_identifiers?: string[], url: string, http_method: POST, include_relations?: string[], auth_header?: string, auth_key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_identifiers",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entity_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "http_method",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "include_relations",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "platform_account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Stop deliveries by deleting a subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "rdstation.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Read a subscription created by this integration without credentials. Values in the query of its address are hidden.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_identifiers",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "http_method",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "include_relations",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "platform_account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entity_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List subscriptions created by this integration. Credentials are omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ created_at?: string | null, updated_at?: string | null, event_identifiers?: string[] | null, event_type?: string | null, http_method?: string | null, include_relations?: string[] | null, platform_account_id?: number | string | null, source?: string | null, status?: string | null, url?: string | null, entity_type?: string | null, uuid?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.subscriptions.replace",
+      "shortPath": "subscriptions.replace",
+      "description": "Replace the callback and event filters. The new address will receive contact data. Send the full address, because reads hide the values in its query.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event_type: WEBHOOK.CONVERTED | WEBHOOK.MARKED_OPPORTUNITY | crm_deal_created | crm_deal_updated | crm_deal_deleted, entity_type: CONTACT, event_identifiers?: string[], url: string, http_method: POST, include_relations?: string[], auth_header?: string, auth_key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_identifiers",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "entity_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "http_method",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "include_relations",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "platform_account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.workflows.addLeads",
+      "shortPath": "workflows.addLeads",
+      "description": "Enroll existing contacts in a workflow. It may send emails immediately. Check leads_not_found for partial failures.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ leads: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leads_added",
+            "optional": true,
+            "type": "(string | string[])[] | null"
+          },
+          {
+            "key": "leads_not_found",
+            "optional": true,
+            "type": "(string | string[])[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.workflows.get",
+      "shortPath": "workflows.get",
+      "description": "Get details of one automation workflow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow_info",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, actions?: { id?: number | string | null, type?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rdstation.api.workflows.list",
+      "shortPath": "workflows.list",
+      "description": "List automation workflows by page or ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "(name | created_at | updated_at | user_email_created | user_email_updated)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ wokflows: { id?: number | string | null, name?: string | null, user_email_created?: string | null, created_at?: string | null, user_email_updated?: string | null, updated_at?: string | null }[] } | { workflows: { id?: number | string | null, name?: string | null, user_email_created?: string | null, created_at?: string | null, user_email_updated?: string | null, updated_at?: string | null }[] }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

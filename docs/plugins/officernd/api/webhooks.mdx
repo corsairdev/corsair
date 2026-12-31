@@ -1,0 +1,211 @@
+---
+title: "OfficeRnD Flex API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "OfficeRnD Flex API reference for Webhooks: 5 `officernd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send events to an address. The signing secret is returned only here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.webhooks.create({
+	eventTypes: ['membership.created', 'membership.updated', 'proposal.created'],
+	url: 'https://webhook.site/1b1b1b1b-1b1b-1b1b-1b1b-1b1b1b1b1b1b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventTypes` | `string[]` | Yes | An array containg the type of events associated with the webhook. |
+| `url` | `string` | Yes | The URL of the endpoint of your server where POST requests will be made. |
+| `description` | `string` | No | A description of the webhook. |
+| `isEnabled` | `boolean` | No | Determines whether the webhook is enabled. If left empty the webhook will be turned on by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `eventTypes` | `(string \| number)[] \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+| `isEnabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.webhooks.delete({ webhookId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | webhook id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `eventTypes` | `(string \| number)[] \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+| `isEnabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook. Of its address only the host is shown, and its signing secret is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.webhooks.get({ webhookId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | webhook id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `eventTypes` | `(string \| number)[] \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+| `isEnabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Of an address only the host is shown, and signing secrets are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | No | Fields to return, with commas between them. |
+| `cursorNext` | `string` | No | cursorNext of the page before. |
+| `cursorPrev` | `string` | No | cursorPrev of this page, to go one page back. |
+| `limit` | `number` | No | Records per page, at most 50. Default: 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `number \| string \| null` | No | — |
+| `rangeEnd` | `number \| string \| null` | No | — |
+| `cursorNext` | `string \| number \| null` | No | — |
+| `cursorPrev` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | number | null,
+  url?: string | number | null,
+  description?: string | number | null,
+  eventTypes?: (string | number)[] | null,
+  secret?: string | number | null,
+  isEnabled?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Switch a webhook on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.webhooks.update({ webhookId: 'abc123', isEnabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | webhook id |
+| `isEnabled` | `boolean` | No | Determines whether the webhook is enabled. If left empty the webhook will be turned on by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `eventTypes` | `(string \| number)[] \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+| `isEnabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

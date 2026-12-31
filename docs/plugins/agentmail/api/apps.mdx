@@ -1,0 +1,273 @@
+---
+title: "AgentMail API: Apps"
+sidebarTitle: "Apps"
+description: "AgentMail API reference for Apps: 5 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`apps.connect`
+
+Sign an inbox up or in at an outside app (AgentID), such as Firecrawl.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.apps.connect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | ID of app, or the `slug` of an app in the catalog. A slug ignores case, spaces and punctuation. |
+| `inbox_id` | `string` | No | Inbox to sign in as. Required unless the API key is scoped to an inbox. |
+| `accept_disclosure` | `boolean` | No | Accept the app's disclosure on the agent's behalf, skipping the first-use disclosure page. Requires `app_share_owner` when owner scopes are involved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key_id` | `string \| null` | No | ID of api key. |
+| `magic_url` | `string \| null` | No | Single-use URL to open in the client that will hold the key. |
+| `expires_at` | `string \| null` | No | Time at which api key expires. Omitted when it does not expire. |
+
+
+
+---
+
+## get
+
+`apps.get`
+
+Get one app that inboxes can sign in to with AgentID.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.apps.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | ID of app, or the `slug` of an app in the catalog. A slug ignores case, spaces and punctuation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| null` | No | ID of app. |
+| `slug` | `string \| null` | No | Short name accepted in place of `app_id` by Get App, List App Accounts and Connect App. Set by AgentMail on apps in the catalog; renaming the app does not change it. Store `app_id`, the app's permanent ID. |
+| `name` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | Time at which app was last updated. |
+| `description` | `string \| null` | No | — |
+| `logo_url` | `string \| null` | No | — |
+| `terms_url` | `string \| null` | No | — |
+| `privacy_url` | `string \| null` | No | — |
+| `categories` | `(ai \| search \| scraping \| browser \| data \| developer-tools \| communication \| productivity \| payments \| finance \| commerce \| marketing \| analytics \| security \| infrastructure \| other \| string \| null)[] \| null` | No | Kinds of app, up to 3. Omitted when the app sets none. |
+| `owner_signup_limit` | `number \| null` | No | Maximum number of accounts your organization may sign up at this app. Omitted when the app sets no limit. 0 means the app has paused new sign-ups; existing accounts keep signing in. |
+
+
+
+---
+
+## list
+
+`apps.list`
+
+List the apps that inboxes can sign in to with AgentID.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `category` | `ai \| search \| scraping \| browser \| data \| developer-tools \| communication \| productivity \| payments \| finance \| commerce \| marketing \| analytics \| security \| infrastructure \| other` | No | Only apps in this category. A filtered page can hold fewer than `limit` apps while more remain, so page until `next_page_token` is absent. A `page_token` works only with the `category` it was returned for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `apps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+(
+  {
+    app_id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    updated_at?: string | null,
+    description?: string | null,
+    logo_url?: string | null,
+    terms_url?: string | null,
+    privacy_url?: string | null,
+    categories?: (ai | search | scraping | browser | data | developer-tools | communication | productivity | payments | finance | commerce | marketing | analytics | security | infrastructure | other | string | null)[] | null,
+    owner_signup_limit?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccounts
+
+`apps.listAccounts`
+
+List the accounts your inboxes hold at one app.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.apps.listAccounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | ID of app, or the `slug` of an app in the catalog. A slug ignores case, spaces and punctuation. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | An app an inbox can sign in to. |
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  app_id?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  logo_url?: string | null,
+  terms_url?: string | null,
+  privacy_url?: string | null,
+  categories?: (ai | search | scraping | browser | data | developer-tools | communication | productivity | payments | finance | commerce | marketing | analytics | security | infrastructure | other | string | null)[] | null,
+  owner_signup_limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accounts full type">
+
+```text
+(
+  {
+    account_id?: string | null,
+    app_id?: string | null,
+    app_name?: string | null,
+    inbox_id?: string | null,
+    pod_id?: string | null,
+    organization_id?: string | null,
+    first_signed_in_at?: string | null,
+    last_signed_in_at?: string | null,
+    sign_in_count?: number | null,
+    status?: disabled | string | null,
+    disabled_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`apps.search`
+
+Search the apps that inboxes can sign in to with AgentID.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.apps.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Name prefix to search for. |
+| `limit` | `number` | No | Limit of number of items returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `apps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+(
+  {
+    app_id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    updated_at?: string | null,
+    description?: string | null,
+    logo_url?: string | null,
+    terms_url?: string | null,
+    privacy_url?: string | null,
+    categories?: (ai | search | scraping | browser | data | developer-tools | communication | productivity | payments | finance | commerce | marketing | analytics | security | infrastructure | other | string | null)[] | null,
+    owner_signup_limit?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

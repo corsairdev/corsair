@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import { Chats, Devices, Files, Pushes, Users } from './endpoints';
 import type {
@@ -29,13 +30,14 @@ import { PushbulletSchema } from './schema';
 export type PushbulletPluginOptions = {
 	/**
 	 * Authentication method: an access token copied from Account Settings
-	 * (`api_key`) or one minted by a registered Pushbullet OAuth2 client
-	 * (`oauth_2`).
+	 * (`api_key`), one minted by a registered Pushbullet OAuth2 client
+	 * (`oauth_2`), or a sign-in through Corsair Hub (`managed`).
 	 */
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/**
 	 * Pushbullet access token from Account Settings. Account-level, and sent in
-	 * the `Access-Token` header rather than as a bearer token.
+	 * the `Access-Token` header rather than as a bearer token. `managed`
+	 * ignores it.
 	 */
 	key?: string;
 	hooks?: InternalPushbulletPlugin['hooks'];
@@ -225,6 +227,10 @@ export const pushbulletAuthConfig = {
 	oauth_2: {
 		account: [] as const,
 	},
+	// People sign in through Corsair Hub, which holds the app.
+	managed: {
+		account: [] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type BasePushbulletPlugin<T extends PushbulletPluginOptions> =
@@ -285,11 +291,22 @@ export function pushbullet<const T extends PushbulletPluginOptions>(
 			...options.errorHandlers,
 		},
 		keyBuilder: async (ctx: PushbulletKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
-				return options.key;
-			}
-
 			if (source === 'endpoint') {
+				// Corsair's Pushbullet app issued the token. A missing connection
+				// never falls back to the key option, which is someone's own account.
+				if (options.authType === 'managed' || ctx.authType === 'managed') {
+					if (ctx.authType !== 'managed' || !ctx.keys) {
+						throw new AuthMissingError('pushbullet', 'managed');
+					}
+					const token = await tryGetStoredKey(() =>
+						resolveManagedAccessToken(ctx, 'pushbullet'),
+					);
+					if (!token) throw new AuthMissingError('pushbullet', 'managed');
+					return token;
+				}
+
+				if (options.key) return options.key;
+
 				// Pushbullet's OAuth access tokens carry no expiry and the
 				// provider has no refresh flow (docs: "The access_token does
 				// not have a set expiration time"), so the stored token is

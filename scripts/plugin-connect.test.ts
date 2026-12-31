@@ -3,7 +3,9 @@ import { it } from 'node:test';
 import {
 	changesConnect,
 	connectProblems,
+	needsKey,
 	offeredAuthTypes,
+	offersSignIn,
 	readConnect,
 	readRecommendedAuth,
 } from './plugin-connect.ts';
@@ -22,6 +24,7 @@ const plugin = {
 		},
 		{ shortPath: 'items.create', riskLevel: 'write' },
 	],
+	signIn: true,
 };
 const problems = (connect: unknown) => connectProblems(connect, plugin);
 
@@ -55,6 +58,72 @@ connect:
 	);
 });
 
+it("takes where to get the key, and refuses a link or steps a form can't show", () => {
+	const help = {
+		url: 'https://acme.com/settings/keys',
+		label: 'Create a key in Acme',
+		steps: 'Choose Create key and paste it here.',
+	};
+	assert.deepEqual(problems({ key_help: help }), []);
+	const guide = { url: 'https://help.acme.com/keys', label: "Acme's guide" };
+	assert.deepEqual(problems({ key_help: { ...help, guide } }), []);
+	// `unknown`: the point is to pass values the type wouldn't allow.
+	const said = (change: Record<string, unknown>) =>
+		problems({ key_help: { ...help, ...change } }).join();
+	assert.match(said({ url: 'http://acme.com' }), /url must be an https/);
+	assert.match(said({ url: 'javascript:alert(1)' }), /url must be an https/);
+	assert.match(said({ url: 'https://me:pw@acme.com' }), /url must be an https/);
+	assert.match(said({ label: '' }), /label must be one line/);
+	assert.match(said({ steps: undefined }), /steps must be one line/);
+	assert.match(said({ steps: 'a'.repeat(481) }), /steps must be one line/);
+	assert.match(said({ steps: 'One.\rTwo.' }), /steps must be one line/);
+	assert.match(said({ guide: { url: guide.url } }), /guide.label must be/);
+	assert.match(said({ href: 'x' }), /href is not a known setting/);
+	assert.match(
+		said({ guide: { ...guide, steps: 'x' } }),
+		/guide.steps is not a known setting/,
+	);
+	const oauthOnly = {
+		auth: [{ authType: 'oauth_2', accountFields: [] }],
+		api: [],
+		signIn: true,
+	};
+	assert.match(
+		connectProblems({ key_help: help }, oauthOnly).join(),
+		/there is none/,
+	);
+});
+
+it('takes a note to read before a sign-in, for an app that has one', () => {
+	const note = 'Acme only connects accounts on its Pro plan.';
+	assert.deepEqual(problems({ sign_in_note: note }), []);
+	assert.match(problems({ sign_in_note: '' })[0]!, /one line of 300/);
+	assert.match(
+		problems({ sign_in_note: 'a'.repeat(301) })[0]!,
+		/one line of 300/,
+	);
+	const keyOnly = {
+		auth: [{ authType: 'api_key', accountFields: ['api_key'] }],
+		api: [],
+		signIn: false,
+	};
+	assert.match(
+		connectProblems({ sign_in_note: note }, keyOnly).join(),
+		/for a sign-in, and there is none/,
+	);
+	// The docs pass only the key types, for an app that also signs people in (Wave).
+	assert.deepEqual(
+		connectProblems({ sign_in_note: note }, { ...keyOnly, signIn: true }),
+		[],
+	);
+	const offers = (types: string) =>
+		offersSignIn(`type O = { authType?: PickAuth<${types}> };`, []);
+	assert.equal(offers("'api_key' | 'managed'"), true);
+	assert.equal(offers("'api_key' | 'oauth_2'"), true);
+	assert.equal(offers("'api_key'"), false);
+	assert.equal(offersSignIn('no auth types here', ['oauth_2']), true);
+});
+
 it('refuses a field or a setting there is none of', () => {
 	assert.match(problems({ fields: { sites: {} } })[0]!, /sites is not a field/);
 	assert.match(
@@ -79,6 +148,47 @@ it('refuses a field or a setting there is none of', () => {
 		problems({ fields: { site: { requried: true } } })[0]!,
 		/requried/,
 	);
+});
+
+it('takes without_key only beside what the key is for', () => {
+	// `unknown`: some of these values are wrong on purpose, which the setting's own type wouldn't let through.
+	const said = (without_key: unknown, api_key: object = {}) =>
+		problems({ fields: { api_key }, without_key });
+	assert.deepEqual(said('ready', { needed_for: 'editing' }), []);
+	assert.deepEqual(said('choice', { needed_for: 'editing' }), []);
+	// Hacker News: no call reads a key.
+	assert.deepEqual(said('ready', { optional: true }), []);
+	assert.match(said('yes', { needed_for: 'editing' })[0]!, /ready or choice/);
+	assert.match(said('ready')[0]!, /what the key is needed_for/);
+	assert.match(said('ready', { required: true })[0]!, /needed_for/);
+});
+
+it('takes needs_key only for operations there are, beside without_key', () => {
+	const fields = { api_key: { needed_for: 'editing' } };
+	const said = (needs_key: string[], without_key?: string) =>
+		problems({ fields, needs_key, ...(without_key ? { without_key } : {}) });
+	assert.deepEqual(said(['items.*', 'me.get'], 'ready'), []);
+	assert.match(
+		said(['items.nope'], 'ready')[0]!,
+		/no operation is called items.nope/,
+	);
+	assert.match(said([], 'ready')[0]!, /must list operations/);
+	assert.match(said(['me.get'])[0]!, /goes beside without_key/);
+});
+
+it('knows which operations need the key', () => {
+	const connect = {
+		without_key: 'ready',
+		needs_key: ['me.get', 'edit.*'],
+	} as const;
+	const needs = (op: string) =>
+		needsKey({ ...connect, needs_key: [...connect.needs_key] }, op);
+	assert.deepEqual(
+		['me.get', 'edit.undo', 'editing.undo', 'pages.get'].map(needs),
+		[true, true, false, false],
+	);
+	assert.equal(needsKey({ without_key: 'ready' }, 'pages.get'), false);
+	assert.equal(needsKey(undefined, 'pages.get'), true);
 });
 
 it('refuses a check that would change something, or that can not run', () => {
