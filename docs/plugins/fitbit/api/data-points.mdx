@@ -13,7 +13,7 @@ Part of the [Google Health (Fitbit) API reference](/plugins/fitbit/api), which l
 
 `dataPoints.create`
 
-Logs one data point for the user (a weight, body fat, hydration or nutrition entry, an exercise or sleep record); the body holds exactly one data field, the one named after `dataType` (`body-fat` takes `bodyFat`, `nutrition-log` takes `nutritionLog`). Returns a long-running Operation. A 403 means this sign-in lacks the permission. Corsair's one-click sign-in doesn't ask for it, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
+Logs one data point for the user (a weight, body fat, hydration or nutrition entry, an exercise or sleep record); the body holds exactly one data field, the one named after `dataType` (`body-fat` takes `bodyFat`, `nutrition-log` takes `nutritionLog`). Returns a long-running Operation. A 403 about scopes means this sign-in lacks the write scope of that data type, such as `nutrition.writeonly`. Corsair's one-click sign-in doesn't ask for it, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
 
 **Risk:** `write`
 
@@ -993,7 +993,7 @@ await corsair.fitbit.api.dataPoints.create({
 
 `dataPoints.dailyRollUp`
 
-Totals or averages a data type (steps, distance, calories, heart rate, body weight, body fat, hydration) per civil day (`windowSizeDays`) across a civil `range` in the user's time zone; only calculates. A 403 on hydration, nutrition, food or ECG data means this sign-in can't read it. Corsair's one-click sign-in asks for activity, health metrics and sleep only, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
+Totals or averages a data type (steps, distance, calories, heart rate, body weight, body fat, hydration) per civil day (`windowSizeDays`) across a civil `range` in the user's time zone; only calculates. A 403 about scopes on hydration, nutrition or food data means this sign-in lacks `nutrition.readonly`, and on ECG data `ecg.readonly`. Corsair's one-click sign-in asks for activity, health metrics and sleep only, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
 
 **Risk:** `read`
 
@@ -1243,7 +1243,7 @@ await corsair.fitbit.api.dataPoints.dailyRollUp({
 
 `dataPoints.deleteMany`
 
-Deletes up to 10,000 identifiable data points by their full `names` (`users/me/dataTypes/body-fat/dataPoints/1234567890`). Deleted health data can't be restored. A 403 means this sign-in lacks the permission. Corsair's one-click sign-in doesn't ask for it, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
+Deletes up to 10,000 identifiable data points by their full `names` (`users/me/dataTypes/body-fat/dataPoints/1234567890`). Deleted health data can't be restored. A 403 about scopes means this sign-in lacks the write scope of that data type, such as `nutrition.writeonly`. Corsair's one-click sign-in doesn't ask for it, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1329,7 +1329,7 @@ await corsair.fitbit.api.dataPoints.exportTcx({ user: 'me', dataType: 'exercise'
 
 `dataPoints.get`
 
-Gets one data point of an identifiable data type (one with records, such as an exercise, a sleep or a weight entry). A 403 on hydration, nutrition, food or ECG data means this sign-in can't read it. Corsair's one-click sign-in asks for activity, health metrics and sleep only, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
+Gets one data point of an identifiable data type (one with records, such as an exercise, a sleep or a weight entry). A 403 about scopes on hydration, nutrition or food data means this sign-in lacks `nutrition.readonly`, and on ECG data `ecg.readonly`. Corsair's one-click sign-in asks for activity, health metrics and sleep only, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
 
 **Risk:** `read`
 
@@ -3050,7 +3050,7 @@ await corsair.fitbit.api.dataPoints.get({ user: 'me', dataType: 'body-fat', data
 
 `dataPoints.list`
 
-Lists the user's raw data points of one data type, newest first, a page at a time: logs and readings of body weight (`weight`), body fat (`body-fat`) and height, including what a smart scale synced; steps, distance, active calories, active minutes, exercise (workouts) and VO2 max; heart rate, resting heart rate, heart rate variability (HRV), blood oxygen saturation (SPO2), breathing rate and blood glucose; sleep; hydration (water) and nutrition (food). `filter` takes Google's filter syntax on the type's time field, for example `steps.interval.civil_start_time >= "2026-03-04T00:00:00"`, `body_fat.sample_time.physical_time >= "2026-03-01T00:00:00Z"` or `sleep.interval.civil_end_time >= "2026-03-03"` (https://developers.google.com/health/filters). `dataSourceFamily` limits the sources (`users/me/dataSourceFamilies/google-wearables` for trackers only). A 403 on hydration, nutrition, food or ECG data means this sign-in can't read it. Corsair's one-click sign-in asks for activity, health metrics and sleep only, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
+Lists the user's raw data points of one data type, newest first, a page at a time: logs and readings of body weight (`weight`), body fat (`body-fat`) and height, including what a smart scale synced; steps, distance, active calories, active minutes, exercise (workouts) and VO2 max; heart rate, resting heart rate, heart rate variability (HRV), blood oxygen saturation (SPO2), breathing rate and blood glucose; sleep; hydration (water) and nutrition (food). `filter` takes Google's filter syntax on the type's time field, for example `steps.interval.civil_start_time >= "2026-03-04T00:00:00"`, `body_fat.sample_time.physical_time >= "2026-03-01T00:00:00Z"` or `sleep.interval.civil_end_time >= "2026-03-03"` (https://developers.google.com/health/filters). `dataSourceFamily` limits the sources (`users/me/dataSourceFamilies/google-wearables` for trackers only). A 403 about scopes on hydration, nutrition or food data means this sign-in lacks `nutrition.readonly`, and on ECG data `ecg.readonly`. Corsair's one-click sign-in asks for activity, health metrics and sleep only, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
 
 **Risk:** `read`
 
@@ -4191,7 +4191,7 @@ await corsair.fitbit.api.dataPoints.list({
 
 `dataPoints.reconcile`
 
-Lists one data stream merged from every source of the type (overlapping tracker and phone intervals counted once), such as body weight, body fat, steps, heart rate or sleep; the view Google recommends after a webhook notification. `filter` takes Google's filter syntax on the type's time field, for example `steps.interval.civil_start_time >= "2026-03-04T00:00:00"`, `body_fat.sample_time.physical_time >= "2026-03-01T00:00:00Z"` or `sleep.interval.civil_end_time >= "2026-03-03"` (https://developers.google.com/health/filters). A 403 on hydration, nutrition, food or ECG data means this sign-in can't read it. Corsair's one-click sign-in asks for activity, health metrics and sleep only, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
+Lists one data stream merged from every source of the type (overlapping tracker and phone intervals counted once), such as body weight, body fat, steps, heart rate or sleep; the view Google recommends after a webhook notification. `filter` takes Google's filter syntax on the type's time field, for example `steps.interval.civil_start_time >= "2026-03-04T00:00:00"`, `body_fat.sample_time.physical_time >= "2026-03-01T00:00:00Z"` or `sleep.interval.civil_end_time >= "2026-03-03"` (https://developers.google.com/health/filters). A 403 about scopes on hydration, nutrition or food data means this sign-in lacks `nutrition.readonly`, and on ECG data `ecg.readonly`. Corsair's one-click sign-in asks for activity, health metrics and sleep only, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
 
 **Risk:** `read`
 
@@ -5322,7 +5322,7 @@ await corsair.fitbit.api.dataPoints.reconcile({
 
 `dataPoints.rollUp`
 
-Totals or averages a data type (steps, distance, calories, heart rate, body weight, body fat, hydration) over fixed physical-time windows (`windowSize`, for example `3600s`) across `range`; only calculates. A 403 on hydration, nutrition, food or ECG data means this sign-in can't read it. Corsair's one-click sign-in asks for activity, health metrics and sleep only, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
+Totals or averages a data type (steps, distance, calories, heart rate, body weight, body fat, hydration) over fixed physical-time windows (`windowSize`, for example `3600s`) across `range`; only calculates. A 403 about scopes on hydration, nutrition or food data means this sign-in lacks `nutrition.readonly`, and on ECG data `ecg.readonly`. Corsair's one-click sign-in asks for activity, health metrics and sleep only, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
 
 **Risk:** `read`
 
@@ -5497,7 +5497,7 @@ await corsair.fitbit.api.dataPoints.rollUp({
 
 `dataPoints.update`
 
-Replaces one identifiable data point the app can write, with exactly the data field named after `dataType`; the request fails when no data point has that id. The old values can't be restored, so the call needs approval. A 403 means this sign-in lacks the permission. Corsair's one-click sign-in doesn't ask for it, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
+Replaces one identifiable data point the app can write, with exactly the data field named after `dataType`; the request fails when no data point has that id. The old values can't be restored, so the call needs approval. A 403 about scopes means this sign-in lacks the write scope of that data type, such as `nutrition.writeonly`. Corsair's one-click sign-in doesn't ask for it, so that takes the person's own Google OAuth app. With their own app, add the scope and sign in again.
 
 **Risk:** `destructive` · **Irreversible**
 
