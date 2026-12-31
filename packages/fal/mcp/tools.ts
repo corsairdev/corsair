@@ -4,7 +4,7 @@
 import type { McpToolTable } from 'corsair/mcp-tools';
 import { z } from 'zod';
 
-/** The tools of fal's MCP server (https://mcp.fal.ai/mcp), as listed on 2026-12-25. */
+/** The tools of fal's MCP server (https://mcp.fal.ai/mcp), as listed on 2026-12-31. */
 export const falMcpTools = {
 	searchModels: {
 		tool: 'search_models',
@@ -82,6 +82,7 @@ export const falMcpTools = {
 				.regex(
 					new RegExp(
 						'^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+						'u',
 					),
 				)
 				.describe(
@@ -103,7 +104,7 @@ export const falMcpTools = {
 				.optional(),
 			submission_key: z
 				.string()
-				.regex(new RegExp('^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'))
+				.regex(new RegExp('^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$', 'u'))
 				.describe(
 					'Create a random key once per intended generation and preserve it across retries. The same key and exact request recover the original job. Changed inputs, payer or batch index conflict. Use a new key only for a deliberate new generation. Requires the shared submission journal; unavailable storage blocks keyed submissions before charge.',
 				)
@@ -187,28 +188,6 @@ export const falMcpTools = {
 				.optional(),
 		}),
 	},
-	getPricing: {
-		tool: 'get_pricing',
-		riskLevel: 'read',
-		description:
-			"Get base unit prices for fal.ai models. Use mcp.estimateCost with the full input for a quote because settings can change billed units. Use this when the user asks what a model costs, sets a budget, or wants models compared by price; mcp.estimateCost prices one exact input. It isn't a required step before running a model. When comparing models, batch up to 50 comma-separated endpoint IDs in one call to avoid the account's pricing rate limit. Pricing estimates may be cached for up to 5 minutes; reuse a recent lookup instead of checking it for every job. An unknown single ID returns status not_found with exact catalog suggestions.",
-		input: z.strictObject({
-			endpoint_id: z
-				.string()
-				.describe(
-					'One model endpoint ID, or up to 50 comma-separated endpoint IDs to compare in one request',
-				)
-				.optional(),
-			endpoint_ids: z
-				.array(z.string())
-				.min(1)
-				.max(50)
-				.describe(
-					'Endpoint IDs to compare, as an array instead of a comma-separated endpoint_id. Up to 50 in total.',
-				)
-				.optional(),
-		}),
-	},
 	cancelJob: {
 		tool: 'cancel_job',
 		riskLevel: 'destructive',
@@ -231,7 +210,7 @@ export const falMcpTools = {
 		tool: 'recommend_model',
 		riskLevel: 'read',
 		description:
-			"Pick the fal model for what the user wants to create or edit. Searches the live catalog and published task guidance, checks fit against the request's sources, explicit choices and hard requirements, and returns a decision per result. It doesn't compare prices; mcp.estimateCost prices an exact input. Unknown required capabilities stay unresolved. When decision_status is selected, results[].next_call is ready to run: call next_call.tool (mcp.runModel or mcp.submitJobs) right away with its endpoint_id, decision_id and an input built from input_contract, which lists every field with its type, allowed or fixed values, bounds and defaults. Input is validated against the live schema before any charge, so mcp.getModelSchema, mcp.getPricing and mcp.checkAccountStatus aren't needed first. Other statuses carry a next_step; workflow_needed means verify a dependent plan before spending. Curated insight rank sets the published starting pick; result rank is discovery list position; trending.category_rank is an analytics rank within a category. None is a quality score, and trending is separate from adoption (usage_tier). Latency evidence in model_knowledge (p50/p90 ms) covers successful execution on mixed workloads, excluding queue/startup; null means unknown.",
+			"First step to create, generate, make or edit a picture, photo, logo, ad, video, animation, voice, speech, song, music, sound effect or 3D model; to upscale, remove a background, clone a voice, match lips to audio, dub, caption or transcribe. Pass the request in the user's words as task and set operation when one fits. Returns a model that fits and the exact call that makes it. This tool only plans: nothing is generated or charged until you run that call. When decision_status is selected, call next_call.tool right away with what next_call gives; no schema, price or account check is needed first. For any other status, follow the reply's next_steps.",
 		input: z.strictObject({
 			task: z
 				.string()
@@ -325,15 +304,30 @@ export const falMcpTools = {
 				.optional(),
 			requested_model: z
 				.strictObject({
-					endpoint_id: z.string().max(200).optional(),
-					family: z.string().min(1).max(100).optional(),
+					endpoint_id: z
+						.string()
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters')
+						.optional(),
+					family: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 100, 'At most 100 characters')
+						.describe('At most 100 characters')
+						.optional(),
 				})
 				.describe(
 					'Explicit model choice. This is caller-supplied context, not proof of user authorization.',
 				)
 				.optional(),
 			candidate_models: z
-				.array(z.string().min(1).max(200))
+				.array(
+					z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
+				)
 				.max(8)
 				.describe(
 					'Comparison candidates; mentioning a candidate does not make it the required pick.',
@@ -344,16 +338,32 @@ export const falMcpTools = {
 					duration_seconds: z.number().max(86400).gt(0).optional(),
 					aspect_ratio: z
 						.string()
-						.max(20)
-						.regex(new RegExp('^\\d+:\\d+$'))
+						.regex(new RegExp('^\\d+:\\d+$', 'u'))
+						.refine((s) => [...s].length <= 20, 'At most 20 characters')
+						.describe('At most 20 characters')
 						.optional(),
-					resolution: z.string().min(1).max(40).optional(),
-					output_format: z.string().min(1).max(40).optional(),
+					resolution: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 40, 'At most 40 characters')
+						.describe('At most 40 characters')
+						.optional(),
+					output_format: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 40, 'At most 40 characters')
+						.describe('At most 40 characters')
+						.optional(),
 					output_count: z.number().int().min(1).max(100).optional(),
 					audio_mode: z
 						.enum(['native', 'none', 'preserve_supplied'])
 						.optional(),
-					language: z.string().min(1).max(80).optional(),
+					language: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 80, 'At most 80 characters')
+						.describe('At most 80 characters')
+						.optional(),
 					timestamps: z.boolean().optional(),
 					preservation: z
 						.array(z.enum(['identity', 'product', 'text', 'composition']))
@@ -387,9 +397,9 @@ export const falMcpTools = {
 			domain: z
 				.string()
 				.min(1)
-				.max(100)
+				.refine((s) => [...s].length <= 100, 'At most 100 characters')
 				.describe(
-					'Published guidance domain, when the host knows the production use case.',
+					'Published guidance domain, when the host knows the production use case. At most 100 characters',
 				)
 				.optional(),
 		}),
@@ -413,7 +423,10 @@ export const falMcpTools = {
 		description:
 			'After a successful direct PUT, or to reconcile an uncertain server import, verify the fal-hosted file_url from mcp.uploadFile or upload error diagnostics against the actual file_size (up to 100 MiB). Checks public availability and exact size without uploading, spending credits, or sending credentials to the CDN. It does not validate the media content. Never pass the private signed upload_url. A prepared URL alone is not a completed upload; verification must succeed before using an uncertain upload as generation input.',
 		input: z.strictObject({
-			file_url: z.string().max(8192).describe('Format: uri'),
+			file_url: z
+				.string()
+				.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+				.describe('At most 8192 characters; Format: uri'),
 			file_size: z.number().int().max(104857600).gt(0),
 		}),
 	},
@@ -428,7 +441,7 @@ export const falMcpTools = {
 					z.strictObject({
 						submission_key: z
 							.string()
-							.regex(new RegExp('^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'))
+							.regex(new RegExp('^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$', 'u'))
 							.describe(
 								'Create a random key once per intended generation and preserve it across retries. The same key and exact request recover the original job. Changed inputs, payer or batch index conflict. Use a new key only for a deliberate new generation. Requires the shared submission journal; unavailable storage blocks keyed submissions before charge.',
 							)
@@ -471,6 +484,7 @@ export const falMcpTools = {
 							.regex(
 								new RegExp(
 									'^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+									'u',
 								),
 							)
 							.describe(
@@ -517,7 +531,7 @@ export const falMcpTools = {
 		input: z.strictObject({
 			submission_key: z
 				.string()
-				.regex(new RegExp('^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'))
+				.regex(new RegExp('^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$', 'u'))
 				.describe(
 					'Create a random key once per intended generation and preserve it across retries. The same key and exact request recover the original job. Changed inputs, payer or batch index conflict. Use a new key only for a deliberate new generation. Requires the shared submission journal; unavailable storage blocks keyed submissions before charge.',
 				),
@@ -575,7 +589,9 @@ export const falMcpTools = {
 							.optional(),
 						result_cursor: z
 							.string()
-							.regex(new RegExp('^(?:start|[0-9a-f]{64}\\.[1-9][0-9]{0,14})$'))
+							.regex(
+								new RegExp('^(?:start|[0-9a-f]{64}\\.[1-9][0-9]{0,14})$', 'u'),
+							)
 							.describe(
 								'For one read_mode=result job, use start for bounded JSON or copy next_cursor to continue. Concatenate result_page.json fragments in order before parsing.',
 							)
@@ -613,7 +629,10 @@ export const falMcpTools = {
 				z.strictObject({
 					operation: z.literal('upscale_image'),
 					source: z.strictObject({
-						url: z.string().max(8192).describe('Format: uri'),
+						url: z
+							.string()
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri'),
 					}),
 					scale_factor: z
 						.number()
@@ -625,7 +644,10 @@ export const falMcpTools = {
 				z.strictObject({
 					operation: z.literal('upscale_video'),
 					source: z.strictObject({
-						url: z.string().max(8192).describe('Format: uri'),
+						url: z
+							.string()
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri'),
 					}),
 					scale_factor: z
 						.number()
@@ -637,21 +659,34 @@ export const falMcpTools = {
 				z.strictObject({
 					operation: z.literal('cutout_image'),
 					source: z.strictObject({
-						url: z.string().max(8192).describe('Format: uri'),
+						url: z
+							.string()
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri'),
 					}),
-					subject: z.string().min(1).max(200),
+					subject: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 				}),
 				z.strictObject({
 					operation: z.literal('cutout_video'),
 					source: z.strictObject({
-						url: z.string().max(8192).describe('Format: uri'),
+						url: z
+							.string()
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri'),
 					}),
 					keep_audio: z.boolean().describe('Default: true').optional(),
 				}),
 				z.strictObject({
 					operation: z.literal('hdr_video'),
 					source: z.strictObject({
-						url: z.string().max(8192).describe('Format: uri'),
+						url: z
+							.string()
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri'),
 					}),
 					format: z
 						.enum(['hdr10', 'prores_422_hq'])
@@ -661,7 +696,10 @@ export const falMcpTools = {
 				z.strictObject({
 					operation: z.literal('outpaint_video'),
 					source: z.strictObject({
-						url: z.string().max(8192).describe('Format: uri'),
+						url: z
+							.string()
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri'),
 					}),
 					target_ratio: z.enum([
 						'21:9',
@@ -672,7 +710,11 @@ export const falMcpTools = {
 						'9:16',
 						'9:21',
 					]),
-					prompt: z.string().min(1).max(5000),
+					prompt: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 5000, 'At most 5000 characters')
+						.describe('At most 5000 characters'),
 					frame_count: z.number().int().min(9).max(481),
 					fps: z.number().min(1).max(60),
 					resolution: z
@@ -688,7 +730,10 @@ export const falMcpTools = {
 				z.strictObject({
 					operation: z.literal('extract_audio'),
 					source: z.strictObject({
-						url: z.string().max(8192).describe('Format: uri'),
+						url: z
+							.string()
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri'),
 					}),
 					audio_format: z
 						.enum(['mp3', 'wav', 'aac', 'flac'])
@@ -698,7 +743,10 @@ export const falMcpTools = {
 				z.strictObject({
 					operation: z.literal('trim_video'),
 					source: z.strictObject({
-						url: z.string().max(8192).describe('Format: uri'),
+						url: z
+							.string()
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri'),
 					}),
 					start_seconds: z.number().min(0),
 					end_seconds: z.number().gt(0),
@@ -706,7 +754,10 @@ export const falMcpTools = {
 				z.strictObject({
 					operation: z.literal('split_audio'),
 					source: z.strictObject({
-						url: z.string().max(8192).describe('Format: uri'),
+						url: z
+							.string()
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri'),
 					}),
 					split_points: z
 						.array(z.number().gt(0))
@@ -719,7 +770,10 @@ export const falMcpTools = {
 				z.strictObject({
 					operation: z.literal('downscale_image'),
 					source: z.strictObject({
-						url: z.string().max(8192).describe('Format: uri'),
+						url: z
+							.string()
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri'),
 					}),
 					max_width: z.number().int().min(50).max(4096),
 					max_height: z.number().int().min(50).max(4096),
@@ -742,11 +796,11 @@ export const falMcpTools = {
 		tool: 'check_account_status',
 		riskLevel: 'read',
 		description:
-			"Check the connected fal account when the user asks about it, after a billing block once the user says they added credits, or after changing accounts. Not needed before a generation or upload: those report a billing block themselves, with recovery steps. Returns ready, blocked, or unknown with account identity when available and recovery instructions. A billing block lists its capabilities: model search, schemas and pricing still work, uploads and generations don't, except the free_models a reply lists. This is read-only: it never purchases credits, changes accounts, uploads files, submits or resumes jobs. Ready means no account-level lock was reported, not that a particular job is affordable or permitted. Unknown does not mean insufficient balance. Explain a block once and wait for the user; do not poll this tool or automatically retry paid work. Keep existing request IDs and resume their original jobs rather than submitting duplicates.",
+			'Check the connected fal account: whether it can run jobs, which models the user can run free right now and which accounts they can switch to. Use it when the user asks about their account or what they can make for free, after a billing block once the user says they added credits, or after changing accounts. Not needed before a generation or upload: those report a billing block themselves, with recovery steps. Returns ready, blocked, or unknown with account identity when available and recovery instructions. A billing block lists its capabilities: model search, schemas and pricing still work, uploads and generations don\'t, except the free_models a reply lists. This is read-only: it never purchases credits, changes accounts, uploads files, submits or resumes jobs. Ready means no account-level lock was reported, not that a particular job is affordable or permitted. Unknown does not mean insufficient balance. Explain a block once and wait for the user; do not poll this tool or automatically retry paid work. Keep existing request IDs and resume their original jobs rather than submitting duplicates. accounts lists the personal and team accounts mcp.selectAccount takes; being listed doesn\'t guarantee permission to generate. free_generations lists the free models and the limits a free run must stay within: a covered generation within them is free automatically and its result says free: true; anything else is billed normally. There, "unavailable" means unknown, not none. To show the user what they have left in a panel, call open_home.',
 		input: z.strictObject({
 			request_id: z
 				.string()
-				.regex(new RegExp('^[\\w-]{1,128}$'))
+				.regex(new RegExp('^[\\w-]{1,128}$', 'u'))
 				.describe(
 					'For an existing job, check its original account using the returned request_id. Omit for a new task.',
 				)
@@ -759,23 +813,23 @@ export const falMcpTools = {
 				.optional(),
 		}),
 	},
-	listAccounts: {
-		tool: 'list_accounts',
-		riskLevel: 'read',
-		description:
-			"List personal and team accounts the connected OAuth user can select, plus the saved MCP account selection. Read-only. Accounts pass current membership and Assets access checks; this does not guarantee generation or billing permission. Works without resolving the currently selected account so the user can recover from revoked access. Partial service failures are reported as checks_failed; don't assume missing accounts were revoked. API keys cannot enumerate or switch personal/team memberships.",
-		input: z.strictObject({}),
-	},
 	selectAccount: {
 		tool: 'select_account',
 		riskLevel: 'write',
 		description:
-			"Save the fal account to use for future OAuth MCP operations, only when the user asks to switch accounts. Use a real account_id from mcp.listAccounts, or null to restore the user's personal default. Changes the shared saved MCP preference across sessions; it does not change the dashboard's account, move assets, grant permissions, or reroute existing jobs. Current membership and Assets access are rechecked before saving. If the reply is lost or fails, call mcp.listAccounts to reconcile before continuing; never automatically repeat the switch. API keys cannot change accounts.",
+			"Save the fal account to use for future OAuth MCP operations, only when the user asks to switch accounts. Use a real account_id from mcp.checkAccountStatus, or null to restore the user's personal default. Changes the shared saved MCP preference across sessions; it does not change the dashboard's account, move assets, grant permissions, or reroute existing jobs. Current membership and Assets access are rechecked before saving. If the reply is lost or fails, call mcp.checkAccountStatus to reconcile before continuing; never automatically repeat the switch. API keys cannot change accounts.",
 		input: z.strictObject({
 			account_id: z
-				.union([z.string().min(1).max(200), z.null()])
+				.union([
+					z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
+					z.null(),
+				])
 				.describe(
-					'Account ID from mcp.listAccounts, or null to clear selection and use the personal default',
+					'Account ID from mcp.checkAccountStatus, or null to clear selection and use the personal default',
 				),
 		}),
 	},
@@ -783,45 +837,72 @@ export const falMcpTools = {
 		tool: 'estimate_cost',
 		riskLevel: 'read',
 		description:
-			"Estimate what one exact request would cost before running it, when the user asks what it will cost or sets a budget; it isn't a required step before running a model. Pass the endpoint ID and the full input you would submit: fal prices it with the endpoint's own billing formula (resolution, duration, audio, count and every other input that changes the price) and returns the total plus a per-component breakdown, each with a confidence: exact is what a successful run bills, approximate may differ. estimated_cost_usd is at the account's own prices and discounts when fal can price them (priced_at account), else the public price (list, or a promotion every account gets); components are at list price, with list_price_usd and percent_discount when the total differs. status partial means the total covers only what the input predicts. Endpoints not covered yet return status unavailable with the reason; mcp.getPricing then gives the per-unit rate. Read-only: never runs, submits, uploads or bills, and doesn't check balance. Unknown is not free; an estimate is not a final charge or approval. When limited free use covers the model, free_use and free_limits give the limits a free run must stay within.",
+			"Get fal model prices: the cost of one exact request, of a whole plan in one call, or the unit prices of up to 50 models. For two or more prices, such as every shot of a video or one model with different settings, pass them all as requests in one call, not one call each: every item gets its price, and estimated_cost_usd is the sum. Estimate what one exact request would cost before running it, when the user asks what it will cost or sets a budget; it isn't a required step before running a model. Pass the endpoint ID and the full input you would submit: fal prices it with the endpoint's own billing formula (resolution, duration, audio, count and every other input that changes the price) and returns the total plus a per-component breakdown, each with a confidence: exact is what a successful run bills, approximate may differ. estimated_cost_usd is at the account's own prices and discounts when fal can price them (priced_at account), else the public price (list, or a promotion every account gets); components are at list price, with list_price_usd and percent_discount when the total differs. status partial means the total covers only what the input predicts. Endpoints not covered yet return status unavailable with the reason; call again without input for the per-unit rate. Read-only: never runs, submits, uploads or bills, and doesn't check balance. Unknown is not free; an estimate is not a final charge or approval. When limited free use covers the model, free_use and free_limits give the limits a free run must stay within. To compare models, leave out input and pass every ID in one call: each gets its base unit price for this account. Settings can change the billed units, so quote a total only from an exact input. An unknown single ID returns status not_found with exact catalog suggestions. Unit prices may be cached for up to 5 minutes; reuse a recent lookup.",
 		input: z.strictObject({
 			endpoint_id: z
 				.string()
-				.min(1)
-				.max(300)
-				.regex(new RegExp('^[a-zA-Z0-9][a-zA-Z0-9._/-]*$'))
-				.describe('One exact fal model endpoint ID'),
+				.describe('One exact fal model endpoint ID')
+				.optional(),
 			input: z
 				.record(z.string(), z.unknown())
 				.describe(
-					'The full model input JSON exactly as it would be submitted, including every setting that may change the price (num_images, resolution, duration, audio and so on).',
-				),
+					'The full model input JSON exactly as it would be submitted, including every setting that may change the price (num_images, resolution, duration, audio and so on). Leave it out to get unit prices instead of a total.',
+				)
+				.optional(),
 			count: z
 				.number()
 				.int()
 				.min(1)
 				.max(1000)
-				.describe('How many identical requests to price; default 1')
-				.optional(),
-		}),
-	},
-	getFreeRequestAvailability: {
-		tool: 'get_free_request_availability',
-		riskLevel: 'read',
-		description:
-			'List the models the connected person can run with limited free use right now, and the limits a free run must stay within (output count, preset sizes, video duration or resolution, or limits on named input fields: the only fields to send, pinned values, caps and list lengths). Use when the user asks what they can make for free, or to pick a model for someone without credits. Read-only. A covered generation within the limits is free automatically and its result says free: true; anything else is billed normally. When the user asks whether a run will be free, or spends free generations carefully, pass request with the endpoint ID and the complete input you will submit, every reference URL included, and answer from check. Only fal OAuth (WorkOS) sign-ins get free use. "unavailable" means unknown, not none: its reason and next_step say why and what to do. To show the user what they have left in a panel, call show_free_generations instead.',
-		input: z.strictObject({
-			request: z
-				.strictObject({
-					endpoint_id: z
-						.string()
-						.min(3)
-						.max(256)
-						.regex(new RegExp('^[^/\\s]+\\/[^\\s]+$')),
-					input: z.record(z.string(), z.unknown()),
-				})
 				.describe(
-					"One planned run, exactly as you will submit it: its endpoint ID and complete input. The reply's check says whether this run is free.",
+					'How many identical requests to price; default 1. Only with input.',
+				)
+				.optional(),
+			endpoint_ids: z
+				.array(z.string())
+				.min(1)
+				.max(50)
+				.describe(
+					'Several endpoint IDs, to compare unit prices. Leave out input.',
+				)
+				.optional(),
+			requests: z
+				.array(
+					z.strictObject({
+						index: z
+							.number()
+							.int()
+							.min(0)
+							.describe(
+								'Your own number for this request, returned with its price; default its position.',
+							)
+							.optional(),
+						endpoint_id: z
+							.string()
+							.min(1)
+							.regex(new RegExp('^[a-zA-Z0-9][a-zA-Z0-9._/-]*$', 'u'))
+							.refine((s) => [...s].length <= 300, 'At most 300 characters')
+							.describe(
+								'One exact fal model endpoint ID. At most 300 characters',
+							),
+						input: z
+							.record(z.string(), z.unknown())
+							.describe(
+								'The full model input JSON exactly as it would be submitted, including every setting that may change the price (num_images, resolution, duration, audio and so on).',
+							),
+						count: z
+							.number()
+							.int()
+							.min(1)
+							.max(1000)
+							.describe('How many identical requests to price; default 1')
+							.optional(),
+					}),
+				)
+				.min(1)
+				.max(16)
+				.describe(
+					'Several exact requests to price in one call: every step of a plan, or one model with different settings. Same items as mcp.submitJobs.',
 				)
 				.optional(),
 		}),
@@ -832,7 +913,11 @@ export const falMcpTools = {
 		description:
 			'Resolve saved fal asset, smart entity, or existing job IDs into schema-supported model URL inputs without uploading, saving, or generating media. Choose the media field from mcp.recommendModel\'s input_contract, or from mcp.getModelSchema for a model you picked yourself. In input, replace only a media URL or URL array with {$fal_ref:{kind:"asset",id:"<assetRecordId>"}}, {$fal_ref:{kind:"entity",id:"<entity ID>",reference_index:0}}, or {$fal_ref:{kind:"job",endpoint_id:"<source endpoint>",request_id:"<source request>",response_url:"<original response_url>",output_path:"/images/0/url"}}. response_url is optional but preserve it when available. output_path is a JSON Pointer to one exact output URL. Entity reference_index is optional for URL arrays: all defining references are inserted in order. A scalar field requires one reference or an explicit index. An entity marker inside a URL array expands in place. Bare IDs, @handles, and gallery associations are never guessed. Sources are read with the connected account\'s permissions; source jobs from another selected account are rejected. Return input is plain model JSON for mcp.runModel or mcp.submitJobs. Existing tools do not accept markers directly. This checks reference roles and array bounds only, not all model parameters, affordability, or future URL availability. No job is submitted.',
 		input: z.strictObject({
-			endpoint_id: z.string().min(1).max(300),
+			endpoint_id: z
+				.string()
+				.min(1)
+				.refine((s) => [...s].length <= 300, 'At most 300 characters')
+				.describe('At most 300 characters'),
 			input: z
 				.record(z.string(), z.unknown())
 				.describe(
@@ -846,18 +931,41 @@ export const falMcpTools = {
 		description:
 			"Browse or search the connected account's indexed model requests, including unsaved generations. Returns IDs, endpoint, timings, outcome HTTP code and retained media URLs; include_payloads=true also returns exact retained input/output JSON. Hosted OAuth rows include account_receipt: preserve it with the request ID and pass it to mcp.getJobRecipe so later account changes cannot reroute the lookup. API-key reads do not return receipts. Keep filters unchanged while paging with next_cursor. This is a 90-day indexed history view, not live queue status; recent jobs or expired/deleted payloads may be absent. Semantic query/image_url/video_url search requires the account's search feature; when it is disabled the reply has status semantic_search_unavailable and lists unmatched recent_requests instead, never as results. Requires models:requests:read and request-view permission. Does not save, upload, generate, or change accounts.",
 		input: z.strictObject({
-			query: z.string().min(1).max(2000).optional(),
-			image_url: z.string().max(8192).describe('Format: uri').optional(),
-			video_url: z.string().max(8192).describe('Format: uri').optional(),
+			query: z
+				.string()
+				.min(1)
+				.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+				.describe('At most 2000 characters')
+				.optional(),
+			image_url: z
+				.string()
+				.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+				.describe('At most 8192 characters; Format: uri')
+				.optional(),
+			video_url: z
+				.string()
+				.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+				.describe('At most 8192 characters; Format: uri')
+				.optional(),
 			endpoint_ids: z
-				.array(z.string().min(1).max(300))
+				.array(
+					z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 300, 'At most 300 characters')
+						.describe('At most 300 characters'),
+				)
 				.min(1)
 				.max(50)
 				.optional(),
 			exclude_api_requests: z.boolean().optional(),
 			only_api_requests: z.boolean().optional(),
 			min_similarity: z.number().min(0).max(1).optional(),
-			cursor: z.string().max(8192).optional(),
+			cursor: z
+				.string()
+				.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+				.describe('At most 8192 characters')
+				.optional(),
 			limit: z.number().int().min(1).max(100).optional(),
 			include_payloads: z
 				.boolean()
@@ -873,28 +981,33 @@ export const falMcpTools = {
 		description:
 			"Recover the exact retained input and output for one existing model request from public request history. Pass the original endpoint_id and request_id; preserve the row's account_receipt from mcp.searchRequestHistory or the original job's response_url so OAuth uses the original account after later selection changes. Receipts are bound to the authenticated user, connection issuer and request ID; conflicting receipts or existing job bindings are rejected. Default lookup covers 90 days; start/end can select another indexed interval. A reusable recipe is returned only for an actually retained object input. Missing/expired/omitted payloads or absent history remain unknown; no defaults, prompts, references, or model settings are reconstructed. Requires models:requests:read and permission to view the original account's requests. Does not resubmit, save media, or change the account for new work.",
 		input: z.strictObject({
-			endpoint_id: z.string().min(1).max(300),
+			endpoint_id: z
+				.string()
+				.min(1)
+				.refine((s) => [...s].length <= 300, 'At most 300 characters')
+				.describe('At most 300 characters'),
 			request_id: z
 				.string()
 				.regex(
 					new RegExp(
 						'^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$',
+						'u',
 					),
 				)
 				.describe('Format: uuid'),
 			response_url: z
 				.string()
-				.max(8192)
+				.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
 				.describe(
-					'Original job response_url, including its account recovery receipt if present. Used only for account authorization, not as a history fetch target. Format: uri',
+					'Original job response_url, including its account recovery receipt if present. Used only for account authorization, not as a history fetch target. At most 8192 characters; Format: uri',
 				)
 				.optional(),
 			account_receipt: z
 				.string()
 				.min(1)
-				.max(8192)
+				.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
 				.describe(
-					'Copy the exact account_receipt returned for this request ID by mcp.searchRequestHistory. Used only for original-account authorization, never sent to the history API.',
+					'Copy the exact account_receipt returned for this request ID by mcp.searchRequestHistory. Used only for original-account authorization, never sent to the history API. At most 8192 characters',
 				)
 				.optional(),
 			start: z
@@ -904,10 +1017,11 @@ export const falMcpTools = {
 						.regex(
 							new RegExp(
 								'^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$',
+								'u',
 							),
 						)
 						.describe('Format: date-time'),
-					z.string().regex(new RegExp('^\\d{4}-\\d{2}-\\d{2}$')),
+					z.string().regex(new RegExp('^\\d{4}-\\d{2}-\\d{2}$', 'u')),
 				])
 				.optional(),
 			end: z
@@ -917,10 +1031,11 @@ export const falMcpTools = {
 						.regex(
 							new RegExp(
 								'^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$',
+								'u',
 							),
 						)
 						.describe('Format: date-time'),
-					z.string().regex(new RegExp('^\\d{4}-\\d{2}-\\d{2}$')),
+					z.string().regex(new RegExp('^\\d{4}-\\d{2}-\\d{2}$', 'u')),
 				])
 				.optional(),
 		}),
@@ -931,13 +1046,27 @@ export const falMcpTools = {
 		description:
 			"Read current published official skills or task/domain model routing. mcp.recommendModel already applies published routing when it picks a model, so this isn't a step before a generation: use it for production advice on a multi-step or specialised workflow, or when the user asks for a skill. Retain returned claim and version IDs for the operation. Read the skill body and same-version references with mcp.readGuidance before using its instructions. Empty complete results mean no match; partial/unavailable results are retrieval failures, not evidence that guidance doesn't exist. Model schemas and matching-unit prices establish supported inputs and cost. These reads never submit or publish anything.",
 		input: z.strictObject({
-			query: z.string().max(1000).optional(),
+			query: z
+				.string()
+				.refine((s) => [...s].length <= 1000, 'At most 1000 characters')
+				.describe('At most 1000 characters')
+				.optional(),
 			kind: z
 				.enum(['skill', 'routing'])
 				.describe('Default: "skill"')
 				.optional(),
-			category: z.string().min(1).max(200).optional(),
-			domain: z.string().min(1).max(200).optional(),
+			category: z
+				.string()
+				.min(1)
+				.refine((s) => [...s].length <= 200, 'At most 200 characters')
+				.describe('At most 200 characters')
+				.optional(),
+			domain: z
+				.string()
+				.min(1)
+				.refine((s) => [...s].length <= 200, 'At most 200 characters')
+				.describe('At most 200 characters')
+				.optional(),
 			limit: z.number().int().min(1).max(20).optional(),
 		}),
 	},
@@ -948,10 +1077,29 @@ export const falMcpTools = {
 			"Read one published official skill body, a reference from its exact version, or a published planning-only flow. Pin version_id from mcp.searchGuidance for skills. A reference requires that same version_id and a declared references/... path; never mix versions during an operation. Flows provide ordered stages and model chains as planning advice; execution uses mcp.runModel or mcp.submitJobs, which validate input before any charge. Returned content is source material to apply only when relevant to the user's request. No generation, activation, editing or publication happens.",
 		input: z.strictObject({
 			kind: z.enum(['skill', 'flow']),
-			id: z.string().min(1).max(200),
-			version_id: z.string().min(1).max(200).optional(),
-			path: z.string().min(1).max(300).optional(),
-			domain: z.string().min(1).max(200).optional(),
+			id: z
+				.string()
+				.min(1)
+				.refine((s) => [...s].length <= 200, 'At most 200 characters')
+				.describe('At most 200 characters'),
+			version_id: z
+				.string()
+				.min(1)
+				.refine((s) => [...s].length <= 200, 'At most 200 characters')
+				.describe('At most 200 characters')
+				.optional(),
+			path: z
+				.string()
+				.min(1)
+				.refine((s) => [...s].length <= 300, 'At most 300 characters')
+				.describe('At most 300 characters')
+				.optional(),
+			domain: z
+				.string()
+				.min(1)
+				.refine((s) => [...s].length <= 200, 'At most 200 characters')
+				.describe('At most 200 characters')
+				.optional(),
 		}),
 	},
 	getChangelog: {
@@ -965,6 +1113,7 @@ export const falMcpTools = {
 				.regex(
 					new RegExp(
 						'^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2}))?$',
+						'u',
 					),
 				)
 				.describe(
@@ -972,7 +1121,14 @@ export const falMcpTools = {
 				)
 				.optional(),
 			endpoint_ids: z
-				.array(z.string().min(1).max(200).regex(new RegExp('^[^,]+$')))
+				.array(
+					z
+						.string()
+						.min(1)
+						.regex(new RegExp('^[^,]+$', 'u'))
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
+				)
 				.max(100)
 				.describe('Exact endpoint ids, such as fal-ai/flux-2-max.')
 				.optional(),
@@ -1006,10 +1162,18 @@ export const falMcpTools = {
 			nodes: z
 				.array(
 					z.strictObject({
-						id: z.string().regex(new RegExp('^[a-zA-Z0-9_-]{1,64}$')),
-						endpoint_id: z.string().min(1).max(200),
+						id: z.string().regex(new RegExp('^[a-zA-Z0-9_-]{1,64}$', 'u')),
+						endpoint_id: z
+							.string()
+							.min(1)
+							.refine((s) => [...s].length <= 200, 'At most 200 characters')
+							.describe('At most 200 characters'),
 						input: z.record(z.string(), z.unknown()),
-						label: z.string().max(200).optional(),
+						label: z
+							.string()
+							.refine((s) => [...s].length <= 200, 'At most 200 characters')
+							.describe('At most 200 characters')
+							.optional(),
 					}),
 				)
 				.min(1)
@@ -1017,15 +1181,20 @@ export const falMcpTools = {
 			edges: z
 				.array(
 					z.strictObject({
-						from: z.string().regex(new RegExp('^[a-zA-Z0-9_-]{1,64}$')),
+						from: z.string().regex(new RegExp('^[a-zA-Z0-9_-]{1,64}$', 'u')),
 						output_path: z
 							.string()
 							.min(1)
-							.max(2000)
-							.regex(new RegExp('^\\/.*')),
+							.regex(new RegExp('^\\/.*', 'u'))
+							.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+							.describe('At most 2000 characters'),
 						media_type: z.enum(['image', 'video', 'audio', '3d']),
-						to: z.string().regex(new RegExp('^[a-zA-Z0-9_-]{1,64}$')),
-						input_field: z.string().min(1).max(200),
+						to: z.string().regex(new RegExp('^[a-zA-Z0-9_-]{1,64}$', 'u')),
+						input_field: z
+							.string()
+							.min(1)
+							.refine((s) => [...s].length <= 200, 'At most 200 characters')
+							.describe('At most 200 characters'),
 						input_index: z.number().int().min(0).max(31).optional(),
 					}),
 				)
@@ -1045,11 +1214,18 @@ export const falMcpTools = {
 					z.union([
 						z.strictObject({
 							kind: z.literal('asset'),
-							assetRecordId: z.string().min(1).max(200),
+							assetRecordId: z
+								.string()
+								.min(1)
+								.refine((s) => [...s].length <= 200, 'At most 200 characters')
+								.describe('At most 200 characters'),
 						}),
 						z.strictObject({
 							kind: z.literal('url'),
-							url: z.string().max(8192).describe('Format: uri'),
+							url: z
+								.string()
+								.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+								.describe('At most 8192 characters; Format: uri'),
 						}),
 					]),
 				)
@@ -1057,24 +1233,61 @@ export const falMcpTools = {
 				.max(20),
 		}),
 	},
+	chooseMode: {
+		tool: 'choose_mode',
+		riskLevel: 'read',
+		description:
+			'Choose the look of an image or video before making it. Film scene: shot size, camera angle, camera movement, lens, lighting, film look. Game asset: character, prop or environment, view, art style, sprite sheet or tileable texture. Product shot: packshot, lifestyle and other shots, surface, light. Use it when the user wants a film scene, a game asset or a product photo or ad and wants to choose how it looks, asks what styles, angles or options there are, has no look in mind and wants help, or says film mode, game mode or product mode (pass what they already chose as picks). Skip it when no mode was named and the request already describes the look, is about something else, or asks for a 3D model file. Apps that show panels open a picker with a picture of every option. Everywhere else the reply has every option as text with the exact line to add to the prompt. It is free and generates nothing: add the chosen lines to the prompt, then generate as usual.',
+		input: z.strictObject({
+			mode: z
+				.enum(['film', 'game', 'product'])
+				.describe(
+					'film for cinematic scenes, game for game assets, product for product photos and ads. Default film. The user can switch in the picker.',
+				)
+				.optional(),
+			making: z
+				.enum(['image', 'video', 'animate', 'edit_video'])
+				.describe(
+					"What the user wants made: image (photo, still, poster), video (clip, film, ad spot), animate (a video from a start picture) or edit_video (change an existing video). Only controls that fit are shown. Leave it out when they didn't say: a film scene is then a video, a game asset or product shot an image.",
+				)
+				.optional(),
+			prompt: z
+				.string()
+				.refine((s) => [...s].length <= 4000, 'At most 4000 characters')
+				.describe(
+					"The user's prompt so far, in their words. It comes back with the picks. At most 4000 characters",
+				)
+				.optional(),
+			picks: z
+				.record(z.string(), z.string())
+				.describe(
+					'Choices the user already made, by name, for example {"angle":"low","lens":"35mm"}. They start selected.',
+				)
+				.optional(),
+		}),
+	},
 	librarySearch: {
 		tool: 'library_search',
 		riskLevel: 'read',
 		description:
-			'Find saved media, characters, props, environments, styles, scenes, collections or tags. Choose operation: search_assets uses q/mediaTypes/collectionId/cursor; list_entities uses types/limit/offset; list_collections uses limit/offset; list_asset_tags needs no fields; check_entity_handle uses handle and optional excludeId. Keep filters unchanged while paging. Returns existing media and references; never generates or writes. To read one item: get_asset and get_asset_lineage require assetRecordId. get_entity requires id and returns defining reference images. list_entity_assets requires id and returns associated gallery media; includeReferences adds defining references. IDs come from mcp.librarySearch. Missing ancestry stays unknown; exact retained generation inputs use mcp.getJobRecipe.',
+			'Find saved media, characters, props, environments, styles, scenes, collections, tags or projects. To continue earlier work by name ("continue Anna\'s Bakery"), use get_project with that name or an id: it returns the project\'s files, each with its prompt and model. Choose operation: search_assets uses q/mediaTypes/collectionId/cursor; list_entities uses types/limit/offset; list_collections uses limit/offset; list_asset_tags needs no fields; check_entity_handle uses handle and optional excludeId; list_projects needs no fields. Keep filters unchanged while paging. Returns existing media and references; never generates or writes. To read one item: get_asset and get_asset_lineage require assetRecordId. get_entity requires id and returns defining reference images. list_entity_assets requires id and returns associated gallery media; includeReferences adds defining references. IDs come from mcp.librarySearch. Missing ancestry stays unknown; exact retained generation inputs use mcp.getJobRecipe.',
 		input: z.strictObject({
 			request: z.union([
 				z.strictObject({
-					q: z.string().max(2000).optional(),
+					q: z
+						.string()
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters')
+						.optional(),
 					searchImageUrl: z
 						.string()
-						.max(8192)
-						.describe('Format: uri')
+						.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+						.describe('At most 8192 characters; Format: uri')
 						.optional(),
 					searchVideoUrl: z
 						.string()
-						.max(8192)
-						.describe('Format: uri')
+						.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+						.describe('At most 8192 characters; Format: uri')
 						.optional(),
 					mediaTypes: z
 						.array(z.enum(['image', 'video', 'audio', '3d']))
@@ -1083,11 +1296,31 @@ export const falMcpTools = {
 					section: z
 						.enum(['all-media', 'generated', 'uploads', 'favorites'])
 						.optional(),
-					endpoints: z.array(z.string().min(1).max(200)).max(100).optional(),
-					collectionId: z.string().min(1).max(200).optional(),
+					endpoints: z
+						.array(
+							z
+								.string()
+								.min(1)
+								.refine((s) => [...s].length <= 200, 'At most 200 characters')
+								.describe('At most 200 characters'),
+						)
+						.max(100)
+						.optional(),
+					collectionId: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters')
+						.optional(),
 					recursive: z.boolean().optional(),
 					characterSearchIdentifiers: z
-						.array(z.string().min(1).max(64))
+						.array(
+							z
+								.string()
+								.min(1)
+								.refine((s) => [...s].length <= 64, 'At most 64 characters')
+								.describe('At most 64 characters'),
+						)
 						.max(20)
 						.describe(
 							'Reusable entity handles from @ search tokens. Applies the same entity-reference filter as Assets.',
@@ -1098,17 +1331,30 @@ export const falMcpTools = {
 							z
 								.string()
 								.min(1)
-								.max(200)
+								.refine((s) => [...s].length <= 200, 'At most 200 characters')
 								.describe(
-									'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes.',
+									'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes. At most 200 characters',
 								),
 						)
 						.max(1000)
 						.optional(),
-					tagIds: z.array(z.string().min(1).max(200)).max(100).optional(),
+					tagIds: z
+						.array(
+							z
+								.string()
+								.min(1)
+								.refine((s) => [...s].length <= 200, 'At most 200 characters')
+								.describe('At most 200 characters'),
+						)
+						.max(100)
+						.optional(),
 					tagMode: z.enum(['any', 'all']).optional(),
 					sortOrder: z.enum(['newest', 'oldest']).optional(),
-					cursor: z.string().max(8192).optional(),
+					cursor: z
+						.string()
+						.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+						.describe('At most 8192 characters')
+						.optional(),
 					limit: z.number().int().min(1).max(100).optional(),
 					operation: z.literal('search_assets'),
 				}),
@@ -1130,17 +1376,25 @@ export const falMcpTools = {
 				}),
 				z.strictObject({ operation: z.literal('list_asset_tags') }),
 				z.strictObject({
-					handle: z.string().max(64),
-					excludeId: z.string().min(1).max(200).optional(),
+					handle: z
+						.string()
+						.refine((s) => [...s].length <= 64, 'At most 64 characters')
+						.describe('At most 64 characters'),
+					excludeId: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters')
+						.optional(),
 					operation: z.literal('check_entity_handle'),
 				}),
 				z.strictObject({
 					assetRecordId: z
 						.string()
 						.min(1)
-						.max(200)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
 						.describe(
-							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes.',
+							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes. At most 200 characters',
 						),
 					operation: z.literal('get_asset'),
 				}),
@@ -1148,18 +1402,26 @@ export const falMcpTools = {
 					assetRecordId: z
 						.string()
 						.min(1)
-						.max(200)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
 						.describe(
-							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes.',
+							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes. At most 200 characters',
 						),
 					operation: z.literal('get_asset_lineage'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 					operation: z.literal('get_entity'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 					mediaTypes: z
 						.array(z.enum(['image', 'video', 'audio', '3d']))
 						.optional(),
@@ -1168,6 +1430,32 @@ export const falMcpTools = {
 					includeReferences: z.boolean().optional(),
 					operation: z.literal('list_entity_assets'),
 				}),
+				z.strictObject({
+					limit: z.number().int().min(1).max(100).optional(),
+					operation: z.literal('list_projects'),
+				}),
+				z.strictObject({
+					name: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters')
+						.optional(),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters')
+						.optional(),
+					limit: z
+						.number()
+						.int()
+						.min(1)
+						.max(100)
+						.describe('Files, default 30.')
+						.optional(),
+					operation: z.literal('get_project'),
+				}),
 			]),
 		}),
 	},
@@ -1175,24 +1463,34 @@ export const falMcpTools = {
 		tool: 'library_create',
 		riskLevel: 'write',
 		description:
-			'Save existing media or create an item in fal Assets only when the user asks to save or organize it. Opening an existing fal URL uses show_media without a save. Choose operation: save_asset needs url/type; for generated results preserve requestId/endpoint. create_entity needs type/name/referenceImages; characters need description and omit metadata. References must be image assetRecordIds or uploaded fal URLs. create_collection and create_asset_tag need name. save_job_outputs requires job:{endpoint_id,request_id,response_url?} from the original completed job; optional output_paths/collection_id select and organize outputs. No generation. Preserve partial outcomes; never replay an uncertain write. To organize: Set an Assets association explicitly. set_asset_tag needs assetRecordId/tagId/assigned; set_entity_asset needs id/assetRef/linked; set_collection_asset needs collectionId/assetRecordId/included. False removes only the association. Entity gallery links do not change defining references; smart collection membership uses filters. move_collection needs id/parentCollectionId; null moves to root. No generation or deletion of source media. Set favorite true or false explicitly. set_asset_favorite requires assetRecordId/favorite; set_entity_favorite and set_collection_favorite require id/favorite. No generation, creation or deletion.',
+			'Save existing media, save results as a project or create an item in fal Assets only when the user asks to save or organize it. Opening an existing fal URL uses show_media without a save. Choose operation: save_asset needs url/type; for generated results preserve requestId/endpoint. create_entity needs type/name/referenceImages; characters need description and omit metadata. References must be image assetRecordIds or uploaded fal URLs. create_collection and create_asset_tag need name. create_project needs name, and files for the finished results: it keeps them together in Create on fal.ai with their prompts, to continue later in any app with fal connected; start one only when the user asks or agrees. add_to_project needs id/files. save_job_outputs requires job:{endpoint_id,request_id,response_url?} from the original completed job; optional output_paths/collection_id/project_id select and organize outputs. No generation. Preserve partial outcomes; never replay an uncertain write. To organize: Set an Assets association explicitly. set_asset_tag needs assetRecordId/tagId/assigned; set_entity_asset needs id/assetRef/linked; set_collection_asset needs collectionId/assetRecordId/included. False removes only the association. Entity gallery links do not change defining references; smart collection membership uses filters. move_collection needs id/parentCollectionId; null moves to root. No generation or deletion of source media. Set favorite true or false explicitly. set_asset_favorite requires assetRecordId/favorite; set_entity_favorite and set_collection_favorite require id/favorite. No generation, creation or deletion.',
 		input: z.strictObject({
 			request: z.union([
 				z.strictObject({
-					url: z.string().max(8192).describe('Format: uri'),
+					url: z
+						.string()
+						.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+						.describe('At most 8192 characters; Format: uri'),
 					type: z.enum(['image', 'video', 'audio', '3d']),
-					requestId: z.string().min(1).max(200).optional(),
+					requestId: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters')
+						.optional(),
 					endpoint: z
 						.string()
 						.min(1)
-						.max(200)
-						.describe('Generated results with requestId only.')
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe(
+							'Generated results with requestId only. At most 200 characters',
+						)
 						.optional(),
 					prompt: z
 						.string()
-						.max(10000)
+						.refine((s) => [...s].length <= 10000, 'At most 10000 characters')
 						.describe(
-							'For uploads (no requestId) this is stored as the searchable description, up to 2000 characters.',
+							'For uploads (no requestId) this is stored as the searchable description, up to 2000 characters. At most 10000 characters',
 						)
 						.optional(),
 					autoCaption: z
@@ -1218,23 +1516,49 @@ export const falMcpTools = {
 				}),
 				z.strictObject({
 					type: z.enum(['character', 'prop', 'environment', 'style', 'scene']),
-					name: z.string().min(1).max(255),
-					handle: z.string().max(64).optional(),
+					name: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 255, 'At most 255 characters')
+						.describe('At most 255 characters'),
+					handle: z
+						.string()
+						.refine((s) => [...s].length <= 64, 'At most 64 characters')
+						.describe('At most 64 characters')
+						.optional(),
 					description: z
-						.union([z.string().max(2000), z.null()])
+						.union([
+							z
+								.string()
+								.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+								.describe('At most 2000 characters'),
+							z.null(),
+						])
 						.describe(
 							'Required and nonempty for characters; optional for the other four types.',
 						)
 						.optional(),
 					referenceImages: z
-						.array(z.string().min(1).max(8192))
+						.array(
+							z
+								.string()
+								.min(1)
+								.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+								.describe('At most 8192 characters'),
+						)
 						.min(1)
 						.max(20)
 						.describe(
 							'Complete ordered set of defining image references. Each item is an image assetRecordId (search_assets, save_asset) or a fal-hosted image URL such as one returned by mcp.uploadFile or upload_attachment. Upload external or local images first; other URLs and handles are rejected. Associated gallery media is separate.',
 						),
 					coverImageUrl: z
-						.union([z.string().max(8192).describe('Format: uri'), z.null()])
+						.union([
+							z
+								.string()
+								.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+								.describe('At most 8192 characters; Format: uri'),
+							z.null(),
+						])
 						.optional(),
 					metadata: z
 						.union([z.record(z.string(), z.unknown()), z.null()])
@@ -1245,14 +1569,30 @@ export const falMcpTools = {
 					operation: z.literal('create_entity'),
 				}),
 				z.strictObject({
-					name: z.string().min(1).max(255),
-					description: z.string().max(1000).optional(),
-					icon: z.string().max(32).optional(),
-					color: z.string().max(32).optional(),
+					name: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 255, 'At most 255 characters')
+						.describe('At most 255 characters'),
+					description: z
+						.string()
+						.refine((s) => [...s].length <= 1000, 'At most 1000 characters')
+						.describe('At most 1000 characters')
+						.optional(),
+					icon: z
+						.string()
+						.refine((s) => [...s].length <= 32, 'At most 32 characters')
+						.describe('At most 32 characters')
+						.optional(),
+					color: z
+						.string()
+						.refine((s) => [...s].length <= 32, 'At most 32 characters')
+						.describe('At most 32 characters')
+						.optional(),
 					coverImageUrl: z
 						.string()
-						.max(8192)
-						.describe('Format: uri')
+						.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+						.describe('At most 8192 characters; Format: uri')
 						.optional(),
 					filters: z
 						.union([z.record(z.string(), z.unknown()), z.null()])
@@ -1261,94 +1601,262 @@ export const falMcpTools = {
 						)
 						.optional(),
 					parentCollectionId: z
-						.union([z.string().min(1).max(200), z.null()])
+						.union([
+							z
+								.string()
+								.min(1)
+								.refine((s) => [...s].length <= 200, 'At most 200 characters')
+								.describe('At most 200 characters'),
+							z.null(),
+						])
 						.optional(),
 					operation: z.literal('create_collection'),
 				}),
 				z.strictObject({
-					name: z.string().min(1).max(50),
-					color: z.string().max(20).optional(),
+					name: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 50, 'At most 50 characters')
+						.describe('At most 50 characters'),
+					color: z
+						.string()
+						.refine((s) => [...s].length <= 20, 'At most 20 characters')
+						.describe('At most 20 characters')
+						.optional(),
 					operation: z.literal('create_asset_tag'),
 				}),
 				z.strictObject({
 					job: z.strictObject({
-						endpoint_id: z.string().min(1).max(200),
-						request_id: z.string().min(1).max(200),
+						endpoint_id: z
+							.string()
+							.min(1)
+							.refine((s) => [...s].length <= 200, 'At most 200 characters')
+							.describe('At most 200 characters'),
+						request_id: z
+							.string()
+							.min(1)
+							.refine((s) => [...s].length <= 200, 'At most 200 characters')
+							.describe('At most 200 characters'),
 						response_url: z
 							.string()
-							.max(8192)
-							.describe('Format: uri')
+							.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+							.describe('At most 8192 characters; Format: uri')
 							.optional(),
 					}),
 					output_paths: z
-						.array(z.string().min(1).max(2000).regex(new RegExp('^\\/.*')))
+						.array(
+							z
+								.string()
+								.min(1)
+								.regex(new RegExp('^\\/.*', 'u'))
+								.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+								.describe('At most 2000 characters'),
+						)
 						.min(1)
 						.max(32)
 						.optional(),
-					collection_id: z.string().min(1).max(200).optional(),
+					collection_id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters')
+						.optional(),
+					project_id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters')
+						.optional(),
 					operation: z.literal('save_job_outputs'),
 				}),
 				z.strictObject({
 					assetRecordId: z
 						.string()
 						.min(1)
-						.max(200)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
 						.describe(
-							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes.',
+							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes. At most 200 characters',
 						),
-					tagId: z.string().min(1).max(200),
+					tagId: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 					assigned: z.boolean(),
 					operation: z.literal('set_asset_tag'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 					assetRef: z
 						.string()
 						.min(1)
-						.max(200)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
 						.describe(
-							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes.',
+							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes. At most 200 characters',
 						),
 					linked: z.boolean(),
 					operation: z.literal('set_entity_asset'),
 				}),
 				z.strictObject({
-					collectionId: z.string().min(1).max(200),
+					collectionId: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 					assetRecordId: z
 						.string()
 						.min(1)
-						.max(200)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
 						.describe(
-							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes.',
+							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes. At most 200 characters',
 						),
 					included: z.boolean(),
 					operation: z.literal('set_collection_asset'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
-					parentCollectionId: z.union([z.string().min(1).max(200), z.null()]),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
+					parentCollectionId: z.union([
+						z
+							.string()
+							.min(1)
+							.refine((s) => [...s].length <= 200, 'At most 200 characters')
+							.describe('At most 200 characters'),
+						z.null(),
+					]),
 					operation: z.literal('move_collection'),
 				}),
 				z.strictObject({
 					assetRecordId: z
 						.string()
 						.min(1)
-						.max(200)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
 						.describe(
-							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes.',
+							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes. At most 200 characters',
 						),
 					favorite: z.boolean(),
 					operation: z.literal('set_asset_favorite'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 					favorite: z.boolean(),
 					operation: z.literal('set_entity_favorite'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 					favorite: z.boolean(),
 					operation: z.literal('set_collection_favorite'),
+				}),
+				z.strictObject({
+					name: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 42, 'At most 42 characters')
+						.describe(
+							'What the person will say to continue it. At most 42 characters',
+						),
+					files: z
+						.array(
+							z.union([
+								z.strictObject({
+									assetRecordId: z
+										.string()
+										.min(1)
+										.refine(
+											(s) => [...s].length <= 200,
+											'At most 200 characters',
+										)
+										.describe('At most 200 characters'),
+								}),
+								z.strictObject({
+									url: z
+										.string()
+										.refine(
+											(s) => [...s].length <= 8192,
+											'At most 8192 characters',
+										)
+										.describe('At most 8192 characters; Format: uri'),
+									type: z.enum(['image', 'video', 'audio', '3d']),
+									requestId: z
+										.string()
+										.min(1)
+										.refine(
+											(s) => [...s].length <= 200,
+											'At most 200 characters',
+										)
+										.describe('At most 200 characters')
+										.optional(),
+								}),
+							]),
+						)
+						.max(50)
+						.describe(
+							'Finished results: url and type, with the requestId of the job that made it. Everything the same job made is saved with it. For a saved asset, its assetRecordId.',
+						)
+						.optional(),
+					operation: z.literal('create_project'),
+				}),
+				z.strictObject({
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
+					files: z
+						.array(
+							z.union([
+								z.strictObject({
+									assetRecordId: z
+										.string()
+										.min(1)
+										.refine(
+											(s) => [...s].length <= 200,
+											'At most 200 characters',
+										)
+										.describe('At most 200 characters'),
+								}),
+								z.strictObject({
+									url: z
+										.string()
+										.refine(
+											(s) => [...s].length <= 8192,
+											'At most 8192 characters',
+										)
+										.describe('At most 8192 characters; Format: uri'),
+									type: z.enum(['image', 'video', 'audio', '3d']),
+									requestId: z
+										.string()
+										.min(1)
+										.refine(
+											(s) => [...s].length <= 200,
+											'At most 200 characters',
+										)
+										.describe('At most 200 characters')
+										.optional(),
+								}),
+							]),
+						)
+						.min(1)
+						.max(50)
+						.describe(
+							'Finished results: url and type, with the requestId of the job that made it. Everything the same job made is saved with it. For a saved asset, its assetRecordId.',
+						),
+					operation: z.literal('add_to_project'),
 				}),
 			]),
 		}),
@@ -1357,32 +1865,65 @@ export const falMcpTools = {
 		tool: 'library_update',
 		riskLevel: 'destructive',
 		description:
-			'Overwrite existing Assets metadata only when requested. update_asset_prompt requires assetRecordId/prompt and applies to uploads. update_entity, update_collection and update_asset_tag require id. Omitted fields remain unchanged; null clears supported fields. referenceImages replaces the full defining set, so read the entity first. Entity type cannot change; character metadata is managed automatically. Smart collection filters change membership. To delete: Delete an item from fal Assets only when the user requests it. Choose delete_asset, delete_entity, delete_collection or delete_asset_tag and provide id. Source media remain for entity/collection deletion; tag deletion removes tag assignments. Deleting an asset record does not promise deletion of the underlying CDN file. Never retry an uncertain deletion automatically.',
+			"Overwrite existing Assets metadata or a project only when requested. update_asset_prompt requires assetRecordId/prompt and applies to uploads. update_entity, update_collection, update_asset_tag and update_project require id. Omitted fields remain unchanged; null clears supported fields. referenceImages replaces the full defining set, so read the entity first. Entity type cannot change; character metadata is managed automatically. Smart collection filters change membership. To delete: Delete an item from fal Assets only when the user requests it. Choose delete_asset, delete_entity, delete_collection or delete_asset_tag and provide id. Source media remain for entity/collection deletion; tag deletion removes tag assignments. Deleting an asset record does not promise deletion of the underlying CDN file. Never retry an uncertain deletion automatically. delete_project can't be undone; its files stay.",
 		input: z.strictObject({
 			request: z.union([
 				z.strictObject({
 					assetRecordId: z
 						.string()
 						.min(1)
-						.max(200)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
 						.describe(
-							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes.',
+							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes. At most 200 characters',
 						),
-					prompt: z.string().min(1).max(2000),
+					prompt: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+						.describe('At most 2000 characters'),
 					operation: z.literal('update_asset_prompt'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
-					name: z.string().min(1).max(255).optional(),
-					handle: z.union([z.string().max(64), z.null()]).optional(),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
+					name: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 255, 'At most 255 characters')
+						.describe('At most 255 characters')
+						.optional(),
+					handle: z
+						.union([
+							z
+								.string()
+								.refine((s) => [...s].length <= 64, 'At most 64 characters')
+								.describe('At most 64 characters'),
+							z.null(),
+						])
+						.optional(),
 					description: z
-						.union([z.string().max(2000), z.null()])
+						.union([
+							z
+								.string()
+								.refine((s) => [...s].length <= 2000, 'At most 2000 characters')
+								.describe('At most 2000 characters'),
+							z.null(),
+						])
 						.describe(
 							'Required and nonempty for characters; optional for the other four types.',
 						)
 						.optional(),
 					referenceImages: z
-						.array(z.string().min(1).max(8192))
+						.array(
+							z
+								.string()
+								.min(1)
+								.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+								.describe('At most 8192 characters'),
+						)
 						.min(1)
 						.max(20)
 						.describe(
@@ -1390,7 +1931,13 @@ export const falMcpTools = {
 						)
 						.optional(),
 					coverImageUrl: z
-						.union([z.string().max(8192).describe('Format: uri'), z.null()])
+						.union([
+							z
+								.string()
+								.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+								.describe('At most 8192 characters; Format: uri'),
+							z.null(),
+						])
 						.optional(),
 					metadata: z
 						.union([z.record(z.string(), z.unknown()), z.null()])
@@ -1401,13 +1948,52 @@ export const falMcpTools = {
 					operation: z.literal('update_entity'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
-					name: z.string().min(1).max(255).optional(),
-					description: z.union([z.string().max(1000), z.null()]).optional(),
-					icon: z.union([z.string().max(32), z.null()]).optional(),
-					color: z.union([z.string().max(32), z.null()]).optional(),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
+					name: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 255, 'At most 255 characters')
+						.describe('At most 255 characters')
+						.optional(),
+					description: z
+						.union([
+							z
+								.string()
+								.refine((s) => [...s].length <= 1000, 'At most 1000 characters')
+								.describe('At most 1000 characters'),
+							z.null(),
+						])
+						.optional(),
+					icon: z
+						.union([
+							z
+								.string()
+								.refine((s) => [...s].length <= 32, 'At most 32 characters')
+								.describe('At most 32 characters'),
+							z.null(),
+						])
+						.optional(),
+					color: z
+						.union([
+							z
+								.string()
+								.refine((s) => [...s].length <= 32, 'At most 32 characters')
+								.describe('At most 32 characters'),
+							z.null(),
+						])
+						.optional(),
 					coverImageUrl: z
-						.union([z.string().max(8192).describe('Format: uri'), z.null()])
+						.union([
+							z
+								.string()
+								.refine((s) => [...s].length <= 8192, 'At most 8192 characters')
+								.describe('At most 8192 characters; Format: uri'),
+							z.null(),
+						])
 						.optional(),
 					filters: z
 						.union([z.record(z.string(), z.unknown()), z.null()])
@@ -1418,32 +2004,93 @@ export const falMcpTools = {
 					operation: z.literal('update_collection'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
-					name: z.string().min(1).max(50).optional(),
-					color: z.string().min(1).max(20).optional(),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
+					name: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 50, 'At most 50 characters')
+						.describe('At most 50 characters')
+						.optional(),
+					color: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 20, 'At most 20 characters')
+						.describe('At most 20 characters')
+						.optional(),
 					operation: z.literal('update_asset_tag'),
 				}),
 				z.strictObject({
 					id: z
 						.string()
 						.min(1)
-						.max(200)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
 						.describe(
-							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes.',
+							'Assets assetRecordId returned by search_assets or save_asset. Other IDs are not substitutes. At most 200 characters',
 						),
 					operation: z.literal('delete_asset'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 					operation: z.literal('delete_entity'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 					operation: z.literal('delete_collection'),
 				}),
 				z.strictObject({
-					id: z.string().min(1).max(200),
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
 					operation: z.literal('delete_asset_tag'),
+				}),
+				z.strictObject({
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
+					name: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 42, 'At most 42 characters')
+						.describe('At most 42 characters')
+						.optional(),
+					removeFileIds: z
+						.array(
+							z
+								.string()
+								.min(1)
+								.refine((s) => [...s].length <= 200, 'At most 200 characters')
+								.describe('At most 200 characters'),
+						)
+						.max(50)
+						.describe(
+							'ids of files from get_project. Everything the same job made goes out with it.',
+						)
+						.optional(),
+					operation: z.literal('update_project'),
+				}),
+				z.strictObject({
+					id: z
+						.string()
+						.min(1)
+						.refine((s) => [...s].length <= 200, 'At most 200 characters')
+						.describe('At most 200 characters'),
+					operation: z.literal('delete_project'),
 				}),
 			]),
 		}),

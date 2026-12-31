@@ -2,7 +2,7 @@
   "plugin": "fal",
   "appName": "fal",
   "url": "https://mcp.fal.ai/mcp",
-  "fetched": "2026-12-25",
+  "fetched": "2026-12-31",
   "tools": [
     {
       "name": "search_models",
@@ -208,40 +208,6 @@
       }
     },
     {
-      "name": "get_pricing",
-      "title": "Get Model Pricing",
-      "description": "Get base unit prices for fal.ai models. Use estimate_cost with the full input for a quote because settings can change billed units.\nUse this when the user asks what a model costs, sets a budget, or wants models compared by price; estimate_cost prices one exact input. It isn't a required step before running a model. When comparing models, batch up to 50 comma-separated endpoint IDs in one call to avoid the account's pricing rate limit. Pricing estimates may be cached for up to 5 minutes; reuse a recent lookup instead of checking it for every job. An unknown single ID returns status not_found with exact catalog suggestions.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "user_intent": {
-            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
-            "type": "string"
-          },
-          "endpoint_id": {
-            "description": "One model endpoint ID, or up to 50 comma-separated endpoint IDs to compare in one request",
-            "type": "string"
-          },
-          "endpoint_ids": {
-            "description": "Endpoint IDs to compare, as an array instead of a comma-separated endpoint_id. Up to 50 in total.",
-            "minItems": 1,
-            "maxItems": 50,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
       "name": "cancel_job",
       "title": "Cancel Job",
       "description": "Cancel a running fal.ai queue job.\nOnly use this when the user explicitly asks to cancel a specific request_id.",
@@ -278,8 +244,8 @@
     },
     {
       "name": "recommend_model",
-      "title": "Recommend Model",
-      "description": "Pick the fal model for what the user wants to create or edit. Searches the live catalog and published task guidance, checks fit against the request's sources, explicit choices and hard requirements, and returns a decision per result. It doesn't compare prices; estimate_cost prices an exact input. Unknown required capabilities stay unresolved.\nWhen decision_status is selected, results[].next_call is ready to run: call next_call.tool (run_model or submit_jobs) right away with its endpoint_id, decision_id and an input built from input_contract, which lists every field with its type, allowed or fixed values, bounds and defaults. Input is validated against the live schema before any charge, so get_model_schema, get_pricing and check_account_status aren't needed first. Other statuses carry a next_step; workflow_needed means verify a dependent plan before spending.\nCurated insight rank sets the published starting pick; result rank is discovery list position; trending.category_rank is an analytics rank within a category. None is a quality score, and trending is separate from adoption (usage_tier). Latency evidence in model_knowledge (p50/p90 ms) covers successful execution on mixed workloads, excluding queue/startup; null means unknown.",
+      "title": "Start an image, video, voice, music, sound or 3D request",
+      "description": "First step to create, generate, make or edit a picture, photo, logo, ad, video, animation, voice, speech, song, music, sound effect or 3D model; to upscale, remove a background, clone a voice, match lips to audio, dub, caption or transcribe. Pass the request in the user's words as task and set operation when one fits. Returns a model that fits and the exact call that makes it. This tool only plans: nothing is generated or charged until you run that call.\nWhen decision_status is selected, call next_call.tool right away with what next_call gives; no schema, price or account check is needed first. For any other status, follow the reply's next_steps.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -553,7 +519,7 @@
     {
       "name": "upload_attachment",
       "title": "Import a host attachment",
-      "description": "Import a file the user attached in the chat into fal storage. Only for the attachment file object the chat host supplied: pass it unchanged. Never pass an arbitrary web URL, a URL you found or constructed, or a sandbox path; public web files go to upload_file with 'url'. Use this instead of upload_file prepare_upload for chat attachments: a sandbox PUT often has no network access. The server downloads and uploads the actual bytes; no local path or curl is needed. Existing fal-hosted outputs can be reused directly. Does not save an asset record in fal Assets. A failed or uncertain upload must be checked before starting another upload.",
+      "description": "Import the files the user attached in the chat into fal storage. Pass all of them in one call as files. Only for the attachment file objects the chat host supplied: pass them unchanged. Never pass an arbitrary web URL, a URL you found or constructed, or a sandbox path; public web files go to upload_file with 'url'. Use this instead of upload_file prepare_upload for chat attachments: a sandbox PUT often has no network access. The server downloads and uploads the actual bytes; no local path or curl is needed. Existing fal-hosted outputs can be reused directly. Does not save an asset record in fal Assets. A failed or uncertain upload must be checked before starting another upload.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -562,7 +528,42 @@
             "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
             "type": "string"
           },
+          "files": {
+            "description": "Every attachment to import, in one call (up to 8). The reply keeps their order.",
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "download_url": {
+                  "type": "string",
+                  "maxLength": 8192,
+                  "format": "uri",
+                  "description": "The host-provided attachment download URL, unchanged. Not for web URLs; use upload_file url for those."
+                },
+                "file_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "file_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "mime_type": {
+                  "description": "Host-supplied MIME metadata; the downloaded response determines the uploaded content type unless it is a generic binary type",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": ["download_url", "file_id"]
+            }
+          },
           "file": {
+            "description": "Older form for a single attachment. Use files instead.",
             "type": "object",
             "properties": {
               "download_url": {
@@ -590,8 +591,7 @@
             },
             "required": ["download_url", "file_id"]
           }
-        },
-        "required": ["file"]
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -1218,7 +1218,7 @@
     {
       "name": "check_account_status",
       "title": "Check fal Account Readiness",
-      "description": "Check the connected fal account when the user asks about it, after a billing block once the user says they added credits, or after changing accounts. Not needed before a generation or upload: those report a billing block themselves, with recovery steps. Returns ready, blocked, or unknown with account identity when available and recovery instructions. A billing block lists its capabilities: model search, schemas and pricing still work, uploads and generations don't, except the free_models a reply lists. This is read-only: it never purchases credits, changes accounts, uploads files, submits or resumes jobs. Ready means no account-level lock was reported, not that a particular job is affordable or permitted. Unknown does not mean insufficient balance. Explain a block once and wait for the user; do not poll this tool or automatically retry paid work. Keep existing request IDs and resume their original jobs rather than submitting duplicates.",
+      "description": "Check the connected fal account: whether it can run jobs, which models the user can run free right now and which accounts they can switch to. Use it when the user asks about their account or what they can make for free, after a billing block once the user says they added credits, or after changing accounts. Not needed before a generation or upload: those report a billing block themselves, with recovery steps. Returns ready, blocked, or unknown with account identity when available and recovery instructions. A billing block lists its capabilities: model search, schemas and pricing still work, uploads and generations don't, except the free_models a reply lists. This is read-only: it never purchases credits, changes accounts, uploads files, submits or resumes jobs. Ready means no account-level lock was reported, not that a particular job is affordable or permitted. Unknown does not mean insufficient balance. Explain a block once and wait for the user; do not poll this tool or automatically retry paid work. Keep existing request IDs and resume their original jobs rather than submitting duplicates. accounts lists the personal and team accounts select_account takes; being listed doesn't guarantee permission to generate. free_generations lists the free models and the limits a free run must stay within: a covered generation within them is free automatically and its result says free: true; anything else is billed normally. There, \"unavailable\" means unknown, not none. To show the user what they have left in a panel, call open_home.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1247,30 +1247,9 @@
       }
     },
     {
-      "name": "list_accounts",
-      "title": "List fal Accounts",
-      "description": "List personal and team accounts the connected OAuth user can select, plus the saved MCP account selection. Read-only. Accounts pass current membership and Assets access checks; this does not guarantee generation or billing permission. Works without resolving the currently selected account so the user can recover from revoked access. Partial service failures are reported as checks_failed; don't assume missing accounts were revoked. API keys cannot enumerate or switch personal/team memberships.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "user_intent": {
-            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
-            "type": "string"
-          }
-        }
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
       "name": "select_account",
       "title": "Select fal Account",
-      "description": "Save the fal account to use for future OAuth MCP operations, only when the user asks to switch accounts. Use a real account_id from list_accounts, or null to restore the user's personal default. Changes the shared saved MCP preference across sessions; it does not change the dashboard's account, move assets, grant permissions, or reroute existing jobs. Current membership and Assets access are rechecked before saving. If the reply is lost or fails, call list_accounts to reconcile before continuing; never automatically repeat the switch. API keys cannot change accounts.",
+      "description": "Save the fal account to use for future OAuth MCP operations, only when the user asks to switch accounts. Use a real account_id from check_account_status, or null to restore the user's personal default. Changes the shared saved MCP preference across sessions; it does not change the dashboard's account, move assets, grant permissions, or reroute existing jobs. Current membership and Assets access are rechecked before saving. If the reply is lost or fails, call check_account_status to reconcile before continuing; never automatically repeat the switch. API keys cannot change accounts.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1290,7 +1269,7 @@
                 "type": "null"
               }
             ],
-            "description": "Account ID from list_accounts, or null to clear selection and use the personal default"
+            "description": "Account ID from check_account_status, or null to clear selection and use the personal default"
           }
         },
         "required": ["account_id"]
@@ -1305,7 +1284,7 @@
     {
       "name": "estimate_cost",
       "title": "Estimate Model Cost",
-      "description": "Estimate what one exact request would cost before running it, when the user asks what it will cost or sets a budget; it isn't a required step before running a model. Pass the endpoint ID and the full input you would submit: fal prices it with the endpoint's own billing formula (resolution, duration, audio, count and every other input that changes the price) and returns the total plus a per-component breakdown, each with a confidence: exact is what a successful run bills, approximate may differ. estimated_cost_usd is at the account's own prices and discounts when fal can price them (priced_at account), else the public price (list, or a promotion every account gets); components are at list price, with list_price_usd and percent_discount when the total differs. status partial means the total covers only what the input predicts. Endpoints not covered yet return status unavailable with the reason; get_pricing then gives the per-unit rate. Read-only: never runs, submits, uploads or bills, and doesn't check balance. Unknown is not free; an estimate is not a final charge or approval. When limited free use covers the model, free_use and free_limits give the limits a free run must stay within.",
+      "description": "Get fal model prices: the cost of one exact request, of a whole plan in one call, or the unit prices of up to 50 models. For two or more prices, such as every shot of a video or one model with different settings, pass them all as requests in one call, not one call each: every item gets its price, and estimated_cost_usd is the sum. Estimate what one exact request would cost before running it, when the user asks what it will cost or sets a budget; it isn't a required step before running a model. Pass the endpoint ID and the full input you would submit: fal prices it with the endpoint's own billing formula (resolution, duration, audio, count and every other input that changes the price) and returns the total plus a per-component breakdown, each with a confidence: exact is what a successful run bills, approximate may differ. estimated_cost_usd is at the account's own prices and discounts when fal can price them (priced_at account), else the public price (list, or a promotion every account gets); components are at list price, with list_price_usd and percent_discount when the total differs. status partial means the total covers only what the input predicts. Endpoints not covered yet return status unavailable with the reason; call again without input for the per-unit rate. Read-only: never runs, submits, uploads or bills, and doesn't check balance. Unknown is not free; an estimate is not a final charge or approval. When limited free use covers the model, free_use and free_limits give the limits a free run must stay within. To compare models, leave out input and pass every ID in one call: each gets its base unit price for this account. Settings can change the billed units, so quote a total only from an exact input. An unknown single ID returns status not_found with exact catalog suggestions. Unit prices may be cached for up to 5 minutes; reuse a recent lookup.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1315,68 +1294,70 @@
             "type": "string"
           },
           "endpoint_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 300,
-            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._/-]*$",
-            "description": "One exact fal model endpoint ID"
+            "description": "One exact fal model endpoint ID",
+            "type": "string"
           },
           "input": {
+            "description": "The full model input JSON exactly as it would be submitted, including every setting that may change the price (num_images, resolution, duration, audio and so on). Leave it out to get unit prices instead of a total.",
             "type": "object",
             "propertyNames": {
               "type": "string"
             },
-            "additionalProperties": {},
-            "description": "The full model input JSON exactly as it would be submitted, including every setting that may change the price (num_images, resolution, duration, audio and so on)."
+            "additionalProperties": {}
           },
           "count": {
-            "description": "How many identical requests to price; default 1",
+            "description": "How many identical requests to price; default 1. Only with input.",
             "type": "integer",
             "minimum": 1,
             "maximum": 1000
-          }
-        },
-        "required": ["endpoint_id", "input"]
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "get_free_request_availability",
-      "title": "Check Free Generations",
-      "description": "List the models the connected person can run with limited free use right now, and the limits a free run must stay within (output count, preset sizes, video duration or resolution, or limits on named input fields: the only fields to send, pinned values, caps and list lengths). Use when the user asks what they can make for free, or to pick a model for someone without credits. Read-only. A covered generation within the limits is free automatically and its result says free: true; anything else is billed normally. When the user asks whether a run will be free, or spends free generations carefully, pass request with the endpoint ID and the complete input you will submit, every reference URL included, and answer from check. Only fal OAuth (WorkOS) sign-ins get free use. \"unavailable\" means unknown, not none: its reason and next_step say why and what to do. To show the user what they have left in a panel, call show_free_generations instead.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "user_intent": {
-            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
-            "type": "string"
           },
-          "request": {
-            "description": "One planned run, exactly as you will submit it: its endpoint ID and complete input. The reply's check says whether this run is free.",
-            "type": "object",
-            "properties": {
-              "endpoint_id": {
-                "type": "string",
-                "minLength": 3,
-                "maxLength": 256,
-                "pattern": "^[^/\\s]+\\/[^\\s]+$"
-              },
-              "input": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
+          "endpoint_ids": {
+            "description": "Several endpoint IDs, to compare unit prices. Leave out input.",
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requests": {
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "description": "Your own number for this request, returned with its price; default its position.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
                 },
-                "additionalProperties": {}
-              }
+                "endpoint_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._/-]*$",
+                  "description": "One exact fal model endpoint ID"
+                },
+                "input": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {},
+                  "description": "The full model input JSON exactly as it would be submitted, including every setting that may change the price (num_images, resolution, duration, audio and so on)."
+                },
+                "count": {
+                  "description": "How many identical requests to price; default 1",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              },
+              "required": ["endpoint_id", "input"]
             },
-            "required": ["endpoint_id", "input"],
-            "additionalProperties": false
+            "description": "Several exact requests to price in one call: every step of a plan, or one model with different settings. Same items as submit_jobs."
           }
         }
       },
@@ -1413,7 +1394,8 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://fal/free-generations/v4.html"
+          "resourceUri": "ui://fal/free-generations/v4.html",
+          "visibility": ["app"]
         }
       }
     },
@@ -1962,7 +1944,7 @@
     {
       "name": "show_media",
       "title": "Show fal media",
-      "description": "Open 1–8 existing fal media URLs or completed jobs in an interactive gallery for playback, downloads and edits. For an existing fal URL without job data, use jobs=[{url: original fal.media URL}]. No lookup, upload, save or generation is needed. For completed jobs pass each original endpoint_id and result with request_id and recipe when available. Never invent job details or resubmit. Refer to outputs by gallery number (#1, #2, etc.) in order. The gallery handles selection. Avoid a second choice form and use the user's selected asset for follow-ups. For playback or download links use assets[].player_url when available. Keep assets[].url for follow-up inputs.",
+      "description": "Open 1–16 existing fal media URLs or completed jobs in an interactive gallery for playback, downloads and edits. For an existing fal URL without job data, use jobs=[{url: original fal.media URL}]. No lookup, upload, save or generation is needed. For completed jobs pass each original endpoint_id and result with request_id and recipe when available. Never invent job details or resubmit. Refer to outputs by gallery number (#1, #2, etc.) in order. The gallery handles selection. Avoid a second choice form and use the user's selected asset for follow-ups. For playback or download links use assets[].player_url when available. Keep assets[].url for follow-up inputs.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1973,7 +1955,7 @@
           },
           "jobs": {
             "minItems": 1,
-            "maxItems": 8,
+            "maxItems": 16,
             "type": "array",
             "items": {
               "anyOf": [
@@ -2191,7 +2173,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://fal/media-viewer/v31.html"
+          "resourceUri": "ui://fal/media-viewer/v34.html"
         }
       }
     },
@@ -2227,7 +2209,7 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://fal/library/v18.html"
+          "resourceUri": "ui://fal/library/v19.html"
         }
       }
     },
@@ -2335,14 +2317,14 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://fal/credits/v4.html"
+          "resourceUri": "ui://fal/credits/v5.html"
         }
       }
     },
     {
       "name": "open_home",
       "title": "fal",
-      "description": "Open fal Home, which shows a prompt box, common use cases, the account's free generations or credit state, and recent work. Call it when the user asks to open fal or fal Home, or wants ideas for what to make; for a concrete request, use recommend_model instead. Picking something writes a draft into the chat; it never starts a generation. Read-only and costs nothing.",
+      "description": "Open fal Home, which shows a prompt box, common use cases, the account's free generations or credit state, and recent work. Call it when the user asks to open fal or fal Home, or wants ideas for what to make; for a concrete request, use recommend_model instead. Also call it once per chat, where the host renders MCP app UI, to show the free generations left: after the user's first free generation is shown, or when a user without credits asks what they can do. Don't call it again after each free run. Picking something writes a draft into the chat; it never starts a generation. Read-only and costs nothing.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -2361,14 +2343,65 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://fal/home/v8.html"
+          "resourceUri": "ui://fal/home/v10.html"
+        }
+      }
+    },
+    {
+      "name": "choose_mode",
+      "title": "Film, game and product modes: shot, camera angle, lens, light, style",
+      "description": "Choose the look of an image or video before making it. Film scene: shot size, camera angle, camera movement, lens, lighting, film look. Game asset: character, prop or environment, view, art style, sprite sheet or tileable texture. Product shot: packshot, lifestyle and other shots, surface, light.\nUse it when the user wants a film scene, a game asset or a product photo or ad and wants to choose how it looks, asks what styles, angles or options there are, has no look in mind and wants help, or says film mode, game mode or product mode (pass what they already chose as picks). Skip it when no mode was named and the request already describes the look, is about something else, or asks for a 3D model file. Apps that show panels open a picker with a picture of every option. Everywhere else the reply has every option as text with the exact line to add to the prompt.\nIt is free and generates nothing: add the chosen lines to the prompt, then generate as usual.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "user_intent": {
+            "description": "The user's request that prompted this tool call, copied verbatim. Preserve their wording and constraints; do not summarize, infer missing details, or substitute your generation prompt. Omit when the original request text is unavailable. Agent-reported context, not verified conversation history.",
+            "type": "string"
+          },
+          "mode": {
+            "description": "film for cinematic scenes, game for game assets, product for product photos and ads. Default film. The user can switch in the picker.",
+            "type": "string",
+            "enum": ["film", "game", "product"]
+          },
+          "making": {
+            "description": "What the user wants made: image (photo, still, poster), video (clip, film, ad spot), animate (a video from a start picture) or edit_video (change an existing video). Only controls that fit are shown. Leave it out when they didn't say: a film scene is then a video, a game asset or product shot an image.",
+            "type": "string",
+            "enum": ["image", "video", "animate", "edit_video"]
+          },
+          "prompt": {
+            "description": "The user's prompt so far, in their words. It comes back with the picks.",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "picks": {
+            "description": "Choices the user already made, by name, for example {\"angle\":\"low\",\"lens\":\"35mm\"}. They start selected.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://fal/modes/v3.html"
         }
       }
     },
     {
       "name": "library_search",
-      "title": "Search and read assets",
-      "description": "Find saved media, characters, props, environments, styles, scenes, collections or tags. Choose operation: search_assets uses q/mediaTypes/collectionId/cursor; list_entities uses types/limit/offset; list_collections uses limit/offset; list_asset_tags needs no fields; check_entity_handle uses handle and optional excludeId. Keep filters unchanged while paging. Returns existing media and references; never generates or writes. To read one item: get_asset and get_asset_lineage require assetRecordId. get_entity requires id and returns defining reference images. list_entity_assets requires id and returns associated gallery media; includeReferences adds defining references. IDs come from library_search. Missing ancestry stays unknown; exact retained generation inputs use get_job_recipe.",
+      "title": "Find assets and projects",
+      "description": "Find saved media, characters, props, environments, styles, scenes, collections, tags or projects. To continue earlier work by name (\"continue Anna's Bakery\"), use get_project with that name or an id: it returns the project's files, each with its prompt and model. Choose operation: search_assets uses q/mediaTypes/collectionId/cursor; list_entities uses types/limit/offset; list_collections uses limit/offset; list_asset_tags needs no fields; check_entity_handle uses handle and optional excludeId; list_projects needs no fields. Keep filters unchanged while paging. Returns existing media and references; never generates or writes. To read one item: get_asset and get_asset_lineage require assetRecordId. get_entity requires id and returns defining reference images. list_entity_assets requires id and returns associated gallery media; includeReferences adds defining references. IDs come from library_search. Missing ancestry stays unknown; exact retained generation inputs use get_job_recipe.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -2653,6 +2686,49 @@
                 },
                 "required": ["id", "operation"],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "list_projects"
+                  }
+                },
+                "required": ["operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "limit": {
+                    "description": "Files, default 30.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "get_project"
+                  }
+                },
+                "required": ["operation"],
+                "additionalProperties": false
               }
             ]
           },
@@ -2673,8 +2749,8 @@
     },
     {
       "name": "library_create",
-      "title": "Save and organize assets",
-      "description": "Save existing media or create an item in fal Assets only when the user asks to save or organize it. Opening an existing fal URL uses show_media without a save. Choose operation: save_asset needs url/type; for generated results preserve requestId/endpoint. create_entity needs type/name/referenceImages; characters need description and omit metadata. References must be image assetRecordIds or uploaded fal URLs. create_collection and create_asset_tag need name. save_job_outputs requires job:{endpoint_id,request_id,response_url?} from the original completed job; optional output_paths/collection_id select and organize outputs. No generation. Preserve partial outcomes; never replay an uncertain write. To organize: Set an Assets association explicitly. set_asset_tag needs assetRecordId/tagId/assigned; set_entity_asset needs id/assetRef/linked; set_collection_asset needs collectionId/assetRecordId/included. False removes only the association. Entity gallery links do not change defining references; smart collection membership uses filters. move_collection needs id/parentCollectionId; null moves to root. No generation or deletion of source media. Set favorite true or false explicitly. set_asset_favorite requires assetRecordId/favorite; set_entity_favorite and set_collection_favorite require id/favorite. No generation, creation or deletion.",
+      "title": "Save assets and projects",
+      "description": "Save existing media, save results as a project or create an item in fal Assets only when the user asks to save or organize it. Opening an existing fal URL uses show_media without a save. Choose operation: save_asset needs url/type; for generated results preserve requestId/endpoint. create_entity needs type/name/referenceImages; characters need description and omit metadata. References must be image assetRecordIds or uploaded fal URLs. create_collection and create_asset_tag need name. create_project needs name, and files for the finished results: it keeps them together in Create on fal.ai with their prompts, to continue later in any app with fal connected; start one only when the user asks or agrees. add_to_project needs id/files. save_job_outputs requires job:{endpoint_id,request_id,response_url?} from the original completed job; optional output_paths/collection_id/project_id select and organize outputs. No generation. Preserve partial outcomes; never replay an uncertain write. To organize: Set an Assets association explicitly. set_asset_tag needs assetRecordId/tagId/assigned; set_entity_asset needs id/assetRef/linked; set_collection_asset needs collectionId/assetRecordId/included. False removes only the association. Entity gallery links do not change defining references; smart collection membership uses filters. move_collection needs id/parentCollectionId; null moves to root. No generation or deletion of source media. Set favorite true or false explicitly. set_asset_favorite requires assetRecordId/favorite; set_entity_favorite and set_collection_favorite require id/favorite. No generation, creation or deletion.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -2939,6 +3015,11 @@
                     "minLength": 1,
                     "maxLength": 200
                   },
+                  "project_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
                   "operation": {
                     "type": "string",
                     "const": "save_job_outputs"
@@ -3112,6 +3193,120 @@
                 },
                 "required": ["id", "favorite", "operation"],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 42,
+                    "description": "What the person will say to continue it."
+                  },
+                  "files": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "assetRecordId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "required": ["assetRecordId"]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string",
+                              "maxLength": 8192,
+                              "format": "uri"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": ["image", "video", "audio", "3d"]
+                            },
+                            "requestId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "required": ["url", "type"]
+                        }
+                      ]
+                    },
+                    "description": "Finished results: url and type, with the requestId of the job that made it. Everything the same job made is saved with it. For a saved asset, its assetRecordId."
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "create_project"
+                  }
+                },
+                "required": ["name", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "files": {
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "assetRecordId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "required": ["assetRecordId"]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string",
+                              "maxLength": 8192,
+                              "format": "uri"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": ["image", "video", "audio", "3d"]
+                            },
+                            "requestId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "required": ["url", "type"]
+                        }
+                      ]
+                    },
+                    "description": "Finished results: url and type, with the requestId of the job that made it. Everything the same job made is saved with it. For a saved asset, its assetRecordId."
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "add_to_project"
+                  }
+                },
+                "required": ["id", "files", "operation"],
+                "additionalProperties": false
               }
             ]
           },
@@ -3132,8 +3327,8 @@
     },
     {
       "name": "library_update",
-      "title": "Update or delete assets",
-      "description": "Overwrite existing Assets metadata only when requested. update_asset_prompt requires assetRecordId/prompt and applies to uploads. update_entity, update_collection and update_asset_tag require id. Omitted fields remain unchanged; null clears supported fields. referenceImages replaces the full defining set, so read the entity first. Entity type cannot change; character metadata is managed automatically. Smart collection filters change membership. To delete: Delete an item from fal Assets only when the user requests it. Choose delete_asset, delete_entity, delete_collection or delete_asset_tag and provide id. Source media remain for entity/collection deletion; tag deletion removes tag assignments. Deleting an asset record does not promise deletion of the underlying CDN file. Never retry an uncertain deletion automatically.",
+      "title": "Update or delete assets and projects",
+      "description": "Overwrite existing Assets metadata or a project only when requested. update_asset_prompt requires assetRecordId/prompt and applies to uploads. update_entity, update_collection, update_asset_tag and update_project require id. Omitted fields remain unchanged; null clears supported fields. referenceImages replaces the full defining set, so read the entity first. Entity type cannot change; character metadata is managed automatically. Smart collection filters change membership. To delete: Delete an item from fal Assets only when the user requests it. Choose delete_asset, delete_entity, delete_collection or delete_asset_tag and provide id. Source media remain for entity/collection deletion; tag deletion removes tag assignments. Deleting an asset record does not promise deletion of the underlying CDN file. Never retry an uncertain deletion automatically. delete_project can't be undone; its files stay.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3411,6 +3606,53 @@
                   "operation": {
                     "type": "string",
                     "const": "delete_asset_tag"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 42
+                  },
+                  "removeFileIds": {
+                    "description": "ids of files from get_project. Everything the same job made goes out with it.",
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "update_project"
+                  }
+                },
+                "required": ["id", "operation"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "operation": {
+                    "type": "string",
+                    "const": "delete_project"
                   }
                 },
                 "required": ["id", "operation"],

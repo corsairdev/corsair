@@ -34,7 +34,7 @@ describe('connected with an API key', () => {
 			expect(Object.keys(plugin.webhooks!)).toEqual(['requests']);
 			expect(plugin.pluginWebhookMatcher).toBeDefined();
 			expect(plugin.lockedEndpoints).toMatchObject({ needs: 'sign_in' });
-			expect(plugin.lockedEndpoints?.paths).toHaveLength(29);
+			expect(plugin.lockedEndpoints?.paths).toHaveLength(27);
 		}
 	});
 });
@@ -44,7 +44,7 @@ describe('connected with a sign-in', () => {
 
 	it('has the tools an agent can use, each with a schema, and no webhook', () => {
 		const operations = paths(plugin.endpoints!);
-		expect(operations).toHaveLength(29);
+		expect(operations).toHaveLength(27);
 		expect(Object.keys(plugin.endpointMeta!).sort()).toEqual(operations.sort());
 		expect(Object.keys(plugin.endpointSchemas!).sort()).toEqual(operations);
 		expect(plugin.webhooks).toEqual({});
@@ -73,7 +73,7 @@ describe('connected with a sign-in', () => {
 	});
 
 	it("never passes on the user's own words", () => {
-		expect(Object.keys(falMcpTools)).toHaveLength(29);
+		expect(Object.keys(falMcpTools)).toHaveLength(27);
 		for (const { input } of Object.values(falMcpTools)) {
 			expect(input.shape).not.toHaveProperty('user_intent');
 			const { error } = input.safeParse({ user_intent: 'x' });
