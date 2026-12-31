@@ -26,6 +26,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { PredictleadsSchema } from './schema';
+import { signInToken } from './signin';
 import {
 	matchPredictleadsTenantWebhook,
 	matchPredictleadsWebhook,
@@ -189,9 +190,8 @@ export function predictleads<const T extends PredictleadsPluginOptions>(
 			if (ctx.authType === 'managed') {
 				const pack = (accessToken: string) =>
 					JSON.stringify({ Authorization: `Bearer ${accessToken}` });
-				const accessToken = await resolveManagedAccessToken(
-					ctx,
-					'predictleads',
+				const accessToken = await signInToken('managed', () =>
+					resolveManagedAccessToken(ctx, 'predictleads'),
 				);
 				// A renewed token is sent the same way as the first one.
 				const target = ctx as { _refreshAuth?: () => Promise<string> };

@@ -78,7 +78,7 @@ export function mockVendor(
 			});
 		}
 		// Core also reports the connection to Hub. Only vendor calls count.
-		if (url.startsWith(HUB)) return Response.json({}, { status: 404 });
+		if (new URL(url).origin === HUB) return Response.json({}, { status: 404 });
 		sent.push(request);
 		return reply(request);
 	});

@@ -199,3 +199,20 @@ it('checks webhooks with the signing token either way', async () => {
 		).resolves.toBe('signing-token');
 	}
 });
+
+it('asks to connect an account nobody has connected yet', async () => {
+	const authType = 'managed';
+	const testDb = await accountDatabase('predictleads');
+	cleanup = () => testDb.cleanup();
+	const { sent } = mockVendor(TOKEN_URL, () => Response.json({}));
+	const corsair = createCorsair({
+		plugins: [predictleads({ authType, permissions: { mode: 'open' } })],
+		database: testDb.db,
+		kek,
+		hub,
+	});
+	await expect(
+		corsair.predictleads.api.account.getUsage({}),
+	).rejects.toBeInstanceOf(AuthMissingError);
+	expect(sent).toHaveLength(0);
+});
