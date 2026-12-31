@@ -1,0 +1,409 @@
+---
+title: "Teamwork Desk API: Reminders"
+sidebarTitle: "Reminders"
+description: "Teamwork Desk API reference for Reminders: 5 `teamworkdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teamwork Desk API reference](/plugins/teamworkdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reminders.create`
+
+Set a reminder for a ticket. Desk notifies you, or the agent you name, at that time.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamworkdesk.api.reminders.create({ ticketId: 14427658, name: 'Example', notifyAt: '2026-12-15T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `number \| string` | Yes | Ticket it is about. |
+| `name` | `string` | Yes | What to remember. |
+| `notifyAt` | `string` | Yes | When Desk notifies, with its zone. |
+| `userId` | `number \| string` | No | Agent to notify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `ticketreminder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ticketreminder full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notifyAt?: string | number | null,
+  state?: string | number | null,
+  task?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reminders.delete`
+
+Delete a ticket reminder. The ticket stays as it is.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamworkdesk.api.reminders.delete({ reminderId: 720118 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminderId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`reminders.get`
+
+Get one ticket reminder.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.reminders.get({ reminderId: 720118 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminderId` | `number \| string` | Yes | — |
+| `includes` | `(users \| all)[]` | No | Records to add under included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `ticketreminder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ticketreminder full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notifyAt?: string | number | null,
+  state?: string | number | null,
+  task?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reminders.list`
+
+List ticket reminders.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.reminders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, JsonValue>` | No | Filter by any of: createdAt, createdBy, deletedAt, deletedBy, id, state, task, ticket, updatedAt, updatedBy, user. |
+| `orderBy` | `string` | No | Field to sort by, such as updatedAt, createdAt, state, id. |
+| `orderMode` | `asc \| desc` | No | asc or desc. |
+| `includes` | `(users \| all)[]` | No | Records to add under included. |
+| `page` | `number` | No | Page to give, from 1. |
+| `pageSize` | `number` | No | How many to give on a page. pagination.pageSize shows what Desk used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `ticketreminders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  groups?: {
+    keys?: Record<string, JsonValue> | null,
+    values?: Record<string, JsonValue> | null
+  }[] | null,
+  truncated?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: {
+    count?: number | string | null,
+    hasMore?: boolean | number | string | null,
+    hasMorePages?: boolean | number | string | null,
+    page?: number | string | null,
+    pageOffset?: number | string | null,
+    pageSize?: number | string | null,
+    pages?: number | string | null,
+    records?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  hasMore?: boolean | number | string | null,
+  hasMorePages?: boolean | number | string | null,
+  page?: number | string | null,
+  pageOffset?: number | string | null,
+  pageSize?: number | string | null,
+  pages?: number | string | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ticketreminders full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notifyAt?: string | number | null,
+  state?: string | number | null,
+  task?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reminders.update`
+
+Change the name or time of a ticket reminder. What you leave out stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamworkdesk.api.reminders.update({ reminderId: 720118, notifyAt: '2026-12-15T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminderId` | `number \| string` | Yes | — |
+| `name` | `string` | No | What to remember. |
+| `notifyAt` | `string` | No | When Desk notifies, with its zone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `ticketreminder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ticketreminder full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notifyAt?: string | number | null,
+  state?: string | number | null,
+  task?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

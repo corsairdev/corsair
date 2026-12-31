@@ -1,0 +1,534 @@
+---
+title: "Firefly III webhooks"
+sidebarTitle: "Webhooks"
+description: "Firefly III incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Firefly III plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/fireflyiii/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `budget`
+  - `created` (`budget.created`)
+  - `deleted` (`budget.deleted`)
+  - `limitChanged` (`budget.limitChanged`)
+  - `updated` (`budget.updated`)
+- `transaction`
+  - `created` (`transaction.created`)
+  - `deleted` (`transaction.deleted`)
+  - `updated` (`transaction.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Budget
+
+### Created
+
+`budget.created`
+
+A budget was made. budgets.get gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `STORE_BUDGET` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `splits` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  transaction_journal_id: string,
+  type: string,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: STORE_TRANSACTION | UPDATE_TRANSACTION | DESTROY_TRANSACTION | STORE_BUDGET | UPDATE_BUDGET | STORE_UPDATE_BUDGET_LIMIT | DESTROY_BUDGET,
+  uuid: string,
+  id: string,
+  splits?: {
+    transaction_journal_id: string,
+    type: string,
+    date: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fireflyiii({
+    webhookHooks: {
+        budget: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`budget.deleted`
+
+A budget was deleted. The server sends this one together with the next event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `DESTROY_BUDGET` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `splits` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  transaction_journal_id: string,
+  type: string,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: STORE_TRANSACTION | UPDATE_TRANSACTION | DESTROY_TRANSACTION | STORE_BUDGET | UPDATE_BUDGET | STORE_UPDATE_BUDGET_LIMIT | DESTROY_BUDGET,
+  uuid: string,
+  id: string,
+  splits?: {
+    transaction_journal_id: string,
+    type: string,
+    date: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fireflyiii({
+    webhookHooks: {
+        budget: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Limit Changed
+
+`budget.limitChanged`
+
+The amount of a budget for a period was set, changed or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `STORE_UPDATE_BUDGET_LIMIT` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `splits` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  transaction_journal_id: string,
+  type: string,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: STORE_TRANSACTION | UPDATE_TRANSACTION | DESTROY_TRANSACTION | STORE_BUDGET | UPDATE_BUDGET | STORE_UPDATE_BUDGET_LIMIT | DESTROY_BUDGET,
+  uuid: string,
+  id: string,
+  splits?: {
+    transaction_journal_id: string,
+    type: string,
+    date: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fireflyiii({
+    webhookHooks: {
+        budget: {
+            limitChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`budget.updated`
+
+A budget changed. budgets.get gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `UPDATE_BUDGET` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `splits` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  transaction_journal_id: string,
+  type: string,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: STORE_TRANSACTION | UPDATE_TRANSACTION | DESTROY_TRANSACTION | STORE_BUDGET | UPDATE_BUDGET | STORE_UPDATE_BUDGET_LIMIT | DESTROY_BUDGET,
+  uuid: string,
+  id: string,
+  splits?: {
+    transaction_journal_id: string,
+    type: string,
+    date: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fireflyiii({
+    webhookHooks: {
+        budget: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Transaction
+
+### Created
+
+`transaction.created`
+
+A transaction was recorded. transactions.get gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `STORE_TRANSACTION` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `splits` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  transaction_journal_id: string,
+  type: string,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: STORE_TRANSACTION | UPDATE_TRANSACTION | DESTROY_TRANSACTION | STORE_BUDGET | UPDATE_BUDGET | STORE_UPDATE_BUDGET_LIMIT | DESTROY_BUDGET,
+  uuid: string,
+  id: string,
+  splits?: {
+    transaction_journal_id: string,
+    type: string,
+    date: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fireflyiii({
+    webhookHooks: {
+        transaction: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`transaction.deleted`
+
+A transaction was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `DESTROY_TRANSACTION` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `splits` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  transaction_journal_id: string,
+  type: string,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: STORE_TRANSACTION | UPDATE_TRANSACTION | DESTROY_TRANSACTION | STORE_BUDGET | UPDATE_BUDGET | STORE_UPDATE_BUDGET_LIMIT | DESTROY_BUDGET,
+  uuid: string,
+  id: string,
+  splits?: {
+    transaction_journal_id: string,
+    type: string,
+    date: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fireflyiii({
+    webhookHooks: {
+        transaction: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`transaction.updated`
+
+A transaction or one of its splits changed. transactions.get gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `UPDATE_TRANSACTION` | Yes | — |
+| `uuid` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `splits` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="splits full type">
+
+```text
+{
+  transaction_journal_id: string,
+  type: string,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: STORE_TRANSACTION | UPDATE_TRANSACTION | DESTROY_TRANSACTION | STORE_BUDGET | UPDATE_BUDGET | STORE_UPDATE_BUDGET_LIMIT | DESTROY_BUDGET,
+  uuid: string,
+  id: string,
+  splits?: {
+    transaction_journal_id: string,
+    type: string,
+    date: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fireflyiii({
+    webhookHooks: {
+        transaction: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

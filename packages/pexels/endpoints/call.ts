@@ -42,6 +42,27 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 }
 
 /**
+ * Every Pexels record calls its own id `id`, so a caller holding a search
+ * result passes that. It stands in for the named id here, and a number may
+ * come as text.
+ */
+export function withId<Name extends 'photoId' | 'videoId' | 'collectionId'>(
+	name: Name,
+	// unknown: raw caller input, validated afterwards by the input schema.
+	input: unknown,
+): unknown {
+	if (!input || typeof input !== 'object') return input;
+	const given: Record<string, unknown> = { ...input };
+	const id = given[name] ?? given.id;
+	const isNumber = name !== 'collectionId';
+	return {
+		...given,
+		[name]:
+			isNumber && typeof id === 'string' && /^\d+$/.test(id) ? Number(id) : id,
+	};
+}
+
+/**
  * Encodes one path segment. `encodeURIComponent` leaves `.` and `..` as
  * they are, and URL parsing would resolve them into another route, so those
  * are refused.

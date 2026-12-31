@@ -1,0 +1,154 @@
+---
+title: "Zammad API: Links"
+sidebarTitle: "Links"
+description: "Zammad API reference for Links: 3 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`links.add`
+
+Link two tickets, or a ticket and an answer.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.links.add({
+	link_type: 'normal',
+	link_object_source: 'Ticket',
+	link_object_source_number: '93010',
+	link_object_target: 'Ticket',
+	link_object_target_value: '11',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_type` | `normal \| parent \| child` | Yes | What the source is to the target |
+| `link_object_source` | `Ticket \| KnowledgeBase::Answer::Translation` | Yes | — |
+| `link_object_source_number` | `string` | Yes | The number of a ticket, not its id. For an answer, the id of its translation |
+| `link_object_target` | `Ticket \| KnowledgeBase::Answer::Translation` | Yes | — |
+| `link_object_target_value` | `string` | Yes | The id, not the number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `link_type_id` | `string \| number \| null` | No | — |
+| `link_object_source_id` | `string \| number \| null` | No | — |
+| `link_object_source_value` | `string \| number \| null` | No | — |
+| `link_object_target_id` | `string \| number \| null` | No | — |
+| `link_object_target_value` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`links.list`
+
+List what a ticket or an answer is linked to.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.links.list({ link_object: 'Ticket', link_object_value: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_object` | `Ticket \| KnowledgeBase::Answer::Translation` | Yes | Kind of record |
+| `link_object_value` | `string` | Yes | Its id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `assets` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  link_type?: string | number | null,
+  link_object?: string | number | null,
+  link_object_value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`links.remove`
+
+Remove a link. The reply lists what was removed and is empty when nothing matched.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.links.remove({
+	link_type: 'normal',
+	link_object_source: 'Ticket',
+	link_object_source_value: '10',
+	link_object_target: 'Ticket',
+	link_object_target_value: '11',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_type` | `normal \| parent \| child` | Yes | What the source is to the target |
+| `link_object_source` | `Ticket \| KnowledgeBase::Answer::Translation` | Yes | — |
+| `link_object_source_value` | `string` | Yes | The id, not the number |
+| `link_object_target` | `Ticket \| KnowledgeBase::Answer::Translation` | Yes | — |
+| `link_object_target_value` | `string` | Yes | The id, not the number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  link_type_id?: string | number | null,
+  link_object_source_id?: string | number | null,
+  link_object_source_value?: string | number | null,
+  link_object_target_id?: string | number | null,
+  link_object_target_value?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

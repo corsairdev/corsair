@@ -1,0 +1,160 @@
+---
+title: "Planday API: Security Groups"
+sidebarTitle: "Security Groups"
+description: "Planday API reference for Security Groups: 4 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`securityGroups.list`
+
+List security groups, which decide what administrators may do.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.securityGroups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  employeeCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMemberships
+
+`securityGroups.listMemberships`
+
+List the security groups of an employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.securityGroups.listMemberships({ userId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  allDepartments?: boolean | number | string | null,
+  departments?: {
+    id?: string | number | null,
+    basedOnPrimary?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMember
+
+`securityGroups.removeMember`
+
+Take an employee out of security groups, which takes away the rights they got there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.securityGroups.removeMember({
+	userId: 614517,
+	roleIds: [8673],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | Id of the employee |
+| `roleIds` | `(string \| number)[]` | Yes | Ids of the security groups to remove the employee from |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setMember
+
+`securityGroups.setMember`
+
+Give an employee the rights of a security group, for all departments or for those you list. For someone who is in the group already, it changes the departments they have.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.securityGroups.setMember({
+	userId: 614517,
+	roleId: 8673,
+	manageAllDepartments: false,
+	departments: [{ id: 6324, basedOnPrimary: false }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | Id of the employee |
+| `roleId` | `string \| number` | Yes | Id of the security group |
+| `manageAllDepartments` | `boolean` | Yes | If true, the membership applies to all departments in the portal; otherwise only the departments listed in Departments |
+| `departments` | `object[] \| null` | No | Departments the membership applies to |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  id: string | number,
+  basedOnPrimary: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

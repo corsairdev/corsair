@@ -401,9 +401,10 @@ it.each(['original', 'replacement', 'other connected'])(
 					accounts: { mandrill: 'other-login' },
 				}).mandrill;
 				await other.keys.set_api_key(randomBytes(24).toString('hex'));
-				await expect(other.api.messages.send(args)).rejects.toThrow(
-					/write target/,
-				);
+				await expect(other.api.messages.send(args)).rejects.toMatchObject({
+					message: expect.stringContaining('write target'),
+					status: 409,
+				});
 				expect(wire).not.toHaveBeenCalled();
 				await expect(selected.api.messages.send(args)).resolves.toEqual(reply);
 				expect(wire).toHaveBeenCalledTimes(1);

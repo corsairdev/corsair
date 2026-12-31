@@ -7,18 +7,35 @@ import type {
 import { ApiError, request } from 'corsair/http';
 
 /**
- * Wrike runs the same API v4 on three hosts, and an account lives on exactly
- * one of them. Nothing in a token says which, so the host is a plugin option.
+ * Wrike runs the same API v4 on several hosts, and an account lives on exactly
+ * one of them. Nothing in a token says which: a sign-in names the host in its
+ * token reply, and for a permanent token it is a plugin option.
  */
 export const WRIKE_HOSTS = {
 	www: 'https://www.wrike.com',
 	eu: 'https://app-eu.wrike.com',
 	us2: 'https://app-us2.wrike.com',
+	ap: 'https://app-ap.wrike.com',
 } as const;
 
 export type WrikeHost = keyof typeof WRIKE_HOSTS;
 
 export const WRIKE_API_BASE = `${WRIKE_HOSTS.www}/api/v4`;
+
+/**
+ * The API base for the `host` a token reply names, such as `app-eu.wrike.com`.
+ * The token goes to this address, so only Wrike's own hosts are accepted.
+ */
+export function baseForHost(host: string): string {
+	const [, name] =
+		/^(?:https:\/\/)?((?:[a-z0-9-]+\.)+wrike\.com)\/?$/i.exec(host.trim()) ??
+		[];
+	if (!name)
+		throw new Error(
+			'The host saved for this Wrike account is not on wrike.com. Connect Wrike again.',
+		);
+	return `https://${name.toLowerCase()}/api/v4`;
+}
 
 const WRIKE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,

@@ -1,0 +1,345 @@
+---
+title: "Cvent API: Meeting Requests"
+sidebarTitle: "Meeting Requests"
+description: "Cvent API reference for Meeting Requests: 3 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`meetingRequests.get`
+
+Get one meeting request with its answers.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.meetingRequests.get({ formId: 'abc123', requestId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | — |
+| `requestId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `statusNote` | `string \| number \| null` | No | — |
+| `meetingRequestForm` | `object \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `sourceId` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `archiveDate` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meetingRequestForm full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  value?: (string | number)[] | null,
+  answerType?: string | number | null,
+  secondaryValue?: string | number | null,
+  compositeValue?: {
+    date?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    agendaItem?: string | number | null,
+    agendaItemType?: (string | number)[] | null,
+    setupType?: (string | number)[] | null,
+    roomSize?: number | string | null,
+    numberOfPeople?: number | string | null,
+    twentyFourHourHold?: boolean | number | string | null,
+    note?: string | number | null
+  }[] | {
+    date?: string | number | null,
+    any?: number | string | null,
+    single?: number | string | null,
+    double?: number | string | null,
+    suite?: number | string | null,
+    staff?: number | string | null
+  }[] | {
+    currency?: string | number | null,
+    costType?: string | number | null,
+    costDetail?: {
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      subCategory?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      units?: number | string | null,
+      cost?: number | string | null,
+      totalCost?: number | string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meetingRequests.list`
+
+List the requests that came in through one form.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.meetingRequests.list({ formId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 10. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `filter` | `string` | No | Filter, such as meeting-request.id eq '775b7a6c-de7f-4dfe-8d16-966acdc0e848'. Fields: sourceId, status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  statusNote?: string | number | null,
+  meetingRequestForm?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  questions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    value?: (string | number)[] | null,
+    answerType?: string | number | null,
+    secondaryValue?: string | number | null,
+    compositeValue?: {
+      date?: string | number | null,
+      startTime?: string | number | null,
+      endTime?: string | number | null,
+      agendaItem?: string | number | null,
+      agendaItemType?: (string | number)[] | null,
+      setupType?: (string | number)[] | null,
+      roomSize?: number | string | null,
+      numberOfPeople?: number | string | null,
+      twentyFourHourHold?: boolean | number | string | null,
+      note?: string | number | null
+    }[] | {
+      date?: string | number | null,
+      any?: number | string | null,
+      single?: number | string | null,
+      double?: number | string | null,
+      suite?: number | string | null,
+      staff?: number | string | null
+    }[] | {
+      currency?: string | number | null,
+      costType?: string | number | null,
+      costDetail?: {
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        subCategory?: {
+          id?: string | number | null,
+          name?: string | number | null
+        } | null,
+        units?: number | string | null,
+        cost?: number | string | null,
+        totalCost?: number | string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  sourceId?: string | number | null,
+  code?: string | number | null,
+  archiveDate?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForms
+
+`meetingRequests.listForms`
+
+List the forms people use to ask for a meeting or event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.meetingRequests.listForms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 10. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as active eq 'true'. Fields: active. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  statuses?: (string | number)[] | null,
+  active?: boolean | number | string | null,
+  questions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    value?: (string | number)[] | null,
+    order?: number | string | null,
+    type?: string | number | null,
+    field?: boolean | number | string | null,
+    fieldName?: string | number | null,
+    hidden?: boolean | number | string | null,
+    required?: boolean | number | string | null,
+    minLength?: number | string | null,
+    maxLength?: number | string | null,
+    minChoice?: number | string | null,
+    maxChoice?: number | string | null,
+    minDate?: string | number | null,
+    maxDate?: string | number | null,
+    answerTypes?: (string | number)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

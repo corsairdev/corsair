@@ -1,0 +1,131 @@
+---
+title: "Hasura API: Cron Triggers"
+sidebarTitle: "Cron Triggers"
+description: "Hasura API reference for Cron Triggers: 3 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cronTriggers.create`
+
+Has Hasura call an address again and again on a schedule, from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.cronTriggers.create({ name: 'weekly_report', webhook: 'https://backend.example.org/weekly-report', schedule: '0 3 * * 1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `webhook` | `string` | Yes | Address Hasura calls. An environment variable of Hasura can stand in it, such as &#123;&#123;BACKEND&#125;&#125;/hook |
+| `schedule` | `string` | Yes | Minute, hour, day, month and weekday in UTC, such as 0 3 * * 1 for Mondays at 3 |
+| `payload` | `string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>` | No | Values to send along |
+| `headers` | `object[]` | No | Headers Hasura sends along. A secret is best kept in an environment variable of Hasura and named in env |
+| `comment` | `string` | No | What it is for |
+| `retries` | `number` | No | How often Hasura tries again when the address does not answer with success. Left out, 0 |
+| `timeoutSeconds` | `number` | No | Seconds Hasura waits for an answer. Left out, 60 |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value?: string,
+  env?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## delete
+
+`cronTriggers.delete`
+
+Deletes a cron trigger and the calls it still had ahead.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.cronTriggers.delete({ name: 'weekly_report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the cron trigger, from cronTriggers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`cronTriggers.list`
+
+Lists the cron triggers: which address is called when. Header values and the paths of addresses are left out, because they can hold keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.cronTriggers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cronTriggers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cronTriggers full type">
+
+```text
+{
+  name: string,
+  schedule?: string | number | null,
+  webhook?: string | number | null,
+  payload?: JsonValue | null,
+  comment?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

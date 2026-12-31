@@ -1,0 +1,788 @@
+---
+title: "OpenObserve API: Alerts"
+sidebarTitle: "Alerts"
+description: "OpenObserve API reference for Alerts: 15 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acknowledge
+
+`alerts.acknowledge`
+
+Says that someone looks at an alert that fires. It sends no more messages until it is over.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alerts.acknowledge({ alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb', all_groups: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | Yes | Alert, from alerts.list |
+| `all_groups` | `boolean` | Yes | true for every group that fires, false for the one alert without groups |
+| `take_over` | `boolean` | No | true takes it over from someone who acknowledged it before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `acks` | `object[] \| null` | No | — |
+| `other_groups_unacked` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acks full type">
+
+```text
+{
+  group_key?: string | number | null,
+  firing_started_at?: number | string | null,
+  acked_by?: string | number | null,
+  acked_at?: number | string | null,
+  ack_source?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copy
+
+`alerts.copy`
+
+Makes a copy of an alert. The copy is on when the alert is on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alerts.copy({ alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb', name: 'card_errors_copy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | Yes | Alert, from alerts.list |
+| `name` | `string` | Yes | Name of the copy, without spaces |
+| `folder_id` | `string` | No | Folder to put it in, by its id. Left out, the one of the alert |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `stream_name` | `string \| number \| null` | No | — |
+| `destinations` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`alerts.create`
+
+Makes an alert. When it is enabled, it sends messages to its destinations as soon as it fires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alerts.create({
+	name: 'card_errors',
+	stream_name: 'shop',
+	stream_type: 'logs',
+	is_real_time: false,
+	enabled: true,
+	query_condition: { type: 'sql', sql: 'SELECT _timestamp, message FROM shop WHERE level = \'error\'' },
+	trigger_condition: {
+		period: 10,
+		frequency: 5,
+		operator: '>=',
+		threshold: 1,
+		silence: 60,
+	},
+	destinations: ['shop-webhook'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `string` | No | Folder to put it in, by its id. Left out, default |
+| `name` | `string` | Yes | Name, without spaces |
+| `stream_name` | `string` | Yes | Stream it watches |
+| `stream_type` | `logs \| metrics \| traces` | Yes | Kind of stream |
+| `is_real_time` | `boolean` | Yes | true checks each record as it comes in and needs type custom, false checks on a schedule |
+| `enabled` | `boolean` | Yes | Whether it starts right away |
+| `description` | `string` | No | What it watches, for people |
+| `query_condition` | `object` | Yes | What it looks for |
+| `trigger_condition` | `object \| = \| != \| > \| < \| <=, threshold: number, silence: number }` | Yes | When it checks and when it fires |
+| `destinations` | `string[]` | Yes | Names of the destinations to tell, from alertDestinations.list |
+| `template` | `string` | No | Template for all destinations, from alertTemplates.list. Left out, the one of each destination |
+| `row_template` | `string` | No | Text for each row, with fields in braces |
+| `tags` | `string[]` | No | Tags |
+| `context_attributes` | `Record<string, string>` | No | More text values for the template |
+
+<AccordionGroup>
+<Accordion title="query_condition full type">
+
+```text
+{
+  type: sql | promql | custom,
+  sql?: string,
+  promql?: string,
+  promql_condition?: {
+    operator: = | != |
+  > |
+>= | < | <=, value: number}, conditions?: (
+  {
+    column: string,
+    operator: = | != |
+  > |
+>= | < | <= | contains | not_contains, value: string | number | boolean})[]}
+```
+</Accordion>
+
+<Accordion title="trigger_condition full type">
+
+```text
+{
+  period: number,
+  frequency?: number,
+  cron?: string,
+  timezone?: string,
+  operator:
+>= | = | != |
+> | < | <=, threshold: number, silence: number}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`alerts.delete`
+
+Deletes an alert for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.alerts.delete({ alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | Yes | Alert, from alerts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`alerts.get`
+
+Gives one alert with all its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.alerts.get({ alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | Yes | Alert, from alerts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `org_id` | `string \| number \| null` | No | — |
+| `stream_type` | `string \| number \| null` | No | — |
+| `stream_name` | `string \| number \| null` | No | — |
+| `is_real_time` | `boolean \| number \| string \| null` | No | — |
+| `query_condition` | `object \| null` | No | — |
+| `trigger_condition` | `object \| null` | No | — |
+| `destinations` | `(string \| number)[] \| null` | No | — |
+| `row_template` | `string \| number \| null` | No | — |
+| `row_template_type` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `tz_offset` | `number \| string \| null` | No | — |
+| `last_triggered_at` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `last_edited_by` | `string \| number \| null` | No | — |
+| `creates_incident` | `boolean \| number \| string \| null` | No | — |
+| `workflows` | `JsonValue[] \| null` | No | — |
+| `pending_period_sec` | `number \| string \| null` | No | — |
+| `notify_on_recovery` | `boolean \| number \| string \| null` | No | — |
+| `recovery_destinations` | `JsonValue[] \| null` | No | — |
+| `warning_destinations` | `JsonValue[] \| null` | No | — |
+| `keep_firing_for` | `number \| string \| null` | No | — |
+| `suppress_repeats` | `boolean \| number \| string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `folder_name` | `string \| number \| null` | No | — |
+| `context_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="query_condition full type">
+
+```text
+{
+  type?: string | number | null,
+  sql?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trigger_condition full type">
+
+```text
+{
+  period?: number | string | null,
+  operator?: string | number | null,
+  threshold?: number | string | null,
+  frequency?: number | string | null,
+  cron?: string | number | null,
+  frequency_type?: string | number | null,
+  silence?: number | string | null,
+  align_time?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alerts.list`
+
+Lists alerts with what they look for and when they last fired.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.alerts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `string` | No | Only alerts in this folder, by its id |
+| `stream_type` | `logs \| metrics \| traces` | No | Kind of stream |
+| `stream_name` | `string` | No | Only alerts on this stream |
+| `alert_name_substring` | `string` | No | Text in the name |
+| `owner` | `string` | No | Only alerts of this person |
+| `enabled` | `boolean` | No | Only alerts that are on, or off |
+| `alert_type` | `all \| scheduled \| realtime \| slo \| composite` | No | Kind of alert. Left out, all |
+| `tags` | `string` | No | Only alerts with all these tags, with commas between them |
+| `page_idx` | `number` | No | Page, from 0 |
+| `page_size` | `number` | No | Most to give, up to 1000. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  alert_id?: string | number | null,
+  folder_id?: string | number | null,
+  folder_name?: string | number | null,
+  name?: string | number | null,
+  owner?: string | number | null,
+  description?: string | number | null,
+  alert_type?: string | number | null,
+  stream_name?: string | number | null,
+  stream_type?: string | number | null,
+  condition?: {
+    type?: string | number | null,
+    conditions?: JsonValue | null,
+    sql?: string | number | null,
+    promql?: string | number | null,
+    promql_condition?: {
+      column?: string | number | null,
+      operator?: string | number | null,
+      value?: number | string | null,
+      ignore_case?: boolean | number | string | null
+    } | null
+  } | null,
+  trigger_condition?: {
+    period?: number | string | null,
+    operator?: string | number | null,
+    threshold?: number | string | null,
+    frequency?: number | string | null,
+    cron?: string | number | null,
+    frequency_type?: string | number | null,
+    silence?: number | string | null,
+    timezone?: string | number | null,
+    align_time?: boolean | number | string | null
+  } | null,
+  enabled?: boolean | number | string | null,
+  last_triggered_at?: number | string | null,
+  is_real_time?: boolean | number | string | null,
+  referenced_by_composite_count?: number | string | null,
+  last_satisfied_at?: number | string | null,
+  last_outcome?: string | number | null,
+  last_outcome_at?: number | string | null,
+  last_outcome_since?: number | string | null,
+  level?: string | number | null,
+  level_since?: number | string | null,
+  firing_started_at?: number | string | null,
+  tags?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAcknowledgements
+
+`alerts.listAcknowledgements`
+
+Lists who acknowledged an alert that fires.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.alerts.listAcknowledgements({ alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | Yes | Alert, from alerts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="acks full type">
+
+```text
+{
+  group_key?: string | number | null,
+  firing_started_at?: number | string | null,
+  acked_by?: string | number | null,
+  acked_at?: number | string | null,
+  ack_source?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`alerts.listHistory`
+
+Lists the times alerts fired or failed, with the outcome of their messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.alerts.listHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | No | Only this alert, from alerts.list |
+| `start_time` | `string` | No | Only after this time. Left out, 7 days ago |
+| `end_time` | `string` | No | Only before this time. Left out, now |
+| `from` | `number` | No | How many to leave out from the start, for the next page |
+| `size` | `number` | No | Most to give, up to 1000. Left out, 100 |
+| `sort_order` | `desc \| asc` | No | Newest first or oldest first. Left out, desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `hits` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## listTags
+
+`alerts.listTags`
+
+Lists the tags that alerts have.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.alerts.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tag?: string | number | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`alerts.move`
+
+Moves alerts to another folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.openobserve.api.alerts.move({
+	alert_ids: ['3Nxgy7qfQJuMf4my95CMldFUQPb'],
+	dst_folder_id: '7542173895365754880',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_ids` | `string[]` | Yes | Alerts, from alerts.list |
+| `dst_folder_id` | `string` | Yes | Folder to move them to, by its id, from folders.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## previewSql
+
+`alerts.previewSql`
+
+Gives the SQL that simple conditions stand for, to try with search.run.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.alerts.previewSql({
+	stream_name: 'shop',
+	stream_type: 'logs',
+	conditions: [{ column: 'level', operator: '=', value: 'error' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_name` | `string` | Yes | Stream, from streams.list |
+| `stream_type` | `logs \| metrics \| traces` | Yes | Kind of stream |
+| `conditions` | `object \| < \| <= \| contains \| not_contains, value: string \| number \| boolean })[]` | Yes | Simple conditions that all have to hold, for type custom. They replace the ones it had |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    column: string,
+    operator: = | != |
+  > |
+>= | < | <= | contains | not_contains, value: string | number | boolean})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sql` | `string \| number \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## sendNow
+
+`alerts.sendNow`
+
+Sends the message of an alert to its destinations now, whether it fires or not.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alerts.sendNow({ alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | Yes | Alert, from alerts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setEnabled
+
+`alerts.setEnabled`
+
+Switches an alert on or off. An alert that is off checks nothing and tells nobody.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alerts.setEnabled({ alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb', enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | Yes | Alert, from alerts.list |
+| `enabled` | `boolean` | Yes | true switches it on, false off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## unacknowledge
+
+`alerts.unacknowledge`
+
+Takes the acknowledgement of an alert back. Messages go out again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alerts.unacknowledge({ alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | Yes | Alert, from alerts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean \| number \| string \| null` | No | — |
+| `ack` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ack full type">
+
+```text
+{
+  group_key?: string | number | null,
+  firing_started_at?: number | string | null,
+  acked_by?: string | number | null,
+  acked_at?: number | string | null,
+  ack_source?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`alerts.update`
+
+Changes an alert and keeps what is left out. A change made by someone else at the same moment is not overwritten.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alerts.update({
+	alert_id: '3Nxgy7qfQJuMf4my95CMldFUQPb',
+	trigger_condition: { threshold: 5 },
+	query_condition: { type: 'sql', sql: 'SELECT _timestamp, message FROM shop WHERE level = \'error\'' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | Yes | Alert, from alerts.list |
+| `description` | `string` | No | What it watches, for people |
+| `query_condition` | `object` | No | What it looks for. Parts that are left out stay |
+| `trigger_condition` | `object \| = \| != \| > \| < \| <=, threshold?: number, silence?: number }` | No | When it checks and when it fires. Parts that are left out stay |
+| `destinations` | `string[]` | No | Names of the destinations to tell, from alertDestinations.list |
+| `template` | `string` | No | Template for all destinations, from alertTemplates.list. Left out, the one of each destination |
+| `row_template` | `string` | No | Text for each row, with fields in braces |
+| `tags` | `string[]` | No | Tags. They replace the ones it had |
+| `context_attributes` | `Record<string, string>` | No | More text values for the template |
+
+<AccordionGroup>
+<Accordion title="query_condition full type">
+
+```text
+{
+  type?: sql | promql | custom,
+  sql?: string,
+  promql?: string,
+  promql_condition?: {
+    operator: = | != |
+  > |
+>= | < | <=, value: number}, conditions?: (
+  {
+    column: string,
+    operator: = | != |
+  > |
+>= | < | <= | contains | not_contains, value: string | number | boolean})[]}
+```
+</Accordion>
+
+<Accordion title="trigger_condition full type">
+
+```text
+{
+  period?: number,
+  frequency?: number,
+  cron?: string,
+  timezone?: string,
+  operator?:
+>= | = | != |
+> | < | <=, threshold?: number, silence?: number}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

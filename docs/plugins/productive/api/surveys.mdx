@@ -1,0 +1,545 @@
+---
+title: "Productive API: Surveys"
+sidebarTitle: "Surveys"
+description: "Productive API reference for Surveys: 6 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`surveys.create`
+
+Add a survey.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.surveys.create({
+	body: { title: 'Draft the launch plan' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  title: string,
+  project_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    anonymous_responses?: boolean | null,
+    description_html?: string | null | null,
+    title_html?: string | null | null,
+    description?: string | null | null,
+    allow_another_response?: boolean | null,
+    thank_you_message?: string | null | null,
+    thank_you_title?: string | null | null,
+    created_at?: string | null,
+    public_uuid?: string | null | null,
+    submission_access?: string | null,
+    title?: string | null | null,
+    updated_at?: string | null,
+    cover_image_position_x?: number | string | null,
+    cover_image_position_y?: number | string | null,
+    cover_image_url?: string | null | null,
+    cover_image_zoom?: number | string | null,
+    logo_url?: string | null | null,
+    theme_color?: string | null | null,
+    theme_font?: string | null | null,
+    theme_mode?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`surveys.get`
+
+Get a survey.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.surveys.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string[]` | No | Linked records to return in full: organization, project, creator, updater, memberships. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    anonymous_responses?: boolean | null,
+    description_html?: string | null | null,
+    title_html?: string | null | null,
+    description?: string | null | null,
+    allow_another_response?: boolean | null,
+    thank_you_message?: string | null | null,
+    thank_you_title?: string | null | null,
+    created_at?: string | null,
+    public_uuid?: string | null | null,
+    submission_access?: string | null,
+    title?: string | null | null,
+    updated_at?: string | null,
+    cover_image_position_x?: number | string | null,
+    cover_image_position_y?: number | string | null,
+    cover_image_url?: string | null | null,
+    cover_image_zoom?: number | string | null,
+    logo_url?: string | null | null,
+    theme_color?: string | null | null,
+    theme_font?: string | null | null,
+    theme_mode?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`surveys.list`
+
+List surveys and forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.surveys.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: created_at, creator_id, editable, id, project_id, query, title. |
+| `sort` | `string` | No | Put - in front for newest or highest first. Fields: id, title. |
+| `include` | `string[]` | No | Linked records to return in full: organization, project, creator, updater, memberships. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    anonymous_responses?: boolean | null,
+    description_html?: string | null | null,
+    title_html?: string | null | null,
+    description?: string | null | null,
+    allow_another_response?: boolean | null,
+    thank_you_message?: string | null | null,
+    thank_you_title?: string | null | null,
+    created_at?: string | null,
+    public_uuid?: string | null | null,
+    submission_access?: string | null,
+    title?: string | null | null,
+    updated_at?: string | null,
+    cover_image_position_x?: number | string | null,
+    cover_image_position_y?: number | string | null,
+    cover_image_url?: string | null | null,
+    cover_image_zoom?: number | string | null,
+    logo_url?: string | null | null,
+    theme_color?: string | null | null,
+    theme_font?: string | null | null,
+    theme_mode?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`surveys.remove`
+
+Delete a survey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.surveys.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`surveys.update`
+
+Change a survey. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.surveys.update({
+	id: '120',
+	body: { description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  title?: string,
+  project_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    anonymous_responses?: boolean | null,
+    description_html?: string | null | null,
+    title_html?: string | null | null,
+    description?: string | null | null,
+    allow_another_response?: boolean | null,
+    thank_you_message?: string | null | null,
+    thank_you_title?: string | null | null,
+    created_at?: string | null,
+    public_uuid?: string | null | null,
+    submission_access?: string | null,
+    title?: string | null | null,
+    updated_at?: string | null,
+    cover_image_position_x?: number | string | null,
+    cover_image_position_y?: number | string | null,
+    cover_image_url?: string | null | null,
+    cover_image_zoom?: number | string | null,
+    logo_url?: string | null | null,
+    theme_color?: string | null | null,
+    theme_font?: string | null | null,
+    theme_mode?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAccess
+
+`surveys.updateAccess`
+
+Change who can answer a survey, and whether answers show a name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.surveys.updateAccess({
+	id: '120',
+	body: { anonymous_responses: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  anonymous_responses?: boolean,
+  submission_access?: nobody | project_members | organization | public
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    anonymous_responses?: boolean | null,
+    description_html?: string | null | null,
+    title_html?: string | null | null,
+    description?: string | null | null,
+    allow_another_response?: boolean | null,
+    thank_you_message?: string | null | null,
+    thank_you_title?: string | null | null,
+    created_at?: string | null,
+    public_uuid?: string | null | null,
+    submission_access?: string | null,
+    title?: string | null | null,
+    updated_at?: string | null,
+    cover_image_position_x?: number | string | null,
+    cover_image_position_y?: number | string | null,
+    cover_image_url?: string | null | null,
+    cover_image_zoom?: number | string | null,
+    logo_url?: string | null | null,
+    theme_color?: string | null | null,
+    theme_font?: string | null | null,
+    theme_mode?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

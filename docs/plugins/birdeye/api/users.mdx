@@ -1,0 +1,262 @@
+---
+title: "Birdeye API: Users"
+sidebarTitle: "Users"
+description: "Birdeye API reference for Users: 5 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Give someone access to the business. They get an invitation by email unless sendInvite is false. userRole owner can do everything.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.users.create({
+	body: {
+		firstName: 'Rhonda',
+		lastName: 'Spears',
+		userEmailId: 'rhonda.spears@example.com',
+		phone: '408-xxx-xxxx',
+		userRole: 'owner',
+		sendInvite: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  userEmailId: string,
+  phone?: string,
+  userRole: string,
+  sendInvite?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get one Birdeye user by email, with their role and locations.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.users.get({ email: 'abc@test.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email Id of the user whose details to be retrieved |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `userRole` | `string \| null` | No | — |
+| `businessList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="businessList full type">
+
+```text
+{
+  businessId?: string | number | null,
+  businessName?: string | null,
+  businessAlias?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`users.remove`
+
+Take away a user's access to a business.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.users.remove({ businessId: 123, email: 'abc@test.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Business Id from which user access has to be revoked |
+| `email` | `string` | Yes | Email id of the user whose access has to be revoked |
+
+
+
+**Output:** `null`
+
+
+---
+
+## sendPasswordReset
+
+`users.sendPasswordReset`
+
+Email a user a link to reset their password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.users.sendPasswordReset({ email: 'abc@test.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the user who gets the link. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`users.update`
+
+Change what a user can reach, their role and their alerts. locationsNumberAccess replaces the whole list. Birdeye takes an empty list as every location, so this refuses one: set entUser to true for that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.users.update({
+	userEmailId: 'abc@test.com',
+	entUser: false,
+	body: {
+		locationsNumberAccess: ['3901784402334', '3901744402337'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `userEmailId` | `string` | Yes | Email id of the user to be updated |
+| `entUser` | `boolean` | Yes | true if the user needs to provide enterprise level access in case of all locations. entUser needs to be passed as true if user needs to be provided access to all locations otherwise by default its false. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  locationsNumberAccess?: (string | number)[],
+  user?: {
+    firstName?: string,
+    lastName?: string
+  },
+  userRole?: string,
+  notification?: {
+    sendReviewEmailAlert?: number,
+    sendDailyReviewDigest?: number,
+    dailyDigestAbsoluteTime?: string,
+    dailyDigestRunHour?: number,
+    dailyDigestRunMinute?: number,
+    sendWeeklyReviewDigest?: number,
+    weeklyDigestAbsoluteTime?: string,
+    weeklyDigestRunDay?: number,
+    weeklyDigestRunHour?: number,
+    weeklyDigestRunMinute?: number,
+    sendReviewSmsAlert?: number,
+    sendDailySocialDigest?: number,
+    sendTicketAlert?: number,
+    sendTicketStatusAlert?: number,
+    sendTicketAssigneeChangeAlert?: number,
+    sendTicketCommentAlert?: number,
+    sendTicketStartOrStoppedWatchingAlert?: number,
+    sendSurveyAlert?: number,
+    sendReferralAlert?: number,
+    sendScanToolSignUpAlert?: number,
+    webChatEmailInterval?: string,
+    webChatEmailAbsoluteTime?: string,
+    enableWebchat?: number,
+    enableTeamAlert?: number,
+    reviewAlertRatings?: number[],
+    messengerEmailConversationType?: string,
+    assignedToMeAlert?: number,
+    enableBrowserNotification?: number,
+    messengerReportEnable?: number,
+    appointmentBooking?: number,
+    appointmentFormsEnabled?: number,
+    enableAIPostSuggestions?: number,
+    enablePostFailureEmail?: number,
+    enableDirectMessageEmail?: number,
+    enablePostCommentsEmail?: number,
+    enableMentionsEmail?: number,
+    enableStoryMentionsEmail?: number,
+    enableNewFollowersEmail?: number,
+    enableRetweetEmail?: number,
+    enableQuoteTweetEmail?: number,
+    enablePostFailureBrowserNotification?: number,
+    paymentAlert?: number,
+    sendBrokenIntegrationAlert?: number,
+    sendBrokenIntegrationEmail?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,13 +1,13 @@
 {
   "id": "word",
   "displayName": "Word",
-  "description": "Create, read and edit Word documents in OneDrive through Microsoft Graph, with formatting kept.",
+  "description": "Create, read and edit Word documents in OneDrive, or a .docx file you hand over, with formatting kept.",
   "npmPackageName": "@corsair-dev/word",
   "authTypes": ["oauth_2"],
   "defaultAuthType": "oauth_2",
   "recommendedAuth": "oauth_2",
   "counts": {
-    "api": 16,
+    "api": 19,
     "webhooks": 0,
     "db": 0
   },
@@ -62,7 +62,7 @@
             "key": "block",
             "optional": false,
             "type": "number",
-            "description": "The paragraph to comment on, from documents.read."
+            "description": "The paragraph to comment on: its block index, from reading the document."
           },
           {
             "key": "comment",
@@ -559,7 +559,7 @@
             "key": "block",
             "optional": true,
             "type": "number",
-            "description": "The block index for after or before, from documents.read."
+            "description": "The block index for after or before, from reading the document."
           },
           {
             "key": "eTag",
@@ -876,7 +876,7 @@
             "key": "block",
             "optional": false,
             "type": "number",
-            "description": "The paragraph's block index, from documents.read."
+            "description": "The paragraph's block index, from reading the document."
           },
           {
             "key": "text",
@@ -992,6 +992,170 @@
       }
     },
     {
+      "path": "word.api.files.create",
+      "shortPath": "files.create",
+      "description": "Make a new .docx file from Markdown and return it, with no Microsoft sign-in",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "markdown",
+            "optional": false,
+            "type": "string",
+            "description": "The content as Markdown: # headings, paragraphs, **bold**, *italic*, `code`, [links](https://...), - and 1. lists (nested too), tables, > quotes and code blocks."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "The document title in its properties."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the new file. \".docx\" is added when missing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.files.edit",
+      "shortPath": "files.edit",
+      "description": "Edit a .docx file given as a fileId or link and return a new file, with no Microsoft sign-in: replace text, fill a template, insert, rewrite or delete blocks, change tables, add comments",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The .docx file: a fileId, or a link to it. Up to 10 MB."
+          },
+          {
+            "key": "edits",
+            "optional": false,
+            "type": "({ action: replaceText, find: string, replace: string, matchCase?: boolean, wholeWord?: boolean, headersAndFooters?: boolean } | { action: fillTemplate, values: Record<string, string> } | { action: insertContent, markdown: string, position?: start | end | after | before, block?: number } | { action: updateParagraph, block: number, text: string } | { action: deleteBlocks, fromBlock: number, toBlock?: number } | { action: updateCell, table: number, row: number, column: number, text: string } | { action: addRows, table: number, rows: string[][], afterRow?: number } | { action: deleteRows, table: number, fromRow: number, toRow?: number } | { action: addComment, block: number, comment: string, anchorText?: string, author?: string })[]",
+            "description": "The edits, applied in order, all or none. Block and table numbers are the ones files.read gave for this file, even after an edit in the list adds or deletes blocks. Row numbers inside a table do move when an earlier edit adds or deletes rows."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the new file. \".docx\" is added when missing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }",
+            "description": "The edited document as a new file. The one you gave is not changed."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when no edit found anything to change."
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ action: string, changed: boolean, replaced?: number, filled?: Record<string, number>, notFound?: string[], inserted?: number, deleted?: number, added?: number, commentId?: string }[]",
+            "description": "One per edit, in order."
+          },
+          {
+            "key": "unfilled",
+            "optional": false,
+            "type": "string[]",
+            "description": "Placeholders still in the document."
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.files.read",
+      "shortPath": "files.read",
+      "description": "Read a .docx file given as a fileId or link, with no Microsoft sign-in: numbered paragraphs and tables, comments and {{placeholders}}",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The .docx file: a fileId, or a link to it. Up to 10 MB."
+          },
+          {
+            "key": "fromBlock",
+            "optional": true,
+            "type": "number",
+            "description": "First block to return (default 0)."
+          },
+          {
+            "key": "maxBlocks",
+            "optional": true,
+            "type": "number",
+            "description": "Most blocks to return (default 200). A long document comes in pages: pass nextBlock as fromBlock."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "totalBlocks",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "blocks",
+            "optional": false,
+            "type": "({ index: number, type: paragraph, text: string, style?: string, list?: { level: number, ordered: boolean }, holds?: (image | sectionBreak | pageBreak | field | footnote | contentControl)[] } | { index: number, type: table, rows: string[][] })[]",
+            "description": "Paragraphs and tables in reading order. files.edit addresses them by index."
+          },
+          {
+            "key": "nextBlock",
+            "optional": true,
+            "type": "number",
+            "description": "Where the next page starts, when there is more."
+          },
+          {
+            "key": "comments",
+            "optional": false,
+            "type": "{ id: string, author: string, initials?: string, date?: string, text: string, anchorText?: string, parentId?: string, resolved?: boolean }[]"
+          },
+          {
+            "key": "placeholders",
+            "optional": false,
+            "type": "string[]",
+            "description": "{{placeholder}} names found, for a fillTemplate edit."
+          }
+        ]
+      }
+    },
+    {
       "path": "word.api.tables.addRows",
       "shortPath": "tables.addRows",
       "description": "Add rows to a table, copying a row's formatting",
@@ -1027,7 +1191,7 @@
             "key": "table",
             "optional": false,
             "type": "number",
-            "description": "The table's block index, from documents.read."
+            "description": "The table's block index, from reading the document."
           },
           {
             "key": "rows",
@@ -1108,7 +1272,7 @@
             "key": "table",
             "optional": false,
             "type": "number",
-            "description": "The table's block index, from documents.read."
+            "description": "The table's block index, from reading the document."
           },
           {
             "key": "fromRow",
@@ -1188,7 +1352,7 @@
             "key": "table",
             "optional": false,
             "type": "number",
-            "description": "The table's block index, from documents.read."
+            "description": "The table's block index, from reading the document."
           },
           {
             "key": "row",

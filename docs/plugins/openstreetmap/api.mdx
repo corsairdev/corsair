@@ -1,0 +1,2425 @@
+---
+title: "OpenStreetMap API reference"
+sidebarTitle: "API"
+description: "API reference for OpenStreetMap: every `openstreetmap.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Changesets
+
+### close
+
+`changesets.close`
+
+Close your changeset. Nothing can be added to it after that. An open one closes by itself after an hour without edits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.changesets.close({ changeset_id: 999999999 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### comment
+
+`changesets.comment`
+
+Write a public comment on a closed changeset. The mapper gets it by email, and it can't be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.changesets.comment({
+	changeset_id: 999999999,
+	body: { text: 'Thank you for the new names!' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="changeset full type">
+
+```text
+{
+  id: number,
+  created_at?: string,
+  closed_at?: string,
+  open?: boolean,
+  user?: string,
+  uid?: number,
+  changes_count?: number,
+  comments_count?: number,
+  tags?: Record<string, string>,
+  comments?: {
+    id?: number,
+    date?: string,
+    uid?: number,
+    user?: string,
+    text?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`changesets.get`
+
+Read one changeset. include_discussion true adds the comments on it.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.changesets.get({ changeset_id: 10, include_discussion: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number \| string` | Yes | — |
+| `include_discussion` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `changeset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="changeset full type">
+
+```text
+{
+  id: number,
+  created_at?: string,
+  closed_at?: string,
+  open?: boolean,
+  user?: string,
+  uid?: number,
+  changes_count?: number,
+  comments_count?: number,
+  tags?: Record<string, string>,
+  comments?: {
+    id?: number,
+    date?: string,
+    uid?: number,
+    user?: string,
+    text?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getChanges
+
+`changesets.getChanges`
+
+Read what a changeset changed, as an osmChange XML document with create, modify and delete.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.changesets.getChanges({ changeset_id: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+### list
+
+`changesets.list`
+
+Find changesets, newest first: by mapper, area or time. Each is a group of edits with a comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.changesets.list({ display_name: 'mapper1', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bbox` | `object` | No | — |
+| `user` | `number \| string` | No | — |
+| `display_name` | `string` | No | — |
+| `from` | `string` | No | Opened at or after this time. |
+| `to` | `string` | No | Opened before this time. Only beside from. |
+| `open` | `true` | No | — |
+| `closed` | `true` | No | — |
+| `changesets` | `(number \| string)[]` | No | Only these. |
+| `order` | `newest \| oldest` | No | — |
+| `limit` | `number` | No | 100 when it is left out. For more, take the created_at of the last one as to, with an early from. |
+
+<AccordionGroup>
+<Accordion title="bbox full type">
+
+```text
+{
+  west: number,
+  south: number,
+  east: number,
+  north: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `changesets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="changesets full type">
+
+```text
+{
+  id: number,
+  created_at?: string,
+  closed_at?: string,
+  open?: boolean,
+  user?: string,
+  uid?: number,
+  changes_count?: number,
+  comments_count?: number,
+  tags?: Record<string, string>,
+  comments?: {
+    id?: number,
+    date?: string,
+    uid?: number,
+    user?: string,
+    text?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listComments
+
+`changesets.listComments`
+
+List comments on changesets, newest first, by their author or time.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.changesets.listComments({ user: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `display_name` | `string` | No | — |
+| `user` | `number \| string` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | Only beside from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `comments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: number,
+  date?: string,
+  uid?: number,
+  user?: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### open
+
+`changesets.open`
+
+Open a changeset, which every edit needs. Its comment is public and stays, so take the words of the person: what they change and why. source says how they know, such as survey. Close it when you are done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.changesets.open({ comment: '<what you change and why>', source: '<how you know, such as survey>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `string` | Yes | — |
+| `source` | `string` | No | Such as survey, local knowledge or the name of an aerial photo. Never another map: that is not allowed. |
+| `tags` | `Record<string, string>` | No | Such as &#123;"amenity":"cafe","name":"Blue Door"&#125;. The wiki of OpenStreetMap says which tags mean what. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number` | Yes | — |
+
+
+
+---
+
+### subscribe
+
+`changesets.subscribe`
+
+Get an email for new comments on a changeset.
+
+**Risk:** `write`
+
+```ts
+await corsair.openstreetmap.api.changesets.subscribe({ changeset_id: 999999999 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unsubscribe
+
+`changesets.unsubscribe`
+
+Get no more emails for comments on a changeset.
+
+**Risk:** `write`
+
+```ts
+await corsair.openstreetmap.api.changesets.unsubscribe({ changeset_id: 999999999 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### upload
+
+`changesets.upload`
+
+Create, change and delete up to 50 elements of the public map in one go: all of it works or nothing does, apart from deletes that skip_used leaves out. Best for a new way with its new nodes. Edit by hand only: changes to many places need the agreement of the community first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.changesets.upload({
+	changeset_id: 999999999,
+	create: [{
+		type: 'node',
+		id: -1,
+		lat: 51.5,
+		lon: 0.0001,
+	}, {
+		type: 'node',
+		id: -2,
+		lat: 51.5001,
+		lon: 0.0002,
+	}, {
+		type: 'way',
+		id: -3,
+		nodes: [-1, -2],
+		tags: { highway: 'footway' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number \| string` | Yes | — |
+| `create` | `object[]` | No | — |
+| `modify` | `object[]` | No | — |
+| `delete` | `object[]` | No | — |
+| `skip_used` | `boolean` | No | Leave out deletes of elements that others still use or that are gone already. The reply marks them with skipped. Without it the whole upload is refused. |
+
+<AccordionGroup>
+<Accordion title="create full type">
+
+```text
+(
+  {
+    type: node,
+    id: number,
+    lat: number,
+    lon: number,
+    tags?: Record<string, string>
+  } | {
+    type: way,
+    id: number,
+    nodes: (number | string | number)[],
+    tags: Record<string, string>
+  } | {
+    type: relation,
+    id: number,
+    members: {
+      type: node | way | relation,
+      ref: number | string | number,
+      role?: string
+    }[],
+    tags: Record<string, string>
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="modify full type">
+
+```text
+(
+  {
+    type: node,
+    id: number | string,
+    version: number,
+    lat: number,
+    lon: number,
+    tags: Record<string, string>
+  } | {
+    type: way,
+    id: number | string,
+    version: number,
+    nodes: (number | string | number)[],
+    tags: Record<string, string>
+  } | {
+    type: relation,
+    id: number | string,
+    version: number,
+    members: {
+      type: node | way | relation,
+      ref: number | string | number,
+      role?: string
+    }[],
+    tags: Record<string, string>
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="delete full type">
+
+```text
+(
+  {
+    type: node,
+    id: number | string,
+    version: number,
+    lat: number,
+    lon: number
+  } | {
+    type: way | relation,
+    id: number | string,
+    version: number
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  type: string,
+  old_id?: number,
+  new_id?: number,
+  new_version?: number,
+  skipped?: true
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Elements
+
+### create
+
+`elements.create`
+
+Put a new point, line, area or group on the public map. Look with map.getArea first whether it is there already. Everybody sees it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.elements.create({
+	changeset_id: 999999999,
+	element: {
+		type: 'node',
+		lat: 51.5,
+		lon: 0.0001,
+		tags: { amenity: 'cafe', name: 'Blue Door' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number \| string` | Yes | Your open changeset, from changesets.open. |
+| `element` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  type: node,
+  lat: number,
+  lon: number,
+  tags?: Record<string, string>
+} | {
+  type: way,
+  nodes: (number | string)[],
+  tags: Record<string, string>
+} | {
+  type: relation,
+  members: {
+    type: node | way | relation,
+    ref: number | string,
+    role?: string
+  }[],
+  tags: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`elements.delete`
+
+Delete an element from the public map, only when the thing is really gone. It is refused while others use it: elements.listWays and elements.listRelations show them. The history keeps it, and a new version can bring it back. Everybody sees it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.elements.delete({
+	changeset_id: 999999999,
+	element: {
+		type: 'node',
+		id: 999999999,
+		version: 2,
+		lat: 31.9016302,
+		lon: -81.5990471,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number \| string` | Yes | Your open changeset, from changesets.open. |
+| `element` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  type: node,
+  id: number | string,
+  version: number,
+  lat: number,
+  lon: number
+} | {
+  type: way | relation,
+  id: number | string,
+  version: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`elements.get`
+
+Read one element of the map with its tags, version and last editor.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.elements.get({ type: 'node', id: 4326396331 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `node \| way \| relation` | Yes | node is a point, way a line or an area, relation a group such as a bus route. |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `elements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type: string,
+  id: number,
+  lat?: number,
+  lon?: number,
+  version?: number,
+  visible?: boolean,
+  changeset?: number,
+  timestamp?: string,
+  user?: string,
+  uid?: number,
+  tags?: Record<string, string>,
+  nodes?: number[],
+  members?: {
+    type: string,
+    ref: number,
+    role: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFull
+
+`elements.getFull`
+
+Read a way or relation together with the elements in it, so that you have its shape.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.elements.getFull({ type: 'way', id: 4000392204 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `way \| relation` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `elements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type: string,
+  id: number,
+  lat?: number,
+  lon?: number,
+  version?: number,
+  visible?: boolean,
+  changeset?: number,
+  timestamp?: string,
+  user?: string,
+  uid?: number,
+  tags?: Record<string, string>,
+  nodes?: number[],
+  members?: {
+    type: string,
+    ref: number,
+    role: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getHistory
+
+`elements.getHistory`
+
+Read all versions of an element: who changed what and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.elements.getHistory({ type: 'node', id: 4326396331 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `node \| way \| relation` | Yes | node is a point, way a line or an area, relation a group such as a bus route. |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `elements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type: string,
+  id: number,
+  lat?: number,
+  lon?: number,
+  version?: number,
+  visible?: boolean,
+  changeset?: number,
+  timestamp?: string,
+  user?: string,
+  uid?: number,
+  tags?: Record<string, string>,
+  nodes?: number[],
+  members?: {
+    type: string,
+    ref: number,
+    role: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getNodes
+
+`elements.getNodes`
+
+Read up to 200 nodes by ID. A deleted one comes back with visible false. When one never existed, the whole call is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.elements.getNodes({
+	nodes: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `elements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type: string,
+  id: number,
+  lat?: number,
+  lon?: number,
+  version?: number,
+  visible?: boolean,
+  changeset?: number,
+  timestamp?: string,
+  user?: string,
+  uid?: number,
+  tags?: Record<string, string>,
+  nodes?: number[],
+  members?: {
+    type: string,
+    ref: number,
+    role: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRelations
+
+`elements.getRelations`
+
+Read up to 200 relations by ID. A deleted one comes back with visible false. When one never existed, the whole call is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.elements.getRelations({
+	relations: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `relations` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `elements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type: string,
+  id: number,
+  lat?: number,
+  lon?: number,
+  version?: number,
+  visible?: boolean,
+  changeset?: number,
+  timestamp?: string,
+  user?: string,
+  uid?: number,
+  tags?: Record<string, string>,
+  nodes?: number[],
+  members?: {
+    type: string,
+    ref: number,
+    role: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getVersion
+
+`elements.getVersion`
+
+Read an old version of an element.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.elements.getVersion({ type: 'node', id: 4326396331, version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `node \| way \| relation` | Yes | node is a point, way a line or an area, relation a group such as a bus route. |
+| `id` | `number \| string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `elements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type: string,
+  id: number,
+  lat?: number,
+  lon?: number,
+  version?: number,
+  visible?: boolean,
+  changeset?: number,
+  timestamp?: string,
+  user?: string,
+  uid?: number,
+  tags?: Record<string, string>,
+  nodes?: number[],
+  members?: {
+    type: string,
+    ref: number,
+    role: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getWays
+
+`elements.getWays`
+
+Read up to 200 ways by ID. A deleted one comes back with visible false. When one never existed, the whole call is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.elements.getWays({
+	ways: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ways` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `elements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type: string,
+  id: number,
+  lat?: number,
+  lon?: number,
+  version?: number,
+  visible?: boolean,
+  changeset?: number,
+  timestamp?: string,
+  user?: string,
+  uid?: number,
+  tags?: Record<string, string>,
+  nodes?: number[],
+  members?: {
+    type: string,
+    ref: number,
+    role: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRelations
+
+`elements.listRelations`
+
+List the relations an element belongs to, such as bus routes. Look here before you delete something.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.elements.listRelations({ type: 'way', id: 4000392204 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `node \| way \| relation` | Yes | node is a point, way a line or an area, relation a group such as a bus route. |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `elements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type: string,
+  id: number,
+  lat?: number,
+  lon?: number,
+  version?: number,
+  visible?: boolean,
+  changeset?: number,
+  timestamp?: string,
+  user?: string,
+  uid?: number,
+  tags?: Record<string, string>,
+  nodes?: number[],
+  members?: {
+    type: string,
+    ref: number,
+    role: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listWays
+
+`elements.listWays`
+
+List the ways that use a node.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.elements.listWays({ id: 4326396331 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `elements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type: string,
+  id: number,
+  lat?: number,
+  lon?: number,
+  version?: number,
+  visible?: boolean,
+  changeset?: number,
+  timestamp?: string,
+  user?: string,
+  uid?: number,
+  tags?: Record<string, string>,
+  nodes?: number[],
+  members?: {
+    type: string,
+    ref: number,
+    role: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`elements.update`
+
+Change an element of the public map. It replaces the whole element: read it with elements.get, change what is wrong, and send all of it with its version. Everybody sees it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.elements.update({
+	changeset_id: 999999999,
+	element: {
+		type: 'node',
+		id: 999999999,
+		version: 2,
+		lat: 31.9016302,
+		lon: -81.5990471,
+		tags: { amenity: 'cafe', name: 'Blue Door', opening_hours: 'Mo-Fr 08:00-17:00' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeset_id` | `number \| string` | Yes | Your open changeset, from changesets.open. |
+| `element` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  type: node,
+  id: number | string,
+  version: number,
+  lat: number,
+  lon: number,
+  tags: Record<string, string>
+} | {
+  type: way,
+  id: number | string,
+  version: number,
+  nodes: (number | string)[],
+  tags: Record<string, string>
+} | {
+  type: relation,
+  id: number | string,
+  version: number,
+  members: {
+    type: node | way | relation,
+    ref: number | string,
+    role?: string
+  }[],
+  tags: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | — |
+
+
+
+---
+
+## Map
+
+### getArea
+
+`map.getArea`
+
+Read everything in a small area: points, lines, areas and what they are. At most 50,000 points. Take a smaller area when it is refused. Wherever you show the data, credit © OpenStreetMap contributors. Data you change or build on it may only be passed on under the same license (ODbL).
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.map.getArea({
+	bbox: {
+		west: -0.001,
+		south: 51.5005,
+		east: 0.001,
+		north: 51.5015,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bbox` | `object` | Yes | An area in degrees, at most 0.25 square degrees. A few streets are about 0.01 wide. |
+
+<AccordionGroup>
+<Accordion title="bbox full type">
+
+```text
+{
+  west: number,
+  south: number,
+  east: number,
+  north: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `string` | No | — |
+| `license` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `elements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  type: string,
+  id: number,
+  lat?: number,
+  lon?: number,
+  version?: number,
+  visible?: boolean,
+  changeset?: number,
+  timestamp?: string,
+  user?: string,
+  uid?: number,
+  tags?: Record<string, string>,
+  nodes?: number[],
+  members?: {
+    type: string,
+    ref: number,
+    role: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notes
+
+### close
+
+`notes.close`
+
+Close a note, once the map has been corrected or the note turned out to be wrong. Everybody who follows it gets an email, its author included, and you follow it from then on. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.notes.close({ note_id: 999999999, text: 'Added the shop.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `number \| string` | Yes | — |
+| `text` | `string` | No | Public: what was done. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Feature` | Yes | — |
+| `geometry` | `object` | Yes | — |
+| `properties` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="geometry full type">
+
+```text
+{
+  coordinates: number[]
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  id: number,
+  status: string,
+  date_created?: string,
+  closed_at?: string | null,
+  comments: {
+    date?: string,
+    user?: string,
+    action?: string,
+    text?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### comment
+
+`notes.comment`
+
+Write a public comment on an open note. Everybody who follows it gets an email, its author included, and you follow it from then on. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.notes.comment({ note_id: 999999999, text: 'I went there today: it is open again.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `number \| string` | Yes | — |
+| `text` | `string` | Yes | Public. It can't be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Feature` | Yes | — |
+| `geometry` | `object` | Yes | — |
+| `properties` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="geometry full type">
+
+```text
+{
+  coordinates: number[]
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  id: number,
+  status: string,
+  date_created?: string,
+  closed_at?: string | null,
+  comments: {
+    date?: string,
+    user?: string,
+    action?: string,
+    text?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`notes.create`
+
+Leave a public note on the map for mappers, when you know that something is wrong but can't fix it. Say what you saw and when, without personal data. It can't be deleted. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.notes.create({ body: { lat: '<latitude>', lon: '<longitude>', text: '<what is wrong, in the words of the person>' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  lat: number,
+  lon: number,
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Feature` | Yes | — |
+| `geometry` | `object` | Yes | — |
+| `properties` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="geometry full type">
+
+```text
+{
+  coordinates: number[]
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  id: number,
+  status: string,
+  date_created?: string,
+  closed_at?: string | null,
+  comments: {
+    date?: string,
+    user?: string,
+    action?: string,
+    text?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`notes.get`
+
+Read one note with its comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.notes.get({ note_id: 16659 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Feature` | Yes | — |
+| `geometry` | `object` | Yes | — |
+| `properties` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="geometry full type">
+
+```text
+{
+  coordinates: number[]
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  id: number,
+  status: string,
+  date_created?: string,
+  closed_at?: string | null,
+  comments: {
+    date?: string,
+    user?: string,
+    action?: string,
+    text?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`notes.list`
+
+Read the notes in an area: what people report as wrong or missing on the map.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.notes.list({
+	bbox: {
+		west: -0.001,
+		south: 51.5005,
+		east: 0.001,
+		north: 51.5015,
+	},
+	limit: 20,
+	closed: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bbox` | `object` | Yes | An area in degrees, at most 25 square degrees. |
+| `limit` | `number` | No | 100 when it is left out. |
+| `closed` | `number` | No | How many days a note may be closed: 0 for open ones only, -1 for all. The default is 7. |
+
+<AccordionGroup>
+<Accordion title="bbox full type">
+
+```text
+{
+  west: number,
+  south: number,
+  east: number,
+  north: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `FeatureCollection` | Yes | — |
+| `features` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  type: Feature,
+  geometry: {
+    coordinates: number[]
+  },
+  properties: {
+    id: number,
+    status: string,
+    date_created?: string,
+    closed_at?: string | null,
+    comments: {
+      date?: string,
+      user?: string,
+      action?: string,
+      text?: string | null
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reopen
+
+`notes.reopen`
+
+Open a closed note again, when the map is still wrong. Everybody who follows it gets an email, its author included, and you follow it from then on. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.notes.reopen({ note_id: 999999999, text: 'The name is still wrong.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `number \| string` | Yes | — |
+| `text` | `string` | No | Public: what is still wrong. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Feature` | Yes | — |
+| `geometry` | `object` | Yes | — |
+| `properties` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="geometry full type">
+
+```text
+{
+  coordinates: number[]
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  id: number,
+  status: string,
+  date_created?: string,
+  closed_at?: string | null,
+  comments: {
+    date?: string,
+    user?: string,
+    action?: string,
+    text?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`notes.search`
+
+Search notes by words, author, area or time.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.notes.search({ q: 'closed shop', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `display_name` | `string` | No | — |
+| `user` | `number \| string` | No | — |
+| `bbox` | `object` | No | An area in degrees, at most 25 square degrees. |
+| `from` | `string` | No | — |
+| `to` | `string` | No | Only beside from. |
+| `sort` | `created_at \| updated_at` | No | Also the time that from and to look at. |
+| `order` | `newest \| oldest` | No | — |
+| `limit` | `number` | No | 100 when it is left out. |
+| `closed` | `number` | No | How many days a note may be closed: 0 for open ones only, -1 for all. The default is 7. |
+
+<AccordionGroup>
+<Accordion title="bbox full type">
+
+```text
+{
+  west: number,
+  south: number,
+  east: number,
+  north: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `FeatureCollection` | Yes | — |
+| `features` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  type: Feature,
+  geometry: {
+    coordinates: number[]
+  },
+  properties: {
+    id: number,
+    status: string,
+    date_created?: string,
+    closed_at?: string | null,
+    comments: {
+      date?: string,
+      user?: string,
+      action?: string,
+      text?: string | null
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscribe
+
+`notes.subscribe`
+
+Get an email for new comments on a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.openstreetmap.api.notes.subscribe({ note_id: 999999999 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### unsubscribe
+
+`notes.unsubscribe`
+
+Get no more emails for comments on a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.openstreetmap.api.notes.unsubscribe({ note_id: 999999999 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Server
+
+### getCapabilities
+
+`server.getCapabilities`
+
+Read the limits of the server and whether reading and editing work now.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.server.getCapabilities({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="api full type">
+
+```text
+{
+  status?: {
+    api: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPermissions
+
+`server.getPermissions`
+
+List what this connection may do: allow_write_api for edits, allow_write_notes for notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.server.getPermissions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[]` | Yes | — |
+
+
+
+---
+
+## Traces
+
+### delete
+
+`traces.delete`
+
+Delete a GPS trace of yours. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.traces.delete({ trace_id: 999999999 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### download
+
+`traces.download`
+
+Download a GPS trace as a GPX file: a public one, or one of yours.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.traces.download({ trace_id: 836619 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### get
+
+`traces.get`
+
+Read the name, description and visibility of a GPS trace: a public one, or one of yours.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.traces.get({ trace_id: 836619 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trace full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  description?: string | null,
+  visibility?: string,
+  pending?: boolean,
+  timestamp?: string,
+  user?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMine
+
+`traces.listMine`
+
+List the GPS traces you uploaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.traces.listMine({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traces` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="traces full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  description?: string | null,
+  visibility?: string,
+  pending?: boolean,
+  timestamp?: string,
+  user?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPoints
+
+`traces.listPoints`
+
+Read the GPS points people recorded in a small area, 5,000 a page, as GPX.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.traces.listPoints({
+	bbox: {
+		west: 0.05,
+		south: 51.6,
+		east: 0.06,
+		north: 51.61,
+	},
+	page: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bbox` | `object` | Yes | An area in degrees, at most 0.25 square degrees. A few streets are about 0.01 wide. |
+| `page` | `number` | No | From 0, which is the default. Go on until no points come. |
+
+<AccordionGroup>
+<Accordion title="bbox full type">
+
+```text
+{
+  west: number,
+  south: number,
+  east: number,
+  north: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+### upload
+
+`traces.upload`
+
+Upload a GPS trace as a GPX file. Others can see where and when somebody was: ask the person first. identifiable shows your name with it, trackable only the points with their times. What you choose also becomes the default of the account for later uploads. The server reads the file afterwards: traces.get says pending until then, and a file without times has no points.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openstreetmap.api.traces.upload({ body: { file: { url: 'https://example.org/ride.gpx' }, description: '<what the trace shows>', visibility: '<identifiable or trackable>' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  description: string,
+  tags?: string,
+  visibility: identifiable | trackable
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_id` | `number` | Yes | — |
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Read the public profile of a mapper: since when, how many edits, and whether they are blocked.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.users.get({ user_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  display_name: string,
+  account_created?: string,
+  description?: string | null,
+  changesets?: {
+    count: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMe
+
+`users.getMe`
+
+Read your own profile, with your home area, languages and unread messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.users.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  display_name: string,
+  account_created?: string,
+  description?: string | null,
+  changesets?: {
+    count: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`users.list`
+
+Read the public profiles of up to 100 mappers. Those who left are missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.users.list({
+	users: [1234],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user: {
+    id: number,
+    display_name: string,
+    account_created?: string,
+    description?: string | null,
+    changesets?: {
+      count: number
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMyBlocks
+
+`users.listMyBlocks`
+
+List blocks on your account. A blocked account can't edit until its owner reads the message on openstreetmap.org.
+
+**Risk:** `read`
+
+```ts
+await corsair.openstreetmap.api.users.listMyBlocks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_blocks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user_blocks full type">
+
+```text
+{
+  id: number,
+  ends_at?: string,
+  needs_view?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

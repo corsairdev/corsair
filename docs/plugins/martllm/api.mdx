@@ -1,0 +1,1491 @@
+---
+title: "MartLLM API reference"
+sidebarTitle: "API"
+description: "API reference for the MartLLM plugin in Corsair: every `martllm.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### balance
+
+`account.balance`
+
+Read the prepaid balance: what new requests can use and what is held for running ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.martllm.api.account.balance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `balance_usd` | `number` | Yes | — |
+| `held_usd` | `number` | Yes | — |
+| `available_usd` | `number` | Yes | — |
+
+
+
+---
+
+## Images
+
+### edit
+
+`images.edit`
+
+Edit a picture from words (an https link, a data: URI, base64 or a /v1/files id). Paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.martllm.api.images.edit({
+	model: 'google/nano-banana-pro-edit',
+	prompt: 'make the sky a sunset',
+	image: 'https://example.com/skyline.png',
+	max_cost: 0.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `max_cost` | `number` | Yes | Required: the most this request may cost, in US dollars. quotes.create gives it as max_cost_usd. A request that could cost more is refused before any charge (400 max_cost_too_low). |
+| `quote_id` | `string` | No | A quote from quotes.create (valid 15 minutes). Send its max_cost_usd as max_cost: a request is never billed above the max_cost it was sent with. |
+| `provider` | `object` | No | — |
+| `models` | `string[]` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+| `validate` | `never` | No | — |
+| `idempotency_key` | `never` | No | Not taken: pictures have no idempotency key. A picture request that got no answer may have been made and billed, so check the account before sending it again, or use callback_url to get the job at once. |
+| `callback_url` | `string` | No | A public https:// link. When the job ends, MartLLM POSTs the job to it, signed with the webhook secret (webhooks jobs.*). |
+| `prompt` | `string` | Yes | — |
+| `image` | `string` | No | — |
+| `image_url` | `string` | No | — |
+| `input_images` | `object[]` | No | — |
+| `images` | `object[]` | No | — |
+| `n` | `number` | No | — |
+| `size` | `string` | No | — |
+| `response_format` | `url \| b64_json` | No | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  max_price?: number,
+  sort?: string,
+  zdr?: boolean,
+  only?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="input_images full type">
+
+```text
+(string | {
+  url: string,
+  role?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  image_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created: number,
+  model?: string | null,
+  data: {
+    url?: string | null,
+    b64_json?: string | null,
+    revised_prompt?: string | null
+  }[],
+  usage?: {
+    cost_usd?: number | null,
+    max_cost_usd?: number | null
+  } | null
+} | {
+  id: string,
+  object?: string | null,
+  kind: string,
+  model: string,
+  status: queued | running | succeeded | failed | canceled | expired,
+  created?: number | null,
+  expires_at?: number | null,
+  progress?: number | null,
+  poll_url?: string | null,
+  cancel_url?: string | null,
+  estimated_cost_usd?: number | null,
+  max_cost_usd?: number | null,
+  quote_id?: string | null,
+  metadata?: Record<string, any> | null,
+  results?: {
+    artifact_index?: number | null,
+    url?: string | null,
+    content_type?: string | null,
+    duration_seconds?: number | null,
+    width?: number | null,
+    height?: number | null,
+    bytes?: number | null
+  }[] | null,
+  usage?: {
+    cost_usd?: number | null,
+    cost_pending?: boolean | null,
+    cost_note?: string | null
+  } | null,
+  error?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  } | null,
+  callback?: Record<string, any> | null,
+  output_upload?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### generate
+
+`images.generate`
+
+Make pictures from words. Paid: answers with the pictures, or with the job at once when callback_url is set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.martllm.api.images.generate({
+	model: 'venice/z-image-turbo',
+	prompt: 'a red apple on a white table',
+	size: '1024x1024',
+	max_cost: 0.05,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `max_cost` | `number` | Yes | Required: the most this request may cost, in US dollars. quotes.create gives it as max_cost_usd. A request that could cost more is refused before any charge (400 max_cost_too_low). |
+| `quote_id` | `string` | No | A quote from quotes.create (valid 15 minutes). Send its max_cost_usd as max_cost: a request is never billed above the max_cost it was sent with. |
+| `provider` | `object` | No | — |
+| `models` | `string[]` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+| `validate` | `never` | No | — |
+| `idempotency_key` | `never` | No | Not taken: pictures have no idempotency key. A picture request that got no answer may have been made and billed, so check the account before sending it again, or use callback_url to get the job at once. |
+| `callback_url` | `string` | No | A public https:// link. When the job ends, MartLLM POSTs the job to it, signed with the webhook secret (webhooks jobs.*). |
+| `prompt` | `string` | Yes | — |
+| `n` | `number` | No | — |
+| `size` | `string` | No | — |
+| `response_format` | `url \| b64_json` | No | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  max_price?: number,
+  sort?: string,
+  zdr?: boolean,
+  only?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created: number,
+  model?: string | null,
+  data: {
+    url?: string | null,
+    b64_json?: string | null,
+    revised_prompt?: string | null
+  }[],
+  usage?: {
+    cost_usd?: number | null,
+    max_cost_usd?: number | null
+  } | null
+} | {
+  id: string,
+  object?: string | null,
+  kind: string,
+  model: string,
+  status: queued | running | succeeded | failed | canceled | expired,
+  created?: number | null,
+  expires_at?: number | null,
+  progress?: number | null,
+  poll_url?: string | null,
+  cancel_url?: string | null,
+  estimated_cost_usd?: number | null,
+  max_cost_usd?: number | null,
+  quote_id?: string | null,
+  metadata?: Record<string, any> | null,
+  results?: {
+    artifact_index?: number | null,
+    url?: string | null,
+    content_type?: string | null,
+    duration_seconds?: number | null,
+    width?: number | null,
+    height?: number | null,
+    bytes?: number | null
+  }[] | null,
+  usage?: {
+    cost_usd?: number | null,
+    cost_pending?: boolean | null,
+    cost_note?: string | null
+  } | null,
+  error?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  } | null,
+  callback?: Record<string, any> | null,
+  output_upload?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`images.get`
+
+Read a picture job started with callback_url.
+
+**Risk:** `read`
+
+```ts
+await corsair.martllm.api.images.get({ job_id: '0b9c7d4e-3f1a-4c2b-9e8d-7a6f5e4d3c2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Models
+
+### get
+
+`models.get`
+
+Read one model: its price and, in parameters, the JSON Schema of the request it takes (lengths, sizes, shapes, source pictures).
+
+**Risk:** `read`
+
+```ts
+await corsair.martllm.api.models.get({ model_id: 'venice/z-image-turbo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `owned_by` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `available` | `boolean \| null` | No | — |
+| `nsfw` | `boolean \| null` | No | — |
+| `endpoints` | `string[] \| null` | No | — |
+| `input_modalities` | `string[] \| null` | No | — |
+| `output_modalities` | `string[] \| null` | No | — |
+| `pricing` | `object \| null` | No | — |
+| `parameters` | `Record<string, any> \| null` | No | — |
+| `alias` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```text
+{
+  unit?: string | null,
+  usd?: number | null,
+  list_usd?: number | null,
+  input_usd?: number | null,
+  output_usd?: number | null,
+  list_input_usd?: number | null,
+  list_output_usd?: number | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`models.list`
+
+List the models a request can go to now, with live prices (usd per unit, list_usd = the maker’s own price).
+
+**Risk:** `read`
+
+```ts
+await corsair.martllm.api.models.list({ type: 'image' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | Model kind. Without it the list is chat models only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  type?: string | null,
+  display_name?: string | null,
+  owned_by?: string | null,
+  created?: number | null,
+  available?: boolean | null,
+  nsfw?: boolean | null,
+  endpoints?: string[] | null,
+  input_modalities?: string[] | null,
+  output_modalities?: string[] | null,
+  pricing?: {
+    unit?: string | null,
+    usd?: number | null,
+    list_usd?: number | null,
+    input_usd?: number | null,
+    output_usd?: number | null,
+    list_input_usd?: number | null,
+    list_output_usd?: number | null,
+    note?: string | null
+  } | null,
+  parameters?: Record<string, any> | null,
+  alias?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Models3d
+
+### cancel
+
+`models3d.cancel`
+
+Ask to stop a 3D job. One the provider stops ends canceled and costs nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.martllm.api.models3d.cancel({ job_id: '0b9c7d4e-3f1a-4c2b-9e8d-7a6f5e4d3c2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`models3d.create`
+
+Start a 3D model job from words, one or more pictures of an object, or a model to retexture, remesh, rig or convert. Paid when it succeeds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.martllm.api.models3d.create({ model: 'meshy/meshy-6-text-to-3d', prompt: 'a wooden chair', max_cost: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `max_cost` | `number` | Yes | Required: the most this request may cost, in US dollars. quotes.create gives it as max_cost_usd. A request that could cost more is refused before any charge (400 max_cost_too_low). |
+| `quote_id` | `string` | No | A quote from quotes.create (valid 15 minutes). Send its max_cost_usd as max_cost: a request is never billed above the max_cost it was sent with. |
+| `provider` | `object` | No | — |
+| `models` | `string[]` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+| `validate` | `never` | No | — |
+| `idempotency_key` | `string` | No | Send the same value within 24 hours to resend a request safely: MartLLM answers with the first job instead of making a second one. A fresh one is made when left out. |
+| `callback_url` | `string` | No | A public https:// link. When the job ends, MartLLM POSTs the job to it, signed with the webhook secret (webhooks jobs.*). |
+| `prompt` | `string` | No | — |
+| `image_url` | `string` | No | — |
+| `images` | `string[]` | No | — |
+| `model_url` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  max_price?: number,
+  sort?: string,
+  zdr?: boolean,
+  only?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`models3d.get`
+
+Read a 3D job: status, cost and, once it succeeded, results[].url (GLB, glTF, OBJ, STL, USDZ, FBX, PLY or ZIP). Those links need the MartLLM key (Authorization: Bearer); without it they answer 401.
+
+**Risk:** `read`
+
+```ts
+await corsair.martllm.api.models3d.get({ job_id: '0b9c7d4e-3f1a-4c2b-9e8d-7a6f5e4d3c2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Music
+
+### cancel
+
+`music.cancel`
+
+Ask to stop a music job. One the provider stops ends canceled and costs nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.martllm.api.music.cancel({ job_id: '0b9c7d4e-3f1a-4c2b-9e8d-7a6f5e4d3c2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`music.create`
+
+Start a song job from words (lyrics, style and the model’s own settings in its parameters). Paid when it succeeds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.martllm.api.music.create({ model: 'minimax/minimax-music-3-0', prompt: 'a calm piano piece for a morning walk', max_cost: 0.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `max_cost` | `number` | Yes | Required: the most this request may cost, in US dollars. quotes.create gives it as max_cost_usd. A request that could cost more is refused before any charge (400 max_cost_too_low). |
+| `quote_id` | `string` | No | A quote from quotes.create (valid 15 minutes). Send its max_cost_usd as max_cost: a request is never billed above the max_cost it was sent with. |
+| `provider` | `object` | No | — |
+| `models` | `string[]` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+| `validate` | `never` | No | — |
+| `idempotency_key` | `string` | No | Send the same value within 24 hours to resend a request safely: MartLLM answers with the first job instead of making a second one. A fresh one is made when left out. |
+| `callback_url` | `string` | No | A public https:// link. When the job ends, MartLLM POSTs the job to it, signed with the webhook secret (webhooks jobs.*). |
+| `output_upload_url` | `string` | No | — |
+| `output_upload_urls` | `string[]` | No | — |
+| `prompt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  max_price?: number,
+  sort?: string,
+  zdr?: boolean,
+  only?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`music.get`
+
+Read a music job: status, cost and, once it succeeded, results[].url. Those links need the MartLLM key (Authorization: Bearer); without it they answer 401.
+
+**Risk:** `read`
+
+```ts
+await corsair.martllm.api.music.get({ job_id: '0b9c7d4e-3f1a-4c2b-9e8d-7a6f5e4d3c2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Quotes
+
+### create
+
+`quotes.create`
+
+Price a picture, video, music, speech or 3D request before it runs: send the same body the request will have. Nothing is made, held or charged; the quote_id holds the price 15 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.martllm.api.quotes.create({ model: 'vidu/viduq3-turbo-text-to-video', prompt: 'a red ball bouncing on green grass', duration_seconds: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `idempotency_key` | `never` | No | — |
+| `max_cost` | `number` | No | — |
+| `prompt` | `string` | No | — |
+| `duration_seconds` | `number` | No | — |
+| `size` | `string` | No | — |
+| `resolution` | `string` | No | — |
+| `aspect_ratio` | `string` | No | — |
+| `n` | `number` | No | — |
+| `image` | `string` | No | — |
+| `image_url` | `string` | No | — |
+| `end_image_url` | `string` | No | — |
+| `input_images` | `object[]` | No | — |
+| `images` | `object[]` | No | — |
+| `video_url` | `string` | No | — |
+| `audio_url` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="input_images full type">
+
+```text
+(string | {
+  url: string
+})[]
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+(string | {
+  image_url: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `quote` | Yes | — |
+| `id` | `string \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `model` | `string` | Yes | — |
+| `kind` | `string` | Yes | — |
+| `valid` | `boolean \| null` | No | — |
+| `cost_usd` | `number` | Yes | — |
+| `max_cost_usd` | `number` | Yes | — |
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `duration_seconds` | `number \| null` | No | — |
+| `defaults_applied` | `Record<string, any> \| null` | No | — |
+| `corrected` | `Record<string, any>[] \| null` | No | — |
+| `corrected_request` | `Record<string, any> \| null` | No | — |
+| `size_note` | `string \| null` | No | — |
+| `within_max_cost` | `boolean \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+
+
+---
+
+## Videos
+
+### cancel
+
+`videos.cancel`
+
+Ask to stop a video job. A job the provider finishes anyway ends succeeded and is billed; one it stops ends canceled and costs nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.martllm.api.videos.cancel({ job_id: '0b9c7d4e-3f1a-4c2b-9e8d-7a6f5e4d3c2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`videos.create`
+
+Start a video job (from words, a first frame, reference pictures, a video to change or a voice recording). Paid when it succeeds; a failed job costs nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.martllm.api.videos.create({
+	model: 'vidu/viduq3-turbo-text-to-video',
+	prompt: 'a red ball bouncing on green grass',
+	duration_seconds: 5,
+	max_cost: 0.5,
+	callback_url: 'https://example.com/hooks/martllm',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `max_cost` | `number` | Yes | Required: the most this request may cost, in US dollars. quotes.create gives it as max_cost_usd. A request that could cost more is refused before any charge (400 max_cost_too_low). |
+| `quote_id` | `string` | No | A quote from quotes.create (valid 15 minutes). Send its max_cost_usd as max_cost: a request is never billed above the max_cost it was sent with. |
+| `provider` | `object` | No | — |
+| `models` | `string[]` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+| `validate` | `never` | No | — |
+| `idempotency_key` | `string` | No | Send the same value within 24 hours to resend a request safely: MartLLM answers with the first job instead of making a second one. A fresh one is made when left out. |
+| `callback_url` | `string` | No | A public https:// link. When the job ends, MartLLM POSTs the job to it, signed with the webhook secret (webhooks jobs.*). |
+| `output_upload_url` | `string` | No | — |
+| `output_upload_urls` | `string[]` | No | — |
+| `prompt` | `string` | No | — |
+| `duration_seconds` | `number` | No | — |
+| `resolution` | `string` | No | — |
+| `aspect_ratio` | `string` | No | — |
+| `audio` | `boolean` | No | — |
+| `image_url` | `string` | No | — |
+| `end_image_url` | `string` | No | — |
+| `input_images` | `object[]` | No | — |
+| `video_url` | `string` | No | — |
+| `audio_url` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  max_price?: number,
+  sort?: string,
+  zdr?: boolean,
+  only?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="input_images full type">
+
+```text
+(string | {
+  url: string,
+  role?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`videos.get`
+
+Read a video job: status, progress, cost and, once it succeeded, results[].url. Those links need the MartLLM key (Authorization: Bearer); without it they answer 401.
+
+**Risk:** `read`
+
+```ts
+await corsair.martllm.api.videos.get({ job_id: '0b9c7d4e-3f1a-4c2b-9e8d-7a6f5e4d3c2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `kind` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| expired` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `estimated_cost_usd` | `number \| null` | No | — |
+| `max_cost_usd` | `number \| null` | No | — |
+| `quote_id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `callback` | `Record<string, any> \| null` | No | — |
+| `output_upload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  artifact_index?: number | null,
+  url?: string | null,
+  content_type?: string | null,
+  duration_seconds?: number | null,
+  width?: number | null,
+  height?: number | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  cost_usd?: number | null,
+  cost_pending?: boolean | null,
+  cost_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

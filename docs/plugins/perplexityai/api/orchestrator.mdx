@@ -1,0 +1,495 @@
+---
+title: "Perplexity API: Orchestrator"
+sidebarTitle: "Orchestrator"
+description: "Perplexity API reference for Orchestrator: 3 `perplexityai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Perplexity API reference](/plugins/perplexityai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createChatCompletion
+
+`orchestrator.createChatCompletion`
+
+Send a conversation to a model from OpenAI, Anthropic, Google and others through Perplexity (ids from orchestrator.listModels). No web search: for that use agent.ask. Billed per token at the model's price.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.orchestrator.createChatCompletion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routing` | `object \| null` | No | Inline routing for `model: "perplexity/auto"` only. Omit this field or set it to null to use the default policy. The serialized routing object must be at most 16384 bytes. Models must be available in the Orchestrator catalog. Routes incompatible with the request are excluded; if the default model is incompatible, the first compatible route model becomes the default. The request fails if no model is compatible. |
+| `metadata` | `object \| null` | No | Accepted for SDK compatibility; not forwarded to the model. |
+| `temperature` | `number \| null` | No | Controls randomness in token selection. Anthropic models accept 0 to 1; other models accept 0 to 2. Higher values produce more varied output. Some models reject requests that set both `temperature` and `top_p`. |
+| `top_p` | `number \| null` | No | Cumulative probability cutoff for nucleus sampling, 0 to 1. Some models reject requests that set both `top_p` and `temperature`. |
+| `safety_identifier` | `string \| null` | No | Accepted for SDK compatibility; not forwarded to the model. |
+| `prompt_cache_key` | `string \| null` | No | Stable key grouping related requests to improve prompt-cache hit rates. |
+| `service_tier` | `auto \| default \| flex \| fast \| priority \| null` | No | Processing tier for the request. OpenAI models accept `fast` as an alias for `priority`. Other models return HTTP 400 for either value. `flex` halves token rates on supported OpenAI models and on Google Gemini models. A `flex` request on a Google Gemini model can take longer than a default request. `auto` and `default` are equivalent. |
+| `prompt_cache_options` | `object` | No | Prompt-cache settings. `ttl` accepts `30m` or `1h`; `1h` works on Anthropic models only. |
+| `messages` | `object[]` | Yes | The conversation so far, as an array of message objects with `role` and `content`. The leading `system` or `developer` message is applied as the system prompt. |
+| `model` | `string` | Yes | A model id from the Orchestrator catalog, or `perplexity/auto` to select a model for each request. With Auto, omit `routing` to use the default policy or provide an inline routing object. |
+| `verbosity` | `low \| medium \| high \| null` | No | Response length guidance: `low`, `medium`, or `high`. |
+| `reasoning_effort` | `none \| minimal \| low \| medium \| high \| xhigh \| max \| null` | No | How much reasoning the model performs before answering, on models that support it. Supported values and the default vary by model, and an unsupported value returns a 400. |
+| `reasoning_mode` | `string` | No | Reasoning execution mode: `standard` or `pro`. |
+| `max_completion_tokens` | `number \| null` | No | Upper bound on generated tokens for this request, including reasoning tokens. Some Anthropic models with reasoning can report more completion tokens than this value. When you omit this field and `max_tokens`, `perplexity/` models default to 32,000 and `anthropic/` models default to 64,000. |
+| `response_format` | `object` | No | Output format. Use type `json_schema` for strict structured output or `json_object` for JSON mode. |
+| `stop` | `string \| null \| string[] \| null` | No | One stop string, or an array of at most 4. On models that honor stop sequences, output ends at the first match. Some models accept the field without applying it. |
+| `tools` | `object[]` | No | Function definitions the model can invoke. A tool's `description` is optional. |
+| `tool_choice` | `none \| auto \| required \| object` | No | Controls whether the model may call tools, requires a specific tool, or limits selection with `allowed_tools`. |
+| `parallel_tool_calls` | `boolean` | No | Set to `false` to allow at most one tool call per turn. Defaults to `true`, which allows, but does not require, several calls. |
+
+<AccordionGroup>
+<Accordion title="routing full type">
+
+```text
+{
+  default_model: string,
+  routes: {
+    name: string,
+    description: string,
+    model: string
+  }[],
+  reasoning_effort?: auto
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="prompt_cache_options full type">
+
+```text
+{
+  ttl?: 30m | 1h,
+  mode?: implicit | explicit
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+(
+  {
+    content: string | {
+      type: text,
+      text: string,
+      prompt_cache_breakpoint?: {
+        mode: explicit
+      }
+    }[],
+    role: developer,
+    name?: string
+  } | {
+    content: string | {
+      type: text,
+      text: string,
+      prompt_cache_breakpoint?: any
+    }[],
+    role: system,
+    name?: string
+  } | {
+    content: string | (
+      {
+        type: text,
+        text: string,
+        prompt_cache_breakpoint?: any
+      } | {
+        type: image_url,
+        image_url: {
+          url: string,
+          detail?: auto | low | high
+        },
+        prompt_cache_breakpoint?: any
+      } | {
+        type: input_audio,
+        input_audio: {
+          data: string,
+          format: wav | mp3
+        },
+        prompt_cache_breakpoint?: any
+      } | {
+        type: file,
+        file: {
+          filename?: string,
+          file_data?: string,
+          file_id?: string
+        },
+        prompt_cache_breakpoint?: any
+      }
+    )[],
+    role: user,
+    name?: string
+  } | {
+    content?: string | (
+      {
+        type: text,
+        text: string,
+        prompt_cache_breakpoint?: any
+      } | {
+        type: refusal,
+        refusal: string
+      }
+    )[] | null,
+    reasoning_content?: string,
+    refusal?: string | null,
+    role: assistant,
+    name?: string,
+    audio?: {
+      id: string
+    } | null,
+    tool_calls?: (
+      {
+        id: string,
+        type: function,
+        function: {
+          name: string,
+          arguments: string
+        }
+      } | {
+        id: string,
+        type: custom,
+        custom: {
+          name: string,
+          input: string
+        }
+      }
+    )[]
+  } | {
+    role: tool,
+    content: string | {
+      type: text,
+      text: string,
+      prompt_cache_breakpoint?: any
+    }[],
+    tool_call_id: string
+  } | {
+    role: function,
+    content: string | null,
+    name: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  type: text
+} | {
+  type: json_schema,
+  json_schema: {
+    name: string,
+    schema?: {
+    },
+    strict?: boolean | null
+  }
+} | {
+  type: json_object
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: function,
+    function: {
+      name: string,
+      parameters?: {
+      },
+      strict?: boolean | null
+    }
+  } | {
+    type: custom,
+    custom: {
+      name: string,
+      format?: {
+        type: text
+      } | {
+        type: grammar,
+        grammar: {
+          definition: string,
+          syntax: lark | regex
+        }
+      }
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+none | auto | required | {
+  type: allowed_tools,
+  allowed_tools: {
+    mode: auto | required,
+    tools: {
+    }[]
+  }
+} | {
+  type: function,
+  function: {
+    name: string
+  }
+} | {
+  type: custom,
+  custom: {
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier of this completion. |
+| `choices` | `object[] \| null` | No | The completion. Contains exactly one choice. |
+| `created` | `number \| null` | No | Creation time as a Unix timestamp in seconds. |
+| `model` | `string \| null` | No | The model that served the request. With `perplexity/auto`, this is the selected model, not `perplexity/auto`. Billing uses the served model's rates. |
+| `service_tier` | `auto \| default \| flex \| fast \| priority \| string \| null \| null` | No | The processing tier that served the request, or `null` when none is reported. For `fast` or `priority`, the `openai/gpt-6*` models report `fast` and `openai/gpt-5.4-nano` reports `default`. All other OpenAI models report `priority`. |
+| `object` | `chat.completion \| string \| null` | No | Always `"chat.completion"`. |
+| `usage` | `object \| null` | No | Token accounting for the request. |
+| `moderation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+(
+  {
+    finish_reason?: stop | length | tool_calls | content_filter | function_call | string | null,
+    index?: number | null,
+    message?: {
+      content?: string | null | null,
+      reasoning_content?: string | null,
+      refusal?: string | null | null,
+      tool_calls?: (any | any | null)[] | null,
+      annotations?: (
+        {
+          type?: url_citation | string | null,
+          url_citation?: {
+            end_index?: number | null,
+            start_index?: number | null,
+            url?: string | null,
+            title?: string | null
+          } | null
+        } | null
+      )[] | null,
+      role?: assistant | string | null,
+      audio?: {
+        id?: string | null,
+        expires_at?: number | null,
+        data?: string | null,
+        transcript?: string | null
+      } | null | null
+    } | null,
+    logprobs?: {
+      content?: (
+        {
+          token?: string | null,
+          logprob?: number | null,
+          bytes?: (number | null)[] | null | null,
+          top_logprobs?: (
+            {
+              token?: string | null,
+              logprob?: number | null,
+              bytes?: (number | null)[] | null | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null | null,
+      refusal?: (
+        {
+          token?: string | null,
+          logprob?: number | null,
+          bytes?: (number | null)[] | null | null,
+          top_logprobs?: (
+            {
+              token?: string | null,
+              logprob?: number | null,
+              bytes?: (number | null)[] | null | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  completion_tokens?: number | null,
+  prompt_tokens?: number | null,
+  total_tokens?: number | null,
+  completion_tokens_details?: {
+    accepted_prediction_tokens?: number | null,
+    audio_tokens?: number | null,
+    reasoning_tokens?: number | null,
+    rejected_prediction_tokens?: number | null
+  } | null,
+  prompt_tokens_details?: {
+    audio_tokens?: number | null,
+    cached_tokens?: number | null,
+    cache_write_tokens?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="moderation full type">
+
+```text
+{
+  input?: {
+    type?: moderation_results | string | null,
+    model?: string | null,
+    results?: (any | null)[] | null
+  } | {
+    type?: error | string | null,
+    code?: string | null,
+    message?: string | null
+  } | null,
+  output?: {
+    type?: moderation_results | string | null,
+    model?: string | null,
+    results?: (any | null)[] | null
+  } | {
+    type?: error | string | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getModel
+
+`orchestrator.getModel`
+
+Get one orchestrator model and its token prices. The id has a slash, such as perplexity/kimi-k3.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.orchestrator.getModel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model id, e.g. `perplexity/kimi-k3`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public model slug, e.g. `perplexity/kimi-k3`. |
+| `object` | `string \| null` | No | Always `model`. |
+| `created` | `number \| null` | No | — |
+| `owned_by` | `string \| null` | No | Provider prefix of the slug, e.g. `perplexity`. |
+| `pricing` | `object \| null` | No | Base token prices in USD per 1M tokens. Every field is a price; cache_read is the effective cached-input price. |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```text
+{
+  input?: number | null,
+  output?: number | null,
+  cache_write?: number | null,
+  cache_read?: number | null,
+  unit?: usd_per_1m_tokens | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModels
+
+`orchestrator.listModels`
+
+List the models orchestrator.createChatCompletion can use, with token prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.orchestrator.listModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `list`. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    object?: string | null,
+    created?: number | null,
+    owned_by?: string | null,
+    pricing?: {
+      input?: number | null,
+      output?: number | null,
+      cache_write?: number | null,
+      cache_read?: number | null,
+      unit?: usd_per_1m_tokens | string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

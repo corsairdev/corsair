@@ -1,0 +1,153 @@
+displayName: Glide
+domain: glideapps.com
+description: 'Read and change the data behind Glide apps: Big Tables, rows, bulk imports, jobs and file uploads.'
+category: databases
+docsUrl: https://apidocs.glideapps.com/api-reference/v2/general/introduction
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API token
+  check:
+    op: tables.list
+overviewNote: 'In Glide, open the Data Editor of an app, choose Show API on a Big Table, and copy the secret token. It works for your whole team: every app and table in it.
+  The API needs the Business plan or higher.
+
+
+  This API works with Glide Big Tables only, and Glide calls it a public beta. tables.list gives the table IDs. Rows use column IDs as their keys, so read one row first to
+  see them.
+
+
+  Glide counts API use: 0.01 updates for each row you add, change or delete, and 0.001 for each row you read. An update above your plan costs $0.02, so 10,000 new rows can
+  cost $2. rows.list asks for a limit for that reason.
+
+
+  To add many rows, send them in parts with stashes.put, 500 to 1,000 at a time, then pass the stash to rows.addFromStash, tables.createFromStash or tables.overwrite. Glide
+  deletes a stash within 48 hours.'
+examples:
+  read:
+    path: tables.list
+    title: List the Big Tables of the team
+    args: {}
+  write:
+    path: tables.create
+    title: Create a Big Table, with or without rows
+    args:
+      body:
+        name: Invoices
+        schema:
+          columns:
+          - id: fullName
+            displayName: Full Name
+            type: string
+          - id: tags
+            type:
+              kind: array
+              items:
+                kind: string
+        rows:
+        - fullName: Alex Bard
+        appsToLink:
+        - app1
+apiExamples:
+  tables.getVersion:
+    args:
+      tableID: 2a1bad8b-cf7c-44437-b8c1-e3782df6
+  tables.create:
+    args:
+      body:
+        name: Invoices
+        schema:
+          columns:
+          - id: fullName
+            displayName: Full Name
+            type: string
+          - id: tags
+            type:
+              kind: array
+              items:
+                kind: string
+        rows:
+        - fullName: Alex Bard
+        appsToLink:
+        - app1
+  tables.createFromStash:
+    args:
+      body:
+        name: Invoices
+        rows:
+          $stashID: 20240215-job32
+        appsToLink:
+        - app1
+  tables.importFromUrl:
+    args:
+      body:
+        displayName: Invoices
+        fromUrl: https://example.org/invoices.csv
+  tables.overwrite:
+    args:
+      tableID: 2a1bad8b-cf7c-44437-b8c1-e3782df6
+      version: '"42"'
+      body:
+        rows:
+        - fullName: Alex Bard
+          invoiceDate: '2024-07-29T14:04:15.561Z'
+          totalAmount: 34.5
+          amountPaid: 0
+  rows.list:
+    args:
+      tableID: 2a1bad8b-cf7c-44437-b8c1-e3782df6
+      limit: 50
+  rows.get:
+    args:
+      tableID: 2a1bad8b-cf7c-44437-b8c1-e3782df6
+      rowID: zcJWnyI8Tbam21V34K8MNA
+  rows.add:
+    args:
+      tableID: 2a1bad8b-cf7c-44437-b8c1-e3782df6
+      body:
+      - fullName: Alex Bard
+        invoiceDate: '2024-07-29T14:04:15.561Z'
+        totalAmount: 34.5
+        amountPaid: 0
+      - fullName: Alicia Hines
+        invoiceDate: '2023-06-15T10:30:00.000Z'
+        totalAmount: 50.75
+        amountPaid: 20
+  rows.addFromStash:
+    args:
+      tableID: 2a1bad8b-cf7c-44437-b8c1-e3782df6
+      body:
+        $stashID: 20240215-job32
+  rows.update:
+    args:
+      tableID: 2a1bad8b-cf7c-44437-b8c1-e3782df6
+      rowID: zcJWnyI8Tbam21V34K8MNA
+      version: '42'
+      body:
+        amountPaid: 20
+  rows.delete:
+    args:
+      tableID: 2a1bad8b-cf7c-44437-b8c1-e3782df6
+      rowID: zcJWnyI8Tbam21V34K8MNA
+  jobs.get:
+    args:
+      jobID: job-1
+  stashes.put:
+    args:
+      stashID: 20240215-job32
+      serial: '1'
+      body:
+      - fullName: Alex Bard
+        invoiceDate: '2024-07-29T14:04:15.561Z'
+        totalAmount: 34.5
+        amountPaid: 0
+  stashes.delete:
+    args:
+      stashID: 20240215-job32
+  files.upload:
+    args:
+      appID: app1
+      file:
+        url: https://example.org/logo.png

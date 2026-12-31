@@ -12,15 +12,15 @@ pnpm add @corsair-dev/expensify
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `cards.listDomain` | `expensify.api.cards.listDomain` | `write` | List the cards assigned to a domain. The credential holder must be authorized to access that domain. |
+| `cards.listDomain` | `expensify.api.cards.listDomain` | `read` | List the cards assigned to a domain. The credential holder must be authorized to access that domain. |
 | `employees.update` | `expensify.api.employees.update` | `destructive` | Apply an employee feed directly from the request. Use dry-run to preview updates and pass isPartialData for a subset of employees. |
 | `expenses.create` | `expensify.api.expenses.create` | `destructive` | Create expenses for the account or an approved employee. Amounts are minor currency units. |
 | `exports.createReconciliation` | `expensify.api.exports.createReconciliation` | `destructive` | Create a reconciliation report for corporate card transactions in a date range. Requires access to the domain. |
 | `exports.createReport` | `expensify.api.exports.createReport` | `destructive` | Generate a report file using a FreeMarker template. Optionally mark reports as exported or email recipients after generation. |
-| `exports.download` | `expensify.api.exports.download` | `write` | Retrieve the exact contents of a report export by the file name returned by Expensify. |
+| `exports.download` | `expensify.api.exports.download` | `read` | Retrieve the exact contents of a report export by the file name returned by Expensify. |
 | `policies.create` | `expensify.api.policies.create` | `destructive` | Create a new expense policy with an optional plan. |
-| `policies.get` | `expensify.api.policies.get` | `write` | Retrieve specified settings for the provided policy IDs. Choose categories, report fields, tags, taxes or employees. |
-| `policies.list` | `expensify.api.policies.list` | `write` | List the policies the current credentials can read, optionally filtering by administrator role or account email. |
+| `policies.get` | `expensify.api.policies.get` | `read` | Retrieve specified settings for the provided policy IDs. Choose categories, report fields, tags, taxes or employees. |
+| `policies.list` | `expensify.api.policies.list` | `read` | List the policies the current credentials can read, optionally filtering by administrator role or account email. |
 | `policies.update` | `expensify.api.policies.update` | `destructive` | Merge or replace categories, tags and report fields on one or more policies. Supply either policyID or policyIDList. |
 | `policies.updateTagApprovers` | `expensify.api.policies.updateTagApprovers` | `destructive` | Update approvers for named policy tags. Send an empty approver value to clear its assignment. |
 | `reports.create` | `expensify.api.reports.create` | `destructive` | Create a report with itemized expenses on behalf of an authorized employee. Domain and policy permissions apply. |

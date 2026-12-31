@@ -1,0 +1,152 @@
+---
+title: "BigMarker API: Recordings"
+sidebarTitle: "Recordings"
+description: "BigMarker API reference for Recordings: 4 `bigmarker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`recordings.getStatus`
+
+See if the recording of a webinar is ready and published. With include_speech_transcript a link to the transcript comes along: it works for 10 minutes, for anyone who has it.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.recordings.getStatus({ conference_id: 'a1b2c3d4e5f6', include_speech_transcript: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `include_speech_transcript` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published` | `boolean \| null` | No | — |
+| `download_ready` | `boolean \| null` | No | — |
+| `conference_url` | `string \| null` | No | — |
+| `recording_status` | `string \| null` | No | — |
+| `speech_transcript_status` | `string \| null` | No | — |
+| `speech_transcript_url` | `string \| null` | No | — |
+
+
+
+---
+
+## listViews
+
+`recordings.listViews`
+
+List who watched the recording of a webinar and for how many minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.recordings.listViews({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_views` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recording_views full type">
+
+```text
+{
+  id?: number | string | null,
+  bmid?: string | null,
+  conference_id?: number | string | null,
+  created_at?: string | null,
+  watch_duration?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`recordings.publish`
+
+Publish the recording of a webinar. Who can watch it depends on who_can_watch_recording of the webinar, which is everyone unless it was changed. BigMarker has an email for this that goes to everybody who registered. In BigMarker a person chooses who gets it, here nobody is asked: look at the emails of the webinar first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.recordings.publish({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published_status` | `string` | Yes | — |
+
+
+
+---
+
+## unpublish
+
+`recordings.unpublish`
+
+Take the recording of a webinar offline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.recordings.unpublish({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published_status` | `string` | Yes | — |
+
+
+
+---
+

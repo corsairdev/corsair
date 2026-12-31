@@ -1,0 +1,127 @@
+---
+title: "authentik API: Sessions"
+sidebarTitle: "Sessions"
+description: "authentik API reference for Sessions: 3 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## end
+
+`sessions.end`
+
+Signs a user out of one browser. Access tokens applications got in this session end too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.sessions.end({ sessionId: 'a1d5e8c4-2b7f-4e16-8f3a-6c9b0d1e2f34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Id of the session, from sessions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## endAll
+
+`sessions.endAll`
+
+Signs a user out of authentik in every browser. They can sign in again: users.disable stops that. Applications with a login of their own may keep it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.sessions.endAll({ userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ended` | `number` | Yes | — |
+
+
+
+---
+
+## list
+
+`sessions.list`
+
+Lists who is signed in to authentik in a browser, with address, place and device.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.sessions.list({ username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | Only sessions of this user |
+| `search` | `string` | No | Words in username, IP address or browser |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessions` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sessions full type">
+
+```text
+{
+  id: string,
+  userId?: number | string | null,
+  ip?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  network?: string | number | null,
+  browser?: string | number | null,
+  system?: string | number | null,
+  last_used?: string | number | null,
+  expires?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -284,7 +284,7 @@ export const USE_CASES: UseCase[] = [
 				id: 'gmail-send-approval',
 				question: 'Can the agent send email without asking me?',
 				answer:
-					'Only if your link allows it. In the default Cautious mode, sending runs right away; put Gmail on a Strict link and every write, including sending, waits for your approval. This prompt asks for drafts only.',
+					'Only if your link allows it. With Cautious or Open, sending runs right away. Set Gmail to Strict and every write, including sending, waits for your approval. This prompt asks for drafts only.',
 			},
 			{
 				id: 'gmail-every-day',

@@ -1,16 +1,31 @@
 // Typed contracts for Manychat. Find and update subscribers, manage tags and custom fields, inspect automations and send flows or messages.
 import { z } from 'zod';
 
+// Manychat's spec calls every field of a reply required. A page or contact
+// that never had a value (a username, a phone number) can't have one to send,
+// so only the ids and names a next call needs are. Any other field that arrives
+// in a form the spec doesn't have reads as null: it must not hide the rest.
+// A list is the exception. "No tags" would be a wrong answer about a contact,
+// so a list that can't be read is an error that names it.
+const text = z.string().nullable().catch(null).optional();
+const flag = z.boolean().nullable().catch(null).optional();
+// An Instagram id has 17 digits, more than a JavaScript number holds, and
+// arrives as text (client.ts).
+const id = z.union([z.int(), z.string()]);
+const otherId = id.nullable().catch(null).optional();
+
 const outputPage = z.object({
-	id: z.int(),
-	name: z.string(),
-	category: z.string(),
-	avatar_link: z.string(),
-	username: z.string(),
-	about: z.string(),
-	description: z.string(),
-	is_pro: z.boolean(),
-	timezone: z.string(),
+	// "This is Facebook Page ID" in the spec, which an account without a
+	// Facebook page may not have. No other call takes it.
+	id: otherId,
+	name: text,
+	category: text,
+	avatar_link: text,
+	username: text,
+	about: text,
+	description: text,
+	is_pro: flag,
+	timezone: text,
 });
 const pageGetInfoResult = z.object({
 	status: z.literal('success'),
@@ -42,14 +57,18 @@ const outputCustomField = z.object({
 	id: z.int(),
 	name: z.string(),
 	type: customFieldType,
-	description: z.string(),
+	description: text,
 });
 const pageCreateCustomFieldResultData = z.object({ field: outputCustomField });
 const pageCreateCustomFieldResult = z.object({
 	status: z.literal('success'),
 	data: pageCreateCustomFieldResultData.optional(),
 });
-const subscriberField = outputCustomField.extend({ value: z.json() });
+const subscriberField = outputCustomField.extend({
+	// Manychat adds types before its spec has them.
+	type: z.string(),
+	value: z.json().optional(),
+});
 const outputGrowthTools = z.object({
 	id: z.int(),
 	name: z.string(),
@@ -62,12 +81,12 @@ const pageGetGrowthToolsResult = z.object({
 const outputFlow = z.object({
 	ns: z.string(),
 	name: z.string(),
-	folder_id: z.int(),
+	folder_id: z.int().nullish(),
 });
 const outputFolder = z.object({
 	id: z.int(),
 	name: z.string(),
-	parent_id: z.int(),
+	parent_id: z.int().nullish(),
 });
 const pageGetFlowsResultData = z.object({
 	flows: z.array(outputFlow),
@@ -84,7 +103,7 @@ const pageGetCustomFieldsResult = z.object({
 const outputOtnTopic = z.object({
 	id: z.int(),
 	name: z.string(),
-	description: z.string(),
+	description: text,
 });
 const pageGetOtnTopicsResult = z.object({
 	status: z.literal('success'),
@@ -94,8 +113,8 @@ const outputBotField = z.object({
 	id: z.int(),
 	name: z.string(),
 	type: botFieldType,
-	description: z.string(),
-	value: z.json(),
+	description: text,
+	value: z.json().optional(),
 });
 const pageGetBotFieldsResult = z.object({
 	status: z.literal('success'),
@@ -152,43 +171,44 @@ const sendingSendFlowBody = z.strictObject({
 	flow_ns: z.string(),
 });
 const outputSubscriberRefField = z.object({
-	user_ref: z.string(),
-	opted_in: z.string(),
+	user_ref: text,
+	opted_in: text,
 });
 const outputSubscriber = z.object({
-	id: z.string(),
-	page_id: z.string(),
-	user_refs: z.array(outputSubscriberRefField),
-	first_name: z.string(),
-	last_name: z.string(),
-	name: z.string(),
-	gender: z.string(),
-	profile_pic: z.string(),
-	locale: z.string(),
-	language: z.string(),
-	timezone: z.string(),
-	live_chat_url: z.string(),
-	last_input_text: z.string(),
-	optin_phone: z.boolean(),
-	phone: z.string(),
-	optin_email: z.boolean(),
-	email: z.string(),
-	subscribed: z.string(),
-	last_interaction: z.string().nullable(),
-	last_seen: z.string(),
-	is_followup_enabled: z.boolean(),
-	ig_username: z.string(),
-	ig_id: z.int(),
-	whatsapp_phone: z.string(),
-	whatsapp_bsuid: z.string().nullable(),
-	whatsapp_username: z.string().nullable(),
-	optin_whatsapp: z.boolean(),
-	custom_fields: z.array(subscriberField),
-	tags: z.array(outputTag),
+	id,
+	page_id: otherId,
+	user_refs: z.array(outputSubscriberRefField).nullish(),
+	first_name: text,
+	last_name: text,
+	name: text,
+	gender: text,
+	profile_pic: text,
+	locale: text,
+	language: text,
+	timezone: text,
+	live_chat_url: text,
+	last_input_text: text,
+	optin_phone: flag,
+	phone: text,
+	optin_email: flag,
+	email: text,
+	subscribed: text,
+	last_interaction: text,
+	last_seen: text,
+	is_followup_enabled: flag,
+	ig_username: text,
+	ig_id: otherId,
+	whatsapp_phone: text,
+	whatsapp_bsuid: text,
+	whatsapp_username: text,
+	optin_whatsapp: flag,
+	custom_fields: z.array(subscriberField).nullish(),
+	tags: z.array(outputTag).nullish(),
 });
 const subscriberGetInfoResult = z.object({
 	status: z.literal('success'),
-	data: outputSubscriber.optional(),
+	// A lookup that finds nobody answers with an empty list.
+	data: z.union([outputSubscriber, z.tuple([])]).optional(),
 });
 const subscriberFindByNameResult = z.object({
 	status: z.literal('success'),

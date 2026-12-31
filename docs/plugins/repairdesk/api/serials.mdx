@@ -1,0 +1,551 @@
+---
+title: "RepairDesk API: Serials"
+sidebarTitle: "Serials"
+description: "RepairDesk API reference for Serials: 10 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`serials.add`
+
+Add serial numbers to a product. Its stock goes up.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.serials.add({
+	product_id: 25,
+	vendor_id: 25,
+	serials: ['example'],
+	format_type: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `notes` | `string` | No | — |
+| `warranty` | `string` | No | — |
+| `warranty_timeframe` | `number` | No | — |
+| `network` | `string` | No | — |
+| `color` | `string` | No | — |
+| `cost_price` | `number` | No | — |
+| `retail_price` | `number` | No | — |
+| `vendor_id` | `string \| number` | Yes | — |
+| `serials` | `string[]` | Yes | — |
+| `size` | `string` | No | — |
+| `cond` | `string` | No | — |
+| `auto_end_value` | `number \| null` | No | — |
+| `format_type` | `number` | Yes | — |
+| `inv_custom_fields` | `Record<string, JsonValue>` | No | — |
+| `parent_product_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: number | string | null,
+  duplicates?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`serials.delete`
+
+Delete a serial number.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.serials.delete({ product_id: 25, serial_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `serial_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`serials.deleteMany`
+
+Delete several serial numbers of a product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.repairdesk.api.serials.deleteMany({
+	product_id: 25,
+	ids: [4711],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilters
+
+`serials.getFilters`
+
+Get the values the serials of a product can take.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.serials.getFilters({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  statuses?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  suppliers?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  colors?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  sizes?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  networks?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  conditions?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`serials.getHistory`
+
+List the changes of a serial.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.serials.getHistory({ product_id: 25, serial_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `serial_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action?: string | number | null,
+  field?: string | number | null,
+  description?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`serials.list`
+
+List the serial numbers of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.serials.list({ product_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `serial` | `string` | No | Partial match on the serial. |
+| `status` | `number[]` | No | Serial statuses (see the serial metadata): status[]=1&status[]=0. |
+| `supplier_id` | `(string \| number)[]` | No | Supplier IDs: supplier_id[]=1&supplier_id[]=2. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    serial?: string | number | null,
+    status?: number | string | null,
+    supplier_id?: string | number | null,
+    cost_price?: string | number | null,
+    refurb_cost?: string | number | null,
+    retail_price?: string | number | null,
+    color?: string | number | null,
+    size?: string | number | null,
+    network?: string | number | null,
+    condition?: string | number | null,
+    warranty?: string | number | null,
+    warranty_timeframe?: number | string | null,
+    notes?: string | number | null,
+    is_faulty?: boolean | number | string | null,
+    variant_id?: string | number | null,
+    purchase_order_id?: string | number | null,
+    purchase_order_number?: string | number | null,
+    modified_on?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetSold
+
+`serials.resetSold`
+
+Put sold serials back in stock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.serials.resetSold({
+	product_id: 25,
+	ids: [4711],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## returnLost
+
+`serials.returnLost`
+
+Put a lost serial back in stock.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.serials.returnLost({ product_id: 25, serial_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `serial_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setField
+
+`serials.setField`
+
+Change one field of a serial, such as its price or condition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.serials.setField({
+	product_id: 25,
+	serial_id: 25,
+	field: 'vendor_id',
+	value: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `serial_id` | `string \| number` | Yes | — |
+| `field` | `vendor_id \| cost_price \| refurb_cost \| retail_price \| is_mark_faulty \| size \| color \| cond \| network \| warranty \| warranty_timeframe \| notes` | Yes | — |
+| `value` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRetailPrice
+
+`serials.setRetailPrice`
+
+Set the retail price of every serial of a product that is in stock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.serials.setRetailPrice({ product_id: 25, retail_price: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `retail_price` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

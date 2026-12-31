@@ -1,0 +1,465 @@
+---
+title: "Zammad API: Overviews"
+sidebarTitle: "Overviews"
+description: "Zammad API reference for Overviews: 9 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`overviews.create`
+
+Add an overview. It only shows people the tickets they may see.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.overviews.create({
+	name: 'Open tickets',
+	condition: {
+		'ticket.state_id': {
+			operator: 'is',
+			value: [1, 2],
+		},
+	},
+	order: { by: 'created_at', direction: 'DESC' },
+	view: {
+		s: ['title', 'customer', 'group', 'created_at'],
+		view_mode_default: 's',
+	},
+	role_ids: ['2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `condition` | `Record<string, JsonValue>` | Yes | Which tickets it shows. Fields with an operator and a value |
+| `order` | `object` | Yes | Sorting |
+| `view` | `Record<string, JsonValue>` | Yes | Columns: d for the table, s for the short list, m for the one with previews |
+| `group_by` | `string` | No | — |
+| `role_ids` | `(string \| number)[]` | Yes | Who sees it. Replaces the list |
+| `user_ids` | `(string \| number)[]` | No | Only these users of the roles. Replaces the list |
+| `organization_shared` | `boolean` | No | — |
+| `active` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  by: string,
+  direction: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+| `prio` | `number \| string \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `order` | `JsonValue \| null` | No | — |
+| `group_by` | `string \| number \| null` | No | — |
+| `group_direction` | `string \| number \| null` | No | — |
+| `organization_shared` | `boolean \| number \| string \| null` | No | — |
+| `out_of_office` | `boolean \| number \| string \| null` | No | — |
+| `view` | `JsonValue \| null` | No | — |
+| `role_ids` | `JsonValue[] \| null` | No | — |
+| `user_ids` | `JsonValue[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`overviews.delete`
+
+Delete an overview.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.overviews.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`overviews.get`
+
+Get one overview.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.overviews.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+| `prio` | `number \| string \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `order` | `JsonValue \| null` | No | — |
+| `group_by` | `string \| number \| null` | No | — |
+| `group_direction` | `string \| number \| null` | No | — |
+| `organization_shared` | `boolean \| number \| string \| null` | No | — |
+| `out_of_office` | `boolean \| number \| string \| null` | No | — |
+| `view` | `JsonValue \| null` | No | — |
+| `role_ids` | `JsonValue[] \| null` | No | — |
+| `user_ids` | `JsonValue[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getTickets
+
+`overviews.getTickets`
+
+Get the tickets in one overview of the user of this token, 2000 at most unless an administrator changed that. index.count is the number of all of them. There are no pages: read the others with tickets.filter and the condition of the overview, which is in assets.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.overviews.getTickets({ view: 'my_assigned' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `string` | Yes | link from overviews.listMine |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `object` | Yes | — |
+| `assets` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="index full type">
+
+```text
+{
+  tickets?: {
+    id?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  overview?: JsonValue | null,
+  count?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`overviews.list`
+
+List overviews, the saved ticket lists of agents and customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.overviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  link?: string | number | null,
+  prio?: number | string | null,
+  condition?: JsonValue | null,
+  order?: JsonValue | null,
+  group_by?: string | number | null,
+  group_direction?: string | number | null,
+  organization_shared?: boolean | number | string | null,
+  out_of_office?: boolean | number | string | null,
+  view?: JsonValue | null,
+  role_ids?: JsonValue[] | null,
+  user_ids?: JsonValue[] | null,
+  active?: boolean | number | string | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMine
+
+`overviews.listMine`
+
+List the overviews of the user of this token with the number of tickets in each.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.overviews.listMine({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  prio?: number | string | null,
+  link?: string | number | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reorder
+
+`overviews.reorder`
+
+Set the order of overviews.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.overviews.reorder({
+	prios: [[2, 1], [3, 2]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prios` | `number[][]` | Yes | Pairs of an id and its place |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## search
+
+`overviews.search`
+
+Find overviews by text, the saved ticket lists of agents and customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.overviews.search({ query: 'welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to look for |
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 50 without it, 200 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  link?: string | number | null,
+  prio?: number | string | null,
+  condition?: JsonValue | null,
+  order?: JsonValue | null,
+  group_by?: string | number | null,
+  group_direction?: string | number | null,
+  organization_shared?: boolean | number | string | null,
+  out_of_office?: boolean | number | string | null,
+  view?: JsonValue | null,
+  role_ids?: JsonValue[] | null,
+  user_ids?: JsonValue[] | null,
+  active?: boolean | number | string | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`overviews.update`
+
+Change an overview. Fields you leave out keep their value. An object or list you give replaces the whole old one.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.overviews.update({ id: '5', name: 'Open tickets' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `condition` | `Record<string, JsonValue>` | No | Which tickets it shows. Fields with an operator and a value |
+| `order` | `object` | No | Sorting |
+| `view` | `Record<string, JsonValue>` | No | Columns: d for the table, s for the short list, m for the one with previews |
+| `group_by` | `string` | No | — |
+| `role_ids` | `(string \| number)[]` | No | Who sees it. Replaces the list |
+| `user_ids` | `(string \| number)[]` | No | Only these users of the roles. Replaces the list |
+| `organization_shared` | `boolean` | No | — |
+| `active` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  by: string,
+  direction: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+| `prio` | `number \| string \| null` | No | — |
+| `condition` | `JsonValue \| null` | No | — |
+| `order` | `JsonValue \| null` | No | — |
+| `group_by` | `string \| number \| null` | No | — |
+| `group_direction` | `string \| number \| null` | No | — |
+| `organization_shared` | `boolean \| number \| string \| null` | No | — |
+| `out_of_office` | `boolean \| number \| string \| null` | No | — |
+| `view` | `JsonValue \| null` | No | — |
+| `role_ids` | `JsonValue[] \| null` | No | — |
+| `user_ids` | `JsonValue[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

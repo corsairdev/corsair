@@ -1,0 +1,942 @@
+---
+title: "AgentMail API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "AgentMail API reference for Api Keys: 5 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create an API key for the account, one pod or one inbox, with full access or only the given permissions. The answer holds the key once. With public_key it registers a public key instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.apiKeys.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `name` | `string` | No | Name of api key. |
+| `permissions` | `object` | No | Granular permissions for the API key. When ommitted all permissions are granted. Otherwise, only permissions set to true are granted. |
+| `client_id` | `string \| string` | No | — |
+| `expires_at` | `string` | No | Time at which api key expires. Omitted when it does not expire. |
+| `public_key` | `object` | No | A public P-256 JWK. The object accepts exactly `kty`, `crv`, `x`, and `y`. Private key material such as `d`, embedded key IDs, and all other members are rejected. The server also rejects coordinates that are not a point on P-256. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  inbox_read?: boolean,
+  inbox_create?: boolean,
+  inbox_update?: boolean,
+  inbox_delete?: boolean,
+  message_read?: boolean,
+  message_reply?: boolean,
+  message_send?: boolean,
+  message_update?: boolean,
+  message_delete?: boolean,
+  agent_armor_release?: boolean,
+  label_spam_read?: boolean,
+  label_blocked_read?: boolean,
+  label_unauthenticated_read?: boolean,
+  label_trash_read?: boolean,
+  draft_read?: boolean,
+  draft_create?: boolean,
+  draft_update?: boolean,
+  draft_delete?: boolean,
+  draft_send?: boolean,
+  webhook_read?: boolean,
+  webhook_create?: boolean,
+  webhook_update?: boolean,
+  webhook_delete?: boolean,
+  domain_read?: boolean,
+  domain_create?: boolean,
+  domain_update?: boolean,
+  domain_delete?: boolean,
+  list_entry_read?: boolean,
+  list_entry_create?: boolean,
+  list_entry_delete?: boolean,
+  metrics_read?: boolean,
+  audit_log_read?: boolean,
+  api_key_read?: boolean,
+  api_key_create?: boolean,
+  api_key_update?: boolean,
+  api_key_delete?: boolean,
+  app_connect?: boolean,
+  app_share_owner?: boolean,
+  account_update?: boolean,
+  pod_read?: boolean,
+  pod_create?: boolean,
+  pod_update?: boolean,
+  pod_delete?: boolean,
+  calendar_read?: boolean,
+  calendar_update?: boolean,
+  calendar_event_read?: boolean,
+  calendar_event_create?: boolean,
+  calendar_event_update?: boolean,
+  calendar_event_delete?: boolean,
+  file_read?: boolean,
+  file_create?: boolean,
+  file_update?: boolean,
+  file_delete?: boolean,
+  credential_read?: boolean,
+  credential_create?: boolean,
+  credential_update?: boolean,
+  credential_delete?: boolean,
+  credential_retrieve?: boolean,
+  credential_use?: boolean,
+  browser_read?: boolean,
+  browser_create?: boolean,
+  browser_update?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="public_key full type">
+
+```text
+{
+  kty: EC,
+  crv: P-256,
+  x: string,
+  y: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  api_key_id?: string | null,
+  client_id?: string | null,
+  api_key?: string | null,
+  prefix?: string | null,
+  name?: string | null,
+  pod_id?: string | null,
+  inbox_id?: string | null,
+  permissions?: {
+    inbox_read?: boolean | null,
+    inbox_create?: boolean | null,
+    inbox_update?: boolean | null,
+    inbox_delete?: boolean | null,
+    message_read?: boolean | null,
+    message_reply?: boolean | null,
+    message_send?: boolean | null,
+    message_update?: boolean | null,
+    message_delete?: boolean | null,
+    agent_armor_release?: boolean | null,
+    label_spam_read?: boolean | null,
+    label_blocked_read?: boolean | null,
+    label_unauthenticated_read?: boolean | null,
+    label_trash_read?: boolean | null,
+    draft_read?: boolean | null,
+    draft_create?: boolean | null,
+    draft_update?: boolean | null,
+    draft_delete?: boolean | null,
+    draft_send?: boolean | null,
+    webhook_read?: boolean | null,
+    webhook_create?: boolean | null,
+    webhook_update?: boolean | null,
+    webhook_delete?: boolean | null,
+    domain_read?: boolean | null,
+    domain_create?: boolean | null,
+    domain_update?: boolean | null,
+    domain_delete?: boolean | null,
+    list_entry_read?: boolean | null,
+    list_entry_create?: boolean | null,
+    list_entry_delete?: boolean | null,
+    metrics_read?: boolean | null,
+    audit_log_read?: boolean | null,
+    api_key_read?: boolean | null,
+    api_key_create?: boolean | null,
+    api_key_update?: boolean | null,
+    api_key_delete?: boolean | null,
+    app_connect?: boolean | null,
+    app_share_owner?: boolean | null,
+    account_update?: boolean | null,
+    pod_read?: boolean | null,
+    pod_create?: boolean | null,
+    pod_update?: boolean | null,
+    pod_delete?: boolean | null,
+    calendar_read?: boolean | null,
+    calendar_update?: boolean | null,
+    calendar_event_read?: boolean | null,
+    calendar_event_create?: boolean | null,
+    calendar_event_update?: boolean | null,
+    calendar_event_delete?: boolean | null,
+    file_read?: boolean | null,
+    file_create?: boolean | null,
+    file_update?: boolean | null,
+    file_delete?: boolean | null,
+    credential_read?: boolean | null,
+    credential_create?: boolean | null,
+    credential_update?: boolean | null,
+    credential_delete?: boolean | null,
+    credential_retrieve?: boolean | null,
+    credential_use?: boolean | null,
+    browser_read?: boolean | null,
+    browser_create?: boolean | null,
+    browser_update?: boolean | null
+  } | null,
+  created_at?: string | null,
+  expires_at?: string | null
+} | {
+  type?: public_key | string | null,
+  api_key_id?: string | null,
+  client_id?: string | null,
+  name?: string | null,
+  public_key?: {
+    jwk?: any | null,
+    fingerprint?: string | null
+  } | null,
+  pod_id?: string | null,
+  inbox_id?: string | null,
+  status?: pending | active | string | null,
+  used_at?: string | null,
+  permissions?: {
+    inbox_read?: boolean | null,
+    inbox_create?: boolean | null,
+    inbox_update?: boolean | null,
+    inbox_delete?: boolean | null,
+    message_read?: boolean | null,
+    message_reply?: boolean | null,
+    message_send?: boolean | null,
+    message_update?: boolean | null,
+    message_delete?: boolean | null,
+    agent_armor_release?: boolean | null,
+    label_spam_read?: boolean | null,
+    label_blocked_read?: boolean | null,
+    label_unauthenticated_read?: boolean | null,
+    label_trash_read?: boolean | null,
+    draft_read?: boolean | null,
+    draft_create?: boolean | null,
+    draft_update?: boolean | null,
+    draft_delete?: boolean | null,
+    draft_send?: boolean | null,
+    webhook_read?: boolean | null,
+    webhook_create?: boolean | null,
+    webhook_update?: boolean | null,
+    webhook_delete?: boolean | null,
+    domain_read?: boolean | null,
+    domain_create?: boolean | null,
+    domain_update?: boolean | null,
+    domain_delete?: boolean | null,
+    list_entry_read?: boolean | null,
+    list_entry_create?: boolean | null,
+    list_entry_delete?: boolean | null,
+    metrics_read?: boolean | null,
+    audit_log_read?: boolean | null,
+    api_key_read?: boolean | null,
+    api_key_create?: boolean | null,
+    api_key_update?: boolean | null,
+    api_key_delete?: boolean | null,
+    app_connect?: boolean | null,
+    app_share_owner?: boolean | null,
+    account_update?: boolean | null,
+    pod_read?: boolean | null,
+    pod_create?: boolean | null,
+    pod_update?: boolean | null,
+    pod_delete?: boolean | null,
+    calendar_read?: boolean | null,
+    calendar_update?: boolean | null,
+    calendar_event_read?: boolean | null,
+    calendar_event_create?: boolean | null,
+    calendar_event_update?: boolean | null,
+    calendar_event_delete?: boolean | null,
+    file_read?: boolean | null,
+    file_create?: boolean | null,
+    file_update?: boolean | null,
+    file_delete?: boolean | null,
+    credential_read?: boolean | null,
+    credential_create?: boolean | null,
+    credential_update?: boolean | null,
+    credential_delete?: boolean | null,
+    credential_retrieve?: boolean | null,
+    credential_use?: boolean | null,
+    browser_read?: boolean | null,
+    browser_create?: boolean | null,
+    browser_update?: boolean | null
+  } | null,
+  created_by?: {
+    api_key_id?: string | null,
+    browser_id?: string | null,
+    oauth_client_id?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+} | {
+  api_key_id?: string | null,
+  client_id?: string | null,
+  api_key?: string | null,
+  prefix?: string | null,
+  name?: string | null,
+  pod_id?: string | null,
+  inbox_id?: string | null,
+  permissions?: {
+    inbox_read?: boolean | null,
+    inbox_create?: boolean | null,
+    inbox_update?: boolean | null,
+    inbox_delete?: boolean | null,
+    message_read?: boolean | null,
+    message_reply?: boolean | null,
+    message_send?: boolean | null,
+    message_update?: boolean | null,
+    message_delete?: boolean | null,
+    agent_armor_release?: boolean | null,
+    label_spam_read?: boolean | null,
+    label_blocked_read?: boolean | null,
+    label_unauthenticated_read?: boolean | null,
+    label_trash_read?: boolean | null,
+    draft_read?: boolean | null,
+    draft_create?: boolean | null,
+    draft_update?: boolean | null,
+    draft_delete?: boolean | null,
+    draft_send?: boolean | null,
+    webhook_read?: boolean | null,
+    webhook_create?: boolean | null,
+    webhook_update?: boolean | null,
+    webhook_delete?: boolean | null,
+    domain_read?: boolean | null,
+    domain_create?: boolean | null,
+    domain_update?: boolean | null,
+    domain_delete?: boolean | null,
+    list_entry_read?: boolean | null,
+    list_entry_create?: boolean | null,
+    list_entry_delete?: boolean | null,
+    metrics_read?: boolean | null,
+    audit_log_read?: boolean | null,
+    api_key_read?: boolean | null,
+    api_key_create?: boolean | null,
+    api_key_update?: boolean | null,
+    api_key_delete?: boolean | null,
+    app_connect?: boolean | null,
+    app_share_owner?: boolean | null,
+    account_update?: boolean | null,
+    pod_read?: boolean | null,
+    pod_create?: boolean | null,
+    pod_update?: boolean | null,
+    pod_delete?: boolean | null,
+    calendar_read?: boolean | null,
+    calendar_update?: boolean | null,
+    calendar_event_read?: boolean | null,
+    calendar_event_create?: boolean | null,
+    calendar_event_update?: boolean | null,
+    calendar_event_delete?: boolean | null,
+    file_read?: boolean | null,
+    file_create?: boolean | null,
+    file_update?: boolean | null,
+    file_delete?: boolean | null,
+    credential_read?: boolean | null,
+    credential_create?: boolean | null,
+    credential_update?: boolean | null,
+    credential_delete?: boolean | null,
+    credential_retrieve?: boolean | null,
+    credential_use?: boolean | null,
+    browser_read?: boolean | null,
+    browser_create?: boolean | null,
+    browser_update?: boolean | null
+  } | null,
+  created_at?: string | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Revoke an API key. Everything that uses it stops working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.apiKeys.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `api_key_id` | `string` | Yes | ID of api key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+
+## get
+
+`apiKeys.get`
+
+Get one API key: its name, scope and permissions, not the key itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.apiKeys.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key_id` | `string` | Yes | ID of api key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: bearer | string | null,
+  api_key_id?: string | null,
+  client_id?: string | null,
+  prefix?: string | null,
+  name?: string | null,
+  pod_id?: string | null,
+  inbox_id?: string | null,
+  used_at?: string | null,
+  permissions?: {
+    inbox_read?: boolean | null,
+    inbox_create?: boolean | null,
+    inbox_update?: boolean | null,
+    inbox_delete?: boolean | null,
+    message_read?: boolean | null,
+    message_reply?: boolean | null,
+    message_send?: boolean | null,
+    message_update?: boolean | null,
+    message_delete?: boolean | null,
+    agent_armor_release?: boolean | null,
+    label_spam_read?: boolean | null,
+    label_blocked_read?: boolean | null,
+    label_unauthenticated_read?: boolean | null,
+    label_trash_read?: boolean | null,
+    draft_read?: boolean | null,
+    draft_create?: boolean | null,
+    draft_update?: boolean | null,
+    draft_delete?: boolean | null,
+    draft_send?: boolean | null,
+    webhook_read?: boolean | null,
+    webhook_create?: boolean | null,
+    webhook_update?: boolean | null,
+    webhook_delete?: boolean | null,
+    domain_read?: boolean | null,
+    domain_create?: boolean | null,
+    domain_update?: boolean | null,
+    domain_delete?: boolean | null,
+    list_entry_read?: boolean | null,
+    list_entry_create?: boolean | null,
+    list_entry_delete?: boolean | null,
+    metrics_read?: boolean | null,
+    audit_log_read?: boolean | null,
+    api_key_read?: boolean | null,
+    api_key_create?: boolean | null,
+    api_key_update?: boolean | null,
+    api_key_delete?: boolean | null,
+    app_connect?: boolean | null,
+    app_share_owner?: boolean | null,
+    account_update?: boolean | null,
+    pod_read?: boolean | null,
+    pod_create?: boolean | null,
+    pod_update?: boolean | null,
+    pod_delete?: boolean | null,
+    calendar_read?: boolean | null,
+    calendar_update?: boolean | null,
+    calendar_event_read?: boolean | null,
+    calendar_event_create?: boolean | null,
+    calendar_event_update?: boolean | null,
+    calendar_event_delete?: boolean | null,
+    file_read?: boolean | null,
+    file_create?: boolean | null,
+    file_update?: boolean | null,
+    file_delete?: boolean | null,
+    credential_read?: boolean | null,
+    credential_create?: boolean | null,
+    credential_update?: boolean | null,
+    credential_delete?: boolean | null,
+    credential_retrieve?: boolean | null,
+    credential_use?: boolean | null,
+    browser_read?: boolean | null,
+    browser_create?: boolean | null,
+    browser_update?: boolean | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+} | {
+  type?: public_key | string | null,
+  api_key_id?: string | null,
+  client_id?: string | null,
+  name?: string | null,
+  public_key?: {
+    jwk?: any | null,
+    fingerprint?: string | null
+  } | null,
+  pod_id?: string | null,
+  inbox_id?: string | null,
+  status?: pending | active | string | null,
+  used_at?: string | null,
+  permissions?: {
+    inbox_read?: boolean | null,
+    inbox_create?: boolean | null,
+    inbox_update?: boolean | null,
+    inbox_delete?: boolean | null,
+    message_read?: boolean | null,
+    message_reply?: boolean | null,
+    message_send?: boolean | null,
+    message_update?: boolean | null,
+    message_delete?: boolean | null,
+    agent_armor_release?: boolean | null,
+    label_spam_read?: boolean | null,
+    label_blocked_read?: boolean | null,
+    label_unauthenticated_read?: boolean | null,
+    label_trash_read?: boolean | null,
+    draft_read?: boolean | null,
+    draft_create?: boolean | null,
+    draft_update?: boolean | null,
+    draft_delete?: boolean | null,
+    draft_send?: boolean | null,
+    webhook_read?: boolean | null,
+    webhook_create?: boolean | null,
+    webhook_update?: boolean | null,
+    webhook_delete?: boolean | null,
+    domain_read?: boolean | null,
+    domain_create?: boolean | null,
+    domain_update?: boolean | null,
+    domain_delete?: boolean | null,
+    list_entry_read?: boolean | null,
+    list_entry_create?: boolean | null,
+    list_entry_delete?: boolean | null,
+    metrics_read?: boolean | null,
+    audit_log_read?: boolean | null,
+    api_key_read?: boolean | null,
+    api_key_create?: boolean | null,
+    api_key_update?: boolean | null,
+    api_key_delete?: boolean | null,
+    app_connect?: boolean | null,
+    app_share_owner?: boolean | null,
+    account_update?: boolean | null,
+    pod_read?: boolean | null,
+    pod_create?: boolean | null,
+    pod_update?: boolean | null,
+    pod_delete?: boolean | null,
+    calendar_read?: boolean | null,
+    calendar_update?: boolean | null,
+    calendar_event_read?: boolean | null,
+    calendar_event_create?: boolean | null,
+    calendar_event_update?: boolean | null,
+    calendar_event_delete?: boolean | null,
+    file_read?: boolean | null,
+    file_create?: boolean | null,
+    file_update?: boolean | null,
+    file_delete?: boolean | null,
+    credential_read?: boolean | null,
+    credential_create?: boolean | null,
+    credential_update?: boolean | null,
+    credential_delete?: boolean | null,
+    credential_retrieve?: boolean | null,
+    credential_use?: boolean | null,
+    browser_read?: boolean | null,
+    browser_create?: boolean | null,
+    browser_update?: boolean | null
+  } | null,
+  created_by?: {
+    api_key_id?: string | null,
+    browser_id?: string | null,
+    oauth_client_id?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List API keys: names, scopes and permissions, not the keys themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `type` | `bearer \| public_key` | No | Restrict the list to one credential family. Omit for every family. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `ascending` | `boolean` | No | Sort in ascending temporal order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `api_keys` | `object[] \| null` | No | Every credential family, ordered by `created_at`. `type` restricts to one family. |
+
+<AccordionGroup>
+<Accordion title="api_keys full type">
+
+```text
+(
+  {
+    type?: bearer | string | null,
+    api_key_id?: string | null,
+    client_id?: string | null,
+    prefix?: string | null,
+    name?: string | null,
+    pod_id?: string | null,
+    inbox_id?: string | null,
+    used_at?: string | null,
+    permissions?: any | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    expires_at?: string | null
+  } | {
+    type?: public_key | string | null,
+    api_key_id?: string | null,
+    client_id?: string | null,
+    name?: string | null,
+    public_key?: any | null,
+    pod_id?: string | null,
+    inbox_id?: string | null,
+    status?: pending | active | string | null,
+    used_at?: string | null,
+    permissions?: any | null,
+    created_by?: any | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    expires_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apiKeys.update`
+
+Change the name or permissions of an API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.apiKeys.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. Give inbox_id or pod_id, not both. |
+| `inbox_id` | `string` | No | Only this inbox: its inbox_id, an address such as support@agentmail.to. Leave it out for everything the key can reach. |
+| `api_key_id` | `string` | Yes | ID of api key. |
+| `name` | `string` | No | Name of api key. |
+| `permissions` | `object` | No | Granular permissions for the API key. When ommitted all permissions are granted. Otherwise, only permissions set to true are granted. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  inbox_read?: boolean,
+  inbox_create?: boolean,
+  inbox_update?: boolean,
+  inbox_delete?: boolean,
+  message_read?: boolean,
+  message_reply?: boolean,
+  message_send?: boolean,
+  message_update?: boolean,
+  message_delete?: boolean,
+  agent_armor_release?: boolean,
+  label_spam_read?: boolean,
+  label_blocked_read?: boolean,
+  label_unauthenticated_read?: boolean,
+  label_trash_read?: boolean,
+  draft_read?: boolean,
+  draft_create?: boolean,
+  draft_update?: boolean,
+  draft_delete?: boolean,
+  draft_send?: boolean,
+  webhook_read?: boolean,
+  webhook_create?: boolean,
+  webhook_update?: boolean,
+  webhook_delete?: boolean,
+  domain_read?: boolean,
+  domain_create?: boolean,
+  domain_update?: boolean,
+  domain_delete?: boolean,
+  list_entry_read?: boolean,
+  list_entry_create?: boolean,
+  list_entry_delete?: boolean,
+  metrics_read?: boolean,
+  audit_log_read?: boolean,
+  api_key_read?: boolean,
+  api_key_create?: boolean,
+  api_key_update?: boolean,
+  api_key_delete?: boolean,
+  app_connect?: boolean,
+  app_share_owner?: boolean,
+  account_update?: boolean,
+  pod_read?: boolean,
+  pod_create?: boolean,
+  pod_update?: boolean,
+  pod_delete?: boolean,
+  calendar_read?: boolean,
+  calendar_update?: boolean,
+  calendar_event_read?: boolean,
+  calendar_event_create?: boolean,
+  calendar_event_update?: boolean,
+  calendar_event_delete?: boolean,
+  file_read?: boolean,
+  file_create?: boolean,
+  file_update?: boolean,
+  file_delete?: boolean,
+  credential_read?: boolean,
+  credential_create?: boolean,
+  credential_update?: boolean,
+  credential_delete?: boolean,
+  credential_retrieve?: boolean,
+  credential_use?: boolean,
+  browser_read?: boolean,
+  browser_create?: boolean,
+  browser_update?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: bearer | string | null,
+  api_key_id?: string | null,
+  client_id?: string | null,
+  prefix?: string | null,
+  name?: string | null,
+  pod_id?: string | null,
+  inbox_id?: string | null,
+  used_at?: string | null,
+  permissions?: {
+    inbox_read?: boolean | null,
+    inbox_create?: boolean | null,
+    inbox_update?: boolean | null,
+    inbox_delete?: boolean | null,
+    message_read?: boolean | null,
+    message_reply?: boolean | null,
+    message_send?: boolean | null,
+    message_update?: boolean | null,
+    message_delete?: boolean | null,
+    agent_armor_release?: boolean | null,
+    label_spam_read?: boolean | null,
+    label_blocked_read?: boolean | null,
+    label_unauthenticated_read?: boolean | null,
+    label_trash_read?: boolean | null,
+    draft_read?: boolean | null,
+    draft_create?: boolean | null,
+    draft_update?: boolean | null,
+    draft_delete?: boolean | null,
+    draft_send?: boolean | null,
+    webhook_read?: boolean | null,
+    webhook_create?: boolean | null,
+    webhook_update?: boolean | null,
+    webhook_delete?: boolean | null,
+    domain_read?: boolean | null,
+    domain_create?: boolean | null,
+    domain_update?: boolean | null,
+    domain_delete?: boolean | null,
+    list_entry_read?: boolean | null,
+    list_entry_create?: boolean | null,
+    list_entry_delete?: boolean | null,
+    metrics_read?: boolean | null,
+    audit_log_read?: boolean | null,
+    api_key_read?: boolean | null,
+    api_key_create?: boolean | null,
+    api_key_update?: boolean | null,
+    api_key_delete?: boolean | null,
+    app_connect?: boolean | null,
+    app_share_owner?: boolean | null,
+    account_update?: boolean | null,
+    pod_read?: boolean | null,
+    pod_create?: boolean | null,
+    pod_update?: boolean | null,
+    pod_delete?: boolean | null,
+    calendar_read?: boolean | null,
+    calendar_update?: boolean | null,
+    calendar_event_read?: boolean | null,
+    calendar_event_create?: boolean | null,
+    calendar_event_update?: boolean | null,
+    calendar_event_delete?: boolean | null,
+    file_read?: boolean | null,
+    file_create?: boolean | null,
+    file_update?: boolean | null,
+    file_delete?: boolean | null,
+    credential_read?: boolean | null,
+    credential_create?: boolean | null,
+    credential_update?: boolean | null,
+    credential_delete?: boolean | null,
+    credential_retrieve?: boolean | null,
+    credential_use?: boolean | null,
+    browser_read?: boolean | null,
+    browser_create?: boolean | null,
+    browser_update?: boolean | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+} | {
+  type?: public_key | string | null,
+  api_key_id?: string | null,
+  client_id?: string | null,
+  name?: string | null,
+  public_key?: {
+    jwk?: any | null,
+    fingerprint?: string | null
+  } | null,
+  pod_id?: string | null,
+  inbox_id?: string | null,
+  status?: pending | active | string | null,
+  used_at?: string | null,
+  permissions?: {
+    inbox_read?: boolean | null,
+    inbox_create?: boolean | null,
+    inbox_update?: boolean | null,
+    inbox_delete?: boolean | null,
+    message_read?: boolean | null,
+    message_reply?: boolean | null,
+    message_send?: boolean | null,
+    message_update?: boolean | null,
+    message_delete?: boolean | null,
+    agent_armor_release?: boolean | null,
+    label_spam_read?: boolean | null,
+    label_blocked_read?: boolean | null,
+    label_unauthenticated_read?: boolean | null,
+    label_trash_read?: boolean | null,
+    draft_read?: boolean | null,
+    draft_create?: boolean | null,
+    draft_update?: boolean | null,
+    draft_delete?: boolean | null,
+    draft_send?: boolean | null,
+    webhook_read?: boolean | null,
+    webhook_create?: boolean | null,
+    webhook_update?: boolean | null,
+    webhook_delete?: boolean | null,
+    domain_read?: boolean | null,
+    domain_create?: boolean | null,
+    domain_update?: boolean | null,
+    domain_delete?: boolean | null,
+    list_entry_read?: boolean | null,
+    list_entry_create?: boolean | null,
+    list_entry_delete?: boolean | null,
+    metrics_read?: boolean | null,
+    audit_log_read?: boolean | null,
+    api_key_read?: boolean | null,
+    api_key_create?: boolean | null,
+    api_key_update?: boolean | null,
+    api_key_delete?: boolean | null,
+    app_connect?: boolean | null,
+    app_share_owner?: boolean | null,
+    account_update?: boolean | null,
+    pod_read?: boolean | null,
+    pod_create?: boolean | null,
+    pod_update?: boolean | null,
+    pod_delete?: boolean | null,
+    calendar_read?: boolean | null,
+    calendar_update?: boolean | null,
+    calendar_event_read?: boolean | null,
+    calendar_event_create?: boolean | null,
+    calendar_event_update?: boolean | null,
+    calendar_event_delete?: boolean | null,
+    file_read?: boolean | null,
+    file_create?: boolean | null,
+    file_update?: boolean | null,
+    file_delete?: boolean | null,
+    credential_read?: boolean | null,
+    credential_create?: boolean | null,
+    credential_update?: boolean | null,
+    credential_delete?: boolean | null,
+    credential_retrieve?: boolean | null,
+    credential_use?: boolean | null,
+    browser_read?: boolean | null,
+    browser_create?: boolean | null,
+    browser_update?: boolean | null
+  } | null,
+  created_by?: {
+    api_key_id?: string | null,
+    browser_id?: string | null,
+    oauth_client_id?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

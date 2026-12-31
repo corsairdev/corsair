@@ -1,0 +1,311 @@
+---
+title: "Qonto API: Reminders"
+sidebarTitle: "Reminders"
+description: "Qonto API reference for Reminders: 5 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`reminders.delete`
+
+Delete the payment reminders of a client.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.reminders.delete({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The reminder's id. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`reminders.get`
+
+Read the payment reminders of one client.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.reminders.get({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The reminder's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reminder full type">
+
+```text
+{
+  id?: number | string | null,
+  client_id?: number | string | null,
+  send_to?: string[] | null,
+  copy_to_self?: boolean | null,
+  rules?: {
+    operator?: string | null,
+    offset_days?: number | string | null,
+    email_title?: string | null,
+    email_body?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reminders.list`
+
+List the payment reminders that Qonto emails to clients by itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.reminders.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `(number \| string)[]` | No | Filter by one or more client ids, comma-separated. |
+| `page` | `number` | No | Returned page (cf. Pagination). The default is 1. |
+| `per_page` | `number` | No | Number of reminders per page (cf. Pagination). The default is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminders` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  id?: number | string | null,
+  client_id?: number | string | null,
+  send_to?: string[] | null,
+  copy_to_self?: boolean | null,
+  rules?: {
+    operator?: string | null,
+    offset_days?: number | string | null,
+    email_title?: string | null,
+    email_body?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  next_page?: number | string | null,
+  previous_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`reminders.replace`
+
+Replace the reminders of a client. Rules you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.reminders.replace({
+	id: 'a1b2c3',
+	body: {
+		send_to: ['accounting@acme.com'],
+		rules: [{ operator: 'on', email_title: 'Reminder: invoice due in 7 days' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The reminder's id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  send_to: string[],
+  copy_to_self?: boolean,
+  rules: {
+    operator: on | before | after,
+    offset_days?: number,
+    email_title: string,
+    email_body?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reminder full type">
+
+```text
+{
+  id?: number | string | null,
+  client_id?: number | string | null,
+  send_to?: string[] | null,
+  copy_to_self?: boolean | null,
+  rules?: {
+    operator?: string | null,
+    offset_days?: number | string | null,
+    email_title?: string | null,
+    email_body?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`reminders.set`
+
+Let Qonto email a client before, on or after the due date of each unpaid invoice. It replaces the reminders the client has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.reminders.set({
+	body: {
+		client_id: '5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11',
+		send_to: ['accounting@acme.com'],
+		rules: [{ operator: 'on', email_title: 'Reminder: invoice due in 7 days' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  client_id: number | string,
+  send_to: string[],
+  copy_to_self?: boolean,
+  rules: {
+    operator: on | before | after,
+    offset_days?: number,
+    email_title: string,
+    email_body?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reminder full type">
+
+```text
+{
+  id?: number | string | null,
+  client_id?: number | string | null,
+  send_to?: string[] | null,
+  copy_to_self?: boolean | null,
+  rules?: {
+    operator?: string | null,
+    offset_days?: number | string | null,
+    email_title?: string | null,
+    email_body?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

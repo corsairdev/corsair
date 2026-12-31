@@ -1,0 +1,411 @@
+---
+title: "Rezdy API: Resources"
+sidebarTitle: "Resources"
+description: "Rezdy API reference for Resources: 5 `rezdy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rezdy API reference](/plugins/rezdy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`resources.assign`
+
+Assign a resource to a session.
+
+**Risk:** `write`
+
+```ts
+await corsair.rezdy.api.resources.assign({ resourceId: 8, sessionId: 4410 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `string \| number` | Yes | Resource ID |
+| `sessionId` | `string \| number` | Yes | Session ID |
+| `resourceOrder` | `number` | No | Order of the resource in the session. Optional, if not specified, will by calculated by the system to fill the first gap if gap is found, or the highest number among existing resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `resource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  seats?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`resources.list`
+
+List resources, such as guides, boats and vehicles.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.resources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | limit how many results are returned per request. Maximum is 100, which is also the default, when not specified. |
+| `offset` | `number` | No | Offset of the first result to return. Default to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  seats?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForSession
+
+`resources.listForSession`
+
+List the resources of a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.resources.listForSession({ startTimeLocal: '2027-01-15 09:00:00', productCode: 'P12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | No | Session ID |
+| `productCode` | `string` | No | Product code in format P12345. |
+| `startTime` | `string` | No | Session start time in ISO 8601 format, e.g. 2014-03-01T00:00:00Z |
+| `startTimeLocal` | `string` | No | Session start time in supplier's local timezone, format is yyyy-MM-dd HH:mm:ss, e.g. 2014-03-01 00:00:00 |
+| `limit` | `number` | No | How many results are returned per request. Maximum is 100, which also a default, when not specified. |
+| `offset` | `number` | No | Offset of the first result to return. Default to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  seats?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSessions
+
+`resources.listSessions`
+
+List the sessions a resource is assigned to.
+
+**Risk:** `read`
+
+```ts
+await corsair.rezdy.api.resources.listSessions({ resourceId: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `string \| number` | Yes | Resource ID |
+| `startTime` | `string` | No | Session start time in ISO 8601 format, e.g. 2014-03-01T00:00:00Z |
+| `endTime` | `string` | No | Session end time in ISO 8601 format, e.g. 2014-03-01T00:00:00Z |
+| `startTimeLocal` | `string` | No | Session start time in supplier's local timezone, format is yyyy-MM-dd HH:mm:ss, e.g. 2014-03-01 00:00:00 |
+| `endTimeLocal` | `string` | No | Session end time in supplier's local timezone, format is yyyy-MM-dd HH:mm:ss, e.g. 2014-03-01 00:00:00 |
+| `limit` | `number` | No | limit how many results are returned per request. Maximum is 100, which is also the default, when not specified. |
+| `offset` | `number` | No | Offset of the first result to return. Default to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `sessions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | number | null,
+  productCode?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  startTimeLocal?: string | number | null,
+  endTimeLocal?: string | number | null,
+  allDay?: boolean | number | string | null,
+  seats?: number | string | null,
+  seatsAvailable?: number | string | null,
+  priceOptions?: {
+    price?: number | string | null,
+    label?: string | number | null,
+    id?: string | number | null,
+    seatsUsed?: number | string | null,
+    minQuantity?: number | string | null,
+    maxQuantity?: number | string | null,
+    priceGroupType?: string | number | null,
+    productCode?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassign
+
+`resources.unassign`
+
+Take a resource off a session.
+
+**Risk:** `write`
+
+```ts
+await corsair.rezdy.api.resources.unassign({ resourceId: 8, sessionId: 4410 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `string \| number` | Yes | Resource ID |
+| `sessionId` | `string \| number` | Yes | Session ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestStatus` | `object \| null` | No | — |
+| `resource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestStatus full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  error?: {
+    errorCode?: string | number | null,
+    errorMessage?: string | number | null,
+    seatsAvailable?: number | string | null,
+    fields?: {
+      label?: string | number | null,
+      reason?: string | number | null
+    }[] | null,
+    quantityRequiredMin?: number | string | null,
+    quantityRequiredMax?: number | string | null,
+    priceOptions?: {
+      label?: string | number | null,
+      min?: number | string | null,
+      max?: number | string | null
+    }[] | null
+  } | null,
+  warning?: {
+    warningMessage?: string | number | null
+  } | null,
+  version?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  seats?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

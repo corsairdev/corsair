@@ -1,0 +1,702 @@
+---
+title: "SlickText webhooks"
+sidebarTitle: "Webhooks"
+description: "SlickText incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The SlickText plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/slicktext/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `campaign`
+  - `failed` (`campaign.failed`)
+  - `sent` (`campaign.sent`)
+- `contact`
+  - `created` (`contact.created`)
+  - `deleted` (`contact.deleted`)
+  - `updated` (`contact.updated`)
+- `conversation`
+  - `assigneeChanged` (`conversation.assigneeChanged`)
+  - `messageReceived` (`conversation.messageReceived`)
+  - `statusChanged` (`conversation.statusChanged`)
+  - `tagsChanged` (`conversation.tagsChanged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Campaign
+
+### Failed
+
+`campaign.failed`
+
+A campaign failed. campaigns.get has the reason in status_detail.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `campaign_failed` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `attempt` | `number \| null` | No | — |
+| `date` | `string \| null` | Yes | — |
+| `brandId` | `number \| string \| null` | Yes | — |
+| `contactId` | `number \| string \| null` | Yes | — |
+| `campaignId` | `number \| string \| null` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `optInStatus` | `string \| null` | Yes | — |
+| `unread` | `number \| string \| null` | Yes | — |
+| `lastMessageId` | `string \| null` | Yes | — |
+| `assignedUserId` | `number \| string \| null` | Yes | — |
+| `tagIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: contact_created | contact_updated | contact_deleted | campaign_sent | campaign_failed | inbox_message_received | inbox_thread_status_changed | inbox_thread_assignee_changed | inbox_thread_tags_changed,
+  eventId: string | null,
+  attempt?: number | null,
+  date: string | null,
+  brandId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  conversationId: string | null,
+  status: string | null,
+  optInStatus: string | null,
+  unread: number | string | null,
+  lastMessageId: string | null,
+  assignedUserId: number | string | null,
+  tagIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+slicktext({
+    webhookHooks: {
+        campaign: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`campaign.sent`
+
+A campaign was sent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `campaign_sent` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `attempt` | `number \| null` | No | — |
+| `date` | `string \| null` | Yes | — |
+| `brandId` | `number \| string \| null` | Yes | — |
+| `contactId` | `number \| string \| null` | Yes | — |
+| `campaignId` | `number \| string \| null` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `optInStatus` | `string \| null` | Yes | — |
+| `unread` | `number \| string \| null` | Yes | — |
+| `lastMessageId` | `string \| null` | Yes | — |
+| `assignedUserId` | `number \| string \| null` | Yes | — |
+| `tagIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: contact_created | contact_updated | contact_deleted | campaign_sent | campaign_failed | inbox_message_received | inbox_thread_status_changed | inbox_thread_assignee_changed | inbox_thread_tags_changed,
+  eventId: string | null,
+  attempt?: number | null,
+  date: string | null,
+  brandId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  conversationId: string | null,
+  status: string | null,
+  optInStatus: string | null,
+  unread: number | string | null,
+  lastMessageId: string | null,
+  assignedUserId: number | string | null,
+  tagIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+slicktext({
+    webhookHooks: {
+        campaign: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact
+
+### Created
+
+`contact.created`
+
+A contact was added, by hand, by an import, the API, a popup, a landing page, a keyword, the inbox or another app.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `contact_created` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `attempt` | `number \| null` | No | — |
+| `date` | `string \| null` | Yes | — |
+| `brandId` | `number \| string \| null` | Yes | — |
+| `contactId` | `number \| string \| null` | Yes | — |
+| `campaignId` | `number \| string \| null` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `optInStatus` | `string \| null` | Yes | — |
+| `unread` | `number \| string \| null` | Yes | — |
+| `lastMessageId` | `string \| null` | Yes | — |
+| `assignedUserId` | `number \| string \| null` | Yes | — |
+| `tagIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: contact_created | contact_updated | contact_deleted | campaign_sent | campaign_failed | inbox_message_received | inbox_thread_status_changed | inbox_thread_assignee_changed | inbox_thread_tags_changed,
+  eventId: string | null,
+  attempt?: number | null,
+  date: string | null,
+  brandId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  conversationId: string | null,
+  status: string | null,
+  optInStatus: string | null,
+  unread: number | string | null,
+  lastMessageId: string | null,
+  assignedUserId: number | string | null,
+  tagIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+slicktext({
+    webhookHooks: {
+        contact: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`contact.deleted`
+
+A contact was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `contact_deleted` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `attempt` | `number \| null` | No | — |
+| `date` | `string \| null` | Yes | — |
+| `brandId` | `number \| string \| null` | Yes | — |
+| `contactId` | `number \| string \| null` | Yes | — |
+| `campaignId` | `number \| string \| null` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `optInStatus` | `string \| null` | Yes | — |
+| `unread` | `number \| string \| null` | Yes | — |
+| `lastMessageId` | `string \| null` | Yes | — |
+| `assignedUserId` | `number \| string \| null` | Yes | — |
+| `tagIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: contact_created | contact_updated | contact_deleted | campaign_sent | campaign_failed | inbox_message_received | inbox_thread_status_changed | inbox_thread_assignee_changed | inbox_thread_tags_changed,
+  eventId: string | null,
+  attempt?: number | null,
+  date: string | null,
+  brandId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  conversationId: string | null,
+  status: string | null,
+  optInStatus: string | null,
+  unread: number | string | null,
+  lastMessageId: string | null,
+  assignedUserId: number | string | null,
+  tagIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+slicktext({
+    webhookHooks: {
+        contact: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`contact.updated`
+
+The details or the opt-in status of a contact changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `contact_updated` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `attempt` | `number \| null` | No | — |
+| `date` | `string \| null` | Yes | — |
+| `brandId` | `number \| string \| null` | Yes | — |
+| `contactId` | `number \| string \| null` | Yes | — |
+| `campaignId` | `number \| string \| null` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `optInStatus` | `string \| null` | Yes | — |
+| `unread` | `number \| string \| null` | Yes | — |
+| `lastMessageId` | `string \| null` | Yes | — |
+| `assignedUserId` | `number \| string \| null` | Yes | — |
+| `tagIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: contact_created | contact_updated | contact_deleted | campaign_sent | campaign_failed | inbox_message_received | inbox_thread_status_changed | inbox_thread_assignee_changed | inbox_thread_tags_changed,
+  eventId: string | null,
+  attempt?: number | null,
+  date: string | null,
+  brandId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  conversationId: string | null,
+  status: string | null,
+  optInStatus: string | null,
+  unread: number | string | null,
+  lastMessageId: string | null,
+  assignedUserId: number | string | null,
+  tagIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+slicktext({
+    webhookHooks: {
+        contact: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Conversation
+
+### Assignee Changed
+
+`conversation.assigneeChanged`
+
+A conversation went to a teammate, or has none any more.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `inbox_thread_assignee_changed` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `attempt` | `number \| null` | No | — |
+| `date` | `string \| null` | Yes | — |
+| `brandId` | `number \| string \| null` | Yes | — |
+| `contactId` | `number \| string \| null` | Yes | — |
+| `campaignId` | `number \| string \| null` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `optInStatus` | `string \| null` | Yes | — |
+| `unread` | `number \| string \| null` | Yes | — |
+| `lastMessageId` | `string \| null` | Yes | — |
+| `assignedUserId` | `number \| string \| null` | Yes | — |
+| `tagIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: contact_created | contact_updated | contact_deleted | campaign_sent | campaign_failed | inbox_message_received | inbox_thread_status_changed | inbox_thread_assignee_changed | inbox_thread_tags_changed,
+  eventId: string | null,
+  attempt?: number | null,
+  date: string | null,
+  brandId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  conversationId: string | null,
+  status: string | null,
+  optInStatus: string | null,
+  unread: number | string | null,
+  lastMessageId: string | null,
+  assignedUserId: number | string | null,
+  tagIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+slicktext({
+    webhookHooks: {
+        conversation: {
+            assigneeChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message Received
+
+`conversation.messageReceived`
+
+Someone wrote to the inbox. The event has ids only; conversations.get has the text.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `inbox_message_received` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `attempt` | `number \| null` | No | — |
+| `date` | `string \| null` | Yes | — |
+| `brandId` | `number \| string \| null` | Yes | — |
+| `contactId` | `number \| string \| null` | Yes | — |
+| `campaignId` | `number \| string \| null` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `optInStatus` | `string \| null` | Yes | — |
+| `unread` | `number \| string \| null` | Yes | — |
+| `lastMessageId` | `string \| null` | Yes | — |
+| `assignedUserId` | `number \| string \| null` | Yes | — |
+| `tagIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: contact_created | contact_updated | contact_deleted | campaign_sent | campaign_failed | inbox_message_received | inbox_thread_status_changed | inbox_thread_assignee_changed | inbox_thread_tags_changed,
+  eventId: string | null,
+  attempt?: number | null,
+  date: string | null,
+  brandId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  conversationId: string | null,
+  status: string | null,
+  optInStatus: string | null,
+  unread: number | string | null,
+  lastMessageId: string | null,
+  assignedUserId: number | string | null,
+  tagIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+slicktext({
+    webhookHooks: {
+        conversation: {
+            messageReceived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`conversation.statusChanged`
+
+A conversation was opened, set to pending or closed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `inbox_thread_status_changed` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `attempt` | `number \| null` | No | — |
+| `date` | `string \| null` | Yes | — |
+| `brandId` | `number \| string \| null` | Yes | — |
+| `contactId` | `number \| string \| null` | Yes | — |
+| `campaignId` | `number \| string \| null` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `optInStatus` | `string \| null` | Yes | — |
+| `unread` | `number \| string \| null` | Yes | — |
+| `lastMessageId` | `string \| null` | Yes | — |
+| `assignedUserId` | `number \| string \| null` | Yes | — |
+| `tagIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: contact_created | contact_updated | contact_deleted | campaign_sent | campaign_failed | inbox_message_received | inbox_thread_status_changed | inbox_thread_assignee_changed | inbox_thread_tags_changed,
+  eventId: string | null,
+  attempt?: number | null,
+  date: string | null,
+  brandId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  conversationId: string | null,
+  status: string | null,
+  optInStatus: string | null,
+  unread: number | string | null,
+  lastMessageId: string | null,
+  assignedUserId: number | string | null,
+  tagIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+slicktext({
+    webhookHooks: {
+        conversation: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tags Changed
+
+`conversation.tagsChanged`
+
+The tags of a conversation changed. tagIds has the new ones.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `inbox_thread_tags_changed` | Yes | — |
+| `eventId` | `string \| null` | Yes | — |
+| `attempt` | `number \| null` | No | — |
+| `date` | `string \| null` | Yes | — |
+| `brandId` | `number \| string \| null` | Yes | — |
+| `contactId` | `number \| string \| null` | Yes | — |
+| `campaignId` | `number \| string \| null` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `optInStatus` | `string \| null` | Yes | — |
+| `unread` | `number \| string \| null` | Yes | — |
+| `lastMessageId` | `string \| null` | Yes | — |
+| `assignedUserId` | `number \| string \| null` | Yes | — |
+| `tagIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: contact_created | contact_updated | contact_deleted | campaign_sent | campaign_failed | inbox_message_received | inbox_thread_status_changed | inbox_thread_assignee_changed | inbox_thread_tags_changed,
+  eventId: string | null,
+  attempt?: number | null,
+  date: string | null,
+  brandId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  conversationId: string | null,
+  status: string | null,
+  optInStatus: string | null,
+  unread: number | string | null,
+  lastMessageId: string | null,
+  assignedUserId: number | string | null,
+  tagIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+slicktext({
+    webhookHooks: {
+        conversation: {
+            tagsChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

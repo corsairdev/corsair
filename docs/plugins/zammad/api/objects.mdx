@@ -1,0 +1,309 @@
+---
+title: "Zammad API: Objects"
+sidebarTitle: "Objects"
+description: "Zammad API reference for Objects: 7 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyChanges
+
+`objects.applyChanges`
+
+Apply all prepared changes of fields to the database, also those of other people. Fields marked for deletion lose their values for good, and Zammad may need a restart.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.objects.applyChanges({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`objects.create`
+
+Prepare a new field. It appears once objects.applyChanges runs.
+
+**Risk:** `write`
+
+```ts
+await corsair.zammad.api.objects.create({
+	object: 'Ticket',
+	name: 'order_number',
+	display: 'Order number',
+	data_type: 'input',
+	data_option: { type: 'text', maxlength: 120, null: true },
+	screens: {
+		edit: {
+			'ticket.agent': { shown: true, required: false },
+		},
+	},
+	position: 1550,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `Ticket \| User \| Organization \| Group` | Yes | — |
+| `name` | `string` | Yes | Internal name: small letters, digits and _ |
+| `display` | `string` | Yes | Label |
+| `data_type` | `input \| textarea \| integer \| boolean \| select \| multiselect \| tree_select \| multi_tree_select \| date \| datetime \| autocompletion_ajax_external_data_source` | Yes | — |
+| `data_option` | `Record<string, JsonValue>` | Yes | Settings of its type, such as maxlength or options |
+| `screens` | `Record<string, JsonValue>` | Yes | Where it is shown and required, by screen and role |
+| `position` | `number` | Yes | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `object_lookup_id` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `data_type` | `string \| number \| null` | No | — |
+| `data_option` | `JsonValue \| null` | No | — |
+| `data_option_new` | `JsonValue \| null` | No | — |
+| `screens` | `JsonValue \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `editable` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `to_create` | `boolean \| number \| string \| null` | No | — |
+| `to_migrate` | `boolean \| number \| string \| null` | No | — |
+| `to_delete` | `boolean \| number \| string \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`objects.delete`
+
+Mark a field for deletion. objects.applyChanges then deletes it with its values in every record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.objects.delete({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## discardChanges
+
+`objects.discardChanges`
+
+Throw away all prepared changes of fields, also those of other people. The label, screens, position and active of objects.update were saved at once and stay as they are.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.objects.discardChanges({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`objects.get`
+
+Get one field.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.objects.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `object_lookup_id` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `data_type` | `string \| number \| null` | No | — |
+| `data_option` | `JsonValue \| null` | No | — |
+| `data_option_new` | `JsonValue \| null` | No | — |
+| `screens` | `JsonValue \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `editable` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `to_create` | `boolean \| number \| string \| null` | No | — |
+| `to_migrate` | `boolean \| number \| string \| null` | No | — |
+| `to_delete` | `boolean \| number \| string \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`objects.list`
+
+List all fields of tickets, users, organizations and groups, your own ones too.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.objects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  object?: string | number | null,
+  object_lookup_id?: string | number | null,
+  display?: string | number | null,
+  data_type?: string | number | null,
+  data_option?: JsonValue | null,
+  data_option_new?: JsonValue | null,
+  screens?: JsonValue | null,
+  position?: number | string | null,
+  editable?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  to_create?: boolean | number | string | null,
+  to_migrate?: boolean | number | string | null,
+  to_delete?: boolean | number | string | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`objects.update`
+
+Change a field of the forms. Label, screens, position and active change at once for everyone. Only data_option waits for objects.applyChanges. Zammad finds the field by object and name, and replaces its options and screens. A secret in data_option is shown as ********** and has to be given again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zammad.api.objects.update({
+	id: '5',
+	object: 'Ticket',
+	name: 'order_number',
+	display: 'Order number',
+	data_type: 'input',
+	data_option: { type: 'text', maxlength: 120, null: true },
+	screens: {
+		edit: {
+			'ticket.agent': { shown: true, required: false },
+		},
+	},
+	position: 1550,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `object` | `Ticket \| User \| Organization \| Group` | Yes | — |
+| `name` | `string` | Yes | Internal name: small letters, digits and _ |
+| `display` | `string` | Yes | Label |
+| `data_type` | `input \| textarea \| integer \| boolean \| select \| multiselect \| tree_select \| multi_tree_select \| date \| datetime \| autocompletion_ajax_external_data_source` | Yes | — |
+| `data_option` | `Record<string, JsonValue>` | Yes | Settings of its type, such as maxlength or options |
+| `screens` | `Record<string, JsonValue>` | Yes | Where it is shown and required, by screen and role |
+| `position` | `number` | Yes | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `object_lookup_id` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `data_type` | `string \| number \| null` | No | — |
+| `data_option` | `JsonValue \| null` | No | — |
+| `data_option_new` | `JsonValue \| null` | No | — |
+| `screens` | `JsonValue \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `editable` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `to_create` | `boolean \| number \| string \| null` | No | — |
+| `to_migrate` | `boolean \| number \| string \| null` | No | — |
+| `to_delete` | `boolean \| number \| string \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

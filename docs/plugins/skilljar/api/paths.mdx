@@ -1,0 +1,1410 @@
+---
+title: "Skilljar API: Paths"
+sidebarTitle: "Paths"
+description: "Skilljar API reference for Paths: 23 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItem
+
+`paths.addItem`
+
+Add a published course to a learning path. Students of the path see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.addItem({
+	domain_name: 'learn.example.com',
+	published_path_id: 'h4g7f2d5sa8',
+	published_course: { id: 'p3f8w2n6hc5' },
+	order: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `published_course` | `object` | Yes | The course, as id from publishedCourses.list |
+| `order` | `number` | Yes | Place in the path |
+
+<AccordionGroup>
+<Accordion title="published_course full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `order` | `number \| string \| null` | No | — |
+| `published_course` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="published_course full type">
+
+```text
+{
+  id?: string | number | null,
+  course_id?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addLabel
+
+`paths.addLabel`
+
+Put a label on a learning path. Students do not see labels.
+
+**Risk:** `write`
+
+```ts
+await corsair.skilljar.api.paths.addLabel({
+	domain_name: 'learn.example.com',
+	published_path_id: 'h4g7f2d5sa8',
+	label: { id: 'b8h3g5e1ra4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `label` | `object` | Yes | The label, as id from labels.list |
+
+<AccordionGroup>
+<Accordion title="label full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="label full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTag
+
+`paths.addTag`
+
+Put a tag on a learning path. Students can find it by the tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.addTag({
+	domain_name: 'learn.example.com',
+	published_path_id: 'h4g7f2d5sa8',
+	tag: { id: 't6n2q7w9fx3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `tag` | `object` | Yes | The tag, as id from tags.list |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`paths.create`
+
+Make a learning path and publish it on a domain. Students can find it at once, unless hidden is true. Add courses with paths.addItem.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.create({
+	domain_name: 'learn.example.com',
+	slug: 'onboarding',
+	path: { title: 'Onboarding' },
+	hidden: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `slug` | `string` | Yes | Last part of the web address |
+| `path` | `object` | Yes | title, and if you like short_description, long_description_html, header_html, course_name_singular and course_name_plural (own words for course and courses) |
+| `hidden` | `boolean` | No | true shows the path in the catalog only to groups that may see it |
+| `strict_enforce_group_visibility` | `boolean` | No | true blocks the path for students who may not see it, also with the link |
+| `unique_progress_per_enrollment` | `boolean` | No | true starts new progress with each enrollment |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  title: string,
+  short_description?: string,
+  long_description_html?: string,
+  header_html?: string,
+  course_name_singular?: string,
+  course_name_plural?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `path` | `object \| null` | No | — |
+| `path_url` | `string \| number \| null` | No | — |
+| `hidden` | `boolean \| number \| string \| null` | No | — |
+| `strict_enforce_group_visibility` | `boolean \| number \| string \| null` | No | — |
+| `offer` | `object \| null` | No | — |
+| `unique_progress_per_enrollment` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `modified_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  promo_image_url?: string | number | null,
+  short_description?: string | number | null,
+  long_description_html?: string | number | null,
+  header_html?: string | number | null,
+  course_name_singular?: string | number | null,
+  course_name_plural?: string | number | null,
+  path_item_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offer full type">
+
+```text
+{
+  id?: string | number | null,
+  course_series_id?: string | number | null,
+  published_path_id?: string | number | null,
+  published_course_id?: string | number | null,
+  plan_id?: string | number | null,
+  domain_name?: string | number | null,
+  offer_type?: string | number | null,
+  price_cents?: number | string | null,
+  currency_code?: string | number | null,
+  price_credits?: number | string | null,
+  sku?: string | number | null,
+  max_quantity?: number | string | null,
+  active?: boolean | number | string | null,
+  starts_at?: string | number | null,
+  ends_at?: string | number | null,
+  linked_to_plan?: boolean | number | string | null,
+  registration_open?: boolean | number | string | null,
+  registration_url?: string | number | null,
+  price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`paths.delete`
+
+Delete a learning path from a domain. Its courses stay. Skilljar does not say what happens to who is enrolled in the path.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skilljar.api.paths.delete({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## enroll
+
+`paths.enroll`
+
+Enroll a student in a learning path, without a payment. They have to be a member of the domain, see members.add. Skilljar can email them, as the learning path is set up. Emails that go out some days later count from the date you give, so a date in the past can send them at once. A repeat with the same enrolled_at makes no second enrollment, and with another one it can.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.enroll({
+	domain_name: 'learn.example.com',
+	published_path_id: 'h4g7f2d5sa8',
+	user: { id: 'u7k2m9x4qz1' },
+	enrolled_at: '2027-01-15T09:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `user` | `object` | Yes | The student, as id from members.list |
+| `enrolled_at` | `string` | Yes | When the enrollment begins. Give the present time to begin now |
+| `expires_at` | `string` | No | When it ends. Never if left out |
+| `active` | `boolean` | No | false saves it without giving access |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `feedback` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  order_id?: string | number | null,
+  offer_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  purchase_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  purchase_state?: string | number | null,
+  payment_processor?: string | number | null,
+  purchase_id?: string | number | null,
+  purchased_at?: string | number | null,
+  tax_price_cents?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paths.get`
+
+Get one learning path with texts, address, price and who can see it.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.paths.get({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `path` | `object \| null` | No | — |
+| `path_url` | `string \| number \| null` | No | — |
+| `hidden` | `boolean \| number \| string \| null` | No | — |
+| `strict_enforce_group_visibility` | `boolean \| number \| string \| null` | No | — |
+| `offer` | `object \| null` | No | — |
+| `unique_progress_per_enrollment` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `modified_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  promo_image_url?: string | number | null,
+  short_description?: string | number | null,
+  long_description_html?: string | number | null,
+  header_html?: string | number | null,
+  course_name_singular?: string | number | null,
+  course_name_plural?: string | number | null,
+  path_item_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offer full type">
+
+```text
+{
+  id?: string | number | null,
+  course_series_id?: string | number | null,
+  published_path_id?: string | number | null,
+  published_course_id?: string | number | null,
+  plan_id?: string | number | null,
+  domain_name?: string | number | null,
+  offer_type?: string | number | null,
+  price_cents?: number | string | null,
+  currency_code?: string | number | null,
+  price_credits?: number | string | null,
+  sku?: string | number | null,
+  max_quantity?: number | string | null,
+  active?: boolean | number | string | null,
+  starts_at?: string | number | null,
+  ends_at?: string | number | null,
+  linked_to_plan?: boolean | number | string | null,
+  registration_open?: boolean | number | string | null,
+  registration_url?: string | number | null,
+  price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnrollment
+
+`paths.getEnrollment`
+
+Get one enrollment in a learning path.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.paths.getEnrollment({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8', published_path_enrollment_id: 'e1r9t4y7ui2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `published_path_enrollment_id` | `string` | Yes | Enrollment ID, from paths.listEnrollments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `feedback` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  order_id?: string | number | null,
+  offer_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  purchase_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  purchase_state?: string | number | null,
+  payment_processor?: string | number | null,
+  purchase_id?: string | number | null,
+  purchased_at?: string | number | null,
+  tax_price_cents?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paths.list`
+
+List the learning paths of a domain. A path is a set of courses to take in order.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.paths.list({ domain_name: 'learn.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `search` | `string` | No | Words to look for. The courses in a path are not searched |
+| `label__name` | `string` | No | Only paths with a label of exactly this name |
+| `include_searchable_content` | `boolean` | No | true adds the courses of each path and its tags |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  path?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    promo_image_url?: string | number | null,
+    short_description?: string | number | null,
+    long_description_html?: string | number | null,
+    header_html?: string | number | null,
+    course_name_singular?: string | number | null,
+    course_name_plural?: string | number | null,
+    path_item_count?: number | string | null
+  } | null,
+  path_url?: string | number | null,
+  hidden?: boolean | number | string | null,
+  strict_enforce_group_visibility?: boolean | number | string | null,
+  offer?: {
+    id?: string | number | null,
+    course_series_id?: string | number | null,
+    published_path_id?: string | number | null,
+    published_course_id?: string | number | null,
+    plan_id?: string | number | null,
+    domain_name?: string | number | null,
+    offer_type?: string | number | null,
+    price_cents?: number | string | null,
+    currency_code?: string | number | null,
+    price_credits?: number | string | null,
+    sku?: string | number | null,
+    max_quantity?: number | string | null,
+    active?: boolean | number | string | null,
+    starts_at?: string | number | null,
+    ends_at?: string | number | null,
+    linked_to_plan?: boolean | number | string | null,
+    registration_open?: boolean | number | string | null,
+    registration_url?: string | number | null,
+    price?: {
+      amount?: string | number | null,
+      currency_code?: string | number | null
+    } | null
+  } | null,
+  unique_progress_per_enrollment?: boolean | number | string | null,
+  created_at?: string | number | null,
+  modified_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEnrollments
+
+`paths.listEnrollments`
+
+List the students enrolled in a learning path, with dates, whether the enrollment is active and what they paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.paths.listEnrollments({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null,
+  enrolled_at?: string | number | null,
+  expires_at?: string | number | null,
+  active?: boolean | number | string | null,
+  purchase?: {
+    order_id?: string | number | null,
+    offer_price?: {
+      amount?: string | number | null,
+      currency_code?: string | number | null
+    } | null,
+    purchase_price?: {
+      amount?: string | number | null,
+      currency_code?: string | number | null
+    } | null,
+    quantity?: number | string | null,
+    purchase_state?: string | number | null,
+    payment_processor?: string | number | null,
+    purchase_id?: string | number | null,
+    purchased_at?: string | number | null,
+    tax_price_cents?: number | string | null
+  } | null,
+  rating?: number | string | null,
+  feedback?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupVisibility
+
+`paths.listGroupVisibility`
+
+List the groups for which a learning path is shown or hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.paths.listGroupVisibility({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  student_group?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  is_visible?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`paths.listItems`
+
+List the courses of a learning path in their order.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.paths.listItems({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  order?: number | string | null,
+  published_course?: {
+    id?: string | number | null,
+    course_id?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLabels
+
+`paths.listLabels`
+
+List the labels of a learning path.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.paths.listLabels({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`paths.listTags`
+
+List the tags of a learning path.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.paths.listTags({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  tag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeGroupVisibility
+
+`paths.removeGroupVisibility`
+
+Drop the own setting of a group, so that the general setting of the learning path counts for it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.removeGroupVisibility({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8', student_group_id: 'g6h1j5k8lz3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `student_group_id` | `string` | Yes | Group ID, from groups.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeItem
+
+`paths.removeItem`
+
+Take a course out of a learning path. The course stays on the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.removeItem({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8', path_item_id: 'y2t5r8e4wq6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `path_item_id` | `string` | Yes | Path item ID, from paths.listItems |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeLabel
+
+`paths.removeLabel`
+
+Take a label off a learning path. The label itself stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.removeLabel({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8', label_id: 'b8h3g5e1ra4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `label_id` | `string` | Yes | Label ID, from labels.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeTag
+
+`paths.removeTag`
+
+Take a tag off a learning path. The tag itself stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.removeTag({ domain_name: 'learn.example.com', published_path_id: 'h4g7f2d5sa8', tag_id: 't6n2q7w9fx3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `tag_id` | `string` | Yes | Tag ID, from tags.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setGroupVisibility
+
+`paths.setGroupVisibility`
+
+Show a learning path to a group, or hide it from the group, whatever its general setting is.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.setGroupVisibility({
+	domain_name: 'learn.example.com',
+	published_path_id: 'h4g7f2d5sa8',
+	student_group: { id: 'g6h1j5k8lz3' },
+	is_visible: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `student_group` | `object` | Yes | The group, as id from groups.list |
+| `is_visible` | `boolean` | Yes | true shows it, false hides it |
+
+<AccordionGroup>
+<Accordion title="student_group full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `student_group` | `object` | Yes | — |
+| `is_visible` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="student_group full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paths.update`
+
+Change address and visibility of a learning path. Links to an old address stop working. For its texts use paths.updateContent. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.update({
+	domain_name: 'learn.example.com',
+	published_path_id: 'h4g7f2d5sa8',
+	hidden: true,
+	unique_progress_per_enrollment: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `slug` | `string` | No | Last part of the web address |
+| `hidden` | `boolean` | No | true shows the path in the catalog only to groups that may see it |
+| `strict_enforce_group_visibility` | `boolean` | No | true blocks the path for students who may not see it, also with the link |
+| `unique_progress_per_enrollment` | `boolean` | No | true starts new progress with each enrollment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string \| number \| null` | No | — |
+| `path` | `object \| null` | No | — |
+| `path_url` | `string \| number \| null` | No | — |
+| `hidden` | `boolean \| number \| string \| null` | No | — |
+| `strict_enforce_group_visibility` | `boolean \| number \| string \| null` | No | — |
+| `offer` | `object \| null` | No | — |
+| `unique_progress_per_enrollment` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `modified_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  promo_image_url?: string | number | null,
+  short_description?: string | number | null,
+  long_description_html?: string | number | null,
+  header_html?: string | number | null,
+  course_name_singular?: string | number | null,
+  course_name_plural?: string | number | null,
+  path_item_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offer full type">
+
+```text
+{
+  id?: string | number | null,
+  course_series_id?: string | number | null,
+  published_path_id?: string | number | null,
+  published_course_id?: string | number | null,
+  plan_id?: string | number | null,
+  domain_name?: string | number | null,
+  offer_type?: string | number | null,
+  price_cents?: number | string | null,
+  currency_code?: string | number | null,
+  price_credits?: number | string | null,
+  sku?: string | number | null,
+  max_quantity?: number | string | null,
+  active?: boolean | number | string | null,
+  starts_at?: string | number | null,
+  ends_at?: string | number | null,
+  linked_to_plan?: boolean | number | string | null,
+  registration_open?: boolean | number | string | null,
+  registration_url?: string | number | null,
+  price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContent
+
+`paths.updateContent`
+
+Change title and texts of a learning path. Students see it at once. It takes path.id of paths.get, not the ID of the published path. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.updateContent({ path_id: 'n9m6b3v8cx1', short_description: 'All you need to start' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path_id` | `string` | Yes | ID of the path itself: path.id in paths.get, not the published path ID |
+| `title` | `string` | No | Title |
+| `short_description` | `string` | No | Short description |
+| `long_description_html` | `string` | No | Long description as HTML |
+| `header_html` | `string` | No | Top of the page as HTML |
+| `course_name_singular` | `string` | No | Own word for course |
+| `course_name_plural` | `string` | No | Own word for courses |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `promo_image_url` | `string \| number \| null` | No | — |
+| `short_description` | `string \| number \| null` | No | — |
+| `long_description_html` | `string \| number \| null` | No | — |
+| `header_html` | `string \| number \| null` | No | — |
+| `course_name_singular` | `string \| number \| null` | No | — |
+| `course_name_plural` | `string \| number \| null` | No | — |
+| `path_item_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateEnrollment
+
+`paths.updateEnrollment`
+
+Switch an enrollment in a learning path on or off, or change when it ends. active false takes the student out of it. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.updateEnrollment({
+	domain_name: 'learn.example.com',
+	published_path_id: 'h4g7f2d5sa8',
+	published_path_enrollment_id: 'e1r9t4y7ui2',
+	expires_at: '2027-06-30T23:59:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `published_path_enrollment_id` | `string` | Yes | Enrollment ID, from paths.listEnrollments |
+| `active` | `boolean` | No | false takes away access |
+| `expires_at` | `string \| null` | No | When it ends. null for never |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `feedback` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  order_id?: string | number | null,
+  offer_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  purchase_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  purchase_state?: string | number | null,
+  payment_processor?: string | number | null,
+  purchase_id?: string | number | null,
+  purchased_at?: string | number | null,
+  tax_price_cents?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateItem
+
+`paths.updateItem`
+
+Move a course to another place in a learning path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.paths.updateItem({
+	domain_name: 'learn.example.com',
+	published_path_id: 'h4g7f2d5sa8',
+	path_item_id: 'y2t5r8e4wq6',
+	order: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `published_path_id` | `string` | Yes | Published path ID, from paths.list |
+| `path_item_id` | `string` | Yes | Path item ID, from paths.listItems |
+| `order` | `number` | Yes | The new place in the path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `order` | `number \| string \| null` | No | — |
+| `published_course` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="published_course full type">
+
+```text
+{
+  id?: string | number | null,
+  course_id?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

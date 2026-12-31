@@ -1,0 +1,1966 @@
+---
+title: "Vikunja webhooks"
+sidebarTitle: "Webhooks"
+description: "Vikunja incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Vikunja plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/vikunja/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `assignee`
+  - `created` (`assignee.created`)
+  - `deleted` (`assignee.deleted`)
+- `attachment`
+  - `created` (`attachment.created`)
+  - `deleted` (`attachment.deleted`)
+- `comment`
+  - `created` (`comment.created`)
+  - `deleted` (`comment.deleted`)
+  - `edited` (`comment.edited`)
+- `project`
+  - `deleted` (`project.deleted`)
+  - `purged` (`project.purged`)
+  - `restored` (`project.restored`)
+  - `sharedTeam` (`project.sharedTeam`)
+  - `sharedUser` (`project.sharedUser`)
+  - `updated` (`project.updated`)
+- `reference`
+  - `created` (`reference.created`)
+  - `deleted` (`reference.deleted`)
+  - `updated` (`reference.updated`)
+- `relation`
+  - `created` (`relation.created`)
+  - `deleted` (`relation.deleted`)
+- `task`
+  - `created` (`task.created`)
+  - `deleted` (`task.deleted`)
+  - `overdue` (`task.overdue`)
+  - `purged` (`task.purged`)
+  - `reminderFired` (`task.reminderFired`)
+  - `restored` (`task.restored`)
+  - `updated` (`task.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Assignee
+
+### Created
+
+`assignee.created`
+
+A person was assigned to a task. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.assignee.created` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        assignee: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`assignee.deleted`
+
+A person was taken off a task. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.assignee.deleted` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        assignee: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Attachment
+
+### Created
+
+`attachment.created`
+
+A file was added to a task. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.attachment.created` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        attachment: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`attachment.deleted`
+
+A file of a task was deleted. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.attachment.deleted` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        attachment: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Comment
+
+### Created
+
+`comment.created`
+
+A comment was added. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.comment.created` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        comment: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`comment.deleted`
+
+A comment was deleted. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.comment.deleted` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        comment: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Edited
+
+`comment.edited`
+
+A comment was changed. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.comment.edited` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        comment: {
+            edited: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Project
+
+### Deleted
+
+`project.deleted`
+
+A project went to the trash.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.deleted` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        project: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Purged
+
+`project.purged`
+
+A project was deleted for good.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.purged` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        project: {
+            purged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Restored
+
+`project.restored`
+
+A project came back from the trash. projects.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.restored` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        project: {
+            restored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shared Team
+
+`project.sharedTeam`
+
+A project was shared with a team. projects.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.shared.team` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        project: {
+            sharedTeam: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shared User
+
+`project.sharedUser`
+
+A project was shared with a person. projects.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.shared.user` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        project: {
+            sharedUser: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`project.updated`
+
+A project was changed. projects.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.updated` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        project: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Reference
+
+### Created
+
+`reference.created`
+
+A link to an item in another tool was added to a task. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.reference.created` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        reference: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`reference.deleted`
+
+A link to an item in another tool was deleted. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.reference.deleted` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        reference: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`reference.updated`
+
+A link to an item in another tool was changed. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.reference.updated` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        reference: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Relation
+
+### Created
+
+`relation.created`
+
+Two tasks were related. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.relation.created` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        relation: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`relation.deleted`
+
+The relation of two tasks ended. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.relation.deleted` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        relation: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task
+
+### Created
+
+`task.created`
+
+A task was added. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.created` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        task: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`task.deleted`
+
+A task went to the trash.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.deleted` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        task: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Overdue
+
+`task.overdue`
+
+A task is overdue. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.overdue` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        task: {
+            overdue: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Purged
+
+`task.purged`
+
+A task was deleted for good.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.purged` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        task: {
+            purged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reminder Fired
+
+`task.reminderFired`
+
+A reminder of a task is due. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.reminder.fired` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        task: {
+            reminderFired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Restored
+
+`task.restored`
+
+A task came back from the trash. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.restored` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        task: {
+            restored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`task.updated`
+
+A task was changed. tasks.get with the id gives the rest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task.updated` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `taskId` | `number \| null` | Yes | — |
+| `projectId` | `number \| null` | Yes | — |
+| `identifier` | `string \| null` | Yes | — |
+| `done` | `boolean \| null` | Yes | — |
+| `dueDate` | `string \| null` | Yes | — |
+| `priority` | `number \| null` | Yes | — |
+| `doerId` | `number \| null` | Yes | — |
+| `userId` | `number \| null` | Yes | — |
+| `teamId` | `number \| null` | Yes | — |
+| `commentId` | `number \| null` | Yes | — |
+| `attachmentId` | `number \| null` | Yes | — |
+| `referenceId` | `number \| null` | Yes | — |
+| `otherTaskId` | `number \| null` | Yes | — |
+| `relationKind` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: task.created | task.updated | task.deleted | task.restored | task.purged | task.assignee.created | task.assignee.deleted | task.comment.created | task.comment.edited | task.comment.deleted | task.attachment.created | task.attachment.deleted | task.reference.created | task.reference.updated | task.reference.deleted | task.relation.created | task.relation.deleted | project.updated | project.deleted | project.restored | project.purged | project.shared.user | project.shared.team | task.reminder.fired | task.overdue,
+  time: string | null,
+  taskId: number | null,
+  projectId: number | null,
+  identifier: string | null,
+  done: boolean | null,
+  dueDate: string | null,
+  priority: number | null,
+  doerId: number | null,
+  userId: number | null,
+  teamId: number | null,
+  commentId: number | null,
+  attachmentId: number | null,
+  referenceId: number | null,
+  otherTaskId: number | null,
+  relationKind: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vikunja({
+    webhookHooks: {
+        task: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

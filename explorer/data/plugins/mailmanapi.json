@@ -1,0 +1,557 @@
+{
+  "id": "mailmanapi",
+  "displayName": "MailmanAPI",
+  "description": "Mail one letter or postcard by USPS in the United States: get the exact price, make a draft that a person checks, approves and pays for on a private page, then follow tracking, delivery and the signed return receipt.",
+  "npmPackageName": "@corsair-dev/mailmanapi",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 3,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "key_help": {
+      "url": "https://mailmanapi.com/account/keys",
+      "label": "Make a key in MailmanAPI",
+      "steps": "Sign in with an email address and make a test key (mm_test_) or a live key (mm_live_). With a test key nothing is printed, mailed or charged."
+    },
+    "fields": {
+      "api_key": {
+        "label": "MailmanAPI key",
+        "needed_for": "test letters, and reading a letter by its ID alone",
+        "placeholder": "mm_test_…",
+        "example": "mm_test_example"
+      }
+    },
+    "without_key": "choice",
+    "check": {
+      "op": "quotes.create",
+      "args": {
+        "product": "letter",
+        "service": "certified_err",
+        "pages": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "mailmanapi.api.mail.create",
+      "shortPath": "mail.create",
+      "description": "Make a free draft of a letter or postcard for USPS, with its exact price and a private approval_url. Nothing prints until the person opens approval_url, approves and pays, so hand them that link exactly as it is. With notify_email, MailmanAPI also emails that link to the address you give",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "Your own name for this piece, such as invoice-1042. The same key with the same input returns the same draft, so a retry never makes a second one. Without an API key it needs at least 16 characters, such as a UUID"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "letter | postcard"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "first_class | certified | certified_err | certified_green_card | certified_restricted | priority | priority_express",
+            "description": "USPS service. first_class; certified (tracked and signed for); certified_err (Certified with the signed return receipt as a PDF); certified_green_card (Certified with the paper receipt); certified_restricted (only the named person can sign); priority; priority_express. Postcards take first_class only."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ color?: boolean, duplex?: boolean, size?: 4x6 | 6x9 | 6x11 }",
+            "description": "Letters take color and duplex, postcards take size"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "{ name?: string, organization?: string, line1: string, line2?: string, city: string, state: string, zip: string }",
+            "description": "Sender. USPS returns the piece here"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "{ name?: string, organization?: string, line1: string, line2?: string, city: string, state: string, zip: string }",
+            "description": "Recipient, in the United States"
+          },
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ text?: string, html?: string, pdf_url?: string, pdf_base64?: string, docx_base64?: string, attachments?: ({ pdf_url: string } | { pdf_base64: string })[], front?: { text?: string, pdf_url?: string, pdf_base64?: string }, back?: { text?: string, pdf_url?: string, pdf_base64?: string } }",
+            "description": "A letter takes one of text, html, pdf_url, pdf_base64 or docx_base64. A postcard takes front and back"
+          },
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "string",
+            "description": "Your own number for the piece. Never printed"
+          },
+          {
+            "key": "send_date",
+            "optional": true,
+            "type": "string",
+            "description": "The day it should go to USPS, YYYY-MM-DD, up to 180 days ahead"
+          },
+          {
+            "key": "notify_email",
+            "optional": true,
+            "type": "string",
+            "description": "Emails the approval link to this person if nobody has opened it. For runs nobody is watching"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string",
+            "description": "Where the Back button leads after the person approved"
+          },
+          {
+            "key": "allow_edits",
+            "optional": true,
+            "type": "boolean",
+            "description": "false: the person can approve the piece but not change it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "string",
+            "description": "test (nothing is printed, mailed or charged) or live"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string",
+            "description": "draft, paid, screening, review, submitted, printed, mailed, in_transit, delivered, receipt_ready, canceled, failed, returned or refunded"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ label: string, person: string }",
+            "description": "The state in words: person is one sentence for the sender"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "{ name?: string, organization?: string, line1: string, line2?: string, city: string, state: string, zip: string }"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "{ name?: string, organization?: string, line1: string, line2?: string, city: string, state: string, zip: string }",
+            "description": "With corrections from the address check"
+          },
+          {
+            "key": "to_as_given",
+            "optional": false,
+            "type": "{ name?: string, organization?: string, line1: string, line2?: string, city: string, state: string, zip: string } | null",
+            "description": "What you sent, when the address check changed it"
+          },
+          {
+            "key": "address_status",
+            "optional": false,
+            "type": "string",
+            "description": "deliverable, corrected or unconfirmed"
+          },
+          {
+            "key": "address_warning",
+            "optional": true,
+            "type": "{ code: string, message: string }",
+            "description": "Show it to the person before they approve"
+          },
+          {
+            "key": "return_address_warning",
+            "optional": true,
+            "type": "{ code: string, message: string }"
+          },
+          {
+            "key": "unfilled_blanks",
+            "optional": true,
+            "type": "string[]",
+            "description": "Blanks such as [Your Name] that would print as they are"
+          },
+          {
+            "key": "quote",
+            "optional": false,
+            "type": "{ product: string, service: string, options: {}, pages: number | null, line_items: { code: string, label: string, amount_cents: number }[], total_cents: number, currency: string }"
+          },
+          {
+            "key": "total_cents",
+            "optional": false,
+            "type": "number",
+            "description": "The whole price in US cents"
+          },
+          {
+            "key": "approval_url",
+            "optional": false,
+            "type": "string | null",
+            "description": "Private page of this piece. Hand it to the person exactly as it is: they see every page there, approve and pay. null once that is done"
+          },
+          {
+            "key": "mail_url",
+            "optional": false,
+            "type": "string",
+            "description": "Private page that follows the piece"
+          },
+          {
+            "key": "preview_url",
+            "optional": false,
+            "type": "string",
+            "description": "PDF of what prints"
+          },
+          {
+            "key": "receipt_url",
+            "optional": false,
+            "type": "string | null",
+            "description": "PDF of the signed return receipt (certified_err)"
+          },
+          {
+            "key": "tracking_number",
+            "optional": false,
+            "type": "string | null",
+            "description": "USPS tracking number"
+          },
+          {
+            "key": "cancelable",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "cancel_until",
+            "optional": false,
+            "type": "string | null",
+            "description": "Until then the person can cancel on mail_url"
+          },
+          {
+            "key": "reference",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "replaced_by",
+            "optional": true,
+            "type": "string",
+            "description": "The person changed the piece: follow this id from now on"
+          },
+          {
+            "key": "timeline",
+            "optional": false,
+            "type": "{ at: string, type: string, note: string }[]"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailmanapi.api.mail.get",
+      "shortPath": "mail.get",
+      "description": "Read where a letter or postcard is now: draft, paid, printed, mailed or delivered, with the USPS tracking number and the signed return receipt once there is one",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The id that mail.create returned"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string",
+            "description": "Only for a piece made without an API key: the value of t in its mail_url"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "string",
+            "description": "test (nothing is printed, mailed or charged) or live"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string",
+            "description": "draft, paid, screening, review, submitted, printed, mailed, in_transit, delivered, receipt_ready, canceled, failed, returned or refunded"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ label: string, person: string }",
+            "description": "The state in words: person is one sentence for the sender"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "{ name?: string, organization?: string, line1: string, line2?: string, city: string, state: string, zip: string }"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "{ name?: string, organization?: string, line1: string, line2?: string, city: string, state: string, zip: string }",
+            "description": "With corrections from the address check"
+          },
+          {
+            "key": "to_as_given",
+            "optional": false,
+            "type": "{ name?: string, organization?: string, line1: string, line2?: string, city: string, state: string, zip: string } | null",
+            "description": "What you sent, when the address check changed it"
+          },
+          {
+            "key": "address_status",
+            "optional": false,
+            "type": "string",
+            "description": "deliverable, corrected or unconfirmed"
+          },
+          {
+            "key": "address_warning",
+            "optional": true,
+            "type": "{ code: string, message: string }",
+            "description": "Show it to the person before they approve"
+          },
+          {
+            "key": "return_address_warning",
+            "optional": true,
+            "type": "{ code: string, message: string }"
+          },
+          {
+            "key": "unfilled_blanks",
+            "optional": true,
+            "type": "string[]",
+            "description": "Blanks such as [Your Name] that would print as they are"
+          },
+          {
+            "key": "quote",
+            "optional": false,
+            "type": "{ product: string, service: string, options: {}, pages: number | null, line_items: { code: string, label: string, amount_cents: number }[], total_cents: number, currency: string }"
+          },
+          {
+            "key": "total_cents",
+            "optional": false,
+            "type": "number",
+            "description": "The whole price in US cents"
+          },
+          {
+            "key": "approval_url",
+            "optional": false,
+            "type": "string | null",
+            "description": "Private page of this piece. Hand it to the person exactly as it is: they see every page there, approve and pay. null once that is done"
+          },
+          {
+            "key": "mail_url",
+            "optional": false,
+            "type": "string",
+            "description": "Private page that follows the piece"
+          },
+          {
+            "key": "preview_url",
+            "optional": false,
+            "type": "string",
+            "description": "PDF of what prints"
+          },
+          {
+            "key": "receipt_url",
+            "optional": false,
+            "type": "string | null",
+            "description": "PDF of the signed return receipt (certified_err)"
+          },
+          {
+            "key": "tracking_number",
+            "optional": false,
+            "type": "string | null",
+            "description": "USPS tracking number"
+          },
+          {
+            "key": "cancelable",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "cancel_until",
+            "optional": false,
+            "type": "string | null",
+            "description": "Until then the person can cancel on mail_url"
+          },
+          {
+            "key": "reference",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "replaced_by",
+            "optional": true,
+            "type": "string",
+            "description": "The person changed the piece: follow this id from now on"
+          },
+          {
+            "key": "timeline",
+            "optional": false,
+            "type": "{ at: string, type: string, note: string }[]"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailmanapi.api.quotes.create",
+      "shortPath": "quotes.create",
+      "description": "Get the exact price of a letter or postcard, split into USPS postage and printing. Makes no draft and charges nothing",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "letter | postcard"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "first_class | certified | certified_err | certified_green_card | certified_restricted | priority | priority_express",
+            "description": "USPS service. first_class; certified (tracked and signed for); certified_err (Certified with the signed return receipt as a PDF); certified_green_card (Certified with the paper receipt); certified_restricted (only the named person can sign); priority; priority_express. Postcards take first_class only."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ color?: boolean, duplex?: boolean, size?: 4x6 | 6x9 | 6x11 }",
+            "description": "Letters take color and duplex, postcards take size"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "number",
+            "description": "Pages of the letter. Leave out for a postcard or with document"
+          },
+          {
+            "key": "document",
+            "optional": true,
+            "type": "{ text?: string, pdf_base64?: string }",
+            "description": "The letter itself, to count its pages. Instead of pages"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "options",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "line_items",
+            "optional": false,
+            "type": "{ code: string, label: string, amount_cents: number }[]"
+          },
+          {
+            "key": "total_cents",
+            "optional": false,
+            "type": "number",
+            "description": "The whole price in US cents"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

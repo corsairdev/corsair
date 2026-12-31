@@ -1,0 +1,694 @@
+---
+title: "Productive webhooks"
+sidebarTitle: "Webhooks"
+description: "Productive incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Productive plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/productive/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `booking`
+  - `changed` (`booking.changed`)
+- `budget`
+  - `changed` (`budget.changed`)
+- `company`
+  - `changed` (`company.changed`)
+- `deal`
+  - `changed` (`deal.changed`)
+- `expense`
+  - `changed` (`expense.changed`)
+- `invoice`
+  - `changed` (`invoice.changed`)
+- `payment`
+  - `changed` (`payment.changed`)
+- `person`
+  - `changed` (`person.changed`)
+- `project`
+  - `changed` (`project.changed`)
+- `task`
+  - `changed` (`task.changed`)
+- `timeEntry`
+  - `changed` (`timeEntry.changed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Booking
+
+### Changed
+
+`booking.changed`
+
+A booking was added, changed, or deleted. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `bookings` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        booking: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Budget
+
+### Changed
+
+`budget.changed`
+
+A budget was added, changed, or deleted. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `budgets` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        budget: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Company
+
+### Changed
+
+`company.changed`
+
+A company was added, changed, archived. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `companies` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        company: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Deal
+
+### Changed
+
+`deal.changed`
+
+A deal was added, changed, or deleted. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `deals` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        deal: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Expense
+
+### Changed
+
+`expense.changed`
+
+An expense was added, changed, or deleted. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `expenses` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        expense: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Invoice
+
+### Changed
+
+`invoice.changed`
+
+An invoice was added, changed, or deleted. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `invoices` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        invoice: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment
+
+### Changed
+
+`payment.changed`
+
+A payment was added, changed, or deleted. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `payments` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        payment: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Person
+
+### Changed
+
+`person.changed`
+
+A person was added, changed, archived. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `people` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        person: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Project
+
+### Changed
+
+`project.changed`
+
+A project was added, changed, or deleted. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `projects` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        project: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task
+
+### Changed
+
+`task.changed`
+
+A task was added, changed, or deleted. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `tasks` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        task: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Time Entry
+
+### Changed
+
+`timeEntry.changed`
+
+A time entry was added, changed, or deleted. deletedAt or archivedAt is set when it is gone. The delivery does not name the event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `time_entries` | Yes | — |
+| `id` | `string` | Yes | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `deletedAt` | `number \| string \| null` | No | — |
+| `archivedAt` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: tasks | projects | deals | budgets | invoices | payments | time_entries | bookings | expenses | people | companies,
+  id: string,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  deletedAt?: number | string | null,
+  archivedAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+productive({
+    webhookHooks: {
+        timeEntry: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

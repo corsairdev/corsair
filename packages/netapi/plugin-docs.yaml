@@ -1,0 +1,49 @@
+displayName: NetAPI
+domain: netapi.com
+category: security
+description: Check domains, URLs and IPs against the NetAPI compromised feeds, read Top 1M ranks, and look up domain DNS and registration data or the domains on an IP.
+recommendedAuth: api_key
+readmeAuthLine: >-
+  Auth: API key, optional for `compromised.check` and `domains.rank`
+  and required for `domains.lookup` and `ips.lookup`.
+connect:
+  key_help:
+    url: https://netapi.com/dashboard/settings/
+    label: Open your NetAPI settings
+    steps: Sign in or create a free account, then copy the API token and paste it here.
+  fields:
+    api_key: { label: NetAPI token, needed_for: domain and IP lookups and higher limits }
+  without_key: choice
+  needs_key:
+    - domains.lookup
+    - ips.lookup
+  check:
+    op: compromised.check
+    args: { value: example.com }
+    refused: { status: 403, says: Incorrect token }
+overviewNote: |
+  compromised.check and domains.rank answer without a key (30 requests a minute and 1,000 a day, counted per IP address). domains.lookup and ips.lookup need the token of a NetAPI account (a free account gives 50 lookups a day). A connected key is sent as a Bearer token and raises the limits of the free methods. Without a key the two lookups raise AuthMissingError before any request. GET https://netapi.com/api-json/?method=compromised-check&value=example.com and ?method=domain-rank&domain=github.com returned HTTP 200 without a key. ?method=lookup-domain without a key returned HTTP 401 missing_token. Results are returned and not stored.
+examples:
+  read:
+    path: compromised.check
+    title: Check a domain against the compromised feeds
+    args:
+      value: example.com
+apiNotes:
+  compromised.check: |
+    GET /api-json/?method=compromised-check. value takes a domain, host name, URL or IPv4 address. Parent domains of a host name are tried too (matched_value). For a domain listed_now means in the current list, for an IP seen by NetAPI's honeypot sensors in the last 48 hours. threat_type is cert-polska, sinkhole-ns or related-phishing for a domain and null for an IP.
+  domains.rank: |
+    GET /api-json/?method=domain-rank. rank is the position in the NetAPI Top 1M (1 = most popular), null outside the list. rank_in_tld is the position among the domains of the same TLD.
+  domains.lookup: |
+    GET /api-json/?method=lookup-domain. Needs a token. Pass the registered domain without scheme, path or subdomain. With found false only domain, tld, note and zone_page come back.
+  ips.lookup: |
+    GET /api-json/?method=lookup-ip. Needs a token. IPv4 only. Up to 1,000 domains of the address, paged with limit (1-1000, default 100) and page. A free account gets the first 100. order is popularity when the address hosts up to 1,000 domains, else zone.
+apiExamples:
+  compromised.check:
+    args: { value: example.com }
+  domains.rank:
+    args: { domain: github.com }
+  domains.lookup:
+    args: { domain: github.com }
+  ips.lookup:
+    args: { ip: 107.180.56.148, limit: 10 }

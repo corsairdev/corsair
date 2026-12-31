@@ -1,0 +1,410 @@
+---
+title: "Teable API: Spaces"
+sidebarTitle: "Spaces"
+description: "Teable API reference for Spaces: 9 `teable.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teable API reference](/plugins/teable/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`spaces.create`
+
+Create a space. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.spaces.create({
+	body: { name: 'Marketing' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`spaces.delete`
+
+Move a space with all its projects to the trash. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.spaces.delete({ spaceId: 'spcR8kT2pVqXyZ1aBcD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## invite
+
+`spaces.invite`
+
+Invite people to a space by email. They get access to all its projects, and a new seat can cost money. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.spaces.invite({
+	spaceId: 'spcR8kT2pVqXyZ1aBcD',
+	body: {
+		emails: ['sam@example.org'],
+		role: 'editor',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emails: string[],
+  role: owner | creator | editor | commenter | viewer
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`spaces.list`
+
+List the spaces the account belongs to. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.spaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  avatar?: string | null,
+  role?: string | null,
+  organization?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  dataDb?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCollaborators
+
+`spaces.listCollaborators`
+
+List the people and departments of a space with their roles. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.spaces.listCollaborators({ spaceId: 'spcR8kT2pVqXyZ1aBcD', take: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | — |
+| `skip` | `number` | No | How many to skip. |
+| `take` | `number` | No | How many to return. The default is 50. |
+| `search` | `string` | No | — |
+| `type` | `user \| department` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collaborators` | `object[]` | Yes | — |
+| `uniqTotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collaborators full type">
+
+```text
+(
+  {
+    userId?: number | string | null,
+    userName?: string | null,
+    email?: string | null,
+    role?: string | null,
+    avatar?: string | null,
+    createdTime?: string | null,
+    lastSignTime?: string | null,
+    type?: string | null,
+    resourceType?: string | null,
+    isSystem?: boolean | null,
+    billable?: boolean | null,
+    base?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | {
+    departmentId?: number | string | null,
+    departmentName?: string | null,
+    role?: string | null,
+    createdTime?: string | null,
+    type?: string | null,
+    resourceType?: string | null,
+    base?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCollaborator
+
+`spaces.removeCollaborator`
+
+Take a person or department out of a space. They lose access to its projects. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.spaces.removeCollaborator({ spaceId: 'spcR8kT2pVqXyZ1aBcD', principalId: 'usrR8kT2pVqXyZ1aBcD', principalType: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | — |
+| `principalId` | `string` | Yes | — |
+| `principalType` | `user \| department` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## rename
+
+`spaces.rename`
+
+Rename a space. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.teable.api.spaces.rename({
+	spaceId: 'spcR8kT2pVqXyZ1aBcD',
+	body: { name: 'Marketing 2027' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## search
+
+`spaces.search`
+
+Find projects, tables, views, fields, records and automations by name in a space. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.teable.api.spaces.search({ spaceId: 'spcR8kT2pVqXyZ1aBcD', search: 'launch', type: 'table' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | — |
+| `search` | `string` | Yes | — |
+| `type` | `space \| base \| table \| view \| field \| record \| workflow \| app` | No | — |
+| `pageSize` | `number` | No | How many to return. The default is 10. |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  icon?: string | null,
+  baseId?: number | string | null,
+  baseName?: string | null,
+  createdTime?: string | null,
+  createdUser?: {
+    id?: number | string | null,
+    name?: string | null,
+    avatar?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRole
+
+`spaces.setRole`
+
+Change the role of a person or department in a space. OAuth apps cannot ask for this right, so it needs a personal access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teable.api.spaces.setRole({
+	spaceId: 'spcR8kT2pVqXyZ1aBcD',
+	body: { principalId: 'usrR8kT2pVqXyZ1aBcD', principalType: 'user', role: 'viewer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  principalId: string,
+  principalType: user | department,
+  role: owner | creator | editor | commenter | viewer
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

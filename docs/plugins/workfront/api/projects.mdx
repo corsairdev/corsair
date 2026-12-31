@@ -1,0 +1,726 @@
+---
+title: "Adobe Workfront API: Projects"
+sidebarTitle: "Projects"
+description: "Adobe Workfront API reference for Projects: 15 `workfront.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Workfront API reference](/plugins/workfront/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`projects.approve`
+
+Approve the step of a project that waits for you, in your name. The next people are asked, or its status changes. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.projects.approve({ project_id: 'example-project-id', auditNote: 'Looks good' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `auditNote` | `string` | No | A comment for the others. |
+| `sendNoteAsEmail` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
+
+
+
+---
+
+## attachTemplate
+
+`projects.attachTemplate`
+
+Add the tasks of a template to a project. There is no undo: added tasks have to be deleted one by one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.projects.attachTemplate({ project_id: 'example-project-id', templateID: '4c78821c0000d6fa8d5e52f07a1d54d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `templateID` | `string` | Yes | — |
+| `parentTaskID` | `string` | No | Put them under this task. |
+| `predecessorTaskID` | `string` | No | They start after this task. |
+| `excludeTemplateTaskIDs` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
+
+
+
+---
+
+## copy
+
+`projects.copy`
+
+Copy a project under a new name, with its tasks. Adobe does not say whether people who are assigned in the copy get an email.
+
+**Risk:** `write`
+
+```ts
+await corsair.workfront.api.projects.copy({
+	source_id: 'example-source-id',
+	body: { name: 'Autumn launch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | The project to copy. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`projects.count`
+
+Count projects that match, without reading them.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.projects.count({
+	filters: { status: 'CUR' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Create a project. It starts in planning (PLN), so nobody is told about their tasks yet: projects.update with status CUR starts it. templateID builds it from a template with all its tasks.
+
+**Risk:** `write`
+
+```ts
+await corsair.workfront.api.projects.create({
+	body: { name: 'Spring launch', plannedStartDate: '2027-02-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  priority?: number,
+  condition?: string,
+  conditionType?: PG | MN,
+  plannedStartDate?: string | null,
+  plannedCompletionDate?: string | null,
+  ownerID?: string | null,
+  sponsorID?: string | null,
+  groupID?: string | null,
+  companyID?: string | null,
+  portfolioID?: string | null,
+  programID?: string | null,
+  templateID?: string | null,
+  categoryID?: string | null,
+  approvalProcessID?: string | null,
+  milestonePathID?: string | null,
+  scheduleID?: string | null,
+  scheduleMode?: S | C,
+  teamID?: string | null,
+  budget?: number | null,
+  fixedCost?: number | null,
+  fixedRevenue?: number | null,
+  URL?: string | null,
+  extRefID?: string | null,
+  custom?: Record<string, string | number | boolean | string[] | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a project. Its tasks and issues go with it. Status CPL or DED takes it off everybody and keeps the data. An admin can restore it from the recycle bin for 30 days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.projects.delete({ project_id: 'example-project-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `force` | `boolean` | No | Delete it although other records hang on it, and those too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Read one project. fields tasks:name lists its tasks, accessRules:* who may see it.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.projects.get({
+	project_id: '4c78821c0000d6fa8d5e52f07a1d54d0',
+	fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Find projects. Add fields such as percentComplete, plannedCompletionDate, owner:name or progressStatus (LT late, BH behind, RK at risk, ON on time).
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.projects.list({
+	filters: { name: 'launch', name_Mod: 'cicontains' },
+	fields: ['name', 'status'],
+	sort: [{ field: 'ID' }],
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+| `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
+| `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
+| `first` | `number` | No | How many to skip, for the next page. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field: string,
+  direction?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recalculateFinance
+
+`projects.recalculateFinance`
+
+Work out the costs and revenue of a project again from its hours, rates and expenses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.projects.recalculateFinance({ project_id: 'example-project-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
+
+
+
+---
+
+## recalculateTimeline
+
+`projects.recalculateTimeline`
+
+Work out all dates of a project again from its tasks and their order. Dates of tasks can move.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.projects.recalculateTimeline({ project_id: 'example-project-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
+
+
+
+---
+
+## recallApproval
+
+`projects.recallApproval`
+
+Take back a request for approval of a project. Its status goes back to the one before.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.projects.recallApproval({ project_id: 'example-project-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
+
+
+
+---
+
+## reject
+
+`projects.reject`
+
+Reject a project that waits for you, in your name. Its status goes back. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.projects.reject({ project_id: 'example-project-id', auditNote: 'The budget is missing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `auditNote` | `string` | No | A comment for the others. |
+| `sendNoteAsEmail` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| JsonValue[]` | No | — |
+
+
+
+---
+
+## share
+
+`projects.share`
+
+Give somebody access to a project. Everybody else keeps theirs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.projects.share({
+	project_id: 'example-project-id',
+	accessorID: '4c78821c0000d6fa8d5e52f07a1d54d1',
+	accessorObjCode: 'USER',
+	coreAction: 'VIEW',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `accessorID` | `string` | Yes | The person, team, group, role or company. |
+| `accessorObjCode` | `USER \| TEAMOB \| GROUP \| ROLE \| CMPY` | Yes | What accessorID is: USER, TEAMOB for a team, GROUP, ROLE for a job role, CMPY for a company. |
+| `coreAction` | `VIEW \| LIMITED_EDIT \| EDIT \| DELETE` | Yes | VIEW to look, LIMITED_EDIT to contribute, EDIT to manage, DELETE to manage and delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unshare
+
+`projects.unshare`
+
+Take the access to a project from somebody. Access they have through a record above it stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.projects.unshare({ project_id: 'example-project-id', accessorID: '4c78821c0000d6fa8d5e52f07a1d54d1', accessorObjCode: 'USER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `accessorID` | `string` | Yes | The person, team, group, role or company. |
+| `accessorObjCode` | `USER \| TEAMOB \| GROUP \| ROLE \| CMPY` | Yes | What accessorID is: USER, TEAMOB for a team, GROUP, ROLE for a job role, CMPY for a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Change a project. Fields you leave out stay. Status CUR starts the work: people are told about their assignments, some of them by email. CPL closes it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workfront.api.projects.update({
+	project_id: 'example-project-id',
+	body: { status: 'CUR' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  status?: string,
+  priority?: number,
+  condition?: string,
+  conditionType?: PG | MN,
+  plannedStartDate?: string | null,
+  plannedCompletionDate?: string | null,
+  ownerID?: string | null,
+  sponsorID?: string | null,
+  groupID?: string | null,
+  companyID?: string | null,
+  portfolioID?: string | null,
+  programID?: string | null,
+  categoryID?: string | null,
+  approvalProcessID?: string | null,
+  milestonePathID?: string | null,
+  scheduleID?: string | null,
+  scheduleMode?: S | C,
+  teamID?: string | null,
+  budget?: number | null,
+  fixedCost?: number | null,
+  fixedRevenue?: number | null,
+  URL?: string | null,
+  extRefID?: string | null,
+  statusUpdate?: string | null,
+  custom?: Record<string, string | number | boolean | string[] | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

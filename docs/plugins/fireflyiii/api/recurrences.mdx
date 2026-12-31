@@ -1,0 +1,774 @@
+---
+title: "Firefly III API: Recurrences"
+sidebarTitle: "Recurrences"
+description: "Firefly III API reference for Recurrences: 9 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recurrences.create`
+
+Adds a transaction that the server records by itself on a schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireflyiii.api.recurrences.create({
+	title: 'Rent',
+	first_date: '2027-02-01',
+	active: false,
+	type: 'withdrawal',
+	repetition: {
+		type: 'monthly',
+		moment: '1',
+		skip: 0,
+		weekend: 1,
+	},
+	transaction: {
+		description: 'Rent',
+		amount: '950.00',
+		foreign_amount: '1010.00',
+		foreign_currency_code: 'USD',
+		source_id: '900001',
+		destination_id: '900007',
+		budget_id: '900002',
+		category_id: '900003',
+		bill_id: '900004',
+		tags: ['home'],
+	},
+	nr_of_repetitions: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name |
+| `description` | `string` | No | What it is for |
+| `first_date` | `string` | Yes | Day of the first one. For a new one, a day after today |
+| `repeat_until` | `string \| null` | No | Last day. Not together with nr_of_repetitions, one of the two is needed for a new one. null takes it away |
+| `nr_of_repetitions` | `number` | No | How many times. Not together with repeat_until |
+| `apply_rules` | `boolean` | No | false keeps your rules from running on what it records |
+| `active` | `boolean` | Yes | false pauses it |
+| `notes` | `string` | No | Notes. Markdown works. An empty text takes them away |
+| `type` | `withdrawal \| deposit \| transfer` | Yes | Kind of transaction |
+| `repetition` | `object` | Yes | Schedule |
+| `transaction` | `object` | Yes | What it records each time |
+
+<AccordionGroup>
+<Accordion title="repetition full type">
+
+```text
+{
+  type: daily | weekly | monthly | ndom | yearly,
+  moment?: string,
+  skip?: number,
+  weekend?: number
+}
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+{
+  description: string,
+  amount: string,
+  foreign_amount?: string,
+  foreign_currency_code?: string,
+  source_id: string | number,
+  destination_id: string | number,
+  budget_id?: string | number,
+  category_id?: string | number,
+  bill_id?: string | number,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `first_date` | `string \| number \| null` | No | — |
+| `apply_rules` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `nr_of_repetitions` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `repetitions` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+| `repeat_until` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repetitions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  moment?: string | number | null,
+  skip?: number | string | null,
+  weekend?: number | string | null,
+  description?: string | number | null,
+  occurrences?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: string | number | null,
+  source_id?: string | number | null,
+  destination_id?: string | number | null,
+  amount?: string | number | null,
+  description?: string | number | null,
+  tags?: (string | number)[] | null,
+  category_id?: string | number | null,
+  category_name?: string | number | null,
+  budget_id?: string | number | null,
+  budget_name?: string | number | null,
+  source_name?: string | number | null,
+  source_type?: string | number | null,
+  destination_name?: string | number | null,
+  destination_type?: string | number | null,
+  currency_code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`recurrences.delete`
+
+Deletes a recurring transaction. The transactions it recorded stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.recurrences.delete({ recurrenceId: '900003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrenceId` | `string \| number` | Yes | Id of the recurring transaction, from recurrences.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`recurrences.get`
+
+Reads one recurring transaction, with its next dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.recurrences.get({ recurrenceId: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrenceId` | `string \| number` | Yes | Id of the recurring transaction, from recurrences.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `first_date` | `string \| number \| null` | No | — |
+| `apply_rules` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `repetitions` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repetitions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  moment?: string | number | null,
+  skip?: number | string | null,
+  weekend?: number | string | null,
+  description?: string | number | null,
+  occurrences?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: string | number | null,
+  source_id?: string | number | null,
+  destination_id?: string | number | null,
+  amount?: string | number | null,
+  description?: string | number | null,
+  tags?: (string | number)[] | null,
+  budget_id?: string | number | null,
+  budget_name?: string | number | null,
+  source_name?: string | number | null,
+  source_type?: string | number | null,
+  destination_name?: string | number | null,
+  destination_type?: string | number | null,
+  currency_code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurrences.list`
+
+Lists recurring transactions, with their next dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.recurrences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  title?: string | number | null,
+  first_date?: string | number | null,
+  apply_rules?: boolean | number | string | null,
+  active?: boolean | number | string | null,
+  repetitions?: {
+    id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | number | null,
+    moment?: string | number | null,
+    skip?: number | string | null,
+    weekend?: number | string | null,
+    description?: string | number | null,
+    occurrences?: (string | number)[] | null
+  }[] | null,
+  transactions?: {
+    id?: string | number | null,
+    source_id?: string | number | null,
+    destination_id?: string | number | null,
+    amount?: string | number | null,
+    description?: string | number | null,
+    tags?: (string | number)[] | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    currency_code?: string | number | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null
+  }[] | null,
+  repeat_until?: string | number | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`recurrences.listTransactions`
+
+Lists the transactions that a recurring transaction recorded.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.recurrences.listTransactions({ recurrenceId: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrenceId` | `string \| number` | Yes | Id of the recurring transaction, from recurrences.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+| `start` | `string` | No | First day |
+| `end` | `string` | No | Last day |
+| `type` | `withdrawal \| deposit \| transfer \| opening_balance \| reconciliation` | No | Only this kind |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    tags?: (string | number)[] | null,
+    has_attachments?: boolean | number | string | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null,
+    notes?: string | number | null,
+    recurrence_id?: string | number | null,
+    recurrence_total?: number | string | null,
+    recurrence_count?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSchedule
+
+`recurrences.setSchedule`
+
+Replaces the schedule of a recurring transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.recurrences.setSchedule({ recurrenceId: '900003', type: 'monthly', moment: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrenceId` | `string \| number` | Yes | Id of the recurring transaction, from recurrences.list |
+| `type` | `daily \| weekly \| monthly \| ndom \| yearly` | Yes | How it repeats |
+| `moment` | `string` | No | Which day: for weekly 1 (Monday) to 7, for monthly the day 1 to 31, for ndom the week and the day such as 2,3 (second Wednesday), for yearly a date such as 2027-05-20. Empty for daily |
+| `skip` | `number` | No | Occasions to skip in between: 1 with monthly is every other month |
+| `weekend` | `number` | No | On a weekend: 1 does nothing, 2 skips it, 3 records it on the Friday before, 4 on the Monday after |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `first_date` | `string \| number \| null` | No | — |
+| `apply_rules` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `repetitions` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+| `nr_of_repetitions` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repetitions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  moment?: string | number | null,
+  skip?: number | string | null,
+  weekend?: number | string | null,
+  description?: string | number | null,
+  occurrences?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: string | number | null,
+  source_id?: string | number | null,
+  destination_id?: string | number | null,
+  amount?: string | number | null,
+  description?: string | number | null,
+  tags?: (string | number)[] | null,
+  category_id?: string | number | null,
+  category_name?: string | number | null,
+  budget_id?: string | number | null,
+  budget_name?: string | number | null,
+  source_name?: string | number | null,
+  source_type?: string | number | null,
+  destination_name?: string | number | null,
+  destination_type?: string | number | null,
+  currency_code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trigger
+
+`recurrences.trigger`
+
+Records a recurring transaction now for one of its dates, instead of waiting for the server to do it. It is booked on TODAY, not on that date: transactions.update sets another day. Gives the transactions made, none if the date is not one of its dates or is recorded already.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireflyiii.api.recurrences.trigger({ recurrenceId: '900003', date: '2027-02-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrenceId` | `string \| number` | Yes | Id of the recurring transaction, from recurrences.list |
+| `date` | `string` | Yes | One of its dates, from recurrences.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    notes?: string | number | null,
+    tags?: (string | number)[] | null,
+    recurrence_id?: string | number | null,
+    recurrence_total?: number | string | null,
+    recurrence_count?: number | string | null,
+    has_attachments?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`recurrences.update`
+
+Changes the title, notes, first date, end or rules of a recurring transaction, or pauses it with active false. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.recurrences.update({ recurrenceId: '900003', description: 'Paid on the first' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrenceId` | `string \| number` | Yes | Id of the recurring transaction, from recurrences.list |
+| `title` | `string` | No | Name |
+| `description` | `string` | No | What it is for |
+| `first_date` | `string` | No | Day of the first one. For a new one, a day after today |
+| `repeat_until` | `string \| null` | No | Last day. Not together with nr_of_repetitions. null lets it go on without an end |
+| `nr_of_repetitions` | `number` | No | How many times. Not together with repeat_until |
+| `apply_rules` | `boolean` | No | false keeps your rules from running on what it records |
+| `active` | `boolean` | No | false pauses it |
+| `notes` | `string` | No | Notes. Markdown works. An empty text takes them away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `first_date` | `string \| number \| null` | No | — |
+| `repeat_until` | `string \| number \| null` | No | — |
+| `apply_rules` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `repetitions` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+| `nr_of_repetitions` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repetitions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  moment?: string | number | null,
+  skip?: number | string | null,
+  weekend?: number | string | null,
+  description?: string | number | null,
+  occurrences?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: string | number | null,
+  source_id?: string | number | null,
+  destination_id?: string | number | null,
+  amount?: string | number | null,
+  description?: string | number | null,
+  tags?: (string | number)[] | null,
+  category_id?: string | number | null,
+  category_name?: string | number | null,
+  budget_id?: string | number | null,
+  budget_name?: string | number | null,
+  source_name?: string | number | null,
+  source_type?: string | number | null,
+  destination_name?: string | number | null,
+  destination_type?: string | number | null,
+  currency_code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTransaction
+
+`recurrences.updateTransaction`
+
+Changes what a recurring transaction records from now on, such as its amount or accounts. Fields left out stay, and so does what it recorded before. An account in another currency is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.recurrences.updateTransaction({ recurrenceId: '900003', amount: '975.00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrenceId` | `string \| number` | Yes | Id of the recurring transaction, from recurrences.list |
+| `transaction_id` | `string \| number` | No | Which of its transactions, from recurrences.get. Needed if it has more than one |
+| `description` | `string` | No | What it is for |
+| `amount` | `string` | No | Amount, always above 0, in the currency of your own account: the one it leaves for a withdrawal or transfer, the one it reaches for a deposit. For a deposit from a loan in another currency, the amount is in the currency of the loan |
+| `foreign_amount` | `string` | No | The same amount in another currency. For a transfer or a loan between two currencies, what arrives in the other account. Needs foreign_currency_code |
+| `foreign_currency_code` | `string` | No | Currency of foreign_amount, which it needs |
+| `source_id` | `string \| number` | No | Account the money comes from, from accounts.list |
+| `destination_id` | `string \| number` | No | Account the money goes to, from accounts.list |
+| `budget_id` | `string \| number \| null` | No | Budget, from budgets.list. null takes it away |
+| `category_id` | `string \| number \| null` | No | Category, from categories.list. null takes it away |
+| `bill_id` | `string \| number \| null` | No | Bill it pays, from bills.list. null takes it away |
+| `tags` | `string[]` | No | All tags by name; the list replaces the old one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `first_date` | `string \| number \| null` | No | — |
+| `apply_rules` | `boolean \| number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `repetitions` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+| `nr_of_repetitions` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repetitions full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  type?: string | number | null,
+  moment?: string | number | null,
+  skip?: number | string | null,
+  weekend?: number | string | null,
+  description?: string | number | null,
+  occurrences?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: string | number | null,
+  source_id?: string | number | null,
+  destination_id?: string | number | null,
+  amount?: string | number | null,
+  description?: string | number | null,
+  tags?: (string | number)[] | null,
+  budget_id?: string | number | null,
+  budget_name?: string | number | null,
+  source_name?: string | number | null,
+  source_type?: string | number | null,
+  destination_name?: string | number | null,
+  destination_type?: string | number | null,
+  currency_code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

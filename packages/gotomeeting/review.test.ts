@@ -154,3 +154,112 @@ it.each(['webinars.create', 'webinars.schedule'] as const)(
 		expect(accepts({ ...sequence, recurrencePattern: 'yearly' })).toBe(false);
 	},
 );
+
+// Seen live: a trial account has no account key in its list of meetings.
+it('accepts the empty text GoTo sends for a key it has none of', async () => {
+	const meeting = {
+		subject: 'Weekly',
+		accountKey: '',
+		organizerKey: '1',
+		meetingId: 947208629,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json([meeting]));
+	// Only the key and the arguments are read here.
+	const ctx = { key: 'k' } as never;
+	await expect(endpoints.meetings.upcoming(ctx, {})).resolves.toEqual([
+		meeting,
+	]);
+	await expect(
+		endpoints.meetingReports.organizerUpcoming(ctx, { organizerKey: '1' }),
+	).resolves.toEqual([meeting]);
+	expect(
+		endpointSchemas['registrants.list'].output.safeParse([
+			{ registrantKey: '' },
+		]).success,
+	).toBe(true);
+	// Without this one nothing else can be called, so it stays required.
+	expect(
+		endpointSchemas['identity.me'].output.safeParse({ id: '' }).success,
+	).toBe(false);
+});
+
+it.each([
+	[
+		'meetings.upcoming',
+		[{ subject: 'Private plan', passwordRequired: false }],
+		' at 0.passwordRequired: expected string, received boolean',
+	],
+	['meetings.upcoming', null, ': expected array, received null'],
+	[
+		'meetings.upcoming',
+		[{ meetingId: { private: 'Private plan' } }],
+		' at 0.meetingId: expected string or number, received object',
+	],
+	[
+		'meetings.upcoming',
+		[
+			{ subject: 'Private plan', passwordRequired: false, status: 1 },
+			{ passwordRequired: true, meetingId: {} },
+		],
+		' at 0.passwordRequired: expected string, received boolean;' +
+			' 0.status: expected string, received number;' +
+			' 1.meetingId: expected string or number, received object',
+	],
+	// GoTo has two forms for these. The one the reply comes closest to counts.
+	[
+		'registrants.list',
+		{ data: [{ email: 123, lastName: 'Private' }] },
+		' at data.0.email: expected string, received number',
+	],
+	[
+		'registrants.list',
+		{ data: [{ email: 123, firstName: 456, lastName: 'Private' }] },
+		' at data.0.email: expected string, received number;' +
+			' data.0.firstName: expected string, received number',
+	],
+	[
+		'meetings.get',
+		[{ duration: {}, passwordRequired: false }],
+		' at 0.duration: expected number or string, received object;' +
+			' 0.passwordRequired: expected string, received boolean',
+	],
+	[
+		'meetings.get',
+		[{ duration: '60', passwordRequired: false }],
+		' at 0.passwordRequired: expected string, received boolean',
+	],
+	[
+		'meetings.get',
+		[{ duration: {} }],
+		' at 0.duration: expected number or string, received object',
+	],
+	[
+		'registrants.list',
+		'Private',
+		': expected array or object, received string',
+	],
+] as const)(
+	'names the field where a reply to %s differs, not its value',
+	async (id, body, where) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json(body));
+		const [group, name] = id.split('.') as ['meetings', 'get'];
+		const error = await Promise.resolve(
+			// Only the key and the arguments are read here.
+			endpoints[group][name](
+				{ key: 'k' } as never,
+				{
+					'meetings.upcoming': {},
+					'meetings.get': { meetingId: '1' },
+					'registrants.list': { organizerKey: '1', webinarKey: '2' },
+				}[id] as never,
+			),
+			// unknown: a rejection has no declared type, and only its text is checked.
+		).catch((e: unknown) => e);
+		expect(String(error)).toContain(`${id} response${where}.`);
+		expect(String(error)).not.toMatch(/private/i);
+	},
+);

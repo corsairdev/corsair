@@ -8,11 +8,17 @@ category: forms
 recommendedAuth: api_key
 connect:
   fields:
-    api_origin: { example: "https://kf.kobotoolbox.org" }
+    api_origin: { optional: true, label: Server address, example: "https://kf.kobotoolbox.org" }
+    webhook_asset: { optional: true, label: Webhook project UID }
+    webhook_secret: { optional: true }
+  key_help:
+    url: https://kf.kobotoolbox.org/#/account/security
+    label: Find your key in KoboToolbox
+    steps: "Sign in to KoboToolbox, open Account Settings > Security, click Display next to API Key and copy it. If your account is on the EU server, do the same at eu.kobotoolbox.org. A key from either server works here."
   check:
     op: assets.list
 overviewNote: |
-  Get an API key from Account Settings. The default API server is KoboToolbox Global. Store api_origin for EU or private-hosted accounts. The Global and EU origins are https://kf.kobotoolbox.org and https://eu.kobotoolbox.org. The default tenant can pass apiOrigin when no origin is stored. Add private origins explicitly to allowedPrivateOrigins on the plugin before connecting their accounts.
+  Get an API key from Account Settings > Security. Keys from the Global (https://kf.kobotoolbox.org) and the EU server (https://eu.kobotoolbox.org) both work, with nothing to set: the plugin finds the server of a key with a read, and sends forms and submissions only there. Store api_origin to skip that read, or for a private server. The default tenant can pass apiOrigin when no origin is stored. Add private origins explicitly to allowedPrivateOrigins on the plugin before connecting their accounts.
   For a self-hosted receiver, save webhook_asset and webhook_secret on the same Corsair tenant as the connection. In KoboToolbox REST Services, use JSON with No Authorization, add X-Kobo-Asset with the project asset UID, and add Authorization with the value Bearer followed by your webhook_secret. Use the custom wrapper `{"submission": %SUBMISSION%}` and include the `_uuid` field. Select only the submission fields the receiver needs.
   Webhooks use self-hosted processWebhook. Hub delivery requires Hub support.
 examples:

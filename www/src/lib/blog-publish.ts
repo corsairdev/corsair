@@ -1,12 +1,12 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type { PortableTextBlock } from '@portabletext/types';
-import { getTableColumns } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { blogPost } from '@/db/blog-schema';
+import type { blogPost } from '@/db/blog-schema';
 import type { ImageBlock } from '@/lib/blog-blocks';
 import { postImages } from '@/lib/blog-blocks';
+import { draftOf } from '@/lib/blog-draft';
 import {
 	BlogMarkdownError,
 	blocksFromMarkdown,
@@ -36,7 +36,10 @@ function previewKey(slug: string, until: number, token: string): string {
 	return createHmac('sha256', token).update(`${slug} ${until}`).digest('hex');
 }
 
-/** The page that shows a post as it is saved, for an hour, to whoever has the link. */
+/**
+ * The page that shows a post as it is saved, for an hour, to whoever has the
+ * link. For a live post with a draft, that is the draft.
+ */
 export function previewPath(
 	slug: string,
 	token = process.env.BLOG_PUBLISH_TOKEN ?? '',
@@ -89,10 +92,15 @@ export function imageName(
 		: `${hash.slice(0, 40)}.${extension}`;
 }
 
-const imagePath = z
-	.string()
-	.regex(/^\/blog-images\/[\w.-]+$/, 'must be an uploaded /blog-images/ path');
+const IMAGE_PATH = /^\/blog-images\/[\w.-]+$/;
 const text = z.string().trim().min(1);
+
+/** The pictures of a post that the site doesn't have yet, as the post names them. */
+export class ImagesMissing extends Error {
+	constructor(readonly images: string[]) {
+		super(`Not uploaded: ${images.join(', ')}`);
+	}
+}
 
 /** What a post is published from. The body is Markdown. */
 export const postInput = z
@@ -118,9 +126,9 @@ export const postInput = z
 		metaDescription: text.optional(),
 		keywords: z.array(text).default([]),
 		faqs: z.array(z.object({ question: text, answer: text })).default([]),
-		coverImage: imagePath.optional(),
+		coverImage: text.optional(),
 		coverAlt: text.optional(),
-		shareImage: imagePath.optional(),
+		shareImage: text.optional(),
 		// Not trimmed: a first line may be indented code.
 		markdown: z.string(),
 	})
@@ -128,17 +136,35 @@ export const postInput = z
 	.strict();
 
 /**
- * The checked post, its body as blocks. Throws ZodError or BlogMarkdownError.
- * `input` is unknown because it is a request body: nothing about it holds until
- * postInput has parsed it.
+ * The checked post, its body as blocks. `images` says where a picture that the
+ * post names by its file was stored. Throws ZodError, BlogMarkdownError or
+ * ImagesMissing. `input` is unknown because it is a request body: nothing about
+ * it holds until postInput has parsed it.
  */
-export function parsePostInput(input: unknown) {
+export function parsePostInput(
+	input: unknown,
+	images: Record<string, string> = {},
+) {
 	const { markdown, ...post } = postInput.parse(input);
 	const body = blocksFromMarkdown(markdown);
 	if (body.length === 0) throw new BlogMarkdownError('The post has no text.');
-	for (const block of body) {
-		if (block._type === 'image') imagePath.parse((block as ImageBlock).src);
+
+	const missing = new Set<string>();
+	const stored = (src: string) => {
+		const path = Object.hasOwn(images, src) ? (images[src] ?? src) : src;
+		if (!IMAGE_PATH.test(path)) missing.add(src);
+		return path;
+	};
+	for (const field of ['shareImage', 'coverImage'] as const) {
+		if (post[field]) post[field] = stored(post[field]);
 	}
+	for (const block of body) {
+		if (block._type !== 'image') continue;
+		const image = block as ImageBlock;
+		image.src = stored(image.src);
+	}
+	if (missing.size > 0) throw new ImagesMissing([...missing]);
+
 	// Readers of a body type every block as text, and check for the others.
 	return { ...post, body: body as PortableTextBlock[] };
 }
@@ -146,11 +172,14 @@ export function parsePostInput(input: unknown) {
 type Stored = typeof blogPost.$inferSelect;
 
 /**
- * Which post, and which edit of it, a pulled file holds. Made from the whole
- * row as the database returns it, so any change to the post changes it.
+ * Which post, and which edit of it, a file or an open editor holds. Made from
+ * the whole row as the database returns it, so any change to the post or to its
+ * draft changes it.
  */
-export function versionOf(post: Stored): string {
-	const hash = createHash('sha256').update(JSON.stringify(post)).digest('hex');
+export function versionOf({ draft, ...post }: Stored): string {
+	const hash = createHash('sha256')
+		.update(JSON.stringify(draft ? [post, draft] : post))
+		.digest('hex');
 	return `${post.slug}@${hash.slice(0, 16)}`;
 }
 
@@ -160,13 +189,13 @@ export function versionOf(post: Stored): string {
  */
 export function refusal(
 	action: 'publish' | 'update',
-	post: Pick<Stored, 'slug' | 'status'> & { version?: string },
+	post: Pick<Stored, 'slug'> & { version?: string },
 	stored: Stored | undefined,
 ): string | null {
 	const { slug, version } = post;
 	if (action === 'publish') {
 		return stored
-			? `"${slug}" already exists: "${stored.title}". Use another slug, or pull that post and update it.`
+			? `"${slug}" already exists: "${stored.title}". Use another slug, or get that post and edit it.`
 			: null;
 	}
 
@@ -175,13 +204,10 @@ export function refusal(
 		return `This is an edit of "${pulled}", not of "${slug}". A post can't change its slug.`;
 	}
 	if (!stored) return `There is no post "${slug}" to update.`;
-	if (!version) return `Pull "${slug}" first, and edit that file.`;
-	if (version !== versionOf(stored)) {
-		return `"${slug}" changed after you pulled it. Pull it again, and make your edit there.`;
-	}
-	return stored.status === 'published' && post.status === 'draft'
-		? `"${slug}" is live. Saving it as a draft would take it down.`
-		: null;
+	if (!version) return `Get "${slug}" first, and edit that file.`;
+	return version === versionOf(stored)
+		? null
+		: `"${slug}" changed after you got it. Get it again, and make your edit there.`;
 }
 
 /**
@@ -206,23 +232,17 @@ export function imageNamesOf(post: ReturnType<typeof parsePostInput>) {
 }
 
 /**
- * A row of blog_post from the JSON in blog_post_version. `kept` is unknown
- * because the column can hold any shape: a field the row lacks stays undefined.
+ * A stored post in the form it is published from, empty fields left out. For a
+ * live post with a draft, the draft.
  */
-export function postFromVersion(kept: unknown): Stored {
-	const row = kept as Record<string, unknown>;
-	return Object.fromEntries(
-		Object.entries(getTableColumns(blogPost)).map(([field, column]) => {
-			const value = row[column.name];
-			const isDate = column.dataType === 'date' && typeof value === 'string';
-			return [field, isDate ? new Date(value) : value];
-		}),
-	) as Stored;
-}
-
-/** A stored post in the form it is published from, empty fields left out. */
 export function toPostInput(post: Stored): z.input<typeof postInput> {
-	const { body, publishedAt, updatedAt, ...fields } = post;
+	const {
+		body,
+		publishedAt,
+		updatedAt,
+		draft: _,
+		...fields
+	} = draftOf(post) ?? post;
 	const filled = Object.entries({
 		...fields,
 		publishedAt: publishedAt?.toISOString(),

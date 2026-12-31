@@ -1,0 +1,184 @@
+---
+title: "Seam API: Unmanaged User Identities"
+sidebarTitle: "Unmanaged User Identities"
+description: "Seam API reference for Unmanaged User Identities: 3 `seam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Seam API reference](/plugins/seam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`unmanagedUserIdentities.get`
+
+Get one of the user identities that were made outside Seam.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.unmanagedUserIdentities.get({ user_identity_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_identity_id` | `string \| number` | Yes | ID of the unmanaged user identity that you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `user_identity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user_identity full type">
+
+```text
+{
+  acs_user_ids?: (string | number)[] | null,
+  created_at?: string | number | null,
+  display_name?: string | number | null,
+  email_address?: string | number | null,
+  errors?: {
+    acs_system_id?: string | number | null,
+    acs_user_id?: string | number | null,
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  full_name?: string | number | null,
+  merged_user_identity_ids?: (string | number)[] | null,
+  merged_user_identity_keys?: (string | number)[] | null,
+  phone_number?: string | number | null,
+  user_identity_id?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`unmanagedUserIdentities.list`
+
+List user identities that were made outside Seam.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.unmanagedUserIdentities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | String for which to search. Filters returned unmanaged user identities to include all records that satisfy a partial match using full_name, phone_number, email_address, user_identity_id or acs_system_id. |
+| `limit` | `number` | No | Records per page. Default: 500. |
+| `created_before` | `string` | No | Timestamp by which to limit returned unmanaged user identities. Returns user identities created before this timestamp. |
+| `page_cursor` | `string` | No | pagination.next_page_cursor of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `user_identities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  has_next_page?: boolean | number | string | null,
+  next_page_cursor?: string | number | null,
+  next_page_url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_identities full type">
+
+```text
+{
+  acs_user_ids?: (string | number)[] | null,
+  created_at?: string | number | null,
+  display_name?: string | number | null,
+  email_address?: string | number | null,
+  errors?: {
+    acs_system_id?: string | number | null,
+    acs_user_id?: string | number | null,
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  full_name?: string | number | null,
+  merged_user_identity_ids?: (string | number)[] | null,
+  merged_user_identity_keys?: (string | number)[] | null,
+  phone_number?: string | number | null,
+  user_identity_id?: string | number | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`unmanagedUserIdentities.update`
+
+Let Seam manage one of the user identities that were made outside it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.unmanagedUserIdentities.update({ is_managed: true, user_identity_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_managed` | `boolean` | Yes | Must be set to true to convert the unmanaged user identity to managed. |
+| `user_identity_id` | `string \| number` | Yes | ID of the unmanaged user identity that you want to update. |
+| `user_identity_key` | `string` | No | Unique key for the user identity. If not provided, the existing key will be preserved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

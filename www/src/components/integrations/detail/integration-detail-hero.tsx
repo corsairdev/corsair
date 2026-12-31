@@ -1,6 +1,8 @@
-import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
+import { ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 
+import { IntegrationButtonLogo } from '@/components/integrations/detail/integration-button-logo';
+import { IntegrationCopyPrompt } from '@/components/integrations/detail/integration-copy-prompt';
 import { IntegrationLogo } from '@/components/integrations/integration-logo';
 import {
 	CrumbSeparator,
@@ -13,7 +15,13 @@ import { integrationNote } from '@/lib/integration-notes';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import { withMcp } from '@/lib/integration-seo';
 import { categoryLabel, categoryOf } from '@/lib/plugin-categories';
-import { hubMcpConnectUrl, hubWwwPluginLoginUrl } from '@/lib/site-links';
+import type { StartAgent } from '@/lib/site-links';
+import {
+	agentConnectPrompt,
+	hubAgentStartUrl,
+	hubMcpConnectUrl,
+	hubWwwPluginLoginUrl,
+} from '@/lib/site-links';
 import { vendorDocsLink, vendorLink } from '@/lib/vendor-links';
 
 /**
@@ -119,7 +127,17 @@ export function IntegrationDetailHero({
 	);
 }
 
-/** The one action on the page, and the line for people building on the SDK. */
+const AGENTS: { id: StartAgent; label: string }[] = [
+	{ id: 'claude', label: 'Open in Claude' },
+	{ id: 'chatgpt', label: 'Open in ChatGPT' },
+];
+
+/**
+ * The one action on the page, the agent shortcuts under it, and the line for
+ * people building on the SDK. A shortcut adds Corsair in the agent first; its
+ * sign-in makes the account and adds the app (12-29: people who signed up here
+ * left at each setup step between them and their agent).
+ */
 export function IntegrationHeroActions({
 	id,
 	displayName,
@@ -129,29 +147,46 @@ export function IntegrationHeroActions({
 	displayName: string;
 	connectMethod?: ConnectMethod | null;
 }) {
+	const cta = {
+		surface: 'integration_hero',
+		plugin: id,
+		connect_method: connectMethod ?? 'unknown',
+	} as const;
 	return (
 		<>
 			<div className="reading-actions">
 				<TrackedLink
-					cta={{
-						surface: 'integration_hero',
-						plugin: id,
-						connect_method: connectMethod ?? 'unknown',
-					}}
+					cta={cta}
 					href={hubMcpConnectUrl(id)}
 					target="_blank"
 					rel="noopener noreferrer"
 					className="reading-button"
 					data-variant="primary"
 				>
+					<IntegrationButtonLogo id={id} />
 					<span>
 						<span>Connect</span> <span translate="no">{displayName}</span>
 					</span>
-					<ArrowRight size={16} weight="bold" aria-hidden />
 				</TrackedLink>
-				<a href="#connect" className="reading-button" data-variant="outline">
-					Setup steps
-				</a>
+			</div>
+			<div className="reading-actions" style={{ marginTop: 12 }}>
+				{AGENTS.map((agent) => (
+					<TrackedLink
+						key={agent.id}
+						cta={{ ...cta, agent: agent.id }}
+						href={hubAgentStartUrl(agent.id, id)}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="reading-button"
+						data-variant="outline"
+					>
+						{agent.label}
+					</TrackedLink>
+				))}
+				<IntegrationCopyPrompt
+					prompt={agentConnectPrompt(displayName)}
+					cta={{ ...cta, agent: 'prompt' }}
+				/>
 			</div>
 			<p className="reading-note mt-4">
 				Building your own app on the Corsair SDK?{' '}

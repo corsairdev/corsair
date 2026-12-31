@@ -1,0 +1,586 @@
+---
+title: "Guesty API: Rooms"
+sidebarTitle: "Rooms"
+description: "Guesty API reference for Rooms: 8 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rooms.create`
+
+Add a room with its beds to a listing. Guests see it on the booking channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.rooms.create({
+	unitTypeId: '5d6e7a7ebf8e3800207735af',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string` | Yes | Unit type Id to add room to |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  _id?: number | string,
+  name?: string,
+  type?: BEDROOM | SHARED_SPACE | FULL_BATHROOM | HALF_BATHROOM,
+  airbnb_room_id?: number | string,
+  beds?: {
+    KING_BED?: number,
+    QUEEN_BED?: number,
+    DOUBLE_BED?: number,
+    SINGLE_BED?: number,
+    SOFA_BED?: number,
+    AIR_MATTRESS?: number,
+    BUNK_BED?: number
+  },
+  other?: {
+    FLOOR_MATTRESS?: number,
+    WATER_BED?: number,
+    TODDLER_BED?: number,
+    CRIB?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `bedroomsAllowed` | `boolean \| null` | No | — |
+| `bathrooms` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spaces full type">
+
+```text
+{
+  unitTypeId?: number | string | null,
+  accountId?: number | string | null,
+  name?: string | null,
+  roomIds?: {
+    airbnb?: string | null
+  } | null,
+  beds?: {
+    KING_BED?: number | string | null,
+    QUEEN_BED?: number | string | null,
+    DOUBLE_BED?: number | string | null,
+    SINGLE_BED?: number | string | null,
+    SOFA_BED?: number | string | null,
+    AIR_MATTRESS?: number | string | null,
+    BUNK_BED?: number | string | null
+  } | null,
+  other?: {
+    FLOOR_MATTRESS?: number | string | null,
+    WATER_BED?: number | string | null,
+    TODDLER_BED?: number | string | null,
+    CRIB?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bathrooms full type">
+
+```text
+{
+  SHARED?: number | string | null,
+  PRIVATE?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rooms.delete`
+
+Remove a room from its listing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.rooms.delete({ spaceId: '5d6e7a7ebf8e3800207735df' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | spaceId to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `bedroomsAllowed` | `boolean \| null` | No | — |
+| `bathrooms` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spaces full type">
+
+```text
+{
+  unitTypeId?: number | string | null,
+  accountId?: number | string | null,
+  name?: string | null,
+  roomIds?: {
+    airbnb?: string | null
+  } | null,
+  beds?: {
+    KING_BED?: number | string | null,
+    QUEEN_BED?: number | string | null,
+    DOUBLE_BED?: number | string | null,
+    SINGLE_BED?: number | string | null,
+    SOFA_BED?: number | string | null,
+    AIR_MATTRESS?: number | string | null,
+    BUNK_BED?: number | string | null
+  } | null,
+  other?: {
+    FLOOR_MATTRESS?: number | string | null,
+    WATER_BED?: number | string | null,
+    TODDLER_BED?: number | string | null,
+    CRIB?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bathrooms full type">
+
+```text
+{
+  SHARED?: number | string | null,
+  PRIVATE?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBedTypes
+
+`rooms.listBedTypes`
+
+List the bed types.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.rooms.listBedTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## listForComplex
+
+`rooms.listForComplex`
+
+List the rooms and beds of a complex.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.rooms.listForComplex({ complexId: '5d6e7a7ebf8e3800207735bf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `complexId` | `number \| string` | Yes | ID of the requested complexId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `complexId` | `number \| string \| null` | No | — |
+| `unitTypeSpaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="unitTypeSpaces full type">
+
+```text
+{
+  unitTypeId?: number | string | null,
+  spaces?: {
+    unitTypeId?: number | string | null,
+    accountId?: number | string | null,
+    name?: string | null,
+    roomIds?: {
+      airbnb?: string | null
+    } | null,
+    beds?: {
+      KING_BED?: number | string | null,
+      QUEEN_BED?: number | string | null,
+      DOUBLE_BED?: number | string | null,
+      SINGLE_BED?: number | string | null,
+      SOFA_BED?: number | string | null,
+      AIR_MATTRESS?: number | string | null,
+      BUNK_BED?: number | string | null
+    } | null,
+    other?: {
+      FLOOR_MATTRESS?: number | string | null,
+      WATER_BED?: number | string | null,
+      TODDLER_BED?: number | string | null,
+      CRIB?: number | string | null
+    } | null
+  }[] | null,
+  bedroomsAllowed?: boolean | null,
+  bathrooms?: {
+    SHARED?: number | string | null,
+    PRIVATE?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForListing
+
+`rooms.listForListing`
+
+List the rooms and beds of a listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.rooms.listForListing({ unitTypeId: '5d6e7a7ebf8e3800207735af' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string` | Yes | ID of the requested unit type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `bedroomsAllowed` | `boolean \| null` | No | — |
+| `bathrooms` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spaces full type">
+
+```text
+{
+  unitTypeId?: number | string | null,
+  accountId?: number | string | null,
+  name?: string | null,
+  roomIds?: {
+    airbnb?: string | null
+  } | null,
+  beds?: {
+    KING_BED?: number | string | null,
+    QUEEN_BED?: number | string | null,
+    DOUBLE_BED?: number | string | null,
+    SINGLE_BED?: number | string | null,
+    SOFA_BED?: number | string | null,
+    AIR_MATTRESS?: number | string | null,
+    BUNK_BED?: number | string | null
+  } | null,
+  other?: {
+    FLOOR_MATTRESS?: number | string | null,
+    WATER_BED?: number | string | null,
+    TODDLER_BED?: number | string | null,
+    CRIB?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bathrooms full type">
+
+```text
+{
+  SHARED?: number | string | null,
+  PRIVATE?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoomTypes
+
+`rooms.listRoomTypes`
+
+List the room types.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.rooms.listRoomTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## updateBeds
+
+`rooms.updateBeds`
+
+Set the beds of a room. Give the number of every type, 0 for none, because Guesty counts a missing one as 0. Guests see it on the booking channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.rooms.updateBeds({
+	spaceId: '6287a21df5dbf500360254d0',
+	body: {
+		beds: {
+			KING_BED: 1,
+			QUEEN_BED: 1,
+			DOUBLE_BED: 1,
+			SINGLE_BED: 1,
+			SOFA_BED: 1,
+			AIR_MATTRESS: 1,
+			BUNK_BED: 1,
+		},
+		other: {
+			FLOOR_MATTRESS: 1,
+			WATER_BED: 1,
+			TODDLER_BED: 1,
+			CRIB: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | spaceId to edit |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  beds: {
+    KING_BED: number,
+    QUEEN_BED: number,
+    DOUBLE_BED: number,
+    SINGLE_BED: number,
+    SOFA_BED: number,
+    AIR_MATTRESS: number,
+    BUNK_BED: number
+  },
+  other: {
+    FLOOR_MATTRESS: number,
+    WATER_BED: number,
+    TODDLER_BED: number,
+    CRIB: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `bedroomsAllowed` | `boolean \| null` | No | — |
+| `bathrooms` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spaces full type">
+
+```text
+{
+  unitTypeId?: number | string | null,
+  accountId?: number | string | null,
+  name?: string | null,
+  roomIds?: {
+    airbnb?: string | null
+  } | null,
+  beds?: {
+    KING_BED?: number | string | null,
+    QUEEN_BED?: number | string | null,
+    DOUBLE_BED?: number | string | null,
+    SINGLE_BED?: number | string | null,
+    SOFA_BED?: number | string | null,
+    AIR_MATTRESS?: number | string | null,
+    BUNK_BED?: number | string | null
+  } | null,
+  other?: {
+    FLOOR_MATTRESS?: number | string | null,
+    WATER_BED?: number | string | null,
+    TODDLER_BED?: number | string | null,
+    CRIB?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bathrooms full type">
+
+```text
+{
+  SHARED?: number | string | null,
+  PRIVATE?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDetails
+
+`rooms.updateDetails`
+
+Change the name or type of a room. Guests see it on the booking channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.rooms.updateDetails({
+	spaceId: '5d6e7a7ebf8e3800207735de',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `number \| string` | Yes | spaceId to edit |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type?: BEDROOM | SHARED_SPACE | FULL_BATHROOM | HALF_BATHROOM,
+  airbnb_room_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `spaces` | `object[] \| null` | No | — |
+| `bedroomsAllowed` | `boolean \| null` | No | — |
+| `bathrooms` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spaces full type">
+
+```text
+{
+  unitTypeId?: number | string | null,
+  accountId?: number | string | null,
+  name?: string | null,
+  roomIds?: {
+    airbnb?: string | null
+  } | null,
+  beds?: {
+    KING_BED?: number | string | null,
+    QUEEN_BED?: number | string | null,
+    DOUBLE_BED?: number | string | null,
+    SINGLE_BED?: number | string | null,
+    SOFA_BED?: number | string | null,
+    AIR_MATTRESS?: number | string | null,
+    BUNK_BED?: number | string | null
+  } | null,
+  other?: {
+    FLOOR_MATTRESS?: number | string | null,
+    WATER_BED?: number | string | null,
+    TODDLER_BED?: number | string | null,
+    CRIB?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bathrooms full type">
+
+```text
+{
+  SHARED?: number | string | null,
+  PRIVATE?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,600 @@
+---
+title: "SupaBird API reference"
+sidebarTitle: "API"
+description: "API reference for the SupaBird plugin in Corsair: every `supabird.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Check the connection: the SupaBird account behind the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.supabird.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `x_username` | `string \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `social_sets_count` | `number` | Yes | — |
+
+
+
+---
+
+## Drafts
+
+### create
+
+`drafts.create`
+
+Save a draft. Nothing is published or scheduled.
+
+**Risk:** `write`
+
+```ts
+await corsair.supabird.api.drafts.create({
+	text: 'Shipping something new this week.',
+	networks: ['x', 'linkedin'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Post text. Give either text or thread. |
+| `thread` | `string[]` | No | Thread parts in order. Give either text or thread. |
+| `platform_texts` | `object` | No | Text to use on one network instead of the shared text. |
+| `media_urls` | `string[]` | No | Public image addresses to attach, in order. |
+| `social_set` | `string` | No | Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several. |
+| `threads_topic_tag` | `string` | No | — |
+| `networks` | `(x \| linkedin \| threads \| bluesky \| instagram \| tiktok \| facebook \| all)[]` | No | Where to post. When left out: X only. "all" means the networks of the social set that are on for new posts. |
+
+<AccordionGroup>
+<Accordion title="platform_texts full type">
+
+```text
+{
+  x?: string,
+  linkedin?: string,
+  threads?: string,
+  bluesky?: string,
+  instagram?: string,
+  tiktok?: string,
+  facebook?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `content` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `schedulable` | `boolean \| null` | No | — |
+| `social_set` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="social_set full type">
+
+```text
+{
+  id: string,
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`drafts.list`
+
+List drafts that are not scheduled.
+
+**Risk:** `read`
+
+```ts
+await corsair.supabird.api.drafts.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set` | `string` | No | Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several. |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  content?: string | null,
+  status?: string | null,
+  schedulable?: boolean | null,
+  social_set?: {
+    id: string,
+    name: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### schedule
+
+`drafts.schedule`
+
+Schedule an existing draft to be published publicly, on the networks saved with it unless networks is given. A long call returns a job_id for jobs.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.supabird.api.drafts.schedule({ id: '6b32624a88cf3a0002e7e898', next_slot: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `scheduled_at` | `string` | No | Future time to publish, with a time zone, at most a year ahead. Give either scheduled_at or next_slot. |
+| `next_slot` | `true` | No | Publish at the next free posting slot within 8 days. |
+| `networks` | `(x \| linkedin \| threads \| bluesky \| instagram \| tiktok \| facebook \| all)[]` | No | Where to post. When left out: every network saved with the draft (X only if none were saved). "all" means the networks of the social set that are on for new posts. |
+| `platform_texts` | `object` | No | Text to use on one network instead of the shared text. |
+| `threads_topic_tag` | `string` | No | — |
+| `tiktok` | `object` | No | Required for TikTok. Ask the user for these, including their agreement to TikTok's Music Usage Confirmation; never choose them. |
+
+<AccordionGroup>
+<Accordion title="platform_texts full type">
+
+```text
+{
+  x?: string,
+  linkedin?: string,
+  threads?: string,
+  bluesky?: string,
+  instagram?: string,
+  tiktok?: string,
+  facebook?: string
+}
+```
+</Accordion>
+
+<Accordion title="tiktok full type">
+
+```text
+{
+  privacy: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY,
+  music_consent: true,
+  commercial?: none | your_brand | branded_content,
+  ai_generated?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  text?: string | null,
+  status?: string | null,
+  scheduled_at?: string | null,
+  posted_at?: string | null,
+  social_set?: {
+    id: string,
+    name: string
+  } | null
+} | {
+  job_id: string,
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Check a job that a scheduling call returned. Jobs are kept for one hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.supabird.api.jobs.get({ job_id: 'job_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `running \| completed \| failed` | Yes | — |
+| `http_status` | `number \| null` | No | — |
+| `result` | `any` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## Posts
+
+### get
+
+`posts.get`
+
+Get one post with its status and its public URL on every network.
+
+**Risk:** `read`
+
+```ts
+await corsair.supabird.api.posts.get({ id: '6b32624a88cf3a0002e7e898' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `text` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `posted_at` | `string \| null` | No | — |
+| `social_set` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="social_set full type">
+
+```text
+{
+  id: string,
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPublished
+
+`posts.listPublished`
+
+List published posts with their public URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.supabird.api.posts.listPublished({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set` | `string` | No | Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several. |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  text?: string | null,
+  status?: string | null,
+  scheduled_at?: string | null,
+  posted_at?: string | null,
+  social_set?: {
+    id: string,
+    name: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listScheduled
+
+`posts.listScheduled`
+
+List posts waiting to be published.
+
+**Risk:** `read`
+
+```ts
+await corsair.supabird.api.posts.listScheduled({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_set` | `string` | No | Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several. |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  text?: string | null,
+  status?: string | null,
+  scheduled_at?: string | null,
+  posted_at?: string | null,
+  social_set?: {
+    id: string,
+    name: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### schedule
+
+`posts.schedule`
+
+Schedule a new post to be published publicly at a time or the next free slot. Use drafts.create unless the user asked to schedule. A long call returns a job_id for jobs.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.supabird.api.posts.schedule({ text: 'Shipping something new this week.', scheduled_at: '2027-05-15T14:30:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Post text. Give either text or thread. |
+| `thread` | `string[]` | No | Thread parts in order. Give either text or thread. |
+| `platform_texts` | `object` | No | Text to use on one network instead of the shared text. |
+| `media_urls` | `string[]` | No | Public image addresses to attach, in order. |
+| `social_set` | `string` | No | Social set name, ID or one of its handles, from socialSets.list. Needed to write when the account has several. |
+| `threads_topic_tag` | `string` | No | — |
+| `scheduled_at` | `string` | No | Future time to publish, with a time zone, at most a year ahead. Give either scheduled_at or next_slot. |
+| `next_slot` | `true` | No | Publish at the next free posting slot within 8 days. |
+| `networks` | `(x \| linkedin \| threads \| bluesky \| instagram \| tiktok \| facebook \| all)[]` | No | Where to post. When left out: X only, or for a social set its networks that are on for new posts. "all" means the networks of the social set that are on for new posts. |
+| `tiktok` | `object` | No | Required for TikTok. Ask the user for these, including their agreement to TikTok's Music Usage Confirmation; never choose them. |
+
+<AccordionGroup>
+<Accordion title="platform_texts full type">
+
+```text
+{
+  x?: string,
+  linkedin?: string,
+  threads?: string,
+  bluesky?: string,
+  instagram?: string,
+  tiktok?: string,
+  facebook?: string
+}
+```
+</Accordion>
+
+<Accordion title="tiktok full type">
+
+```text
+{
+  privacy: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY,
+  music_consent: true,
+  commercial?: none | your_brand | branded_content,
+  ai_generated?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  text?: string | null,
+  status?: string | null,
+  scheduled_at?: string | null,
+  posted_at?: string | null,
+  social_set?: {
+    id: string,
+    name: string
+  } | null
+} | {
+  job_id: string,
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unschedule
+
+`posts.unschedule`
+
+Cancel a scheduled post. A post that has not gone out moves back to drafts; a scheduled repost is cancelled.
+
+**Risk:** `write`
+
+```ts
+await corsair.supabird.api.posts.unschedule({ id: '6b32624a88cf3a0002e7e898' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `previous_scheduled_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## Social Sets
+
+### list
+
+`socialSets.list`
+
+List social sets and the social accounts connected to each.
+
+**Risk:** `read`
+
+```ts
+await corsair.supabird.api.socialSets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  is_default?: boolean | null,
+  can_post?: boolean | null,
+  socials?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

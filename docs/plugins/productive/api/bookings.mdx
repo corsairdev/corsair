@@ -1,0 +1,494 @@
+---
+title: "Productive API: Bookings"
+sidebarTitle: "Bookings"
+description: "Productive API reference for Bookings: 5 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bookings.create`
+
+Plan a person on a service, or plan time off with an event. time and total_time are in minutes. Time off can need approval.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.bookings.create({
+	body: {
+		ended_on: '2026-03-20',
+		started_on: '2026-03-15',
+		time: 240,
+		person_id: '12',
+		service_id: '20',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  autotracking?: boolean,
+  booking_method_id?: 1 | 2 | 3 | 1 | 2 | 3,
+  custom_fields?: Record<string, JsonValue>,
+  draft?: boolean,
+  ended_on: string,
+  event_id?: string | number | null,
+  note?: string | null,
+  percentage?: number | null,
+  started_on: string,
+  time?: number | null,
+  total_time?: number | null,
+  attachment_ids?: (string | number)[],
+  origin_id?: string | number | null,
+  person_id: string | number,
+  resource_request_id?: string | number | null,
+  service_id?: string | number | null,
+  task_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    autotracking?: boolean | null | null,
+    booking_method_id?: string | number | null | null,
+    canceled?: boolean | null,
+    canceled_at?: string | null | null,
+    created_at?: string | null,
+    custom_fields?: JsonValue | null,
+    draft?: boolean | null | null,
+    ended_on?: string | null | null,
+    external_id?: string | number | null | null,
+    hours?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    people_custom_fields?: Record<string, JsonValue> | null | null,
+    percentage?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    stage_type?: number | string | null | null,
+    started_on?: string | null | null,
+    time?: number | string | null | null,
+    total_time?: number | string | null,
+    total_working_days?: number | string | null | null,
+    updated_at?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bookings.get`
+
+Get a booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.bookings.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string[]` | No | Linked records to return in full: approval_statuses, approver, attachments, canceler, creator, custom_field_attachments, custom_field_people, event, organization, origin, person, rejecter, resource_request, scenario_item, service, task, updater. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    autotracking?: boolean | null | null,
+    booking_method_id?: string | number | null | null,
+    canceled?: boolean | null,
+    canceled_at?: string | null | null,
+    created_at?: string | null,
+    custom_fields?: JsonValue | null,
+    draft?: boolean | null | null,
+    ended_on?: string | null | null,
+    external_id?: string | number | null | null,
+    hours?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    people_custom_fields?: Record<string, JsonValue> | null | null,
+    percentage?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    stage_type?: number | string | null | null,
+    started_on?: string | null | null,
+    time?: number | string | null | null,
+    total_time?: number | string | null,
+    total_working_days?: number | string | null | null,
+    updated_at?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bookings.list`
+
+List planned work and time off by person, project or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.bookings.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: parent_company_id, absence_type, date, service_id, service_type_id, time, tags, after, approval_status, approved_at, approver_id, autotracking, before, billing_type_id, booking_type, budget_id, canceled, canceled_at, company_id, created_at, custom_fields, draft, ended_on, event_id, id, last_activity_at, note, origin_id, people_custom_fields, person_id, person_subsidiary_id, person_type, project_id, project_type, rejected_at, resource_request_id, stage_type, started_on, status, task_id, updated_at, with_draft. |
+| `sort` | `string` | No | Put - in front for newest or highest first. Fields: draft, last_activity_at, started_on. |
+| `include` | `string[]` | No | Linked records to return in full: approval_statuses, approver, attachments, canceler, creator, custom_field_attachments, custom_field_people, event, organization, origin, person, rejecter, resource_request, scenario_item, service, task, updater. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    autotracking?: boolean | null | null,
+    booking_method_id?: string | number | null | null,
+    canceled?: boolean | null,
+    canceled_at?: string | null | null,
+    created_at?: string | null,
+    custom_fields?: JsonValue | null,
+    draft?: boolean | null | null,
+    ended_on?: string | null | null,
+    external_id?: string | number | null | null,
+    hours?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    people_custom_fields?: Record<string, JsonValue> | null | null,
+    percentage?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    stage_type?: number | string | null | null,
+    started_on?: string | null | null,
+    time?: number | string | null | null,
+    total_time?: number | string | null,
+    total_working_days?: number | string | null | null,
+    updated_at?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`bookings.remove`
+
+Delete a booking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.bookings.remove({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`bookings.update`
+
+Change a booking.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.bookings.update({
+	id: '120',
+	body: { autotracking: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  autotracking?: boolean,
+  booking_method_id?: 1 | 2 | 3 | 1 | 2 | 3,
+  custom_fields?: Record<string, JsonValue>,
+  draft?: boolean,
+  ended_on?: string,
+  event_id?: string | number | null,
+  note?: string | null,
+  percentage?: number | null,
+  started_on?: string,
+  time?: number | null,
+  total_time?: number | null,
+  attachment_ids?: (string | number)[],
+  origin_id?: string | number | null,
+  person_id?: string | number,
+  resource_request_id?: string | number | null,
+  service_id?: string | number | null,
+  task_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    approved?: boolean | null,
+    approved_at?: string | null | null,
+    autotracking?: boolean | null | null,
+    booking_method_id?: string | number | null | null,
+    canceled?: boolean | null,
+    canceled_at?: string | null | null,
+    created_at?: string | null,
+    custom_fields?: JsonValue | null,
+    draft?: boolean | null | null,
+    ended_on?: string | null | null,
+    external_id?: string | number | null | null,
+    hours?: number | string | null | null,
+    last_activity_at?: string | null | null,
+    note?: string | null | null,
+    people_custom_fields?: Record<string, JsonValue> | null | null,
+    percentage?: number | string | null | null,
+    rejected?: boolean | null,
+    rejected_at?: string | null | null,
+    rejected_reason?: string | null | null,
+    stage_type?: number | string | null | null,
+    started_on?: string | null | null,
+    time?: number | string | null | null,
+    total_time?: number | string | null,
+    total_working_days?: number | string | null | null,
+    updated_at?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

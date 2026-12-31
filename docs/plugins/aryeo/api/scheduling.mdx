@@ -1,0 +1,776 @@
+---
+title: "Aryeo API: Scheduling"
+sidebarTitle: "Scheduling"
+description: "Aryeo API reference for Scheduling: 7 `aryeo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aryeo API reference](/plugins/aryeo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBlock
+
+`scheduling.createBlock`
+
+Block time in the calendar of team members, so that nobody books them.
+
+**Risk:** `write`
+
+```ts
+await corsair.aryeo.api.scheduling.createBlock({
+	body: {
+		start_at: '2027-06-30T20:30:00Z',
+		end_at: '2027-06-30T21:30:00Z',
+		title: 'Other appointment',
+		company_team_member_ids: ['00000000-0000-4000-8000-000000000000'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_team_member_ids: string[],
+  start_at: string,
+  end_at: string,
+  title: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  is_all_day?: boolean | null,
+  duration?: number | string | null,
+  is_busy?: boolean | null,
+  requires_confirmation?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBlock
+
+`scheduling.deleteBlock`
+
+Delete a blocked time. Customers can book it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.scheduling.deleteBlock({ block_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `number \| string` | Yes | The ID of a block. UUID Version 4. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getAssignment
+
+`scheduling.getAssignment`
+
+Ask Aryeo which team member fits an appointment best, by distance, priority or turn.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.scheduling.getAssignment({ order_id: '00000000-0000-4000-8000-000000000000', strategy_type: 'DISTANCE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | The ID of an order. UUID Version 4. |
+| `company_team_member_ids` | `(number \| string)[]` | No | The IDs of company team members. UUID Version 4. |
+| `strategy_type` | `DISTANCE \| HOURS_PRIORITY \| ROUND_ROBIN \| RECOMMENDED \| PRIORITY_LIST` | No | The strategy type to use for the scheduling assignment. |
+| `appointment_date` | `string` | No | The date of the appointment. |
+| `appointment_duration` | `number` | No | The duration of the appointment in minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `strategy_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  display_name?: string | null,
+  customer_display_name?: string | null,
+  calendar_color?: string | null,
+  permissions?: {
+    object?: string | null,
+    name?: string | null
+  }[] | null,
+  restrictions?: Record<string, JsonValue>[] | null,
+  is_service_provider?: boolean | null,
+  external_id?: number | string | null,
+  company_user?: {
+    id?: number | string | null
+  } | null,
+  has_owner_role?: boolean | null,
+  is_owner?: boolean | null,
+  invitation_accepted_at?: string | null,
+  role?: string | null,
+  status?: string | null,
+  is_active?: boolean | null,
+  is_invited?: boolean | null,
+  is_revoked?: boolean | null,
+  scheduling_priority?: number | string | null,
+  created_at?: string | null,
+  require_appointment_confirmation?: boolean | null,
+  fees?: {
+    id?: number | string | null
+  }[] | null,
+  travel_fee_amount?: number | string | null,
+  travel_fee_is_estimated?: boolean | null,
+  restricted_customers?: {
+    id?: number | string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBlock
+
+`scheduling.getBlock`
+
+Read one blocked time.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.scheduling.getBlock({ block_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `number \| string` | Yes | The ID of a block. UUID Version 4. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  is_all_day?: boolean | null,
+  duration?: number | string | null,
+  is_busy?: boolean | null,
+  users?: (
+    {
+      object?: string | null,
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      full_name?: string | null,
+      internal_notes?: string | null,
+      status?: string | null,
+      phone?: string | null,
+      avatar_url?: string | null,
+      relationship?: string | null,
+      sso_users?: {
+        sso_id?: number | string | null,
+        sso_provider?: {
+          name?: string | null,
+          provider?: string | null
+        } | null
+      }[] | null,
+      is_super?: boolean | null,
+      verification_status?: string | null,
+      password_expiration_days?: number | string | null,
+      timezone?: string | null,
+      created_at?: string | null
+    } | null
+  )[] | null,
+  company_team_members?: (
+    {
+      object?: string | null,
+      id?: number | string | null,
+      display_name?: string | null,
+      customer_display_name?: string | null,
+      calendar_color?: string | null,
+      permissions?: {
+        object?: string | null,
+        name?: string | null
+      }[] | null,
+      restrictions?: Record<string, JsonValue>[] | null,
+      is_service_provider?: boolean | null,
+      external_id?: number | string | null,
+      company_user?: {
+        id?: number | string | null
+      } | null,
+      has_owner_role?: boolean | null,
+      is_owner?: boolean | null,
+      invitation_accepted_at?: string | null,
+      role?: string | null,
+      status?: string | null,
+      is_active?: boolean | null,
+      is_invited?: boolean | null,
+      is_revoked?: boolean | null,
+      scheduling_priority?: number | string | null,
+      created_at?: string | null,
+      require_appointment_confirmation?: boolean | null,
+      fees?: {
+        id?: number | string | null
+      }[] | null,
+      travel_fee_amount?: number | string | null,
+      travel_fee_is_estimated?: boolean | null,
+      restricted_customers?: {
+        id?: number | string | null
+      }[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDates
+
+`scheduling.listDates`
+
+List the days with free time, for an order or an existing appointment. Say which time zone the customer is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.scheduling.listDates({
+	order_id: '00000000-0000-4000-8000-000000000000',
+	timeframe: 'MONTH',
+	duration: 60,
+	interval: 15,
+	timezone: 'America/New_York',
+	page: 1,
+	per_page: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | No | UUID of the order to calculate availability for. When filter[appointment_id] is provided, the order can be derived from that appointment. |
+| `order_item_ids` | `(number \| string)[]` | No | Selected order item UUIDs for the proposed appointment. Used with order_id to include product processing time in maximum weekly hours when enabled. Items outside that company's order are ignored. Existing appointments use their attached items instead. |
+| `user_ids` | `(number \| string)[]` | No | The IDs of users whose availability will be listed. UUID Version 4. |
+| `appointment_id` | `number \| string` | No | Appointment ID used to list availability for an existing order |
+| `start_at` | `string` | No | Returns availability after start_at |
+| `end_at` | `string` | No | Returns availability before end_at |
+| `timeframe` | `DAY \| WEEK \| MONTH \| YEAR` | No | Returns availability for a specific timeframe. Used instead of start_at & end_at |
+| `duration` | `number` | No | Duration of the event to schedule. Required if appointment_id isn't specified |
+| `interval` | `number` | No | Interval of bookable timeslots starting at x minutes on the hour . Required if appointment_id isn't specified |
+| `timezone` | `string` | Yes | The timezone of the client. Available dates results will be localized to this timezone |
+| `page` | `number` | No | Which page, from 1. |
+| `per_page` | `number` | No | How many on a page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  is_available?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  group_id?: number | string | null,
+  company_id?: number | string | null,
+  company_team_member_ids?: (number | string)[] | null,
+  user_ids?: (number | string)[] | null,
+  appointment_id?: number | string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  timezone?: string | null,
+  is_twilight?: boolean | null,
+  interval?: number | string | null,
+  duration?: number | string | null,
+  current_page?: number | string | null,
+  timeframe?: string | null,
+  timeframe_period?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    startDateIncluded?: boolean | null,
+    endDateIncluded?: boolean | null
+  } | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    page?: number | string | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItemGroupings
+
+`scheduling.listItemGroupings`
+
+List how order items can be put together into appointments.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.scheduling.listItemGroupings({
+	item_ids: ['00000000-0000-4000-8000-000000000000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_ids` | `(number \| string)[]` | Yes | The IDs of the items to group. |
+| `appointment_id` | `number \| string` | No | The ID of the appointment to group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  users?: (
+    {
+      object?: string | null,
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      full_name?: string | null,
+      internal_notes?: string | null,
+      status?: string | null,
+      phone?: string | null,
+      avatar_url?: string | null,
+      relationship?: string | null,
+      sso_users?: {
+        sso_id?: number | string | null,
+        sso_provider?: {
+          name?: string | null,
+          provider?: string | null
+        } | null
+      }[] | null,
+      is_super?: boolean | null,
+      verification_status?: string | null,
+      password_expiration_days?: number | string | null,
+      timezone?: string | null,
+      created_at?: string | null
+    } | null
+  )[] | null,
+  company_team_members?: (
+    {
+      object?: string | null,
+      id?: number | string | null,
+      display_name?: string | null,
+      customer_display_name?: string | null,
+      calendar_color?: string | null,
+      permissions?: {
+        object?: string | null,
+        name?: string | null
+      }[] | null,
+      restrictions?: Record<string, JsonValue>[] | null,
+      is_service_provider?: boolean | null,
+      external_id?: number | string | null,
+      company_user?: {
+        id?: number | string | null
+      } | null,
+      has_owner_role?: boolean | null,
+      is_owner?: boolean | null,
+      invitation_accepted_at?: string | null,
+      role?: string | null,
+      status?: string | null,
+      is_active?: boolean | null,
+      is_invited?: boolean | null,
+      is_revoked?: boolean | null,
+      scheduling_priority?: number | string | null,
+      created_at?: string | null,
+      require_appointment_confirmation?: boolean | null,
+      fees?: {
+        id?: number | string | null
+      }[] | null,
+      travel_fee_amount?: number | string | null,
+      travel_fee_is_estimated?: boolean | null,
+      restricted_customers?: {
+        id?: number | string | null
+      }[] | null
+    } | null
+  )[] | null,
+  products?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    description?: string | null,
+    active?: boolean | null,
+    type?: string | null,
+    is_twilight?: boolean | null,
+    image_url?: string | null,
+    is_serviceable?: boolean | null,
+    requires_separate_booking?: boolean | null,
+    always_display_addons?: boolean | null,
+    variant_filter_type?: string | null,
+    avalara_tax_code?: string | null,
+    limit_quantity_amount?: number | string | null,
+    limit_quantity?: boolean | null,
+    is_filterable?: boolean | null,
+    is_esoft_adjustment?: boolean | null,
+    variants?: {
+      id?: number | string | null
+    }[] | null,
+    categories?: {
+      id?: number | string | null
+    }[] | null,
+    tags?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  duration?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  per_page?: number | string | null,
+  current_page?: number | string | null,
+  last_page?: number | string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  path?: string | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    page?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeslots
+
+`scheduling.listTimeslots`
+
+List the free times of one day, for an order or an existing appointment. The times in the reply are in UTC. Say which time zone the customer is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.scheduling.listTimeslots({
+	order_id: '00000000-0000-4000-8000-000000000000',
+	duration: 60,
+	interval: 15,
+	page: 1,
+	per_page: 25,
+	date: '2027-01-04',
+	timezone: 'America/New_York',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | No | UUID of the order to calculate availability for. When filter[appointment_id] is provided, the order can be derived from that appointment. |
+| `order_item_ids` | `(number \| string)[]` | No | Selected order item UUIDs for the proposed appointment. Used with order_id to include product processing time in maximum weekly hours when enabled. Items outside that company's order are ignored. Existing appointments use their attached items instead. |
+| `user_ids` | `(number \| string)[]` | No | The IDs of users whose appointments will be listed. UUID Version 4. |
+| `appointment_id` | `number \| string` | No | Appointment ID used to list availability for an existing order |
+| `duration` | `number` | No | Duration of the event to schedule. Required if appointment_id isn't specified |
+| `interval` | `number` | No | Interval of bookable timeslots starting at x minutes on the hour . Required if appointment_id isn't specified |
+| `page` | `number` | No | Which page, from 1. |
+| `per_page` | `number` | No | How many on a page. |
+| `date` | `string` | Yes | The date to list available timeslots |
+| `timezone` | `string` | Yes | The timezone is used to determine the start and end time of the specified date to list a full day of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  start_at?: string | null,
+  end_at?: string | null,
+  users?: (
+    {
+      object?: string | null,
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      full_name?: string | null,
+      internal_notes?: string | null,
+      status?: string | null,
+      phone?: string | null,
+      avatar_url?: string | null,
+      relationship?: string | null,
+      sso_users?: {
+        sso_id?: number | string | null,
+        sso_provider?: {
+          name?: string | null,
+          provider?: string | null
+        } | null
+      }[] | null,
+      is_super?: boolean | null,
+      verification_status?: string | null,
+      password_expiration_days?: number | string | null,
+      timezone?: string | null,
+      created_at?: string | null
+    } | null
+  )[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  group_id?: number | string | null,
+  company_id?: number | string | null,
+  company_team_member_ids?: (number | string)[] | null,
+  user_ids?: (number | string)[] | null,
+  appointment_id?: number | string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  timezone?: string | null,
+  is_twilight?: boolean | null,
+  interval?: number | string | null,
+  duration?: number | string | null,
+  current_page?: number | string | null,
+  timeframe?: string | null,
+  timeframe_period?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    startDateIncluded?: boolean | null,
+    endDateIncluded?: boolean | null
+  } | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    page?: number | string | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
