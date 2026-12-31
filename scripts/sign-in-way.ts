@@ -38,17 +38,13 @@ export function listBothWays<T extends { shortPath: string }>(
 	signIn: T[] | undefined,
 	connect: PluginConnect | undefined,
 ): { api: T[]; connect: PluginConnect | undefined } {
-	const known = new Set(key.map((e) => e.shortPath));
-	const added = (signIn ?? []).filter((e) => !known.has(e.shortPath));
-	if (added.length === 0) return { api: key, connect };
-	// The key's operations never start with `mcp` (pickWay), unless it shares some.
-	const shares = key.some((e) => e.shortPath.startsWith('mcp.'));
-	const runs = shares ? added.map((e) => e.shortPath) : ['mcp.*'];
+	if (!signIn?.length) return { api: key, connect };
 	return {
-		api: [...key, ...added],
+		api: [...key, ...signIn],
 		connect: {
 			...connect,
-			sign_in_runs: [...(connect?.sign_in_runs ?? []), ...runs],
+			// The key's operations never start with `mcp` (pickWay).
+			sign_in_runs: [...(connect?.sign_in_runs ?? []), 'mcp.*'],
 		},
 	};
 }

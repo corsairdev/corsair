@@ -145,26 +145,6 @@ export type WayOf<Options, Key, SignIn> = Options extends {
 	? SignIn
 	: Key;
 
-/** A set with only the named `mcp` tools. */
-function only(set: OperationSet, names: readonly string[]): OperationSet {
-	const paths = new Set(names.map((name) => `mcp.${name}`));
-	const tools = set.endpoints.mcp as Record<string, unknown>;
-	const pick = <V>(record: Readonly<Record<string, V>>) =>
-		Object.fromEntries(Object.entries(record).filter(([k]) => paths.has(k)));
-	for (const name of names) {
-		if (!Object.hasOwn(tools, name)) {
-			throw new Error(`No MCP tool named ${name}`);
-		}
-	}
-	return {
-		endpoints: {
-			mcp: Object.fromEntries(names.map((name) => [name, tools[name]])),
-		},
-		endpointMeta: pick(set.endpointMeta),
-		endpointSchemas: pick(set.endpointSchemas),
-	};
-}
-
 /** The dot-notation path of every operation in a tree of endpoints. */
 function pathsOf(tree: Record<string, unknown>, prefix = ''): string[] {
 	return Object.entries(tree).flatMap(([name, node]) => {
@@ -179,9 +159,6 @@ function pathsOf(tree: Record<string, unknown>, prefix = ''): string[] {
  * The operations a connection can run, and the ones only the other way has. A
  * sign-in is `managed`; any other auth type gets the key's operations, as before
  * the plugin had two ways.
- *
- * `withKey` names tools an API key can run too, for a server that also takes the
- * key. Leave out a tool the REST operations already cover.
  */
 export function pickWay(
 	authType: AuthTypes | undefined,
@@ -189,26 +166,16 @@ export function pickWay(
 		appName: string;
 		key: OperationSet;
 		signIn: OperationSet;
-		withKey?: readonly string[];
 	},
 ): OperationSet & { lockedEndpoints: LockedEndpoints } {
 	// `mcp` is the sign-in's group: a name both sets have would mean two things.
 	if (Object.hasOwn(ways.key.endpoints, 'mcp')) {
 		throw new Error(`${ways.appName}: 'mcp' is reserved for MCP tools`);
 	}
-	const extra = ways.withKey?.length ? only(ways.signIn, ways.withKey) : null;
-	const key: OperationSet = extra
-		? {
-				endpoints: { ...ways.key.endpoints, ...extra.endpoints },
-				endpointMeta: { ...ways.key.endpointMeta, ...extra.endpointMeta },
-				endpointSchemas: {
-					...ways.key.endpointSchemas,
-					...extra.endpointSchemas,
-				},
-			}
-		: ways.key;
 	const signedIn = authType === 'managed';
-	const [here, other] = signedIn ? [ways.signIn, key] : [key, ways.signIn];
+	const [here, other] = signedIn
+		? [ways.signIn, ways.key]
+		: [ways.key, ways.signIn];
 	// From the endpoints, since a plugin may leave some out of its metadata.
 	const available = new Set(pathsOf(here.endpoints));
 	return {
