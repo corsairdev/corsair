@@ -1,0 +1,409 @@
+---
+title: "Hasura API: Rows"
+sidebarTitle: "Rows"
+description: "Hasura API reference for Rows: 6 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`rows.count`
+
+Counts the rows of an offered table of a Postgres database.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.rows.count({
+	table: { schema: 'shop', name: 'article' },
+	where: {
+		status: { _eq: 'draft' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"status":&#123;"_eq":"draft"&#125;&#125;. Tests: _eq, _neq, _gt, _gte, _lt, _lte, _in, _nin, _is_null, _like, _ilike, _regex, _contains and more. _and and _or take lists, _not takes conditions. A linked table is reached by its relationship, such as &#123;"author":&#123;"name":&#123;"_eq":"Kim"&#125;&#125;&#125; |
+| `distinct` | `string[]` | No | Count different values of these columns |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`rows.delete`
+
+Deletes every row that matches, all or none, for good. When more than max match, nothing happens. The table needs a primary key. Rows of other tables that need them are deleted too where the database is set up so. Triggers of the database and event triggers of Hasura run on it, and can call other services.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.rows.delete({
+	table: { schema: 'shop', name: 'article' },
+	where: {
+		id: { _eq: 900001 },
+	},
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `where` | `Record<string, JsonValue>` | Yes | Conditions, such as &#123;"status":&#123;"_eq":"draft"&#125;&#125;. Tests: _eq, _neq, _gt, _gte, _lt, _lte, _in, _nin, _is_null, _like, _ilike, _regex, _contains and more. _and and _or take lists, _not takes conditions. A linked table is reached by its relationship, such as &#123;"author":&#123;"name":&#123;"_eq":"Kim"&#125;&#125;&#125; |
+| `max` | `number` | Yes | The most rows this may touch, up to 1000. When more match, nothing happens |
+| `returning` | `string[]` | No | Columns to give back. Left out, only the number of rows |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affected` | `number` | Yes | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insert
+
+`rows.insert`
+
+Adds up to 1000 rows to an offered table of a Postgres database, all or none. A row that breaks a unique value is refused. Triggers of the database and event triggers of Hasura run on it, and can call other services.
+
+**Risk:** `write`
+
+```ts
+await corsair.hasura.api.rows.insert({
+	table: { schema: 'shop', name: 'article' },
+	rows: [{ title: 'Opening hours', status: 'draft' }],
+	returning: ['id', 'title'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `rows` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>>[]` | Yes | Values by column, such as &#123;"title":"Opening hours"&#125;. A whole number over 15 digits goes in as text |
+| `returning` | `string[]` | No | Columns to give back. Left out, every column |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affected` | `number` | Yes | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rows.list`
+
+Lists rows of an offered table of a Postgres database, with linked rows where asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.rows.list({
+	table: { schema: 'shop', name: 'article' },
+	columns: ['id', 'title', {
+		name: 'author',
+		columns: ['name'],
+	}],
+	where: {
+		status: { _eq: 'draft' },
+	},
+	orderBy: [{ column: 'id', type: 'desc' }],
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `columns` | `object[]` | No | Columns, and linked rows as &#123;"name":"author","columns":["name"]&#125;. Left out, every column |
+| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"status":&#123;"_eq":"draft"&#125;&#125;. Tests: _eq, _neq, _gt, _gte, _lt, _lte, _in, _nin, _is_null, _like, _ilike, _regex, _contains and more. _and and _or take lists, _not takes conditions. A linked table is reached by its relationship, such as &#123;"author":&#123;"name":&#123;"_eq":"Kim"&#125;&#125;&#125; |
+| `orderBy` | `object[]` | No | Order, such as [&#123;"column":"created_at","type":"desc"&#125;] |
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `offset` | `number` | No | How many records to skip |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+(string | {
+  name: string,
+  columns: (string | {
+    name: string,
+    columns: string[],
+    where?: Record<string, JsonValue>,
+    limit?: number
+  })[],
+  where?: Record<string, JsonValue>,
+  limit?: number
+})[]
+```
+</Accordion>
+
+<Accordion title="orderBy full type">
+
+```text
+{
+  column: string,
+  type?: asc | desc,
+  nulls?: first | last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rows.update`
+
+Changes every row that matches, all or none. When more than max match, nothing happens. The table needs a primary key. Triggers of the database and event triggers of Hasura run on it, and can call other services.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.rows.update({
+	table: { schema: 'shop', name: 'article' },
+	where: {
+		id: { _eq: 900001 },
+	},
+	max: 1,
+	set: { title: 'Opening hours' },
+	returning: ['id', 'title'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `where` | `Record<string, JsonValue>` | Yes | Conditions, such as &#123;"status":&#123;"_eq":"draft"&#125;&#125;. Tests: _eq, _neq, _gt, _gte, _lt, _lte, _in, _nin, _is_null, _like, _ilike, _regex, _contains and more. _and and _or take lists, _not takes conditions. A linked table is reached by its relationship, such as &#123;"author":&#123;"name":&#123;"_eq":"Kim"&#125;&#125;&#125; |
+| `max` | `number` | Yes | The most rows this may touch, up to 1000. When more match, nothing happens |
+| `set` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>>` | No | Values by column, such as &#123;"title":"Opening hours"&#125;. A whole number over 15 digits goes in as text |
+| `increase` | `Record<string, number>` | No | Numbers to add to columns, such as &#123;"views":1&#125; |
+| `returning` | `string[]` | No | Columns to give back. Left out, only the number of rows |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affected` | `number` | Yes | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`rows.upsert`
+
+Adds rows, and where one with the same unique value is there, writes the given columns over it. All or none. Triggers of the database and event triggers of Hasura run on it, and can call other services.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.rows.upsert({
+	table: { schema: 'shop', name: 'author' },
+	rows: [{ email: 'sam@example.org', name: 'Sam Example' }],
+	match: ['email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `rows` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>>[]` | Yes | Values by column, such as &#123;"title":"Opening hours"&#125;. A whole number over 15 digits goes in as text |
+| `match` | `string[]` | Yes | Columns that tell whether a row is there already. They need a unique constraint together |
+| `returning` | `string[]` | No | Columns to give back. Left out, every column |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affected` | `number` | Yes | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

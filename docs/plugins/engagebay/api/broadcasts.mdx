@@ -1,0 +1,57 @@
+---
+title: "EngageBay API: Broadcasts"
+sidebarTitle: "Broadcasts"
+description: "EngageBay API reference for Broadcasts: 1 `engagebay.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [EngageBay API reference](/plugins/engagebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`broadcasts.send`
+
+Email a template at once to up to 100 addresses. Write only to people who agreed to get email: EngageBay bans unsolicited bulk email, and does not say if people who unsubscribed are left out. contacts.getByEmail shows an unsubscribeList. Sending it again emails everybody again. The API has no list of broadcasts, so after an error people have to look in EngageBay before anyone sends again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.broadcasts.send({
+	recipients: 2,
+	body: {
+		emailIds: ['peter@example.org', 'john@example.org'],
+		template_id: 12345678,
+		from_email: 'from@example.org',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `number` | Yes | How many addresses emailIds has. It has to match, so that everybody sees how many people get the email. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emailIds: string[],
+  template_id: number | string,
+  from_email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

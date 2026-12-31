@@ -112,7 +112,7 @@ pnpm add @corsair-dev/gotomeeting
 
 ## Auth
 
-[Create a GoTo OAuth client](https://developer.goto.com/guides/Get%20Started/02_HOW_createClient/). Set the exact callback URI and select the products you use. Save the client ID and secret. Use oauth_2 until a Corsair Hub provider is configured. Call identity.me for the organizer ID and account list. Keep long identifiers as strings.
+[Create a GoTo OAuth client](https://developer.goto.com/guides/Get%20Started/02_HOW_createClient/). This is for your own app (oauth_2). Set the exact callback URI, tick the collab: scope, and save the client ID and secret. With managed, people sign in through Corsair Hub and there is no client to create. Call identity.me for the organizer ID and account list. Keep long identifiers as strings.
 
 Signed Webinar events work in a self-hosted SDK with your own GoTo app. They don't reach Corsair Cloud yet, because GoTo checks each callback with a GET request that Cloud's webhook address doesn't answer. Save the application signing key as webhook_signature and use one HTTPS callback per organizer.
 

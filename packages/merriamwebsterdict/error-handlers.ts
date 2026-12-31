@@ -18,19 +18,15 @@ export const errorHandlers = {
 				retryAfterMs = error.retryAfter;
 			}
 			return {
-				maxRetries: 5,
+				// Core has retried it three times already.
+				maxRetries: 0,
 				headersRetryAfterMs: retryAfterMs,
 			};
 		},
 	},
 	AUTH_ERROR: {
 		match: (error, _context) => {
-			if (error instanceof ApiError && error.status === 401) {
-				return true;
-			}
-			// Merriam-Webster returns HTTP 200 with a plain-text "Invalid API key"
-			// body instead of a 401 — client.ts surfaces that as a thrown Error.
-			return error.message.toLowerCase().includes('invalid api key');
+			return error instanceof ApiError && error.status === 401;
 		},
 		handler: async (error, context) => {
 			console.warn(

@@ -1,0 +1,133 @@
+---
+title: "TheSportsDB plugin"
+sidebarTitle: "Overview"
+description: "Look up sports leagues, teams, players and events, with live scores, schedules, results, line-ups and TV listings."
+---
+
+Use **TheSportsDB** through Corsair: one client, typed API calls.
+
+[TheSportsDB](https://www.thesportsdb.com/) is a sports database that fans keep up to date: leagues, teams, players, events and pictures for soccer, basketball, motorsport and dozens of other sports.
+
+You need a Premium API key from [TheSportsDB](https://www.thesportsdb.com/pricing). It is on your profile page after you subscribe. The free test key `123` works only for `leagues.getTable`, `events.listByDay` and `events.listHighlights`, and it cuts them to 5, 3 and 2 rows.
+
+Find an ID with `teams.search`, `players.search` or `leagues.search`, and use it in the other operations. `livescores.listBySport` has the matches of today with their live scores, also those that are over or have not started, `schedule.listNext` the coming ones, and `leagues.getTable` the standings.
+
+Days and times are in UTC, except `dateEventLocal` and `strTimeLocal`, which are local. A match on an evening in the Americas can be listed under the next day, so check both days. Searches return 10 results at most, and other lists have limits that their descriptions name. A `note` says when a list may be cut or why it is empty. Fans enter wages, contracts and transfers by hand.
+
+TheSportsDB limits a Premium key to 100 requests a minute. The plugin waits up to 60 seconds for an answer. A call takes longer when it needs several answers or is tried again. Your plan lets you use the data in your own products, but not resell access to the API. Many pictures come from fans or belong to clubs, so check the license of a picture before you publish it. Only `strCreativeCommons` Yes allows reuse, and TheSportsDB does not promise that it is right.
+
+**What you get:**
+
+- 43 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/thesportsdb better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/thesportsdb better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/thesportsdb better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/thesportsdb better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { thesportsdb } from '@corsair-dev/thesportsdb';
+
+export const corsair = createCorsair({
+	plugins: [
+		thesportsdb({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the TheSportsDB credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+thesportsdb({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'thesportsdb',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find a team**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.thesportsdb.api.teams.search({ name: 'manchester_united' });
+```
+
+
+See the full list on the [API](/plugins/thesportsdb/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/thesportsdb/api">
+    Every `thesportsdb.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

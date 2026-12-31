@@ -9,7 +9,11 @@ const ChatCompletionsInputSchema = z
 				content: z.string(),
 			}),
 		),
-		max_tokens: z.number().optional(),
+		max_tokens: z
+			.int()
+			.min(16)
+			.optional()
+			.describe('Longest answer, in tokens. Perplexity refuses less than 16.'),
 		temperature: z.number().optional(),
 		top_p: z.number().optional(),
 		top_k: z.number().optional(),

@@ -195,9 +195,9 @@ export async function makeAuthenticatedInstagramRequest<T>(
 	options: InstagramRequestOptions = {},
 	getToken?: (userToken?: string) => Promise<string>,
 ): Promise<T> {
-	const token = getToken ? await getToken() : ctx.key;
-
 	try {
+		// Inside the try: an expired user token already fails the Page-token lookup.
+		const token = getToken ? await getToken() : ctx.key;
 		return await makeInstagramRequest<T>(endpoint, token, options);
 	} catch (error) {
 		if (isUnauthorizedError(error) && ctx._refreshAuth) {

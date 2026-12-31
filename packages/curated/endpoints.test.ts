@@ -146,6 +146,46 @@ describe('curated endpoints', () => {
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
+	function notFound() {
+		const url = 'https://api.curated.co/api/v3/publications';
+		return new ApiError(
+			{ method: 'GET', url },
+			{
+				url,
+				ok: false,
+				status: 404,
+				statusText: 'Not Found',
+				body: { error_message: 'Record not found' },
+			},
+			'Not Found',
+		);
+	}
+
+	it('says the key is wrong when the list of publications is not found', async () => {
+		mockRequest.mockRejectedValue(notFound());
+		await expect(calls().publications.list(ctx(), {})).rejects.toMatchObject({
+			status: 404,
+			body: {
+				error: { message: 'Invalid API key, Curated has no account for it' },
+			},
+		});
+	});
+
+	it('does not blame the key alone when a publication is not found', async () => {
+		mockRequest.mockRejectedValue(notFound());
+		await expect(
+			calls().categories.list(ctx(), { publication_id: '1' }),
+		).rejects.toMatchObject({
+			status: 404,
+			body: {
+				error: {
+					message:
+						'Record not found. Check the publication ID, and that the API key is right',
+				},
+			},
+		});
+	});
+
 	it('strips secrets from api errors', async () => {
 		mockRequest.mockRejectedValue(
 			new ApiError(

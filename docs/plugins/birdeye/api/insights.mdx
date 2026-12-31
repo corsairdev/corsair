@@ -1,0 +1,1251 @@
+---
+title: "Birdeye API: Insights"
+sidebarTitle: "Insights"
+description: "Birdeye API reference for Insights: 15 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getExperienceBenchmark
+
+`insights.getExperienceBenchmark`
+
+Compare your experience, sentiment, reputation and listing scores with your industry.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getExperienceBenchmark({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actual` | `object \| null` | No | — |
+| `compare` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actual full type">
+
+```text
+{
+  sentimentScore?: number | string | null,
+  reputationScore?: number | string | null,
+  experienceScore?: number | string | null,
+  listingScore?: number | string | null,
+  industrySentimentScore?: number | string | null,
+  industryReputationScore?: number | string | null,
+  industryExperienceScore?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compare full type">
+
+```text
+{
+  sentimentScore?: number | string | null,
+  reputationScore?: number | string | null,
+  experienceScore?: number | string | null,
+  listingScore?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExperienceByLocation
+
+`insights.getExperienceByLocation`
+
+Get the experience scores of each location and how they changed.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getExperienceByLocation({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		hierarchyNodeData: [{
+			levelId: 'Region',
+			levelNames: ['Region1', 'Region2'],
+		}],
+		groupByLevel: 'Region',
+		userEmail: 'test@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[],
+  groupByLevel?: string,
+  userEmail: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  experienceScore?: number | string | null,
+  listingScore?: number | string | null,
+  sentimentScore?: number | string | null,
+  reputationScore?: number | string | null,
+  experienceDeltaScore?: number | string | null,
+  listingDeltaScore?: number | string | null,
+  sentimentDeltaScore?: number | string | null,
+  reputationDeltaScore?: number | string | null,
+  experienceDelta?: number | string | null,
+  listingDelta?: number | string | null,
+  reputationDelta?: number | string | null,
+  sentimentDelta?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExperienceOverTime
+
+`insights.getExperienceOverTime`
+
+Get your experience score over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getExperienceOverTime({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		hierarchyNodeData: [{
+			levelId: 'Region',
+			levelNames: ['Region1', 'Region2'],
+		}],
+		groupBy: 'month',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[],
+  groupBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupByType` | `string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null,
+  label?: string | null,
+  shortLabel?: string | null,
+  experienceScore?: number | string | null,
+  sentiment?: {
+    score?: number | string | null
+  } | null,
+  reputation?: {
+    score?: number | string | null
+  } | null,
+  listing?: {
+    score?: number | string | null
+  } | null,
+  call?: {
+    score?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReputationBenchmark
+
+`insights.getReputationBenchmark`
+
+Compare your reputation score with your industry.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getReputationBenchmark({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actual` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actual full type">
+
+```text
+{
+  score?: number | string | null,
+  industryScore?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReputationByLocation
+
+`insights.getReputationByLocation`
+
+Get the reputation score, rating and reviews of each location.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getReputationByLocation({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		hierarchyNodeData: [{
+			levelId: 'Region',
+			levelNames: ['Region1', 'Region2'],
+		}],
+		groupByLevel: 'Region',
+		userEmail: 'test@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `startIndex` | `number` | No | Zero-based index of the first record to return. |
+| `pageSize` | `number` | No | Number of records to return. Must be between 1 and 100 (default 10). |
+| `sortBy` | `name \| reputation-score` | No | Field to sort results by. |
+| `sortOrder` | `0 \| 1` | No | Sort order. 0 = ascending, 1 = descending. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[],
+  groupByLevel?: string,
+  userEmail: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  score?: number | string | null,
+  averageRating?: number | string | null,
+  reviewCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReputationBySource
+
+`insights.getReputationBySource`
+
+Get the reputation score, rating and reviews of each source.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getReputationBySource({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `startIndex` | `number` | No | Zero-based index of the first record to return. |
+| `pageSize` | `number` | No | Number of records to return. Must be between 1 and 100 (default 10). |
+| `sortBy` | `name \| reputation-score` | No | Field to sort results by. |
+| `sortOrder` | `0 \| 1` | No | Sort order. 0 = ascending, 1 = descending. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  name?: string | null,
+  score?: number | string | null,
+  averageRating?: number | string | null,
+  reviewCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReputationOverTime
+
+`insights.getReputationOverTime`
+
+Get your reputation score over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getReputationOverTime({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		hierarchyNodeData: [{
+			levelId: 'Region',
+			levelNames: ['Region1', 'Region2'],
+		}],
+		groupBy: 'month',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[],
+  groupBy?: day | week | month | quarter | year
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupByType` | `string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null,
+  label?: string | null,
+  shortLabel?: string | null,
+  score?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSentiment
+
+`insights.getSentiment`
+
+Get the sentiment score and mentions of the whole account.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getSentiment({
+	body: {
+		reviewSources: ['Google', 'Facebook'],
+		ratings: [1, 2, 3, 4, 5],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		userEmail: 'test@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviewSources?: string[],
+  ratings?: number[],
+  startDate?: string,
+  endDate?: string,
+  userEmail: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `score` | `number \| string \| null` | No | — |
+| `mentions` | `number \| string \| null` | No | — |
+| `mentionBreakdown` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mentionBreakdown full type">
+
+```text
+{
+  positive?: number | string | null,
+  negative?: number | string | null,
+  neutral?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSentimentBenchmark
+
+`insights.getSentimentBenchmark`
+
+Compare your sentiment score with your industry.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getSentimentBenchmark({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actual` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actual full type">
+
+```text
+{
+  score?: number | string | null,
+  industryScore?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSentimentByCategory
+
+`insights.getSentimentByCategory`
+
+Get the sentiment score of each review category.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getSentimentByCategory({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		hierarchyNodeData: [{
+			levelId: 'Region',
+			levelNames: ['Region1', 'Region2'],
+		}],
+		userEmail: 'test@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `startIndex` | `number` | No | Zero-based index of the first record to return. |
+| `pageSize` | `number` | No | Number of records to return. Must be between 1 and 100 (default 10). |
+| `sortBy` | `name \| sentiment-score` | No | Field to sort results by. |
+| `sortOrder` | `0 \| 1` | No | Sort order. 0 = ascending, 1 = descending. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[],
+  userEmail: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  name?: string | null,
+  score?: number | string | null,
+  mentions?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSentimentByLocation
+
+`insights.getSentimentByLocation`
+
+Get the sentiment score and mentions of each location.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getSentimentByLocation({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		hierarchyNodeData: [{
+			levelId: 'Region',
+			levelNames: ['Region1', 'Region2'],
+		}],
+		groupByLevel: 'Region',
+		userEmail: 'test@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `startIndex` | `number` | No | Zero-based index of the first record to return. |
+| `pageSize` | `number` | No | Number of records to return. Must be between 1 and 100 (default 10). |
+| `sortBy` | `name \| sentiment-score` | No | Field to sort results by. |
+| `sortOrder` | `0 \| 1` | No | Sort order. 0 = ascending, 1 = descending. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[],
+  groupByLevel?: string,
+  userEmail: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  score?: number | string | null,
+  mentions?: number | string | null,
+  mentionBreakdown?: {
+    positive?: number | string | null,
+    negative?: number | string | null,
+    neutral?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSentimentOverTime
+
+`insights.getSentimentOverTime`
+
+Get your sentiment score over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.getSentimentOverTime({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		hierarchyNodeData: [{
+			levelId: 'Region',
+			levelNames: ['Region1', 'Region2'],
+		}],
+		groupBy: 'month',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[],
+  groupBy?: day | week | month | quarter | year
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupByType` | `string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null,
+  label?: string | null,
+  shortLabel?: string | null,
+  mentions?: number | string | null,
+  score?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rankByExperience
+
+`insights.rankByExperience`
+
+List the locations with the best or worst experience score.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.rankByExperience({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		hierarchyNodeData: [{
+			levelId: 'Region',
+			levelNames: ['Region1', 'Region2'],
+		}],
+		groupByLevel: 'Region',
+		userEmail: 'test@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `type` | `top \| bottom` | No | Ranking type. top returns the highest experience-score locations first; bottom returns the lowest experience-score locations first. |
+| `startIndex` | `number` | No | Zero-based index of the first record to return. |
+| `pageSize` | `number` | No | Number of records to return. Must be between 1 and 100 (default 10). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[],
+  groupByLevel?: string,
+  userEmail: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  experienceScore?: number | string | null,
+  listingScore?: number | string | null,
+  sentimentScore?: number | string | null,
+  reputationScore?: number | string | null,
+  experienceDeltaScore?: number | string | null,
+  listingDeltaScore?: number | string | null,
+  sentimentDeltaScore?: number | string | null,
+  reputationDeltaScore?: number | string | null,
+  experienceDelta?: number | string | null,
+  listingDelta?: number | string | null,
+  reputationDelta?: number | string | null,
+  sentimentDelta?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rankByReputation
+
+`insights.rankByReputation`
+
+List the locations with the best or worst reputation score.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.rankByReputation({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		hierarchyNodeData: [{
+			levelId: 'Region',
+			levelNames: ['Region1', 'Region2'],
+		}],
+		groupByLevel: 'Region',
+		userEmail: 'test@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `type` | `top \| bottom` | No | Ranking type. top returns the highest reputation-score locations first; bottom returns the lowest reputation-score locations first. |
+| `startIndex` | `number` | No | Zero-based index of the first record to return. |
+| `pageSize` | `number` | No | Number of records to return. Must be between 1 and 100 (default 10). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[],
+  groupByLevel?: string,
+  userEmail: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  score?: number | string | null,
+  averageRating?: number | string | null,
+  reviewCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rankBySentiment
+
+`insights.rankBySentiment`
+
+List the locations with the best or worst sentiment score.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.insights.rankBySentiment({
+	body: {
+		reviewSources: ['Google', 'Facebook', 'CitySearch'],
+		ratings: ['0', '1', '3', '4', '5'],
+		businessNumbers: [172957184851864, 174436684666401],
+		startDate: '02/25/2025',
+		endDate: '02/01/2026',
+		hierarchyNodeData: [{
+			levelId: 'Region',
+			levelNames: ['Region1', 'Region2'],
+		}],
+		groupByLevel: 'Region',
+		userEmail: 'test@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `type` | `top \| bottom` | No | Ranking type. top returns the highest sentiment-score locations first; bottom returns the lowest sentiment-score locations first. |
+| `startIndex` | `number` | No | Zero-based index of the first record to return. |
+| `pageSize` | `number` | No | Number of records to return. Must be between 1 and 100 (default 10). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  businessNumbers: (string | number)[],
+  startDate: string,
+  endDate: string,
+  reviewSources?: string[],
+  ratings?: string[],
+  hierarchyNodeData?: {
+    levelId?: string | number,
+    levelNames?: string[]
+  }[],
+  groupByLevel?: string,
+  userEmail: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataPoints full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  score?: number | string | null,
+  mentions?: number | string | null,
+  mentionBreakdown?: {
+    positive?: number | string | null,
+    negative?: number | string | null,
+    neutral?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

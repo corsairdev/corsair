@@ -1,0 +1,147 @@
+---
+title: "impact.com plugin"
+sidebarTitle: "Overview"
+description: "Run affiliate and partner programs in impact.com: partners, contracts, actions, payouts, deals, promo codes, tracking links, catalogs and reports."
+---
+
+Use **impact.com** through Corsair: one client, typed API calls.
+
+**Three kinds of account.** impact.com has an API for brands, one for partners (publishers, creators) and one for agencies. Say which one yours is when you connect: `brand`, `partner` or `agency`. The names of the operations start with it, such as `brandActions.list` and `partnerActions.list`. `jobs.*` and `reports.*` work for all three.
+
+**Agencies** can use every brand operation for the brands they work for. Give `BrandId`, from `agencyBrands.list`.
+
+**Create an access token** in impact.com: your profile, then Settings, then API under Technical. This takes the role Account Administrator or Implementation Specialist. Give it only the scopes your agent needs. A call outside them answers 403. Tokens from before April 2025 have no scopes, only read or read and write.
+
+**Names of IDs.** A program is called `CampaignId` in some calls and `ProgramId` in others, and a partner `MediaPartnerId`, `MediaId` or `PartnerId`. They are the same numbers. After a change, the ID of the record is the last part of `Uri`. When the answer has `QueuedUri` instead, impact.com still works on it: the last part of it is an ID. For conversions and corrections of a brand give it to `brandSubmissions.get`, for exports to `jobs.get`, and for `agencyCompliance.submit` to `agencyCompliance.getStatus`. Partners have no such call for conversions they report: those appear in `partnerActions.list`.
+
+**Actions** without dates cover the last 7 days only. A search spans 45 days at most.
+
+**Large reports.** `reports.describe` lists the filters of a report. `reports.export` starts a job, `jobs.get` shows when it is `COMPLETED`, and `jobs.download` returns the file. An account has 100 report exports and 10 click exports a day.
+
+**This is real money.** Conversions, corrections and reversals change what partners are paid. Inquiries can be read here. impact.com leaves sending and answering them to people in its app. Amounts are whole currency units such as `19.99`, and percentages are numbers such as `15`.
+
+Tax IDs and bank account numbers show their last 4 characters. Where payouts go can only be changed in impact.com itself.
+
+**What you get:**
+
+- 184 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/impact better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/impact better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/impact better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/impact better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { impact } from '@corsair-dev/impact';
+
+export const corsair = createCorsair({
+	plugins: [
+		impact(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the impact.com credentials for the selected tenant and account. Supply `api_key`, `account_type`, `account_sid`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+impact()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'impact',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the export jobs with their state**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.impact.api.jobs.list({ CreatedAfter: '2027-01-01', Page: 1 });
+```
+
+
+**Make a tracking link for a partner of the brand**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.impact.api.brandTrackingLinks.create({
+	ProgramId: 'example-program-id',
+	MediaPartnerId: 999999999,
+	body: { DeepLink: 'https://example.org/cups' },
+});
+```
+
+
+See the full list on the [API](/plugins/impact/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/impact/api">
+    Every `impact.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

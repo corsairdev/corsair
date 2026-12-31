@@ -1,0 +1,380 @@
+---
+title: "Frigate API: Cameras"
+sidebarTitle: "Cameras"
+description: "Frigate API reference for Cameras: 6 `frigate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Frigate API reference](/plugins/frigate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`cameras.delete`
+
+Removes a camera from the configuration file and DELETES its recordings, detections, snapshots and review items. Refused while a user has a role that sees only this camera: Frigate deletes that role too, and the user would then see EVERY camera. cameras.updateSettings with enabled false only switches it off.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.frigate.api.cameras.delete({ camera: 'example_front_door', delete_exports: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+| `delete_exports` | `boolean` | Yes | true also deletes the exports of this camera. false keeps their files, but Frigate no longer lists them |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`cameras.get`
+
+Reads one camera: how it runs, all its switches, its zones and masks, what it looks for and how long recordings are kept. Addresses of the camera are not shown, because they hold its password.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.cameras.get({ camera: 'front_door' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `health` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `off_in_configuration_file` | `(string \| number)[] \| null` | No | — |
+| `zones` | `object[] \| null` | No | — |
+| `motion_masks` | `object[] \| null` | No | — |
+| `object_masks` | `JsonValue[] \| null` | No | — |
+| `labels` | `(string \| number)[] \| null` | No | — |
+| `alert_labels` | `(string \| number)[] \| null` | No | — |
+| `alert_zones` | `JsonValue[] \| null` | No | — |
+| `detection_zones` | `JsonValue[] \| null` | No | — |
+| `detect_size` | `object \| null` | No | — |
+| `days_kept` | `object \| null` | No | — |
+| `profiles` | `(string \| number)[] \| null` | No | — |
+| `friendly_name` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="health full type">
+
+```text
+{
+  online?: boolean | number | string | null,
+  fps?: number | string | null,
+  expected_fps?: number | string | null,
+  skipped_fps?: number | string | null,
+  detection_fps?: number | string | null,
+  connection_quality?: string | number | null,
+  reconnects_last_hour?: number | string | null,
+  stalls_last_hour?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  detect?: boolean | number | string | null,
+  motion?: boolean | number | string | null,
+  recordings?: boolean | number | string | null,
+  snapshots?: boolean | number | string | null,
+  audio?: boolean | number | string | null,
+  audio_transcription?: boolean | number | string | null,
+  notifications?: boolean | number | string | null,
+  review_alerts?: boolean | number | string | null,
+  review_detections?: boolean | number | string | null,
+  object_descriptions?: boolean | number | string | null,
+  review_descriptions?: boolean | number | string | null,
+  ptz_autotracker?: boolean | number | string | null,
+  improve_contrast?: boolean | number | string | null,
+  birdseye?: boolean | number | string | null,
+  birdseye_mode?: string | number | null,
+  motion_threshold?: number | string | null,
+  motion_contour_area?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="zones full type">
+
+```text
+{
+  name?: string | number | null,
+  enabled?: boolean | number | string | null,
+  can_be_switched_on?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="motion_masks full type">
+
+```text
+{
+  name?: string | number | null,
+  friendly_name?: string | number | null,
+  enabled?: boolean | number | string | null,
+  can_be_switched_on?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="detect_size full type">
+
+```text
+{
+  width?: number | string | null,
+  height?: number | string | null,
+  fps?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="days_kept full type">
+
+```text
+{
+  continuous?: number | string | null,
+  motion?: number | string | null,
+  alerts?: number | string | null,
+  detections?: number | string | null,
+  snapshots?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLatestImage
+
+`cameras.getLatestImage`
+
+Gives the picture that a camera shows now, if you want with boxes around what is detected.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.cameras.getLatestImage({ camera: 'front_door' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+| `boxes` | `boolean` | No | Draws a box around each object |
+| `timestamp` | `boolean` | No | Writes the time into it |
+| `zones` | `boolean` | No | Draws the zones |
+| `masks` | `boolean` | No | Draws the masks |
+| `motion` | `boolean` | No | Draws boxes around motion |
+| `height` | `number` | No | Height in pixels. The width follows |
+| `quality` | `number` | No | JPEG quality from 1 to 100, 70 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`cameras.list`
+
+Lists the cameras, with whether each gives pictures now and whether it detects, records and takes snapshots.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.cameras.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cameras` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cameras full type">
+
+```text
+{
+  name?: string | number | null,
+  enabled?: boolean | number | string | null,
+  online?: boolean | number | string | null,
+  detect?: boolean | number | string | null,
+  recordings?: boolean | number | string | null,
+  snapshots?: boolean | number | string | null,
+  zones?: (string | number)[] | null,
+  friendly_name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAreaEnabled
+
+`cameras.setAreaEnabled`
+
+Switches a zone, a motion mask or an object mask of a camera on or off, until the next restart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.cameras.setAreaEnabled({
+	camera: 'example_front_door',
+	kind: 'zone',
+	area: 'example_driveway',
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+| `kind` | `zone \| motion_mask \| object_mask` | Yes | zone, motion_mask or object_mask |
+| `area` | `string` | Yes | Name of the zone or mask, as cameras.get shows it |
+| `enabled` | `boolean` | Yes | false makes it stop working. Without a mask, motion or objects are found there again |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `area` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## updateSettings
+
+`cameras.updateSettings`
+
+Switches parts of a camera on or off: the camera itself, detection, recording, snapshots, alerts, notifications and more. What you switch off STAYS OFF, also after a restart, until someone switches it on: the camera, detection, recording, snapshots and sound. The other changes go back with a restart. Fields left out stay, and so does the configuration file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.cameras.updateSettings({ camera: 'example_front_door', detect: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+| `enabled` | `boolean` | No | false switches the whole camera off: no picture, no recording, no detection. true needs it to be on in the configuration file |
+| `detect` | `boolean` | No | Whether it looks for objects. true also switches motion on. false can END RECORDING too: with 0 for continuous and motion in days_kept of cameras.get, only recordings of an alert or a detection are kept |
+| `recordings` | `boolean` | No | Whether it records. false leaves a gap that nothing fills later, and it also ends alerts, items on the Review page and notifications for this camera. true needs it to be on in the configuration file |
+| `snapshots` | `boolean` | No | Whether pictures of detections are kept |
+| `motion` | `boolean` | No | Whether it looks for motion. It can only be off while detect is off |
+| `audio` | `boolean` | No | Whether it listens for sounds such as barking. true needs it to be on in the configuration file |
+| `audio_transcription` | `boolean` | No | Whether speech is written down as it is heard. true needs it to be on in the configuration file |
+| `notifications` | `boolean` | No | Whether it sends notifications to phones. Both values also end a pause. true needs it to be on in the configuration file |
+| `review_alerts` | `boolean` | No | Whether it makes alerts. With review_detections off too, recording can end as with detect false. true needs it to be on in the configuration file |
+| `review_detections` | `boolean` | No | Whether it makes detections on the Review page. With review_alerts off too, recording can end as with detect false. true needs it to be on in the configuration file |
+| `object_descriptions` | `boolean` | No | Whether the AI model describes detections. Pictures then go to the AI provider. true needs it to be on in the configuration file |
+| `review_descriptions` | `boolean` | No | Whether the AI model describes items of the Review page. Pictures then go to the AI provider. true needs it to be on in the configuration file |
+| `ptz_autotracker` | `boolean` | No | Whether a camera that can turn follows objects. true needs it to be on in the configuration file |
+| `improve_contrast` | `boolean` | No | Whether the contrast is raised for finding motion |
+| `birdseye` | `boolean` | No | Whether it is shown in the common picture of all cameras |
+| `birdseye_mode` | `objects \| motion \| continuous` | No | When it is shown there: objects while something is detected, motion while something moves, continuous always |
+| `motion_threshold` | `number` | No | How much a pixel has to change to count as motion, from 1 to 255. A higher number finds less |
+| `motion_contour_area` | `number` | No | How big a change has to be to count as motion. A higher number finds less |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  detect?: boolean | number | string | null,
+  motion?: boolean | number | string | null,
+  recordings?: boolean | number | string | null,
+  snapshots?: boolean | number | string | null,
+  audio?: boolean | number | string | null,
+  audio_transcription?: boolean | number | string | null,
+  notifications?: boolean | number | string | null,
+  review_alerts?: boolean | number | string | null,
+  review_detections?: boolean | number | string | null,
+  object_descriptions?: boolean | number | string | null,
+  review_descriptions?: boolean | number | string | null,
+  ptz_autotracker?: boolean | number | string | null,
+  improve_contrast?: boolean | number | string | null,
+  birdseye?: boolean | number | string | null,
+  birdseye_mode?: string | number | null,
+  motion_threshold?: number | string | null,
+  motion_contour_area?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

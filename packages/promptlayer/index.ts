@@ -103,6 +103,11 @@ export type InternalPromptLayerPlugin =
 export type ExternalPromptLayerPlugin<T extends PromptLayerPluginOptions> =
 	BasePromptLayerPlugin<T>;
 
+/**
+ * @deprecated PromptLayer went offline on 20 December 2026 and closed, so calls
+ * made with this plugin fail. Use `langfuse()` from `@corsair-dev/langfuse` for
+ * prompts, traces, scores and datasets.
+ */
 export function promptlayer<const T extends PromptLayerPluginOptions>(
 	// Safe: every PromptLayerPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: PromptLayerPluginOptions &

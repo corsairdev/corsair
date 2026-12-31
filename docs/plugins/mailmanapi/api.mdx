@@ -1,0 +1,539 @@
+---
+title: "MailmanAPI API reference"
+sidebarTitle: "API"
+description: "API reference for the MailmanAPI plugin in Corsair: every `mailmanapi.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Mail
+
+### create
+
+`mail.create`
+
+Make a free draft of a letter or postcard for USPS, with its exact price and a private approval_url. Nothing prints until the person opens approval_url, approves and pays, so hand them that link exactly as it is. With notify_email, MailmanAPI also emails that link to the address you give
+
+**Risk:** `write` · **Key:** not needed
+
+```ts
+await corsair.mailmanapi.api.mail.create({
+	idempotency_key: 'lease-14-notice-2027-01',
+	product: 'letter',
+	service: 'certified_err',
+	from: {
+		name: 'Sam Rivera',
+		line1: '206 Washington St SW',
+		city: 'Atlanta',
+		state: 'GA',
+		zip: '30334',
+	},
+	to: {
+		name: 'R. Okafor',
+		line1: '700 Poplar St',
+		city: 'Macon',
+		state: 'GA',
+		zip: '31201',
+	},
+	document: { text: 'Dear R. Okafor,\n\nYour lease at 14 Elm St ends on January 31, 2027. Please return the keys by noon that day.\n\nSam Rivera' },
+	reference: 'LEASE-14',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | Your own name for this piece, such as invoice-1042. The same key with the same input returns the same draft, so a retry never makes a second one. Without an API key it needs at least 16 characters, such as a UUID |
+| `product` | `letter \| postcard` | Yes | — |
+| `service` | `first_class \| certified \| certified_err \| certified_green_card \| certified_restricted \| priority \| priority_express` | Yes | USPS service. first_class; certified (tracked and signed for); certified_err (Certified with the signed return receipt as a PDF); certified_green_card (Certified with the paper receipt); certified_restricted (only the named person can sign); priority; priority_express. Postcards take first_class only. |
+| `options` | `object` | No | Letters take color and duplex, postcards take size |
+| `from` | `object` | Yes | Sender. USPS returns the piece here |
+| `to` | `object` | Yes | Recipient, in the United States |
+| `document` | `object` | Yes | A letter takes one of text, html, pdf_url, pdf_base64 or docx_base64. A postcard takes front and back |
+| `reference` | `string` | No | Your own number for the piece. Never printed |
+| `send_date` | `string` | No | The day it should go to USPS, YYYY-MM-DD, up to 180 days ahead |
+| `notify_email` | `string` | No | Emails the approval link to this person if nobody has opened it. For runs nobody is watching |
+| `return_url` | `string` | No | Where the Back button leads after the person approved |
+| `allow_edits` | `boolean` | No | false: the person can approve the piece but not change it |
+
+Free. The reply has the exact price in `total_cents` and the private `approval_url`. A letter takes its content as `text`, `html`, `pdf_url`, `pdf_base64` or `docx_base64`, a postcard as `front` and `back`.
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  color?: boolean,
+  duplex?: boolean,
+  size?: 4x6 | 6x9 | 6x11
+}
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  name?: string,
+  organization?: string,
+  line1: string,
+  line2?: string,
+  city: string,
+  state: string,
+  zip: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  name?: string,
+  organization?: string,
+  line1: string,
+  line2?: string,
+  city: string,
+  state: string,
+  zip: string
+}
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  text?: string,
+  html?: string,
+  pdf_url?: string,
+  pdf_base64?: string,
+  docx_base64?: string,
+  attachments?: (
+    {
+      pdf_url: string
+    } | {
+      pdf_base64: string
+    }
+  )[],
+  front?: {
+    text?: string,
+    pdf_url?: string,
+    pdf_base64?: string
+  },
+  back?: {
+    text?: string,
+    pdf_url?: string,
+    pdf_base64?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `mode` | `string` | Yes | test (nothing is printed, mailed or charged) or live |
+| `state` | `string` | Yes | draft, paid, screening, review, submitted, printed, mailed, in_transit, delivered, receipt_ready, canceled, failed, returned or refunded |
+| `status` | `object` | Yes | The state in words: person is one sentence for the sender |
+| `product` | `string` | Yes | — |
+| `service` | `string` | Yes | — |
+| `pages` | `number \| null` | Yes | — |
+| `from` | `object` | Yes | — |
+| `to` | `object` | Yes | With corrections from the address check |
+| `to_as_given` | `object \| null` | Yes | What you sent, when the address check changed it |
+| `address_status` | `string` | Yes | deliverable, corrected or unconfirmed |
+| `address_warning` | `object` | No | Show it to the person before they approve |
+| `return_address_warning` | `object` | No | — |
+| `unfilled_blanks` | `string[]` | No | Blanks such as [Your Name] that would print as they are |
+| `quote` | `object` | Yes | — |
+| `total_cents` | `number` | Yes | The whole price in US cents |
+| `approval_url` | `string \| null` | Yes | Private page of this piece. Hand it to the person exactly as it is: they see every page there, approve and pay. null once that is done |
+| `mail_url` | `string` | Yes | Private page that follows the piece |
+| `preview_url` | `string` | Yes | PDF of what prints |
+| `receipt_url` | `string \| null` | Yes | PDF of the signed return receipt (certified_err) |
+| `tracking_number` | `string \| null` | Yes | USPS tracking number |
+| `cancelable` | `boolean` | Yes | — |
+| `cancel_until` | `string \| null` | Yes | Until then the person can cancel on mail_url |
+| `reference` | `string \| null` | Yes | — |
+| `replaced_by` | `string` | No | The person changed the piece: follow this id from now on |
+| `timeline` | `object[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  label: string,
+  person: string
+}
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  name?: string,
+  organization?: string,
+  line1: string,
+  line2?: string,
+  city: string,
+  state: string,
+  zip: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  name?: string,
+  organization?: string,
+  line1: string,
+  line2?: string,
+  city: string,
+  state: string,
+  zip: string
+}
+```
+</Accordion>
+
+<Accordion title="to_as_given full type">
+
+```text
+{
+  name?: string,
+  organization?: string,
+  line1: string,
+  line2?: string,
+  city: string,
+  state: string,
+  zip: string
+} | null
+```
+</Accordion>
+
+<Accordion title="address_warning full type">
+
+```text
+{
+  code: string,
+  message: string
+}
+```
+</Accordion>
+
+<Accordion title="return_address_warning full type">
+
+```text
+{
+  code: string,
+  message: string
+}
+```
+</Accordion>
+
+<Accordion title="quote full type">
+
+```text
+{
+  product: string,
+  service: string,
+  options: {
+  },
+  pages: number | null,
+  line_items: {
+    code: string,
+    label: string,
+    amount_cents: number
+  }[],
+  total_cents: number,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="timeline full type">
+
+```text
+{
+  at: string,
+  type: string,
+  note: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`mail.get`
+
+Read where a letter or postcard is now: draft, paid, printed, mailed or delivered, with the USPS tracking number and the signed return receipt once there is one
+
+**Risk:** `read` · **Key:** not needed
+
+```ts
+await corsair.mailmanapi.api.mail.get({ id: 'mp_3dstrhwmkwnrd5pkov5x', token: 'yqXd4ZN2l01FrWHGTSe1UQjNND4BL4pkb60CQctdQvo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id that mail.create returned |
+| `token` | `string` | No | Only for a piece made without an API key: the value of t in its mail_url |
+
+With an API key leave `token` out: the key that made the piece is enough. `approval_url` is null once the piece is approved, `tracking_number` and `receipt_url` stay null until there is one.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `mode` | `string` | Yes | test (nothing is printed, mailed or charged) or live |
+| `state` | `string` | Yes | draft, paid, screening, review, submitted, printed, mailed, in_transit, delivered, receipt_ready, canceled, failed, returned or refunded |
+| `status` | `object` | Yes | The state in words: person is one sentence for the sender |
+| `product` | `string` | Yes | — |
+| `service` | `string` | Yes | — |
+| `pages` | `number \| null` | Yes | — |
+| `from` | `object` | Yes | — |
+| `to` | `object` | Yes | With corrections from the address check |
+| `to_as_given` | `object \| null` | Yes | What you sent, when the address check changed it |
+| `address_status` | `string` | Yes | deliverable, corrected or unconfirmed |
+| `address_warning` | `object` | No | Show it to the person before they approve |
+| `return_address_warning` | `object` | No | — |
+| `unfilled_blanks` | `string[]` | No | Blanks such as [Your Name] that would print as they are |
+| `quote` | `object` | Yes | — |
+| `total_cents` | `number` | Yes | The whole price in US cents |
+| `approval_url` | `string \| null` | Yes | Private page of this piece. Hand it to the person exactly as it is: they see every page there, approve and pay. null once that is done |
+| `mail_url` | `string` | Yes | Private page that follows the piece |
+| `preview_url` | `string` | Yes | PDF of what prints |
+| `receipt_url` | `string \| null` | Yes | PDF of the signed return receipt (certified_err) |
+| `tracking_number` | `string \| null` | Yes | USPS tracking number |
+| `cancelable` | `boolean` | Yes | — |
+| `cancel_until` | `string \| null` | Yes | Until then the person can cancel on mail_url |
+| `reference` | `string \| null` | Yes | — |
+| `replaced_by` | `string` | No | The person changed the piece: follow this id from now on |
+| `timeline` | `object[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  label: string,
+  person: string
+}
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  name?: string,
+  organization?: string,
+  line1: string,
+  line2?: string,
+  city: string,
+  state: string,
+  zip: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  name?: string,
+  organization?: string,
+  line1: string,
+  line2?: string,
+  city: string,
+  state: string,
+  zip: string
+}
+```
+</Accordion>
+
+<Accordion title="to_as_given full type">
+
+```text
+{
+  name?: string,
+  organization?: string,
+  line1: string,
+  line2?: string,
+  city: string,
+  state: string,
+  zip: string
+} | null
+```
+</Accordion>
+
+<Accordion title="address_warning full type">
+
+```text
+{
+  code: string,
+  message: string
+}
+```
+</Accordion>
+
+<Accordion title="return_address_warning full type">
+
+```text
+{
+  code: string,
+  message: string
+}
+```
+</Accordion>
+
+<Accordion title="quote full type">
+
+```text
+{
+  product: string,
+  service: string,
+  options: {
+  },
+  pages: number | null,
+  line_items: {
+    code: string,
+    label: string,
+    amount_cents: number
+  }[],
+  total_cents: number,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="timeline full type">
+
+```text
+{
+  at: string,
+  type: string,
+  note: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Quotes
+
+### create
+
+`quotes.create`
+
+Get the exact price of a letter or postcard, split into USPS postage and printing. Makes no draft and charges nothing
+
+**Risk:** `read` · **Key:** not needed
+
+```ts
+await corsair.mailmanapi.api.quotes.create({ product: 'letter', service: 'certified_err', pages: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `letter \| postcard` | Yes | — |
+| `service` | `first_class \| certified \| certified_err \| certified_green_card \| certified_restricted \| priority \| priority_express` | Yes | USPS service. first_class; certified (tracked and signed for); certified_err (Certified with the signed return receipt as a PDF); certified_green_card (Certified with the paper receipt); certified_restricted (only the named person can sign); priority; priority_express. Postcards take first_class only. |
+| `options` | `object` | No | Letters take color and duplex, postcards take size |
+| `pages` | `number` | No | Pages of the letter. Leave out for a postcard or with document |
+| `document` | `object` | No | The letter itself, to count its pages. Instead of pages |
+
+For a letter give `pages` or `document`, for a postcard only `options.size`. A draft whose sender is in Georgia adds sales tax, so its total can be higher than the quote.
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  color?: boolean,
+  duplex?: boolean,
+  size?: 4x6 | 6x9 | 6x11
+}
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  text?: string,
+  pdf_base64?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `string` | Yes | — |
+| `service` | `string` | Yes | — |
+| `options` | `object` | Yes | — |
+| `pages` | `number \| null` | Yes | — |
+| `line_items` | `object[]` | Yes | — |
+| `total_cents` | `number` | Yes | The whole price in US cents |
+| `currency` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  code: string,
+  label: string,
+  amount_cents: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

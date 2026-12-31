@@ -1,0 +1,231 @@
+---
+title: "DoorLoop API: Accounts"
+sidebarTitle: "Accounts"
+description: "DoorLoop API reference for Accounts: 5 `doorloop.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [DoorLoop API reference](/plugins/doorloop/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accounts.create`
+
+Add an account to the chart of accounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.doorloop.api.accounts.create({
+	body: {
+		name: 'Pet fees',
+		active: true,
+		type: 'REVENUE_INCOME',
+		description: 'Monthly',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  active: boolean,
+  type: ASSET_ACCOUNTS_RECEIVABLE | ASSET_OTHER_CURRENT_ASSETS | ASSET_BANK | ASSET_FIXED_ASSETS | ASSET_OTHER_ASSETS | LIABILITY_ACCOUNTS_PAYABLE | LIABILITY_CREDIT_CARD | LIABILITY_OTHER_CURRENT_LIABILIY | LIABILITY_LONG_TERM_LIABILITY | EQUITY_EQUITY | REVENUE_INCOME | REVENUE_OTHER_INCOME | EXPENSE_EXPENSE | EXPENSE_OTHER_EXPENSE | EXPENSE_COGS,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Delete an account of the books. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.accounts.delete({ account_id: '64a1f0c2e4b0a1b2c3d4e5a1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | The account Id |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## get
+
+`accounts.get`
+
+Read one account of the books.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.accounts.get({ account_id: '64a1f0c2e4b0a1b2c3d4e5a1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | The account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List the chart of accounts. Charges, payments, expenses and bills name accounts from here.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_type` | `ASSET_ACCOUNTS_RECEIVABLE \| ASSET_OTHER_CURRENT_ASSETS \| ASSET_BANK \| ASSET_FIXED_ASSETS \| ASSET_OTHER_ASSETS \| LIABILITY_ACCOUNTS_PAYABLE \| LIABILITY_CREDIT_CARD \| LIABILITY_OTHER_CURRENT_LIABILIY \| LIABILITY_LONG_TERM_LIABILITY \| EQUITY_EQUITY \| REVENUE_INCOME \| REVENUE_OTHER_INCOME \| EXPENSE_EXPENSE \| EXPENSE_OTHER_EXPENSE \| EXPENSE_COGS` | No | Filter by account type |
+| `filter_DefaultAccountFor` | `ACCOUNTS_RECEIVABLE \| ACCOUNTS_PAYABLE \| UNAPPLIED_LEASE_PAYMENTS_INCOME \| UNDEPOSITED_FUNDS \| LATE_FEES \| MANAGEMENT_FEES \| RENTAL_INCOME \| SECURITY_DEPOSIT \| APPLICATION_FEE \| OPERATING_ACCOUNT \| TRUST_ACCOUNT \| OWNER_CONTRIBUTION \| OWNER_DISTRIBUTION \| OPENING_BALANCE \| CONVENIENCE_FEE \| CLEARING_ACCOUNT \| EQUITY_RETAINED_EARNINGS` | No | Returns the account this company has designated for a given purpose. The chart of accounts is per-company, so account ids differ between companies - resolve these once per company and cache the ids rather than matching on account names. |
+| `filter_leaseChargeItem` | `boolean` | No | Return only lease charge items - the catalog of things a tenant can be charged for |
+| `filter_parentAccount` | `string` | No | Return only the direct children of this account |
+| `filter_ancestorAccount` | `string` | No | Return every account beneath this one at any depth. Use this to resolve a charge to its top-level category when a company files charges under sub-accounts - sub-accounts do not carry a filter_DefaultAccountFor value, only the top-level anchor does. |
+| `page_number` | `number` | No | Which page, from 1. |
+| `page_size` | `number` | No | How many on a page, up to 1000. DoorLoop takes 50 when you leave it out. |
+| `sort_by` | `string` | No | Name of a field in the reply, such as createdAt. |
+| `sort_descending` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  active?: boolean | null,
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Change an account of the books. A new type moves what is booked on it to another part of the reports. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.accounts.update({
+	account_id: '64a1f0c2e4b0a1b2c3d4e5a1',
+	body: { name: 'Pet rent' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string` | Yes | The account Id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  active?: boolean,
+  type?: ASSET_ACCOUNTS_RECEIVABLE | ASSET_OTHER_CURRENT_ASSETS | ASSET_BANK | ASSET_FIXED_ASSETS | ASSET_OTHER_ASSETS | LIABILITY_ACCOUNTS_PAYABLE | LIABILITY_CREDIT_CARD | LIABILITY_OTHER_CURRENT_LIABILIY | LIABILITY_LONG_TERM_LIABILITY | EQUITY_EQUITY | REVENUE_INCOME | REVENUE_OTHER_INCOME | EXPENSE_EXPENSE | EXPENSE_OTHER_EXPENSE | EXPENSE_COGS,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+

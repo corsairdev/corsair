@@ -1,0 +1,382 @@
+---
+title: "Cvent API: Travel"
+sidebarTitle: "Travel"
+description: "Cvent API reference for Travel: 3 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAirRequests
+
+`travel.listAirRequests`
+
+List the flights attendees asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.travel.listAirRequests({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `sort` | `string` | No | Order of the results, such as airRequestDetails.requesterFirstName:DESC,airRequestDetails.requesterLastName:ASC. |
+| `filter` | `string` | No | Filter, such as (attendee.id eq '76f2b9e2-fcce-4d93-be29-a008b76a050c') OR (attendee.id eq '16322408-bae8-4b29-a559-702d2023e13a'). Fields: attendee.id. |
+| `expand` | `airRequestDetails.airRequestAnswers.question[]` | No | What to add to each result. It can need another scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  airRequestDetails?: {
+    created?: string | number | null,
+    createdBy?: string | number | null,
+    lastModified?: string | number | null,
+    lastModifiedBy?: string | number | null,
+    airRequestId?: string | number | null,
+    requesterId?: string | number | null,
+    requesterType?: string | number | null,
+    requesterFirstName?: string | number | null,
+    requesterMiddleName?: string | number | null,
+    requesterLastName?: string | number | null,
+    requesterSuffix?: string | number | null,
+    fullName?: string | number | null,
+    redressNumber?: string | number | null,
+    knownTravelerNumber?: string | number | null,
+    outgoingLeg?: {
+      origin?: string | number | null,
+      destination?: string | number | null,
+      date?: string | number | null,
+      time?: string | number | null
+    } | null,
+    incomingLeg?: {
+      origin?: string | number | null,
+      destination?: string | number | null,
+      date?: string | number | null,
+      time?: string | number | null
+    } | null,
+    seatType?: string | number | null,
+    ticketType?: string | number | null,
+    foodPreference?: string | number | null,
+    specialRequest?: string | number | null,
+    airlinePreference?: {
+      airlineName?: string | number | null,
+      rewardsCode?: string | number | null
+    }[] | null,
+    ageCategory?: string | number | null,
+    status?: string | number | null,
+    dateOfBirth?: string | number | null,
+    gender?: string | number | null,
+    plannerMemo?: string | number | null,
+    airRequestAnswers?: {
+      question?: {
+        id?: string | number | null
+      } | null,
+      value?: (string | number)[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFlights
+
+`travel.listFlights`
+
+List the flights that were booked for attendees.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.travel.listFlights({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `expand` | `airActualDetails.airActualAnswers.question[]` | No | What to add to each result. It can need another scope. |
+| `sort` | `string` | No | Order of the results, such as airActualDetails.name:DESC,airActualDetails.lastModified:ASC. |
+| `filter` | `string` | No | Filter, such as (attendee.id eq '76f2b9e2-fcce-4d93-be29-a008b76a050c') OR (attendee.id eq '16322408-bae8-4b29-a559-702d2023e13a'). Fields: attendee.id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  airActualDetails?: {
+    created?: string | number | null,
+    createdBy?: string | number | null,
+    lastModified?: string | number | null,
+    lastModifiedBy?: string | number | null,
+    airActualId?: string | number | null,
+    requesterId?: string | number | null,
+    status?: string | number | null,
+    requesterType?: string | number | null,
+    name?: string | number | null,
+    confirmationNumber?: string | number | null,
+    totalAmount?: number | string | null,
+    currencyCode?: string | number | null,
+    note?: string | number | null,
+    recordLocatorGDS?: string | number | null,
+    noteGDS?: string | number | null,
+    journeyType?: string | number | null,
+    flightDetail?: {
+      airline?: string | number | null,
+      flightNumber?: string | number | null,
+      origin?: string | number | null,
+      originCode?: string | number | null,
+      destination?: string | number | null,
+      destinationCode?: string | number | null,
+      departing?: string | number | null,
+      arriving?: string | number | null,
+      seatNumber?: string | number | null,
+      ticketClass?: string | number | null,
+      flightConfirmationNumber?: string | number | null,
+      flightGDSRecordLocator?: string | number | null,
+      journeySegment?: string | number | null
+    }[] | null,
+    airActualAnswers?: {
+      question?: {
+        id?: string | number | null
+      } | null,
+      value?: (string | number)[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHotelRequests
+
+`travel.listHotelRequests`
+
+List the hotel rooms attendees asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.travel.listHotelRequests({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `expand` | `hotelRequestDetails.hotelRequestAnswers.question[]` | No | What to add to each result. It can need another scope. |
+| `sort` | `string` | No | Order of the results, such as hotelRequestDetails.requesterFirstName:DESC,hotelRequestDetails.requesterLastName:ASC. |
+| `filter` | `string` | No | Filter, such as (attendee.id eq '76f2b9e2-fcce-4d93-be29-a008b76a050c') OR (attendee.id eq '16322408-bae8-4b29-a559-702d2023e13a'). Fields: attendee.id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  hotelRequestDetails?: {
+    created?: string | number | null,
+    createdBy?: string | number | null,
+    lastModified?: string | number | null,
+    lastModifiedBy?: string | number | null,
+    hotelRequestId?: string | number | null,
+    requesterId?: string | number | null,
+    requesterType?: string | number | null,
+    requesterFirstName?: string | number | null,
+    requesterLastName?: string | number | null,
+    hotelName?: string | number | null,
+    hotelCode?: string | number | null,
+    roomName?: string | number | null,
+    roomCode?: string | number | null,
+    quantity?: number | string | null,
+    roommateRequested?: string | number | null,
+    specialRequest?: string | number | null,
+    rewardsCode?: string | number | null,
+    checkinDate?: string | number | null,
+    checkoutDate?: string | number | null,
+    smoking?: boolean | number | string | null,
+    cancelled?: boolean | number | string | null,
+    status?: string | number | null,
+    confirmationNumber?: string | number | null,
+    isADAAccessible?: boolean | number | string | null,
+    shareRoom?: boolean | number | string | null,
+    roommateLeader?: boolean | number | string | null,
+    gender?: string | number | null,
+    totalAmount?: number | string | null,
+    currencyCode?: string | number | null,
+    roomCharge?: boolean | number | string | null,
+    roomTaxBillingInstructions?: string | number | null,
+    incidentalBillingInstructions?: string | number | null,
+    plannerMemo?: string | number | null,
+    earliestShoulderDate?: string | number | null,
+    latestShoulderDate?: string | number | null,
+    roomTaxBillingExceptions?: string | number | null,
+    incidentalBillingExceptions?: string | number | null,
+    hotelAddress?: {
+      address1?: string | number | null,
+      address2?: string | number | null,
+      address3?: string | number | null,
+      city?: string | number | null,
+      countryCode?: string | number | null,
+      postalCode?: string | number | null,
+      region?: string | number | null,
+      regionCode?: string | number | null,
+      country?: string | number | null
+    } | null,
+    hotelRoomRates?: {
+      roomNight?: string | number | null,
+      roomRate?: number | string | null
+    }[] | null,
+    hotelRequestAnswers?: {
+      question?: {
+        id?: string | number | null
+      } | null,
+      value?: (string | number)[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -7,7 +7,7 @@ const ID = '11111111-1111-4111-8111-111111111111';
 const request = { target: TARGET, secret: 'hub-secret', resource: '' };
 
 const ctx = (
-	authType: 'api_key' | 'oauth_2' = 'api_key',
+	authType: 'api_key' | 'oauth_2' | 'managed' = 'api_key',
 	organization: string | null = 'org-1',
 ) =>
 	({
@@ -82,16 +82,19 @@ describe('polar subscribe', () => {
 		expect(calls[1]?.body).toMatchObject({ organization_id: 'org-1' });
 	});
 
-	it('asks Polar for the organization when an OAuth account has none saved', async () => {
-		respond(
-			[200, { items: [], pagination: { max_page: 1 } }],
-			[200, { items: [{ id: 'org-2' }] }],
-			[201, endpoint()],
-		);
-		await polarWebhookContract.subscribe!(ctx('oauth_2', null), request);
-		expect(calls[1]?.url).toContain('/organizations/');
-		expect(calls[2]?.body).toMatchObject({ organization_id: 'org-2' });
-	});
+	it.each(['oauth_2', 'managed'] as const)(
+		'asks Polar for the organization when a signed-in account has none saved (%s)',
+		async (authType) => {
+			respond(
+				[200, { items: [], pagination: { max_page: 1 } }],
+				[200, { items: [{ id: 'org-2' }] }],
+				[201, endpoint()],
+			);
+			await polarWebhookContract.subscribe!(ctx(authType, null), request);
+			expect(calls[1]?.url).toContain('/organizations/');
+			expect(calls[2]?.body).toMatchObject({ organization_id: 'org-2' });
+		},
+	);
 
 	it.each([[[]], [[{ id: 'org-2' }, { id: 'org-3' }]]])(
 		'makes nothing when the sign-in does not have exactly one organization',

@@ -1,0 +1,187 @@
+---
+title: "Planday API: Skills"
+sidebarTitle: "Skills"
+description: "Planday API reference for Skills: 5 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`skills.create`
+
+Create a skill.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.skills.create({ name: 'Example', isTimeLimited: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `isTimeLimited` | `boolean` | Yes | true when an employee has the skill only for a time |
+
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`skills.delete`
+
+Delete a skill.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.skills.delete({ skillId: 31 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skillId` | `string \| number` | Yes | Skill Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`skills.list`
+
+List the skills of the portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.skills.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  skillId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  isTimeLimited?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForScheduling
+
+`skills.listForScheduling`
+
+List the skills that shifts of a department can ask for.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.skills.listForScheduling({ departmentId: 6324 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentId` | `string \| number` | Yes | Department Id |
+| `employeeGroupId` | `string \| number` | No | Employee Group Id |
+| `offset` | `number` | No | Offset |
+| `limit` | `number` | No | Limit |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isRemoved?: boolean | number | string | null,
+  isDeleted?: boolean | number | string | null,
+  description?: string | number | null,
+  employeeGroupIds?: (string | number)[] | null,
+  allEmployeeGroups?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`skills.update`
+
+Change the name, description or time limit of a skill. Send the description too, because Planday does not say what happens when it is left out.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.skills.update({ skillId: 31, name: 'Example', isTimeLimited: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skillId` | `string \| number` | Yes | Skill Id |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `isTimeLimited` | `boolean` | Yes | true when an employee has the skill only for a time |
+
+
+
+**Output:** `null`
+
+
+---
+

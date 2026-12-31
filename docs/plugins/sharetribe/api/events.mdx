@@ -1,0 +1,107 @@
+---
+title: "Sharetribe API: Events"
+sidebarTitle: "Events"
+description: "Sharetribe API reference for Events: 1 `sharetribe.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sharetribe API reference](/plugins/sharetribe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`events.list`
+
+Read what happened on the marketplace, oldest first: new users, listings, transactions, messages and changes to them. Pass the last sequenceId as startAfterSequenceId for more. A live marketplace keeps 90 days, a test one 7.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.events.list({
+	startAfterSequenceId: 1234,
+	eventTypes: ['transaction', 'message/created'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startAfterSequenceId` | `number` | No | — |
+| `createdAtStart` | `string` | No | — |
+| `resourceId` | `string` | No | — |
+| `relatedResourceId` | `string` | No | Also events of records that belong to it, such as transactions of a listing. |
+| `eventTypes` | `string[]` | No | Such as transaction/initiated, or listing for all events of listings. |
+| `perPage` | `number` | No | 100 by default. |
+| `fields` | `Record<string, string[]>` | No | Only these attributes for a resource type, such as &#123;"listing":["title","price"]&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    eventType?: string | null,
+    sequenceId?: number | string | null,
+    createdAt?: string | null,
+    marketplaceId?: number | string | null,
+    source?: string | null,
+    resourceId?: number | string | null,
+    resourceType?: string | null,
+    resource?: Record<string, JsonValue> | null,
+    previousValues?: Record<string, JsonValue> | null,
+    auditData?: Record<string, JsonValue> | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  perPage?: number | null,
+  paginationLimit?: number | null,
+  paginationUnsupported?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

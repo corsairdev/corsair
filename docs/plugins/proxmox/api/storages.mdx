@@ -1,0 +1,287 @@
+---
+title: "Proxmox VE API: Storages"
+sidebarTitle: "Storages"
+description: "Proxmox VE API reference for Storages: 6 `proxmox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Proxmox VE API reference](/plugins/proxmox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteFile
+
+`storages.deleteFile`
+
+Deletes an ISO image, a template, a disk image or a snippet. A guest that still has the ISO image in its drive cannot start then.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.storages.deleteFile({ file_id: 'local:iso/example-old-installer.iso' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | Id of the file, from storages.listContent |
+| `node` | `string` | No | Node where the file is, if each node has a storage of this name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| number \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## downloadFromUrl
+
+`storages.downloadFromUrl`
+
+Makes a node download an ISO image, a template or a disk image from the internet into a storage. Whoever may read its task log sees the address.
+
+**Risk:** `write`
+
+```ts
+await corsair.proxmox.api.storages.downloadFromUrl({
+	storage: 'local',
+	url: 'https://cloud.example.org/debian-13-genericcloud-amd64.qcow2',
+	kind: 'image',
+	file_name: 'debian-13-genericcloud-amd64.qcow2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `string` | Yes | Storage, from storages.list |
+| `url` | `string` | Yes | Address of the file. One with http:// needs a checksum |
+| `kind` | `iso \| template \| image` | Yes | iso ends in .iso or .img, template in .tar.gz, .tar.xz or .tar.zst, image in .qcow2, .raw, .vmdk or .ova |
+| `file_name` | `string` | Yes | Name for it in the storage, with its ending |
+| `checksum` | `string` | No | Checksum that the file must have. It goes with checksum_algorithm |
+| `checksum_algorithm` | `md5 \| sha1 \| sha224 \| sha256 \| sha384 \| sha512` | No | Kind of checksum |
+| `compression` | `gz \| lzo \| zst \| bz2` | No | Unpacks an ISO image that is packed like this |
+| `node` | `string` | No | Node that downloads it, if each node has a storage of this name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| number \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `size_bytes` | `number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## downloadTemplate
+
+`storages.downloadTemplate`
+
+Downloads a container template from the list of Proxmox VE into a storage.
+
+**Risk:** `write`
+
+```ts
+await corsair.proxmox.api.storages.downloadTemplate({ template: 'debian-13-standard_13.1-2_amd64.tar.zst', storage: 'local' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `string` | Yes | Name of the template, from storages.listTemplates. Its architecture has to be that of the node, mostly amd64 |
+| `storage` | `string` | Yes | Storage that takes templates, from storages.list |
+| `node` | `string` | No | Node that downloads it, if each node has a storage of this name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| number \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`storages.list`
+
+Lists the storages of all nodes: what each one takes and how full it is.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.storages.list({ takes: 'backup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Only those of this node |
+| `takes` | `vm_disk \| container_disk \| backup \| iso \| template \| image \| snippet` | No | Only those that take this |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="storages full type">
+
+```text
+{
+  storage?: string | number | null,
+  node?: string | number | null,
+  type?: string | number | null,
+  shared?: boolean | number | string | null,
+  available?: boolean | number | string | null,
+  takes?: (string | number)[] | null,
+  used_bytes?: number | string | null,
+  total_bytes?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContent
+
+`storages.listContent`
+
+Lists what is in a storage: ISO images, templates, disk images, backups and the disks of guests.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.storages.listContent({ storage: 'local', kind: 'iso' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `string` | Yes | Storage, from storages.list |
+| `node` | `string` | No | Node, if each node has a storage of this name |
+| `kind` | `iso \| template \| image \| backup \| vm_disk \| container_disk \| snippet` | No | Only this kind |
+| `vmid` | `number` | No | Only what belongs to this guest |
+| `contains` | `string` | No | Only those with this text in the id or the notes |
+| `limit` | `number` | No | Most files to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  file_id?: string | number | null,
+  storage?: string | number | null,
+  node?: string | number | null,
+  kind?: string | number | null,
+  format?: string | number | null,
+  size_bytes?: number | string | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`storages.listTemplates`
+
+Lists the container templates that Proxmox VE offers for download, such as Debian, Ubuntu and Alpine.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.storages.listTemplates({ contains: 'debian' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Node that is asked. The only one if left out |
+| `contains` | `string` | No | Only those with this text in the name or the description |
+| `section` | `system \| turnkeylinux \| mail` | No | system has plain systems, turnkeylinux ready servers |
+| `limit` | `number` | No | Most templates to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  template?: string | number | null,
+  os?: string | number | null,
+  version?: string | number | null,
+  section?: string | number | null,
+  architecture?: string | number | null,
+  title?: string | number | null,
+  page?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

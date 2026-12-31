@@ -1,0 +1,373 @@
+---
+title: "Prefect API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Prefect API reference for Webhooks: 7 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create an inbound webhook, an address that turns HTTP calls into Prefect events. The reply holds its slug once: the address is `https://api.prefect.cloud/hooks/` and the slug.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.webhooks.create({
+	body: {
+		name: 'GitHub pushes',
+		template: '{"event":"github.push","resource":{"prefect.resource.id":"github.{{ body.repository.id }}"}}',
+		service_account_id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911',
+		enabled: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  enabled?: boolean,
+  service_account_id?: string | number | null,
+  template: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `service_account_id` | `string \| number \| null \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account` | `string \| null` | No | — |
+| `workspace` | `string \| null \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one inbound webhook with its template. The slug is left out, because anyone who has it can send events.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.webhooks.get({ webhook_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `service_account_id` | `string \| number \| null \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account` | `string \| null` | No | — |
+| `workspace` | `string \| null \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `service_account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service_account full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  actor_id?: string | number | null,
+  account_id?: string | number | null,
+  name?: string | null,
+  api_key?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    actor_id?: string | number | null,
+    name?: string | null,
+    expiration?: string | null | null,
+    hash?: string | null,
+    masked_key?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the workspace's inbound webhooks. Their address part, the slug, is left out, because anyone who has it can send events.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.webhooks.list({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sort?: CREATED_ASC | CREATED_DESC | UPDATED_ASC | UPDATED_DESC | NAME_ASC | NAME_DESC | KEY_EXPIRATION_ASC | KEY_EXPIRATION_DESC,
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  service_account_id?: string | number | null | null,
+  template?: string | null,
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  account?: string | null,
+  workspace?: string | null | null,
+  slug?: string | null,
+  service_account?: {
+    id?: string | number | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    actor_id?: string | number | null,
+    account_id?: string | number | null,
+    name?: string | null,
+    api_key?: {
+      id?: string | number | null,
+      created?: string | null | null,
+      updated?: string | null | null,
+      actor_id?: string | number | null,
+      name?: string | null,
+      expiration?: string | null | null,
+      hash?: string | null,
+      masked_key?: string | null | null
+    } | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`webhooks.remove`
+
+Delete an inbound webhook. Its address stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.webhooks.remove({ webhook_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`webhooks.replace`
+
+Replace an inbound webhook. With service_account_id null it stops asking for a key. Read it with webhooks.get, change that record and send it back whole.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.webhooks.replace({
+	webhook_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		name: 'GitHub pushes',
+		template: '{"event":"github.push","resource":{"prefect.resource.id":"github.{{ body.repository.id }}"}}',
+		service_account_id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911',
+		enabled: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  enabled: boolean,
+  service_account_id: string | number | null,
+  template: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## rotate
+
+`webhooks.rotate`
+
+Give an inbound webhook a new address. The old one stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.webhooks.rotate({ webhook_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `service_account_id` | `string \| number \| null \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account` | `string \| null` | No | — |
+| `workspace` | `string \| null \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+
+
+
+---
+
+## setEnabled
+
+`webhooks.setEnabled`
+
+Turn an inbound webhook on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.webhooks.setEnabled({
+	webhook_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -508,7 +508,11 @@ describe('plugin', () => {
 			prompt: 'consent',
 		});
 		expect(plugin.oauthConfig?.scopes).toEqual(FITBIT_DEFAULT_SCOPES);
-		expect(FITBIT_DEFAULT_SCOPES).toHaveLength(20);
+		expect(FITBIT_DEFAULT_SCOPES).toHaveLength(21);
+		// Without it Google refuses to read food, water and meals (MISSING_OAUTH_SCOPE).
+		expect(FITBIT_DEFAULT_SCOPES).toContain(
+			'https://www.googleapis.com/auth/googlehealth.nutrition.readonly',
+		);
 		expect(
 			fitbit({
 				scopes: ['https://www.googleapis.com/auth/googlehealth.sleep.readonly'],

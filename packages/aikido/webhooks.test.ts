@@ -170,10 +170,18 @@ it('preserves the existing callback when creation fails', async () => {
 it('requires a workspace secret, supported event and list permission', async () => {
 	await expect(
 		subscribe({ ...ctx, tenantId: 'other' }, request),
-	).rejects.toMatchObject({ code: 'needs_admin' });
+	).rejects.toMatchObject({
+		code: 'needs_admin',
+		scope: undefined,
+		message: 'Save the workspace HMAC secret as webhook_signature.',
+	});
 	await expect(
 		subscribe(ctx, { ...request, resource: 'unknown' }),
-	).rejects.toMatchObject({ code: 'not_supported' });
+	).rejects.toMatchObject({
+		code: 'not_supported',
+		scope: undefined,
+		message: 'Choose one supported Aikido event.',
+	});
 	expect(fetch).not.toHaveBeenCalled();
 	jest.mocked(fetch).mockResolvedValueOnce(Response.json({}, { status: 403 }));
 	await expect(subscribe(ctx, request)).rejects.toMatchObject({

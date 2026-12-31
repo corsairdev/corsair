@@ -92,7 +92,6 @@ export const deleteContact: IntercomEndpoints['contactsDelete'] = async (
 		IntercomEndpointOutputs['contactsDelete']
 	>(`contacts/${id}`, ctx.key, {
 		method: 'DELETE',
-		body: input,
 	});
 
 	await logEventFromContext(
@@ -220,12 +219,12 @@ export const listSubscriptions: IntercomEndpoints['contactsListSubscriptions'] =
 
 export const attachToCompany: IntercomEndpoints['contactsAttachToCompany'] =
 	async (ctx, input) => {
-		const { contact_id, ...body } = input;
+		const { contact_id, company_id } = input;
 		const result = await makeIntercomRequest<
 			IntercomEndpointOutputs['contactsAttachToCompany']
 		>(`contacts/${contact_id}/companies`, ctx.key, {
 			method: 'POST',
-			body,
+			body: { id: company_id },
 		});
 
 		if (result && ctx.db.companies) {
@@ -247,12 +246,11 @@ export const attachToCompany: IntercomEndpoints['contactsAttachToCompany'] =
 
 export const detachFromCompany: IntercomEndpoints['contactsDetachFromCompany'] =
 	async (ctx, input) => {
-		const { contact_id, company_id, ...body } = input;
+		const { contact_id, company_id } = input;
 		const result = await makeIntercomRequest<
 			IntercomEndpointOutputs['contactsDetachFromCompany']
 		>(`contacts/${contact_id}/companies/${company_id}`, ctx.key, {
 			method: 'DELETE',
-			body,
 		});
 
 		await logEventFromContext(

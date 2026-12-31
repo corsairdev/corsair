@@ -12,7 +12,6 @@ export type IntegrationCatalogEntry = {
 	description: string;
 	npmPackageName: string;
 	authTypes: IntegrationAuthType[];
-	defaultAuthType: IntegrationAuthType;
 	counts: IntegrationCounts;
 	totalOperations: number;
 	/** scripts/plugin-categories.json id; set by the /integrations page. */

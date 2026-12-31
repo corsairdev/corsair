@@ -1,0 +1,40 @@
+displayName: Agent37
+category: cloud
+domain: agent37.com
+description: "Persistent Linux sandboxes and full VMs for AI agents: create, list, start, stop, sleep, restart, fork and delete them, run commands, read and write files, save templates and publish ports on HTTPS URLs (14 operations)."
+recommendedAuth: api_key
+connect:
+  key_help:
+    url: https://www.agent37.com/dashboard/cloud/api-keys
+    label: Create an API key in Agent37
+    steps: Create a key and paste it here. It starts with sk_live_ and works for one workspace.
+  check:
+    op: sandboxes.list
+overviewNote: |
+  [Agent37](https://www.agent37.com) sandboxes are Linux machines that keep
+  their files. Connect an account with one API key. A key belongs to one
+  workspace.
+
+  - **Billing.** A sandbox is billed until you delete it. Asleep or stopped, it
+    is billed for its disk only. A template is billed for its storage.
+  - **Approval.** `sandboxes.create`, `fork`, `start`, `exec` and
+    `templates.create` are `destructive`: they start or can start a charge, and
+    a command can do anything. `stop` and `restart` are `destructive` because
+    memory and running programs are lost. `delete` is also irreversible. In
+    `cautious` mode all of these ask first.
+  - **Waiting.** `sandboxes.create`, `fork`, `start` and `templates.create`
+    return when the result is ready. If the wait fails, the error has the
+    sandbox id in `body.id`, or the template name in `body.template`. It exists
+    and is billed, so don't create it again.
+  - **Commands.** `sandboxes.exec` waits up to 280 seconds. The command runs on
+    after that. For a long job set `background` and send the output to a file.
+    stdout and stderr hold 512 KB each. When more comes, the middle is cut and
+    `truncated` is true.
+  - **Files.** `files.write` and `files.read` take up to 380,000 bytes. They run
+    in the sandbox, so its image needs `sh`, `base64`, `cat`, `chmod`, `chown`,
+    `head`, `mkdir`, `mv`, `readlink`, `rm`, `stat`, `tr` and `wc`. A file is
+    replaced in one step, so the user needs write access to its folder too, and
+    to `/tmp` for more than 90,000 bytes.
+  - **Retries.** Reads are repeated after a 500, 502 or 503. `sandboxes.list`
+    and `sandboxes.get` are also repeated after a 429. A write is sent once.
+  - **Logs.** The plugin logs the name of the operation, never its input.

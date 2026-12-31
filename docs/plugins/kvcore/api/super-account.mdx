@@ -1,0 +1,591 @@
+---
+title: "BoldTrail (kvCORE) API: Super Account"
+sidebarTitle: "Super Account"
+description: "BoldTrail (kvCORE) API reference for Super Account: 11 `kvcore.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BoldTrail (kvCORE) API reference](/plugins/kvcore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveContacts
+
+`superAccount.archiveContacts`
+
+Archive contacts of a child account. It needs a super account token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.superAccount.archiveContacts({
+	body: {
+		account_id: 1123,
+		contact_ids: [1256, 1234],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account_id: number,
+  contact_ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteContacts
+
+`superAccount.deleteContacts`
+
+Delete contacts of a child account. It needs a super account token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.superAccount.deleteContacts({
+	body: {
+		account_id: 1123,
+		contact_ids: [1256, 1234],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account_id: number,
+  contact_ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSyncedEmail
+
+`superAccount.deleteSyncedEmail`
+
+Remove a scheduled email from every child account again. The email has to be at least 6 hours away. Its templates go too when nothing else uses them. It needs a super account token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.superAccount.deleteSyncedEmail({
+	body: { scheduledEmailId: 12345 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scheduledEmailId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## listAccounts
+
+`superAccount.listAccounts`
+
+List the child accounts. It needs a super account token.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.superAccount.listAccounts({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page, from 1. The reply says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `first_page_url` | `string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `last_page_url` | `string \| null` | No | — |
+| `next_page_url` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `prev_page_url` | `string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  external_vendor_id?: number | string | null,
+  crm_url?: string | null,
+  parent_account_id?: number | string | null,
+  account_name?: string | null,
+  name?: string | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  updated_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  onboarding_status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`superAccount.listUsers`
+
+List the users of all child accounts. It needs a super account token.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.superAccount.listUsers({
+	account_ids: ['1'],
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_ids` | `string[]` | No | IDs from your own system. |
+| `external_ids_2` | `string[]` | No | Second IDs from your own system. |
+| `user_ids` | `string[]` | No | User IDs in BoldTrail. |
+| `account_ids` | `string[]` | No | Child accounts, from superAccount.listAccounts. |
+| `page` | `number` | No | Which page, from 1. The reply says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `first_page_url` | `string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `last_page_url` | `string \| null` | No | — |
+| `next_page_url` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `prev_page_url` | `string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_id?: number | string | null,
+  external_id_2?: number | string | null,
+  id?: number | string | null,
+  account_id?: number | string | null,
+  email?: string | null,
+  updated_at?: string | null,
+  cell_phone?: number | string | null,
+  photo?: string | null,
+  domain?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVacations
+
+`superAccount.listVacations`
+
+List everybody who is on vacation, in all child accounts. It needs a super account token.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.superAccount.listVacations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page, from 1. BoldTrail does not say if this list has pages: a reply with next_page_url has more. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refreshCampaigns
+
+`superAccount.refreshCampaigns`
+
+Replace the copies of super account campaigns in one child account with the current versions. Changes that the account made to them are lost, and running campaigns go on with the new steps. It needs a super account token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.superAccount.refreshCampaigns({
+	body: {
+		account_id: 1245,
+		campaign_ids: [77],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account_id: number,
+  campaign_ids: number[],
+  ignoreLock?: boolean,
+  forceStatus?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refreshTemplates
+
+`superAccount.refreshTemplates`
+
+Replace the copies of super account templates in child accounts with the current versions. Changes that the accounts made to them are lost, and running campaigns use the new text. It needs a super account token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.superAccount.refreshTemplates({
+	body: {
+		account_id: [1256, 1234],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account_id: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## syncScheduledEmail
+
+`superAccount.syncScheduledEmail`
+
+Copy a scheduled email to every child account, which then sends it to its own contacts. The email has to be at least 6 hours away and filtered by hashtag. It needs a super account token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.superAccount.syncScheduledEmail({
+	body: { scheduledEmailId: 12345 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scheduledEmailId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## syncScheduledEmailToUsers
+
+`superAccount.syncScheduledEmailToUsers`
+
+Copy a scheduled email to chosen users of child accounts, who then send it to their contacts. The email has to be at least 6 hours away. The reply lists the user IDs that were skipped. It needs a super account token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.superAccount.syncScheduledEmailToUsers({
+	body: {
+		scheduledEmailId: 12345,
+		user_ids: [1001, 1002, 1003],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scheduledEmailId: number | string,
+  user_ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `synced_user_ids` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## transferContact
+
+`superAccount.transferContact`
+
+Move a contact from an agent in one child account to an agent in another. It leaves the old account with its alerts, actions, tasks, valuations and questions, and campaigns of the new agent can start. Without to_lender_id it loses its lender. It needs a super account token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.superAccount.transferContact({
+	body: {
+		from_account_id: 123,
+		to_account_id: 124,
+		to_agent_id: 456,
+		contact_id: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from_account_id: number | string,
+  to_account_id: number | string,
+  to_agent_id: number | string,
+  to_lender_id?: number | string,
+  contact_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| string \| null` | No | — |
+| `contact_id` | `number \| string \| null` | No | — |
+| `transfered` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfered full type">
+
+```text
+{
+  search_alerts?: number | string | null,
+  actions?: number | string | null,
+  tags?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

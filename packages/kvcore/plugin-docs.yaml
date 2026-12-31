@@ -1,0 +1,626 @@
+displayName: BoldTrail (kvCORE)
+domain: kvcore.com
+description: Manage contacts, listings, agents, offices and transactions in BoldTrail, formerly kvCORE, from Inside Real Estate.
+category: crm
+docsUrl: https://developer.insiderealestate.com/publicv2/docs/overview
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API token
+      placeholder: eyJ...
+  check:
+    op: contacts.list
+    args:
+      limit: 1
+overviewNote: 'Make the token in BoldTrail: open Lead Engine, then Lead Dropbox, and find My API Tokens. Choose All for everything on this page, or only Contacts or Users.
+  A token has the rights of the person who made it: an agent reaches their own contacts, and an office, team or company admin reaches those of their people. It works for one
+  year. Deleting a token in BoldTrail only hides it, and it goes on working until the year is over.
+
+
+  Start with `contacts.list`, which can search by email, name, tag, status or agent. People in offices, teams and listings come from `users.list`, `offices.list` and `teams.list`.
+
+
+  **Consent.** BoldTrail switches automated texts on for a contact when a request says nothing about them. `contacts.create` therefore switches texts, emails and calls off,
+  and `contacts.createLead` asks you to say what the contact agreed to. When a contact is changed, the plugin reads it first and sends the saved permissions along. After each
+  of these it compares the permissions in the reply with what was asked for, and gives an error when they differ.
+
+
+  **Campaigns.** The account''s own campaigns can text or email a contact when a tag is added or removed, or when the status changes, and a logged call can change the status.
+  BoldTrail also messages people who save a listing. The operations that can set this off are marked as destructive, like those that send something themselves, change who has
+  access or change what the website shows. `notes.create` refuses a `#word`, because BoldTrail makes a tag of it.
+
+
+  **Agents.** BoldTrail gives a contact without an agent to one by the lead routing rules of the account, also when only a phone number changes. `contacts.update` therefore
+  stops for such a contact: name the agent with `contacts.updateSettings` first.
+
+
+  BoldTrail gives UTC for the times when contacts and users were registered, created and changed. For other times, such as those of a vacation, it names no time zone. Phone
+  numbers are numbers without spaces or signs.
+
+
+  The `superAccount` operations, `child_account_id` and `child_user_external_id` need a super account token, which Inside Real Estate gives out on request.
+
+
+  BoldTrail has webhooks, but its own team sets them up by hand and the requests carry no signature, so this plugin doesn''t receive them.'
+examples:
+  read:
+    path: contacts.list
+    title: List and search contacts
+    args:
+      email: test@test.com
+      status:
+      - 0
+      - 4
+      hashtags:
+      - tag_one
+      - tag_two
+      limit: 25
+      page: 1
+  write:
+    path: contacts.create
+    title: 'Add a contact quietly: nobody is notified, and the permissions for texts, emails and calls are switched off'
+    args:
+      body:
+        first_name: John
+        last_name: Lead
+        email: john@example.org
+        cell_phone_1: 5555550100
+        source: Open House
+        assigned_agent_id: '12432'
+apiExamples:
+  contacts.list:
+    args:
+      email: test@test.com
+      status:
+      - 0
+      - 4
+      hashtags:
+      - tag_one
+      - tag_two
+      limit: 25
+      page: 1
+  contacts.get:
+    args:
+      contact_id: '123'
+  contacts.create:
+    args:
+      body:
+        first_name: John
+        last_name: Lead
+        email: john@example.org
+        cell_phone_1: 5555550100
+        source: Open House
+        assigned_agent_id: '12432'
+  contacts.createLead:
+    args:
+      body:
+        first_name: John
+        last_name: Lead
+        email: john@example.org
+        entity_owner_id: 129
+        text_on: 0
+        email_optin: 1
+        skip_new_notification: false
+        hashtags: '#openhouse'
+  contacts.update:
+    args:
+      contact_id: '123'
+      body:
+        email: updated@example.org
+  contacts.updateSettings:
+    args:
+      contact_id: '123'
+      body:
+        status: 4
+        skip_new_notification: true
+  contacts.delete:
+    args:
+      contact_id: '123'
+  contacts.listListingViews:
+    args:
+      contact_id: '123'
+  contacts.recordListingView:
+    args:
+      body:
+        lead_id: 15263
+        mls_id: RX10562058
+  contacts.listMarketReports:
+    args:
+      contact_id: '123'
+  contacts.listTags:
+    args:
+      contact_id: '123'
+  contacts.addTags:
+    args:
+      contact_id: '123'
+      body:
+        tags:
+        - name: hotlead
+  contacts.removeTags:
+    args:
+      contact_id: '123'
+      body:
+      - hotlead
+  contacts.sendEmail:
+    args:
+      contact_id: '123'
+      body:
+        subject: Important Real Estate Update
+        message: Hello, this is an email!
+  contacts.sendText:
+    args:
+      contact_id: '123'
+      body:
+        message: Hello, this is Joe Realtor!
+  contacts.scheduleCall:
+    args:
+      body:
+        leadId: 123456
+        note: please call the lead about their showing
+        reminderDate: '2027-04-01'
+        reminderTime: '10:00'
+  contacts.askQuestion:
+    args:
+      contact_id: '123'
+      body:
+        mls_id: RX10562058
+        question: Is this property in the county or city?
+  contacts.requestShowing:
+    args:
+      contact_id: '123'
+      body:
+        mls_id: RX10562058
+        question: Can I tour 1223 Main St this weekend?
+  notes.list:
+    args:
+      contact_id: '123'
+  notes.get:
+    args:
+      contact_id: '123'
+      action_id: '456'
+  notes.create:
+    args:
+      contact_id: '123'
+      body:
+        title: My Note Title
+        details: This is a note body.
+  notes.update:
+    args:
+      contact_id: '123'
+      action_id: '456'
+      body:
+        date: '2022-08-22 08:50:22'
+        title: My Note Title
+        details: This is a note body.
+  calls.list:
+    args:
+      contact_id: '123'
+  calls.get:
+    args:
+      contact_id: '123'
+      action_id: '456'
+  calls.log:
+    args:
+      contact_id: '123'
+      body:
+        direction: outbound
+        result: 3
+  calls.logUnanswered:
+    args:
+      contact_id: '123'
+      body:
+        result: 2
+        notes: No answer, try again on Friday
+  calls.update:
+    args:
+      contact_id: '123'
+      action_id: '456'
+      body:
+        date: '2022-08-22 08:50:22'
+        direction: outbound
+        result: 3
+  searchAlerts.list:
+    args:
+      contact_id: '123'
+  searchAlerts.listResults:
+    args:
+      contact_id: '123'
+      number: 1
+  searchAlerts.create:
+    args:
+      contact_id: '123'
+      body:
+        number: 1
+        active: 1
+        type: zip
+        name: '84101'
+        types:
+        - Single Family
+        beds: 2
+        max_price: 200000
+        frequency: +1 week
+  searchAlerts.update:
+    args:
+      contact_id: '123'
+      number: 1
+      body:
+        active: 1
+        type: zip
+        name: '84101'
+        types:
+        - Single Family
+        beds: 2
+        max_price: 200000
+        frequency: +1 week
+  searchAlerts.delete:
+    args:
+      contact_id: '123'
+      number: 1
+  searchAlerts.send:
+    args:
+      contact_id: '123'
+      number: 1
+  listings.list:
+    args:
+      page: 1
+  listings.get:
+    args:
+      manual_listing_id: '789'
+  listings.create:
+    args:
+      body:
+        manualType: Coming Soon
+        address: 1212 SW Octember Avenue
+        city: Warwick
+        state: NY
+        zip: '10990'
+        price: 350000
+        status: 1
+        listingdate: 1801440000
+        photos:
+        - url: https://example.org/house.jpg
+          hidden: false
+  listings.update:
+    args:
+      manual_listing_id: '789'
+      body:
+        manualType: Coming Soon
+        address: 1212 SW Octember Avenue
+        city: Warwick
+        state: NY
+        zip: '10990'
+        price: 350000
+        status: 1
+        listingdate: 1801440000
+        photos:
+        - url: https://example.org/house.jpg
+          hidden: false
+        basement: 0
+  listings.delete:
+    args:
+      manual_listing_id: '789'
+  openHouses.list:
+    args:
+      from: '2021-06-01'
+      to: '2022-06-01'
+  openHouses.listContacts:
+    args:
+      tag: openhouseH6170964-2022-05-04
+  offices.list:
+    args:
+      limit: 50
+      page: 1
+  offices.get:
+    args:
+      office_id: '4'
+  offices.create:
+    args:
+      body:
+        name: Dunder Mifflin
+        visibility: 1
+  offices.update:
+    args:
+      office_id: '4'
+      body:
+        visibility: 1
+  offices.delete:
+    args:
+      office_id: '4'
+  offices.addUser:
+    args:
+      office_id: '4'
+      body:
+        user_id: 1259873
+        is_admin: 0
+        is_primary: false
+  offices.updateUser:
+    args:
+      office_id: '4'
+      body:
+        user_id: 1259873
+        is_admin: 0
+        is_primary: false
+  offices.removeUser:
+    args:
+      office_id: '4'
+      user_id: '456'
+  teams.get:
+    args:
+      team_id: '2'
+  teams.create:
+    args:
+      body:
+        name: Test Team
+        visibility: 1
+  teams.update:
+    args:
+      team_id: '2'
+      body:
+        name: Test Team
+        status: 1
+        visibility: 1
+  teams.delete:
+    args:
+      team_id: '2'
+  teams.addUser:
+    args:
+      team_id: '2'
+      body:
+        user_id: 12345
+        is_admin: 0
+  teams.removeUser:
+    args:
+      team_id: '2'
+      user_id: '456'
+  users.list:
+    args:
+      status: 1
+      page: 1
+  users.get:
+    args:
+      user_id: '456'
+  users.create:
+    args:
+      body:
+        role: agent
+        status: 1
+        company_admin: 0
+        visibility: 1
+        email: new.agent@example.org
+        first_name: John
+        last_name: Doe
+  users.updateProfile:
+    args:
+      user_id: '456'
+      body:
+        work_phone: 5555550100
+  users.update:
+    args:
+      user_id: '456'
+      body:
+        email: agent@example.org
+  users.delete:
+    args:
+      user_id: '456'
+      body:
+        assign_to_agent_id: 12345
+  users.scheduleDeletion:
+    args:
+      body:
+        user_ids:
+        - '1254236'
+        delete_date: '2027-04-01'
+  users.getVacation:
+    args:
+      user_id: '456'
+  users.setVacation:
+    args:
+      user_id: '456'
+      body:
+        vacation: 0
+  users.getDetails:
+    args:
+      user_id: '456'
+  users.updateDetails:
+    args:
+      user_id: '456'
+      body:
+        license_status: active
+  users.setSender:
+    args:
+      user_id: '456'
+      body:
+        vanity_email: sam@example.org
+        vanity_from_name: Sam Rivera
+  users.listEntities:
+    args:
+      user_id: '456'
+      page: 1
+  users.getWebsite:
+    args:
+      user_id: '456'
+  users.listTasks:
+    args:
+      user_id: '456'
+  users.listCalls:
+    args:
+      user_id: '456'
+  users.getPipeline:
+    args:
+      user_id: '456'
+  users.getCourseStatus:
+    args:
+      user_id: '456'
+  languages.list:
+    args:
+      limit: 100
+      page: 1
+  users.listLanguages:
+    args:
+      user_id: '456'
+  users.addLanguage:
+    args:
+      body:
+        user_id: 12345
+        language_id: 0
+  users.removeLanguage:
+    args:
+      body:
+        user_id: 12345
+        language_id: 0
+  websites.getForOffice:
+    args:
+      office_id: '4'
+  websites.getForTeam:
+    args:
+      team_id: '2'
+  testimonials.list:
+    args:
+      website_id: '123'
+  testimonials.get:
+    args:
+      testimonial_id: '456'
+  testimonials.create:
+    args:
+      body:
+        who: Joe Buyer
+        when: '2023-04-01'
+        website_id: 123
+        source: Google
+        status: 0
+        testimonial: Great Job!!
+        rating: 5
+        language: en
+  testimonials.update:
+    args:
+      testimonial_id: '456'
+      body:
+        who: Joe Buyer
+        when: '2023-04-01'
+        website_id: 123
+        source: Google
+        status: 1
+        testimonial: Great Job!!
+        rating: 5
+        language: en
+  testimonials.delete:
+    args:
+      testimonial_id: '456'
+  transactions.get:
+    args:
+      transaction_id: '789'
+  transactions.create:
+    args:
+      body:
+        name: 1212 SW Octember Avenue, Warwick, NY
+        side: buy
+        status: open
+        agent_id: 12345
+        listing_price: '350000'
+        closing_date: '2027-04-30'
+  transactions.update:
+    args:
+      transaction_id: '789'
+      body:
+        name: 1212 SW Octember Avenue, Warwick, NY
+        side: buy
+        status: open
+        agent_id: 12345
+        listing_price: '350000'
+        closing_date: '2027-04-30'
+  transactions.delete:
+    args:
+      transaction_id: '789'
+  transactions.getUser:
+    args:
+      transaction_user_id: '123'
+  transactions.addUser:
+    args:
+      body:
+        user_id: 123
+        transaction_id: 1345
+        role: agent
+  transactions.updateUser:
+    args:
+      transaction_user_id: '123'
+      body:
+        user_id: 123
+  transactions.removeUser:
+    args:
+      transaction_user_id: '123'
+  transactions.getContact:
+    args:
+      transaction_contact_id: '456'
+  transactions.addContact:
+    args:
+      body:
+        contact_id: 123
+        transaction_id: 1345
+        role: buyer
+  transactions.updateContact:
+    args:
+      transaction_contact_id: '456'
+      body:
+        contact_id: 123
+  transactions.removeContact:
+    args:
+      transaction_contact_id: '456'
+  superAccount.listAccounts:
+    args:
+      page: 1
+  superAccount.listUsers:
+    args:
+      account_ids:
+      - '1'
+      page: 1
+  superAccount.transferContact:
+    args:
+      body:
+        from_account_id: 123
+        to_account_id: 124
+        to_agent_id: 456
+        contact_id: 1
+  superAccount.archiveContacts:
+    args:
+      body:
+        account_id: 1123
+        contact_ids:
+        - 1256
+        - 1234
+  superAccount.deleteContacts:
+    args:
+      body:
+        account_id: 1123
+        contact_ids:
+        - 1256
+        - 1234
+  superAccount.refreshCampaigns:
+    args:
+      body:
+        account_id: 1245
+        campaign_ids:
+        - 77
+  superAccount.refreshTemplates:
+    args:
+      body:
+        account_id:
+        - 1256
+        - 1234
+  superAccount.syncScheduledEmail:
+    args:
+      body:
+        scheduledEmailId: 12345
+  superAccount.syncScheduledEmailToUsers:
+    args:
+      body:
+        scheduledEmailId: 12345
+        user_ids:
+        - 1001
+        - 1002
+        - 1003
+  superAccount.deleteSyncedEmail:
+    args:
+      body:
+        scheduledEmailId: 12345

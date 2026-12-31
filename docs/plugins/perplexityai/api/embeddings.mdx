@@ -1,0 +1,173 @@
+---
+title: "Perplexity API: Embeddings"
+sidebarTitle: "Embeddings"
+description: "Perplexity API reference for Embeddings: 2 `perplexityai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Perplexity API reference](/plugins/perplexityai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`embeddings.create`
+
+Turn texts, chunked documents or images into vectors for semantic search. Vectors come back base64-encoded. Billed per token.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.embeddings.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string \| string[] \| string[][] \| object[]` | Yes | Input to embed. pplx-embed-v2 models accept a string, an array of strings, pre-chunked documents (an array of string arrays), or image objects. pplx-embed-v1 models accept only a string or array of strings; a request contains only text or only images. Maximum 512 texts or documents per request. Each text or document must not exceed 32K tokens. All text in a single request must not exceed 120,000 tokens combined. Empty strings are not allowed. |
+| `model` | `pplx-embed-v2-context-0.6b \| pplx-embed-v2-context-9b \| pplx-embed-v1-0.6b \| pplx-embed-v1-4b` | Yes | The embedding model to use. Start with pplx-embed-v2-context-0.6b. v1 models will be phased out during 2027. |
+| `input_type` | `query \| document` | No | Required for pplx-embed-v2 models. Use query for search queries and document for content you index. Pre-chunked documents and images require document. |
+| `num_chunks` | `1 \| 2 \| 4 \| 8 \| 16 \| 32` | No | pplx-embed-v2 image inputs only. Splits each image into this many horizontal regions and returns one embedding per region. Small images can return fewer regions. |
+| `dimensions` | `number` | No | Output dimensions. v2: 1024 for pplx-embed-v2-context-0.6b (not MRL-trained); 1024 or 2048 for pplx-embed-v2-context-9b (MRL). v1: multiples of 8 from 128 to 1024 for pplx-embed-v1-0.6b or 2560 for pplx-embed-v1-4b. Defaults to the model's full dimensions. |
+| `encoding_format` | `base64_int8 \| base64_binary` | No | Output encoding format for embeddings. base64_int8 returns base64-encoded signed int8 values. base64_binary returns base64-encoded packed binary (1 bit per dimension). |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | string[] | string[][] | {
+  type: image,
+  image: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type |
+| `data` | `object[] \| null` | No | List of embedding objects. Pre-chunked documents and image inputs with num_chunks above 1 return one contextualized object per input, with chunk embeddings in data. |
+| `model` | `string \| null` | No | The model used to generate embeddings |
+| `usage` | `object \| null` | No | Token usage for the embeddings request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    object?: string | null,
+    index?: number | null,
+    embedding?: string | null
+  } | {
+    object?: string | null,
+    index?: number | null,
+    data?: (
+      {
+        object?: string | null,
+        index?: number | null,
+        embedding?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  total_tokens?: number | null,
+  cost?: {
+    input_cost?: number | null,
+    total_cost?: number | null,
+    currency?: USD | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createContextualized
+
+`embeddings.createContextualized`
+
+Turn the chunks of a document into vectors that know the rest of the document (one list of chunks per document). Vectors come back base64-encoded. Billed per token.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.embeddings.createContextualized({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string[][]` | Yes | Nested array structure where each inner array contains chunks from a single document. Chunks within the same document are encoded with document-level context awareness. Maximum 512 documents. Total chunks across all documents must not exceed 16,000. Total tokens per document must not exceed 32K. All chunks in a single request must not exceed 120,000 tokens combined. Empty strings are not allowed. |
+| `model` | `pplx-embed-context-v1-0.6b \| pplx-embed-context-v1-4b` | Yes | The contextualized embedding model to use |
+| `dimensions` | `number` | No | Number of dimensions for output embeddings (Matryoshka). Range: 128-1024 for pplx-embed-context-v1-0.6b, 128-2560 for pplx-embed-context-v1-4b. Defaults to full dimensions (1024 or 2560). |
+| `encoding_format` | `base64_int8 \| base64_binary` | No | Output encoding format for embeddings. base64_int8 returns base64-encoded signed int8 values. base64_binary returns base64-encoded packed binary (1 bit per dimension). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type |
+| `data` | `object[] \| null` | No | List of contextualized embedding objects |
+| `model` | `string \| null` | No | The model used to generate embeddings |
+| `usage` | `object \| null` | No | Token usage for the embeddings request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    object?: string | null,
+    index?: number | null,
+    data?: (
+      {
+        object?: string | null,
+        index?: number | null,
+        embedding?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  total_tokens?: number | null,
+  cost?: {
+    input_cost?: number | null,
+    total_cost?: number | null,
+    currency?: USD | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,221 @@
+---
+title: "Hasura API: Relationships"
+sidebarTitle: "Relationships"
+description: "Hasura API reference for Relationships: 4 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`relationships.create`
+
+Links two offered tables, so that the rows of the other table can be read inside a row of this one. What a role sees there is up to its permissions on the other table.
+
+**Risk:** `write`
+
+```ts
+await corsair.hasura.api.relationships.create({
+	table: { schema: 'shop', name: 'article' },
+	name: 'author',
+	kind: 'object',
+	to: { schema: 'shop', name: 'author' },
+	columns: { author_id: 'id' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `name` | `string` | Yes | Name of the field, such as author or articles |
+| `kind` | `object \| array` | Yes | object for one row on the other side, array for many |
+| `to` | `object \| string` | Yes | The other table |
+| `columns` | `Record<string, string>` | Yes | Which column belongs to which, such as &#123;"author_id":"id"&#125;: first the column of this table, then the one of the other table |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## delete
+
+`relationships.delete`
+
+Removes a relationship. Queries that use it break. The rows and foreign keys stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.relationships.delete({
+	table: { schema: 'shop', name: 'article' },
+	name: 'author',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `name` | `string` | Yes | Name of the relationship |
+| `cascade` | `boolean` | No | true also removes what depends on it, such as relationships and permissions of other tables that use it. Left out, Hasura refuses when there is any |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## rename
+
+`relationships.rename`
+
+Renames a relationship. Queries that use the old name break.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.relationships.rename({
+	table: { schema: 'shop', name: 'article' },
+	name: 'author',
+	newName: 'writer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `name` | `string` | Yes | Name it has |
+| `newName` | `string` | Yes | New name |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## suggest
+
+`relationships.suggest`
+
+Lists the links between offered tables that follow from foreign keys and have no relationship yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.relationships.suggest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `relationships` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="relationships full type">
+
+```text
+{
+  kind: string,
+  table: {
+    schema: string,
+    name: string
+  },
+  to: {
+    schema: string,
+    name: string
+  },
+  columns: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

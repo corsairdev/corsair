@@ -1,18 +1,18 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedInstagramRequest } from '../client';
 import type { InstagramEndpoints } from '../index';
-import type { FacebookPageSchema } from '../schema/database';
-import { GetFacebookPages } from './meta-data-endpoints';
+import { messagingAccess, objectPath, pageToken } from './messaging-access';
 import type { InstagramEndpointOutputs } from './types';
 
 export const list: InstagramEndpoints['GetInstagramConversations'] = async (
 	ctx,
 	input,
 ) => {
+	const access = messagingAccess(ctx, input);
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['GetInstagramConversations']
 	>(
-		`${input.page_id}/conversations`,
+		`${access.owner}/conversations`,
 		ctx,
 		{
 			method: 'GET',
@@ -23,18 +23,7 @@ export const list: InstagramEndpoints['GetInstagramConversations'] = async (
 				before: input.before,
 			},
 		},
-		async (userToken) => {
-			const key = userToken ?? ctx.key;
-			const res: FacebookPageSchema = await GetFacebookPages(
-				key,
-				'access_token',
-				input.page_id,
-			);
-			if (!res.access_token) {
-				throw new Error(`No page access token found for page`);
-			}
-			return res.access_token;
-		},
+		access.getToken,
 	);
 
 	if (result.data) {
@@ -67,7 +56,7 @@ export const get: InstagramEndpoints['GetConversationMessages'] = async (
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['GetConversationMessages']
 	>(
-		`/${input.conversation_id}/messages`,
+		`${objectPath(input.conversation_id)}/messages`,
 		ctx,
 		{
 			method: 'GET',
@@ -77,18 +66,7 @@ export const get: InstagramEndpoints['GetConversationMessages'] = async (
 				before: input.before,
 			},
 		},
-		async (userToken) => {
-			const key = userToken ?? ctx.key;
-			const res: FacebookPageSchema = await GetFacebookPages(
-				key,
-				'access_token',
-				input.page_id,
-			);
-			if (!res.access_token) {
-				throw new Error(`No page access token found for page`);
-			}
-			return res.access_token;
-		},
+		pageToken(ctx, input.page_id),
 	);
 
 	if (result.data) {
@@ -124,7 +102,7 @@ export const getConversation: InstagramEndpoints['GetConversation'] = async (
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['GetConversation']
 	>(
-		`/${input.conversation_id}`,
+		objectPath(input.conversation_id),
 		ctx,
 		{
 			method: 'GET',
@@ -132,18 +110,7 @@ export const getConversation: InstagramEndpoints['GetConversation'] = async (
 				fields: input.fields,
 			},
 		},
-		async (userToken) => {
-			const key = userToken ?? ctx.key;
-			const res: FacebookPageSchema = await GetFacebookPages(
-				key,
-				'access_token',
-				input.page_id,
-			);
-			if (!res.access_token) {
-				throw new Error(`No page access token found for page`);
-			}
-			return res.access_token;
-		},
+		pageToken(ctx, input.page_id),
 	);
 
 	await logEventFromContext(

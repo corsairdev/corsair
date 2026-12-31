@@ -48,30 +48,88 @@ function extractSensitiveValues(value: unknown): string[] {
 	return secrets;
 }
 
-function redactSecretsInString(text: string, secrets: string[]): string {
-	let result = text;
-	for (const secret of secrets) {
-		if (secret.length > 0) {
-			result = result.split(secret).join('[redacted]');
+// A value in quotes, also in JSON inside a text, where backslashes stand before its quotes.
+// It ends at a quote with as many of them as the first one, not at a quote inside it,
+// or where the text is cut off. A backslash at its end is there more than once.
+const OPEN = String.raw`(?<b>\\*)(?<q>["'])`;
+const REST = String.raw`[^]*?(?:(?<!\\)(?:(?:\k<b>){2}\\\\)*\k<b>\k<q>|(?<!\\)(?!\k<b>)(?=\\*\k<q>)|$)`;
+const WORD = String.raw`(?:\[redacted\]|[^"',\s}{\]\\]|\\+(?!["'\\]))+`;
+const SCHEME = String.raw`(?:bearer|basic)\s+`;
+// "Authorization: Bearer <value>": the scheme stays.
+const AUTHORIZATION = new RegExp(
+	String.raw`(authorization(?:\\*["'])?\s*[:=]\s*)(?:${OPEN}(?<scheme>${SCHEME})?${REST}|(?<bare>${SCHEME})?${WORD})`,
+	'gi',
+);
+// Other labels: a leading "Bearer "/"Basic " may be the secret itself or a
+// scheme before it, so both words go.
+const NAMED = new RegExp(
+	String.raw`((?:password|proxyserverpassword|proxypassword|secret|token|apikey|api_key)(?:\\*["'])?\s*[:=]\s*)(?:${OPEN}${REST}|(?:${SCHEME})?${WORD})`,
+	'gi',
+);
+
+/** Each name the patterns look for, by itself. */
+const NAMES = [
+	'authorization',
+	'password',
+	'proxyserverpassword',
+	'proxypassword',
+	'secret',
+	'token',
+	'apikey',
+	'api_key',
+	'bearer',
+	'basic',
+];
+/** Replaced first, such a secret would break a name, and the patterns would miss the value behind it. */
+const inName = (secret: string) =>
+	NAMES.some((name) => name.includes(secret.toLowerCase()));
+/** A secret as it stands in a text, also in JSON inside JSON. */
+const forms = (secret: string) => {
+	const all = [secret];
+	while (all.length < 4) {
+		all.push(JSON.stringify(all.at(-1)).slice(1, -1));
+	}
+	return all;
+};
+/**
+ * Replaces all of the secrets in one pass. Where they overlap, one marker stands for all of them.
+ * The marker counts as one too, so nothing is replaced inside it.
+ * Not a RegExp: a long secret makes it too large, and the error then shows the secret.
+ */
+function withoutSecrets(text: string, secrets: readonly string[]): string {
+	if (secrets.length === 0) return text;
+	// For each place, where the longest one that begins there ends.
+	const ends = new Uint32Array(text.length);
+	for (const form of new Set(['[redacted]', ...secrets.flatMap(forms)])) {
+		let at = form ? text.indexOf(form) : -1;
+		while (at !== -1) {
+			ends[at] = Math.max(ends[at] ?? 0, at + form.length);
+			at = text.indexOf(form, at + form.length);
 		}
 	}
-	// "Authorization: Bearer <value>": redact the value after the scheme, not the scheme.
-	result = result.replace(
-		/(authorization["']?\s*[:=]\s*["']?(?:bearer|basic)\s+)([^"',\s}{\]]+)/gi,
-		(_match, prefix: string) => `${prefix}[redacted]`,
+	let shown = '';
+	let end = 0;
+	for (const [at, last] of ends.entries()) {
+		if (last === 0) continue;
+		if (at >= end) shown += text.slice(end, at) + '[redacted]';
+		end = Math.max(end, last);
+	}
+	return shown + text.slice(end);
+}
+
+function redactSecretsInString(text: string, secrets: string[]): string {
+	const patterns = (from: string) =>
+		from
+			.replace(AUTHORIZATION, '$1$<b>$<q>$<scheme>$<bare>[redacted]$<b>$<q>')
+			.replace(NAMED, '$1$<b>$<q>[redacted]$<b>$<q>');
+	const result = patterns(
+		withoutSecrets(
+			text,
+			secrets.filter((secret) => !inName(secret)),
+		),
 	);
-	// "Authorization: <value>" with no scheme.
-	result = result.replace(
-		/(authorization["']?\s*[:=]\s*["']?)(?!(?:bearer|basic)\s)([^"',\s}{\]]+)/gi,
-		(_match, prefix: string) => `${prefix}[redacted]`,
-	);
-	// Other labels: a leading "Bearer "/"Basic " may be the secret itself or a
-	// scheme before it, so redact both words.
-	result = result.replace(
-		/((?:password|proxyserverpassword|proxypassword|secret|token|apikey|api_key)["']?\s*[:=]\s*["']?)(?:(?:bearer|basic)\s+)?([^"',\s}{\]]+)/gi,
-		(_match, prefix: string) => `${prefix}[redacted]`,
-	);
-	return result;
+	// Once more, because a scheme that lost a part of its name counts as a value.
+	return patterns(withoutSecrets(result, secrets.filter(inName)));
 }
 
 // `unknown` because payload data can be any arbitrary JSON structure before schema validation.

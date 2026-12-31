@@ -1,0 +1,509 @@
+---
+title: "OneLogin API: App Rules"
+sidebarTitle: "App Rules"
+description: "OneLogin API reference for App Rules: 11 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appRules.create`
+
+Create an app rule. appRules.listConditions and appRules.listActions show what it can look at and do. Rules only run when a person changes or when somebody reapplies the mappings in OneLogin, not at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.appRules.create({
+	app_id: 'example-app-id',
+	body: {
+		name: 'Support team gets the support apps',
+		match: 'all',
+		enabled: false,
+		position: null,
+		conditions: [{ source: 'member_of', operator: '~', value: 'CN=Support' }],
+		actions: [{
+			action: 'add_role',
+			value: ['345678'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  match: all | any,
+  enabled: boolean,
+  position: number | null,
+  conditions: {
+    source: string,
+    operator: string,
+    value: string | number
+  }[],
+  actions: {
+    action: string,
+    value?: string | string[],
+    expression?: string,
+    scriptlet?: string,
+    macro?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`appRules.delete`
+
+Delete an app rule. People can lose what it gave them: the reference does not say. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.appRules.delete({ app_id: 'example-app-id', rule_id: 'example-rule-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `rule_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`appRules.get`
+
+Read an app rule with its conditions and actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.appRules.get({ app_id: '928532', rule_id: '196671' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `rule_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `match` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  source?: string | null,
+  operator?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action?: string | null,
+  value?: string[] | null,
+  expression?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appRules.list`
+
+List the rules of an app, which set roles, groups or values for its users. Only the ones that are on come back: enabled false lists the ones that are off.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.appRules.list({ app_id: '928532' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `enabled` | `boolean` | No | — |
+| `has_condition_type` | `builtin \| custom \| none` | No | none finds the ones without a condition, which fit everybody. |
+| `has_condition` | `string` | No | Only the ones with this condition, such as member_of:*. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  match?: string | null,
+  enabled?: boolean | null,
+  position?: JsonValue | null,
+  conditions?: {
+    source?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null,
+  id?: number | string | null,
+  actions?: {
+    action?: string | null,
+    value?: string[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActions
+
+`appRules.listActions`
+
+List what an action can do.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.appRules.listActions({ app_id: '928532' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActionValues
+
+`appRules.listActionValues`
+
+List the values an action can set.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.appRules.listActionValues({ app_id: '928532', action: 'add_role' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `action` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConditions
+
+`appRules.listConditions`
+
+List what a condition can look at.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.appRules.listConditions({ app_id: '928532' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConditionValues
+
+`appRules.listConditionValues`
+
+List the values for something a condition can look at. Empty when any text will do.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.appRules.listConditionValues({ app_id: '928532', source: 'last_login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `source` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOperators
+
+`appRules.listOperators`
+
+List the operators for something a condition can look at.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.appRules.listOperators({ app_id: '928532', source: 'last_login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `source` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sort
+
+`appRules.sort`
+
+Set the order in which they run. Send the IDs of all of them, or OneLogin refuses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.appRules.sort({
+	app_id: 'example-app-id',
+	body: [196671, 196670],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output:** `(number \| string)[]`
+
+
+---
+
+## update
+
+`appRules.update`
+
+Replace an app rule. OneLogin needs all of it each time, so read it right before and send it back whole: what somebody else changed since then is overwritten. Rules only run when a person changes or when somebody reapplies the mappings in OneLogin, not at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.appRules.update({
+	app_id: 'example-app-id',
+	rule_id: 'example-rule-id',
+	body: {
+		name: 'Support team gets the support apps',
+		match: 'all',
+		enabled: true,
+		position: null,
+		conditions: [{ source: 'member_of', operator: '~', value: 'CN=Support' }],
+		actions: [{
+			action: 'add_role',
+			value: ['345678'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `rule_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  match: all | any,
+  enabled: boolean,
+  position: number | null,
+  conditions: {
+    source: string,
+    operator: string,
+    value: string | number
+  }[],
+  actions: {
+    action: string,
+    value?: string | string[],
+    expression?: string,
+    scriptlet?: string,
+    macro?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+

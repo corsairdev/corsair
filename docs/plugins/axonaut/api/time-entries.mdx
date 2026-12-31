@@ -1,0 +1,380 @@
+---
+title: "Axonaut API: Time Entries"
+sidebarTitle: "Time Entries"
+description: "Axonaut API reference for Time Entries: 6 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeEntries.create`
+
+Log time on a task, ticket or project.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.timeEntries.create({
+	body: {
+		workforce_id: 85,
+		project_id: 78,
+		task_id: 15,
+		ticket_id: 69,
+		startDate: '28/05/2022 12:05:35',
+		endDate: '28/05/2022 12:05:35',
+		hours: 45.4,
+		comment: 'Requested an invoice',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workforce_id: string | number,
+  project_id?: string | number,
+  task_id?: string | number,
+  ticket_id?: string | number,
+  startDate: string,
+  endDate: string,
+  hours: number,
+  comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `ticket_id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `hours` | `string \| null` | No | — |
+| `workforce` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workforce full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timeEntries.list`
+
+List logged time by person, task, ticket or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.timeEntries.list({ workforce: 55, started_after: '01/12/2026 08:00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickets` | `string` | No | A comma-separated list of ticket identifiers. |
+| `tasks` | `string` | No | A comma-separated list of task identifiers. |
+| `workforce` | `number` | No | A workforce identifier. |
+| `ended_before` | `string` | No | Timetracking ended before the given date. (format DD/MM/YYYY HH:MM:SS) |
+| `started_after` | `string` | No | Timetracking started after the given date. (format DD/MM/YYYY HH:MM:SS) |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  ticket_id?: string | number | null,
+  project_id?: string | number | null,
+  comment?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  hours?: string | null,
+  workforce?: {
+    id?: string | number | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTask
+
+`timeEntries.listByTask`
+
+List the time logged on a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.timeEntries.listByTask({ taskId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workforce` | `number` | No | A workforce identifier. |
+| `ended_before` | `string` | No | Timetracking ended before the given date. (format DD/MM/YYYY HH:MM:SS) |
+| `started_after` | `string` | No | Timetracking started after the given date. (format DD/MM/YYYY HH:MM:SS) |
+| `weekDate` | `string` | No | Week date (format DD/MM/YYYY) |
+| `taskId` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  ticket_id?: string | number | null,
+  project_id?: string | number | null,
+  comment?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  hours?: string | null,
+  workforce?: {
+    id?: string | number | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTicket
+
+`timeEntries.listByTicket`
+
+List the time logged on a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.timeEntries.listByTicket({ ticketId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workforce` | `number` | No | A workforce identifier. |
+| `ended_before` | `string` | No | Timetracking ended before the given date. (format DD/MM/YYYY HH:MM:SS) |
+| `started_after` | `string` | No | Timetracking started after the given date. (format DD/MM/YYYY HH:MM:SS) |
+| `weekDate` | `string` | No | Week date (format DD/MM/YYYY) |
+| `ticketId` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  ticket_id?: string | number | null,
+  project_id?: string | number | null,
+  comment?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  hours?: string | null,
+  workforce?: {
+    id?: string | number | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`timeEntries.remove`
+
+Delete a time entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.timeEntries.remove({ timetrackingId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timetrackingId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  task_id?: string | number | null,
+  ticket_id?: string | number | null,
+  project_id?: string | number | null,
+  comment?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  hours?: string | null,
+  workforce?: {
+    id?: string | number | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timeEntries.update`
+
+Change a time entry.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.timeEntries.update({
+	timetrackingId: 55,
+	body: {
+		workforce_id: 85,
+		project_id: 78,
+		task_id: 15,
+		ticket_id: 69,
+		startDate: '28/05/2022 12:05:35',
+		endDate: '28/05/2022 14:05:35',
+		hours: 2,
+		comment: 'Requested an invoice',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timetrackingId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workforce_id?: string | number,
+  project_id?: string | number,
+  task_id?: string | number,
+  ticket_id?: string | number,
+  startDate?: string,
+  endDate?: string,
+  hours?: number,
+  comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `ticket_id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `hours` | `string \| null` | No | — |
+| `workforce` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workforce full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

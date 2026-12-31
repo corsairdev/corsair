@@ -1,0 +1,438 @@
+---
+title: "Zilliz API: On Demand"
+sidebarTitle: "On Demand"
+description: "Zilliz API reference for On Demand: 7 `zilliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zilliz API reference](/plugins/zilliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`onDemand.create`
+
+Create an on-demand cluster, billed while it runs. Its data can't be searched through this connection, which reaches the saved cluster only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.onDemand.create({
+	body: {
+		projectId: 'proj-xxxxxxxxxxxxxxxxxxx',
+		regionId: 'aws-us-west-2',
+		clusterName: 'my-on-demand',
+		cuSize: 8,
+		autoSuspend: 60,
+		description: 'A cluster for vector search workloads.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectId: string | number,
+  regionId: string | number,
+  cuSize: number,
+  clusterName: string,
+  description?: string,
+  autoSuspend?: string | number,
+  keepWarm?: {
+    enabled: boolean,
+    schedules: {
+      cron?: string,
+      target?: number,
+      timezone?: string
+    }[]
+  },
+  maxQueryNodeCU?: number,
+  maxQueryNodeReplicas?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clusterId?: string | number | null,
+  prompt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`onDemand.enable`
+
+Turn on-demand compute on for a project and region.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.onDemand.enable({
+	body: { projectId: 'proj-xxx', regionId: 'aws-us-west-2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectId: string | number,
+  regionId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  projectId?: string | number | null,
+  regionId?: string | number | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`onDemand.get`
+
+Get one on-demand cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.onDemand.get({ clusterId: 'in01-0123456789abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the cluster to describe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clusterId?: string | number | null,
+  clusterName?: string | null,
+  description?: string | null,
+  regionId?: string | number | null,
+  projectId?: string | number | null,
+  cuSize?: number | string | null,
+  status?: string | null,
+  endpoint?: string | null,
+  privateLink?: string | null,
+  createdBy?: string | null,
+  createTime?: string | null,
+  autoSuspend?: number | string | null,
+  keepWarmActive?: boolean | null,
+  keepWarm?: {
+    enabled?: boolean | null,
+    systemTimezone?: string | null,
+    schedules?: {
+      cron?: string | null,
+      target?: number | string | null,
+      timezone?: string | null
+    }[] | null,
+    nextTransitionAt?: string | null,
+    nextTransitionType?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`onDemand.getStatus`
+
+See whether on-demand compute is on for a project and region.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.onDemand.getStatus({ projectId: 'proj-0123456789abcdef01234', regionId: 'aws-us-west-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project. |
+| `regionId` | `string \| number` | Yes | The ID of the region. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  projectId?: string | number | null,
+  regionId?: string | number | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`onDemand.list`
+
+List on-demand clusters.
+
+**Risk:** `read`
+
+```ts
+await corsair.zilliz.api.onDemand.list({ projectId: 'proj-0123456789abcdef01234', regionId: 'aws-us-west-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | The ID of the project to list clusters in. |
+| `regionId` | `string \| number` | Yes | The ID of the cloud region to list clusters in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  onDemandClusters?: {
+    clusterId?: string | number | null,
+    clusterName?: string | null,
+    description?: string | null,
+    regionId?: string | number | null,
+    projectId?: string | number | null,
+    cuSize?: number | string | null,
+    status?: string | null,
+    endpoint?: string | null,
+    privateLink?: string | null,
+    createdBy?: string | null,
+    createTime?: string | null,
+    autoSuspend?: number | string | null,
+    keepWarmActive?: boolean | null,
+    keepWarm?: {
+      enabled?: boolean | null,
+      systemTimezone?: string | null,
+      schedules?: {
+        cron?: string | null,
+        target?: number | string | null,
+        timezone?: string | null
+      }[] | null,
+      nextTransitionAt?: string | null,
+      nextTransitionType?: string | null
+    } | null
+  }[] | null,
+  count?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`onDemand.remove`
+
+Delete an on-demand cluster.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.onDemand.remove({ clusterId: 'in01-0123456789abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the cluster to describe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clusterId?: string | number | null,
+  prompt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`onDemand.update`
+
+Change an on-demand cluster's name, size or when it suspends itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zilliz.api.onDemand.update({
+	clusterId: 'in01-0123456789abcde',
+	body: { clusterName: 'New Cluster Name', description: 'This is the new description of the cluster.', autoSuspend: '5m' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| number` | Yes | The ID of the Lake-Search cluster to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clusterName?: string,
+  description?: string,
+  autoSuspend?: string,
+  cuSize?: number,
+  keepWarm?: {
+    enabled: boolean,
+    schedules: {
+      cron?: string,
+      target?: number,
+      timezone?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clusterId?: string | number | null,
+  prompt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

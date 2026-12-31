@@ -1,0 +1,413 @@
+---
+title: "Convex API: Projects"
+sidebarTitle: "Projects"
+description: "Convex API reference for Projects: 9 `convex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Convex API reference](/plugins/convex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a new Convex project, optionally provisioning a deployment
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.projects.create({ team_id: '41', projectName: 'My App', deploymentType: 'dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `deploymentType` | `dev \| prod \| preview \| custom \| null` | No | — |
+| `deploymentClass` | `string \| null` | No | — |
+| `deploymentRegion` | `string \| null` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `deploymentName` | `string \| null` | No | — |
+| `deploymentUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a Convex project and all of its deployments
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.convex.api.projects.delete({ project_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## getById
+
+`projects.getById`
+
+Get a Convex project by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.projects.getById({ project_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `teamId` | `number` | Yes | — |
+| `teamSlug` | `string` | Yes | — |
+| `createTime` | `number` | Yes | — |
+| `prodDeploymentName` | `string \| null` | No | — |
+| `devDeploymentName` | `string \| null` | No | — |
+| `prodDeploymentReference` | `string \| null` | No | — |
+| `devDeploymentReference` | `string \| null` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+---
+
+## getBySlug
+
+`projects.getBySlug`
+
+Get a Convex project by team identifier and project slug
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.projects.getBySlug({ team_id_or_slug: 'acme', project_slug: 'my-app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id_or_slug` | `string` | Yes | — |
+| `project_slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `teamId` | `number` | Yes | — |
+| `teamSlug` | `string` | Yes | — |
+| `createTime` | `number` | Yes | — |
+| `prodDeploymentName` | `string \| null` | No | — |
+| `devDeploymentName` | `string \| null` | No | — |
+| `prodDeploymentReference` | `string \| null` | No | — |
+| `devDeploymentReference` | `string \| null` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects in a Convex team
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.projects.list({ team_id: '41', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `q` | `string` | No | — |
+| `tag` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  slug: string,
+  teamId: number,
+  teamSlug: string,
+  createTime: number,
+  prodDeploymentName?: string | null,
+  devDeploymentName?: string | null,
+  prodDeploymentReference?: string | null,
+  devDeploymentReference?: string | null,
+  tags?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`projects.listDeleted`
+
+List deleted projects that can still be recovered, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.projects.listDeleted({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `cursor` | `string \| null` | No | Cursor from the previous page |
+| `limit` | `number \| null` | No | Maximum number of projects to return (1–100, defaults to 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  slug: string,
+  deletedAt: number,
+  recoverableUntil: number
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`projects.listTags`
+
+List the tags used on a team's projects
+
+**Risk:** `read`
+
+```ts
+await corsair.convex.api.projects.listTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `cursor` | `string` | No | Cursor for pagination |
+| `limit` | `number` | No | Maximum number of tags to return (default: 100, max: 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasMore: boolean,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recover
+
+`projects.recover`
+
+Bring back a recently deleted project and its deployments
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.projects.recover({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team's number. platform.getTokenDetails returns it as teamId |
+| `project_id` | `string` | Yes | The project's number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Change a project's name, slug or tags
+
+**Risk:** `write`
+
+```ts
+await corsair.convex.api.projects.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project's number |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | Replaces the project's full set of tags; `[]` clears them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `teamId` | `number` | Yes | — |
+| `teamSlug` | `string` | Yes | — |
+| `createTime` | `number` | Yes | — |
+| `prodDeploymentName` | `string \| null` | No | — |
+| `devDeploymentName` | `string \| null` | No | — |
+| `prodDeploymentReference` | `string \| null` | No | — |
+| `devDeploymentReference` | `string \| null` | No | — |
+| `tags` | `string[]` | Yes | — |
+
+
+
+---
+

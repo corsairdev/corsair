@@ -1,6 +1,7 @@
 // The WebDAV half of iCloud: signing in, finding the account's own server, and
 // reading multistatus replies. packages/icloudcontacts has the same file with
 // its own `SERVICE`; a plugin PR can't share code between two packages.
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { SaxesParser } from 'saxes';
@@ -11,14 +12,89 @@ const SERVICE = {
 	home: 'calendar-home-set',
 } as const;
 
-/** A request the plugin refuses itself, or a reply it can't use. */
-export class ICloudCalendarError extends Error {
+/**
+ * What each refusal answers with. Core reads a 4xx as "nothing was changed" and
+ * gives the owner's approval back; after a 5xx the call may have run.
+ */
+const REFUSALS = {
+	invalid: [400, 'Bad Request'],
+	no_calendar: [404, 'Not Found'],
+	not_found: [404, 'Not Found'],
+	changed: [409, 'Conflict'],
+	has_guests: [409, 'Conflict'],
+	no_address: [409, 'Conflict'],
+	no_etag: [409, 'Conflict'],
+	not_invited: [409, 'Conflict'],
+	not_organizer: [409, 'Conflict'],
+	own_event: [409, 'Conflict'],
+	refused: [409, 'Conflict'],
+	too_large: [413, 'Too Large'],
+	bad_file: [422, 'Unprocessable'],
+	unsupported_rule: [422, 'Unprocessable'],
+	internal: [500, 'Plugin Error'],
+	bad_address: [502, 'Bad Gateway'],
+	bad_reply: [502, 'Bad Gateway'],
+	partly_deleted: [502, 'Bad Gateway'],
+	unsure: [502, 'Bad Gateway'],
+	network: [504, 'No Answer'],
+} as const satisfies Record<string, readonly [number, string]>;
+
+/**
+ * A request the plugin refuses itself, or a reply it can't use. It is an
+ * ApiError because core and Hub hide the words of any other error.
+ */
+export class ICloudCalendarError extends ApiError {
 	constructor(
 		message: string,
-		public readonly code: string,
+		public readonly code: keyof typeof REFUSALS,
 	) {
-		super(message);
-		this.name = 'ICloudCalendarError';
+		const [status, statusText] = REFUSALS[code];
+		super(
+			{ method: 'POST', url: 'icloudcalendar' },
+			{
+				url: 'icloudcalendar',
+				ok: false,
+				status,
+				statusText,
+				body: { error: { code, message } },
+			},
+			message,
+		);
+	}
+}
+
+/** The changes of the running operation that iCloud has taken, or may have. */
+const running = new AsyncLocalStorage<{ changes: number }>();
+const count = (by: 1 | -1) => {
+	const operation = running.getStore();
+	if (operation) operation.changes += by;
+};
+/** A clear no. After a 5xx or a 408 the change may be there. */
+const saysNo = (status: number) =>
+	status >= 400 && status < 500 && status !== 408;
+/** iCloud said no to a change it was sent. */
+export const notTaken = () => count(-1);
+
+/**
+ * Runs an operation, and lets no error after a change read as a refusal. After
+ * a 4xx the owner's approval is good for another try, which could make the
+ * change twice.
+ */
+export async function guarded<T>(run: () => Promise<T>): Promise<T> {
+	const operation = { changes: 0 };
+	try {
+		return await running.run(operation, run);
+	} catch (error) {
+		if (
+			operation.changes > 0 &&
+			error instanceof ApiError &&
+			!mayHaveLanded(error)
+		)
+			throw new ICloudCalendarError(
+				`The change may have gone through, so check before you try again: ${error.message}`,
+				'unsure',
+			);
+		throw error;
 	}
 }
 
@@ -115,7 +191,8 @@ function failure(
 	const why = detail.reason ? `: ${detail.reason}` : '';
 	let message = `${SERVICE.name} answered ${status} to ${op}${why}.`;
 	if (status === 401 || (signIn && status === 403))
-		message = `${SERVICE.name} refused the sign-in (${status}). Use the email or phone number you sign in to your Apple Account with (a phone number needs its country code), and an app-specific password from account.apple.com, not your normal Apple password. Changing your Apple password cancels every app-specific password.`;
+		// Under 200 characters: Hub shows no more.
+		message = `${SERVICE.name} refused the sign-in. Use your Apple Account email, or phone number with country code, and an app-specific password from account.apple.com. Changing your Apple password cancels it.`;
 	else if (status === 403)
 		message = `${SERVICE.name} does not allow this (403)${why || ': the calendar may be read-only for you, or the event may belong to someone else'}.`;
 	else if (status === 404 || status === 410)
@@ -128,7 +205,7 @@ function failure(
 	return new ApiError(
 		// ApiRequestOptions lists the usual verbs only; the real DAV method is kept for whoever reads the error.
 		{ method: method as ApiError['request']['method'], url: op },
-		{ url: op, ok: false, status, statusText, body: message },
+		{ url: op, ok: false, status, statusText, body: { error: { message } } },
 		message,
 		{ retryAfter: detail.retryAfter },
 	);
@@ -145,8 +222,8 @@ async function readText(request: DavRequest, response: Response) {
 		if (size > MAX_REPLY_BYTES) {
 			await reader.cancel().catch(() => {});
 			throw new ICloudCalendarError(
-				`The reply to ${request.op} is over 32 MB. Ask for a shorter time range or one calendar.`,
-				'too_large',
+				`The reply to ${request.op} is over 32 MB.${request.write ? CHECK_FIRST : ' Ask for a shorter time range or one calendar.'}`,
+				request.write ? 'bad_reply' : 'too_large',
 			);
 		}
 		chunks.push(value);
@@ -159,8 +236,7 @@ async function readText(request: DavRequest, response: Response) {
  * unknown: callers pass what they caught, which JavaScript lets be anything.
  */
 export const mayHaveLanded = (error: unknown) =>
-	(error instanceof ICloudCalendarError && error.code === 'network') ||
-	(error instanceof ApiError && (error.status >= 500 || error.status < 400));
+	error instanceof ApiError && (error.status >= 500 || error.status < 400);
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
@@ -173,6 +249,8 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 	const { op, method, body, write } = request;
 	let url = appleUrl(request.url);
 	let redirects = 0;
+	// Counted before it goes out, as an answer can get lost.
+	if (write) count(1);
 	for (let attempt = 1; ; attempt++) {
 		let response: Response;
 		let text: string;
@@ -225,6 +303,7 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 		}
 		const revoked =
 			status === 403 && !request.signIn && !(await stillSignedIn(key));
+		if (write && saysNo(status)) notTaken();
 		throw failure(
 			revoked ? { ...request, signIn: true } : request,
 			status,
@@ -319,6 +398,8 @@ export type DavItem = {
 	id: string;
 	/** Set when iCloud reports on the item as a whole, such as 404 for one that is gone. */
 	status?: number;
+	/** iCloud said no to the item, or to one of its properties. */
+	refused: boolean;
 	/** Only the properties iCloud answered 2xx for. */
 	props: XmlNode;
 };
@@ -360,16 +441,20 @@ export function multistatus(request: DavRequest, reply: DavReply): DavItem[] {
 				text: '',
 				children: [],
 			};
+			const status = statusCode(childText(node, 'status'));
+			let refused = saysNo(status ?? 200);
 			for (const stat of node.children) {
 				if (stat.name !== 'propstat') continue;
 				const code = statusCode(childText(stat, 'status')) ?? 200;
 				if (code >= 200 && code < 300)
 					props.children.push(...(child(stat, 'prop')?.children ?? []));
+				else refused ||= saysNo(code);
 			}
 			return {
 				href,
 				id: idFromHref(href),
-				status: statusCode(childText(node, 'status')),
+				status,
+				refused,
 				props,
 			};
 		});

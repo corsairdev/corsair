@@ -1,0 +1,221 @@
+---
+title: "authentik API: Events"
+sidebarTitle: "Events"
+description: "authentik API reference for Events: 4 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`events.get`
+
+Shows an event with its details. The text of mails, ids of invitations and values that look like secrets are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.events.get({ eventId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | Id of the event, from events.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  action?: string | number | null,
+  app?: string | number | null,
+  user?: {
+    id?: number | string | null,
+    username?: string | number | null,
+    email?: string | number | null
+  } | null,
+  client_ip?: string | number | null,
+  created?: string | number | null,
+  request?: {
+    method?: string | number | null,
+    path?: string | number | null,
+    user_agent?: string | number | null
+  } | null,
+  context?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopApplications
+
+`events.getTopApplications`
+
+Shows which applications people signed in to most, with the number of sign-ins and of different users.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.events.getTopApplications({ top: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top` | `number` | No | How many. Left out, 15 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  name?: string | number | null,
+  sign_ins?: number | string | null,
+  users?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVolume
+
+`events.getVolume`
+
+Counts events by kind over the last days, in steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.events.getVolume({ action: 'login', days: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `login \| login_failed \| logout \| user_write \| user_offboarded \| user_expiration_warning \| suspicious_request \| password_set \| authenticator_locked \| authenticator_unlocked \| required_action_completed \| secret_view \| secret_rotate \| invitation_used \| authorize_application \| source_linked \| impersonation_started \| impersonation_ended \| flow_execution \| policy_execution \| policy_exception \| property_mapping_exception \| system_task_execution \| system_task_exception \| system_exception \| configuration_error \| configuration_warning \| model_created \| model_updated \| model_deleted \| email_sent \| update_available \| export_ready \| review_initiated \| review_overdue \| review_attested \| review_completed \| access_request_created \| access_request_approved \| access_request_denied \| access_request_revoked` | No | Only this kind of event. Those about access requests and reviews only come up with an Enterprise license |
+| `username` | `string` | No | Only what this user did |
+| `clientIp` | `string \| string` | No | Only from this IP address |
+| `days` | `number` | No | How many days to look back. Left out, 7 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volume full type">
+
+```text
+{
+  time?: string | number | null,
+  action?: string | number | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+Lists what happened in authentik, newest first: sign-ins, failed ones, changes, mails and errors. Failed sign-ins have action login_failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.events.list({ action: 'login_failed', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `login \| login_failed \| logout \| user_write \| user_offboarded \| user_expiration_warning \| suspicious_request \| password_set \| authenticator_locked \| authenticator_unlocked \| required_action_completed \| secret_view \| secret_rotate \| invitation_used \| authorize_application \| source_linked \| impersonation_started \| impersonation_ended \| flow_execution \| policy_execution \| policy_exception \| property_mapping_exception \| system_task_execution \| system_task_exception \| system_exception \| configuration_error \| configuration_warning \| model_created \| model_updated \| model_deleted \| email_sent \| update_available \| export_ready \| review_initiated \| review_overdue \| review_attested \| review_completed \| access_request_created \| access_request_approved \| access_request_denied \| access_request_revoked` | No | Only this kind of event. Those about access requests and reviews only come up with an Enterprise license |
+| `username` | `string` | No | Only what this user did |
+| `clientIp` | `string \| string` | No | Only from this IP address |
+| `application` | `string` | No | Only sign-ins to the application with this name |
+| `sort` | `created \| -created` | No | Left out, newest first |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id: string,
+  action?: string | number | null,
+  app?: string | number | null,
+  user?: {
+    id?: number | string | null,
+    username?: string | number | null,
+    email?: string | number | null
+  } | null,
+  client_ip?: string | number | null,
+  created?: string | number | null,
+  request?: {
+    method?: string | number | null,
+    path?: string | number | null,
+    user_agent?: string | number | null
+  } | null,
+  context?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -30,7 +30,7 @@ pnpm add @corsair-dev/pushbullet
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+A Pushbullet access token by default, which reaches only the account that made it. Use `pushbullet({ authType: 'managed' })` to let people sign in with Pushbullet through Corsair Hub, or `pushbullet({ authType: 'oauth_2' })` for your own Pushbullet OAuth client.
 
 ## Webhooks
 

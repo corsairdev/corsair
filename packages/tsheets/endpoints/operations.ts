@@ -14,6 +14,7 @@ import type {
 	TsheetsOperationInputs,
 	TsheetsOperationOutputs,
 } from './operation-types';
+import { fitReply, hasResults } from './reply';
 
 function scrubItemErrors(value: unknown, echoes: readonly Echo[]): unknown {
 	if (Array.isArray(value))
@@ -155,11 +156,17 @@ export function createTsheetsOperation<Id extends TsheetsOperationId>(
 			if (operation.method !== 'GET') throw invalidWrite();
 			throw new Error(`QuickBooks Time ${id} returned an empty response`);
 		}
-		const output = getTsheetsOutputSchema(id).safeParse(result);
+		const fitted = Array.isArray(result)
+			? result
+			: fitReply(result, operation.output ?? {});
+		const output = getTsheetsOutputSchema(id).safeParse(fitted);
 		if (output.success) return output.data as TsheetsOperationOutputs[Id];
+		// QuickBooks Time answered in a shape its documentation doesn't have. Refusing the answer would block a read,
+		// and would report a change that went through as one that may not have.
+		if (hasResults(fitted)) return fitted as TsheetsOperationOutputs[Id];
 		if (operation.method !== 'GET') throw invalidWrite();
 		throw new Error(
-			`QuickBooks Time ${id} response did not match its documented schema`,
+			`QuickBooks Time ${id} answered HTTP ${response.status} without results`,
 		);
 	};
 }

@@ -1,0 +1,357 @@
+---
+title: "Base44 API: Emails"
+sidebarTitle: "Emails"
+description: "Base44 API reference for Emails: 7 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## customizeSystem
+
+`emails.customizeSystem`
+
+Give an app its own version of an email it sends by itself. The app uses it from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.emails.customizeSystem({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', email_type: 'password_reset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `email_type` | `string \| number` | Yes | The application email: `password_reset`, `email_verification`, `user_invite`, or `access_approved`. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`emails.get`
+
+Get one email template with its HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.emails.get({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', template_id: '68c1f0a2b3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `template_id` | `string \| number` | Yes | ID of the email template to get. Get it from `id` in List email templates. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+
+
+
+---
+
+## getStats
+
+`emails.getStats`
+
+Get how many emails an app sent, and how many were delivered, opened and clicked.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.emails.getStats({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `days` | `number` | No | Number of days to count, from 1 to 90, ending today in UTC. Defaults to 30. The previous totals cover the same number of days just before. |
+| `limit` | `number` | No | Maximum number of entries in `templates` per page, from 1 to 200. Defaults to 50. |
+| `cursor` | `string` | No | `next_cursor` from the previous page. Send the same `days` and `limit` with it. A cursor expires after 24 hours. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number \| string \| null` | No | — |
+| `templates` | `object[] \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `previous_totals` | `object \| null` | No | — |
+| `daily` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  template_key?: string | null,
+  totals?: {
+    sent?: number | string | null,
+    delivered?: number | string | null,
+    opened?: number | string | null,
+    clicked?: number | string | null,
+    bounced?: number | string | null,
+    spam?: number | string | null,
+    unsubscribed?: number | string | null,
+    delivered_rate?: number | string | null | null,
+    bounce_rate?: number | string | null | null
+  } | null,
+  previous_totals?: {
+    sent?: number | string | null,
+    delivered?: number | string | null,
+    opened?: number | string | null,
+    clicked?: number | string | null,
+    bounced?: number | string | null,
+    spam?: number | string | null,
+    unsubscribed?: number | string | null,
+    delivered_rate?: number | string | null | null,
+    bounce_rate?: number | string | null | null
+  } | null,
+  daily?: {
+    sent?: number | string | null,
+    delivered?: number | string | null,
+    opened?: number | string | null,
+    clicked?: number | string | null,
+    bounced?: number | string | null,
+    spam?: number | string | null,
+    unsubscribed?: number | string | null,
+    day?: string | null
+  }[] | null,
+  tracked?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  opened?: number | string | null,
+  clicked?: number | string | null,
+  bounced?: number | string | null,
+  spam?: number | string | null,
+  unsubscribed?: number | string | null,
+  delivered_rate?: number | string | null | null,
+  bounce_rate?: number | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_totals full type">
+
+```text
+{
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  opened?: number | string | null,
+  clicked?: number | string | null,
+  bounced?: number | string | null,
+  spam?: number | string | null,
+  unsubscribed?: number | string | null,
+  delivered_rate?: number | string | null | null,
+  bounce_rate?: number | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="daily full type">
+
+```text
+{
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  opened?: number | string | null,
+  clicked?: number | string | null,
+  bounced?: number | string | null,
+  spam?: number | string | null,
+  unsubscribed?: number | string | null,
+  day?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emails.list`
+
+List the email templates of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.emails.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `limit` | `number` | No | Maximum number of templates to return, from 1 to 200. Defaults to 30. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  app_id?: string | number | null,
+  name?: string | null,
+  created_date?: string | null,
+  updated_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewSystem
+
+`emails.previewSystem`
+
+See an email the app sends by itself, such as a password reset.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.emails.previewSystem({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', email_type: 'password_reset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `email_type` | `string \| number` | Yes | The application email: `password_reset`, `email_verification`, `user_invite`, or `access_approved`. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `authored_template_id` | `string \| number \| null \| null` | No | — |
+| `authored_status` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`emails.remove`
+
+Delete an email template for good. Workflows and functions that send it will fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.emails.remove({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', template_id: '68c1f0a2b3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `template_id` | `string \| number` | Yes | ID of the email template to delete. Get it from `id` in List email templates. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `string \| null` | No | — |
+
+
+
+---
+
+## sendTest
+
+`emails.sendTest`
+
+Send yourself a test of an email template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.emails.sendTest({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', template_id: '68c1f0a2b3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `template_id` | `string \| number` | Yes | ID of the email template to send. Get it from `id` in List email templates. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sent_to` | `string \| null` | No | — |
+
+
+
+---
+

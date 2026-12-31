@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { RequestAuth } from '../client';
 import { call, writeTarget } from '../client';
 import type { JiraServiceManagementContext } from '../index';
+import { inputError } from './input-error';
 
 const text = z.string().trim().min(1);
 const segment = z.string().regex(/^[A-Za-z0-9_-]+$/);
@@ -100,9 +101,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
 		if (!parsed.success)
-			throw new Error(
-				'Invalid Jira Service Management request. Check the operation parameters.',
-			);
+			throw inputError('Jira Service Management', input, parsed.error);
 		const result = output.safeParse(await run(ctx, parsed.data));
 		if (!result.success)
 			throw new Error(

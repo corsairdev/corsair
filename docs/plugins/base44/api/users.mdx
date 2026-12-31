@@ -1,0 +1,416 @@
+---
+title: "Base44 API: Users"
+sidebarTitle: "Users"
+description: "Base44 API reference for Users: 8 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`users.count`
+
+Count the users of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.users.count({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `created_after` | `string` | No | Count only users who joined at or after this time, as an ISO 8601 UTC timestamp. |
+| `created_before` | `string` | No | Count only users who joined before this time, as an ISO 8601 UTC timestamp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## deprovision
+
+`users.deprovision`
+
+Take away the access of a person you added by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.users.deprovision({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { email: 'student@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get one user of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.users.get({ user_id: '6874b0c2e1a94d0031bb77de', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | ID of the user, as `id` in the response of List app users, or `me` for your own record. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| null \| null` | No | — |
+| `full_name` | `string \| null \| null` | No | — |
+| `role` | `string \| null \| null` | No | — |
+| `collaborator_role` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null \| null` | No | — |
+| `updated_date` | `string \| null \| null` | No | — |
+| `_file_links` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_file_links full type">
+
+```text
+{
+  metadata?: Record<string, {
+    name?: string | null,
+    content_type?: string | null
+  } | null> | null,
+  expires_at?: string | null,
+  fields?: Record<string, string | string[] | null> | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`users.invite`
+
+Invite people to an app by email. collaborator_role editor lets them change the app itself. Check success for each address, because the call also answers 200 when an invitation failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.users.invite({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		role: 'user',
+		user_emails: ['jane@acme.com', 'sam@acme.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  approve_external_recipients?: boolean,
+  user_emails: string[],
+  role?: string | null,
+  collaborator_role?: editor,
+  add_as_guest?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  email?: string | null,
+  success?: boolean | null,
+  error?: string | null | null,
+  error_code?: string | null | null,
+  has_pending_invitation?: boolean | null | null,
+  email_resent?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List the users of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.users.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `q` | `string` | No | Filter as a JSON object of field names and values, for example `{"status": "paid"}` for an exact match, or using an operator such as `$gt` for a comparison. See Filtering, sorting, and paging for a full list of operators. |
+| `limit` | `number` | No | Maximum number of users to return, from 1 to 10000. Leave it out to get every matching user in one response. |
+| `skip` | `number` | No | Number of users to skip before the ones you get back, 0 or more. Defaults to 0. Use it with `limit` to page through a long list. |
+| `sort` | `string` | No | Single field to sort by, prefixed with `-` for descending. For example, `-created_date` returns newest first. Sorting by more than one field isn't supported. |
+| `fields` | `string` | No | Comma-separated list of fields to return, which reduces the response size on a wide entity. Reach a field inside an object with dots, as in `customer.email`. Each record still carries its `id` whether you ask for it or not. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null | null,
+  email?: string | null | null,
+  full_name?: string | null | null,
+  role?: string | null | null,
+  collaborator_role?: string | null | null,
+  created_date?: string | null | null,
+  updated_date?: string | null | null,
+  _file_links?: {
+    metadata?: Record<string, {
+      name?: string | null,
+      content_type?: string | null
+    } | null> | null,
+    expires_at?: string | null,
+    fields?: Record<string, string | string[] | null> | null
+  } | JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## provision
+
+`users.provision`
+
+Give a person access to an app before they first sign in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.users.provision({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { email: 'student@example.org', role: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  role: string,
+  full_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`users.remove`
+
+Take away a user's access to an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.users.remove({ user_id: '6874b0c2e1a94d0031bb77de', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | ID of the user, as `id` in the response of List app users. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setRole
+
+`users.setRole`
+
+Change the role of a user in an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.users.setRole({
+	user_id: '6874b0c2e1a94d0031bb77de',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { role: 'admin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | ID of the user, as `id` in the response of List app users. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| null \| null` | No | — |
+| `full_name` | `string \| null \| null` | No | — |
+| `role` | `string \| null \| null` | No | — |
+| `collaborator_role` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null \| null` | No | — |
+| `updated_date` | `string \| null \| null` | No | — |
+| `_file_links` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_file_links full type">
+
+```text
+{
+  metadata?: Record<string, {
+    name?: string | null,
+    content_type?: string | null
+  } | null> | null,
+  expires_at?: string | null,
+  fields?: Record<string, string | string[] | null> | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

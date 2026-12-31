@@ -1,0 +1,819 @@
+---
+title: "Kiwify webhooks"
+sidebarTitle: "Webhooks"
+description: "Kiwify incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Kiwify plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/kiwify/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `order`
+  - `approved` (`order.approved`)
+  - `boletoCreated` (`order.boletoCreated`)
+  - `chargeback` (`order.chargeback`)
+  - `pixCreated` (`order.pixCreated`)
+  - `refunded` (`order.refunded`)
+  - `rejected` (`order.rejected`)
+- `subscription`
+  - `canceled` (`subscription.canceled`)
+  - `late` (`subscription.late`)
+  - `planChanged` (`subscription.planChanged`)
+  - `renewed` (`subscription.renewed`)
+  - `trialCanceled` (`subscription.trialCanceled`)
+  - `trialStarted` (`subscription.trialStarted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Order
+
+### Approved
+
+`order.approved`
+
+An order was paid. Each payment of a subscription is an order of its own.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_approved` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        order: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Boleto Created
+
+`order.boletoCreated`
+
+A boleto was made and waits for payment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `billet_created` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        order: {
+            boletoCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Chargeback
+
+`order.chargeback`
+
+The buyer took the payment back through the bank. Take away access on this event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `chargeback` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        order: {
+            chargeback: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pix Created
+
+`order.pixCreated`
+
+A Pix code was made and waits for payment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `pix_created` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        order: {
+            pixCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refunded
+
+`order.refunded`
+
+An order was refunded. If it paid for a subscription, that subscription ends.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_refunded` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        order: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`order.rejected`
+
+A payment was refused.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_rejected` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        order: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription
+
+### Canceled
+
+`subscription.canceled`
+
+A subscription was cancelled. The paid period still counts: see accessUntil.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_canceled` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        subscription: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Late
+
+`subscription.late`
+
+A renewal was refused. Each new attempt that fails sends it again.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_late` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        subscription: {
+            late: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Plan Changed
+
+`subscription.planChanged`
+
+A change of plan was scheduled or applied.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_plan_changed` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        subscription: {
+            planChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Renewed
+
+`subscription.renewed`
+
+A renewal was paid.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_renewed` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        subscription: {
+            renewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Trial Canceled
+
+`subscription.trialCanceled`
+
+A free trial was cancelled before the first payment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_trial_canceled` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        subscription: {
+            trialCanceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Trial Started
+
+`subscription.trialStarted`
+
+A free trial started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_trial_started` | Yes | — |
+| `orderId` | `string` | No | — |
+| `orderStatus` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `subscriptionStatus` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `hasAccess` | `boolean` | No | — |
+| `accessUntil` | `string` | No | — |
+| `planChangeId` | `string` | No | — |
+| `planChangeStatus` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed,
+  orderId?: string,
+  orderStatus?: string,
+  subscriptionId?: string,
+  subscriptionStatus?: string,
+  productId?: string,
+  hasAccess?: boolean,
+  accessUntil?: string,
+  planChangeId?: string,
+  planChangeStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kiwify({
+    webhookHooks: {
+        subscription: {
+            trialStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

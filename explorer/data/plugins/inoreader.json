@@ -1,0 +1,628 @@
+{
+  "id": "inoreader",
+  "displayName": "Inoreader",
+  "description": "Follow feeds, read and tag articles, and keep folders tidy in Inoreader.",
+  "npmPackageName": "@corsair-dev/inoreader",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 17,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://www.inoreader.com/developers/",
+  "category": "data",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "inoreader.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the signed-in Inoreader user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "userName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "signupTimeSec",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inoreader.api.articles.broadcast",
+      "shortPath": "articles.broadcast",
+      "description": "Broadcast an article from your Inoreader account, so that others can see it. articles.updateTags can remove the broadcast tag again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "article",
+            "optional": false,
+            "type": "number | string",
+            "description": "The id of an article, long or short."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "inoreader.api.articles.list",
+      "shortPath": "articles.list",
+      "description": "Read the articles of a feed, a folder, a tag or everything you follow, with their text as HTML. Pass continuation back for the next page, until it is missing. Counts against the daily limit of your Inoreader app, 100 reads by default.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "string",
+            "description": "A feed, a folder or tag such as user/-/label/Tech, or a system stream such as user/-/state/com.google/starred. Everything you follow by default."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "o",
+            "description": "o puts the oldest first, up to about a month back. The newest come first by default."
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number",
+            "description": "Only articles after this Unix time."
+          },
+          {
+            "key": "exclude",
+            "optional": true,
+            "type": "string",
+            "description": "user/-/state/com.google/read leaves out what is read."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string",
+            "description": "user/-/state/com.google/starred or user/-/state/com.google/like."
+          },
+          {
+            "key": "continuation",
+            "optional": true,
+            "type": "string",
+            "description": "From the page before, for the next one."
+          },
+          {
+            "key": "includeAllDirectStreamIds",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves out the tags that come from folders."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          },
+          {
+            "key": "annotations",
+            "optional": true,
+            "type": "1",
+            "description": "1 adds your highlights and notes."
+          },
+          {
+            "key": "summaries",
+            "optional": true,
+            "type": "1",
+            "description": "1 adds the summaries Inoreader made for you."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number | string, title?: string | null, author?: string | null, published?: number | string | null, updated?: number | string | null, crawlTimeMsec?: number | string | null, timestampUsec?: number | string | null, categories?: string[] | null, canonical?: { href?: string | null, type?: string | null }[] | null, alternate?: { href?: string | null, type?: string | null }[] | null, summary?: { direction?: string | null, content?: string | null } | null, annotations?: { id?: number | string | null, text?: string | null, note?: string | null, added_on?: number | string | null }[] | null, summaries?: { id?: number | string | null, prompt_name?: string | null, summary?: string | null }[] | null, origin?: { streamId?: string | null, title?: string | null, htmlUrl?: string | null } | null }[]"
+          },
+          {
+            "key": "continuation",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inoreader.api.articles.listIds",
+      "shortPath": "articles.listIds",
+      "description": "List only the IDs of articles, up to 1,000 at a time. Use it to compare or count, since it is much lighter than articles.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "string",
+            "description": "A feed, a folder or tag such as user/-/label/Tech, or a system stream such as user/-/state/com.google/starred. Everything you follow by default."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "o",
+            "description": "o puts the oldest first, up to about a month back. The newest come first by default."
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number",
+            "description": "Only articles after this Unix time."
+          },
+          {
+            "key": "exclude",
+            "optional": true,
+            "type": "string",
+            "description": "user/-/state/com.google/read leaves out what is read."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string",
+            "description": "user/-/state/com.google/starred or user/-/state/com.google/like."
+          },
+          {
+            "key": "continuation",
+            "optional": true,
+            "type": "string",
+            "description": "From the page before, for the next one."
+          },
+          {
+            "key": "includeAllDirectStreamIds",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves out the tags that come from folders."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "20 by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemRefs",
+            "optional": false,
+            "type": "{ id: number | string, directStreamIds?: string[] | null, timestampUsec?: number | string | null }[]"
+          },
+          {
+            "key": "continuation",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inoreader.api.articles.markAllRead",
+      "shortPath": "articles.markAllRead",
+      "description": "Mark every article of a feed, folder or tag as read, up to the time the list was last loaded. The API has no way back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stream",
+            "optional": false,
+            "type": "string",
+            "description": "A feed, or a folder or tag such as user/-/label/Tech. user/-/state/com.google/reading-list is everything."
+          },
+          {
+            "key": "before",
+            "optional": false,
+            "type": "number",
+            "description": "Unix time when you last loaded the list. Newer articles stay unread."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "inoreader.api.articles.updateTags",
+      "shortPath": "articles.updateTags",
+      "description": "Add a tag to articles or take one off. The read, starred and like tags mark articles as read, star them or like them. Rules and automations that watch a tag, such as in IFTTT, can run, and a team tag is shared with the team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "articles",
+            "optional": false,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "add",
+            "optional": true,
+            "type": "string",
+            "description": "A tag of your own, such as user/-/label/Tech, or user/-/state/com.google/ with read, starred or like."
+          },
+          {
+            "key": "remove",
+            "optional": true,
+            "type": "string",
+            "description": "A tag of your own, such as user/-/label/Tech, or user/-/state/com.google/ with read, starred or like."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "inoreader.api.feedOrder.list",
+      "shortPath": "feedOrder.list",
+      "description": "Read the order of feeds and folders. The value of subscription-ordering is a row of 8-character sort IDs, which feeds.list and tags.list explain. user/-/state/com.google/root is the top level.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "streamprefs",
+            "optional": false,
+            "type": "Record<string, { id?: string | null, value?: string | null }[]> | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inoreader.api.feedOrder.set",
+      "shortPath": "feedOrder.set",
+      "description": "Save the order of the feeds and folders in a folder, or at the top level. The list replaces the saved order, so read it first with feedOrder.list and send every sort ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder",
+            "optional": false,
+            "type": "string",
+            "description": "user/-/state/com.google/root for the top level, or a folder such as user/-/label/MIT."
+          },
+          {
+            "key": "order",
+            "optional": false,
+            "type": "string",
+            "description": "The sort IDs in the new order, joined without spaces."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "inoreader.api.feeds.follow",
+      "shortPath": "feeds.follow",
+      "description": "Follow a feed by its address. numResults is 1 when you follow it, also when you already did, and 0 when Inoreader could not add it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feed",
+            "optional": false,
+            "type": "string",
+            "description": "Such as feed/https://feeds.arstechnica.com/arstechnica/science."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numResults",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "streamId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "streamName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inoreader.api.feeds.followInFolder",
+      "shortPath": "feeds.followInFolder",
+      "description": "Follow a feed and give it a title or a folder in the same step.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feed",
+            "optional": false,
+            "type": "string",
+            "description": "Such as feed/https://feeds.arstechnica.com/arstechnica/science."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "add_folder",
+            "optional": true,
+            "type": "string",
+            "description": "The full name, such as user/-/label/Tech."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "inoreader.api.feeds.list",
+      "shortPath": "feeds.list",
+      "description": "List the feeds you follow with their folders. team_assets also lists team channels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_assets",
+            "optional": true,
+            "type": "1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptions",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, feedType?: string | null, categories?: { id?: string | null, label?: string | null }[] | null, sortid?: string | null, firstitemmsec?: number | string | null, url?: string | null, htmlUrl?: string | null, iconUrl?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inoreader.api.feeds.unfollow",
+      "shortPath": "feeds.unfollow",
+      "description": "Stop following a feed. It leaves your folders, and its articles leave your list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feed",
+            "optional": false,
+            "type": "string",
+            "description": "Such as feed/https://feeds.arstechnica.com/arstechnica/science."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "inoreader.api.feeds.update",
+      "shortPath": "feeds.update",
+      "description": "Rename a feed, put it in a folder or take it out of one. It stays in its other folders.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feed",
+            "optional": false,
+            "type": "string",
+            "description": "Such as feed/https://feeds.arstechnica.com/arstechnica/science."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "add_folder",
+            "optional": true,
+            "type": "string",
+            "description": "The full name, such as user/-/label/Tech."
+          },
+          {
+            "key": "remove_folder",
+            "optional": true,
+            "type": "string",
+            "description": "The full name, such as user/-/label/Tech."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "inoreader.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Delete a folder, a tag or an active search, shared ones of a team included. Inoreader does not say what happens to the feeds inside a folder.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "The full name, such as user/-/label/Tech."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "inoreader.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List the folders, tags and active searches. counts adds how many unread articles each has.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "1"
+          },
+          {
+            "key": "team_assets",
+            "optional": true,
+            "type": "1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ id: string, type?: string | null, sortid?: string | null, unread_count?: number | string | null, unseen_count?: number | string | null, organization_id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "inoreader.api.tags.rename",
+      "shortPath": "tags.rename",
+      "description": "Rename a folder or tag. Choose a name you do not use yet: Inoreader does not say what happens to the other one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "The full name, such as user/-/label/Tech."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Only the new name, such as Technology."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "inoreader.api.unreadCounts.list",
+      "shortPath": "unreadCounts.list",
+      "description": "Count the unread articles of each feed, folder and tag. The reading-list stream is the total. A count equal to max means that many or more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unreadcounts",
+            "optional": false,
+            "type": "{ id: string, count?: number | string | null, newestItemTimestampUsec?: number | string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

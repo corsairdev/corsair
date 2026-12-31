@@ -1,0 +1,201 @@
+---
+title: "OpenObserve API: Alert Templates"
+sidebarTitle: "Alert Templates"
+description: "OpenObserve API reference for Alert Templates: 5 `openobserve.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenObserve API reference](/plugins/openobserve/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alertTemplates.create`
+
+Makes a template for messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.openobserve.api.alertTemplates.create({ name: 'plain', type: 'http', body: '{"text": "{alert_name}: {alert_count} rows"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, without spaces |
+| `type` | `http \| email` | Yes | Kind of destination it is for |
+| `body` | `string` | Yes | The message. Names such as &#123;alert_name&#125;, &#123;stream_name&#125;, &#123;alert_count&#125; and &#123;rows&#125; are filled in |
+| `title` | `string` | No | Subject of the mail, for type email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`alertTemplates.delete`
+
+Deletes a template for good. The server refuses it while something uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openobserve.api.alertTemplates.delete({ template_name: 'plain' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template, from alertTemplates.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`alertTemplates.get`
+
+Gives one template.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.alertTemplates.get({ template_name: 'plain' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template, from alertTemplates.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `body` | `string \| number \| null` | No | — |
+| `isPrebuilt` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `applies_to` | `JsonValue[] \| null` | No | — |
+| `used_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="used_by full type">
+
+```text
+{
+  destinations?: number | string | null,
+  alerts?: number | string | null,
+  anomaly?: number | string | null,
+  synthetics?: number | string | null,
+  on_call?: number | string | null,
+  composites?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alertTemplates.list`
+
+Lists the templates for messages, those that come with OpenObserve too.
+
+**Risk:** `read`
+
+```ts
+await corsair.openobserve.api.alertTemplates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  body?: string | number | null,
+  isPrebuilt?: boolean | number | string | null,
+  type?: string | number | null,
+  title?: string | number | null,
+  kind?: string | number | null,
+  applies_to?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`alertTemplates.update`
+
+Changes a template. Every alert that uses it sends the new text at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openobserve.api.alertTemplates.update({ template_name: 'plain', body: '{"text": "{alert_name}: {alert_count}"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | Template, from alertTemplates.list |
+| `body` | `string` | No | The message. Names such as &#123;alert_name&#125;, &#123;stream_name&#125;, &#123;alert_count&#125; and &#123;rows&#125; are filled in |
+| `title` | `string` | No | Subject of the mail, for type email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

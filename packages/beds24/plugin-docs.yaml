@@ -1,0 +1,286 @@
+displayName: Beds24
+domain: beds24.com
+description: 'Run hotels and holiday rentals with Beds24: read and change bookings, message guests, get offers and
+  availability, set prices and restrictions, manage properties and channels, and take Stripe payments.'
+category: travel
+readmeAuthLine: In Beds24, open Settings > Marketplace > API and generate an invite code with the scopes you need.
+  Then open https://beds24.com/api/v2, run GET /authentication/setup with that code and copy the refreshToken from
+  the reply. To give read access only, use a long life token from the same page instead.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Refresh token, or a long life token for read access
+  check:
+    op: account.get
+overviewNote: 'In Beds24, open Settings > Marketplace > API and generate an invite code with the scopes you need.
+  Then open https://beds24.com/api/v2, run GET /authentication/setup with that code and copy the refreshToken from
+  the reply. To give read access only, use a long life token from the same page instead.
+
+
+  Scopes are chosen when the invite code is made and cannot be changed later. Guest names and messages need bookings-personal,
+  prices and invoices need bookings-financial, and prices, availability and offers need inventory. Each scope is
+  given for reading, writing or deleting. account.get lists what the token may do. An invite code works for 24 hours.
+  A refresh token stays valid as long as it is used at least every 30 days.
+
+
+  properties.list gives property and room ids. Prices and availability appear only for rooms that have a price.
+  inventory.listOffers calculates the price of a stay, while calendar.list returns the raw values of each day. bookings.list
+  returns upcoming bookings unless you filter by date or id.
+
+
+  Where a list has page, pages.nextPageExists in the reply says whether there is another one. The reviews of Airbnb
+  and Booking.com and the Stripe lists have no pages. Changes take several records at once. The reply has one entry
+  for each, in the same order: when success is false on one of them, its errors say what failed, and part of that
+  record may still have changed. Amounts of bookings, prices, invoices and payments.charge, refund and capture are
+  in whole units of the currency: 200 is 200.00. Only payments.createCheckout (unit_amount) and the charges in payments.listCharges
+  use Stripe''s smallest unit, where the same amount is 20000.
+
+
+  Beds24 counts credits, 100 in 5 minutes unless you buy more, and there is no test environment.
+
+
+  Beds24 does not document a signature for its booking webhooks, so this plugin has no events.
+
+
+  [Beds24 API reference](https://beds24.com/api/v2/)'
+examples:
+  read:
+    path: inventory.listOffers
+    title: Get the price of a stay
+    args:
+      propertyId:
+      - 12345
+      arrival: '2027-03-01'
+      departure: '2027-03-04'
+      numAdults: 2
+  write:
+    path: bookings.create
+    title: Add a booking
+    args:
+      bookings:
+      - roomId: 1234567
+        status: confirmed
+        arrival: '2027-03-01'
+        departure: '2027-03-04'
+        numAdult: 2
+        firstName: John
+        lastName: Doe
+        email: john@example.com
+        price: 450
+        actions:
+          checkAvailability: true
+apiExamples:
+  account.get:
+    args: {}
+  bookings.list:
+    args: {}
+  bookings.create:
+    args:
+      bookings:
+      - roomId: 1234567
+        arrival: '2027-03-01'
+        departure: '2027-03-04'
+        status: confirmed
+        numAdult: 2
+        firstName: John
+        lastName: Doe
+        email: john@example.com
+        price: 450
+        actions:
+          checkAvailability: true
+  bookings.update:
+    args:
+      bookings:
+      - id: 7777777
+        arrivalTime: '16:00'
+        notes: Late arrival
+        infoItems:
+        - code: PARKING
+          text: Bay 4
+  bookings.changeStay:
+    args:
+      bookings:
+      - id: 7777777
+        departure: '2027-03-05'
+        price: 520
+  bookings.deleteInfoItem:
+    args:
+      bookingId: 7777777
+      infoItemId: 555
+  bookings.delete:
+    args:
+      id:
+      - 7777777
+  messages.list:
+    args: {}
+  messages.send:
+    args:
+      bookingId: 7777777
+      message: Your room is ready.
+  messages.addNote:
+    args:
+      bookingId: 7777777
+      message: Late arrival
+  messages.setRead:
+    args:
+      id: 8801
+      read: true
+  messages.setAllRead:
+    args:
+      read: true
+      bookingId:
+      - 7777777
+  invoices.list:
+    args: {}
+  inventory.listOffers:
+    args:
+      arrival: '2027-03-01'
+      departure: '2027-03-04'
+      numAdults: 2
+      propertyId:
+      - 12345
+  inventory.listAvailability:
+    args: {}
+  inventory.listUnitBookings:
+    args: {}
+  calendar.list:
+    args:
+      startDate: '2027-03-01'
+      endDate: '2027-03-31'
+  calendar.update:
+    args:
+      rooms:
+      - roomId: 1234567
+        calendar:
+        - from: '2027-03-01'
+          to: '2027-03-31'
+          minStay: 3
+          price1: 450
+          numAvail: 1
+  fixedPrices.list:
+    args: {}
+  fixedPrices.create:
+    args:
+      fixedPrices:
+      - roomId: 1234567
+        name: Easter week
+        firstNight: '2027-03-22'
+        lastNight: '2027-03-28'
+        roomPrice: 180
+        roomPriceEnable: true
+        minNights: 3
+  fixedPrices.update:
+    args:
+      fixedPrices:
+      - id: 4455
+        roomPrice: 190
+  accounts.list:
+    args: {}
+  accounts.update:
+    args:
+      accounts:
+      - id: 1234
+        timezone: Europe/Berlin
+  properties.list:
+    args: {}
+  properties.create:
+    args:
+      properties:
+      - name: Harbour House
+        propertyType: apartment
+        currency: EUR
+        city: Hamburg
+        country: Germany
+  properties.update:
+    args:
+      properties:
+      - id: 12345678
+        roomTypes:
+        - id: 90123456
+          name: Sea view room
+  channels.getSettings:
+    args:
+      propertyId: abc123
+  channels.updateSettings:
+    args:
+      settings:
+      - channel: airbnb
+        properties:
+        - id: 12345678
+          multiplier: 1.3
+  airbnb.listUsers:
+    args: {}
+  airbnb.listListings:
+    args:
+      airbnbUserId: '123456'
+  airbnb.listReviews:
+    args:
+      roomId: 1234567
+  airbnb.importListing:
+    args:
+      airbnbUserId: '123456'
+      airbnbListingId: '789012'
+      connect: full
+      propertyId: '3456789'
+      importBookings: true
+  airbnb.connectRoom:
+    args:
+      airbnbUserId: '123456'
+      airbnbListingId: '789012'
+      connect: none
+      roomId: abc123
+  airbnb.disconnectRoom:
+    args:
+      roomId: abc123
+  bookingcom.report:
+    args:
+      bookingId: 7777777
+      action: reportInvalidCard
+  bookingcom.listReviews:
+    args:
+      propertyId: 12345
+      from: '2027-01-01'
+  payments.createCheckout:
+    args:
+      bookingId: 7777777
+      line_items:
+      - price_data:
+          currency: eur
+          product_data:
+            name: Accommodation
+          unit_amount: 20000
+        quantity: 1
+      success_url: https://example.com/success?session_id={CHECKOUT_SESSION_ID}
+      cancel_url: https://example.com/cancel
+  payments.charge:
+    args:
+      stripePaymentMethodId: pm_123456
+      bookingId: 7777777
+      amount: 123.45
+      currency: EUR
+  payments.refund:
+    args:
+      stripeChargeId: ch_123456
+      bookingId: 7777777
+      amount: 123.45
+  payments.release:
+    args:
+      stripeChargeId: ch_123456
+      bookingId: 7777777
+  payments.capture:
+    args:
+      stripeChargeId: ch_123456
+      bookingId: 7777777
+      amount: 123.45
+  payments.detachCard:
+    args:
+      stripePaymentMethodId: pm_123456
+      bookingId: 7777777
+  payments.listCards:
+    args:
+      bookingId: 7777777
+  payments.listCharges:
+    args:
+      bookingId: 7777777

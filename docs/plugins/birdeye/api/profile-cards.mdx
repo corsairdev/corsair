@@ -1,0 +1,211 @@
+---
+title: "Birdeye API: Profile Cards"
+sidebarTitle: "Profile Cards"
+description: "Birdeye API reference for Profile Cards: 4 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`profileCards.create`
+
+Add a custom card to the public profile of a location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.profileCards.create({
+	body: {
+		clickURL: '',
+		description: 'custom card test',
+		imagePosition: 1,
+		imageURL: 'https://d1py4eyp5hehj0.cloudfront.net/upload/1670003/1759138378356/image12.png',
+		isPinOnTop: 1,
+		isVisible: 0,
+		title: 'AKJ test',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  imageURL?: string,
+  imagePosition?: number,
+  isVisible?: number,
+  isPinOnTop?: number,
+  clickURL?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string \| number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `imageURL` | `string \| null` | No | — |
+| `imagePosition` | `string \| null` | No | — |
+| `isVisible` | `number \| string \| null` | No | — |
+| `isPinOnTop` | `number \| string \| null` | No | — |
+| `clickURL` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`profileCards.list`
+
+List the custom cards on the public profile of a location.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.profileCards.list({ businessNumber: 169744180007807 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | Yes | Long business number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customCardDetails` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customCardDetails full type">
+
+```text
+{
+  cardId?: string | number | null,
+  title?: string | null,
+  description?: string | null,
+  imageURL?: string | null,
+  imagePosition?: string | null,
+  isVisible?: number | string | null,
+  clickURL?: string | null,
+  linkText?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`profileCards.remove`
+
+Delete a custom card from a public profile for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.profileCards.remove({ cardId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `cardId` | `string \| number` | Yes | Id of the custom card to delete. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`profileCards.update`
+
+Replace a custom card on a public profile. Send every field you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.profileCards.update({
+	cardId: 'abc123',
+	body: {
+		cardId: 14744,
+		title: 'title',
+		description: 'desc',
+		imageURL: 'https://d1py4eyp5hehj0.cloudfront.net/upload/1475208/1737886366109/Screenshot20250109040058.png',
+		imagePosition: '1',
+		isVisible: 1,
+		isPinOnTop: 1,
+		clickURL: 'https://www.google.com/',
+		linkText: '',
+		type: 'Link type',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `cardId` | `string \| number` | Yes | Id of the custom card to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cardId: string | number,
+  title: string,
+  description?: string,
+  imageURL?: string,
+  imagePosition?: string,
+  isVisible?: number,
+  isPinOnTop?: number,
+  clickURL?: string,
+  linkText?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

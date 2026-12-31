@@ -1,0 +1,87 @@
+---
+title: "Hasura API: Sql"
+sidebarTitle: "Sql"
+description: "Hasura API reference for Sql: 2 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`sql.query`
+
+Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. It counts as a change that wants approval all the same, because no check of SQL is complete: functions and operators the database marks as volatile are refused, but one behind a view, a cast or a rule for rows runs with it. rows.list, rows.count and graphql.query read without approval. Give columns of the same name different ones with AS.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.sql.query({ sql: 'select status, count(*) from shop.article group by status order by 2 desc', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `sql` | `string` | Yes | One statement that starts with SELECT, WITH, VALUES or TABLE |
+| `limit` | `number` | No | The most rows. Left out, 200 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+| `more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`sql.run`
+
+Runs any SQL on a database, with the rights of the database user of Hasura. It can change or delete everything in it and do what else this user may on the server, and there is no undo. For reading, use sql.query.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.sql.run({ sql: 'alter table shop.article add column subtitle text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `sql` | `string` | Yes | One or more statements. They run in one transaction |
+| `cascade` | `boolean` | No | true also removes what depends in Hasura on a dropped or changed column or table, such as permissions. Left out, Hasura refuses when there is any |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `string[]` | Yes | — |
+| `rows` | `JsonValue[][]` | Yes | — |
+
+
+
+---
+

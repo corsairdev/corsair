@@ -43,7 +43,7 @@ import { SmugMugSchema } from './schema';
 
 export type SmugMugPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** Serialized OAuth 1.0a credential JSON for a single-tenant integration. */
+	/** The API key, or JSON with `consumerKey`, `consumerSecret`, `accessToken` and `accessTokenSecret`, for a single-tenant integration. */
 	key?: string;
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof smugMugEndpointsNested>;
@@ -54,7 +54,10 @@ export type SmugMugContext = CorsairPluginContext<
 	SmugMugPluginOptions
 >;
 
-export type SmugMugKeyBuilderContext = KeyBuilderContext<SmugMugPluginOptions>;
+export type SmugMugKeyBuilderContext = KeyBuilderContext<
+	SmugMugPluginOptions,
+	typeof smugMugAuthConfig
+>;
 export type SmugMugBoundEndpoints = BindEndpoints<
 	typeof smugMugEndpointsNested
 >;
@@ -1152,8 +1155,44 @@ const smugMugEndpointMeta = {
 } as const satisfies RequiredPluginEndpointMeta<typeof smugMugEndpointsNested>;
 
 export const smugMugAuthConfig = {
-	api_key: { account: ['tenant_external_id'] as const },
+	api_key: {
+		account: ['api_secret', 'access_token', 'access_token_secret'] as const,
+	},
 } as const satisfies PluginAuthConfig;
+
+async function storedValue(
+	get: () => Promise<string | null | undefined> | undefined,
+) {
+	try {
+		return (await get())?.trim() || undefined;
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	}
+}
+
+type AccountField = (typeof smugMugAuthConfig.api_key.account)[number];
+
+/** The key as the client reads it: the API key alone, all four values, or the JSON an earlier version asked for. */
+function storedCredentials(
+	apiKey: string,
+	account: Partial<Record<AccountField, string>> = {},
+): string {
+	const consumerKey = apiKey.trim();
+	if (consumerKey.startsWith('{')) return consumerKey;
+	const fields = smugMugAuthConfig.api_key.account;
+	if (fields.every((field) => !account[field]))
+		return JSON.stringify({ consumerKey });
+	const missing = fields.find((field) => !account[field]);
+	if (missing) throw new AuthMissingError('smugmug', missing);
+	return JSON.stringify({
+		consumerKey,
+		consumerSecret: account.api_secret,
+		accessToken: account.access_token,
+		accessTokenSecret: account.access_token_secret,
+	});
+}
 
 export type BaseSmugMugPlugin<T extends SmugMugPluginOptions> = CorsairPlugin<
 	'smugmug',
@@ -1161,7 +1200,8 @@ export type BaseSmugMugPlugin<T extends SmugMugPluginOptions> = CorsairPlugin<
 	typeof smugMugEndpointsNested,
 	Record<string, never>,
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof smugMugAuthConfig
 >;
 
 export type InternalSmugMugPlugin = BaseSmugMugPlugin<SmugMugPluginOptions>;
@@ -1187,11 +1227,23 @@ export function smugmug<const T extends SmugMugPluginOptions>(
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: SmugMugKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			if (options.key) return storedCredentials(options.key);
 			if (!ctx.keys) throw new AuthMissingError('smugmug', 'api_key');
-			const credential = await ctx.keys.get_api_key();
-			if (!credential) throw new AuthMissingError('smugmug', 'api_key');
-			return credential;
+			// Asked for together, so they come from one read of the account: a
+			// reconnect in between can't pair an old token with a new secret.
+			const [apiKey, api_secret, access_token, access_token_secret] =
+				await Promise.all([
+					ctx.keys.get_api_key(),
+					storedValue(() => ctx.keys?.get_api_secret?.()),
+					storedValue(() => ctx.keys?.get_access_token?.()),
+					storedValue(() => ctx.keys?.get_access_token_secret?.()),
+				]);
+			if (!apiKey) throw new AuthMissingError('smugmug', 'api_key');
+			return storedCredentials(apiKey, {
+				api_secret,
+				access_token,
+				access_token_secret,
+			});
 		},
 	} satisfies InternalSmugMugPlugin;
 }

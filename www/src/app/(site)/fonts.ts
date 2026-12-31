@@ -1,26 +1,32 @@
-import { IBM_Plex_Mono, Manrope, Michroma } from 'next/font/google';
+import localFont from 'next/font/local';
 
 import { THEME_KEY } from '@/lib/site/theme';
 
 // Shared by the (site) root layout and app/global-not-found.tsx.
 
-const display = Michroma({
-	subsets: ['latin'],
+const display = localFont({
+	src: './fonts/Michroma-Regular.woff2',
 	weight: '400',
 	variable: '--font-michroma',
 	display: 'swap',
 });
-const body = Manrope({
-	subsets: ['latin'],
-	weight: ['400', '500', '600'],
+const body = localFont({
+	src: './fonts/Manrope.woff2',
+	weight: '400 600',
 	variable: '--font-manrope',
 	display: 'swap',
 });
-const mono = IBM_Plex_Mono({
-	subsets: ['latin'],
-	weight: ['400', '500'],
+const mono = localFont({
+	src: [
+		{ path: './fonts/IBMPlexMono-Regular.woff2', weight: '400' },
+		{ path: './fonts/IBMPlexMono-Medium.woff2', weight: '500' },
+	],
 	variable: '--font-plex-mono',
 	display: 'swap',
+	// Small labels and code only, so it lets the page itself go first. The
+	// system's mono fonts (see theme.css) are as wide, so nothing moves later.
+	preload: false,
+	adjustFontFallback: false,
 });
 
 export const siteFontClasses = `${display.variable} ${body.variable} ${mono.variable}`;

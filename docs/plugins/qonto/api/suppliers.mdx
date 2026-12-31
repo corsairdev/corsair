@@ -1,0 +1,479 @@
+---
+title: "Qonto API: Suppliers"
+sidebarTitle: "Suppliers"
+description: "Qonto API reference for Suppliers: 4 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`suppliers.create`
+
+Create a supplier. One with the same name and IBAN is returned instead of a second one. An IBAN you give here is saved, and most likely filled in when somebody pays an invoice of this supplier, so check it with the user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.suppliers.create({
+	body: {
+		supplier: { name: 'ACME SAS' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  supplier: {
+    name: string,
+    currency?: string,
+    default_vat_rate?: number,
+    tax_identifiers?: {
+      vat_number?: string,
+      tin_number?: string
+    },
+    address?: {
+      street_address?: string,
+      zip_code?: string,
+      province_code?: string,
+      city?: string,
+      country_code?: string
+    },
+    contact_info?: {
+      email?: string,
+      phone_number?: string
+    },
+    e_invoicing?: {
+      recipient_code?: string
+    },
+    payment_details?: {
+      iban?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier full type">
+
+```text
+{
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  name?: string | null,
+  status?: string | null,
+  currency?: string | null,
+  default_vat_rate?: number | string | null,
+  outstanding_balance?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  tax_identifiers?: {
+    vat_number?: string | null,
+    tin_number?: string | null
+  } | null,
+  address?: {
+    street_address?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    city?: string | null,
+    country_code?: string | null
+  } | null,
+  contact_info?: {
+    email?: string | null,
+    phone_number?: string | null
+  } | null,
+  e_invoicing?: {
+    recipient_code?: string | null
+  } | null,
+  payment_details?: {
+    iban?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`suppliers.get`
+
+Read one supplier. The IBAN and tax numbers are masked for people who may not see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.suppliers.get({ id: '4d5418bb-bd0d-4df4-865c-c07afab8bb48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `default_vat_rate` | `number \| string \| null` | No | — |
+| `outstanding_balance` | `object \| null` | No | — |
+| `tax_identifiers` | `object \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `contact_info` | `object \| null` | No | — |
+| `e_invoicing` | `object \| null` | No | — |
+| `payment_details` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="outstanding_balance full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tax_identifiers full type">
+
+```text
+{
+  vat_number?: string | null,
+  tin_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  street_address?: string | null,
+  zip_code?: string | null,
+  province_code?: string | null,
+  city?: string | null,
+  country_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_info full type">
+
+```text
+{
+  email?: string | null,
+  phone_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="e_invoicing full type">
+
+```text
+{
+  recipient_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_details full type">
+
+```text
+{
+  iban?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`suppliers.replace`
+
+Replace the details of a supplier, bank account included. Read it first and send all of it: fields you leave out are cleared, and a masked value is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.suppliers.replace({
+	id: 'a1b2c3',
+	body: {
+		supplier: {
+			name: 'Acme SAS',
+			currency: 'EUR',
+			default_vat_rate: 20,
+			tax_identifiers: { vat_number: 'FR12345678901', tin_number: '123456789' },
+			address: {
+				street_address: '1 rue de la Paix',
+				zip_code: '75002',
+				city: 'Paris',
+				country_code: 'FR',
+			},
+			contact_info: { email: 'billing@example.com' },
+			payment_details: { iban: 'FR7630006000011234567890189' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the supplier to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  supplier: {
+    name: string,
+    currency?: string,
+    default_vat_rate?: number,
+    tax_identifiers?: {
+      vat_number?: string,
+      tin_number?: string
+    },
+    address?: {
+      street_address?: string,
+      zip_code?: string,
+      province_code?: string,
+      city?: string,
+      country_code?: string
+    },
+    contact_info?: {
+      email?: string,
+      phone_number?: string
+    },
+    e_invoicing?: {
+      recipient_code?: string
+    },
+    payment_details?: {
+      iban?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier full type">
+
+```text
+{
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  name?: string | null,
+  status?: string | null,
+  currency?: string | null,
+  default_vat_rate?: number | string | null,
+  outstanding_balance?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  tax_identifiers?: {
+    vat_number?: string | null,
+    tin_number?: string | null
+  } | null,
+  address?: {
+    street_address?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    city?: string | null,
+    country_code?: string | null
+  } | null,
+  contact_info?: {
+    email?: string | null,
+    phone_number?: string | null
+  } | null,
+  e_invoicing?: {
+    recipient_code?: string | null
+  } | null,
+  payment_details?: {
+    iban?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`suppliers.search`
+
+List the suppliers, or search them by name. Archived ones only show when you ask for that status. The IBAN and tax numbers are masked for people who may not see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.suppliers.search({
+	body: {
+		filter: {
+			search: 'acme',
+			statuses: ['unarchived'],
+			ids: ['8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11'],
+		},
+		sort: { field: 'name', direction: 'asc' },
+		pagination: { page: 1, per_page: 25 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter?: {
+    search?: string,
+    statuses?: (unarchived | archived | draft)[],
+    ids?: (number | string)[]
+  },
+  sort?: {
+    field?: name,
+    direction?: asc | desc
+  },
+  pagination?: {
+    page?: number,
+    per_page?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppliers` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suppliers full type">
+
+```text
+{
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  name?: string | null,
+  status?: string | null,
+  currency?: string | null,
+  default_vat_rate?: number | string | null,
+  outstanding_balance?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  tax_identifiers?: {
+    vat_number?: string | null,
+    tin_number?: string | null
+  } | null,
+  address?: {
+    street_address?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    city?: string | null,
+    country_code?: string | null
+  } | null,
+  contact_info?: {
+    email?: string | null,
+    phone_number?: string | null
+  } | null,
+  e_invoicing?: {
+    recipient_code?: string | null
+  } | null,
+  payment_details?: {
+    iban?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

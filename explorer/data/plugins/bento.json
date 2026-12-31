@@ -1,0 +1,3950 @@
+{
+  "id": "bento",
+  "displayName": "Bento",
+  "description": "Work with Bento, the email marketing platform: subscribers, tags, fields, events, broadcasts, sequences, workflows, segments, email templates, push, support chat and its AI agents, delivery reports and stats.",
+  "npmPackageName": "@corsair-dev/bento",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 94,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "publishable_key",
+        "secret_key",
+        "site_uuid"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "publishable_key": {
+        "required": true,
+        "label": "Publishable key"
+      },
+      "secret_key": {
+        "required": true,
+        "label": "Secret key"
+      },
+      "site_uuid": {
+        "required": true,
+        "label": "Site UUID",
+        "placeholder": "2103f23614d9877a6b4ee73d28a5c61d"
+      }
+    },
+    "instead_of_key": ["publishable_key", "secret_key"],
+    "check": {
+      "op": "tags.list"
+    }
+  },
+  "api": [
+    {
+      "path": "bento.api.account.getUser",
+      "shortPath": "account.getUser",
+      "description": "Get the person behind the keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "profile_photo_url",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.agents.get",
+      "shortPath": "agents.get",
+      "description": "Get one AI agent with its settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "inbox_ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "ai_config",
+            "optional": true,
+            "type": "{ model?: string | number | null, temperature?: number | string | null, max_tokens?: number | string | null, external_data?: { docsbot?: { team_id?: string | number | null, bot_id?: string | number | null } | null } | null } | null"
+          },
+          {
+            "key": "agent_settings",
+            "optional": true,
+            "type": "{ personality?: string | number | null, tone?: string | number | null, language?: string | number | null, custom_instructions?: string | number | null, greeting_message?: string | number | null, escalation_message?: string | number | null, signature?: string | number | null, auto_resolution?: { enabled?: boolean | number | string | null, mode?: string | number | null, timeout_minutes?: number | string | null, require_confirmation?: boolean | number | string | null, ai_analysis_enabled?: boolean | number | string | null, ai_closing_messages_enabled?: boolean | number | string | null } | null } | null"
+          },
+          {
+            "key": "escalation_rules",
+            "optional": true,
+            "type": "{ max_conversation_length?: number | string | null, confidence_threshold?: number | string | null, business_hours_only?: boolean | number | string | null, escalate_after_minutes?: number | string | null, fallback_team_id?: string | number | null, fallback_agent_id?: string | number | null, keywords?: (string | number)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.agents.list",
+      "shortPath": "agents.list",
+      "description": "List the AI agents of the chat.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, status?: string | number | null, inbox_ids?: (string | number)[] | null, ai_config?: { model?: string | number | null, temperature?: number | string | null, max_tokens?: number | string | null, external_data?: { docsbot?: { team_id?: string | number | null, bot_id?: string | number | null } | null } | null } | null, agent_settings?: { personality?: string | number | null, tone?: string | number | null, language?: string | number | null, custom_instructions?: string | number | null, greeting_message?: string | number | null, escalation_message?: string | number | null, signature?: string | number | null, auto_resolution?: { enabled?: boolean | number | string | null, mode?: string | number | null, timeout_minutes?: number | string | null, require_confirmation?: boolean | number | string | null, ai_analysis_enabled?: boolean | number | string | null, ai_closing_messages_enabled?: boolean | number | string | null } | null } | null, escalation_rules?: { max_conversation_length?: number | string | null, confidence_threshold?: number | string | null, business_hours_only?: boolean | number | string | null, escalate_after_minutes?: number | string | null, fallback_team_id?: string | number | null, fallback_agent_id?: string | number | null, keywords?: (string | number)[] | null } | null }[]"
+      }
+    },
+    {
+      "path": "bento.api.agents.listToolCalls",
+      "shortPath": "agents.listToolCalls",
+      "description": "List what an AI agent did with its tools.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tool_calls",
+            "optional": false,
+            "type": "{ id?: string | number | null, kind?: string | number | null, status?: string | number | null, conversation_id?: string | number | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.agents.listTools",
+      "shortPath": "agents.listTools",
+      "description": "List what an AI agent may do. Of the addresses that get its messages only the host is shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tools",
+            "optional": false,
+            "type": "{ enabled?: boolean | number | string | null, instructions?: string | number | null, procedure_only?: boolean | number | string | null, config?: { assignee_type?: string | number | null, channel?: string | number | null, webhook_url?: string | number | null, url?: string | number | null, label?: string | number | null, description?: string | number | null, button_text?: string | number | null, card_title?: string | number | null, card_description?: string | number | null, card_enabled?: boolean | number | string | null, assignee_id?: string | number | null, due_in_hours?: number | string | null, team_id?: string | number | null, user_ids?: (string | number)[] | null, allowed_labels?: (string | number)[] | null, tags?: (string | number)[] | null, events?: (string | number)[] | null, priorities?: (string | number)[] | null, fields?: (string | number | { key?: string | number | null, description?: string | number | null })[] | null, links?: { key?: string | number | null, title?: string | number | null, description?: string | number | null, url?: string | number | null, button_text?: string | number | null }[] | null } | null, kind?: string | number | null, label?: string | number | null, available?: boolean | number | string | null, unavailable_reason?: string | number | null, group?: string | number | null, procedures?: Record<string, JsonValue>[] | null, signing_secret_hint?: string | number | null, signing_secret_created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.agents.simulateReply",
+      "shortPath": "agents.simulateReply",
+      "description": "See what an AI agent would answer. No customer gets a message, and no tool runs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "test_message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "{ role: customer | agent, content: string }[] | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null",
+            "description": "State returned by the previous test, up to 16 KiB."
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ name?: string, email?: string, phone_number?: string, company_name?: string } | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "trace",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.agents.update",
+      "shortPath": "agents.update",
+      "description": "Change an AI agent that answers customers: its text, model, inboxes, handover rules or status. What you leave out stays. It needs the key of a chat administrator.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | paused"
+          },
+          {
+            "key": "inbox_ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "ai_config",
+            "optional": true,
+            "type": "{ model?: string, temperature?: number, max_tokens?: number, external_data?: { docsbot?: { team_id?: string | number, bot_id?: string | number } } }"
+          },
+          {
+            "key": "agent_settings",
+            "optional": true,
+            "type": "{ personality?: string, tone?: string, language?: string, custom_instructions?: string, greeting_message?: string, escalation_message?: string, signature?: string, auto_resolution?: { enabled?: boolean, mode?: string, timeout_minutes?: number, require_confirmation?: boolean, ai_analysis_enabled?: boolean, ai_closing_messages_enabled?: boolean } }"
+          },
+          {
+            "key": "escalation_rules",
+            "optional": true,
+            "type": "{ max_conversation_length?: number, confidence_threshold?: number, business_hours_only?: boolean, escalate_after_minutes?: number, fallback_team_id?: string | number | null, fallback_agent_id?: string | number | null, keywords?: string[] }"
+          },
+          {
+            "key": "instructions",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "inbox_ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "ai_config",
+            "optional": true,
+            "type": "{ model?: string | number | null, temperature?: number | string | null, max_tokens?: number | string | null, external_data?: { docsbot?: { team_id?: string | number | null, bot_id?: string | number | null } | null } | null } | null"
+          },
+          {
+            "key": "agent_settings",
+            "optional": true,
+            "type": "{ personality?: string | number | null, tone?: string | number | null, language?: string | number | null, custom_instructions?: string | number | null, greeting_message?: string | number | null, escalation_message?: string | number | null, signature?: string | number | null, auto_resolution?: { enabled?: boolean | number | string | null, mode?: string | number | null, timeout_minutes?: number | string | null, require_confirmation?: boolean | number | string | null, ai_analysis_enabled?: boolean | number | string | null, ai_closing_messages_enabled?: boolean | number | string | null } | null } | null"
+          },
+          {
+            "key": "escalation_rules",
+            "optional": true,
+            "type": "{ max_conversation_length?: number | string | null, confidence_threshold?: number | string | null, business_hours_only?: boolean | number | string | null, escalate_after_minutes?: number | string | null, fallback_team_id?: string | number | null, fallback_agent_id?: string | number | null, keywords?: (string | number)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.agents.updateTool",
+      "shortPath": "agents.updateTool",
+      "description": "Switch a tool of an AI agent on or off, or change its settings. Settings you leave out stay, and a list you send takes the place of the one there. The first time send_webhook is saved, the reply has its signing secret, once. It needs the key of a chat administrator.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "instructions",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "procedure_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ assignee_type?: string | null, channel?: string | null, webhook_url?: string | null, url?: string | null, label?: string | null, description?: string | null, button_text?: string | null, card_title?: string | null, card_description?: string | null, card_enabled?: boolean | null, assignee_id?: string | number | null, due_in_hours?: number | null, team_id?: string | number | null, user_ids?: (string | number)[] | null, allowed_labels?: string[] | null, tags?: string[] | null, events?: string[] | null, priorities?: string[] | null, fields?: (string | { key?: string, description?: string })[] | null, links?: { key?: string, title?: string, description?: string, url?: string, button_text?: string }[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "instructions",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "procedure_only",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ assignee_type?: string | number | null, channel?: string | number | null, webhook_url?: string | number | null, url?: string | number | null, label?: string | number | null, description?: string | number | null, button_text?: string | number | null, card_title?: string | number | null, card_description?: string | number | null, card_enabled?: boolean | number | string | null, assignee_id?: string | number | null, due_in_hours?: number | string | null, team_id?: string | number | null, user_ids?: (string | number)[] | null, allowed_labels?: (string | number)[] | null, tags?: (string | number)[] | null, events?: (string | number)[] | null, priorities?: (string | number)[] | null, fields?: (string | number | { key?: string | number | null, description?: string | number | null })[] | null, links?: { key?: string | number | null, title?: string | number | null, description?: string | number | null, url?: string | number | null, button_text?: string | number | null }[] | null } | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "available",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "unavailable_reason",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "procedures",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "signing_secret_hint",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "signing_secret_created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.authors.list",
+      "shortPath": "authors.list",
+      "description": "List the senders of the site, 10 at a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, email?: string | number | null, created_at?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.broadcasts.createDrafts",
+      "shortPath": "broadcasts.createDrafts",
+      "description": "Create up to 15 broadcasts as drafts. They go out only after someone approves them. The reply names those that were refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ name: string, subject: string, content?: string, type: plain | raw | layout, layout_id?: number | string, author_id?: number, from?: { email: string, name?: string }, inclusive_tags?: string[] | string, exclusive_tags?: string[] | string, segment_id?: number | string, batch_size_per_hour?: number, inbox_snippet?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "broadcasts",
+            "optional": true,
+            "type": "{ id?: string | number | null, template_id?: string | number | null, name?: string | number | null, dashboard_url?: string | number | null }[] | null"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "failures",
+            "optional": true,
+            "type": "{ index?: number | string | null, name?: string | number | null, error?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.broadcasts.get",
+      "shortPath": "broadcasts.get",
+      "description": "Get one broadcast with its text, audience and results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, status?: string | number | null, created_at?: string | number | null, subject?: string | number | null, preview_text?: string | number | null, html?: string | number | null, template_id?: string | number | null, author?: { id?: string | number | null, name?: string | number | null, email?: string | number | null } | null, audience?: { segment_ids?: (string | number)[] | null, inclusive_tags?: (string | number)[] | null, exclusive_tags?: (string | number)[] | null } | null, send_at?: string | number | null, approved_at?: string | number | null, batch_size_per_hour?: number | string | null, sent_final_batch_at?: string | number | null, share_url?: string | number | null, stats?: Record<string, JsonValue> | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.broadcasts.list",
+      "shortPath": "broadcasts.list",
+      "description": "List broadcasts with a status, 10 at a time. Sent ones when status is left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "sent | draft | sending | scheduled | paused | canceled",
+            "description": "Only broadcasts with this status. sent when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, share_url?: string | number | null, template?: { template_id?: string | number | null, subject?: string | number | null, to?: string | number | null, html?: string | number | null } | null, created_at?: string | number | null, sent_final_batch_at?: string | number | null, send_at?: string | number | null, stats?: { recipients?: number | string | null, total_opens?: number | string | null, total_clicks?: number | string | null, click_breakdown?: Record<string, JsonValue> | null, unsubscribes?: number | string | null, spam?: number | string | null } | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.broadcasts.schedule",
+      "shortPath": "broadcasts.schedule",
+      "description": "Create up to 15 broadcasts that are approved and go out at send_at. Without segment_id and inclusive_tags a broadcast goes to every subscriber, and then everyone has to be true. The reply names those that were refused.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ name: string, subject: string, content?: string, type: plain | raw | layout, layout_id?: number | string, author_id?: number, from?: { email: string, name?: string }, inclusive_tags?: string[] | string, exclusive_tags?: string[] | string, segment_id?: number | string, batch_size_per_hour?: number, inbox_snippet?: string, send_at: string, everyone?: true }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "broadcasts",
+            "optional": true,
+            "type": "{ id?: string | number | null, template_id?: string | number | null, name?: string | number | null, dashboard_url?: string | number | null }[] | null"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "failures",
+            "optional": true,
+            "type": "{ index?: number | string | null, name?: string | number | null, error?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.broadcasts.update",
+      "shortPath": "broadcasts.update",
+      "description": "Change the text, audience, sender, time or approval of a broadcast that has not started. With approved true it goes out at send_at. Bento needs a time in the future for that: send send_at too, or it uses the one that was saved. Look at the audience in broadcasts.get first: without a segment or tags it goes to every subscriber. Tags you send take the place of those there. What you leave out stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inbox_snippet",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "plain | raw"
+          },
+          {
+            "key": "author_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of the sender, from authors.list."
+          },
+          {
+            "key": "segment_id",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "Only people in this segment. null takes it away, and more people get the email."
+          },
+          {
+            "key": "inclusive_tags",
+            "optional": true,
+            "type": "string[] | string",
+            "description": "Only people who have all of these tags. They take the place of those there, and an empty list clears them. Exact names: a name that does not exist becomes a new empty tag, and nobody gets the email. At most 20."
+          },
+          {
+            "key": "exclusive_tags",
+            "optional": true,
+            "type": "string[] | string",
+            "description": "Not people who have any of these tags. Exact names: one that does not exist is not refused, it becomes a new empty tag and excludes nobody, so more people get the email. They take the place of those there, and an empty list clears them. At most 20."
+          },
+          {
+            "key": "send_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When it goes out."
+          },
+          {
+            "key": "batch_size_per_hour",
+            "optional": true,
+            "type": "number",
+            "description": "Emails an hour."
+          },
+          {
+            "key": "approved",
+            "optional": true,
+            "type": "boolean",
+            "description": "true lets it go out at send_at, here or saved, which has to be in the future. false takes the approval back."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, status?: string | number | null, created_at?: string | number | null, subject?: string | number | null, preview_text?: string | number | null, html?: string | number | null, template_id?: string | number | null, author?: { id?: string | number | null, name?: string | number | null, email?: string | number | null } | null, audience?: { segment_ids?: (string | number)[] | null, inclusive_tags?: (string | number)[] | null, exclusive_tags?: (string | number)[] | null } | null, send_at?: string | number | null, approved_at?: string | number | null, batch_size_per_hour?: number | string | null, sent_final_batch_at?: string | number | null, share_url?: string | number | null, stats?: Record<string, JsonValue> | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.broadcasts.updateContent",
+      "shortPath": "broadcasts.updateContent",
+      "description": "Change the name, subject or text of a draft broadcast. What you leave out stays. It looks at the broadcast first and refuses one that is not a draft: use broadcasts.update for a scheduled one. If someone approves the draft at the same moment, the new text can still go out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inbox_snippet",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "plain | raw"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, status?: string | number | null, created_at?: string | number | null, subject?: string | number | null, preview_text?: string | number | null, html?: string | number | null, template_id?: string | number | null, author?: { id?: string | number | null, name?: string | number | null, email?: string | number | null } | null, audience?: { segment_ids?: (string | number)[] | null, inclusive_tags?: (string | number)[] | null, exclusive_tags?: (string | number)[] | null } | null, send_at?: string | number | null, approved_at?: string | number | null, batch_size_per_hour?: number | string | null, sent_final_batch_at?: string | number | null, share_url?: string | number | null, stats?: Record<string, JsonValue> | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.chat.addNote",
+      "shortPath": "chat.addNote",
+      "description": "Add a private note to a conversation. The customer does not get it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Chat display id."
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ id?: string | number | null, content?: string | number | null, message_type?: string | number | null, private?: boolean | number | string | null, created_at?: string | number | null, sender?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | number | null } | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, phone_number?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.chat.getConversation",
+      "shortPath": "chat.getConversation",
+      "description": "Get a conversation with its latest messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Chat display id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, phone_number?: string | number | null } | null"
+          },
+          {
+            "key": "inbox",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, inbox_type?: string | number | null } | null"
+          },
+          {
+            "key": "assignee",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: string | number | null, content?: string | number | null, message_type?: string | number | null, private?: boolean | number | string | null, created_at?: string | number | null, sender?: Record<string, JsonValue> | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.chat.getOverview",
+      "shortPath": "chat.getOverview",
+      "description": "Count open and unanswered conversations, by teammate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_open",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_unanswered",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unassigned",
+            "optional": true,
+            "type": "{ open_count?: number | string | null, unanswered_count?: number | string | null } | null"
+          },
+          {
+            "key": "breakdown_by_agent",
+            "optional": true,
+            "type": "{ agent_id?: string | number | null, agent_name?: string | number | null, agent_email?: string | number | null, open_count?: number | string | null, unanswered_count?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.chat.listConversations",
+      "shortPath": "chat.listConversations",
+      "description": "List support conversations, or search their messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "open | resolved | pending | snoozed | all",
+            "description": "open, resolved, pending, snoozed, or all."
+          },
+          {
+            "key": "assignee_type",
+            "optional": true,
+            "type": "me | unassigned | assigned | all",
+            "description": "me, unassigned, assigned, or all."
+          },
+          {
+            "key": "inbox_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Limit results to one inbox."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Search text matched against conversation messages."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversations",
+            "optional": false,
+            "type": "{ id?: string | number | null, contact?: { id?: string | number | null, name?: string | number | null, email?: string | number | null, phone_number?: string | number | null } | null, inbox?: { id?: string | number | null, name?: string | number | null, inbox_type?: string | number | null } | null, assignee?: { id?: string | number | null, name?: string | number | null, email?: string | number | null } | null, status?: string | number | null, last_message?: string | number | null, url?: string | number | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ count?: number | string | null, total_count?: number | string | null, page?: number | string | null, per_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.chat.listConversationsByEmail",
+      "shortPath": "chat.listConversationsByEmail",
+      "description": "List the conversations of a customer by email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact_email",
+            "optional": false,
+            "type": "string",
+            "description": "Contact email address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, phone_number?: string | number | null } | null"
+          },
+          {
+            "key": "conversations",
+            "optional": false,
+            "type": "{ id?: string | number | null, contact?: { id?: string | number | null, name?: string | number | null, email?: string | number | null, phone_number?: string | number | null } | null, inbox?: { id?: string | number | null, name?: string | number | null, inbox_type?: string | number | null } | null, assignee?: { id?: string | number | null, name?: string | number | null, email?: string | number | null } | null, status?: string | number | null, last_message?: string | number | null, url?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.chat.listInboxes",
+      "shortPath": "chat.listInboxes",
+      "description": "List the inboxes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "inboxes",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, channel_type?: string | number | null, email?: string | number | null, greeting_enabled?: boolean | number | string | null, greeting_message?: string | number | null, timezone?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.chat.sendReply",
+      "shortPath": "chat.sendReply",
+      "description": "Send a reply to the customer of a conversation.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Chat display id."
+          },
+          {
+            "key": "message_content",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ id?: string | number | null, content?: string | number | null, message_type?: string | number | null, private?: boolean | number | string | null, created_at?: string | number | null, sender?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | number | null } | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, phone_number?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.chat.setStatus",
+      "shortPath": "chat.setStatus",
+      "description": "Open, resolve, snooze or set aside a conversation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Chat display id."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "open | resolved | pending | snoozed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.chat.startConversation",
+      "shortPath": "chat.startConversation",
+      "description": "Write to a customer by email address, in a new conversation or the one they have.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inbox_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contact_email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contact_name",
+            "optional": true,
+            "type": "string",
+            "description": "Used when creating a new contact."
+          },
+          {
+            "key": "mail_subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject for email inbox conversations."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ id?: string | number | null, content?: string | number | null, message_type?: string | number | null, private?: boolean | number | string | null, created_at?: string | number | null, sender?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | number | null } | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, phone_number?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.checks.guessGender",
+      "shortPath": "checks.guessGender",
+      "description": "Guess a gender from a first name. It is only a guess, and works best for US names. Experimental in Bento.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gender",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.checks.moderateContent",
+      "shortPath": "checks.moderateContent",
+      "description": "Check whether a text is safe to publish. Experimental in Bento.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "reasons",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "safe_original_content",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.checks.searchBlacklists",
+      "shortPath": "checks.searchBlacklists",
+      "description": "Check whether a domain or an IP address is on a blocklist. Experimental in Bento.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "Domain to check, such as example.com. No protocol."
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string",
+            "description": "IPv4 address to check."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.checks.validateEmail",
+      "shortPath": "checks.validateEmail",
+      "description": "Check whether an email address or a name looks real. Experimental in Bento.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.checks.validateEmailStrictly",
+      "shortPath": "checks.validateEmailStrictly",
+      "description": "Check an email address with stricter rules, and get the reasons. Experimental in Bento.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "block_free_providers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Reject free email providers when true."
+          },
+          {
+            "key": "wiggleroom",
+            "optional": true,
+            "type": "boolean",
+            "description": "Relax some checks when true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "reasons",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.delivery.getReport",
+      "shortPath": "delivery.getReport",
+      "description": "Get delivery numbers for a period of at most 30 days. The last 24 hours when left out. It needs the Transactional Platform.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Window start. Alias from."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Window end. Alias to."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.delivery.listEvents",
+      "shortPath": "delivery.listEvents",
+      "description": "List what happened to the emails to one person in the last 30 days. It needs the Transactional Platform.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Recipient email address."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Window start. Alias from."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Window end. Alias to."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of events to return. Default 100. Maximum 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ occurred_at?: string | number | null, event_type?: string | number | null, email?: string | number | null, message_id?: string | number | null, subject?: string | number | null, message?: string | number | null, bounce_reason?: string | number | null, provider?: string | number | null, host_name?: string | number | null, id?: string | number | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ limit?: number | string | null, count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.emails.render",
+      "shortPath": "emails.render",
+      "description": "Show how an email will look, without sending it. valid and errors say whether it can be sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "plain | raw"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { rendered?: { subject?: string | number | null, preview_text?: string | number | null, html?: string | number | null, text?: string | number | null, from?: string | number | null, to?: string | number | null } | null, warnings?: JsonValue[] | null, valid?: boolean | number | string | null, errors?: { field?: string | number | null, line?: number | string | null, message?: string | number | null }[] | null, rendered_as?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.emails.send",
+      "shortPath": "emails.send",
+      "description": "Send up to 60 emails, each to one person. The reply counts what was accepted. Bento may still drop an email to someone who unsubscribed or bounced: see delivery.listEvents.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "{ to: string, from: string, subject: string, html_body?: string, text_body?: string, layout_id?: string, cc?: string, reply_to?: string, transactional?: boolean, personalizations?: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.emails.sendTest",
+      "shortPath": "emails.sendTest",
+      "description": "Send a test of an email to 1 to 5 addresses of the team or of a sending domain.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "plain | raw"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { rendered?: { subject?: string | number | null, preview_text?: string | number | null, html?: string | number | null, text?: string | number | null, from?: string | number | null, to?: string | number | null } | null, warnings?: JsonValue[] | null, status?: string | number | null, deliveries?: { to?: string | number | null, status?: string | number | null, job_id?: string | number | null, queued_at?: string | number | null }[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.events.export",
+      "shortPath": "events.export",
+      "description": "List every event of one type, page by page. Pass meta.next_cursor back as cursor with the same filters, until it is empty. Split the period when truncated is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next_cursor of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "After this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "created_from",
+            "optional": true,
+            "type": "string",
+            "description": "From this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "Before this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "created_until",
+            "optional": true,
+            "type": "string",
+            "description": "Until this moment, such as 2027-06-01T00:00:00Z."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { uuid?: string | number | null, type?: string | number | null, email?: string | number | null, visitor_uuid?: string | number | null, created_at?: string | number | null, happened_at?: string | number | null, data?: Record<string, JsonValue> | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ next_cursor?: string | number | null, limit?: number | string | null, truncated?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.events.track",
+      "shortPath": "events.track",
+      "description": "Record up to 1000 events for people. An event can add a person, change fields and start workflows, which may email them. The reply names the events that were refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ type: string, email: string, fields?: Record<string, string | number | boolean | null>, details?: { value?: { amount: number | string, currency: string } }, date?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "OK | { results: number | string, failed?: number | string | null, errors?: { index?: number | string | null, error?: string | number | null }[] | null }"
+      }
+    },
+    {
+      "path": "bento.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Create a custom field. Spaces in the key become underscores.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, key?: string | number | null, whitelisted?: boolean | number | string | null, created_at?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "List the custom fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, key?: string | number | null, whitelisted?: boolean | number | string | null, created_at?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.images.upload",
+      "shortPath": "images.upload",
+      "description": "Upload a PNG, JPEG, GIF or WebP image of up to 1 MB for emails. Anyone with its web address can see it. 20 a day for each site.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { url?: string | number | null, filename?: string | number | null, size?: number | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.layouts.save",
+      "shortPath": "layouts.save",
+      "description": "Create email layouts, or replace the ones that have the same name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "layouts",
+            "optional": false,
+            "type": "{ name: string, html: string, css?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.procedures.create",
+      "shortPath": "procedures.create",
+      "description": "Create a procedure. It stays off until procedures.update switches it on. It needs the key of a chat administrator.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trigger",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "steps",
+            "optional": false,
+            "type": "{ type: string, text?: string, branches?: JsonValue[] }[]"
+          },
+          {
+            "key": "agent_ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ type?: string | number | null, text?: string | number | null, branches?: { kind?: string | number | null, condition?: string | number | null, steps?: { type?: JsonValue | null, text?: JsonValue | null }[] | null }[] | null }[] | null"
+          },
+          {
+            "key": "agent_ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "agents",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "(string | number | Record<string, JsonValue>)[] | null"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.procedures.delete",
+      "shortPath": "procedures.delete",
+      "description": "Delete a procedure. It needs the key of a chat administrator.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.procedures.get",
+      "shortPath": "procedures.get",
+      "description": "Get one procedure with its steps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ type?: string | number | null, text?: string | number | null, branches?: { kind?: string | number | null, condition?: string | number | null, steps?: { type?: JsonValue | null, text?: JsonValue | null }[] | null }[] | null }[] | null"
+          },
+          {
+            "key": "agent_ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "agents",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "(string | number | Record<string, JsonValue>)[] | null"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.procedures.list",
+      "shortPath": "procedures.list",
+      "description": "List procedures, the step by step instructions for AI agents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "procedures",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, trigger?: string | number | null, enabled?: boolean | number | string | null, steps?: { type?: string | number | null, text?: string | number | null, branches?: { kind?: string | number | null, condition?: string | number | null, steps?: { type?: JsonValue | null, text?: JsonValue | null }[] | null }[] | null }[] | null, agent_ids?: (string | number)[] | null, agents?: Record<string, JsonValue>[] | null, tools?: (string | number | Record<string, JsonValue>)[] | null, stats?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.procedures.listRuns",
+      "shortPath": "procedures.listRuns",
+      "description": "List when a procedure ran.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runs",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | number | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | string | null, has_more?: boolean | number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.procedures.listTemplates",
+      "shortPath": "procedures.listTemplates",
+      "description": "List ready-made procedures to start from.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ name?: string | number | null, trigger?: string | number | null, steps?: { type?: string | number | null, text?: string | number | null, branches?: { kind?: JsonValue | null, condition?: JsonValue | null, steps?: JsonValue | null }[] | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.procedures.update",
+      "shortPath": "procedures.update",
+      "description": "Change a procedure or switch it on or off. AI agents follow it with customers. Steps and agents you send take the place of those there. It needs the key of a chat administrator.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ type: string, text?: string, branches?: JsonValue[] }[]"
+          },
+          {
+            "key": "agent_ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ type?: string | number | null, text?: string | number | null, branches?: { kind?: string | number | null, condition?: string | number | null, steps?: { type?: JsonValue | null, text?: JsonValue | null }[] | null }[] | null }[] | null"
+          },
+          {
+            "key": "agent_ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "agents",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "(string | number | Record<string, JsonValue>)[] | null"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.push.send",
+      "shortPath": "push.send",
+      "description": "Send a push notification to a person, on the device they used last. Give the same idempotency_key when you try again, so that it is not sent twice.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visitor_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subtitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "collapse_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "high | normal"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Named texts for the app."
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ id: string, title: string, url?: string }[]",
+            "description": "Up to 3 buttons."
+          },
+          {
+            "key": "ttl_seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "device_target",
+            "optional": true,
+            "type": "last_used | all",
+            "description": "all sends to every device of the person. last_used when left out."
+          },
+          {
+            "key": "platform_overrides",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "send",
+            "optional": false,
+            "type": "{ status?: string | number | null, source_key?: string | number | null, delivery_ids?: (string | number)[] | null, reason?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.segments.get",
+      "shortPath": "segments.get",
+      "description": "Get one segment with its rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, description?: string | number | null, visitor_event_query?: Record<string, JsonValue> | string | number | null, created_at?: string | number | null, updated_at?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.segments.list",
+      "shortPath": "segments.list",
+      "description": "List segments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, description?: string | number | null, visitor_event_query?: Record<string, JsonValue> | string | number | null, created_at?: string | number | null, updated_at?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.segments.match",
+      "shortPath": "segments.match",
+      "description": "Check whether a person is in a segment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment id."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ segment_id?: string | number | null, email?: string | number | null, match?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.segments.replaceRules",
+      "shortPath": "segments.replaceRules",
+      "description": "Replace the rules of a segment. It changes who gets the broadcasts and workflows that use it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment id."
+          },
+          {
+            "key": "visitor_event_query",
+            "optional": false,
+            "type": "string | Record<string, JsonValue>",
+            "description": "New rules, as segments.get returns them. They take the place of the old ones."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, description?: string | number | null, visitor_event_query?: Record<string, JsonValue> | string | number | null, created_at?: string | number | null, updated_at?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.segments.updateDetails",
+      "shortPath": "segments.updateDetails",
+      "description": "Change the name or description of a segment.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment id."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, description?: string | number | null, visitor_event_query?: Record<string, JsonValue> | string | number | null, created_at?: string | number | null, updated_at?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.sequences.addEmail",
+      "shortPath": "sequences.addEmail",
+      "description": "Add an email to a sequence. People who are in the sequence get it when they reach it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Sequence id from GET /api/v1/fetch/sequences."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": false,
+            "type": "string",
+            "description": "Maximum 524,288 bytes. Recipient fields cannot contain line breaks."
+          },
+          {
+            "key": "inbox_snippet",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "delay_interval",
+            "optional": true,
+            "type": "minutes | hours | days | months",
+            "description": "Send with delay_interval_count."
+          },
+          {
+            "key": "delay_interval_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "editor_choice",
+            "optional": true,
+            "type": "string",
+            "description": "Trimmed and lowercased. Supports plain, fancy, visual and raw. The legacy alias shoji maps to plain."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { inbox_snippet?: string | number | null, author_id?: string | number | null, name?: string | number | null, subject?: string | number | null, html?: string | number | null, created_at?: string | number | null, stats?: Record<string, JsonValue> | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.sequences.list",
+      "shortPath": "sequences.list",
+      "description": "List sequences with their emails.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, created_at?: string | number | null, email_templates?: { id?: string | number | null, subject?: string | number | null, stats?: Record<string, JsonValue> | null, display_order?: number | string | null }[] | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.sites.create",
+      "shortPath": "sites.create",
+      "description": "Create a site in a team. Bento does not say whether that changes the bill.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, team_id?: string | number | null, url?: string | number | null, uuid?: string | number | null, chat_website_token?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.sites.get",
+      "shortPath": "sites.get",
+      "description": "Get one site.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, team_id?: string | number | null, url?: string | number | null, uuid?: string | number | null, chat_website_token?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.sites.list",
+      "shortPath": "sites.list",
+      "description": "List the sites of a team, with their UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, team_id?: string | number | null, url?: string | number | null, uuid?: string | number | null, chat_website_token?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.sites.update",
+      "shortPath": "sites.update",
+      "description": "Rename a site.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, team_id?: string | number | null, url?: string | number | null, uuid?: string | number | null, chat_website_token?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.stats.getAds",
+      "shortPath": "stats.getAds",
+      "description": "Get sign-ups, customers and revenue by source, campaign, medium, content or ad. Money is in cents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dimension",
+            "optional": true,
+            "type": "source | campaign | medium | content | ad",
+            "description": "source (default), campaign, medium, content, or ad."
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string",
+            "description": "Exact dimension value to filter to."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Window start. Natural language is accepted, such as 3 days ago."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Window end. Defaults to now."
+          },
+          {
+            "key": "revenue_mode",
+            "optional": true,
+            "type": "all_revenue | first_revenue | subscriptions",
+            "description": "all_revenue (default), first_revenue, or subscriptions."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dimensionLabel",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "revenueMode",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "chartData",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "revenueTruncated",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dimension",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ revenueCurrency?: string | number | null, revenueByCurrency?: Record<string, JsonValue> | null, customerRate?: number | string | null, revenueVisitorCount?: number | string | null, signups?: number | string | null, customers?: number | string | null, revenueCents?: number | string | null } | null"
+          },
+          {
+            "key": "breakdown",
+            "optional": true,
+            "type": "{ revenueCurrency?: string | number | null, revenueByCurrency?: Record<string, JsonValue> | null, customerRate?: number | string | null, key?: string | number | null, label?: string | number | null, signups?: number | string | null, customers?: number | string | null, revenueCents?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.stats.getSegment",
+      "shortPath": "stats.getSegment",
+      "description": "Get the same numbers for a segment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriber_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unsubscriber_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.stats.getSite",
+      "shortPath": "stats.getSite",
+      "description": "Get the number of people, subscribers and unsubscribed people of the site.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriber_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unsubscriber_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.addTag",
+      "shortPath": "subscribers.addTag",
+      "description": "Add a tag to a person. A new name is created. A tag can start automations. Workflows of the site may email the person. It is queued: results counts what was accepted, not what was done.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the person. Give this or uuid."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the person."
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the tag."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.addTagWithEvent",
+      "shortPath": "subscribers.addTagWithEvent",
+      "description": "Add a tag to a person as an event. Workflows of the site may email the person. It is queued: results counts what was accepted, not what was done.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the person. Give this or uuid."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the person."
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the tag."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.changeEmail",
+      "shortPath": "subscribers.changeEmail",
+      "description": "Change the email address of a person. It is queued: results counts what was accepted, not what was done.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the person. Give this or uuid."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the person."
+          },
+          {
+            "key": "new_email",
+            "optional": false,
+            "type": "string",
+            "description": "New email address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.create",
+      "shortPath": "subscribers.create",
+      "description": "Add one person. Workflows of the site may email the person. subscribers.import adds people without that.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { uuid?: string | number | null, email?: string | number | null, fields?: Record<string, JsonValue> | null, cached_tag_ids?: (string | number)[] | null, tags?: (string | number)[] | null, unsubscribed_at?: string | number | null, unsubscribed_reason?: string | number | null, attribution?: { first_referral?: string | number | null, first_page?: string | number | null, campaign_data?: Record<string, JsonValue> | null } | null, navigation_url?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.export",
+      "shortPath": "subscribers.export",
+      "description": "List every person who matches, page by page. Pass meta.next_cursor back as cursor with the same filters, until it is empty.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next_cursor of the page before."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tag names."
+          },
+          {
+            "key": "segment_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "After this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "Before this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "updated_after",
+            "optional": true,
+            "type": "string",
+            "description": "After this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "updated_before",
+            "optional": true,
+            "type": "string",
+            "description": "Before this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "last_event_after",
+            "optional": true,
+            "type": "string",
+            "description": "After this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "last_event_before",
+            "optional": true,
+            "type": "string",
+            "description": "Before this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "unsubscribed_after",
+            "optional": true,
+            "type": "string",
+            "description": "After this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "unsubscribed_before",
+            "optional": true,
+            "type": "string",
+            "description": "Before this moment, such as 2027-06-01T00:00:00Z."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { uuid?: string | number | null, email?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, last_event_at?: string | number | null, fields?: Record<string, JsonValue> | null, cached_tag_ids?: (string | number)[] | null, unsubscribed_at?: string | number | null, navigation_url?: string | number | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ next_cursor?: string | number | null, limit?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.find",
+      "shortPath": "subscribers.find",
+      "description": "Get one person by email or UUID. The reply is empty when nobody matches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Subscriber email address."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Subscriber UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | number | null, type?: string | number | null, attributes?: { uuid?: string | number | null, email?: string | number | null, fields?: Record<string, JsonValue> | null, cached_tag_ids?: (string | number)[] | null, tags?: (string | number)[] | null, unsubscribed_at?: string | number | null, unsubscribed_reason?: string | number | null, attribution?: { first_referral?: string | number | null, first_page?: string | number | null, campaign_data?: Record<string, JsonValue> | null } | null, navigation_url?: string | number | null } | null } | null } | Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "bento.api.subscribers.getActivity",
+      "shortPath": "subscribers.getActivity",
+      "description": "Get a summary of what a person did, with their latest events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { email?: string | number | null, uuid?: string | number | null, summary?: { event_count?: number | string | null, last_event_at?: string | number | null, last_email_opened_at?: string | number | null, last_email_clicked_at?: string | number | null, last_visit_at?: string | number | null, last_engagement?: { type?: string | number | null, at?: string | number | null } | null } | null, recent_events?: { uuid?: string | number | null, type?: string | number | null, happened_at?: string | number | null, data?: Record<string, JsonValue> | null }[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.import",
+      "shortPath": "subscribers.import",
+      "description": "Add or change up to 1000 people, with their fields and tags. A value you send overwrites the one that is there. It starts no workflows. The reply counts what was queued, and changes can take 5 minutes to show.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ email: string, first_name?: string, last_name?: string, tags?: string, remove_tags?: string, utm_source?: string, utm_medium?: string, utm_campaign?: string, utm_content?: string, utm_term?: string, created_at?: string, lifetime_value_currency?: string, lifetime_value_amount?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.removeField",
+      "shortPath": "subscribers.removeField",
+      "description": "Remove a custom field with its value from a person. It is queued: results counts what was accepted, not what was done.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the person. Give this or uuid."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the person."
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Key of the field."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.removeTag",
+      "shortPath": "subscribers.removeTag",
+      "description": "Take a tag off a person. It is queued: results counts what was accepted, not what was done.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the person. Give this or uuid."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the person."
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the tag."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.requestDeletion",
+      "shortPath": "subscribers.requestDeletion",
+      "description": "Ask Bento to anonymize a person on this site. Their data cannot be brought back.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.search",
+      "shortPath": "subscribers.search",
+      "description": "Search people by tag, segment or date, 100 at a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tag names."
+          },
+          {
+            "key": "segment_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Limit results to subscribers in this segment."
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "After this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "Before this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "updated_after",
+            "optional": true,
+            "type": "string",
+            "description": "After this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "updated_before",
+            "optional": true,
+            "type": "string",
+            "description": "Before this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "last_event_after",
+            "optional": true,
+            "type": "string",
+            "description": "After this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "last_event_before",
+            "optional": true,
+            "type": "string",
+            "description": "Before this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "unsubscribed_after",
+            "optional": true,
+            "type": "string",
+            "description": "After this moment, such as 2027-06-01T00:00:00Z."
+          },
+          {
+            "key": "unsubscribed_before",
+            "optional": true,
+            "type": "string",
+            "description": "Before this moment, such as 2027-06-01T00:00:00Z."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { uuid?: string | number | null, email?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, last_event_at?: string | number | null, fields?: Record<string, JsonValue> | null, cached_tag_ids?: (string | number)[] | null, unsubscribed_at?: string | number | null, navigation_url?: string | number | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | string | string | number | null, query?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.setField",
+      "shortPath": "subscribers.setField",
+      "description": "Set a custom field of a person. It is queued: results counts what was accepted, not what was done.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the person. Give this or uuid."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the person."
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Key of the field, from fields.list."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string | number | boolean",
+            "description": "New value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.subscribe",
+      "shortPath": "subscribers.subscribe",
+      "description": "Subscribe a person again. Use it only when they asked for it: they get marketing emails from then on. It is queued: results counts what was accepted, not what was done.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the person. Give this or uuid."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.subscribers.unsubscribe",
+      "shortPath": "subscribers.unsubscribe",
+      "description": "Unsubscribe a person. They get no more marketing emails. It is queued: results counts what was accepted, not what was done.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of the person. Give this or uuid."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create a tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, created_at?: string | number | null, discarded_at?: string | number | null, site_id?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List tags. discarded_at is set for those that were discarded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, created_at?: string | number | null, discarded_at?: string | number | null, site_id?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.tags.toggleDiscard",
+      "shortPath": "tags.toggleDiscard",
+      "description": "Discard a tag, or bring back one that is discarded: the same call does both. Look at discarded_at in tags.list first. Bento finds the tag by its name, so give the name that belongs to the ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Tag id from GET /api/v1/fetch/tags."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Tag name to discard or restore."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.teams.create",
+      "shortPath": "teams.create",
+      "description": "Create a team. Bento does not say whether that changes the bill.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.teams.delete",
+      "shortPath": "teams.delete",
+      "description": "Delete a team. Bento allows this only for some teams.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bento.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Get one team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.teams.listMembers",
+      "shortPath": "teams.listMembers",
+      "description": "List the members of a team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ user?: { id?: string | number | null, email?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, profile_photo_url?: string | number | null } | null }[]"
+      }
+    },
+    {
+      "path": "bento.api.teams.update",
+      "shortPath": "teams.update",
+      "description": "Rename a team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Get one email template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Template id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { inbox_snippet?: string | number | null, author_id?: string | number | null, name?: string | number | null, subject?: string | number | null, html?: string | number | null, created_at?: string | number | null, stats?: Record<string, JsonValue> | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Change the subject, text or preview of an email template. What you leave out stays. A sequence, workflow or scheduled broadcast that uses it sends the new text from then on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Template id."
+          },
+          {
+            "key": "inbox_snippet",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "plain | raw",
+            "description": "plain uses Bento CSS. raw uses your HTML. Omit to keep the current editor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { inbox_snippet?: string | number | null, author_id?: string | number | null, name?: string | number | null, subject?: string | number | null, html?: string | number | null, created_at?: string | number | null, stats?: Record<string, JsonValue> | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.workflows.get",
+      "shortPath": "workflows.get",
+      "description": "Get a workflow with its triggers and steps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, status?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, email_templates?: Record<string, JsonValue>[] | null, triggers?: { id?: string | number | null, type?: string | number | null, name?: string | number | null, transitions?: JsonValue[] | null, config?: Record<string, JsonValue> | null, email_template?: { id?: string | number | null, subject?: string | number | null } | null, sequence?: { id?: string | number | null, name?: string | number | null } | null }[] | null, nodes?: { id?: string | number | null, type?: string | number | null, name?: string | number | null, transitions?: JsonValue[] | null, config?: Record<string, JsonValue> | null, email_template?: { id?: string | number | null, subject?: string | number | null } | null, sequence?: { id?: string | number | null, name?: string | number | null } | null }[] | null, diagram_revision?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.workflows.getProposal",
+      "shortPath": "workflows.getProposal",
+      "description": "Get one proposal, to see whether a person accepted it. It is gone after 7 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the workflow, from workflows.list."
+          },
+          {
+            "key": "proposal_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the proposal."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { workflow_id?: string | number | null, summary?: string | number | null, status?: string | number | null, source?: string | number | null, created_by?: { type?: string | number | null, id?: string | number | null, label?: string | number | null } | null, base_revision?: string | number | null, created_at?: string | number | null, expires_at?: string | number | null, review_url?: string | number | null, patch?: Record<string, JsonValue> | null, warnings?: JsonValue[] | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.workflows.getStats",
+      "shortPath": "workflows.getStats",
+      "description": "Get how many people entered each step of a workflow, and the results of its emails.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number",
+            "description": "Values above 366 are capped at 366."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "window",
+            "optional": true,
+            "type": "{ start?: string | number | null, end?: string | number | null } | null"
+          },
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ node_entries?: number | string | null } | null"
+          },
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "Record<string, { type?: string | number | null, entered?: number | string | null, email?: Record<string, JsonValue> | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.workflows.list",
+      "shortPath": "workflows.list",
+      "description": "List workflows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { name?: string | number | null, created_at?: string | number | null, status?: string | number | null, email_templates?: { id?: string | number | null, subject?: string | number | null, stats?: Record<string, JsonValue> | null }[] | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.workflows.listProposals",
+      "shortPath": "workflows.listProposals",
+      "description": "List the proposals for a workflow that wait for review or are out of date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the workflow, from workflows.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { workflow_id?: string | number | null, summary?: string | number | null, status?: string | number | null, source?: string | number | null, created_by?: { type?: string | number | null, id?: string | number | null, label?: string | number | null } | null, base_revision?: string | number | null, created_at?: string | number | null, expires_at?: string | number | null, review_url?: string | number | null, patch?: Record<string, JsonValue> | null, warnings?: JsonValue[] | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bento.api.workflows.propose",
+      "shortPath": "workflows.propose",
+      "description": "Propose a change to a workflow. Nothing changes until a person accepts it at review_url in Bento.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the workflow, from workflows.list."
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string",
+            "description": "What the change does, for the person who reviews it."
+          },
+          {
+            "key": "patch",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "The change: any of add_nodes, update_nodes, remove_nodes, add_links, remove_links and update_links, each a list. IDs come from workflows.get. The format is at https://bentonow.com/docs/workflows_api."
+          },
+          {
+            "key": "base_revision",
+            "optional": true,
+            "type": "string",
+            "description": "diagram_revision from workflows.get. Bento refuses the proposal when the workflow has been saved since."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, attributes?: { workflow_id?: string | number | null, summary?: string | number | null, status?: string | number | null, source?: string | number | null, created_by?: { type?: string | number | null, id?: string | number | null, label?: string | number | null } | null, base_revision?: string | number | null, created_at?: string | number | null, expires_at?: string | number | null, review_url?: string | number | null, patch?: Record<string, JsonValue> | null, warnings?: JsonValue[] | null } | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

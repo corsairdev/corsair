@@ -16,18 +16,9 @@ export const errorHandlers = {
 				msg.includes('too many requests')
 			);
 		},
-		handler: async (error: Error) => {
-			let retryAfterMs: number | undefined;
-			if (error instanceof ApiError && error.retryAfter !== undefined) {
-				retryAfterMs = error.retryAfter;
-			} else if (
-				error instanceof ConvexAPIError &&
-				error.retryAfter !== undefined
-			) {
-				retryAfterMs = error.retryAfter;
-			}
-			return { maxRetries: 5, headersRetryAfterMs: retryAfterMs };
-		},
+		// Core's request() already tried a 429 three more times, waiting as long
+		// as Convex asked.
+		handler: async () => ({ maxRetries: 0 }),
 	},
 	AUTH_ERROR: {
 		match: (error: Error) => {
@@ -74,7 +65,11 @@ export const errorHandlers = {
 			}
 			return false;
 		},
-		handler: async () => ({ maxRetries: 2 }),
+		// Convex may have run a call that ends in a server error, so only a read
+		// is sent again: a second try could create or change something twice.
+		handler: async (error: Error) => ({
+			maxRetries: error instanceof ConvexAPIError && error.repeatable ? 2 : 0,
+		}),
 	},
 	DEFAULT: {
 		match: () => true,

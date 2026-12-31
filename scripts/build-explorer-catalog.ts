@@ -42,6 +42,7 @@ import type {
 	PluginCatalogIndex,
 	PluginCategory,
 	PluginEntry,
+	PluginOwnCatalog,
 } from '../explorer/src/types.ts';
 import { BASE_AUTH_FIELDS } from '../packages/corsair/core/auth/types.ts';
 import type {
@@ -55,6 +56,7 @@ import type { PluginConnect } from './plugin-connect.ts';
 import {
 	connectProblems,
 	offeredAuthTypes,
+	offersSignIn,
 	readRecommendedAuth,
 } from './plugin-connect.ts';
 import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
@@ -396,7 +398,11 @@ async function buildPluginEntry(
 	});
 
 	// A block that names a field or an operation the plugin doesn't have fails the build, not the person connecting.
-	const problems = connectProblems(docsConfig.connect, { auth, api });
+	const problems = connectProblems(docsConfig.connect, {
+		auth,
+		api,
+		signIn: offersSignIn(entrySource, authTypes),
+	});
 	const recommended = readRecommendedAuth(
 		docsConfig.recommendedAuth,
 		entrySource,
@@ -406,6 +412,8 @@ async function buildPluginEntry(
 	if (recommended.problem) problems.push(recommended.problem);
 	if (problems.length > 0)
 		return { error: `plugin-docs.yaml: ${problems.join('; ')}` };
+
+	const catalog = readPluginCatalog(pluginId, api);
 
 	return {
 		id: pluginId,
@@ -425,6 +433,34 @@ async function buildPluginEntry(
 		api,
 		webhooks,
 		db,
+		...(catalog ? { catalog } : {}),
+	};
+}
+
+/**
+ * The snapshot `scripts/refresh-plugin-catalogs.mjs` keeps in
+ * `plugin-catalogs/<id>.json`, read as is: this build makes no requests.
+ * Entries whose action the plugin no longer has are dropped, since an agent
+ * would be told to call something that isn't there.
+ */
+function readPluginCatalog(
+	pluginId: string,
+	api: DocsApiEndpoint[],
+): PluginOwnCatalog | undefined {
+	const snapshot = readJson<PluginOwnCatalog>(
+		join(repoRoot(), 'plugin-catalogs', `${pluginId}.json`),
+	);
+	if (!snapshot?.via || !Array.isArray(snapshot.entries)) return undefined;
+	const actions = new Set(api.map((e) => e.shortPath));
+	const entries = snapshot.entries.filter((e) =>
+		actions.has(e.via ?? snapshot.via),
+	);
+	if (entries.length === 0) return undefined;
+	return {
+		via: snapshot.via,
+		hint: snapshot.hint,
+		...(snapshot.refreshedAt ? { refreshedAt: snapshot.refreshedAt } : {}),
+		entries,
 	};
 }
 

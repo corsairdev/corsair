@@ -1,0 +1,804 @@
+---
+title: "Sharetribe API: Users"
+sidebarTitle: "Users"
+description: "Sharetribe API reference for Users: 7 `sharetribe.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sharetribe API reference](/plugins/sharetribe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`users.approve`
+
+Approve a user who waits for approval, so they are active. What they may post, buy or read still follows their permissions, see users.updatePermissions. Sharetribe emails the user, unless that notification is switched off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharetribe.api.users.approve({
+	body: { id: '3c073fae-6172-4e75-8b92-f560d58cd47c' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    banned?: boolean | null,
+    deleted?: boolean | null,
+    state?: string | null,
+    createdAt?: string | null,
+    email?: string | null,
+    emailVerified?: boolean | null,
+    pendingEmail?: JsonValue | null,
+    stripeConnected?: boolean | null,
+    identityProviders?: {
+      idpId?: number | string | null,
+      userId?: number | string | null
+    }[] | null,
+    profile?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      displayName?: string | null,
+      abbreviatedName?: string | null,
+      bio?: string | null,
+      publicData?: Record<string, JsonValue> | null,
+      protectedData?: Record<string, JsonValue> | null,
+      privateData?: Record<string, JsonValue> | null,
+      metadata?: Record<string, JsonValue> | null
+    } | null,
+    permissions?: Record<string, JsonValue> | null,
+    stripePayoutsEnabled?: boolean | null,
+    stripeChargesEnabled?: boolean | null,
+    relationships?: {
+      profileImage?: {
+        data?: {
+          id?: number | string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Read one user by ID or by email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.users.get({ id: '3c073fae-6172-4e75-8b92-f560d58cd47c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `email` | `string` | No | — |
+| `include` | `string[]` | No | Related resources to return too, such as profileImage or effectivePermissionSet. |
+| `fields` | `Record<string, string[]>` | No | Only these attributes for a resource type, such as &#123;"listing":["title","price"]&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    banned?: boolean | null,
+    deleted?: boolean | null,
+    state?: string | null,
+    createdAt?: string | null,
+    email?: string | null,
+    emailVerified?: boolean | null,
+    pendingEmail?: JsonValue | null,
+    stripeConnected?: boolean | null,
+    identityProviders?: {
+      idpId?: number | string | null,
+      userId?: number | string | null
+    }[] | null,
+    profile?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      displayName?: string | null,
+      abbreviatedName?: string | null,
+      bio?: string | null,
+      publicData?: Record<string, JsonValue> | null,
+      protectedData?: Record<string, JsonValue> | null,
+      privateData?: Record<string, JsonValue> | null,
+      metadata?: Record<string, JsonValue> | null
+    } | null,
+    permissions?: Record<string, JsonValue> | null,
+    stripePayoutsEnabled?: boolean | null,
+    stripeChargesEnabled?: boolean | null,
+    relationships?: {
+      profileImage?: {
+        data?: {
+          id?: number | string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List users, newest first. Filter by sign-up time or by extended data. It returns 100 at a time: pass page for more.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharetribe.api.users.list({
+	createdAtStart: '2026-01-01T00:00:00Z',
+	metadata: { verified: true },
+	include: ['profileImage'],
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAtStart` | `string` | No | — |
+| `createdAtEnd` | `string` | No | — |
+| `publicData` | `Record<string, string \| number \| boolean>` | No | Fields of the public data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one. |
+| `protectedData` | `Record<string, string \| number \| boolean>` | No | Fields of the protected data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one. |
+| `privateData` | `Record<string, string \| number \| boolean>` | No | Fields of the private data that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one. |
+| `metadata` | `Record<string, string \| number \| boolean>` | No | Fields of the metadata that have a data schema of their own. Sharetribe can only filter by those, so no results can also mean a field without one. |
+| `sort` | `string` | No | Up to 3 attributes, with a comma between them. The highest or newest comes first, and a minus sign before one turns it around: -createdAt. |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | 100 by default. |
+| `include` | `string[]` | No | Related resources to return too, such as profileImage, stripeAccount or effectivePermissionSet. |
+| `fields` | `Record<string, string[]>` | No | Only these attributes for a resource type, such as &#123;"listing":["title","price"]&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `included` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    banned?: boolean | null,
+    deleted?: boolean | null,
+    state?: string | null,
+    createdAt?: string | null,
+    email?: string | null,
+    emailVerified?: boolean | null,
+    pendingEmail?: JsonValue | null,
+    stripeConnected?: boolean | null,
+    identityProviders?: {
+      idpId?: number | string | null,
+      userId?: number | string | null
+    }[] | null,
+    profile?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      displayName?: string | null,
+      abbreviatedName?: string | null,
+      bio?: string | null,
+      publicData?: Record<string, JsonValue> | null,
+      protectedData?: Record<string, JsonValue> | null,
+      privateData?: Record<string, JsonValue> | null,
+      metadata?: Record<string, JsonValue> | null
+    } | null,
+    permissions?: Record<string, JsonValue> | null,
+    stripePayoutsEnabled?: boolean | null,
+    stripeChargesEnabled?: boolean | null,
+    relationships?: {
+      profileImage?: {
+        data?: {
+          id?: number | string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  perPage?: number | null,
+  paginationLimit?: number | null,
+  paginationUnsupported?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePermissions
+
+`users.updatePermissions`
+
+Allow or deny a user to post listings, start transactions or read the marketplace. Permissions you leave out stay. Sharetribe emails the user, unless that notification is switched off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharetribe.api.users.updatePermissions({
+	body: { id: '3c073fae-6172-4e75-8b92-f560d58cd47c', postListings: 'permission/deny' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  postListings?: permission/allow | permission/deny,
+  initiateTransactions?: permission/allow | permission/deny,
+  read?: permission/allow | permission/deny
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    banned?: boolean | null,
+    deleted?: boolean | null,
+    state?: string | null,
+    createdAt?: string | null,
+    email?: string | null,
+    emailVerified?: boolean | null,
+    pendingEmail?: JsonValue | null,
+    stripeConnected?: boolean | null,
+    identityProviders?: {
+      idpId?: number | string | null,
+      userId?: number | string | null
+    }[] | null,
+    profile?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      displayName?: string | null,
+      abbreviatedName?: string | null,
+      bio?: string | null,
+      publicData?: Record<string, JsonValue> | null,
+      protectedData?: Record<string, JsonValue> | null,
+      privateData?: Record<string, JsonValue> | null,
+      metadata?: Record<string, JsonValue> | null
+    } | null,
+    permissions?: Record<string, JsonValue> | null,
+    stripePayoutsEnabled?: boolean | null,
+    stripeChargesEnabled?: boolean | null,
+    relationships?: {
+      profileImage?: {
+        data?: {
+          id?: number | string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProfile
+
+`users.updateProfile`
+
+Change the name, bio or extended data of a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.sharetribe.api.users.updateProfile({
+	body: {
+		id: '3c073fae-6172-4e75-8b92-f560d58cd47c',
+		bio: 'Bike mechanic',
+		metadata: { verified: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related resources to return too, such as profileImage. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  firstName?: string,
+  lastName?: string,
+  displayName?: string | null,
+  bio?: string | null,
+  publicData?: Record<string, JsonValue>,
+  protectedData?: Record<string, JsonValue>,
+  privateData?: Record<string, JsonValue>,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    banned?: boolean | null,
+    deleted?: boolean | null,
+    state?: string | null,
+    createdAt?: string | null,
+    email?: string | null,
+    emailVerified?: boolean | null,
+    pendingEmail?: JsonValue | null,
+    stripeConnected?: boolean | null,
+    identityProviders?: {
+      idpId?: number | string | null,
+      userId?: number | string | null
+    }[] | null,
+    profile?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      displayName?: string | null,
+      abbreviatedName?: string | null,
+      bio?: string | null,
+      publicData?: Record<string, JsonValue> | null,
+      protectedData?: Record<string, JsonValue> | null,
+      privateData?: Record<string, JsonValue> | null,
+      metadata?: Record<string, JsonValue> | null
+    } | null,
+    permissions?: Record<string, JsonValue> | null,
+    stripePayoutsEnabled?: boolean | null,
+    stripeChargesEnabled?: boolean | null,
+    relationships?: {
+      profileImage?: {
+        data?: {
+          id?: number | string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProfileFiles
+
+`users.updateProfileFiles`
+
+Set the profile image or the attached files of a user. The old image is deleted, and the files you send replace the old list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharetribe.api.users.updateProfileFiles({
+	body: { id: '3c073fae-6172-4e75-8b92-f560d58cd47c', profileImageId: '5a8f34f6-202c-4916-af7a-53d56004e872' },
+	include: ['profileImage'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related resources to return too, such as profileImage. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  profileImageId?: string | null,
+  privateFileAttachments?: {
+    fileId: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    banned?: boolean | null,
+    deleted?: boolean | null,
+    state?: string | null,
+    createdAt?: string | null,
+    email?: string | null,
+    emailVerified?: boolean | null,
+    pendingEmail?: JsonValue | null,
+    stripeConnected?: boolean | null,
+    identityProviders?: {
+      idpId?: number | string | null,
+      userId?: number | string | null
+    }[] | null,
+    profile?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      displayName?: string | null,
+      abbreviatedName?: string | null,
+      bio?: string | null,
+      publicData?: Record<string, JsonValue> | null,
+      protectedData?: Record<string, JsonValue> | null,
+      privateData?: Record<string, JsonValue> | null,
+      metadata?: Record<string, JsonValue> | null
+    } | null,
+    permissions?: Record<string, JsonValue> | null,
+    stripePayoutsEnabled?: boolean | null,
+    stripeChargesEnabled?: boolean | null,
+    relationships?: {
+      profileImage?: {
+        data?: {
+          id?: number | string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyEmail
+
+`users.verifyEmail`
+
+Mark a user's email address as verified without the usual check. A pending new address becomes the one they sign in with, and they get no email about it. A live marketplace needs its own SendGrid account for this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharetribe.api.users.verifyEmail({
+	body: { id: '3c073fae-6172-4e75-8b92-f560d58cd47c', email: 'joe.dunphy@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: {
+    banned?: boolean | null,
+    deleted?: boolean | null,
+    state?: string | null,
+    createdAt?: string | null,
+    email?: string | null,
+    emailVerified?: boolean | null,
+    pendingEmail?: JsonValue | null,
+    stripeConnected?: boolean | null,
+    identityProviders?: {
+      idpId?: number | string | null,
+      userId?: number | string | null
+    }[] | null,
+    profile?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      displayName?: string | null,
+      abbreviatedName?: string | null,
+      bio?: string | null,
+      publicData?: Record<string, JsonValue> | null,
+      protectedData?: Record<string, JsonValue> | null,
+      privateData?: Record<string, JsonValue> | null,
+      metadata?: Record<string, JsonValue> | null
+    } | null,
+    permissions?: Record<string, JsonValue> | null,
+    stripePayoutsEnabled?: boolean | null,
+    stripeChargesEnabled?: boolean | null,
+    relationships?: {
+      profileImage?: {
+        data?: {
+          id?: number | string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string,
+  type: string,
+  attributes?: Record<string, JsonValue> | null,
+  relationships?: Record<string, {
+    data?: JsonValue
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

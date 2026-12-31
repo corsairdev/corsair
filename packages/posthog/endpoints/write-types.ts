@@ -94,6 +94,10 @@ export const FeatureFlagsDeleteInputSchema = IdInput;
 // ── Cohorts ──────────────────────────────────────────────────────────────────
 
 export const CohortsGetInputSchema = IdInput;
+export const CohortsPersonsInputSchema = IdInput.extend({
+	limit: z.number().int().min(1).max(1000).optional(),
+	offset: z.number().int().min(0).optional(),
+});
 export const CohortsCreateInputSchema = ProjectScopeSchema.extend({
 	name: z.string().min(1),
 	description: z.string().optional(),

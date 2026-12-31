@@ -98,7 +98,7 @@ const TRACKS: {
 		id: 'platform',
 		icon: <Stack size={22} weight="bold" aria-hidden />,
 		name: 'Build on Corsair',
-		body: 'Put 1,000+ integrations inside your agent, IDE or product with the Corsair SDK or Corsair Cloud: your own OAuth apps, your brand on the connect page, keys encrypted per customer.',
+		body: 'Put 2,000+ integrations inside your agent, IDE or product with the Corsair SDK or Corsair Cloud: your own OAuth apps, your brand on the connect page, keys encrypted per customer.',
 		gets: [
 			'One SDK and one MCP server instead of hundreds of integrations',
 			'A spot on Built with Corsair and a launch post with us',
@@ -185,7 +185,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
 	},
 	{
 		q: 'We already have an MCP server. Do we still need this?',
-		a: 'Your MCP server is welcome in Corsair. An integration adds what agents ask for most: sign-in handled for them, webhooks as triggers, and your actions next to the 1,000+ other apps their task needs.',
+		a: 'Your MCP server is welcome in Corsair. An integration adds what agents ask for most: sign-in handled for them, webhooks as triggers, and your actions next to the 2,000+ other apps their task needs.',
 	},
 	{
 		q: 'Is there a review?',
@@ -256,7 +256,7 @@ function Hero() {
 				Put your app in front of every agent
 			</h1>
 			<p className="max-w-[660px] text-lg leading-relaxed text-muted-foreground md:text-xl md:leading-[1.65]">
-				Agents on Corsair reach 1,000+ apps through one SDK and one MCP server.
+				Agents on Corsair reach 2,000+ apps through one SDK and one MCP server.
 				List your app, let people connect it in one click, offer your API
 				without a key, or build Corsair into your own product.
 			</p>

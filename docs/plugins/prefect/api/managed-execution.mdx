@@ -1,0 +1,138 @@
+---
+title: "Prefect API: Managed Execution"
+sidebarTitle: "Managed Execution"
+description: "Prefect API reference for Managed Execution: 2 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`managedExecution.get`
+
+Read the limits of Prefect Managed work pools.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.managedExecution.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `compute_usage_seconds` | `number \| string \| null` | No | — |
+| `compute_usage_limit_seconds` | `number \| string \| null` | No | — |
+| `mex_concurrency_limit` | `number \| string \| null` | No | — |
+| `mex_work_pool_limit` | `number \| string \| null` | No | — |
+| `next_compute_usage_reset_date` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getUsage
+
+`managedExecution.getUsage`
+
+Read how much Prefect Managed compute time was used.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.managedExecution.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string \| null` | No | Start of the window, on or after 2020-01-01, at most 366 days after now. |
+| `until` | `string \| null` | No | End of the window, on or after 2020-01-01, at most 366 days after now. |
+| `group_by` | `deployment \| flow \| work_pool \| compute_profile \| null` | No | — |
+| `max_groups` | `number` | No | Maximum number of resource groups to return separately before __other__. |
+| `resource_id` | `string \| number \| null` | No | Return only this resource's group. Requires group_by deployment, flow, or work_pool, and is matched against that resource's id. Buckets, totals, and the current block still cover the whole workspace. A resource with no usage in the window returns no groups. |
+| `resolution` | `number \| null` | No | Bucket width in minutes: 1, 5, 15, 60, 360, or 1440 (the default). With group_by set, a defaulted window holds at most 367 buckets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | — |
+| `workspace` | `string \| null` | No | — |
+| `since` | `string \| null` | No | — |
+| `until` | `string \| null` | No | — |
+| `current` | `object \| null` | No | — |
+| `total_used_seconds` | `number \| string \| null` | No | — |
+| `total_run_count` | `number \| string \| null` | No | — |
+| `group_by` | `string \| null \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="current full type">
+
+```text
+{
+  limit_seconds?: number | string | null,
+  period_usage_seconds?: number | string | null,
+  remaining_seconds?: number | string | null,
+  utilization_percent?: number | string | null | null,
+  period_start?: string | null,
+  resets_at?: string | null,
+  as_of?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  start?: string | null,
+  used_seconds?: number | string | null,
+  run_count?: number | string | null,
+  latest_total_usage_seconds?: number | string | null | null,
+  latest_limit_seconds?: number | string | null | null,
+  latest_remaining_seconds?: number | string | null | null,
+  groups?: {
+    key?: string | null,
+    id?: string | number | null | null,
+    role?: string | null,
+    name?: string | null,
+    used_seconds?: number | string | null,
+    run_count?: number | string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  key?: string | null,
+  id?: string | number | null | null,
+  role?: string | null,
+  name?: string | null,
+  used_seconds?: number | string | null,
+  run_count?: number | string | null,
+  group_count?: number | string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

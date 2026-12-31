@@ -1,0 +1,145 @@
+---
+title: "Snov.io plugin"
+sidebarTitle: "Overview"
+description: "Find and verify business emails with Snov.io, search its database of people and companies, and run outreach: campaigns, recipients, do-not-email lists, email accounts, warm-up, prospects and reports."
+---
+
+Use **Snov.io** through Corsair: one client, typed API calls.
+
+In Snov.io, open Account settings &gt; API (app.snov.io/account/api) and copy the user ID and the secret. The API needs a paid plan; a trial has no access.
+
+Searches work in two steps. A start operation returns a task_hash, and the matching get operation takes it. Ask again after a few seconds until status is completed. The status not_enough_credits means that the account has run out.
+
+Most searches cost Snov.io credits, and each description says how many. account.getBalance shows what is left. A start call that got no answer can still have used credits. Snov.io allows 60 requests a minute.
+
+To start an outreach campaign, make a list with lists.create, add people with prospects.add, create the campaign, write the emails with steps.writeContent, then start it with campaigns.changeState. Adding a person to a list that a running campaign uses starts the campaign for that person.
+
+Snov.io does not sign its webhooks, so this plugin has no events. It can manage the webhooks of the account.
+
+The terms of Snov.io do not allow reselling what you find in it.
+
+[Snov.io API reference](https://snov.io/api)
+
+**What you get:**
+
+- 85 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/snovio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/snovio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/snovio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/snovio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { snovio } from '@corsair-dev/snovio';
+
+export const corsair = createCorsair({
+	plugins: [
+		snovio({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Snov.io credentials for the selected tenant and account. Supply `api_key` or `client_id`, `client_secret`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+snovio({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'snovio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the prospect lists**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.snovio.api.lists.list({});
+```
+
+
+**Create a prospect list**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.snovio.api.lists.create({ name: 'Autumn leads' });
+```
+
+
+See the full list on the [API](/plugins/snovio/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/snovio/api">
+    Every `snovio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
