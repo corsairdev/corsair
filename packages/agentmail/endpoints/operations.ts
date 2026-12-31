@@ -150,6 +150,24 @@ function loggedIds(
 	);
 }
 
+/**
+ * An inbox can be deleted by any address it has, while saved messages carry the
+ * id it was created with. The id can only be read before the delete. A key that
+ * may not read inboxes leaves the address as it was given.
+ */
+// `unknown`: a validated input field, passed through as it is.
+async function inboxId(key: string, address: unknown): Promise<unknown> {
+	try {
+		const inbox = await sendAgentMailRequest<{ inbox_id?: string }>(key, {
+			method: 'GET',
+			url: `/inboxes/${segment('inboxes.delete', 'inbox_id', address)}`,
+		});
+		return inbox.inbox_id ?? address;
+	} catch {
+		return address;
+	}
+}
+
 export function createAgentMailOperation<Id extends AgentMailOperationId>(
 	id: Id,
 ): AgentMailOperationEndpoint<Id> {
@@ -159,11 +177,13 @@ export function createAgentMailOperation<Id extends AgentMailOperationId>(
 			throw notSent(id, describeIssues(id, validated.error.issues));
 		const fields = asRecord(validated.data) ?? {};
 		const operation = agentMailOperation(id);
+		const options = requestOptions(operation, fields);
+		const local =
+			id === 'inboxes.delete' && ctx.db?.messages
+				? { ...fields, inbox_id: await inboxId(ctx.key, fields.inbox_id) }
+				: fields;
 		// `unknown` until outputSchema(id) has checked it, just below.
-		const result = await sendAgentMailRequest<unknown>(
-			ctx.key,
-			requestOptions(operation, fields),
-		);
+		const result = await sendAgentMailRequest<unknown>(ctx.key, options);
 		const answer =
 			operation.response === 'empty'
 				? { ok: true }
@@ -179,7 +199,7 @@ export function createAgentMailOperation<Id extends AgentMailOperationId>(
 			);
 		}
 		const response = parsed.success ? parsed.data : answer;
-		await keepLocal(ctx, id, fields, response);
+		await keepLocal(ctx, id, local, response);
 		await logEventFromContext(
 			ctx,
 			`agentmail.${id}`,

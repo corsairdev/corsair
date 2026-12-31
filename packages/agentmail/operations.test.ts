@@ -385,21 +385,46 @@ describe('the local copy of messages', () => {
 		expect(rows.has('<1199@x>')).toBe(false);
 	});
 
-	it("forgets a deleted inbox's messages, and no other inbox's", async () => {
-		const { rows, messages } = table();
-		const ctx = context({ db: { messages } });
-		answer({
-			count: 2,
-			messages: [
-				message,
-				{ ...message, message_id: '<o@x>', inbox_id: 'other@agentmail.to' },
-			],
-		});
-		await call('messages.list', { inbox_id: 'a@agentmail.to' }, ctx);
-		answer({}, 202);
-		await call('inboxes.delete', { inbox_id: 'a@agentmail.to' }, ctx);
-		expect([...rows.keys()]).toEqual(['<o@x>']);
-	});
+	it.each([
+		['the address it was deleted by is a newer one', 200, 'a@agentmail.to'],
+		['the key may not read inboxes', 403, 'a@agentmail.to'],
+	])(
+		"forgets a deleted inbox's messages, and no other inbox's, when %s",
+		async (_when, status, permanent) => {
+			const { rows, messages } = table();
+			const ctx = context({ db: { messages } });
+			answer({
+				count: 2,
+				messages: [
+					message,
+					{ ...message, message_id: '<o@x>', inbox_id: 'other@agentmail.to' },
+				],
+			});
+			await call('messages.list', { inbox_id: permanent }, ctx);
+			sent = [];
+			answer(
+				status === 200
+					? { inbox_id: permanent }
+					: { code: 'missing_permission', message: 'Forbidden' },
+				status,
+			);
+			const read = global.fetch;
+			global.fetch = (async (url: string, init: RequestInit = {}) => {
+				if (init.method === 'GET') return read(url, init);
+				sent.push({ url: new URL(url), init });
+				return new Response('{}', {
+					status: 202,
+					headers: { 'content-type': 'application/json' },
+				});
+			}) as typeof fetch;
+			const inbox_id = status === 200 ? 'new@agentmail.to' : permanent;
+			expect(await call('inboxes.delete', { inbox_id }, ctx)).toEqual({
+				ok: true,
+			});
+			expect(sent.map(({ init }) => init.method)).toEqual(['GET', 'DELETE']);
+			expect([...rows.keys()]).toEqual(['<o@x>']);
+		},
+	);
 
 	it('does not fail a change that worked when the copy cannot be saved', async () => {
 		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
