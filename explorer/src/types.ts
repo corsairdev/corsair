@@ -126,6 +126,8 @@ export type PluginConnect = {
 	without_key?: 'ready' | 'choice';
 	/** Beside `without_key`: the operations that need the key, by name or by group (`editing.*`). All others run without. */
 	needs_key?: string[];
+	/** A sign-in and a key reach different APIs: the operations an account that signed in runs. A key runs only the others. */
+	sign_in_runs?: string[];
 	/** A read that needs the key, or `none`: why a key can't be tried. */
 	check?:
 		| {

@@ -2,7 +2,7 @@
 // token exchange and data calls as Garmin's own client sends them
 // (github.com/garmin/connect-personal-api-python auth.py / client.py), error
 // bodies from a no-key probe (12-10), examples from the client's README.
-import type { ApiError } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import { retryAfterHeaderMs } from './client';
 import { createGarminOperation } from './endpoints';
 import { garminEndpointMeta } from './endpoints/catalog';
@@ -168,6 +168,41 @@ describe('token exchange', () => {
 			'Garmin token exchange 401: Invalid API key',
 		);
 		expect(error.message).not.toContain(API_KEY);
+	});
+
+	it('reports a refused key as a 401 from Garmin, so the person is asked for a new one', async () => {
+		// What Garmin answers a made-up key: 401, no body, a bare WWW-Authenticate.
+		reply({ status: 401, headers: { 'www-authenticate': 'Bearer' } });
+		const error = await createGarminOperation('userSettings.get')(
+			context(),
+			{},
+		).catch((caught) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.status).toBe(401);
+		expect(error.body.error.message).toBe(
+			'the Personal API key was refused. A Garmin key expires or can be deleted: make a new one in Garmin Connect',
+		);
+		expect(JSON.stringify(error)).not.toContain(API_KEY);
+	});
+
+	it('does not blame the key when Garmin is down or silent', async () => {
+		reply({ status: 503, body: { message: 'try later' } });
+		const down = await createGarminOperation('userSettings.get')(
+			context(),
+			{},
+		).catch((caught) => caught);
+		expect(down).toMatchObject({ status: 503 });
+		expect(down.body.error.message).toBe('try later');
+
+		jest.mocked(globalThis.fetch).mockImplementationOnce(async () => {
+			throw new DOMException('timed out', 'TimeoutError');
+		});
+		const silent = await createGarminOperation('userSettings.get')(
+			context(),
+			{},
+		).catch((caught) => caught);
+		expect(silent).toBeInstanceOf(ApiError);
+		expect(silent.status).toBe(504);
 	});
 });
 

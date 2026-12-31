@@ -1,4 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 
 /**
  * Garmin Connect Personal API hosts (the spec's `servers`): Garmin Connect
@@ -84,16 +85,30 @@ function expiryOf(token: string): number | undefined {
 	}
 }
 
-/** A failed token exchange, with Garmin's reason and status (Y75); never the key. */
-export class GarminTokenError extends Error {
-	constructor(
-		message: string,
-		readonly status: number,
-	) {
-		super(message);
-		this.name = 'GarminTokenError';
+/**
+ * A failed token exchange, with Garmin's reason and status (Y75); never the key.
+ * It is an ApiError because callers tell a refused key (401) from a fault by
+ * that class: any other error reads as the plugin breaking, and the person is
+ * never asked for a new key. `reason` is what they are shown.
+ */
+export class GarminTokenError extends ApiError {
+	constructor(message: string, status: number, reason = message) {
+		super(
+			{ method: 'POST', url: GARMIN_TOKEN_PATH },
+			{
+				url: GARMIN_TOKEN_PATH,
+				ok: false,
+				status,
+				statusText: '',
+				body: { error: { message: reason } },
+			},
+			message,
+		);
 	}
 }
+
+const NO_ANSWER = 504;
+const BAD_ANSWER = 502;
 
 async function mintToken(base: string, apiKey: string): Promise<CachedToken> {
 	let response: Response;
@@ -111,7 +126,7 @@ async function mintToken(base: string, apiKey: string): Promise<CachedToken> {
 		if (name === 'TimeoutError' || name === 'AbortError') {
 			throw new GarminTokenError(
 				'Garmin token exchange got no answer in 30 seconds',
-				0,
+				NO_ANSWER,
 			);
 		}
 		let detail = error instanceof Error ? error.message : String(error);
@@ -123,7 +138,7 @@ async function mintToken(base: string, apiKey: string): Promise<CachedToken> {
 		}
 		throw new GarminTokenError(
 			`Garmin token exchange could not be sent: ${detail.slice(0, 200)}`,
-			0,
+			BAD_ANSWER,
 		);
 	}
 	const text = (await response.text()).trim();
@@ -140,16 +155,23 @@ async function mintToken(base: string, apiKey: string): Promise<CachedToken> {
 			(typeof body === 'string' && body && !body.startsWith('<')
 				? body.slice(0, 200)
 				: undefined);
+		const said = (reason ?? 'the Personal API key was refused').replaceAll(
+			apiKey,
+			'[REDACTED]',
+		);
 		throw new GarminTokenError(
-			`Garmin token exchange ${response.status}: ${(reason ?? 'the Personal API key was refused').replaceAll(apiKey, '[REDACTED]')}. Create a new key at https://connect.garmin.com/app/settings/personalApiToken if it expired or was deleted.`,
+			`Garmin token exchange ${response.status}: ${said}. Create a new key at https://connect.garmin.com/app/settings/personalApiToken if it expired or was deleted.`,
 			response.status,
+			response.status === 401 || response.status === 403
+				? `${said}. A Garmin key expires or can be deleted: make a new one in Garmin Connect`
+				: said,
 		);
 	}
 	const expiresAt = expiryOf(text);
 	if (!text || expiresAt === undefined) {
 		throw new GarminTokenError(
 			'Garmin token exchange returned no JWT with an exp claim',
-			response.status,
+			BAD_ANSWER,
 		);
 	}
 	return { apiKey, base, token: text, expiresAt };

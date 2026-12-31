@@ -176,6 +176,37 @@ it('takes needs_key only for operations there are, beside without_key', () => {
 	assert.match(said(['me.get'])[0]!, /goes beside without_key/);
 });
 
+it('takes sign_in_runs only where a sign-in and a key each run something', () => {
+	// `unknown`: some of these lists are wrong on purpose, which the setting's own type wouldn't let through.
+	const said = (sign_in_runs: unknown, more = {}) =>
+		problems({ sign_in_runs, ...more });
+	assert.deepEqual(said(['items.*']), []);
+	assert.deepEqual(said(['items.*'], { check: { op: 'me.get' } }), []);
+	assert.match(said(['items.nope'])[0]!, /no operation is called items.nope/);
+	assert.match(said([])[0]!, /must list operations/);
+	assert.match(said('items.*')[0]!, /must list operations/);
+	assert.match(said(['items.*', 'me.get'])[0]!, /nothing for a key to run/);
+	// A key account can't run it, so every good key would fail the check.
+	assert.match(
+		said(['me.get'], { check: { op: 'me.get' } })[0]!,
+		/can't try a key/,
+	);
+	// A group in one list and an operation of it in the other still clash.
+	const withKey = (needs_key: string[]) =>
+		said(['items.*'], {
+			without_key: 'choice',
+			fields: { api_key: { needed_for: 'items' } },
+			needs_key,
+		});
+	assert.match(withKey(['items.get'])[0]!, /both list items.get$/);
+	assert.deepEqual(withKey(['me.get']), []);
+	const keyOnly = { ...plugin, signIn: false };
+	assert.match(
+		connectProblems({ sign_in_runs: ['items.*'] }, keyOnly)[0]!,
+		/both a sign-in and a key/,
+	);
+});
+
 it('knows which operations need the key', () => {
 	const connect = {
 		without_key: 'ready',
