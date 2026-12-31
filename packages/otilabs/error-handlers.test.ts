@@ -72,14 +72,14 @@ describe('failed calls', () => {
 			status: 400,
 			body: {
 				error: 'Bad key oti_test',
-				sent: { keys: ['oti_test'], count: 1 },
+				sent: { keys: ['oti_test', null], oti_test: 1 },
 			},
 		});
 		const error = await failure();
 		expect(error.message).not.toContain('oti_test');
 		expect(error.body).toEqual({
 			error: 'Bad key [redacted]',
-			sent: { keys: ['[redacted]'], count: 1 },
+			sent: { keys: ['[redacted]', null], '[redacted]': 1 },
 		});
 		expect(error.status).toBe(400);
 	});

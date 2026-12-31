@@ -53,10 +53,15 @@ const Refusal = z.object({ detail: z.string().trim().min(1) });
 const MAX_REASON_LENGTH = 300;
 
 /** The API never repeats the key. This keeps it out of the error if that ever changes. */
-function withoutKey(body: unknown, key: string): unknown {
-	if (body === undefined) return body;
-	return JSON.parse(JSON.stringify(body), (_name, value) =>
-		typeof value === 'string' ? value.replaceAll(key, '[redacted]') : value,
+function withoutKey(part: unknown, key: string): unknown {
+	if (typeof part === 'string') return part.replaceAll(key, '[redacted]');
+	if (Array.isArray(part)) return part.map((item) => withoutKey(item, key));
+	if (part === null || typeof part !== 'object') return part;
+	return Object.fromEntries(
+		Object.entries(part).map(([name, value]) => [
+			name.replaceAll(key, '[redacted]'),
+			withoutKey(value, key),
+		]),
 	);
 }
 
