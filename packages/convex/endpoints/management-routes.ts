@@ -922,7 +922,7 @@ export const managementRoutes = {
 		api: 'management',
 		method: 'POST',
 		path: '/teams/{team_id}/invite_team_member',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Invite someone to a team by email. Needs a personal access token: a sign-in is refused.',
 		input: z.strictObject({

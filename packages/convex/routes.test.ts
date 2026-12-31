@@ -11,6 +11,7 @@ import { managementRoutes } from './endpoints/management-routes';
 import type { ConvexRoute } from './endpoints/route';
 import { errorHandlers } from './error-handlers';
 import type { ConvexContext } from './index';
+import spec from './spec-calls.json';
 
 jest.mock('corsair/core', () => ({
 	...jest.requireActual('corsair/core'),
@@ -29,6 +30,7 @@ type Sent = {
 	url: string;
 	method: string;
 	headers: Headers;
+	// `unknown` because a body is JSON of any shape, a form or a file.
 	body: unknown;
 };
 let sent: Sent[] = [];
@@ -65,6 +67,7 @@ const endpoint = (id: string) => {
 };
 
 /** A value the schema takes, from its JSON Schema. */
+// `unknown` because each schema has its own kind of value.
 function example(schema: z.core.JSONSchema.BaseSchema, name = ''): unknown {
 	const choice = (schema.anyOf ?? schema.oneOf)?.[0];
 	if (choice) return example(choice as typeof schema, name);
@@ -95,50 +98,72 @@ afterEach(() => {
 });
 
 describe('every call', () => {
-	it.each(routes)(
+	/**
+	 * spec-calls.json is read from Convex's OpenAPI files, not from the route
+	 * tables, so a wrong address or a misplaced field in a route fails here.
+	 */
+	const calls = Object.entries(spec.calls);
+	const table: Record<string, ConvexRoute> = Object.fromEntries(routes);
+
+	it('is in the spec under the same name', () => {
+		expect(calls.map(([id]) => id).sort()).toEqual(Object.keys(table).sort());
+	});
+
+	it.each(calls)(
 		'%s sends each input where Convex reads it',
-		async (id, route) => {
+		async (id, call) => {
+			const route = table[id]!;
+			const schema = (part: z.ZodType, io: 'input' | 'output') =>
+				z.toJSONSchema(part, { io, unrepresentable: 'any' });
 			const {
 				deploymentUrl: _url,
 				deployKey: _key,
-				...input
-			} = example(
-				z.toJSONSchema(route.input, { io: 'input', unrepresentable: 'any' }),
-			) as Record<string, unknown>;
-			if (route.api !== 'management') Object.assign(input, where);
-			answer(() => Response.json({ items: [] }));
-			await endpoint(id)(context(), input);
+				subdomain: _name,
+				...fields
+			} = example(schema(route.input, 'input')) as Record<string, unknown>;
+			const input =
+				call.api === 'management' ? fields : { ...fields, ...where };
+			const reply = example(schema(route.output, 'output'));
+			answer(() => Response.json(reply));
+			await expect(endpoint(id)(context(), input)).resolves.toEqual(reply);
 
-			const { subdomain: _name, ...fields } = input;
-			const inPath = [...route.path.matchAll(/\{(\w+)\}/g)].map(([, n]) => n!);
-			const inQuery = Object.keys(fields).filter((n) =>
-				route.query?.includes(n),
-			);
+			const pick = (names: string[]) =>
+				Object.fromEntries(
+					names.flatMap((n) => (n in fields ? [[n, fields[n]]] : [])),
+				);
 			const url = new URL(sent[0]!.url);
 			expect(sent).toHaveLength(1);
-			expect(sent[0]!.method).toBe(route.method);
+			expect(sent[0]!.method).toBe(call.method);
 			expect(url.origin + url.pathname).toBe(
-				BASE[route.api] +
-					route.path.replace(/\{(\w+)\}/g, (_, n) => String(fields[n])),
-			);
-			expect(Object.fromEntries(url.searchParams)).toEqual(
-				Object.fromEntries(inQuery.map((n) => [n, String(fields[n])])),
+				BASE[call.api as keyof typeof BASE] +
+					call.path.replace(/\{(\w+)\}/g, (_, n) => String(fields[n])),
 			);
 			expect(sent[0]!.headers.get('Authorization')).toBe(
-				`${route.api === 'management' ? 'Bearer' : 'Convex'} ${TOKEN}`,
+				`${call.api === 'management' ? 'Bearer' : 'Convex'} ${TOKEN}`,
 			);
-			const rest = Object.fromEntries(
-				Object.entries(fields).filter(
-					([n]) => !inPath.includes(n) && !inQuery.includes(n),
+			expect([...url.searchParams.keys()].sort()).toEqual(call.queryFields);
+			expect(Object.fromEntries(url.searchParams)).toEqual(
+				Object.fromEntries(
+					Object.entries(pick(call.queryFields)).map(([n, v]) => [
+						n,
+						String(v),
+					]),
 				),
 			);
-			if (route.method === 'GET' || route.method === 'DELETE') {
-				expect(rest).toEqual({});
+			if (call.method === 'GET' || call.method === 'DELETE') {
 				expect(sent[0]!.body).toBeUndefined();
-			} else {
-				expect(sent[0]!.body).toEqual(
-					route.bodyField ? rest[route.bodyField] : rest,
+				return;
+			}
+			const body = sent[0]!.body as Record<string, unknown>;
+			// An integration's body is one of several shapes, so it has some of all their fields.
+			if (route.bodyField) {
+				expect(call.bodyFields).toEqual(
+					expect.arrayContaining(Object.keys(body)),
 				);
+				expect(body).toEqual(fields[route.bodyField]);
+			} else {
+				expect(Object.keys(body).sort()).toEqual(call.bodyFields);
+				expect(body).toEqual(pick(call.bodyFields));
 			}
 		},
 	);
@@ -156,6 +181,8 @@ describe('every call', () => {
 			if (route.method === 'DELETE' || /\.delete/.test(id))
 				expect(route.riskLevel).toBe('destructive');
 		}
+		// Sends an email.
+		expect(convexEndpointMeta['team.invite'].riskLevel).toBe('destructive');
 		for (const id of [
 			'deployKeys.create',
 			'deployKeys.createPreview',
@@ -177,6 +204,45 @@ describe('answers', () => {
 		await expect(
 			endpoint('deployment.pause')(context(), where),
 		).resolves.toEqual({ success: true });
+	});
+
+	it('refuses a read that lacks a required part, by name', async () => {
+		answer(() => Response.json({ createdAt: 'now', state: 'uploading' }));
+		await expect(
+			endpoint('imports.get')(context(), { ...where, id: 'imp1' }),
+		).rejects.toMatchObject({
+			status: 502,
+			message: expect.stringMatching(/^imports\.get: Convex's reply lacks /),
+		});
+		answer(() => new Response(null, { status: 200 }));
+		await expect(endpoint('backups.list')(context(), where)).rejects.toThrow(
+			'lacks the reply itself',
+		);
+	});
+
+	it('reads a list where an optional field came in another form', async () => {
+		const page = {
+			items: [{ name: 'prod' }, { name: 'web', color: 'red' }],
+			pagination: { hasMore: false, nextCursor: 5 },
+		};
+		answer(() => Response.json(page));
+		await expect(
+			endpoint('projects.listTags')(context(), { team_id: '41' }),
+		).resolves.toEqual(page);
+	});
+
+	it('never calls a finished change a failure because its reply is odd', async () => {
+		answer(() => Response.json({ renamed: true }));
+		await expect(
+			endpoint('projects.update')(context(), { project_id: '101' }),
+		).resolves.toEqual({ renamed: true });
+		answer(() => new Response(null, { status: 200 }));
+		await expect(
+			endpoint('projects.update')(context(), { project_id: '101' }),
+		).rejects.toMatchObject({
+			status: 502,
+			message: expect.stringContaining('check before you try again'),
+		});
 	});
 
 	it('keeps null, which says that a deployment has no backup schedule', async () => {
@@ -309,6 +375,16 @@ describe('files', () => {
 			'application/octet-stream',
 		);
 		await expect((sent[1]!.body as Blob).text()).resolves.toBe('text\nhello\n');
+	});
+
+	it('returns a backup of more than the usual limit whole', async () => {
+		const bytes = Buffer.alloc(900_000, 'x');
+		answer(() => new Response(bytes));
+		const file = (await endpoint('backups.download')(context(), {
+			...where,
+			id: 'b1',
+		})) as { contentBase64: string };
+		expect(Buffer.from(file.contentBase64, 'base64').equals(bytes)).toBe(true);
 	});
 
 	it('returns a backup as a zip file, and refuses an empty one', async () => {

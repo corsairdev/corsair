@@ -16,18 +16,9 @@ export const errorHandlers = {
 				msg.includes('too many requests')
 			);
 		},
-		handler: async (error: Error) => {
-			let retryAfterMs: number | undefined;
-			if (error instanceof ApiError && error.retryAfter !== undefined) {
-				retryAfterMs = error.retryAfter;
-			} else if (
-				error instanceof ConvexAPIError &&
-				error.retryAfter !== undefined
-			) {
-				retryAfterMs = error.retryAfter;
-			}
-			return { maxRetries: 5, headersRetryAfterMs: retryAfterMs };
-		},
+		// Core's request() already tried a 429 three more times, waiting as long
+		// as Convex asked.
+		handler: async () => ({ maxRetries: 0 }),
 	},
 	AUTH_ERROR: {
 		match: (error: Error) => {

@@ -882,9 +882,9 @@ describe('request client', () => {
 		expect(error.status).toBe(429);
 		expect(error.retryAfter).toBe(7000);
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
-		expect(await errorHandlers.RATE_LIMIT_ERROR.handler(error)).toEqual({
-			maxRetries: 5,
-			headersRetryAfterMs: 7000,
+		// Core already sent the call four times.
+		expect(await errorHandlers.RATE_LIMIT_ERROR.handler()).toEqual({
+			maxRetries: 0,
 		});
 	});
 

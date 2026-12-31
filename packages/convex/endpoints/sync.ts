@@ -1,11 +1,6 @@
 import type { ConvexContext } from '..';
+import type { Sync } from './route';
 import type { Deployment, Project } from './types';
-
-type Sync = (
-	ctx: ConvexContext,
-	input: Record<string, unknown>,
-	reply: unknown,
-) => Promise<void>;
 
 const saveDeployments = async (ctx: ConvexContext, items: Deployment[]) => {
 	for (const item of items)

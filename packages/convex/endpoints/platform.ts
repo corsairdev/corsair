@@ -10,6 +10,7 @@ import type { ConvexEndpointOutputs } from './types';
  */
 async function personalToken(
 	key: string,
+	// `unknown` because anything can be thrown.
 	refusal: unknown,
 ): Promise<ConvexEndpointOutputs['tokenDetails']> {
 	if (
@@ -33,7 +34,7 @@ export const getTokenDetails: ConvexEndpoints['tokenDetails'] = async (
 ) => {
 	const response = await makeConvexRequest<
 		ConvexEndpointOutputs['tokenDetails']
-	>('/token_details', ctx.key, { method: 'GET' }).catch((refusal: unknown) =>
+	>('/token_details', ctx.key, { method: 'GET' }).catch((refusal) =>
 		personalToken(ctx.key, refusal),
 	);
 

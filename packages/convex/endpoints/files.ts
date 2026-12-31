@@ -24,6 +24,12 @@ import {
 /** Convex's limit for one part, and for a file sent in one request. */
 const PART_MAX_BYTES = 64 * 1024 * 1024;
 
+/**
+ * The most a backup may weigh to come back in the reply, when no host keeps
+ * files. Base64 adds a third, and a string can't pass 512 MB.
+ */
+const BACKUP_MAX_BYTES = 256 * 1024 * 1024;
+
 /** Calls that carry a file, which the shared handler in route.ts does not send. */
 export const fileRoutes = {
 	'imports.create': route({
@@ -187,6 +193,7 @@ const downloadBackup: FileRoute<'backups.download'> = async (ctx, input) => {
 	);
 	return toFileOutput(reply.bytes, 'application/zip', {
 		filename: `convex-backup-${id}.zip`,
+		maxBytes: BACKUP_MAX_BYTES,
 	});
 };
 

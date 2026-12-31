@@ -538,6 +538,26 @@ const rotateLogStreamSecretResponseSchema = z.looseObject({
 	logStreamType: z.literal('webhook'),
 });
 
+const importPlanTableSchema = z.looseObject({
+	componentPath: z.string().nullable(),
+	tableName: z.string(),
+	existingDocuments: z.number().int(),
+	documentsToAdd: z.number().int(),
+	documentsToDelete: z.number().int(),
+});
+
+const importPlanSchema = z.looseObject({
+	tables: z.array(importPlanTableSchema),
+});
+
+const importProgressSchema = z.looseObject({ message: z.string() });
+
+const importResultSchema = z.looseObject({
+	documentsWritten: z.number().int(),
+});
+
+const importErrorSchema = z.looseObject({ message: z.string() });
+
 const backupErrorSchema = z.looseObject({ message: z.string() });
 
 const backupSchema = z.union([
@@ -597,6 +617,8 @@ const listBackupsResponseSchema = z.looseObject({
 });
 
 const restoreBackupResponseSchema = z.looseObject({ importId: z.string() });
+
+const backupScheduleDaySchema = z.string();
 
 const backupScheduleDayInputSchema = z.enum([
 	'sunday',
@@ -978,7 +1000,42 @@ export const deploymentRoutes = {
 			id: SafePathSegmentSchema.describe('Import job ID'),
 			...DeploymentScopedLocationSchema,
 		}),
-		output: z.looseObject({ importId: z.string(), createdAt: z.string() }),
+		output: z.union([
+			z.looseObject({
+				state: z.literal('uploading'),
+				importId: z.string(),
+				createdAt: z.string(),
+			}),
+			z.looseObject({
+				state: z.literal('preparing'),
+				importId: z.string(),
+				createdAt: z.string(),
+			}),
+			z.looseObject({
+				plan: importPlanSchema.optional(),
+				state: z.literal('awaiting_confirmation'),
+				importId: z.string(),
+				createdAt: z.string(),
+			}),
+			z.looseObject({
+				progress: importProgressSchema,
+				state: z.literal('running'),
+				importId: z.string(),
+				createdAt: z.string(),
+			}),
+			z.looseObject({
+				result: importResultSchema,
+				state: z.literal('completed'),
+				importId: z.string(),
+				createdAt: z.string(),
+			}),
+			z.looseObject({
+				error: importErrorSchema,
+				state: z.literal('failed'),
+				importId: z.string(),
+				createdAt: z.string(),
+			}),
+		]),
 	}),
 	'imports.completeUpload': route({
 		api: 'deployment',
@@ -1123,13 +1180,25 @@ export const deploymentRoutes = {
 		description: "Get a deployment's backup schedule, or null when it has none",
 		input: z.strictObject({ ...DeploymentScopedLocationSchema }),
 		output: z
-			.looseObject({
-				hourUtc: z.number().int(),
-				minuteUtc: z.number().int(),
-				expirationDeltaSecs: z.number().int(),
-				includeStorage: z.boolean(),
-				nextRun: z.number().int(),
-			})
+			.union([
+				z.looseObject({
+					frequency: z.literal('daily'),
+					hourUtc: z.number().int(),
+					minuteUtc: z.number().int(),
+					expirationDeltaSecs: z.number().int(),
+					includeStorage: z.boolean(),
+					nextRun: z.number().int(),
+				}),
+				z.looseObject({
+					dayOfWeek: backupScheduleDaySchema,
+					frequency: z.literal('weekly'),
+					hourUtc: z.number().int(),
+					minuteUtc: z.number().int(),
+					expirationDeltaSecs: z.number().int(),
+					includeStorage: z.boolean(),
+					nextRun: z.number().int(),
+				}),
+			])
 			.nullable(),
 	}),
 	'backups.setSchedule': route({
@@ -1157,13 +1226,25 @@ export const deploymentRoutes = {
 				.optional()
 				.describe('Whether to include file storage in each backup'),
 		}),
-		output: z.looseObject({
-			hourUtc: z.number().int(),
-			minuteUtc: z.number().int(),
-			expirationDeltaSecs: z.number().int(),
-			includeStorage: z.boolean(),
-			nextRun: z.number().int(),
-		}),
+		output: z.union([
+			z.looseObject({
+				frequency: z.literal('daily'),
+				hourUtc: z.number().int(),
+				minuteUtc: z.number().int(),
+				expirationDeltaSecs: z.number().int(),
+				includeStorage: z.boolean(),
+				nextRun: z.number().int(),
+			}),
+			z.looseObject({
+				dayOfWeek: backupScheduleDaySchema,
+				frequency: z.literal('weekly'),
+				hourUtc: z.number().int(),
+				minuteUtc: z.number().int(),
+				expirationDeltaSecs: z.number().int(),
+				includeStorage: z.boolean(),
+				nextRun: z.number().int(),
+			}),
+		]),
 	}),
 	'backups.deleteSchedule': route({
 		api: 'deployment',
