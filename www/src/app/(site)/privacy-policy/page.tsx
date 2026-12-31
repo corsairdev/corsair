@@ -767,22 +767,23 @@ export default function PrivacyPolicyPage() {
 						sleep data (such as sleep times and stages), and health metrics and
 						measurements (such as heart rate, heart rate variability, blood
 						oxygen, breathing rate, body temperature, blood glucose, weight,
-						height, and body fat). It can also ask to read nutrition data (such
-						as meals and water), the Google Health profile (such as age and
-						stride length), and settings and paired devices (such as time zone,
-						units, and a tracker&apos;s battery). The End User can leave out any
-						of these on Google&apos;s consent screen.
+						height, and body fat). When the sign-in asks for them, it can also
+						read nutrition data (such as meals and water), the Google Health
+						profile (such as age and stride length), and settings and paired
+						devices (such as time zone, units, and a tracker&apos;s battery).
+						Google&apos;s consent screen lists what the sign-in asks for, and
+						the End User can leave out any of it.
 					</p>
 					<p>
 						<strong className="font-medium text-foreground">
 							What we add or change.
 						</strong>{' '}
-						If the End User allows it on Google&apos;s consent screen, Corsair
-						can log entries in Google Health, such as a meal, a glass of water,
-						a workout, sleep, or a weight. It can change or delete only entries
-						that Corsair logged. It does this only when the End User&apos;s AI
-						assistant, the Customer Application, or the Customer&apos;s
-						workflows ask for it.
+						When the sign-in asks for it and the End User allows it on
+						Google&apos;s consent screen, Corsair can log entries in Google
+						Health, such as a meal, a glass of water, a workout, sleep, or a
+						weight. It can change or delete only entries that Corsair logged. It
+						does this only when the End User&apos;s AI assistant, the Customer
+						Application, or the Customer&apos;s workflows ask for it.
 					</p>
 					<p>
 						<strong className="font-medium text-foreground">
