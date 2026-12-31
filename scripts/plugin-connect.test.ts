@@ -177,6 +177,7 @@ it('takes needs_key only for operations there are, beside without_key', () => {
 });
 
 it('takes sign_in_runs only where a sign-in and a key each run something', () => {
+	// `unknown`: some of these lists are wrong on purpose, which the setting's own type wouldn't let through.
 	const said = (sign_in_runs: unknown, more = {}) =>
 		problems({ sign_in_runs, ...more });
 	assert.deepEqual(said(['items.*']), []);
