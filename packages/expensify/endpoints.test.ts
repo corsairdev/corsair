@@ -203,6 +203,14 @@ it('uses the OAuth access token without the partner credential pair', async () =
 	});
 });
 
+it('reports a refused OAuth token as 401, like a wrong partner pair', async () => {
+	// What Expensify answers to a token it doesn't take, seen live: HTTP 200, code 407.
+	answer({ responseMessage: 'Authentication error', responseCode: 407 });
+	await expect(
+		operation('policies.list')(ctx('{"authToken":"expired-token"}'), {}),
+	).rejects.toMatchObject({ status: 401 });
+});
+
 it('makes a partial reimbursement result visible and does not replay the update', async () => {
 	const mock = answer({
 		responseCode: 207,

@@ -446,6 +446,33 @@ it('says which part of a request Manychat refused, without private details', asy
 			'Manychat request failed (400): Validation error Contact [redacted], [redacted], [redacted], [redacted]',
 	});
 });
+it('reads a refusal that lists its reasons by field, the warning first', async () => {
+	// What Manychat sent for a real account that may not import emails.
+	wire.mockResolvedValueOnce(
+		Response.json(
+			{
+				status: 'error',
+				message: 'Validation error',
+				details: {
+					messages: {
+						phone_number: { message: ['Fill in Phone or Email'] },
+						warning: { message: 'Permission denied to import email.' },
+					},
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.subscriber.createSubscriber({
+			body: { email: 'ada@example.org', has_opt_in_email: true },
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		message:
+			'Manychat request failed (400): Validation error Permission denied to import email. Fill in Phone or Email',
+	});
+});
 it('tells a caller what is wrong with its input before anything is sent', async () => {
 	// The wrong input is the point of this test.
 	await expect(

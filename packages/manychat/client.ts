@@ -99,8 +99,18 @@ const PRIVATE = [
 ];
 const refusal = z.object({
 	message: z.string().optional().catch(undefined),
+	// The spec has a list. Some routes send an object by field instead, with one
+	// text or several, and say the real reason under `warning`.
 	details: z
-		.object({ messages: z.array(z.object({ message: z.string() })) })
+		.object({
+			messages: z.union([
+				z.array(z.object({ message: z.string() })),
+				z.record(
+					z.string(),
+					z.object({ message: z.union([z.string(), z.array(z.string())]) }),
+				),
+			]),
+		})
 		.optional()
 		.catch(undefined),
 });
@@ -111,7 +121,10 @@ function reason(reply: unknown, key: string): string | undefined {
 	const parsed = refusal.safeParse(reply);
 	if (!parsed.success) return undefined;
 	const { message, details } = parsed.data;
-	const said = [message, ...(details?.messages ?? []).map((m) => m.message)]
+	const parts = Object.entries(details?.messages ?? {})
+		.sort(([a], [b]) => Number(b === 'warning') - Number(a === 'warning'))
+		.flatMap(([, part]) => part.message);
+	const said = [...new Set([message, ...parts])]
 		.filter((text) => text?.trim())
 		.join(' ');
 	// The patterns take long on a long text. A word cut in half here goes too,

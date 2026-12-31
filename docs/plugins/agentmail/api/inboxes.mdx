@@ -1,0 +1,444 @@
+---
+title: "AgentMail API: Inboxes"
+sidebarTitle: "Inboxes"
+description: "AgentMail API reference for Inboxes: 7 `agentmail.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AgentMail API reference](/plugins/agentmail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authorize
+
+`inboxes.authorize`
+
+Approve a sign-in (AgentID) that an outside app is waiting for, as this inbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentmail.api.inboxes.authorize({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `auth_token` | `string` | Yes | Token identifying one pending AgentID sign-in, read from the sign-in action on exactly `https://auth.agentid.com`. |
+| `accept_disclosure` | `boolean` | No | Accept the app's disclosure on the agent's behalf, skipping the first-use disclosure page. Requires `app_share_owner` when owner scopes are involved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key_id` | `string \| null` | No | ID of the public key the client will activate. |
+| `instructions` | `Authorization complete. Return to browser. \| string \| null` | No | The agent's next step. Nothing further is required from the agent. |
+
+
+
+---
+
+## create
+
+`inboxes.create`
+
+Create an inbox: a new email address that can send and receive. Without username AgentMail picks one; without domain it is on agentmail.to.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.inboxes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `username` | `string` | No | Username of address. Randomly generated if not specified. |
+| `domain` | `string` | No | Domain of address. Must be a verified domain, or any subdomain of a verified domain that has subdomains enabled (e.g., `bot.example.com`). Defaults to `agentmail.to`. |
+| `display_name` | `string` | No | Display name: `Display Name <username@domain.com>`. |
+| `client_id` | `string` | No | Client ID of inbox. |
+| `status` | `active \| inactive \| deactivated` | No | Set `deactivated` to create the inbox deactivated. |
+| `deactivate_at` | `string` | No | Schedule the inbox to deactivate at this time, for example when a fixed term ends. |
+| `signature` | `object` | No | Signature to add to every message the inbox sends. |
+| `metadata` | `object` | No | Custom metadata to attach to the inbox. |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  text: string,
+  html?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string \| null` | No | ID of pod. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `email` | `string \| null` | No | The inbox's main address, which it sends from. |
+| `aliases` | `(string \| null)[] \| null` | No | The inbox's other addresses. Mail to any of them arrives in the inbox. Empty when there are none. |
+| `display_name` | `string \| null` | No | Display name: `Display Name <username@domain.com>`. |
+| `client_id` | `string \| null` | No | Client ID of inbox. |
+| `status` | `active \| inactive \| deactivated \| string \| null` | No | `deactivated` when the inbox is deactivated. `inactive` when the inbox has not sent or received mail in 30 days; it still sends and receives normally. Omitted when the inbox is active. Treat any value other than `deactivated` as an inbox that sends and receives normally. |
+| `deactivate_at` | `string \| null` | No | When the inbox is scheduled to deactivate. Omitted when no deactivation is scheduled, and cleared once it happens. |
+| `signature` | `object \| null` | No | The signature added to messages this inbox sends. Omitted when none is set. |
+| `metadata` | `object \| null` | No | Custom metadata attached to the inbox. |
+| `updated_at` | `string \| null` | No | Time at which inbox was last updated. |
+| `created_at` | `string \| null` | No | Time at which inbox was created. |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  text?: string | null,
+  html?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`inboxes.delete`
+
+Delete an inbox and all its email for good. It runs in the background: inboxes.get answers 404 when it is done. Revoke the inbox's own API keys first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentmail.api.inboxes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | AgentMail accepted the request. Its answer has no details. |
+
+
+
+---
+
+## get
+
+`inboxes.get`
+
+Get an inbox: its address, aliases, display name, status and signature.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.inboxes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string \| null` | No | ID of pod. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `email` | `string \| null` | No | The inbox's main address, which it sends from. |
+| `aliases` | `(string \| null)[] \| null` | No | The inbox's other addresses. Mail to any of them arrives in the inbox. Empty when there are none. |
+| `display_name` | `string \| null` | No | Display name: `Display Name <username@domain.com>`. |
+| `client_id` | `string \| null` | No | Client ID of inbox. |
+| `status` | `active \| inactive \| deactivated \| string \| null` | No | `deactivated` when the inbox is deactivated. `inactive` when the inbox has not sent or received mail in 30 days; it still sends and receives normally. Omitted when the inbox is active. Treat any value other than `deactivated` as an inbox that sends and receives normally. |
+| `deactivate_at` | `string \| null` | No | When the inbox is scheduled to deactivate. Omitted when no deactivation is scheduled, and cleared once it happens. |
+| `signature` | `object \| null` | No | The signature added to messages this inbox sends. Omitted when none is set. |
+| `metadata` | `object \| null` | No | Custom metadata attached to the inbox. |
+| `updated_at` | `string \| null` | No | Time at which inbox was last updated. |
+| `created_at` | `string \| null` | No | Time at which inbox was created. |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  text?: string | null,
+  html?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inboxes.list`
+
+List the inboxes of the account or one pod. The inbox_id in the answer is what the other actions take.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.inboxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+| `ascending` | `boolean` | No | Sort in ascending temporal order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `inboxes` | `object[] \| null` | No | Ordered by `created_at` descending. |
+
+<AccordionGroup>
+<Accordion title="inboxes full type">
+
+```text
+(
+  {
+    pod_id?: string | null,
+    inbox_id?: string | null,
+    email?: string | null,
+    aliases?: (string | null)[] | null,
+    display_name?: string | null,
+    client_id?: string | null,
+    status?: active | inactive | deactivated | string | null,
+    deactivate_at?: string | null,
+    signature?: {
+      text?: string | null,
+      html?: string | null
+    } | null,
+    metadata?: {
+    } | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`inboxes.search`
+
+Search inboxes by address, display name or client ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentmail.api.inboxes.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `q` | `string` | Yes | Address, display name or client ID to search for. Must be 2 to 256 characters. |
+| `limit` | `number` | No | Limit of number of items returned. |
+| `page_token` | `string` | No | Page token for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned. |
+| `limit` | `number \| null` | No | Limit of number of items returned. |
+| `next_page_token` | `string \| null` | No | Page token for pagination. |
+| `inboxes` | `object[] \| null` | No | Ordered by relevance, best match first. |
+
+<AccordionGroup>
+<Accordion title="inboxes full type">
+
+```text
+(
+  {
+    pod_id?: string | null,
+    inbox_id?: string | null,
+    email?: string | null,
+    aliases?: (string | null)[] | null,
+    display_name?: string | null,
+    client_id?: string | null,
+    status?: active | inactive | deactivated | string | null,
+    deactivate_at?: string | null,
+    signature?: {
+      text?: string | null,
+      html?: string | null
+    } | null,
+    metadata?: {
+    } | null,
+    updated_at?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`inboxes.update`
+
+Change an inbox: its display name, signature, address (email), aliases or metadata, or deactivate and reactivate it (status).
+
+**Risk:** `write`
+
+```ts
+await corsair.agentmail.api.inboxes.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string` | No | Only this pod. Leave it out for everything the key can reach. |
+| `inbox_id` | `string` | Yes | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `email` | `string` | No | New main address, on `agentmail.to` or on a verified domain of yours. The old one stays as an alias, and `inbox_id` does not change. To switch between addresses the inbox already has, send one of its aliases. Only an organization- or pod-scoped API key can change it; an inbox-scoped key gets `403`. |
+| `add_aliases` | `string[]` | No | Addresses to add as aliases, on `agentmail.to` or on a verified domain of yours that receives mail. They cannot contain a `+`. An inbox can have at most 5 aliases, and adding one on `agentmail.to` needs a paid plan. Adding an address the inbox already has changes nothing. Only an organization- or pod-scoped API key can add them; an inbox-scoped key gets `403`. |
+| `remove_aliases` | `string[]` | No | Aliases to remove. Mail sent to them no longer arrives. The main address and the address the inbox was created with cannot be removed. Removing an address the inbox does not have changes nothing. An address cannot be in both `add_aliases` and `remove_aliases`. Only an organization- or pod-scoped API key can remove them; an inbox-scoped key gets `403`. |
+| `display_name` | `string` | No | Display name: `Display Name <username@domain.com>`. |
+| `status` | `active \| inactive \| deactivated` | No | `deactivated` stops the inbox sending and receiving mail; `active` reactivates it. Mail that arrived while the inbox was deactivated is not delivered on reactivation. |
+| `deactivate_at` | `string \| null` | No | Schedule a deactivation, or move one already scheduled. Send null to cancel it. Only an organization- or pod-scoped API key can change it; an inbox-scoped key gets `403`. |
+| `signature` | `object \| null` | No | Set or replace the inbox's signature. Send null to remove it. |
+| `metadata` | `object \| null` | No | Metadata to merge into the inbox's existing metadata. Keys you include are added or overwritten; keys you omit are left unchanged. To remove a single key, send it with a null value. To clear all metadata, send `metadata` as null. Sending an empty object is rejected; use null to clear. Each update must include at least one of `email`, `add_aliases`, `remove_aliases`, `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`. |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  text: string,
+  html?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pod_id` | `string \| null` | No | ID of pod. |
+| `inbox_id` | `string \| null` | No | The ID of the inbox: the address it was created with. It stays the same when the inbox's address changes. Requests also accept any address the inbox has now. |
+| `email` | `string \| null` | No | The inbox's main address, which it sends from. |
+| `aliases` | `(string \| null)[] \| null` | No | The inbox's other addresses. Mail to any of them arrives in the inbox. Empty when there are none. |
+| `display_name` | `string \| null` | No | Display name: `Display Name <username@domain.com>`. |
+| `client_id` | `string \| null` | No | Client ID of inbox. |
+| `status` | `active \| inactive \| deactivated \| string \| null` | No | `deactivated` when the inbox is deactivated. `inactive` when the inbox has not sent or received mail in 30 days; it still sends and receives normally. Omitted when the inbox is active. Treat any value other than `deactivated` as an inbox that sends and receives normally. |
+| `deactivate_at` | `string \| null` | No | When the inbox is scheduled to deactivate. Omitted when no deactivation is scheduled, and cleared once it happens. |
+| `signature` | `object \| null` | No | The signature added to messages this inbox sends. Omitted when none is set. |
+| `metadata` | `object \| null` | No | Custom metadata attached to the inbox. |
+| `updated_at` | `string \| null` | No | Time at which inbox was last updated. |
+| `created_at` | `string \| null` | No | Time at which inbox was created. |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  text?: string | null,
+  html?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
