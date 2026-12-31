@@ -24,7 +24,7 @@ import {
 } from './endpoints/types';
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { RoboflowSchema } from './schema';
-import { signInToken } from './signin';
+import { isSignedIn, signInToken } from './signin';
 
 export type RoboflowPluginOptions = {
 	/**
@@ -278,7 +278,8 @@ export function roboflow<const T extends RoboflowPluginOptions>(
 				);
 			}
 
-			if (source === 'endpoint' && options.key) {
+			// Core leaves out ctx.authType without a database, so the options decide.
+			if (source === 'endpoint' && options.key && !isSignedIn(options)) {
 				return options.key;
 			}
 
@@ -287,7 +288,7 @@ export function roboflow<const T extends RoboflowPluginOptions>(
 				if (res) return res;
 			}
 
-			throw new AuthMissingError('roboflow', ctx.authType ?? 'api_key');
+			throw new AuthMissingError('roboflow', ctx.authType ?? options.authType);
 		},
 	} satisfies InternalRoboflowPlugin;
 }
