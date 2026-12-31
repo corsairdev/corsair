@@ -21,12 +21,12 @@ type ActionOf<G extends Group> = Extract<
 > extends `${G}.${infer A}`
 	? A
 	: never;
-type AgentMailWebhook<Path extends AgentMailEventPath> = CorsairWebhook<
+export type AgentMailWebhook<Path extends AgentMailEventPath> = CorsairWebhook<
 	AgentMailContext,
 	AgentMailEventPayloads[Path],
 	AgentMailEventPayloads[Path]
 >;
-export type AgentMailWebhooks = {
+export type AgentMailWebhookTree = {
 	[G in Group]: {
 		[A in ActionOf<G>]: AgentMailWebhook<
 			Extract<`${G}.${A}`, AgentMailEventPath>
@@ -115,7 +115,7 @@ for (const [type, path, schema] of agentMailEvents) {
 	(tree[group] ??= {})[action] = webhookFor(type, path, schema);
 }
 /** Every documented event, built from the generated list its type also comes from. */
-export const agentMailWebhooks = tree as AgentMailWebhooks;
+export const agentMailWebhooks = tree as AgentMailWebhookTree;
 
 /** By path; `payload` and `response` are built the first time they are read. */
 export const agentMailWebhookSchemas = Object.fromEntries(

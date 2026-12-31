@@ -17,6 +17,7 @@ import {
 	agentMailGeneratedEndpointSchemas,
 	agentMailGeneratedEndpointsNested,
 } from './endpoints/generated/catalog';
+import type { AgentMailOperationEndpoint } from './endpoints/operations';
 import type {
 	AgentMailEventPayloads,
 	AgentMailOperationInputs,
@@ -24,6 +25,7 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { AgentMailSchema } from './schema';
+import type { AgentMailWebhook } from './webhooks';
 import {
 	agentMailWebhookContract,
 	agentMailWebhookSchemas,
@@ -144,8 +146,16 @@ export function agentmail<const T extends AgentMailPluginOptions>(
 	} satisfies InternalAgentMailPlugin;
 }
 
-export type AgentMailEndpointInputs = AgentMailOperationInputs;
-export type AgentMailEndpointOutputs = AgentMailOperationOutputs;
+export type {
+	AgentMailEventPayloads,
+	AgentMailOperationId,
+	AgentMailOperationInputs,
+	AgentMailOperationOutputs,
+} from './endpoints/types';
+export type { AgentMailWebhookTree } from './webhooks';
+
+// The names this package exported when it had three operations, for code that
+// uses them. New code reads AgentMailOperationInputs['messages.list'] and so on.
 export type MessagesListInput = AgentMailOperationInputs['messages.list'];
 export type MessagesListResponse = AgentMailOperationOutputs['messages.list'];
 export type MessagesGetInput = AgentMailOperationInputs['messages.get'];
@@ -153,9 +163,31 @@ export type MessagesGetResponse = AgentMailOperationOutputs['messages.get'];
 export type MessagesSendInput = AgentMailOperationInputs['messages.send'];
 export type MessagesSendResponse = AgentMailOperationOutputs['messages.send'];
 export type AgentMailMessage = MessagesGetResponse;
-export type AgentMailMessageSummary = NonNullable<
-	NonNullable<MessagesListResponse['messages']>[number]
->;
+export type AgentMailMessageSummary = MessagesListResponse['messages'][number];
+export type AgentMailEndpointInputs = {
+	messagesList: MessagesListInput;
+	messagesGet: MessagesGetInput;
+	messagesSend: MessagesSendInput;
+};
+export type AgentMailEndpointOutputs = {
+	messagesList: MessagesListResponse;
+	messagesGet: MessagesGetResponse;
+	messagesSend: MessagesSendResponse;
+};
+export type AgentMailEndpoints = {
+	messagesList: AgentMailOperationEndpoint<'messages.list'>;
+	messagesGet: AgentMailOperationEndpoint<'messages.get'>;
+	messagesSend: AgentMailOperationEndpoint<'messages.send'>;
+};
 export type MessageReceivedEvent = AgentMailEventPayloads['message.received'];
-export type { AgentMailEventPayloads } from './endpoints/types';
-export type { AgentMailWebhooks } from './webhooks';
+export type AgentMailWebhooks = {
+	messageReceived: AgentMailWebhook<'message.received'>;
+};
+export type AgentMailWebhookOutputs = { messageReceived: MessageReceivedEvent };
+export type AgentMailWebhookPayload = {
+	type: 'event';
+	event_type: string;
+	event_id: string;
+	// `unknown`: each event adds its own fields; AgentMailEventPayloads has them.
+	[key: string]: unknown;
+};

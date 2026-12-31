@@ -12,6 +12,9 @@ import { agentmail } from './index';
 
 const KEY = 'am_us_0123456789abcdef';
 const plugin = agentmail({});
+// `unknown` here and in the helpers below: one table test calls all 139
+// operations, whose inputs and answers share no narrower type. The generated
+// types are checked by tsc, in compat.test.ts and where the operations are used.
 type Call = (ctx: unknown, input: unknown) => Promise<Record<string, unknown>>;
 const endpoints = plugin.endpoints as unknown as Record<
 	string,
@@ -177,6 +180,29 @@ describe('account, pod and inbox', () => {
 });
 
 describe('email actions', () => {
+	it('asks for approval, in cautious mode, for everything that sends an email', () => {
+		const meta = plugin.endpointMeta as unknown as Record<
+			string,
+			{ riskLevel: string }
+		>;
+		for (const id of [
+			'messages.send',
+			'messages.reply',
+			'messages.replyAll',
+			'messages.forward',
+			'drafts.send',
+			'drafts.schedule',
+			'forwarding.startVerification',
+			'calendar.createEvent',
+			'calendar.updateEvent',
+			'calendar.deleteEvent',
+			'calendar.respondToEvent',
+			'agent.signUp',
+			'agent.attachHuman',
+		])
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
+	});
+
 	it('marks read by labels', async () => {
 		answer({ message_id: '<m@x>', labels: ['read'] });
 		await call('messages.update', {
@@ -259,7 +285,10 @@ describe('the local copy of messages', () => {
 		created_at: '2026-12-31T00:00:00Z',
 	};
 	function table() {
-		const rows = new Map<string, { data: { labels: string[] } }>();
+		const rows = new Map<
+			string,
+			{ data: { labels: string[]; thread_id?: string } }
+		>();
 		return {
 			rows,
 			messages: {
@@ -268,6 +297,18 @@ describe('the local copy of messages', () => {
 					return { id };
 				},
 				findByEntityId: async (id: string) => rows.get(id) ?? null,
+				search: async ({
+					data,
+					limit,
+					offset = 0,
+				}: {
+					data: { thread_id: string };
+					limit: number;
+					offset?: number;
+				}) =>
+					[...rows.values()]
+						.filter((row) => row.data.thread_id === data.thread_id)
+						.slice(offset, offset + limit),
 				deleteByEntityId: async (id: string) => rows.delete(id),
 			},
 		};
@@ -289,6 +330,37 @@ describe('the local copy of messages', () => {
 		answer('', 204);
 		await call('messages.delete', { inbox_id: 'a', message_id: '<m@x>' }, ctx);
 		expect(rows.size).toBe(0);
+	});
+
+	it('follows a change to a whole thread, and only that thread', async () => {
+		const { rows, messages } = table();
+		const ctx = context({ db: { messages } });
+		// More than one page of saved messages.
+		const thread = Array.from({ length: 150 }, (_, i) => ({
+			...message,
+			message_id: `<${i}@x>`,
+		}));
+		answer({ thread_id: 't', messages: thread });
+		await call('threads.get', { thread_id: 't' }, ctx);
+		answer({
+			thread_id: 'other',
+			messages: [{ ...message, message_id: '<o@x>', thread_id: 'other' }],
+		});
+		await call('threads.get', { thread_id: 'other' }, ctx);
+		expect(rows.size).toBe(151);
+
+		answer({ thread_id: 't', labels: ['read'] });
+		await call(
+			'threads.update',
+			{ thread_id: 't', add_labels: ['read'], remove_labels: ['unread'] },
+			ctx,
+		);
+		expect(rows.get('<149@x>')?.data.labels).toEqual(['read']);
+		expect(rows.get('<o@x>')?.data.labels).toEqual(['unread']);
+
+		answer('', 204);
+		await call('threads.delete', { thread_id: 't' }, ctx);
+		expect([...rows.keys()]).toEqual(['<o@x>']);
 	});
 
 	it('does not fail a change that worked when the copy cannot be saved', async () => {

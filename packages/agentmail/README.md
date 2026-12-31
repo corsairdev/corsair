@@ -35,7 +35,7 @@ pnpm add @corsair-dev/agentmail
 | `browsers.get` | `agentmail.api.browsers.get` | `read` | Get a cloud browser: its state and the links to connect to it or watch it. |
 | `browsers.list` | `agentmail.api.browsers.list` | `read` | List cloud browsers. |
 | `browsers.update` | `agentmail.api.browsers.update` | `write` | Stop a cloud browser (status: stopped). |
-| `calendar.createEvent` | `agentmail.api.calendar.createEvent` | `write` | Create an event, once or repeating, on an inbox's calendar. With send_invites the inbox emails an invitation to every attendee. |
+| `calendar.createEvent` | `agentmail.api.calendar.createEvent` | `destructive` | Create an event, once or repeating, on an inbox's calendar. With send_invites the inbox emails an invitation to every attendee. |
 | `calendar.deleteEvent` | `agentmail.api.calendar.deleteEvent` | `destructive` | Delete an event, or some dates of a repeating one. With send_invites the attendees get a cancellation by email. |
 | `calendar.get` | `agentmail.api.calendar.get` | `read` | Get an inbox's calendar: its time zone and how many events it has. |
 | `calendar.getAgenda` | `agentmail.api.calendar.getAgenda` | `read` | List what is on an inbox's calendar between two times, with every date of repeating events. |
@@ -44,7 +44,7 @@ pnpm add @corsair-dev/agentmail
 | `calendar.listEvents` | `agentmail.api.calendar.listEvents` | `read` | List the events stored on an inbox's calendar, last changed first. A repeating event is one entry: use calendar.getAgenda for what is on in a period. |
 | `calendar.respondToEvent` | `agentmail.api.calendar.respondToEvent` | `destructive` | Accept, decline or tentatively accept an invitation an inbox received. The organizer gets an email unless send_reply is false. |
 | `calendar.update` | `agentmail.api.calendar.update` | `write` | Change the time zone new events on an inbox's calendar use. |
-| `calendar.updateEvent` | `agentmail.api.calendar.updateEvent` | `write` | Change an event, or some dates of a repeating one: time, title, attendees and so on. |
+| `calendar.updateEvent` | `agentmail.api.calendar.updateEvent` | `destructive` | Change an event, or some dates of a repeating one: time, title, attendees and so on. |
 | `credentialMcp.callTool` | `agentmail.api.credentialMcp.callTool` | `destructive` | Call a tool on the MCP server a stored sign-in (an oauth credential) is for. What it does depends on the tool. |
 | `credentialMcp.getPrompt` | `agentmail.api.credentialMcp.getPrompt` | `read` | Get a prompt from the MCP server a stored sign-in (an oauth credential) is for. |
 | `credentialMcp.listPrompts` | `agentmail.api.credentialMcp.listPrompts` | `read` | List the prompts of the MCP server a stored sign-in (an oauth credential) is for. |
@@ -90,7 +90,7 @@ pnpm add @corsair-dev/agentmail
 | `forwarding.confirmVerification` | `agentmail.api.forwarding.confirmVerification` | `write` | Confirm an auto-forwarding address with the code AgentMail emailed to it. |
 | `forwarding.delete` | `agentmail.api.forwarding.delete` | `destructive` | Remove the auto-forwarding set at this level. An inbox then uses its pod's or the account's. |
 | `forwarding.get` | `agentmail.api.forwarding.get` | `read` | Get the addresses received email is forwarded to automatically. |
-| `forwarding.startVerification` | `agentmail.api.forwarding.startVerification` | `write` | Email a code to an address so it can receive auto-forwarded mail. Confirm it with forwarding.confirmVerification. |
+| `forwarding.startVerification` | `agentmail.api.forwarding.startVerification` | `destructive` | Email a code to an address so it can receive auto-forwarded mail. Confirm it with forwarding.confirmVerification. |
 | `forwarding.update` | `agentmail.api.forwarding.update` | `destructive` | Set the addresses all received email is forwarded to automatically. This replaces the current list; an empty list stops forwarding. An address gets nothing until it is verified (forwarding.startVerification). |
 | `inboxes.authorize` | `agentmail.api.inboxes.authorize` | `destructive` | Approve a sign-in (AgentID) that an outside app is waiting for, as this inbox. |
 | `inboxes.create` | `agentmail.api.inboxes.create` | `write` | Create an inbox: a new email address that can send and receive. Without username AgentMail picks one; without domain it is on agentmail.to. |

@@ -8,6 +8,11 @@ type MessageTable = {
 		data: AgentMailMessage,
 	) => Promise<{ id?: string } | null | undefined>;
 	findByEntityId: (id: string) => Promise<{ data: AgentMailMessage } | null>;
+	search: (options: {
+		data: { thread_id: string };
+		limit: number;
+		offset?: number;
+	}) => Promise<{ data: AgentMailMessage }[]>;
 	deleteByEntityId: (id: string) => Promise<boolean>;
 };
 export type LocalContext = { db: { messages?: MessageTable } };
@@ -23,6 +28,26 @@ export async function saveMessage(
 	const saved = await ctx.db.messages.upsertByEntityId(row.data.id, row.data);
 	return saved?.id ?? '';
 }
+
+const PAGE = 100;
+
+/** The saved messages of a thread. */
+async function savedOf(table: MessageTable, thread_id: string) {
+	const all: AgentMailMessage[] = [];
+	for (;;) {
+		const page = await table.search({
+			data: { thread_id },
+			limit: PAGE,
+			offset: all.length,
+		});
+		all.push(...page.map((row) => row.data));
+		if (page.length < PAGE) return all;
+	}
+}
+
+// `unknown`: a validated input field, one label or a list of them.
+const listed = (labels: unknown): string[] =>
+	([] as string[]).concat((labels as string | string[] | undefined) ?? []);
 
 type Answer = {
 	messages?: unknown[];
@@ -72,6 +97,22 @@ export async function keepLocal(
 				return;
 			case 'messages.delete':
 				await table.deleteByEntityId(String(input.message_id));
+				return;
+			case 'threads.update': {
+				// The answer has the thread's labels, not each message's: apply the
+				// same change to every saved message. Removing wins, as at AgentMail.
+				const remove = new Set(listed(input.remove_labels));
+				for (const row of await savedOf(table, String(input.thread_id))) {
+					const labels = [
+						...new Set([...row.labels, ...listed(input.add_labels)]),
+					].filter((label) => !remove.has(label));
+					await table.upsertByEntityId(row.message_id, { ...row, labels });
+				}
+				return;
+			}
+			case 'threads.delete':
+				for (const row of await savedOf(table, String(input.thread_id)))
+					await table.deleteByEntityId(row.message_id);
 				return;
 		}
 	} catch (error) {

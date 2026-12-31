@@ -455,7 +455,7 @@ export const agentMailGeneratedEndpointMeta = {
 	'calendar.createEvent': {
 		description:
 			"Create an event, once or repeating, on an inbox's calendar. With send_invites the inbox emails an invitation to every attendee.",
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 	},
 	'calendar.deleteEvent': {
 		description:
@@ -498,7 +498,7 @@ export const agentMailGeneratedEndpointMeta = {
 	'calendar.updateEvent': {
 		description:
 			'Change an event, or some dates of a repeating one: time, title, attendees and so on.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 	},
 	'credentialMcp.callTool': {
 		description:
@@ -721,7 +721,7 @@ export const agentMailGeneratedEndpointMeta = {
 	'forwarding.startVerification': {
 		description:
 			'Email a code to an address so it can receive auto-forwarded mail. Confirm it with forwarding.confirmVerification.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 	},
 	'forwarding.update': {
 		description:

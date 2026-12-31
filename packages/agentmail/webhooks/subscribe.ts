@@ -105,8 +105,13 @@ async function withEvents(
 	return read(Webhook, answer, 'the webhook');
 }
 
+/**
+ * Every event, not only email: a webhook made with a limited key gets the rest
+ * once the person connects a key that may hear them. With a limited key this
+ * asks again each time, and falls back to email events again.
+ */
 const hears = (webhook: Webhook) =>
-	MAIL_EVENTS.every((type) => webhook.event_types?.includes(type));
+	EVENTS.every((type) => webhook.event_types?.includes(type));
 
 async function arm(
 	ctx: SubscribeContext,

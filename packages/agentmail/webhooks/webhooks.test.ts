@@ -89,6 +89,7 @@ describe('AgentMail webhook contract', () => {
 });
 
 describe('message.received', () => {
+	// `unknown`: the handler gets a small stand-in for core's context and request.
 	const run = (
 		request: WebhookContractRequest & { hubVerified?: true },
 		saved: string[] = [],
@@ -168,6 +169,7 @@ describe('subscribing with the account key', () => {
 		body?: { event_types?: string[] };
 	}[];
 
+	// `unknown`: the stand-in API answers with whatever a test gives it.
 	function api(
 		route: (
 			method: string,
@@ -234,6 +236,22 @@ describe('subscribing with the account key', () => {
 		);
 		await contract.subscribe?.(ctx, request);
 		expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	});
+
+	it('adds the events a wider key may hear, when the person reconnects', async () => {
+		const mailOnly = {
+			...hook,
+			event_types: hook.event_types.filter(
+				(type) => type.startsWith('message.') && !type.includes('.security.'),
+			),
+		};
+		api(() => [200, mailOnly]);
+		await contract.subscribe?.(ctx, {
+			...request,
+			current: { vendorId: 'ep_1' },
+		});
+		const change = calls.find(({ method }) => method === 'PATCH');
+		expect(change?.body?.event_types).toContain('calendar.event.created');
 	});
 
 	it('treats a webhook that is already gone as removed', async () => {
